@@ -1,0 +1,2863 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Roadmap TI 2026: Hardware, Sistemas Embarcados & IA</title>
+  <style>
+    /* =========================================================
+       DESIGN TOKENS & RESET
+       ========================================================= */
+    :root {
+      --bg-base: #0b0e14;
+      --bg-surface: #121722;
+      --bg-surface-hover: #182030;
+      --bg-elevated: #1a2234;
+      --border-subtle: #1f2937;
+      --border-strong: #334155;
+
+      --text-primary: #f1f5f9;
+      --text-secondary: #94a3b8;
+      --text-muted: #64748b;
+
+      /* Cores semânticas por trilha */
+      --track-core: #38bdf8;
+      --track-core-bg: rgba(56, 189, 248, 0.12);
+      --track-hw: #f59e0b;
+      --track-hw-bg: rgba(245, 158, 11, 0.12);
+      --track-emb: #10b981;
+      --track-emb-bg: rgba(16, 185, 129, 0.12);
+      --track-ai: #a855f7;
+      --track-ai-bg: rgba(168, 85, 247, 0.12);
+      --track-career: #f43f5e;
+      --track-career-bg: rgba(244, 63, 94, 0.12);
+
+      /* Status */
+      --status-todo: #64748b;
+      --status-doing: #f59e0b;
+      --status-done: #10b981;
+
+      --radius-sm: 6px;
+      --radius-md: 10px;
+      --radius-lg: 14px;
+      --shadow-lg: 0 20px 50px rgba(0, 0, 0, 0.55);
+
+      --font-sans: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, "JetBrains Mono", "Fira Code", Menlo, Monaco, Consolas, monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      background-color: var(--bg-base);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      line-height: 1.6;
+      min-height: 100vh;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Scrollbar customizada */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: var(--bg-base);
+    }
+    ::-webkit-scrollbar-thumb {
+      background: var(--border-strong);
+      border-radius: 4px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #475569;
+    }
+
+    /* Utilitários */
+    .mono {
+      font-family: var(--font-mono);
+    }
+    .container {
+      width: 100%;
+      max-width: 1320px;
+      margin: 0 auto;
+      padding: 0 20px;
+    }
+    .hidden {
+      display: none !important;
+    }
+
+    /* =========================================================
+       HEADER & DASHBOARD DE PROGRESSO
+       ========================================================= */
+    .top-header {
+      background: linear-gradient(180deg, rgba(18, 23, 34, 0.98) 0%, rgba(11, 14, 20, 0.96) 100%);
+      border-bottom: 1px solid var(--border-subtle);
+      padding: 24px 0 20px;
+      position: relative;
+    }
+
+    .header-top-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 16px;
+      margin-bottom: 20px;
+    }
+
+    .brand-area {
+      max-width: 720px;
+    }
+
+    .brand-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      color: var(--track-emb);
+      background: var(--track-emb-bg);
+      border: 1px solid rgba(16, 185, 129, 0.3);
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+      letter-spacing: 0.03em;
+    }
+
+    .brand-title {
+      font-size: clamp(1.45rem, 2.6vw, 2.05rem);
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      line-height: 1.2;
+      margin-bottom: 6px;
+    }
+
+    .brand-subtitle {
+      color: var(--text-secondary);
+      font-size: 0.95rem;
+    }
+
+    .utility-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      padding: 9px 14px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-surface);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      font-size: 0.84rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.18s ease;
+      white-space: nowrap;
+    }
+
+    .btn:hover {
+      background: var(--bg-surface-hover);
+      border-color: var(--border-strong);
+      transform: translateY(-1px);
+    }
+
+    .btn-primary {
+      background: #0284c7;
+      border-color: #0ea5e9;
+      color: #fff;
+    }
+    .btn-primary:hover {
+      background: #0369a1;
+      border-color: #38bdf8;
+    }
+
+    .btn-danger {
+      color: #fda4af;
+      border-color: rgba(244, 63, 94, 0.3);
+    }
+    .btn-danger:hover {
+      background: rgba(244, 63, 94, 0.15);
+      border-color: var(--track-career);
+    }
+
+    .btn svg {
+      width: 15px;
+      height: 15px;
+      flex-shrink: 0;
+    }
+
+    /* Dashboard Grid */
+    .dashboard-panel {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 18px 20px;
+      display: grid;
+      grid-template-columns: 1.3fr 1.7fr;
+      gap: 22px;
+      align-items: center;
+    }
+
+    .overall-progress-box {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .progress-header-line {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 10px;
+    }
+
+    .progress-label {
+      font-size: 0.85rem;
+      color: var(--text-secondary);
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .progress-pct {
+      font-family: var(--font-mono);
+      font-size: 1.6rem;
+      font-weight: 800;
+      color: var(--text-primary);
+    }
+
+    .progress-bar-track {
+      width: 100%;
+      height: 10px;
+      background: var(--bg-base);
+      border-radius: 999px;
+      overflow: hidden;
+      border: 1px solid var(--border-subtle);
+    }
+
+    .progress-bar-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--track-core), var(--track-emb), var(--track-ai));
+      border-radius: 999px;
+      transition: width 0.35s ease;
+    }
+
+    .stats-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .stat-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .stat-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--bg-base);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-secondary);
+    }
+
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+    .dot-done { background: var(--status-done); }
+    .dot-doing { background: var(--status-doing); }
+    .dot-todo { background: var(--status-todo); }
+
+    .pace-selector {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--bg-base);
+      padding: 4px 6px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-subtle);
+    }
+
+    .pace-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-secondary);
+      font-family: var(--font-mono);
+      font-size: 0.76rem;
+      padding: 5px 10px;
+      border-radius: 4px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .pace-btn.active {
+      background: var(--bg-elevated);
+      color: var(--text-primary);
+      box-shadow: inset 0 0 0 1px var(--border-strong);
+    }
+
+    /* Mini barras por trilha */
+    .tracks-progress-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 12px;
+    }
+
+    .track-mini-card {
+      background: var(--bg-base);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .track-mini-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.78rem;
+      font-weight: 600;
+    }
+
+    .track-mini-bar {
+      height: 5px;
+      background: #1e293b;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .track-mini-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      transition: width 0.35s ease;
+    }
+
+    /* =========================================================
+       NAVEGAÇÃO POR ABAS
+       ========================================================= */
+    .nav-tabs-wrapper {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(11, 14, 20, 0.92);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .nav-tabs {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding: 10px 0;
+      scrollbar-width: none;
+    }
+    .nav-tabs::-webkit-scrollbar { display: none; }
+
+    .tab-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 18px;
+      border-radius: var(--radius-sm);
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text-secondary);
+      font-size: 0.92rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.18s ease;
+      white-space: nowrap;
+    }
+
+    .tab-btn:hover {
+      color: var(--text-primary);
+      background: var(--bg-surface);
+    }
+
+    .tab-btn.active {
+      color: var(--text-primary);
+      background: var(--bg-surface);
+      border-color: var(--border-strong);
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.25);
+    }
+
+    .tab-count {
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      background: var(--bg-base);
+      padding: 2px 7px;
+      border-radius: 999px;
+      color: var(--text-secondary);
+    }
+
+    /* =========================================================
+       CONTEÚDO PRINCIPAL & FILTROS
+       ========================================================= */
+    main {
+      padding: 28px 0 64px;
+    }
+
+    .filters-bar {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 14px 16px;
+      margin-bottom: 24px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+    }
+
+    .search-box {
+      flex: 1 1 240px;
+      position: relative;
+    }
+
+    .search-box input {
+      width: 100%;
+      background: var(--bg-base);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-primary);
+      padding: 9px 12px 9px 36px;
+      border-radius: var(--radius-sm);
+      font-size: 0.88rem;
+      outline: none;
+      transition: border-color 0.15s;
+    }
+
+    .search-box input:focus {
+      border-color: var(--track-core);
+    }
+
+    .search-icon {
+      position: absolute;
+      left: 11px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--text-muted);
+      width: 16px;
+      height: 16px;
+      pointer-events: none;
+    }
+
+    .filter-select {
+      background: var(--bg-base);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-primary);
+      padding: 9px 12px;
+      border-radius: var(--radius-sm);
+      font-size: 0.85rem;
+      outline: none;
+      cursor: pointer;
+    }
+    .filter-select:focus {
+      border-color: var(--track-core);
+    }
+
+    .total-estimate-banner {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      background: rgba(56, 189, 248, 0.06);
+      border: 1px solid rgba(56, 189, 248, 0.2);
+      border-radius: var(--radius-md);
+      padding: 12px 16px;
+      margin-bottom: 26px;
+      font-size: 0.88rem;
+      color: var(--text-secondary);
+    }
+
+    .total-estimate-banner strong {
+      color: var(--text-primary);
+      font-family: var(--font-mono);
+    }
+
+    /* Fases do Roadmap */
+    .phase-section {
+      margin-bottom: 34px;
+    }
+
+    .phase-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 12px;
+      margin-bottom: 14px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .phase-title-group {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .phase-badge {
+      font-family: var(--font-mono);
+      font-size: 0.76rem;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: var(--radius-sm);
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-strong);
+      color: var(--track-core);
+    }
+
+    .phase-title {
+      font-size: 1.2rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+
+    .phase-meta {
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      color: var(--text-secondary);
+    }
+
+    .topics-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+      gap: 16px;
+    }
+
+    /* Card de Tópico */
+    .topic-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .topic-card::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 4px;
+      height: 100%;
+      background: var(--card-accent, var(--track-core));
+    }
+
+    .topic-card:hover {
+      background: var(--bg-surface-hover);
+      border-color: var(--border-strong);
+      transform: translateY(-2px);
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.3);
+    }
+
+    .topic-card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+    }
+
+    .topic-badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .badge {
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      font-weight: 600;
+      padding: 3px 8px;
+      border-radius: 4px;
+      letter-spacing: 0.02em;
+    }
+
+    .badge-priority-essencial {
+      background: rgba(56, 189, 248, 0.14);
+      color: #7dd3fc;
+      border: 1px solid rgba(56, 189, 248, 0.25);
+    }
+    .badge-priority-diferencial {
+      background: rgba(168, 85, 247, 0.16);
+      color: #d8b4fe;
+      border: 1px solid rgba(168, 85, 247, 0.3);
+    }
+    .badge-priority-avancado {
+      background: rgba(245, 158, 11, 0.15);
+      color: #fcd34d;
+      border: 1px solid rgba(245, 158, 11, 0.3);
+    }
+
+    .status-chip {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      padding: 3px 8px;
+      border-radius: 999px;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-base);
+      color: var(--text-secondary);
+      flex-shrink: 0;
+    }
+    .status-chip.done {
+      border-color: rgba(16, 185, 129, 0.4);
+      color: #6ee7b7;
+      background: rgba(16, 185, 129, 0.1);
+    }
+    .status-chip.doing {
+      border-color: rgba(245, 158, 11, 0.4);
+      color: #fcd34d;
+      background: rgba(245, 158, 11, 0.1);
+    }
+
+    .topic-title {
+      font-size: 1.02rem;
+      font-weight: 700;
+      color: var(--text-primary);
+      line-height: 1.35;
+    }
+
+    .topic-summary {
+      font-size: 0.85rem;
+      color: var(--text-secondary);
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .topic-footer {
+      margin-top: auto;
+      padding-top: 10px;
+      border-top: 1px solid rgba(31, 41, 55, 0.8);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      color: var(--text-muted);
+    }
+
+    .checklist-mini {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      color: var(--text-secondary);
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 48px 20px;
+      background: var(--bg-surface);
+      border: 1px dashed var(--border-strong);
+      border-radius: var(--radius-lg);
+      color: var(--text-secondary);
+    }
+
+    /* =========================================================
+       ABA 2: PROJETOS DE PORTFÓLIO
+       ========================================================= */
+    .section-intro {
+      margin-bottom: 24px;
+    }
+    .section-intro h2 {
+      font-size: 1.4rem;
+      margin-bottom: 6px;
+    }
+    .section-intro p {
+      color: var(--text-secondary);
+      font-size: 0.94rem;
+      max-width: 820px;
+    }
+
+    .projects-list {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .project-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .project-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      border-bottom: 1px solid var(--border-subtle);
+      padding-bottom: 14px;
+    }
+
+    .project-level {
+      font-family: var(--font-mono);
+      font-size: 0.76rem;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--track-emb-bg);
+      color: var(--track-emb);
+      border: 1px solid rgba(16, 185, 129, 0.3);
+      margin-bottom: 8px;
+      display: inline-block;
+    }
+
+    .project-title {
+      font-size: 1.22rem;
+      font-weight: 700;
+    }
+
+    .project-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 14px;
+    }
+
+    .project-box {
+      background: var(--bg-base);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 14px;
+    }
+
+    .project-box h4 {
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--track-core);
+      margin-bottom: 8px;
+    }
+
+    .project-box ul {
+      padding-left: 18px;
+      font-size: 0.87rem;
+      color: var(--text-secondary);
+    }
+
+    .project-box li {
+      margin-bottom: 5px;
+    }
+
+    .project-box p {
+      font-size: 0.87rem;
+      color: var(--text-secondary);
+    }
+
+    .recruiter-proof {
+      background: rgba(244, 63, 94, 0.08);
+      border: 1px solid rgba(244, 63, 94, 0.25);
+      border-radius: var(--radius-md);
+      padding: 12px 16px;
+      font-size: 0.88rem;
+      color: #fecdd3;
+    }
+    .recruiter-proof strong {
+      color: #fb7185;
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      margin-right: 6px;
+    }
+
+    /* =========================================================
+       ABA 3: VAGA & ENTREVISTAS
+       ========================================================= */
+    .career-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+      margin-bottom: 32px;
+    }
+
+    .panel-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+    }
+
+    .panel-card h3 {
+      font-size: 1.1rem;
+      margin-bottom: 14px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .roles-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .role-item {
+      background: var(--bg-base);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+    }
+
+    .role-item-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 4px;
+    }
+
+    .role-name {
+      font-weight: 700;
+      font-size: 0.95rem;
+      color: var(--text-primary);
+    }
+
+    .role-tag {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      color: var(--track-career);
+      background: var(--track-career-bg);
+      padding: 2px 8px;
+      border-radius: 4px;
+    }
+
+    .role-desc {
+      font-size: 0.84rem;
+      color: var(--text-secondary);
+    }
+
+    .ats-checklist {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .check-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 10px 12px;
+      background: var(--bg-base);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      transition: border-color 0.15s;
+      font-size: 0.87rem;
+      color: var(--text-secondary);
+    }
+
+    .check-row:hover {
+      border-color: var(--border-strong);
+    }
+
+    .check-row input[type="checkbox"] {
+      margin-top: 3px;
+      accent-color: var(--track-emb);
+      width: 16px;
+      height: 16px;
+      flex-shrink: 0;
+      cursor: pointer;
+    }
+
+    .check-row.checked span {
+      text-decoration: line-through;
+      color: var(--text-muted);
+    }
+
+    /* Banco de Entrevistas */
+    .qa-filters {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    .qa-filter-btn {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-secondary);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-family: var(--font-mono);
+      cursor: pointer;
+    }
+    .qa-filter-btn.active {
+      background: var(--track-core-bg);
+      border-color: var(--track-core);
+      color: var(--track-core);
+    }
+
+    .qa-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .qa-item {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+    }
+
+    .qa-question {
+      width: 100%;
+      text-align: left;
+      background: transparent;
+      border: none;
+      color: var(--text-primary);
+      padding: 15px 18px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 14px;
+      cursor: pointer;
+      font-size: 0.94rem;
+      font-weight: 600;
+      font-family: var(--font-sans);
+    }
+
+    .qa-question:hover {
+      background: var(--bg-surface-hover);
+    }
+
+    .qa-cat-badge {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      padding: 2px 8px;
+      border-radius: 4px;
+      background: var(--bg-base);
+      border: 1px solid var(--border-strong);
+      color: var(--track-core);
+      margin-right: 10px;
+      flex-shrink: 0;
+    }
+
+    .qa-answer {
+      display: none;
+      padding: 0 18px 16px;
+      border-top: 1px solid var(--border-subtle);
+      background: rgba(11, 14, 20, 0.55);
+      font-size: 0.89rem;
+      color: var(--text-secondary);
+    }
+
+    .qa-item.open .qa-answer {
+      display: block;
+      padding-top: 14px;
+    }
+
+    .qa-chevron {
+      transition: transform 0.2s ease;
+      flex-shrink: 0;
+      color: var(--text-muted);
+    }
+
+    .qa-item.open .qa-chevron {
+      transform: rotate(180deg);
+    }
+
+    /* =========================================================
+       DRAWER LATERAL (DETALHES DO TÓPICO)
+       ========================================================= */
+    .drawer-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.7);
+      backdrop-filter: blur(4px);
+      z-index: 90;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease;
+    }
+
+    .drawer-backdrop.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .drawer {
+      position: fixed;
+      top: 0;
+      right: 0;
+      width: 100%;
+      max-width: 620px;
+      height: 100vh;
+      background: var(--bg-surface);
+      border-left: 1px solid var(--border-strong);
+      z-index: 100;
+      transform: translateX(100%);
+      transition: transform 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+      display: flex;
+      flex-direction: column;
+      box-shadow: var(--shadow-lg);
+    }
+
+    .drawer.open {
+      transform: translateX(0);
+    }
+
+    .drawer-header {
+      padding: 18px 22px;
+      border-bottom: 1px solid var(--border-subtle);
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 14px;
+      background: var(--bg-base);
+    }
+
+    .drawer-close {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-secondary);
+      width: 34px;
+      height: 34px;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .drawer-close:hover {
+      color: var(--text-primary);
+      border-color: var(--border-strong);
+    }
+
+    .drawer-body {
+      padding: 20px 22px 36px;
+      overflow-y: auto;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .drawer-section-title {
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .status-selector-group {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .status-opt-btn {
+      padding: 9px 10px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-base);
+      color: var(--text-secondary);
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .status-opt-btn.active-todo {
+      border-color: var(--status-todo);
+      color: var(--text-primary);
+      background: rgba(100, 116, 139, 0.2);
+    }
+    .status-opt-btn.active-doing {
+      border-color: var(--status-doing);
+      color: #fcd34d;
+      background: rgba(245, 158, 11, 0.16);
+    }
+    .status-opt-btn.active-done {
+      border-color: var(--status-done);
+      color: #6ee7b7;
+      background: rgba(16, 185, 129, 0.16);
+    }
+
+    .info-box {
+      background: var(--bg-base);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 14px;
+      font-size: 0.9rem;
+      color: var(--text-secondary);
+    }
+
+    .ai-box {
+      background: rgba(168, 85, 247, 0.08);
+      border: 1px solid rgba(168, 85, 247, 0.3);
+      border-radius: var(--radius-md);
+      padding: 14px;
+    }
+
+    .ai-box p {
+      font-size: 0.88rem;
+      color: #e9d5ff;
+      margin-bottom: 10px;
+    }
+
+    .prompt-block {
+      background: #090c10;
+      border: 1px solid rgba(168, 85, 247, 0.35);
+      border-radius: var(--radius-sm);
+      padding: 12px;
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      color: #d8b4fe;
+      white-space: pre-wrap;
+      line-height: 1.5;
+      margin-bottom: 10px;
+    }
+
+    .challenge-box {
+      background: rgba(16, 185, 129, 0.08);
+      border: 1px solid rgba(16, 185, 129, 0.28);
+      border-radius: var(--radius-md);
+      padding: 14px;
+      font-size: 0.88rem;
+      color: #a7f3d0;
+    }
+
+    .tags-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .tool-tag {
+      font-family: var(--font-mono);
+      font-size: 0.76rem;
+      background: var(--bg-base);
+      border: 1px solid var(--border-strong);
+      color: var(--text-primary);
+      padding: 4px 9px;
+      border-radius: 5px;
+    }
+
+    .notes-textarea {
+      width: 100%;
+      min-height: 100px;
+      background: var(--bg-base);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      color: var(--text-primary);
+      padding: 12px;
+      font-family: var(--font-sans);
+      font-size: 0.88rem;
+      resize: vertical;
+      outline: none;
+    }
+    .notes-textarea:focus {
+      border-color: var(--track-core);
+    }
+
+    /* =========================================================
+       MODAL DE CONFIRMAÇÃO & TOAST
+       ========================================================= */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.75);
+      z-index: 120;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .modal-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-lg);
+      padding: 22px;
+      max-width: 420px;
+      width: 100%;
+      box-shadow: var(--shadow-lg);
+    }
+
+    .modal-card h3 {
+      margin-bottom: 8px;
+      font-size: 1.1rem;
+    }
+
+    .modal-card p {
+      color: var(--text-secondary);
+      font-size: 0.9rem;
+      margin-bottom: 18px;
+    }
+
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--track-emb);
+      color: var(--text-primary);
+      padding: 11px 16px;
+      border-radius: var(--radius-md);
+      font-size: 0.86rem;
+      font-weight: 500;
+      z-index: 150;
+      box-shadow: var(--shadow-lg);
+      opacity: 0;
+      transform: translateY(12px);
+      pointer-events: none;
+      transition: all 0.25s ease;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* =========================================================
+       RESPONSIVIDADE
+       ========================================================= */
+    @media (max-width: 960px) {
+      .dashboard-panel {
+        grid-template-columns: 1fr;
+      }
+      .career-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 600px) {
+      .topics-grid {
+        grid-template-columns: 1fr;
+      }
+      .utility-actions {
+        width: 100%;
+      }
+      .utility-actions .btn {
+        flex: 1 1 auto;
+      }
+      .drawer {
+        max-width: 100%;
+      }
+    }
+
+    /* =========================================================
+       MODO DE IMPRESSÃO / SALVAR PDF (@media print)
+       ========================================================= */
+    @media print {
+      body {
+        background: #ffffff !important;
+        color: #111827 !important;
+        font-size: 11pt;
+      }
+      .utility-actions,
+      .nav-tabs-wrapper,
+      .filters-bar,
+      .pace-selector,
+      .drawer,
+      .drawer-backdrop,
+      .modal-overlay,
+      .toast {
+        display: none !important;
+      }
+      .top-header {
+        background: #ffffff !important;
+        border-bottom: 2px solid #111827 !important;
+        padding: 10px 0 !important;
+      }
+      .brand-subtitle,
+      .topic-summary,
+      .phase-meta,
+      .stat-pill,
+      .role-desc,
+      .project-box p,
+      .project-box li,
+      .qa-answer {
+        color: #374151 !important;
+      }
+      .dashboard-panel,
+      .topic-card,
+      .project-card,
+      .panel-card,
+      .qa-item,
+      .track-mini-card,
+      .project-box,
+      .role-item {
+        background: #ffffff !important;
+        border: 1px solid #d1d5db !important;
+        box-shadow: none !important;
+        break-inside: avoid;
+      }
+      .tab-panel {
+        display: block !important;
+        margin-bottom: 24px;
+      }
+      .qa-answer {
+        display: block !important;
+        padding-top: 8px !important;
+      }
+      .topics-grid {
+        grid-template-columns: 1fr 1fr !important;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- =========================================================
+       CABEÇALHO & DASHBOARD DE PROGRESSO
+       ========================================================= -->
+  <header class="top-header">
+    <div class="container">
+      <div class="header-top-row">
+        <div class="brand-area">
+          <div class="brand-badge">
+            <span>●</span> GUIA INTERATIVO DE CARREIRA &bull; EDIÇÃO 2026
+          </div>
+          <h1 class="brand-title">Roadmap TI 2026: Hardware, Sistemas Embarcados &amp; IA</h1>
+          <p class="brand-subtitle">
+            Trilha prática e técnica para conquistar sua vaga em TI unindo fundamentos sólidos, eletrônica, firmware C/C++/Rust, Embedded Linux e uso profissional de IA + Edge AI.
+          </p>
+        </div>
+
+        <div class="utility-actions">
+          <button class="btn btn-primary" id="btnPrint" title="Salvar como PDF ou imprimir">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9V2h12v7"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+            Imprimir / Salvar PDF
+          </button>
+          <button class="btn" id="btnExport" title="Baixar backup do seu progresso em JSON">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            Exportar JSON
+          </button>
+          <button class="btn" id="btnImportTrigger" title="Restaurar progresso de um arquivo JSON">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+            Importar JSON
+          </button>
+          <input type="file" id="importFileInput" accept=".json" class="hidden" />
+          <button class="btn btn-danger" id="btnReset" title="Zerar todo o progresso salvo">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/></svg>
+            Resetar
+          </button>
+        </div>
+      </div>
+
+      <!-- Dashboard de Progresso -->
+      <section class="dashboard-panel" aria-label="Dashboard de Progresso">
+        <div class="overall-progress-box">
+          <div class="progress-header-line">
+            <span class="progress-label">Progresso Geral do Roadmap</span>
+            <span class="progress-pct" id="overallPct">0%</span>
+          </div>
+          <div class="progress-bar-track">
+            <div class="progress-bar-fill" id="overallBar"></div>
+          </div>
+          <div class="stats-row">
+            <div class="stat-pills">
+              <span class="stat-pill"><span class="dot dot-done"></span> <strong id="countDone">0</strong> Dominados</span>
+              <span class="stat-pill"><span class="dot dot-doing"></span> <strong id="countDoing">0</strong> Estudando</span>
+              <span class="stat-pill"><span class="dot dot-todo"></span> <strong id="countTodo">23</strong> Pendentes</span>
+            </div>
+            <div class="pace-selector" role="group" aria-label="Ritmo de estudo">
+              <button class="pace-btn active" data-pace="20">Intensivo 20h/sem</button>
+              <button class="pace-btn" data-pace="10">Parcial 10h/sem</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="tracks-progress-grid" id="tracksProgressGrid">
+          <!-- Renderizado via JS -->
+        </div>
+      </section>
+    </div>
+  </header>
+
+  <!-- =========================================================
+       NAVEGAÇÃO EM 3 ABAS PRINCIPAIS
+       ========================================================= -->
+  <nav class="nav-tabs-wrapper" aria-label="Seções principais">
+    <div class="container">
+      <div class="nav-tabs">
+        <button class="tab-btn active" data-tab="roadmap">
+          <span>Roadmap Interativo</span>
+          <span class="tab-count">6 Fases &bull; 23 Tópicos</span>
+        </button>
+        <button class="tab-btn" data-tab="projects">
+          <span>Projetos de Portfólio</span>
+          <span class="tab-count">5 Projetos</span>
+        </button>
+        <button class="tab-btn" data-tab="career">
+          <span>Vaga &amp; Entrevistas</span>
+          <span class="tab-count">ATS + 14 Perguntas</span>
+        </button>
+      </div>
+    </div>
+  </nav>
+
+  <!-- =========================================================
+       CONTEÚDO PRINCIPAL
+       ========================================================= -->
+  <main class="container">
+
+    <!-- ABA 1: ROADMAP INTERATIVO -->
+    <section id="tab-roadmap" class="tab-panel">
+      <div class="filters-bar">
+        <div class="search-box">
+          <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          <input type="text" id="searchInput" placeholder="Buscar tópico, protocolo, ferramenta (ex: FreeRTOS, SPI, KiCad, TinyML)..." />
+        </div>
+        <select class="filter-select" id="filterTrack" aria-label="Filtrar por trilha">
+          <option value="all">Todas as Trilhas</option>
+          <option value="core">Core TI</option>
+          <option value="hw">Hardware &amp; Eletrônica</option>
+          <option value="emb">Sistemas Embarcados</option>
+          <option value="ai">IA &amp; Edge AI</option>
+          <option value="career">Carreira &amp; Vaga</option>
+        </select>
+        <select class="filter-select" id="filterPriority" aria-label="Filtrar por prioridade">
+          <option value="all">Todas as Prioridades</option>
+          <option value="Essencial">Essencial</option>
+          <option value="Diferencial 2026">Diferencial 2026</option>
+          <option value="Avançado">Avançado</option>
+        </select>
+        <select class="filter-select" id="filterStatus" aria-label="Filtrar por status">
+          <option value="all">Todos os Status</option>
+          <option value="todo">Não iniciado</option>
+          <option value="doing">Estudando</option>
+          <option value="done">Dominado</option>
+        </select>
+      </div>
+
+      <div class="total-estimate-banner" id="estimateBanner">
+        <!-- Preenchido via JS -->
+      </div>
+
+      <div id="roadmapContainer">
+        <!-- Fases e Cards renderizados via JS -->
+      </div>
+    </section>
+
+    <!-- ABA 2: PROJETOS DE PORTFÓLIO -->
+    <section id="tab-projects" class="tab-panel hidden">
+      <div class="section-intro">
+        <h2>Projetos de Portfólio "Prova de Trabalho"</h2>
+        <p>
+          Recrutadores de Sistemas Embarcados, Hardware e TI não contratam por lista de cursos — contratam por problemas reais resolvidos. Execute estes 5 projetos progressivos (todos possuem alternativa 100% simulada e gratuita para você começar hoje mesmo).
+        </p>
+      </div>
+      <div class="projects-list" id="projectsContainer">
+        <!-- Renderizado via JS -->
+      </div>
+    </section>
+
+    <!-- ABA 3: VAGA & ENTREVISTAS -->
+    <section id="tab-career" class="tab-panel hidden">
+      <div class="section-intro">
+        <h2>Estratégia de Contratação &amp; Preparação Técnica</h2>
+        <p>
+          Mapeie os cargos onde seu perfil híbrido (Software + Hardware + IA) tem menos concorrência e maior demanda, valide seu currículo contra filtros ATS e treine perguntas reais de entrevistas técnicas.
+        </p>
+      </div>
+
+      <div class="career-grid">
+        <div class="panel-card">
+          <h3>🎯 Mapa de Cargos-Alvo no Mercado Atual</h3>
+          <div class="roles-list" id="rolesContainer">
+            <!-- Renderizado via JS -->
+          </div>
+        </div>
+
+        <div class="panel-card">
+          <h3>✅ Checklist Acionável: Currículo ATS, GitHub &amp; LinkedIn</h3>
+          <div class="ats-checklist" id="atsChecklistContainer">
+            <!-- Renderizado via JS -->
+          </div>
+        </div>
+      </div>
+
+      <div class="panel-card">
+        <h3>🧠 Banco Interativo de Perguntas Técnicas de Entrevista</h3>
+        <div class="qa-filters" id="qaFilters">
+          <button class="qa-filter-btn active" data-cat="all">Todas (14)</button>
+          <button class="qa-filter-btn" data-cat="C & Memória">C &amp; Memória</button>
+          <button class="qa-filter-btn" data-cat="Hardware & Protocolos">Hardware &amp; Protocolos</button>
+          <button class="qa-filter-btn" data-cat="RTOS & Linux">RTOS &amp; Linux</button>
+          <button class="qa-filter-btn" data-cat="IA & Edge AI">IA &amp; Edge AI</button>
+        </div>
+        <div class="qa-list" id="qaContainer">
+          <!-- Renderizado via JS -->
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- =========================================================
+       DRAWER LATERAL DE DETALHES DO TÓPICO
+       ========================================================= -->
+  <div class="drawer-backdrop" id="drawerBackdrop"></div>
+  <aside class="drawer" id="topicDrawer" aria-hidden="true">
+    <div class="drawer-header">
+      <div>
+        <div class="topic-badges" id="drawerBadges" style="margin-bottom: 8px;"></div>
+        <h2 id="drawerTitle" style="font-size: 1.22rem; line-height: 1.3;"></h2>
+        <div id="drawerMeta" class="mono" style="font-size: 0.78rem; color: var(--text-muted); margin-top: 4px;"></div>
+      </div>
+      <button class="drawer-close" id="btnCloseDrawer" aria-label="Fechar painel">✕</button>
+    </div>
+
+    <div class="drawer-body">
+      <!-- Status -->
+      <div>
+        <div class="drawer-section-title">Status de Domínio</div>
+        <div class="status-selector-group" id="drawerStatusGroup">
+          <button class="status-opt-btn" data-status="todo">Não iniciado</button>
+          <button class="status-opt-btn" data-status="doing">Estudando</button>
+          <button class="status-opt-btn" data-status="done">Dominado</button>
+        </div>
+      </div>
+
+      <!-- Por que o mercado cobra -->
+      <div>
+        <div class="drawer-section-title">Por que o mercado cobra isso hoje</div>
+        <div class="info-box" id="drawerWhy"></div>
+      </div>
+
+      <!-- Checklist de Subtópicos -->
+      <div>
+        <div class="drawer-section-title">
+          <span>Checklist Técnico de Subtópicos</span>
+          <span id="drawerChecklistCount" class="mono">0/0</span>
+        </div>
+        <div class="ats-checklist" id="drawerSubtopics"></div>
+      </div>
+
+      <!-- Ferramentas e Simuladores -->
+      <div>
+        <div class="drawer-section-title">Ferramentas, Stacks &amp; Simuladores</div>
+        <div class="tags-wrap" id="drawerTools"></div>
+      </div>
+
+      <!-- Como usar IA -->
+      <div>
+        <div class="drawer-section-title">Como usar IA neste tópico (sem perder fundamentos)</div>
+        <div class="ai-box">
+          <p id="drawerAiStrategy"></p>
+          <div class="prompt-block" id="drawerAiPrompt"></div>
+          <button class="btn" id="btnCopyPrompt">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+            Copiar Prompt Técnico
+          </button>
+        </div>
+      </div>
+
+      <!-- Mini-desafio prático -->
+      <div>
+        <div class="drawer-section-title">Mini-Desafio de Validação ("Como saber que dominou")</div>
+        <div class="challenge-box" id="drawerChallenge"></div>
+      </div>
+
+      <!-- Anotações Pessoais -->
+      <div>
+        <div class="drawer-section-title">
+          <span>Suas Anotações Pessoais</span>
+          <span style="font-size: 0.7rem; color: var(--track-emb);">Salvo automaticamente</span>
+        </div>
+        <textarea id="drawerNotes" class="notes-textarea" placeholder="Anote links de datasheets, dúvidas, comandos úteis ou resultados de testes na bancada..."></textarea>
+      </div>
+    </div>
+  </aside>
+
+  <!-- =========================================================
+       MODAL DE CONFIRMAÇÃO DE RESET
+       ========================================================= -->
+  <div class="modal-overlay hidden" id="resetModal">
+    <div class="modal-card">
+      <h3>Resetar todo o progresso?</h3>
+      <p>Isso apagará todos os status de tópicos, checklists marcados e anotações pessoais salvas neste navegador. Recomendamos exportar um backup em JSON antes.</p>
+      <div class="modal-actions">
+        <button class="btn" id="btnCancelReset">Cancelar</button>
+        <button class="btn btn-danger" id="btnConfirmReset">Sim, resetar tudo</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST -->
+  <div class="toast" id="toast"></div>
+
+  <!-- =========================================================
+       JAVASCRIPT PURO (DADOS + ESTADO + RENDERIZAÇÃO)
+       ========================================================= -->
+  <script>
+    (function () {
+      'use strict';
+
+      /* ---------------------------------------------------------
+         CONFIGURAÇÃO DAS TRILHAS
+         --------------------------------------------------------- */
+      const TRACKS = {
+        core:   { label: 'Core TI',               color: '#38bdf8', bg: 'rgba(56, 189, 248, 0.14)' },
+        hw:     { label: 'Hardware & Eletrônica', color: '#f59e0b', bg: 'rgba(245, 158, 11, 0.14)' },
+        emb:    { label: 'Sistemas Embarcados',   color: '#10b981', bg: 'rgba(16, 185, 129, 0.14)' },
+        ai:     { label: 'IA & Edge AI',          color: '#a855f7', bg: 'rgba(168, 85, 247, 0.14)' },
+        career: { label: 'Carreira & Vaga',       color: '#f43f5e', bg: 'rgba(244, 63, 94, 0.14)' }
+      };
+
+      /* ---------------------------------------------------------
+         BASE DE DADOS DAS 6 FASES E 23 TÓPICOS
+         --------------------------------------------------------- */
+      const PHASES = [
+        { id: 0, code: 'FASE 0', title: 'Fundamentos de TI, Linux & Engenharia Base', desc: 'A base obrigatória de computação, redes e ferramentas profissionais.' },
+        { id: 1, code: 'FASE 1', title: 'Eletrônica, Arquitetura de Hardware & Bancada', desc: 'Entender o silício, sinais elétricos, instrumentação e esquemáticos.' },
+        { id: 2, code: 'FASE 2', title: 'Programação Baixo Nível & Sistemas Embarcados Bare-Metal', desc: 'C/C++/Rust sem sistema operacional, registradores e protocolos de barramento.' },
+        { id: 3, code: 'FASE 3', title: 'RTOS, Embedded Linux, Qualidade & Segurança', desc: 'Sistemas concorrentes, conectividade IoT segura, Linux embarcado e testes.' },
+        { id: 4, code: 'FASE 4', title: 'Uso Profissional de IA na Engenharia + Edge AI / TinyML', desc: 'IA como copiloto rigoroso e inferência de Machine Learning rodando no hardware.' },
+        { id: 5, code: 'FASE 5', title: 'Portfólio, Estratégia de Mercado & Conquista da Vaga', desc: 'Transformar conhecimento técnico em entrevistas e ofertas de emprego.' }
+      ];
+
+      const ROADMAP_TOPICS = [
+        // ==================== FASE 0 ====================
+        {
+          id: 't1', phase: 0, track: 'core', priority: 'Essencial', hours: 30,
+          title: '1. Lógica, Estruturas de Dados e Memória',
+          summary: 'Complexidade Big-O, stack vs heap, ponteiros, representação binária/hexadecimal e complemento de dois.',
+          why: 'Em entrevistas técnicas de TI e Embarcados, saber como dados vivem na memória RAM (stack vs heap, alinhamento, overflow de inteiros) separa quem apenas copia código de quem resolve bugs críticos em produção.',
+          subtopics: [
+            'Sistemas numéricos: binário, hexadecimal, octal e conversão mental rápida',
+            'Complemento de dois, inteiros com/sem sinal (uint8_t, int32_t) e overflow',
+            'Stack vs Heap: alocação estática, ciclo de vida e fragmentação de memória',
+            'Estruturas essenciais: arrays, ring buffers (filas circulares), listas ligadas e tabelas hash',
+            'Análise de complexidade de tempo e espaço (Big-O) aplicada a código real'
+          ],
+          tools: ['GCC / Clang', 'Compiler Explorer (Godbolt)', 'Python Tutor', 'Valgrind'],
+          aiStrategy: 'Use a IA para visualizar mapas de memória em ASCII e gerar exercícios de trace manual de ponteiros e operações binárias, conferindo sua resposta antes de olhar o gabarito.',
+          aiPrompt: 'Atue como engenheiro sênior de sistemas. Crie 5 exercícios práticos envolvendo complemento de dois, overflow de int16_t e diferença entre stack e heap em C. Não me dê as respostas ainda; aguarde minha tentativa e corrija com explicação de baixo nível.',
+          challenge: 'Implemente um Ring Buffer (buffer circular) de tamanho fixo em C sem usar malloc(), com funções push() e pop() seguras contra overflow, e valide com casos de borda.'
+        },
+        {
+          id: 't2', phase: 0, track: 'core', priority: 'Essencial', hours: 25,
+          title: '2. Linux & Terminal na Prática',
+          summary: 'Filesystem, permissões, processos, systemd, bash scripting, SSH, redes TCP/IP, DNS, portas e análise de pacotes.',
+          why: 'Quase toda infraestrutura de TI, servidores IoT, toolchains de compilação cruzada e placas embarcadas (Raspberry Pi, gateways industriais) rodam Linux. Fluência no terminal multiplica sua produtividade.',
+          subtopics: [
+            'Hierarquia de diretórios (/dev, /proc, /sys, /etc), permissões (chmod/chown) e usuários',
+            'Gerenciamento de processos (ps, top/htop, kill) e serviços com systemd (journalctl)',
+            'Bash scripting: pipes, redirecionamento, grep, awk, sed e automação de rotinas',
+            'SSH, chaves públicas/privadas, SCP/RSYNC e acesso remoto a dispositivos',
+            'Redes na prática: IP, máscara, DNS, portas (ss/netstat), ping, curl e captura básica com tcpdump/Wireshark'
+          ],
+          tools: ['Ubuntu / WSL2', 'Bash / Zsh', 'tmux', 'Wireshark / tcpdump', 'Docker (básico)'],
+          aiStrategy: 'Peça à IA para explicar comandos complexos de terminal flag por flag (ex: flags do systemd ou tcpdump) em vez de apenas colar comandos que você não entende.',
+          aiPrompt: 'Explique detalhadamente como diagnosticar um serviço Linux que falha ao iniciar via systemd e não responde na porta TCP 1883. Liste os comandos exatos (systemctl, journalctl, ss, tcpdump) e o que observar na saída de cada um.',
+          challenge: 'Crie um script Bash que monitora o uso de CPU/RAM e status de um serviço, registra alertas com timestamp em log e roda automaticamente via systemd timer ou cron.'
+        },
+        {
+          id: 't3', phase: 0, track: 'core', priority: 'Essencial', hours: 15,
+          title: '3. Git, GitHub & Engenharia Colaborativa',
+          summary: 'Branching, rebase vs merge, Pull Requests, Conventional Commits e GitHub Actions CI básico.',
+          why: 'Nenhuma empresa contrata quem não sabe versionar código em equipe. Ter um pipeline de CI compilando seu firmware ou código automaticamente no GitHub impressiona imediatamente em processos seletivos.',
+          subtopics: [
+            'Fluxo diário: add, commit, status, diff, log, stash e resolução de conflitos',
+            'Branches, Pull Requests, code review e diferença prática entre merge e rebase',
+            'Conventional Commits (feat:, fix:, docs:) e versionamento semântico (SemVer)',
+            'Uso de .gitignore adequado para projetos C/C++, KiCad e Python',
+            'GitHub Actions: criar workflow de CI que compila código e roda testes a cada push'
+          ],
+          tools: ['Git CLI', 'GitHub', 'GitHub Actions', 'VS Code Git Graph'],
+          aiStrategy: 'Use a IA para gerar templates de GitHub Actions (CI) para compilar projetos C/CMake ou ESP-IDF e para simular cenários de conflito de merge.',
+          aiPrompt: 'Crie um arquivo .github/workflows/ci.yml para um projeto em C usando CMake e GCC no Ubuntu que compila o código com flags -Wall -Wextra -Werror e executa os testes unitários automaticamente em cada Pull Request.',
+          challenge: 'Configure um repositório no GitHub com proteção de branch, faça uma feature em branch separada, abra um PR e faça o GitHub Actions validar o build automaticamente.'
+        },
+        {
+          id: 't4', phase: 0, track: 'core', priority: 'Essencial', hours: 25,
+          title: '4. Redes, APIs & Bancos de Dados',
+          summary: 'HTTP/REST, WebSockets, MQTT, SQL/PostgreSQL, SQLite e formatos JSON/Protobuf para conectar hardware à nuvem.',
+          why: 'Hardware isolado raramente gera valor sozinho hoje. Empresas precisam de profissionais que consigam levar dados do sensor até uma API, armazenar em banco de dados e exibir em dashboards.',
+          subtopics: [
+            'Modelo cliente-servidor, HTTP (métodos, status codes, headers) e APIs REST',
+            'Comunicação em tempo real: WebSockets e protocolo MQTT (broker, tópicos, QoS)',
+            'Serialização de dados: JSON legível vs Protocol Buffers (Protobuf) compacto',
+            'SQL essencial: modelagem relacional, SELECT, JOIN, índices em PostgreSQL e SQLite',
+            'Construção de uma API simples em Python (FastAPI) ou Node.js para receber telemetria'
+          ],
+          tools: ['FastAPI (Python)', 'Mosquitto (MQTT)', 'PostgreSQL / SQLite', 'Postman / Insomnia / curl'],
+          aiStrategy: 'Use a IA para gerar schemas SQL otimizados para séries temporais de sensores e payloads JSON/Protobuf de teste para validar sua API.',
+          aiPrompt: 'Modele uma tabela PostgreSQL para armazenar leituras de telemetria de 500 dispositivos IoT (device_id, timestamp, temperatura, vibracao_rms, bateria). Inclua índices adequados e uma query para buscar a média da última hora por dispositivo.',
+          challenge: 'Suba um broker MQTT local (Mosquitto), publique dados JSON simulando um sensor e crie um script Python que consome os dados e grava em um banco SQLite.'
+        },
+        {
+          id: 't5', phase: 0, track: 'core', priority: 'Essencial', hours: 20,
+          title: '5. Inglês Técnico & Leitura de Documentação',
+          summary: 'Leitura eficiente de datasheets, reference manuals, erratas de silício e RFCs sem depender de tutoriais.',
+          why: 'Datasheets de microcontroladores (STM32, ESP32, sensores) têm 500 a 1500 páginas em inglês. Quem sabe achar um registrador ou tabela de timing direto na fonte resolve problemas que tutoriais do YouTube não cobrem.',
+          subtopics: [
+            'Anatomia de um Datasheet: Absolute Maximum Ratings, Electrical Characteristics e Pinout',
+            'Diferença entre Datasheet (elétrico/físico) e Reference Manual (registradores/periféricos)',
+            'Leitura de Diagramas de Tempo (Timing Diagrams) para barramentos digitais',
+            'Consulta a Erratas (bugs conhecidos de hardware documentados pelo fabricante)',
+            'Vocabulário técnico de engenharia em inglês para leitura e escrita de issues/PRs'
+          ],
+          tools: ['Datasheets ST / Espressif / Bosch', 'Anki (vocabulário técnico)', 'PDF Readers com busca'],
+          aiStrategy: 'Use a IA como tutor de leitura: cole um parágrafo denso de um datasheet em inglês e peça para explicar o impacto elétrico/de firmware daquela especificação.',
+          aiPrompt: 'Vou colar um trecho da seção Electrical Characteristics do datasheet de um sensor I2C. Explique o que significam VIH, VIL, IOL e o tempo tSU;DAT na prática ao escolher resistores pull-up e configurar o clock do MCU.',
+          challenge: 'Baixe o datasheet do sensor BME280 (ou MPU6050) e encontre sem tutoriais: tensão máxima absoluta, endereço I2C padrão, registrador WHO_AM_I / chip_id e sequência de leitura.'
+        },
+
+        // ==================== FASE 1 ====================
+        {
+          id: 't6', phase: 1, track: 'hw', priority: 'Essencial', hours: 30,
+          title: '6. Eletrônica Analógica & Digital Essencial',
+          summary: 'Lei de Ohm/Kirchhoff, divisores de tensão, pull-up/pull-down, desacoplamento, MOSFETs, diodos, portas lógicas, ADC/DAC e PWM.',
+          why: 'Um engenheiro de embarcados que não entende eletrônica queima placas, sofre com ruído em sensores e não sabe por que um botão lê valores aleatórios (pino flutuante).',
+          subtopics: [
+            'Lei de Ohm, potência dissipada, Leis de Kirchhoff e divisores de tensão resistivos',
+            'Resistores de pull-up e pull-down (internos vs externos) e debounce de botões',
+            'Capacitores de desacoplamento (100nF próximo ao VCC) e filtros RC passa-baixa',
+            'Transistores BJT e MOSFET (canal N/P) usados como chave para acionar cargas/relés',
+            'Diodos de proteção (flyback em cargas indutivas, ESD/TVS) e níveis lógicos (3.3V vs 5V)',
+            'Conceitos de ADC (resolução em bits, taxa de amostragem), DAC e modulação PWM'
+          ],
+          tools: ['Falstad Circuit Simulator (grátis)', 'LTspice', 'Tinkercad Circuits', 'Wokwi'],
+          aiStrategy: 'Peça à IA para conferir seus cálculos de dimensionamento de resistores, queda de tensão e dissipação térmica, sempre pedindo o passo a passo da fórmula.',
+          aiPrompt: 'Preciso acionar uma solenóide de 12V / 500mA usando um pino GPIO de 3.3V de um ESP32. Explique o circuito completo com MOSFET canal N logic-level, resistor de gate, resistor pull-down e diodo flyback, justificando cada componente.',
+          challenge: 'Simule no Falstad um circuito de acionamento de motor DC 12V com MOSFET controlado por sinal 3.3V, incluindo diodo flyback, e observe o pico de tensão sem vs com o diodo.'
+        },
+        {
+          id: 't7', phase: 1, track: 'hw', priority: 'Essencial', hours: 25,
+          title: '7. Arquitetura de Computadores & Microcontroladores',
+          summary: 'CPU, registradores, mapa de memória Flash/SRAM/Periféricos, barramentos, endianness, NVIC/interrupções, DMA, clocks e baixo consumo.',
+          why: 'Programar bare-metal exige entender o que acontece dentro do chip: por que uma interrupção trava o sistema, como o DMA transfere dados sem gastar CPU e como economizar bateria.',
+          subtopics: [
+            'Arquitetura Harvard vs Von Neumann e organização de registradores da CPU (ARM Cortex-M / RISC-V)',
+            'Mapa de memória: Flash (código/const), SRAM (variáveis/stack) e Memory-Mapped I/O (periféricos)',
+            'Endianness (Little-Endian vs Big-Endian) e impacto na transmissão de protocolos',
+            'Interrupções (ISR), tabela de vetores, prioridades (NVIC) e latência de interrupção',
+            'DMA (Direct Memory Access): transferências periférico-memória sem intervenção da CPU',
+            'Árvore de Clock (PLL, prescalers) e modos de baixo consumo (Sleep, Stop, Deep Sleep)'
+          ],
+          tools: ['ARM Cortex-M Reference Manual', 'STM32CubeMX (Clock Tree)', 'Renode'],
+          aiStrategy: 'Peça analogias visuais e diagramas em texto para entender o fluxo de uma interrupção (empilhamento de contexto) e o funcionamento do DMA.',
+          aiPrompt: 'Explique passo a passo o que ocorre no hardware de um ARM Cortex-M4 quando uma interrupção externa (EXTI) dispara: salvamento de registradores na stack, busca na Vector Table, execução da ISR e retorno (EXC_RETURN).',
+          challenge: 'Desenhe o mapa de memória simplificado de um microcontrolador (ex: STM32F4 ou ESP32) indicando onde ficam o código compilado, variáveis globais inicializadas (.data), não-inicializadas (.bss), Heap, Stack e registradores de GPIO.'
+        },
+        {
+          id: 't8', phase: 1, track: 'hw', priority: 'Essencial', hours: 20,
+          title: '8. Instrumentação & Diagnóstico de Hardware',
+          summary: 'Multímetro, fonte de bancada, analisador lógico barato (Saleae clone + PulseView/Sigrok), osciloscópio, soldagem e ESD.',
+          why: 'Quando o sensor não responde, o problema pode ser código, solda fria, alimentação caindo ou fio invertido. Saber medir sinais reais reduz horas de debug para minutos.',
+          subtopics: [
+            'Multímetro: medição de tensão, continuidade (curto-circuito), resistência e corrente em série',
+            'Fonte de bancada com limitação de corrente (evitando queimar protótipos novos)',
+            'Analisador Lógico de baixo custo (8 canais 24MHz) com software gratuito PulseView/Sigrok',
+            'Osciloscópio: trigger, base de tempo, ruído na alimentação (ripple) e sinais analógicos',
+            'Soldagem básica THT/SMD (temperatura, fluxo, malha dessoldadora) e cuidados contra ESD'
+          ],
+          tools: ['PulseView / Sigrok (grátis)', 'Multímetro Digital', 'Analisador Lógico 24MHz', 'Ferro de solda'],
+          aiStrategy: 'Descreva os sintomas elétricos medidos na bancada para a IA ajudar a montar uma árvore de hipóteses de diagnóstico (troubleshooting sistemático).',
+          aiPrompt: 'Meu microcontrolador reinicia toda vez que o módulo Wi-Fi transmite. No multímetro a tensão marca 3.28V, mas não tenho osciloscópio. Crie um checklist de diagnóstico de hardware para investigar queda de tensão (brownout) e desacoplamento.',
+          challenge: 'Use o PulseView (com arquivo de captura de exemplo caso ainda não tenha o hardware) para decodificar um sinal UART ou I2C e identificar a taxa de baud/clock e os bytes trafegados.'
+        },
+        {
+          id: 't9', phase: 1, track: 'hw', priority: 'Diferencial 2026', hours: 25,
+          title: '9. Leitura de Esquemáticos & PCB com KiCad',
+          summary: 'Interpretação de circuitos, pinout, criação de esquemático simples, layout 2 camadas, trilhas de alimentação/GND e arquivos Gerber.',
+          why: 'Mesmo que sua vaga seja focada em firmware, saber abrir um esquemático no KiCad para checar qual pino vai em qual resistor — e conseguir projetar uma placa simples — coloca você muito acima da média.',
+          subtopics: [
+            'Leitura de esquemáticos comerciais (ex: placa dev ESP32 ou STM32 Nucleo)',
+            'Criação de esquemático no KiCad: símbolos, labels, ERC (Electrical Rules Check)',
+            'Associação de footprints e noções de componentes SMD (0805, 0603, SOT-23, QFN)',
+            'Layout de PCB 2 camadas: posicionamento, plano de GND (ground plane) e largura de trilhas',
+            'DRC (Design Rules Check), visualização 3D e geração de arquivos Gerber + BOM para fabricação'
+          ],
+          tools: ['KiCad 8/9 (100% gratuito)', 'JLCPCB / PCBWay (visualizador Gerber)', 'SnapMagic / UltraLibrarian'],
+          aiStrategy: 'Use a IA para revisar sua lista de verificação (checklist de design review) de esquemático e PCB antes de exportar os Gerbers.',
+          aiPrompt: 'Crie um checklist técnico de revisão (Design Review) para uma PCB de 2 camadas baseada em ESP32-S3 com USB-C, regulador LDO 3.3V e conector I2C, destacando erros comuns de iniciantes.',
+          challenge: 'Projete no KiCad uma mini-placa 2 camadas com regulador 5V->3.3V, LED indicador, botão de reset e header I2C, passando 100% no ERC e DRC e exportando os arquivos Gerber.'
+        },
+
+        // ==================== FASE 2 ====================
+        {
+          id: 't10', phase: 2, track: 'emb', priority: 'Essencial', hours: 40,
+          title: '10. Linguagem C Moderna para Embarcados',
+          summary: 'C99/C11, ponteiros e ponteiros de função, manipulação bitwise, volatile/const/static, structs/padding e memória determinística.',
+          why: 'C continua sendo a língua franca do mercado de sistemas embarcados. 90% dos testes técnicos de firmware cobram manipulação de bits, ponteiros e o uso correto de volatile.',
+          subtopics: [
+            'Tipos de tamanho fixo (<stdint.h>: uint8_t, uint32_t) e <stdbool.h>',
+            'Operadores bitwise (&, |, ^, ~, <<, >>) para setar, limpar e testar bits de registradores',
+            'Ponteiros, aritmética de ponteiros, const correctness e ponteiros de função (callbacks/FSM)',
+            'Qualificadores críticos: volatile (evitar otimização indevida), static (escopo e duração) e extern',
+            'Structs, unions, bitfields, alinhamento de memória (padding) e riscos de __attribute__((packed))',
+            'Boas práticas: evitar malloc() em runtime, máquinas de estado finitas (FSM) e modularização (.h/.c)'
+          ],
+          tools: ['GCC / ARM-GCC', 'CMake / Make', 'Clang-Format', 'Cppcheck', 'Wokwi'],
+          aiStrategy: 'Peça à IA para fazer code review rigoroso do seu código C procurando Undefined Behavior (UB), race conditions, vazamentos e problemas de portabilidade.',
+          aiPrompt: 'Faça um code review rigoroso no código C embarcado abaixo como se fosse um avaliador de MISRA-C. Aponte riscos de Undefined Behavior, falta de volatile, problemas de alinhamento e sugira refatorações seguras.',
+          challenge: 'Escreva em C uma biblioteca modular de Máquina de Estados Finita (FSM) usando ponteiros de função e uma macro/função inline segura para manipular bits de um registrador simulado de 32 bits.'
+        },
+        {
+          id: 't11', phase: 2, track: 'emb', priority: 'Diferencial 2026', hours: 30,
+          title: '11. C++ Embarcado & Panorama Rust no_std',
+          summary: 'C++ moderno sem overhead (RAII, constexpr, templates, namespaces) e noções práticas de Rust embarcado (Embassy/HAL).',
+          why: 'Projetos novos de médio/grande porte migram cada vez mais para C++ moderno (sem exceptions/RTTI) e Rust embarcado pela segurança de memória em tempo de compilação.',
+          subtopics: [
+            'C++ para embarcados: classes, namespaces, referências e RAII (ex: lock automático de mutex)',
+            'Zero-cost abstractions: constexpr, enum class, templates básicos e desativação de RTTI/Exceptions',
+            'Diferenças de footprint (Flash/RAM) entre C e C++ bem escrito',
+            'Panorama Rust no_std: ownership, borrow checker e segurança de concorrência sem Garbage Collector',
+            'Ecossistema Rust embarcado: embedded-hal, probe-rs e programação assíncrona com Embassy'
+          ],
+          tools: ['arm-none-eabi-g++', 'Rust / Cargo / probe-rs', 'Embassy', 'Compiler Explorer'],
+          aiStrategy: 'Use a IA para traduzir um driver simples escrito em C para C++ moderno (RAII) e para Rust no_std, comparando como cada linguagem previne bugs.',
+          aiPrompt: 'Pegue um driver simples de LED/GPIO em C e reescreva em C++17 embarcado (sem alocação dinâmica e sem exceptions) usando RAII e constexpr. Explique por que o binário gerado tem praticamente o mesmo tamanho.',
+          challenge: 'Crie uma classe C++ (ou struct Rust) que encapsula um periférico GPIO garantindo em tempo de compilação que um pino configurado como entrada não possa chamar o método write().'
+        },
+        {
+          id: 't12', phase: 2, track: 'emb', priority: 'Essencial', hours: 35,
+          title: '12. Microcontroladores na Prática (STM32, ESP32, RP2040)',
+          summary: 'GPIO, Timers, PWM, ADC, Watchdog, Flash interna e desenvolvimento real ou simulado em Wokwi/Renode.',
+          why: 'Sair do "Arduino delay()" e dominar frameworks profissionais (ESP-IDF, STM32 HAL/LL, Pico SDK) é o divisor de águas entre hobbista e engenheiro contratável.',
+          subtopics: [
+            'Configuração de ambiente profissional: VS Code + ESP-IDF ou STM32CubeIDE / CMake',
+            'GPIO com interrupções externas (EXTI) e temporização não-bloqueante com Hardware Timers',
+            'Geração de PWM por hardware (controle de brilho/servo) e leitura de ADC (polling vs DMA)',
+            'Watchdog Timer (IWDG/WWDG) para recuperação automática de travamentos em campo',
+            'Armazenamento não-volátil na Flash interna / NVS para salvar configurações',
+            'Simulação sem hardware físico: Wokwi (ESP32/RP2040/STM32) e Renode'
+          ],
+          tools: ['ESP-IDF', 'STM32CubeIDE / CubeMX', 'Wokwi (grátis no navegador)', 'PlatformIO'],
+          aiStrategy: 'Use a IA para navegar na documentação da API (ex: ESP-IDF v5.x) e entender códigos de erro (esp_err_t), sempre verificando se a função sugerida existe na sua versão do SDK.',
+          aiPrompt: 'No ESP-IDF v5, mostre como configurar um Hardware Timer (gptimer) para disparar a cada 10ms e sinalizar uma flag/notificação sem usar vTaskDelay dentro de uma ISR. Liste os headers necessários.',
+          challenge: 'No Wokwi (ou placa real), crie um firmware em ESP-IDF ou STM32 HAL que lê um potenciômetro via ADC, controla o brilho de um LED via PWM por hardware e usa um botão com interrupção para alternar modos — zero uso de delay().'
+        },
+        {
+          id: 't13', phase: 2, track: 'emb', priority: 'Essencial', hours: 30,
+          title: '13. Protocolos de Comunicação Embarcada',
+          summary: 'UART, SPI, I2C (timing, pull-ups, endereçamento, debug) + noções de CAN/CAN-FD e RS-485/Modbus.',
+          why: 'Sistemas embarcados conversam o tempo todo com sensores, displays, memórias e outros módulos. Dominar UART, SPI e I2C é obrigatório; conhecer CAN e Modbus abre portas na indústria e setor automotivo.',
+          subtopics: [
+            'UART: assíncrono, baud rate, start/stop bits, paridade, framing e recepção por interrupção/DMA',
+            'I2C: SDA/SCL open-drain, resistores pull-up, endereçamento 7-bit, ACK/NACK e clock stretching',
+            'SPI: full-duplex, MOSI/MISO/SCLK/CS, modos de polaridade/fase (CPOL/CPHA) e alta velocidade',
+            'Debug de barramento: identificar NACK, endereço errado ou CPOL/CPHA invertido no analisador lógico',
+            'Protocolos industriais/automotivos: RS-485 (diferencial), Modbus RTU e barramento CAN / CAN-FD'
+          ],
+          tools: ['PulseView / Sigrok', 'Wokwi (Logic Analyzer virtual)', 'Sensores BME280 / MPU6050 / OLED SSD1306'],
+          aiStrategy: 'Use a IA para gerar parsers de protocolo robustos (com checksum/CRC) e tabelas de comparação rápida entre modos SPI ou frames Modbus.',
+          aiPrompt: 'Estou lendo um sensor via I2C mas recebo NACK no primeiro byte. Liste as 6 causas mais comuns de NACK em I2C (hardware e firmware) em ordem de probabilidade e como testar cada uma.',
+          challenge: 'Escreva um driver do zero (sem biblioteca pronta de terceiros) para ler temperatura/aceleração de um sensor I2C (ex: MPU6050 ou BME280 no Wokwi) consultando diretamente o mapa de registradores do datasheet.'
+        },
+
+        // ==================== FASE 3 ====================
+        {
+          id: 't14', phase: 3, track: 'emb', priority: 'Essencial', hours: 30,
+          title: '14. RTOS na Prática (FreeRTOS & Zephyr)',
+          summary: 'Tasks, scheduler preemptivo, queues, semáforos, mutexes, inversão de prioridade, timers e análise de stack overflow.',
+          why: 'Quando um dispositivo precisa ler sensores, manter Wi-Fi/BLE ativo, atualizar tela e rodar IA ao mesmo tempo, um super-loop bare-metal não escala. FreeRTOS e Zephyr são padrão de mercado.',
+          subtopics: [
+            'Conceitos de Tempo Real (Hard vs Soft Real-Time) e Scheduler Preemptivo baseado em prioridades',
+            'Criação de Tasks, estados (Running, Ready, Blocked, Suspended) e dimensionamento de Stack',
+            'Comunicação segura entre tasks: Queues (filas), Stream Buffers e Task Notifications',
+            'Sincronização: Semáforos binários/contadores vs Mutexes (herança de prioridade contra inversão)',
+            'Boas práticas em ISRs: uso obrigatório de funções *FromISR() e processamento diferido',
+            'Detecção de Stack Overflow, Deadlocks e introdução ao ecossistema Zephyr RTOS'
+          ],
+          tools: ['FreeRTOS (embutido no ESP-IDF / STM32)', 'Zephyr RTOS', 'Tracealyzer / SystemView'],
+          aiStrategy: 'Descreva sua arquitetura de tasks para a IA e peça para ela caçar possíveis deadlocks, race conditions e inversões de prioridade.',
+          aiPrompt: 'Tenho 3 tasks no FreeRTOS: LeituraSensor (prio 3), EnvioMQTT (prio 2) e DisplayOLED (prio 1). Ambas LeituraSensor e DisplayOLED acessam o mesmo barramento I2C. Projete a sincronização usando Mutex e Queue sem risco de inversão de prioridade ou deadlock.',
+          challenge: 'Implemente no ESP32 (Wokwi ou placa) um sistema FreeRTOS com 3 tasks: produtor (lê sensor a cada 200ms), consumidor (envia via Queue para serial/log) e monitor (reporta o stack high-water mark de cada task).'
+        },
+        {
+          id: 't15', phase: 3, track: 'emb', priority: 'Essencial', hours: 25,
+          title: '15. Conectividade IoT & Telemetria Segura',
+          summary: 'Wi-Fi, BLE/GATT, LoRaWAN, MQTT sobre TLS, provisionamento e arquitetura Edge-to-Cloud com resiliência offline.',
+          why: 'Dispositivos conectados representam grande parte das vagas de embarcados hoje. Saber lidar com quedas de internet, reconexão exponencial e criptografia TLS diferencia firmware amador de produto comercial.',
+          subtopics: [
+            'Wi-Fi em MCUs: modos STA/AP, reconexão automática com exponential backoff e provisionamento',
+            'Bluetooth Low Energy (BLE): GAP, GATT, Services, Characteristics e Notify vs Read',
+            'Noções de LPWAN: LoRa / LoRaWAN para longas distâncias e baixo consumo',
+            'MQTT sobre TLS (porta 8883): certificados CA, autenticação e Last Will and Testament (LWT)',
+            'Resiliência offline: armazenar leituras em buffer/Flash quando a rede cai e sincronizar depois'
+          ],
+          tools: ['ESP-IDF (Wi-Fi/NimBLE)', 'HiveMQ / EMQX / Mosquitto', 'nRF Connect (app BLE)'],
+          aiStrategy: 'Use a IA para projetar a máquina de estados de reconexão de rede e validar estruturas de tópicos MQTT escaláveis.',
+          aiPrompt: 'Projete uma convenção de tópicos MQTT e payload JSON para uma frota de 1000 sensores industriais, incluindo telemetria, comandos remotos (RPC), status online/offline via LWT e resposta de ACK.',
+          challenge: 'Conecte um ESP32 (real ou Wokwi) a um broker MQTT público com TLS, publique telemetria a cada 5s e implemente LWT para que o broker avise automaticamente se o dispositivo cair.'
+        },
+        {
+          id: 't16', phase: 3, track: 'emb', priority: 'Diferencial 2026', hours: 35,
+          title: '16. Embedded Linux (SBCs, Buildroot & Yocto)',
+          summary: 'Boot process (U-Boot/Kernel/RootFS), cross-compilation, Device Tree básico, libgpiod e introdução a Buildroot/Yocto.',
+          why: 'Vagas de Embedded Linux costumam pagar acima da média do mercado de TI. Saber como o Linux sobe em uma placa ARM e como compilar uma imagem customizada é um diferencial gigantesco.',
+          subtopics: [
+            'Os 4 pilares do Embedded Linux: Toolchain, Bootloader (U-Boot), Kernel Linux e Root Filesystem',
+            'Cross-compilation: compilar código C/C++ no PC x86_64 para rodar em ARM (aarch64/armhf)',
+            'Device Tree (.dts/.dtb): como o hardware é descrito para o Kernel Linux',
+            'Acesso a hardware em user-space: libgpiod (substituindo sysfs legado), spidev e i2c-dev',
+            'Introdução prática ao Buildroot (gerar imagem Linux enxuta) e conceitos do Yocto Project (recipes/layers)'
+          ],
+          tools: ['Raspberry Pi / QEMU (emulador grátis)', 'Buildroot', 'Yocto Project', 'arm-linux-gnueabihf-gcc'],
+          aiStrategy: 'Use a IA para decifrar logs de boot do Kernel (dmesg) e erros de compilação cruzada ou sintaxe de Device Tree.',
+          aiPrompt: 'Explique a diferença entre compilar uma imagem Embedded Linux com Buildroot vs Yocto Project. Em seguida, mostre como testar uma imagem Buildroot ARM usando QEMU sem precisar de uma placa física.',
+          challenge: 'Use o Buildroot no Linux/WSL2 para gerar uma imagem mínima para QEMU ARM, dê boot no emulador e execute um binário "Hello Embedded Linux" cross-compilado por você.'
+        },
+        {
+          id: 't17', phase: 3, track: 'emb', priority: 'Diferencial 2026', hours: 25,
+          title: '17. Debugging Profissional, Testes & Firmware Seguro',
+          summary: 'GDB, OpenOCD, SWD/JTAG, testes unitários fora do hardware (Unity/Ceedling), Bootloaders, OTA com rollback e Secure Boot.',
+          why: 'Empresas maduras não aceitam "debug com printf" como única ferramenta. Testes unitários automatizados e atualização OTA segura evitam recalls milionários de hardware.',
+          subtopics: [
+            'Debugging por hardware via SWD/JTAG: breakpoints, watchpoints, backtrace e inspeção de registradores com GDB + OpenOCD',
+            'Testes unitários no host (PC) sem hardware: Unity, Ceedling e Mocking de periféricos (CMock)',
+            'Arquitetura de Bootloader e tabela de partições (Factory, OTA_0, OTA_1)',
+            'Atualização OTA (Over-The-Air) segura com verificação de integridade e rollback automático',
+            'Fundamentos de segurança: Secure Boot, Flash Encryption e assinatura criptográfica de firmware'
+          ],
+          tools: ['GDB / OpenOCD', 'ST-Link / J-Link / Esp-Prog', 'Unity / Ceedling', 'GitHub Actions'],
+          aiStrategy: 'Use a IA para gerar casos de teste unitários (incluindo edge cases) em Unity para suas funções puras de C, acelerando a cobertura de testes.',
+          aiPrompt: 'Escreva testes unitários usando o framework Unity (C) para uma função que faz parse de um pacote binário UART com cabeçalho 0xAA, tamanho, payload e CRC-8. Inclua testes para pacote corrompido, tamanho inválido e buffer nulo.',
+          challenge: 'Desacople a lógica de negócio de um projeto seu do hardware (criando uma camada HAL) e rode pelo menos 8 testes unitários com Unity no seu PC via GitHub Actions.'
+        },
+
+        // ==================== FASE 4 ====================
+        {
+          id: 't18', phase: 4, track: 'ai', priority: 'Essencial', hours: 20,
+          title: '18. IA como Copiloto de Engenharia (Sem Vibe Coding)',
+          summary: 'Fluxo rigoroso com LLMs/agentes para resumir datasheets, gerar boilerplate/testes e revisar bugs — sempre com verificação determinística.',
+          why: 'Em 2026, empresas esperam que você use IA para entregar mais rápido, mas rejeitam quem cola código que não entende. O diferencial é combinar velocidade de IA com rigor de engenharia.',
+          subtopics: [
+            'Engenharia de contexto: fornecer trechos exatos do datasheet, versão do SDK e restrições de RAM/Flash',
+            'Resumo e extração de tabelas de registradores de datasheets de 800+ páginas com validação cruzada',
+            'Geração assistida de boilerplate (drivers, CMakeLists, mocks de teste) seguida de revisão linha a linha',
+            'Uso de agentes CLI / IDE para refatoração e análise estática, mantendo testes determinísticos como juiz',
+            'Identificação de alucinações comuns de IA em embarcados (registradores inexistentes, APIs antigas)'
+          ],
+          tools: ['LLMs Técnicos', 'Agentes CLI / IDE', 'Compilador com -Wall -Werror', 'Testes Unitários'],
+          aiStrategy: 'Estabeleça a regra de ouro: nunca aceite código gerado por IA sem compilar com warnings máximos, entender cada linha e validar com um teste unitário ou captura de sinal.',
+          aiPrompt: 'Vou te passar a tabela de registradores do datasheet do sensor X. Gere apenas o arquivo header (.h) com as definições de endereços e máscaras de bits usando uint8_t, sem inventar nenhum registrador que não esteja no texto fornecido.',
+          challenge: 'Pegue um datasheet real em PDF, use IA para gerar o skeleton de um driver C + testes unitários, encontre propositalmente (ou corrija) qualquer inconsistência comparando com o PDF original.'
+        },
+        {
+          id: 't19', phase: 4, track: 'ai', priority: 'Diferencial 2026', hours: 25,
+          title: '19. Integração de IA & Automação com Sistemas',
+          summary: 'APIs de LLMs com Structured Outputs (JSON Schema), RAG sobre manuais técnicos e dashboards inteligentes de telemetria.',
+          why: 'Conectar dados reais de sensores/logs de hardware a pipelines de IA (ex: diagnóstico automático de falhas em máquinas industriais) cria soluções de alto valor comercial.',
+          subtopics: [
+            'Consumo de APIs de LLMs via Python com Structured Outputs (respostas garantidas em JSON Schema)',
+            'RAG (Retrieval-Augmented Generation) aplicado a manuais técnicos e logs de manutenção',
+            'Automação de alertas: transformar séries temporais de sensores em relatórios acionáveis',
+            'Custos, latência, rate limits e fallback determinístico quando a API de IA estiver indisponível',
+            'Avaliação básica (Evals) para garantir que o sistema não alucine diagnósticos técnicos'
+          ],
+          tools: ['Python / FastAPI', 'Pydantic / JSON Schema', 'SQLite / pgvector', 'Grafana / Web Dashboard'],
+          aiStrategy: 'Use IA para prototipar prompts de sistema com saída JSON estrita e criar datasets sintéticos de falhas de sensores para testar seu pipeline.',
+          aiPrompt: 'Crie um schema Pydantic em Python para um agente de diagnóstico industrial que recebe a última hora de telemetria (temperatura, corrente, vibração) e retorna: severidade (low/medium/critical), causa_provavel, acao_recomendada e confianca (0-1).',
+          challenge: 'Construa um microserviço Python que recebe um JSON de telemetria anômala de um sensor, consulta uma API de LLM com saída estruturada e gera um alerta técnico padronizado.'
+        },
+        {
+          id: 't20', phase: 4, track: 'ai', priority: 'Avançado', hours: 35,
+          title: '20. Edge AI & TinyML em Hardware Real',
+          summary: 'Inferência direto no MCU/SBC: LiteRT (TFLite Micro), ONNX Runtime, Edge Impulse, quantização INT8 e detecção de anomalias/visão.',
+          why: 'Rodar IA na borda (sem depender de nuvem, com latência de milissegundos e privacidade) é uma das áreas mais aquecidas de 2026 em indústria 4.0, agro, saúde e robótica.',
+          subtopics: [
+            'Fundamentos de ML aplicado a sinais: coleta de dataset, janelamento, FFT (espectro) e extração de features',
+            'Quantização de modelos (Float32 -> INT8) e pruning para caber em dezenas/centenas de KB de RAM',
+            'TinyML em MCUs (ESP32-S3 / STM32): Edge Impulse e LiteRT / TensorFlow Lite for Microcontrollers',
+            'Medição real de latência (ms), uso de Flash/RAM (Tensor Arena) e consumo energético da inferência',
+            'Visão computacional na borda (Raspberry Pi / Jetson / NPUs) com ONNX Runtime / OpenCV'
+          ],
+          tools: ['Edge Impulse (grátis)', 'LiteRT / TFLite Micro', 'Python / Scikit-learn / Keras', 'ONNX Runtime'],
+          aiStrategy: 'Use a IA para ajudar a projetar o pipeline de pré-processamento de sinais (ex: cálculo de RMS, FFT) e interpretar matrizes de confusão do seu modelo.',
+          aiPrompt: 'Quero detectar anomalias de vibração em um motor usando um acelerômetro (amostragem a 100Hz) em um ESP32-S3 com TinyML. Sugira o tamanho da janela de tempo, features espectrais (FFT) ideais e arquitetura leve de rede neural para quantização INT8.',
+          challenge: 'Treine um modelo de classificação (vibração, gestos ou palavra-chave de áudio) no Edge Impulse, exporte como biblioteca C++ quantizada INT8 e rode a inferência medindo o tempo em milissegundos.'
+        },
+
+        // ==================== FASE 5 ====================
+        {
+          id: 't21', phase: 5, track: 'career', priority: 'Essencial', hours: 20,
+          title: '21. Portfólio "Prova de Trabalho"',
+          summary: 'Repositórios com README arquitetural, diagramas, vídeo curto do hardware/simulador rodando, testes e decisões técnicas.',
+          why: 'Um GitHub com 3 projetos bem documentados (diagrama de blocos, vídeo de 45s funcionando, testes passando no CI) vale mais do que 20 certificados genéricos.',
+          subtopics: [
+            'README de nível engenheiro: problema, arquitetura (diagrama), pinout/esquemático e como reproduzir',
+            'Demonstração visual: GIF ou vídeo curto (30-60s) do projeto rodando na bancada ou no Wokwi',
+            'Documentação de Trade-offs: explicar POR QUE escolheu FreeRTOS, MQTT ou quantização INT8',
+            'Código limpo: sem credenciais hardcoded, com CI rodando e licença open-source',
+            'Organizar os 3 a 5 melhores repositórios fixados (Pinned) no topo do perfil do GitHub'
+          ],
+          tools: ['GitHub', 'Mermaid.js / Excalidraw (diagramas)', 'OBS Studio / ScreenToGif'],
+          aiStrategy: 'Peça à IA para atuar como Tech Lead revisando seu README e apontando o que falta para um recrutador técnico entender o valor do projeto em 30 segundos.',
+          aiPrompt: 'Atue como Tech Lead de Sistemas Embarcados. Critique o README abaixo de forma construtiva e reescreva a seção de Arquitetura e Resultados para destacar métricas técnicas (latência, uso de RAM/Flash, confiabilidade).',
+          challenge: 'Publique pelo menos 2 projetos completos da aba "Projetos de Portfólio" com diagrama de arquitetura, vídeo curto de demonstração e badge de CI verde no README.'
+        },
+        {
+          id: 't22', phase: 5, track: 'career', priority: 'Essencial', hours: 15,
+          title: '22. Posicionamento, Currículo ATS & LinkedIn Técnico',
+          summary: 'Adaptação para vagas de Firmware Jr, Embarcados, IoT, C/C++ Linux e Hardware/QA; networking ativo e open-source.',
+          why: 'Muitos candidatos bons são eliminados antes da entrevista por currículos mal formatados (rejeitados por robôs ATS) ou LinkedIn invisível para recrutadores.',
+          subtopics: [
+            'Currículo de 1 página, layout limpo em coluna única, focado em resultados e palavras-chave da vaga',
+            'Fórmula de bullet points: Ação técnica + Ferramenta/Protocolo + Resultado/Métrica verificável',
+            'LinkedIn otimizado: headline clara (ex: "Desenvolvedor Sistemas Embarcados | C/C++ | FreeRTOS | Linux | IoT")',
+            'Posts técnicos curtos mostrando seus projetos, capturas de analisador lógico e aprendizados reais',
+            'Estratégia de aplicação: combinar candidaturas diretas com abordagem respeitosa a gestores/engenheiros'
+          ],
+          tools: ['LinkedIn', 'LaTeX / Google Docs (ATS-friendly)', 'GitHub Profile README'],
+          aiStrategy: 'Cole a descrição de uma vaga real junto com seu currículo e peça à IA para identificar lacunas de palavras-chave técnicas sem inventar experiências que você não tem.',
+          aiPrompt: 'Compare meu currículo com esta descrição de vaga de Engenheiro de Firmware Júnior. Liste as palavras-chave técnicas da vaga que faltam no meu texto e sugira como reescrever meus projetos de portfólio para evidenciar essas competências de forma honesta.',
+          challenge: 'Finalize seu currículo ATS de 1 página, atualize seu LinkedIn e publique 1 post técnico demonstrando um projeto seu funcionando (vídeo ou diagrama).'
+        },
+        {
+          id: 't23', phase: 5, track: 'career', priority: 'Essencial', hours: 20,
+          title: '23. Simulação de Entrevistas Técnicas',
+          summary: 'Whiteboard em C/bitwise/ponteiros, cenários de debugging de hardware/RTOS, system design de IoT e storytelling.',
+          why: 'Saber fazer no dia a dia é diferente de explicar sob pressão em uma entrevista de 45 minutos. Treinar voz alta e resolução de problemas estruturada aumenta drasticamente sua taxa de aprovação.',
+          subtopics: [
+            'Live coding em C: manipulação de bits, ponteiros, strings, ring buffer e endianness',
+            'Cenários de troubleshooting: "O sensor I2C parou de responder em campo, o que você faz?"',
+            'System Design de dispositivo IoT: escolha de MCU, energia, conectividade, OTA e segurança',
+            'Storytelling técnico (método STAR) para explicar bugs difíceis que você resolveu nos projetos',
+            'Perguntas inteligentes para fazer ao entrevistador (processo de testes, CI/CD, bancada)'
+          ],
+          tools: ['Aba "Vaga & Entrevistas" deste app', 'Pramp / Mock interviews com colegas', 'LeetCode (foco C/Bitwise)'],
+          aiStrategy: 'Faça simulações de entrevista (mock interview) por texto ou voz com a IA atuando como entrevistador técnico rigoroso, pedindo feedback sincero ao final.',
+          aiPrompt: 'Simule uma entrevista técnica de 5 perguntas para vaga de Desenvolvedor de Sistemas Embarcados Júnior (foco em C, FreeRTOS, I2C/SPI e debugging). Faça uma pergunta por vez, espere minha resposta e só dê a nota e feedback técnico ao final.',
+          challenge: 'Responda em voz alta todas as 14 perguntas da aba "Vaga & Entrevistas" sem olhar as respostas e depois compare seus pontos com o gabarito técnico.'
+        }
+      ];
+
+      /* ---------------------------------------------------------
+         ABA 2: 5 PROJETOS DE PORTFÓLIO PROGRESSIVOS
+         --------------------------------------------------------- */
+      const PROJECTS_DATA = [
+        {
+          level: 'NÍVEL 1 • INICIANTE (FASE 0-2)',
+          title: '1. Controlador Ambiental Bare-Metal com FSM e Protocolo Serial',
+          components: ['ESP32 ou STM32 Nucleo', 'Sensor DHT22 ou BME280', 'Botão tátil + LED RGB/PWM', 'Display OLED SSD1306 (opcional)'],
+          simulated: '100% gratuito no Wokwi (ESP32 + BME280/DHT22 + LEDs + Serial Monitor). Custo zero.',
+          architecture: [
+            'Firmware em C puro (ESP-IDF ou STM32 HAL) sem usar delay() bloqueante.',
+            'Máquina de Estados Finita (Normal, Alerta, Configuração) acionada por Timer e Interrupção de botão (com debounce).',
+            'Interface CLI via UART para consultar leituras e ajustar limiares em tempo real.'
+          ],
+          deliverables: [
+            'Repositório GitHub com código modular (.c/.h) e diagrama da FSM.',
+            'Link clicável da simulação funcionando no Wokwi + vídeo de 30s.'
+          ],
+          proof: 'Comprova domínio de C embarcado, interrupções, temporização não-bloqueante e arquitetura limpa (sai do nível "Arduino iniciante").'
+        },
+        {
+          level: 'NÍVEL 2 • INTERMEDIÁRIO (FASE 1-2)',
+          title: '2. Driver I2C/SPI do Zero + Diagnóstico no Analisador Lógico',
+          components: ['STM32 / ESP32 / RP2040', 'Sensor MPU6050 (I2C) ou Memória Flash W25Q32 (SPI)', 'Analisador Lógico 24MHz (opcional)'],
+          simulated: '100% gratuito no Wokwi usando o Virtual Logic Analyzer integrado + exportação de arquivo .vcd para abrir no PulseView/Sigrok.',
+          architecture: [
+            'Driver escrito do zero consultando o datasheet oficial (sem biblioteca pronta de terceiros).',
+            'Camada HAL desacoplada permitindo rodar testes unitários em Unity no PC.',
+            'Captura e documentação dos frames I2C/SPI (endereços, ACK/NACK, timing).'
+          ],
+          deliverables: [
+            'Driver C/C++ documentado + prints comentados do PulseView decodificando os bytes.',
+            'GitHub Actions rodando testes unitários automaticamente a cada commit.'
+          ],
+          proof: 'Comprova capacidade de ler datasheets em inglês, debugar protocolos no nível elétrico/lógico e escrever código testável.'
+        },
+        {
+          level: 'NÍVEL 3 • INTERMEDIÁRIO-AVANÇADO (FASE 3)',
+          title: '3. Gateway de Telemetria IoT com FreeRTOS, MQTT TLS & Resiliência Offline',
+          components: ['ESP32-S3 ou ESP32', 'Sensores de temperatura/corrente', 'Broker MQTT (Mosquitto/HiveMQ)', 'Backend Python FastAPI + SQLite/PostgreSQL'],
+          simulated: '100% gratuito usando Wokwi Wi-Fi Gateway + broker MQTT público (test.mosquitto.org / HiveMQ Cloud free) + backend local em Python.',
+          architecture: [
+            'FreeRTOS com 4 tasks isoladas: Aquisição, Processamento, Rede/MQTT e Monitor/Watchdog.',
+            'Comunicação segura via Queues e Mutex; buffer circular local para guardar dados se o Wi-Fi cair.',
+            'Backend FastAPI recebendo telemetria, gravando em banco SQL e servindo dashboard web.'
+          ],
+          deliverables: [
+            'Monorepo com pastas /firmware e /backend + Docker Compose para subir tudo fácil.',
+            'Teste documentado de desconexão de rede mostrando recuperação automática sem perda de dados.'
+          ],
+          proof: 'Comprova domínio de RTOS, concorrência, redes, segurança TLS e visão Full-Stack de IoT (do sensor ao banco de dados).'
+        },
+        {
+          level: 'NÍVEL 4 • AVANÇADO (FASE 3-4)',
+          title: '4. Manutenção Preditiva na Borda com TinyML (Edge AI)',
+          components: ['ESP32-S3 ou Arduino Nano 33 BLE Sense', 'Acelerômetro I2C (MPU6050/ADXL345)', 'Motor pequeno ou ventilador para gerar vibração'],
+          simulated: 'Dataset real público de vibração/áudio + treinamento gratuito no Edge Impulse + execução do modelo C++ quantizado INT8 no PC (host) ou Wokwi.',
+          architecture: [
+            'Coleta e janelamento de sinal de vibração + extração de features espectrais (FFT).',
+            'Treinamento de modelo leve e quantização INT8 via Edge Impulse / LiteRT.',
+            'Inferência rodando localmente no MCU medindo latência (ms) e enviando apenas alertas de anomalia via MQTT.'
+          ],
+          deliverables: [
+            'Relatório no README com matriz de confusão, uso exato de Flash/RAM e latência por inferência.',
+            'Vídeo curto demonstrando o dispositivo classificando operação normal vs anomalia em tempo real.'
+          ],
+          proof: 'Diferencial raríssimo em 2026: comprova que você consegue unir hardware, processamento de sinais e Machine Learning embarcado.'
+        },
+        {
+          level: 'NÍVEL 5 • NÍVEL CONTRATAÇÃO (FASE 1-4)',
+          title: '5. Produto Completo End-to-End: PCB KiCad + Firmware OTA + Diagnóstico por IA',
+          components: ['Projeto de PCB 2 camadas no KiCad', 'Firmware FreeRTOS/Zephyr com OTA', 'Backend + Agente LLM com Structured Outputs'],
+          simulated: '100% executável sem custo: PCB validada no KiCad (Gerbers + Render 3D) + Firmware no Wokwi/QEMU + Backend Python com API de LLM.',
+          architecture: [
+            'Hardware: esquemático e PCB 2 camadas no KiCad com alimentação, proteções e conectores.',
+            'Firmware: arquitetura modular com testes unitários, CI no GitHub e suporte a atualização OTA.',
+            'Nuvem + IA: telemetria armazenada em SQL + agente de IA que analisa anomalias e gera laudo JSON estruturado com causa provável.'
+          ],
+          deliverables: [
+            'Arquivos KiCad + Render 3D da placa + BOM completa.',
+            'Documentação arquitetural de nível profissional (decisões técnicas, trade-offs e vídeo pitch de 2 min).'
+          ],
+          proof: 'Projeto "carta na manga" para entrevistas: prova que você pensa como engenheiro de produto completo, integrando Hardware, Software e IA.'
+        }
+      ];
+
+      /* ---------------------------------------------------------
+         ABA 3: CARGOS, CHECKLIST ATS & PERGUNTAS DE ENTREVISTA
+         --------------------------------------------------------- */
+      const ROLES_DATA = [
+        { name: 'Engenheiro / Dev de Firmware Júnior', tag: 'C / RTOS / MCU', desc: 'Desenvolvimento em C/C++ para STM32, ESP32, NXP. Foco em drivers, FreeRTOS, protocolos (I2C/SPI/UART/CAN) e debugging.' },
+        { name: 'Desenvolvedor de Sistemas Embarcados / IoT', tag: 'MCU + Cloud', desc: 'Conecta hardware à nuvem via MQTT/HTTP/BLE. Valoriza muito quem sabe tanto firmware quanto Linux/Python/APIs.' },
+        { name: 'Engenheiro de Embedded Linux Júnior', tag: 'Linux / C++ / Yocto', desc: 'Atua com placas ARM (Raspberry Pi, i.MX, SoCs), cross-compilation, Device Tree, systemd, Buildroot/Yocto e redes.' },
+        { name: 'Engenheiro de Edge AI / Visão Computacional', tag: 'TinyML / Python / C++', desc: 'Otimização e deploy de modelos quantizados (ONNX, LiteRT) em microcontroladores, Raspberry Pi, Jetson e NPUs.' },
+        { name: 'QA / Automação de Testes de Hardware (HIL)', tag: 'Python / Instrumentação', desc: 'Excelente porta de entrada! Cria scripts Python para testar placas automaticamente (Hardware-in-the-Loop), CI e instrumentação.' }
+      ];
+
+      const ATS_CHECKLIST = [
+        { id: 'ats1', text: 'Currículo em 1 página, coluna única, sem gráficos/barras de habilidade (robôs ATS não leem bem layouts complexos).' },
+        { id: 'ats2', text: 'Seção de "Habilidades Técnicas" agrupada por categoria: Linguagens (C, C++, Python), Embarcados (FreeRTOS, ESP-IDF, STM32), Protocolos (I2C, SPI, UART, MQTT) e Ferramentas (Linux, Git, KiCad, GDB).' },
+        { id: 'ats3', text: 'Cada projeto no currículo tem 2-3 bullet points com verbo de ação + tecnologia + métrica (ex: "Reduzi latência de leitura em 40% usando DMA").' },
+        { id: 'ats4', text: 'GitHub com 3 a 5 repositórios fixados (Pinned), todos com README completo, diagrama de arquitetura e GIF/vídeo funcionando.' },
+        { id: 'ats5', text: 'LinkedIn com título claro contendo palavras-chave buscadas por recrutadores (ex: Sistemas Embarcados | C/C++ | FreeRTOS | Linux | IoT).' },
+        { id: 'ats6', text: 'Pelo menos 2 posts técnicos no LinkedIn mostrando bastidores de projetos (captura de protocolo, PCB no KiCad ou inferência TinyML).' },
+        { id: 'ats7', text: 'Link direto para GitHub, LinkedIn e e-mail profissional clicáveis no topo do currículo.' }
+      ];
+
+      const INTERVIEW_QA = [
+        {
+          cat: 'C & Memória',
+          q: 'Para que serve o qualificador `volatile` em C? Dê um exemplo real onde a falta dele causa bug.',
+          a: 'O `volatile` informa ao compilador que o valor de uma variável pode mudar fora do fluxo normal do código (por hardware ou por outra thread/interrupção), impedindo otimizações agressivas como manter o valor em cache num registrador da CPU. Exemplo clássico: uma flag global alterada dentro de uma ISR (interrupção) e lida em um loop `while(!flag)` na main; sem `volatile`, o compilador com `-O2` pode otimizar para um loop infinito.'
+        },
+        {
+          cat: 'C & Memória',
+          q: 'Qual a diferença prática entre Stack e Heap em sistemas embarcados? Por que evitar `malloc()`?',
+          a: 'A Stack armazena variáveis locais, parâmetros e endereços de retorno com alocação rápida e determinística (LIFO), mas tem tamanho limitado (risco de Stack Overflow). A Heap permite alocação dinâmica em runtime (`malloc/free`), mas em embarcados sem MMU causa fragmentação de memória ao longo do tempo e tempo de execução não-determinístico, podendo falhar após dias em operação. Prefere-se alocação estática ou memory pools fixos.'
+        },
+        {
+          cat: 'C & Memória',
+          q: 'Como setar o bit 3, limpar o bit 5 e inverter o bit 0 de um registrador `uint32_t REG` em C?',
+          a: 'Setar bit 3: `REG |= (1U << 3);` | Limpar bit 5: `REG &= ~(1U << 5);` | Inverter (toggle) bit 0: `REG ^= (1U << 0);`. O sufixo `U` (unsigned) evita Undefined Behavior ao deslocar bits para a posição de sinal.'
+        },
+        {
+          cat: 'C & Memória',
+          q: 'O que é Struct Padding (alinhamento de memória) e por que `sizeof(struct)` pode ser maior que a soma dos campos?',
+          a: 'CPUs acessam memória mais rápido (ou obrigatoriamente) em endereços alinhados ao tamanho do tipo (ex: `uint32_t` em múltiplos de 4 bytes). O compilador insere bytes vazios (padding) entre campos para manter o alinhamento. Ordenar os campos do maior para o menor reduz desperdício de RAM. Ao enviar structs por rede/serial, deve-se serializar campo a campo em vez de fazer cast direto de bytes (evitando problemas de padding e endianness).'
+        },
+        {
+          cat: 'Hardware & Protocolos',
+          q: 'Por que o barramento I2C precisa de resistores pull-up externos e o que acontece se eles forem muito altos ou muito baixos?',
+          a: 'Os pinos SDA e SCL do I2C são open-drain (só conseguem puxar a linha para GND/0V; não injetam 3.3V). O resistor pull-up traz a linha de volta ao nível alto. Se o resistor for muito alto (ex: 100kΩ), a capacitância do barramento faz a subida do sinal ficar lenta (arredondada), quebrando o timing em altas frequências. Se for muito baixo (ex: 220Ω), a corrente de dreno fica alta demais, aquecendo/danificando o pino ou impedindo atingir nível lógico baixo (VOL).'
+        },
+        {
+          cat: 'Hardware & Protocolos',
+          q: 'Compare UART, I2C e SPI em termos de fios, velocidade, sincronismo e topologia.',
+          a: 'UART: 2 fios (TX/RX), assíncrono (precisa de baud rate igual), ponto-a-ponto, velocidade baixa/média. I2C: 2 fios (SDA/SCL), síncrono, half-duplex, suporta múltiplos dispositivos via endereçamento, velocidade típica 100kHz-400kHz. SPI: 4+ fios (MOSI, MISO, SCLK, CS por escravo), síncrono, full-duplex, sem endereço (usa pino CS), altíssima velocidade (dezenas de MHz).'
+        },
+        {
+          cat: 'Hardware & Protocolos',
+          q: 'Para que servem os capacitores de desacoplamento (ex: 100nF) colocados o mais próximo possível dos pinos VCC/GND de um CI?',
+          a: 'Circuitos digitais chaveiam em nanossegundos, gerando picos rápidos de demanda de corrente. A indutância das trilhas da PCB impede que a fonte forneça essa corrente instantaneamente, causando quedas de tensão (noise/brownout). O capacitor de desacoplamento atua como um pequeno reservatório local de energia de baixíssima impedância, estabilizando a alimentação e filtrando ruído de alta frequência.'
+        },
+        {
+          cat: 'Hardware & Protocolos',
+          q: 'Um sensor I2C não responde em uma placa nova. Qual seu passo a passo de diagnóstico?',
+          a: '1) Medir alimentação VCC/GND no pino do sensor com multímetro; 2) Verificar presença de resistores pull-up e tensão em repouso em SDA/SCL (~3.3V); 3) Rodar um I2C Scanner para confirmar se o endereço de 7 bits (atenção a shift de 1 bit R/W) aparece; 4) Conectar analisador lógico para ver se há START, endereço correto e onde ocorre o NACK; 5) Checar pinos auxiliares do sensor (RESET, CS, ADDR) no datasheet.'
+        },
+        {
+          cat: 'RTOS & Linux',
+          q: 'Qual a diferença entre Mutex e Semáforo Binário no FreeRTOS? O que é Inversão de Prioridade?',
+          a: 'Semáforo binário serve para sinalização (ex: uma ISR acorda uma task). Mutex serve para exclusão mútua de um recurso compartilhado (ex: barramento SPI) e possui "dono" (quem pega deve devolver) + mecanismo de Herança de Prioridade. Inversão de Prioridade ocorre quando uma task de alta prioridade fica bloqueada esperando um recurso preso por uma task de baixa prioridade, enquanto uma task de média prioridade toma a CPU. A herança de prioridade do Mutex eleva temporariamente a task baixa até ela liberar o recurso.'
+        },
+        {
+          cat: 'RTOS & Linux',
+          q: 'O que NUNCA se deve fazer dentro de uma ISR (Rotina de Interrupção)?',
+          a: 'Nunca executar código bloqueante ou demorado (como `vTaskDelay`, `printf`, loops longos ou esperar por Mutex). Em RTOS, deve-se usar apenas as variantes seguras `*FromISR()` (ex: `xQueueSendFromISR`) para sinalizar uma task que fará o trabalho pesado fora da interrupção, mantendo a latência do sistema baixa.'
+        },
+        {
+          cat: 'RTOS & Linux',
+          q: 'Quais são os 4 componentes principais de um sistema Embedded Linux?',
+          a: '1) Toolchain (compilador cruzado e bibliotecas para a arquitetura alvo, ex: ARM); 2) Bootloader (ex: U-Boot, inicializa RAM/clock e carrega o kernel); 3) Kernel Linux + Device Tree (gerencia hardware, processos e memória); 4) Root Filesystem (RootFS: bibliotecas, binários, systemd/busybox e sua aplicação).'
+        },
+        {
+          cat: 'RTOS & Linux',
+          q: 'Como funciona uma atualização OTA (Over-The-Air) segura contra queda de energia no meio do processo?',
+          a: 'Usa-se particionamento A/B (ex: `ota_0` e `ota_1`). O firmware atual rodando em A baixa a nova imagem em B, valida assinatura criptográfica e hash SHA-256, marca B como pendente e reinicia. O bootloader inicia B; se a nova versão falhar no autoteste (ou faltar energia antes da confirmação), o Watchdog/Bootloader faz rollback automático para a partição A funcional.'
+        },
+        {
+          cat: 'IA & Edge AI',
+          q: 'O que é quantização INT8 em TinyML e por que ela é essencial para rodar modelos em microcontroladores?',
+          a: 'Quantização converte pesos e ativações de ponto flutuante 32-bit (FP32) para inteiros de 8-bit (INT8). Isso reduz o tamanho do modelo em ~4x (cabendo na Flash/RAM limitada do MCU), acelera drasticamente a inferência usando instruções SIMD inteiras (como CMSIS-NN no ARM Cortex-M) e reduz o consumo de energia, geralmente com perda mínima (<1-2%) de acurácia.'
+        },
+        {
+          cat: 'IA & Edge AI',
+          q: 'Como você garante qualidade e segurança ao usar LLMs/IA no desenvolvimento de firmware crítico?',
+          a: 'Tratando a IA como copiloto, nunca como fonte de verdade absoluta: 1) Fornecendo trechos exatos do datasheet no contexto; 2) Revisando manualmente gestão de memória, registradores e concorrência; 3) Compilando com warnings rígidos (`-Wall -Wextra -Werror`) e análise estática (`cppcheck`); 4) Validando o comportamento com testes unitários determinísticos e verificação em hardware/analisador lógico.'
+        }
+      ];
+
+      /* ---------------------------------------------------------
+         ESTADO E PERSISTÊNCIA (localStorage)
+         --------------------------------------------------------- */
+      const STORAGE_KEY = 'roadmap_ti_2026_state_v1';
+
+      function getDefaultState() {
+        return {
+          pace: 20, // 20h/sem ou 10h/sem
+          topics: {}, // { t1: { status: 'todo'|'doing'|'done', subtopics: [bool...], notes: '' } }
+          ats: {}     // { ats1: true }
+        };
+      }
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return getDefaultState();
+          const parsed = JSON.parse(raw);
+          return Object.assign(getDefaultState(), parsed);
+        } catch (e) {
+          return getDefaultState();
+        }
+      }
+
+      let state = loadState();
+      let activeTopicId = null;
+      let activeQaCategory = 'all';
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (e) {
+          showToast('Aviso: não foi possível salvar no armazenamento local.');
+        }
+      }
+
+      function getTopicState(topic) {
+        if (!state.topics[topic.id]) {
+          state.topics[topic.id] = {
+            status: 'todo',
+            subtopics: new Array(topic.subtopics.length).fill(false),
+            notes: ''
+          };
+        }
+        // Garante tamanho do array de subtópicos
+        while (state.topics[topic.id].subtopics.length < topic.subtopics.length) {
+          state.topics[topic.id].subtopics.push(false);
+        }
+        return state.topics[topic.id];
+      }
+
+      /* ---------------------------------------------------------
+         UTILITÁRIOS DE UI (TOAST & CLIPBOARD)
+         --------------------------------------------------------- */
+      let toastTimer = null;
+      function showToast(msg) {
+        const el = document.getElementById('toast');
+        el.textContent = msg;
+        el.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => el.classList.remove('show'), 2800);
+      }
+
+      function copyToClipboard(text) {
+        try {
+          const ta = document.createElement('textarea');
+          ta.value = text;
+          ta.style.position = 'fixed';
+          ta.style.opacity = '0';
+          document.body.appendChild(ta);
+          ta.focus();
+          ta.select();
+          document.execCommand('copy');
+          document.body.removeChild(ta);
+          showToast('Prompt copiado para a área de transferência!');
+        } catch (e) {
+          showToast('Não foi possível copiar automaticamente.');
+        }
+      }
+
+      /* ---------------------------------------------------------
+         RENDERIZAÇÃO DO DASHBOARD
+         --------------------------------------------------------- */
+      function renderDashboard() {
+        let done = 0, doing = 0, todo = 0;
+        const trackTotals = {};
+        const trackDone = {};
+
+        Object.keys(TRACKS).forEach(k => {
+          trackTotals[k] = 0;
+          trackDone[k] = 0;
+        });
+
+        ROADMAP_TOPICS.forEach(t => {
+          const ts = getTopicState(t);
+          trackTotals[t.track]++;
+          if (ts.status === 'done') {
+            done++;
+            trackDone[t.track]++;
+          } else if (ts.status === 'doing') {
+            doing++;
+          } else {
+            todo++;
+          }
+        });
+
+        const total = ROADMAP_TOPICS.length;
+        const pct = Math.round((done / total) * 100);
+
+        document.getElementById('overallPct').textContent = pct + '%';
+        document.getElementById('overallBar').style.width = pct + '%';
+        document.getElementById('countDone').textContent = done;
+        document.getElementById('countDoing').textContent = doing;
+        document.getElementById('countTodo').textContent = todo;
+
+        // Botões de ritmo
+        document.querySelectorAll('.pace-btn').forEach(btn => {
+          btn.classList.toggle('active', Number(btn.dataset.pace) === state.pace);
+        });
+
+        // Mini barras por trilha
+        const grid = document.getElementById('tracksProgressGrid');
+        grid.innerHTML = Object.keys(TRACKS).map(key => {
+          const tr = TRACKS[key];
+          const tPct = trackTotals[key] ? Math.round((trackDone[key] / trackTotals[key]) * 100) : 0;
+          return `
+            <div class="track-mini-card">
+              <div class="track-mini-head">
+                <span style="color: ${tr.color}">${tr.label}</span>
+                <span class="mono" style="color: var(--text-secondary)">${trackDone[key]}/${trackTotals[key]}</span>
+              </div>
+              <div class="track-mini-bar">
+                <div class="track-mini-fill" style="width: ${tPct}%; background: ${tr.color};"></div>
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        // Banner de estimativa total
+        const totalHours = ROADMAP_TOPICS.reduce((acc, t) => acc + t.hours, 0);
+        const remainingHours = ROADMAP_TOPICS.reduce((acc, t) => {
+          return acc + (getTopicState(t).status === 'done' ? 0 : t.hours);
+        }, 0);
+        const totalWeeks = Math.ceil(totalHours / state.pace);
+        const remWeeks = Math.ceil(remainingHours / state.pace);
+        const remMonths = (remWeeks / 4.3).toFixed(1);
+
+        document.getElementById('estimateBanner').innerHTML = `
+          <div>Ritmo selecionado: <strong>${state.pace}h/semana</strong> &bull; Carga total estimada: <strong>${totalHours}h (~${totalWeeks} semanas)</strong></div>
+          <div>Tempo restante estimado: <strong>${remainingHours}h (~${remWeeks} semanas / ${remMonths} meses)</strong></div>
+        `;
+      }
+
+      /* ---------------------------------------------------------
+         RENDERIZAÇÃO DO ROADMAP (ABA 1)
+         --------------------------------------------------------- */
+      function getPriorityBadgeClass(p) {
+        if (p === 'Essencial') return 'badge-priority-essencial';
+        if (p === 'Diferencial 2026') return 'badge-priority-diferencial';
+        return 'badge-priority-avancado';
+      }
+
+      function getStatusChip(status) {
+        if (status === 'done') return '<span class="status-chip done"><span class="dot dot-done"></span>Dominado</span>';
+        if (status === 'doing') return '<span class="status-chip doing"><span class="dot dot-doing"></span>Estudando</span>';
+        return '<span class="status-chip"><span class="dot dot-todo"></span>Pendente</span>';
+      }
+
+      function renderRoadmap() {
+        const query = document.getElementById('searchInput').value.trim().toLowerCase();
+        const fTrack = document.getElementById('filterTrack').value;
+        const fPriority = document.getElementById('filterPriority').value;
+        const fStatus = document.getElementById('filterStatus').value;
+
+        const container = document.getElementById('roadmapContainer');
+        let html = '';
+        let totalVisible = 0;
+
+        PHASES.forEach(phase => {
+          const phaseTopics = ROADMAP_TOPICS.filter(t => {
+            if (t.phase !== phase.id) return false;
+            const ts = getTopicState(t);
+            if (fTrack !== 'all' && t.track !== fTrack) return false;
+            if (fPriority !== 'all' && t.priority !== fPriority) return false;
+            if (fStatus !== 'all' && ts.status !== fStatus) return false;
+            if (query) {
+              const hay = (t.title + ' ' + t.summary + ' ' + t.tools.join(' ') + ' ' + t.subtopics.join(' ')).toLowerCase();
+              if (!hay.includes(query)) return false;
+            }
+            return true;
+          });
+
+          if (phaseTopics.length === 0) return;
+          totalVisible += phaseTopics.length;
+
+          const phaseHours = phaseTopics.reduce((acc, t) => acc + t.hours, 0);
+          const phaseWeeks = Math.max(1, Math.ceil(phaseHours / state.pace));
+
+          html += `
+            <div class="phase-section">
+              <div class="phase-header">
+                <div class="phase-title-group">
+                  <span class="phase-badge">${phase.code}</span>
+                  <h2 class="phase-title">${phase.title}</h2>
+                </div>
+                <span class="phase-meta">${phaseTopics.length} tópicos &bull; ~${phaseHours}h (${phaseWeeks} sem.)</span>
+              </div>
+              <div class="topics-grid">
+                ${phaseTopics.map(t => {
+                  const ts = getTopicState(t);
+                  const tr = TRACKS[t.track];
+                  const checkedCount = ts.subtopics.filter(Boolean).length;
+                  return `
+                    <article class="topic-card" data-topic-id="${t.id}" style="--card-accent: ${tr.color};">
+                      <div class="topic-card-top">
+                        <div class="topic-badges">
+                          <span class="badge" style="background: ${tr.bg}; color: ${tr.color};">${tr.label}</span>
+                          <span class="badge ${getPriorityBadgeClass(t.priority)}">${t.priority}</span>
+                        </div>
+                        ${getStatusChip(ts.status)}
+                      </div>
+                      <h3 class="topic-title">${t.title}</h3>
+                      <p class="topic-summary">${t.summary}</p>
+                      <div class="topic-footer">
+                        <span class="checklist-mini">☑ ${checkedCount}/${t.subtopics.length} subtópicos</span>
+                        <span>~${t.hours}h &bull; Abrir detalhes →</span>
+                      </div>
+                    </article>
+                  `;
+                }).join('')}
+              </div>
+            </div>
+          `;
+        });
+
+        if (totalVisible === 0) {
+          html = `
+            <div class="empty-state">
+              <p style="font-size: 1.05rem; margin-bottom: 6px; color: var(--text-primary);">Nenhum tópico encontrado com esses filtros.</p>
+              <p style="font-size: 0.88rem;">Tente limpar a busca ou alterar os filtros de trilha, prioridade ou status.</p>
+            </div>
+          `;
+        }
+
+        container.innerHTML = html;
+
+        // Bind cliques nos cards
+        container.querySelectorAll('.topic-card').forEach(card => {
+          card.addEventListener('click', () => openDrawer(card.dataset.topicId));
+        });
+      }
+
+      /* ---------------------------------------------------------
+         DRAWER DE DETALHES DO TÓPICO
+         --------------------------------------------------------- */
+      function openDrawer(topicId) {
+        const topic = ROADMAP_TOPICS.find(t => t.id === topicId);
+        if (!topic) return;
+        activeTopicId = topicId;
+
+        const ts = getTopicState(topic);
+        const tr = TRACKS[topic.track];
+        const phase = PHASES.find(p => p.id === topic.phase);
+        const weeks = (topic.hours / state.pace).toFixed(1);
+
+        document.getElementById('drawerBadges').innerHTML = `
+          <span class="badge" style="background: ${tr.bg}; color: ${tr.color};">${tr.label}</span>
+          <span class="badge ${getPriorityBadgeClass(topic.priority)}">${topic.priority}</span>
+        `;
+        document.getElementById('drawerTitle').textContent = topic.title;
+        document.getElementById('drawerMeta').textContent = `${phase.code} • Estimativa: ~${topic.hours}h (~${weeks} sem. no ritmo ${state.pace}h/sem)`;
+        document.getElementById('drawerWhy').textContent = topic.why;
+        document.getElementById('drawerAiStrategy').textContent = topic.aiStrategy;
+        document.getElementById('drawerAiPrompt').textContent = topic.aiPrompt;
+        document.getElementById('drawerChallenge').textContent = topic.challenge;
+        document.getElementById('drawerNotes').value = ts.notes || '';
+
+        document.getElementById('drawerTools').innerHTML = topic.tools
+          .map(tool => `<span class="tool-tag">${tool}</span>`).join('');
+
+        updateDrawerStatusButtons(ts.status);
+        renderDrawerSubtopics(topic, ts);
+
+        document.getElementById('drawerBackdrop').classList.add('open');
+        const drawer = document.getElementById('topicDrawer');
+        drawer.classList.add('open');
+        drawer.setAttribute('aria-hidden', 'false');
+      }
+
+      function updateDrawerStatusButtons(status) {
+        document.querySelectorAll('#drawerStatusGroup .status-opt-btn').forEach(btn => {
+          btn.className = 'status-opt-btn';
+          if (btn.dataset.status === status) {
+            btn.classList.add('active-' + status);
+          }
+        });
+      }
+
+      function renderDrawerSubtopics(topic, ts) {
+        const checkedCount = ts.subtopics.filter(Boolean).length;
+        document.getElementById('drawerChecklistCount').textContent = `${checkedCount}/${topic.subtopics.length}`;
+
+        const subContainer = document.getElementById('drawerSubtopics');
+        subContainer.innerHTML = topic.subtopics.map((text, idx) => {
+          const isChecked = ts.subtopics[idx];
+          return `
+            <label class="check-row ${isChecked ? 'checked' : ''}">
+              <input type="checkbox" data-sub-idx="${idx}" ${isChecked ? 'checked' : ''} />
+              <span>${text}</span>
+            </label>
+          `;
+        }).join('');
+
+        subContainer.querySelectorAll('input[type="checkbox"]').forEach(cb => {
+          cb.addEventListener('change', (e) => {
+            const idx = Number(e.target.dataset.subIdx);
+            ts.subtopics[idx] = e.target.checked;
+            const totalChecked = ts.subtopics.filter(Boolean).length;
+
+            // Atualiza status automaticamente de forma inteligente
+            if (totalChecked === topic.subtopics.length) {
+              ts.status = 'done';
+            } else if (totalChecked > 0 && ts.status === 'todo') {
+              ts.status = 'doing';
+            } else if (totalChecked === 0 && ts.status === 'done') {
+              ts.status = 'doing';
+            }
+
+            saveState();
+            updateDrawerStatusButtons(ts.status);
+            renderDrawerSubtopics(topic, ts);
+            renderDashboard();
+            renderRoadmap();
+          });
+        });
+      }
+
+      function closeDrawer() {
+        document.getElementById('drawerBackdrop').classList.remove('open');
+        const drawer = document.getElementById('topicDrawer');
+        drawer.classList.remove('open');
+        drawer.setAttribute('aria-hidden', 'true');
+        activeTopicId = null;
+      }
+
+      /* ---------------------------------------------------------
+         RENDERIZAÇÃO DA ABA 2 (PROJETOS DE PORTFÓLIO)
+         --------------------------------------------------------- */
+      function renderProjects() {
+        const container = document.getElementById('projectsContainer');
+        container.innerHTML = PROJECTS_DATA.map(p => `
+          <article class="project-card">
+            <div class="project-header">
+              <div>
+                <span class="project-level">${p.level}</span>
+                <h3 class="project-title">${p.title}</h3>
+              </div>
+            </div>
+            <div class="project-grid">
+              <div class="project-box">
+                <h4>Componentes &amp; Stack</h4>
+                <ul>${p.components.map(c => `<li>${c}</li>`).join('')}</ul>
+              </div>
+              <div class="project-box">
+                <h4>Alternativa 100% Simulada (Sem Custo)</h4>
+                <p>${p.simulated}</p>
+              </div>
+              <div class="project-box">
+                <h4>Arquitetura Técnica</h4>
+                <ul>${p.architecture.map(a => `<li>${a}</li>`).join('')}</ul>
+              </div>
+              <div class="project-box">
+                <h4>Entregáveis no GitHub</h4>
+                <ul>${p.deliverables.map(d => `<li>${d}</li>`).join('')}</ul>
+              </div>
+            </div>
+            <div class="recruiter-proof">
+              <strong>O que comprova para recrutadores:</strong> ${p.proof}
+            </div>
+          </article>
+        `).join('');
+      }
+
+      /* ---------------------------------------------------------
+         RENDERIZAÇÃO DA ABA 3 (VAGA & ENTREVISTAS)
+         --------------------------------------------------------- */
+      function renderCareer() {
+        // Cargos
+        document.getElementById('rolesContainer').innerHTML = ROLES_DATA.map(r => `
+          <div class="role-item">
+            <div class="role-item-head">
+              <span class="role-name">${r.name}</span>
+              <span class="role-tag">${r.tag}</span>
+            </div>
+            <p class="role-desc">${r.desc}</p>
+          </div>
+        `).join('');
+
+        // Checklist ATS
+        const atsEl = document.getElementById('atsChecklistContainer');
+        atsEl.innerHTML = ATS_CHECKLIST.map(item => {
+          const checked = Boolean(state.ats[item.id]);
+          return `
+            <label class="check-row ${checked ? 'checked' : ''}">
+              <input type="checkbox" data-ats-id="${item.id}" ${checked ? 'checked' : ''} />
+              <span>${item.text}</span>
+            </label>
+          `;
+        }).join('');
+
+        atsEl.querySelectorAll('input[type="checkbox"]').forEach(cb => {
+          cb.addEventListener('change', (e) => {
+            state.ats[e.target.dataset.atsId] = e.target.checked;
+            saveState();
+            e.target.closest('.check-row').classList.toggle('checked', e.target.checked);
+          });
+        });
+
+        renderInterviewQA();
+      }
+
+      function renderInterviewQA() {
+        const qaEl = document.getElementById('qaContainer');
+        const filtered = INTERVIEW_QA.filter(item => activeQaCategory === 'all' || item.cat === activeQaCategory);
+
+        qaEl.innerHTML = filtered.map((item, idx) => `
+          <div class="qa-item" data-qa-idx="${idx}">
+            <button class="qa-question" type="button">
+              <span style="display:flex; align-items:center; flex-wrap:wrap; gap:6px;">
+                <span class="qa-cat-badge">${item.cat}</span>
+                <span>${item.q}</span>
+              </span>
+              <svg class="qa-chevron" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+            </button>
+            <div class="qa-answer">${item.a}</div>
+          </div>
+        `).join('');
+
+        qaEl.querySelectorAll('.qa-question').forEach(btn => {
+          btn.addEventListener('click', () => {
+            btn.closest('.qa-item').classList.toggle('open');
+          });
+        });
+      }
+
+      /* ---------------------------------------------------------
+         EVENT LISTENERS GLOBAIS
+         --------------------------------------------------------- */
+      function initEvents() {
+        // Navegação por abas
+        document.querySelectorAll('.tab-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const target = btn.dataset.tab;
+            document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
+            document.getElementById('tab-' + target).classList.remove('hidden');
+          });
+        });
+
+        // Seletor de ritmo
+        document.querySelectorAll('.pace-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            state.pace = Number(btn.dataset.pace);
+            saveState();
+            renderDashboard();
+            renderRoadmap();
+            if (activeTopicId) openDrawer(activeTopicId);
+          });
+        });
+
+        // Filtros do Roadmap
+        ['searchInput', 'filterTrack', 'filterPriority', 'filterStatus'].forEach(id => {
+          document.getElementById(id).addEventListener('input', renderRoadmap);
+          document.getElementById(id).addEventListener('change', renderRoadmap);
+        });
+
+        // Filtros de perguntas de entrevista
+        document.querySelectorAll('.qa-filter-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            activeQaCategory = btn.dataset.cat;
+            document.querySelectorAll('.qa-filter-btn').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            renderInterviewQA();
+          });
+        });
+
+        // Drawer: fechar
+        document.getElementById('btnCloseDrawer').addEventListener('click', closeDrawer);
+        document.getElementById('drawerBackdrop').addEventListener('click', closeDrawer);
+        document.addEventListener('keydown', (e) => {
+          if (e.key === 'Escape' && activeTopicId) closeDrawer();
+        });
+
+        // Drawer: status
+        document.querySelectorAll('#drawerStatusGroup .status-opt-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            if (!activeTopicId) return;
+            const topic = ROADMAP_TOPICS.find(t => t.id === activeTopicId);
+            const ts = getTopicState(topic);
+            ts.status = btn.dataset.status;
+            saveState();
+            updateDrawerStatusButtons(ts.status);
+            renderDashboard();
+            renderRoadmap();
+          });
+        });
+
+        // Drawer: anotações
+        document.getElementById('drawerNotes').addEventListener('input', (e) => {
+          if (!activeTopicId) return;
+          const topic = ROADMAP_TOPICS.find(t => t.id === activeTopicId);
+          const ts = getTopicState(topic);
+          ts.notes = e.target.value;
+          saveState();
+        });
+
+        // Drawer: copiar prompt
+        document.getElementById('btnCopyPrompt').addEventListener('click', () => {
+          const text = document.getElementById('drawerAiPrompt').textContent;
+          copyToClipboard(text);
+        });
+
+        // Imprimir / Salvar PDF
+        document.getElementById('btnPrint').addEventListener('click', () => {
+          window.print();
+        });
+
+        // Exportar JSON
+        document.getElementById('btnExport').addEventListener('click', () => {
+          const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = 'roadmap-ti-2026-progresso.json';
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          URL.revokeObjectURL(url);
+          showToast('Progresso exportado em JSON!');
+        });
+
+        // Importar JSON
+        const fileInput = document.getElementById('importFileInput');
+        document.getElementById('btnImportTrigger').addEventListener('click', () => fileInput.click());
+        fileInput.addEventListener('change', (e) => {
+          const file = e.target.files[0];
+          if (!file) return;
+          const reader = new FileReader();
+          reader.onload = (ev) => {
+            try {
+              const imported = JSON.parse(ev.target.result);
+              if (typeof imported !== 'object' || !imported.topics) {
+                throw new Error('Formato inválido');
+              }
+              state = Object.assign(getDefaultState(), imported);
+              saveState();
+              renderDashboard();
+              renderRoadmap();
+              renderCareer();
+              showToast('Progresso importado com sucesso!');
+            } catch (err) {
+              showToast('Erro: arquivo JSON inválido.');
+            }
+          };
+          reader.readAsText(file);
+          fileInput.value = '';
+        });
+
+        // Reset com modal customizado
+        const resetModal = document.getElementById('resetModal');
+        document.getElementById('btnReset').addEventListener('click', () => resetModal.classList.remove('hidden'));
+        document.getElementById('btnCancelReset').addEventListener('click', () => resetModal.classList.add('hidden'));
+        document.getElementById('btnConfirmReset').addEventListener('click', () => {
+          state = getDefaultState();
+          saveState();
+          resetModal.classList.add('hidden');
+          closeDrawer();
+          renderDashboard();
+          renderRoadmap();
+          renderCareer();
+          showToast('Progresso resetado.');
+        });
+      }
+
+      /* ---------------------------------------------------------
+         INICIALIZAÇÃO
+         --------------------------------------------------------- */
+      window.addEventListener('DOMContentLoaded', () => {
+        initEvents();
+        renderDashboard();
+        renderRoadmap();
+        renderProjects();
+        renderCareer();
+      });
+    })();
+  </script>
+</body>
+</html>
