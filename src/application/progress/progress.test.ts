@@ -1,0 +1,205 @@
+import { describe, expect, it } from "vitest";
+import type { ContentBundle, Project, Topic } from "@/domain/content";
+import { createDefaultState } from "@/domain/state";
+import { appReducer, initialStoreState, storeReducer } from "./reducer";
+import {
+  essentialProgress,
+  estimatedWeeks,
+  lastActiveTopic,
+  overallProgress,
+  percent,
+  projectsProgress,
+} from "./selectors";
+import { createStore } from "./store";
+
+const T0 = "2026-12-18T10:00:00.000Z";
+const T1 = "2026-12-18T11:00:00.000Z";
+
+const topic = (id: string, hours: number, priority: Topic["priority"], n = 2): Topic => ({
+  id,
+  phase: "fase-0",
+  track: "fund",
+  priority,
+  hours,
+  order: 1,
+  title: id,
+  summary: "",
+  why: "",
+  subtopics: Array.from({ length: n }, (_, i) => ({ id: `${id}--s${i}`, text: `s${i}` })),
+  tools: [],
+  resources: [],
+  ai: { strategy: "", prompt: "" },
+  challenge: "",
+  mastery: [],
+  selfCheck: [],
+  prerequisites: [],
+});
+const A = topic("a", 10, "essencial");
+const B = topic("b", 30, "avancado", 4);
+const P: Project = {
+  id: "p01",
+  level: "iniciante",
+  title: "P",
+  summary: "",
+  phaseIds: ["fase-0"],
+  topicIds: ["a"],
+  hours: 10,
+  order: 1,
+  components: [],
+  withoutHardware: "",
+  architecture: [],
+  deliverables: [
+    { id: "d1", text: "d1" },
+    { id: "d2", text: "d2" },
+  ],
+  proves: "",
+  stretchGoals: [],
+};
+const content = { topics: [A, B], projects: [P] } as unknown as ContentBundle;
+const ids = (t: Topic) => t.subtopics.map((s) => s.id);
+
+describe("reducer", () => {
+  it("marcar subtópico em 'todo' passa para 'doing' com startedAt", () => {
+    const s = appReducer(createDefaultState(T0), {
+      type: "TOGGLE_SUBTOPIC",
+      topicId: "a",
+      subtopicId: "a--s0",
+      subtopicIds: ids(A),
+      now: T1,
+    });
+    expect(s.topics.a).toMatchObject({
+      status: "doing",
+      checked: ["a--s0"],
+      startedAt: T1,
+      updatedAt: T1,
+    });
+  });
+
+  it("marcar todos conclui; desmarcar um volta para 'doing'", () => {
+    let s = createDefaultState(T0);
+    for (const id of ids(A))
+      s = appReducer(s, {
+        type: "TOGGLE_SUBTOPIC",
+        topicId: "a",
+        subtopicId: id,
+        subtopicIds: ids(A),
+        now: T1,
+      });
+    expect(s.topics.a?.status).toBe("done");
+    expect(s.topics.a?.completedAt).toBe(T1);
+    s = appReducer(s, {
+      type: "TOGGLE_SUBTOPIC",
+      topicId: "a",
+      subtopicId: "a--s1",
+      subtopicIds: ids(A),
+      now: T1,
+    });
+    expect(s.topics.a?.status).toBe("doing");
+    expect(s.topics.a?.completedAt).toBeUndefined();
+    expect(s.topics.a?.checked).toEqual(["a--s0"]);
+  });
+
+  it("status manual não mexe nos checks; não muta o estado anterior", () => {
+    const s0 = createDefaultState(T0);
+    const s1 = appReducer(s0, { type: "SET_TOPIC_STATUS", topicId: "b", status: "done", now: T1 });
+    expect(s1.topics.b).toMatchObject({
+      status: "done",
+      checked: [],
+      startedAt: T1,
+      completedAt: T1,
+    });
+    expect(s0.topics).toEqual({});
+  });
+
+  it("notas, checklist, perguntas, ritmo e plano", () => {
+    let s = createDefaultState(T0);
+    s = appReducer(s, {
+      type: "SET_TOPIC_NOTES",
+      topicId: "a",
+      notes: "x".repeat(25_000),
+      now: T1,
+    });
+    expect(s.topics.a?.notes).toHaveLength(20_000);
+    expect(s.topics.a?.status).toBe("todo");
+    s = appReducer(s, { type: "TOGGLE_CHECKLIST", itemId: "ats1", now: T1 });
+    expect(s.checklist).toEqual({ ats1: true });
+    s = appReducer(s, { type: "TOGGLE_CHECKLIST", itemId: "ats1", now: T1 });
+    expect(s.checklist).toEqual({});
+    s = appReducer(s, {
+      type: "SET_QUESTION_CONFIDENCE",
+      questionId: "q1",
+      level: "confiante",
+      now: T1,
+    });
+    expect(s.questions).toEqual({ q1: "confiante" });
+    s = appReducer(s, {
+      type: "SET_QUESTION_CONFIDENCE",
+      questionId: "q1",
+      level: "nao-vista",
+      now: T1,
+    });
+    expect(s.questions).toEqual({});
+    expect(appReducer(s, { type: "SET_PACE", hoursPerWeek: 61, now: T1 })).toBe(s);
+    s = appReducer(s, { type: "SET_PACE", hoursPerWeek: 20, now: T1 });
+    expect(s.plan.hoursPerWeek).toBe(20);
+    s = appReducer(s, {
+      type: "SET_PLAN_OPTIONS",
+      options: { scope: "tudo", trackFocus: "emb" },
+      now: T1,
+    });
+    expect(s.plan).toMatchObject({ scope: "tudo", trackFocus: "emb", hoursPerWeek: 20 });
+    s = appReducer(s, {
+      type: "TOGGLE_PROJECT_DELIVERABLE",
+      projectId: "p01",
+      deliverableId: "d2",
+      now: T1,
+    });
+    expect(s.projects.p01).toMatchObject({ status: "doing", deliverables: ["d2"] });
+    expect(appReducer(s, { type: "RESET", now: T1 })).toEqual(createDefaultState(T1));
+  });
+
+  it("storeReducer hidrata e store notifica só quando muda", () => {
+    const store = createStore(storeReducer, initialStoreState(T0));
+    let calls = 0;
+    store.subscribe(() => calls++);
+    store.dispatch({ type: "HYDRATE", state: createDefaultState(T1), persistence: "memoria" });
+    expect(store.getState()).toMatchObject({ hydrated: true, persistence: "memoria" });
+    store.dispatch({ type: "SET_PACE", hoursPerWeek: 999, now: T1 });
+    expect(calls).toBe(1);
+  });
+});
+
+describe("seletores", () => {
+  it("progresso ponderado por horas", () => {
+    let s = createDefaultState(T0);
+    s = appReducer(s, { type: "SET_TOPIC_STATUS", topicId: "a", status: "done", now: T1 });
+    s = appReducer(s, {
+      type: "TOGGLE_SUBTOPIC",
+      topicId: "b",
+      subtopicId: "b--s0",
+      subtopicIds: ids(B),
+      now: T1,
+    });
+    const o = overallProgress(content, s);
+    // (10·1 + 30·0,25) / 40 = 0,4375
+    expect(o.completion).toBeCloseTo(0.4375);
+    expect(o.remainingHours).toBeCloseTo(22.5);
+    expect(o).toMatchObject({ done: 1, doing: 1, todo: 0, totalHours: 40 });
+    expect(essentialProgress(content, s).completion).toBe(1);
+    expect(percent(o.completion)).toBe(44);
+    expect(estimatedWeeks(22.5, 10)).toBe(3);
+    expect(estimatedWeeks(20, 10)).toBe(2);
+    expect(lastActiveTopic(content, s)?.id).toBe("b");
+  });
+
+  it("progresso de projetos por entregas", () => {
+    let s = createDefaultState(T0);
+    s = appReducer(s, {
+      type: "TOGGLE_PROJECT_DELIVERABLE",
+      projectId: "p01",
+      deliverableId: "d1",
+      now: T1,
+    });
+    expect(projectsProgress(content, s)).toEqual({ completion: 0.5, done: 0, total: 1 });
+  });
+});

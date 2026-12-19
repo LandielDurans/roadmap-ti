@@ -1,0 +1,1377 @@
+{
+  "format": "roadmap-ti-2026/legacy-map",
+  "formatVersion": 1,
+  "description": "Contrato vinculante v1 -> v2 (Agente 3). Ver docs/pipeline/03-mudanca-migracao.md §4. Índices v1 são posicionais (0-based) em ROADMAP_TOPICS[k].subtopics da v1.",
+  "source": {
+    "file": "referencias/roadmap-v1-legado.html",
+    "storageKey": "roadmap_ti_2026_state_v1",
+    "topics": 23,
+    "subtopics": 120,
+    "checklist": 7
+  },
+  "target": {
+    "storageKey": "roadmap_ti_2026_state_v2",
+    "stateVersion": 2
+  },
+  "topics": [
+    {
+      "legacyId": "t1",
+      "legacyTitle": "Lógica, Estruturas de Dados e Memória",
+      "topicId": "estruturas-de-dados-e-memoria",
+      "legacySubtopicCount": 5,
+      "carries": [
+        "status",
+        "notes"
+      ]
+    },
+    {
+      "legacyId": "t2",
+      "legacyTitle": "Linux & Terminal na Prática",
+      "topicId": "linux-e-terminal",
+      "legacySubtopicCount": 5,
+      "carries": [
+        "status",
+        "notes"
+      ]
+    },
+    {
+      "legacyId": "t3",
+      "legacyTitle": "Git, GitHub & Engenharia Colaborativa",
+      "topicId": "git-e-github",
+      "legacySubtopicCount": 5,
+      "carries": [
+        "status",
+        "notes"
+      ]
+    },
+    {
+      "legacyId": "t4",
+      "legacyTitle": "Redes, APIs & Bancos de Dados",
+      "topicId": "apis-e-bancos-de-dados",
+      "legacySubtopicCount": 5,
+      "carries": [
+        "status",
+        "notes"
+      ]
+    },
+    {
+      "legacyId": "t5",
+      "legacyTitle": "Inglês Técnico & Leitura de Documentação",
+      "topicId": "ingles-tecnico-e-datasheets",
+      "legacySubtopicCount": 5,
+      "carries": [
+        "status",
+        "notes"
+      ]
+    },
+    {
+      "legacyId": "t6",
+      "legacyTitle": "Eletrônica Analógica & Digital Essencial",
+      "topicId": "eletronica-essencial-para-firmware",
+      "legacySubtopicCount": 6,
+      "carries": [
+        "status",
+        "notes"
+      ]
+    },
+    {
+      "legacyId": "t7",
+      "legacyTitle": "Arquitetura de Computadores & Microcontroladores",
+      "topicId": "arquitetura-de-computadores-e-mcus",
+      "legacySubtopicCount": 6,
+      "carries": [
+        "status",
+        "notes"
+      ]
+    },
+    {
+      "legacyId": "t8",
+      "legacyTitle": "Instrumentação & Diagnóstico de Hardware",
+      "topicId": "instrumentacao-e-diagnostico",
+      "legacySubtopicCount": 5,
+      "carries": [
+        "status",
+        "notes"
+      ]
+    },
+    {
+      "legacyId": "t9",
+      "legacyTitle": "Leitura de Esquemáticos & PCB com KiCad",
+      "topicId": "esquematicos-e-pcb-kicad",
+      "legacySubtopicCount": 5,
+      "carries": [
+        "status",
+        "notes"
+      ]
+    },
+    {
+      "legacyId": "t10",
+      "legacyTitle": "Linguagem C Moderna para Embarcados",
+      "topicId": "c-para-embarcados",
+      "legacySubtopicCount": 6,
+      "carries": [
+        "status",
+        "notes"
+      ]
+    },
+    {
+      "legacyId": "t11",
+      "legacyTitle": "C++ Embarcado & Panorama Rust no_std",
+      "topicId": "cpp-embarcado-e-rust",
+      "legacySubtopicCount": 5,
+      "carries": [
+        "status",
+        "notes"
+      ]
+    },
+    {
+      "legacyId": "t12",
+      "legacyTitle": "Microcontroladores na Prática (STM32, ESP32, RP2040)",
+      "topicId": "microcontroladores-na-pratica",
+      "legacySubtopicCount": 6,
+      "carries": [
+        "status",
+        "notes"
+      ]
+    },
+    {
+      "legacyId": "t13",
+      "legacyTitle": "Protocolos de Comunicação Embarcada",
+      "topicId": "protocolos-de-comunicacao-embarcada",
+      "legacySubtopicCount": 5,
+      "carries": [
+        "status",
+        "notes"
+      ]
+    },
+    {
+      "legacyId": "t14",
+      "legacyTitle": "RTOS na Prática (FreeRTOS & Zephyr)",
+      "topicId": "rtos-freertos-e-zephyr",
+      "legacySubtopicCount": 6,
+      "carries": [
+        "status",
+        "notes"
+      ]
+    },
+    {
+      "legacyId": "t15",
+      "legacyTitle": "Conectividade IoT & Telemetria Segura",
+      "topicId": "conectividade-iot-e-telemetria",
+      "legacySubtopicCount": 5,
+      "carries": [
+        "status",
+        "notes"
+      ]
+    },
+    {
+      "legacyId": "t16",
+      "legacyTitle": "Embedded Linux (SBCs, Buildroot & Yocto)",
+      "topicId": "embedded-linux",
+      "legacySubtopicCount": 5,
+      "carries": [
+        "status",
+        "notes"
+      ]
+    },
+    {
+      "legacyId": "t17",
+      "legacyTitle": "Debugging Profissional, Testes & Firmware Seguro",
+      "topicId": "debug-profissional",
+      "legacySubtopicCount": 5,
+      "carries": [
+        "status",
+        "notes"
+      ]
+    },
+    {
+      "legacyId": "t18",
+      "legacyTitle": "IA como Copiloto de Engenharia (Sem Vibe Coding)",
+      "topicId": "ia-como-copiloto-de-engenharia",
+      "legacySubtopicCount": 5,
+      "carries": [
+        "status",
+        "notes"
+      ]
+    },
+    {
+      "legacyId": "t19",
+      "legacyTitle": "Integração de IA & Automação com Sistemas",
+      "topicId": "integracao-de-ia-e-automacao",
+      "legacySubtopicCount": 5,
+      "carries": [
+        "status",
+        "notes"
+      ]
+    },
+    {
+      "legacyId": "t20",
+      "legacyTitle": "Edge AI & TinyML em Hardware Real",
+      "topicId": "edge-ai-e-tinyml",
+      "legacySubtopicCount": 5,
+      "carries": [
+        "status",
+        "notes"
+      ]
+    },
+    {
+      "legacyId": "t21",
+      "legacyTitle": "Portfólio \"Prova de Trabalho\"",
+      "topicId": "portfolio-prova-de-trabalho",
+      "legacySubtopicCount": 5,
+      "carries": [
+        "status",
+        "notes"
+      ]
+    },
+    {
+      "legacyId": "t22",
+      "legacyTitle": "Posicionamento, Currículo ATS & LinkedIn Técnico",
+      "topicId": "curriculo-ats-e-linkedin",
+      "legacySubtopicCount": 5,
+      "carries": [
+        "status",
+        "notes"
+      ]
+    },
+    {
+      "legacyId": "t23",
+      "legacyTitle": "Simulação de Entrevistas Técnicas",
+      "topicId": "simulacao-de-entrevistas",
+      "legacySubtopicCount": 5,
+      "carries": [
+        "status",
+        "notes"
+      ]
+    }
+  ],
+  "subtopics": [
+    {
+      "legacyRef": "t1#0",
+      "legacyTopicId": "t1",
+      "legacyIndex": 0,
+      "legacyText": "Sistemas numéricos: binário, hexadecimal, octal e conversão mental rápida",
+      "topicId": "estruturas-de-dados-e-memoria",
+      "subtopicId": "estruturas-de-dados-e-memoria--sistemas-numericos",
+      "text": "Sistemas numéricos: binário, hexadecimal, octal e conversão rápida"
+    },
+    {
+      "legacyRef": "t1#1",
+      "legacyTopicId": "t1",
+      "legacyIndex": 1,
+      "legacyText": "Complemento de dois, inteiros com/sem sinal (uint8_t, int32_t) e overflow",
+      "topicId": "estruturas-de-dados-e-memoria",
+      "subtopicId": "estruturas-de-dados-e-memoria--complemento-de-dois-e-overflow",
+      "text": "Complemento de dois, inteiros com e sem sinal (`uint8_t`, `int32_t`) e overflow"
+    },
+    {
+      "legacyRef": "t1#2",
+      "legacyTopicId": "t1",
+      "legacyIndex": 2,
+      "legacyText": "Stack vs Heap: alocação estática, ciclo de vida e fragmentação de memória",
+      "topicId": "estruturas-de-dados-e-memoria",
+      "subtopicId": "estruturas-de-dados-e-memoria--stack-heap-e-fragmentacao",
+      "text": "Stack × heap: alocação estática, ciclo de vida e fragmentação de memória"
+    },
+    {
+      "legacyRef": "t1#3",
+      "legacyTopicId": "t1",
+      "legacyIndex": 3,
+      "legacyText": "Estruturas essenciais: arrays, ring buffers (filas circulares), listas ligadas e tabelas hash",
+      "topicId": "estruturas-de-dados-e-memoria",
+      "subtopicId": "estruturas-de-dados-e-memoria--estruturas-essenciais",
+      "text": "Estruturas essenciais: arrays, ring buffers (filas circulares), listas ligadas e tabelas hash"
+    },
+    {
+      "legacyRef": "t1#4",
+      "legacyTopicId": "t1",
+      "legacyIndex": 4,
+      "legacyText": "Análise de complexidade de tempo e espaço (Big-O) aplicada a código real",
+      "topicId": "estruturas-de-dados-e-memoria",
+      "subtopicId": "estruturas-de-dados-e-memoria--complexidade-big-o",
+      "text": "Análise de complexidade de tempo e espaço (Big-O) aplicada a código real"
+    },
+    {
+      "legacyRef": "t2#0",
+      "legacyTopicId": "t2",
+      "legacyIndex": 0,
+      "legacyText": "Hierarquia de diretórios (/dev, /proc, /sys, /etc), permissões (chmod/chown) e usuários",
+      "topicId": "linux-e-terminal",
+      "subtopicId": "linux-e-terminal--hierarquia-e-permissoes",
+      "text": "Hierarquia de diretórios (`/dev`, `/proc`, `/sys`, `/etc`), permissões (`chmod`/`chown`) e usuários"
+    },
+    {
+      "legacyRef": "t2#1",
+      "legacyTopicId": "t2",
+      "legacyIndex": 1,
+      "legacyText": "Gerenciamento de processos (ps, top/htop, kill) e serviços com systemd (journalctl)",
+      "topicId": "linux-e-terminal",
+      "subtopicId": "linux-e-terminal--processos-e-systemd",
+      "text": "Processos (`ps`, `top`/`htop`, `kill`) e serviços com systemd (`journalctl`)"
+    },
+    {
+      "legacyRef": "t2#2",
+      "legacyTopicId": "t2",
+      "legacyIndex": 2,
+      "legacyText": "Bash scripting: pipes, redirecionamento, grep, awk, sed e automação de rotinas",
+      "topicId": "linux-e-terminal",
+      "subtopicId": "linux-e-terminal--bash-scripting",
+      "text": "Bash scripting: pipes, redirecionamento, `grep`, `awk`, `sed` e automação de rotinas"
+    },
+    {
+      "legacyRef": "t2#3",
+      "legacyTopicId": "t2",
+      "legacyIndex": 3,
+      "legacyText": "SSH, chaves públicas/privadas, SCP/RSYNC e acesso remoto a dispositivos",
+      "topicId": "linux-e-terminal",
+      "subtopicId": "linux-e-terminal--ssh-e-acesso-remoto",
+      "text": "SSH, par de chaves pública/privada, `scp`/`rsync` e acesso remoto a dispositivos"
+    },
+    {
+      "legacyRef": "t2#4",
+      "legacyTopicId": "t2",
+      "legacyIndex": 4,
+      "legacyText": "Redes na prática: IP, máscara, DNS, portas (ss/netstat), ping, curl e captura básica com tcpdump/Wireshark",
+      "topicId": "linux-e-terminal",
+      "subtopicId": "linux-e-terminal--redes-na-pratica",
+      "text": "Redes na prática: IP, máscara, DNS, portas (`ss`), `ping`, `curl` e captura com `tcpdump`/Wireshark"
+    },
+    {
+      "legacyRef": "t3#0",
+      "legacyTopicId": "t3",
+      "legacyIndex": 0,
+      "legacyText": "Fluxo diário: add, commit, status, diff, log, stash e resolução de conflitos",
+      "topicId": "git-e-github",
+      "subtopicId": "git-e-github--fluxo-diario",
+      "text": "Fluxo diário: `add`, `commit`, `status`, `diff`, `log`, `stash` e resolução de conflitos"
+    },
+    {
+      "legacyRef": "t3#1",
+      "legacyTopicId": "t3",
+      "legacyIndex": 1,
+      "legacyText": "Branches, Pull Requests, code review e diferença prática entre merge e rebase",
+      "topicId": "git-e-github",
+      "subtopicId": "git-e-github--branches-e-pull-requests",
+      "text": "Branches, pull requests, code review e diferença prática entre merge e rebase"
+    },
+    {
+      "legacyRef": "t3#2",
+      "legacyTopicId": "t3",
+      "legacyIndex": 2,
+      "legacyText": "Conventional Commits (feat:, fix:, docs:) e versionamento semântico (SemVer)",
+      "topicId": "git-e-github",
+      "subtopicId": "git-e-github--conventional-commits-e-semver",
+      "text": "Conventional Commits (`feat:`, `fix:`, `docs:`) e versionamento semântico (SemVer)"
+    },
+    {
+      "legacyRef": "t3#3",
+      "legacyTopicId": "t3",
+      "legacyIndex": 3,
+      "legacyText": "Uso de .gitignore adequado para projetos C/C++, KiCad e Python",
+      "topicId": "git-e-github",
+      "subtopicId": "git-e-github--gitignore-por-tipo-de-projeto",
+      "text": "`.gitignore` adequado para projetos C/C++, KiCad e Python"
+    },
+    {
+      "legacyRef": "t3#4",
+      "legacyTopicId": "t3",
+      "legacyIndex": 4,
+      "legacyText": "GitHub Actions: criar workflow de CI que compila código e roda testes a cada push",
+      "topicId": "git-e-github",
+      "subtopicId": "git-e-github--github-actions-ci",
+      "text": "GitHub Actions: workflow de CI que compila e roda os testes a cada push"
+    },
+    {
+      "legacyRef": "t4#0",
+      "legacyTopicId": "t4",
+      "legacyIndex": 0,
+      "legacyText": "Modelo cliente-servidor, HTTP (métodos, status codes, headers) e APIs REST",
+      "topicId": "apis-e-bancos-de-dados",
+      "subtopicId": "apis-e-bancos-de-dados--http-e-rest",
+      "text": "Modelo cliente-servidor, HTTP (métodos, códigos de status, cabeçalhos) e APIs REST"
+    },
+    {
+      "legacyRef": "t4#1",
+      "legacyTopicId": "t4",
+      "legacyIndex": 1,
+      "legacyText": "Comunicação em tempo real: WebSockets e protocolo MQTT (broker, tópicos, QoS)",
+      "topicId": "apis-e-bancos-de-dados",
+      "subtopicId": "apis-e-bancos-de-dados--websockets-e-mqtt",
+      "text": "Comunicação em tempo real: WebSockets e MQTT (broker, tópicos, QoS)"
+    },
+    {
+      "legacyRef": "t4#2",
+      "legacyTopicId": "t4",
+      "legacyIndex": 2,
+      "legacyText": "Serialização de dados: JSON legível vs Protocol Buffers (Protobuf) compacto",
+      "topicId": "apis-e-bancos-de-dados",
+      "subtopicId": "apis-e-bancos-de-dados--serializacao-json-e-protobuf",
+      "text": "Serialização: JSON legível × Protocol Buffers compacto"
+    },
+    {
+      "legacyRef": "t4#3",
+      "legacyTopicId": "t4",
+      "legacyIndex": 3,
+      "legacyText": "SQL essencial: modelagem relacional, SELECT, JOIN, índices em PostgreSQL e SQLite",
+      "topicId": "apis-e-bancos-de-dados",
+      "subtopicId": "apis-e-bancos-de-dados--sql-essencial",
+      "text": "SQL essencial: modelagem relacional, `SELECT`, `JOIN` e índices em PostgreSQL e SQLite"
+    },
+    {
+      "legacyRef": "t4#4",
+      "legacyTopicId": "t4",
+      "legacyIndex": 4,
+      "legacyText": "Construção de uma API simples em Python (FastAPI) ou Node.js para receber telemetria",
+      "topicId": "apis-e-bancos-de-dados",
+      "subtopicId": "apis-e-bancos-de-dados--api-de-telemetria",
+      "text": "API simples em Python (FastAPI) ou Node.js para receber telemetria"
+    },
+    {
+      "legacyRef": "t5#0",
+      "legacyTopicId": "t5",
+      "legacyIndex": 0,
+      "legacyText": "Anatomia de um Datasheet: Absolute Maximum Ratings, Electrical Characteristics e Pinout",
+      "topicId": "ingles-tecnico-e-datasheets",
+      "subtopicId": "ingles-tecnico-e-datasheets--anatomia-de-um-datasheet",
+      "text": "Anatomia de um datasheet: Absolute Maximum Ratings, Electrical Characteristics e pinagem"
+    },
+    {
+      "legacyRef": "t5#1",
+      "legacyTopicId": "t5",
+      "legacyIndex": 1,
+      "legacyText": "Diferença entre Datasheet (elétrico/físico) e Reference Manual (registradores/periféricos)",
+      "topicId": "ingles-tecnico-e-datasheets",
+      "subtopicId": "ingles-tecnico-e-datasheets--datasheet-x-reference-manual",
+      "text": "Datasheet (elétrico/físico) × reference manual (registradores e periféricos)"
+    },
+    {
+      "legacyRef": "t5#2",
+      "legacyTopicId": "t5",
+      "legacyIndex": 2,
+      "legacyText": "Leitura de Diagramas de Tempo (Timing Diagrams) para barramentos digitais",
+      "topicId": "ingles-tecnico-e-datasheets",
+      "subtopicId": "ingles-tecnico-e-datasheets--diagramas-de-tempo",
+      "text": "Leitura de diagramas de tempo (timing diagrams) de barramentos digitais"
+    },
+    {
+      "legacyRef": "t5#3",
+      "legacyTopicId": "t5",
+      "legacyIndex": 3,
+      "legacyText": "Consulta a Erratas (bugs conhecidos de hardware documentados pelo fabricante)",
+      "topicId": "ingles-tecnico-e-datasheets",
+      "subtopicId": "ingles-tecnico-e-datasheets--erratas",
+      "text": "Consulta a erratas: bugs de hardware conhecidos e documentados pelo fabricante"
+    },
+    {
+      "legacyRef": "t5#4",
+      "legacyTopicId": "t5",
+      "legacyIndex": 4,
+      "legacyText": "Vocabulário técnico de engenharia em inglês para leitura e escrita de issues/PRs",
+      "topicId": "ingles-tecnico-e-datasheets",
+      "subtopicId": "ingles-tecnico-e-datasheets--vocabulario-tecnico-em-ingles",
+      "text": "Vocabulário técnico em inglês para ler e escrever issues e pull requests"
+    },
+    {
+      "legacyRef": "t6#0",
+      "legacyTopicId": "t6",
+      "legacyIndex": 0,
+      "legacyText": "Lei de Ohm, potência dissipada, Leis de Kirchhoff e divisores de tensão resistivos",
+      "topicId": "eletronica-essencial-para-firmware",
+      "subtopicId": "eletronica-essencial-para-firmware--ohm-kirchhoff-e-divisores",
+      "text": "Lei de Ohm, potência dissipada, leis de Kirchhoff e divisores de tensão"
+    },
+    {
+      "legacyRef": "t6#1",
+      "legacyTopicId": "t6",
+      "legacyIndex": 1,
+      "legacyText": "Resistores de pull-up e pull-down (internos vs externos) e debounce de botões",
+      "topicId": "eletronica-essencial-para-firmware",
+      "subtopicId": "eletronica-essencial-para-firmware--pull-up-pull-down-e-debounce",
+      "text": "Resistores de pull-up e pull-down (internos × externos) e debounce de botões"
+    },
+    {
+      "legacyRef": "t6#2",
+      "legacyTopicId": "t6",
+      "legacyIndex": 2,
+      "legacyText": "Capacitores de desacoplamento (100nF próximo ao VCC) e filtros RC passa-baixa",
+      "topicId": "eletronica-essencial-para-firmware",
+      "subtopicId": "eletronica-essencial-para-firmware--desacoplamento-e-filtro-rc",
+      "text": "Capacitores de desacoplamento (ex.: 100 nF junto ao pino de alimentação) e filtro RC passa-baixa"
+    },
+    {
+      "legacyRef": "t6#3",
+      "legacyTopicId": "t6",
+      "legacyIndex": 3,
+      "legacyText": "Transistores BJT e MOSFET (canal N/P) usados como chave para acionar cargas/relés",
+      "topicId": "eletronica-essencial-para-firmware",
+      "subtopicId": "eletronica-essencial-para-firmware--transistores-como-chave",
+      "text": "Transistores BJT e MOSFET (canal N/P) como chave para acionar cargas e relés"
+    },
+    {
+      "legacyRef": "t6#4",
+      "legacyTopicId": "t6",
+      "legacyIndex": 4,
+      "legacyText": "Diodos de proteção (flyback em cargas indutivas, ESD/TVS) e níveis lógicos (3.3V vs 5V)",
+      "topicId": "eletronica-essencial-para-firmware",
+      "subtopicId": "eletronica-essencial-para-firmware--diodos-de-protecao-e-niveis-logicos",
+      "text": "Diodos de proteção (flyback em cargas indutivas, ESD/TVS) e níveis lógicos (3,3 V × 5 V)"
+    },
+    {
+      "legacyRef": "t6#5",
+      "legacyTopicId": "t6",
+      "legacyIndex": 5,
+      "legacyText": "Conceitos de ADC (resolução em bits, taxa de amostragem), DAC e modulação PWM",
+      "topicId": "eletronica-essencial-para-firmware",
+      "subtopicId": "eletronica-essencial-para-firmware--adc-dac-e-pwm",
+      "text": "ADC (resolução, taxa de amostragem), DAC e PWM"
+    },
+    {
+      "legacyRef": "t7#0",
+      "legacyTopicId": "t7",
+      "legacyIndex": 0,
+      "legacyText": "Arquitetura Harvard vs Von Neumann e organização de registradores da CPU (ARM Cortex-M / RISC-V)",
+      "topicId": "arquitetura-de-computadores-e-mcus",
+      "subtopicId": "arquitetura-de-computadores-e-mcus--harvard-von-neumann-e-registradores",
+      "text": "Von Neumann, Harvard e Harvard modificada; registradores da CPU (Arm Cortex-M, RISC-V)"
+    },
+    {
+      "legacyRef": "t7#1",
+      "legacyTopicId": "t7",
+      "legacyIndex": 1,
+      "legacyText": "Mapa de memória: Flash (código/const), SRAM (variáveis/stack) e Memory-Mapped I/O (periféricos)",
+      "topicId": "arquitetura-de-computadores-e-mcus",
+      "subtopicId": "arquitetura-de-computadores-e-mcus--mapa-de-memoria",
+      "text": "Mapa de memória: flash (código e constantes), SRAM (variáveis e stack) e periféricos mapeados em memória (MMIO)"
+    },
+    {
+      "legacyRef": "t7#2",
+      "legacyTopicId": "t7",
+      "legacyIndex": 2,
+      "legacyText": "Endianness (Little-Endian vs Big-Endian) e impacto na transmissão de protocolos",
+      "topicId": "arquitetura-de-computadores-e-mcus",
+      "subtopicId": "arquitetura-de-computadores-e-mcus--endianness",
+      "text": "Endianness (little-endian × big-endian) e impacto na transmissão de protocolos"
+    },
+    {
+      "legacyRef": "t7#3",
+      "legacyTopicId": "t7",
+      "legacyIndex": 3,
+      "legacyText": "Interrupções (ISR), tabela de vetores, prioridades (NVIC) e latência de interrupção",
+      "topicId": "arquitetura-de-computadores-e-mcus",
+      "subtopicId": "arquitetura-de-computadores-e-mcus--interrupcoes-e-nvic",
+      "text": "Interrupções (ISR), tabela de vetores, prioridades (NVIC) e latência de interrupção"
+    },
+    {
+      "legacyRef": "t7#4",
+      "legacyTopicId": "t7",
+      "legacyIndex": 4,
+      "legacyText": "DMA (Direct Memory Access): transferências periférico-memória sem intervenção da CPU",
+      "topicId": "arquitetura-de-computadores-e-mcus",
+      "subtopicId": "arquitetura-de-computadores-e-mcus--dma",
+      "text": "DMA: transferências entre periférico e memória sem intervenção da CPU"
+    },
+    {
+      "legacyRef": "t7#5",
+      "legacyTopicId": "t7",
+      "legacyIndex": 5,
+      "legacyText": "Árvore de Clock (PLL, prescalers) e modos de baixo consumo (Sleep, Stop, Deep Sleep)",
+      "topicId": "arquitetura-de-computadores-e-mcus",
+      "subtopicId": "arquitetura-de-computadores-e-mcus--clock-e-baixo-consumo",
+      "text": "Árvore de clock (PLL, prescalers) e modos de baixo consumo (os nomes variam por fabricante)"
+    },
+    {
+      "legacyRef": "t8#0",
+      "legacyTopicId": "t8",
+      "legacyIndex": 0,
+      "legacyText": "Multímetro: medição de tensão, continuidade (curto-circuito), resistência e corrente em série",
+      "topicId": "instrumentacao-e-diagnostico",
+      "subtopicId": "instrumentacao-e-diagnostico--multimetro",
+      "text": "Multímetro: tensão, continuidade, resistência e corrente (em série)"
+    },
+    {
+      "legacyRef": "t8#1",
+      "legacyTopicId": "t8",
+      "legacyIndex": 1,
+      "legacyText": "Fonte de bancada com limitação de corrente (evitando queimar protótipos novos)",
+      "topicId": "instrumentacao-e-diagnostico",
+      "subtopicId": "instrumentacao-e-diagnostico--fonte-com-limite-de-corrente",
+      "text": "Fonte de bancada com limitação de corrente para energizar protótipos novos"
+    },
+    {
+      "legacyRef": "t8#2",
+      "legacyTopicId": "t8",
+      "legacyIndex": 2,
+      "legacyText": "Analisador Lógico de baixo custo (8 canais 24MHz) com software gratuito PulseView/Sigrok",
+      "topicId": "instrumentacao-e-diagnostico",
+      "subtopicId": "instrumentacao-e-diagnostico--analisador-logico",
+      "text": "Analisador lógico de baixo custo baseado em FX2 com firmware livre (`fx2lafw`) e sigrok/PulseView"
+    },
+    {
+      "legacyRef": "t8#3",
+      "legacyTopicId": "t8",
+      "legacyIndex": 3,
+      "legacyText": "Osciloscópio: trigger, base de tempo, ruído na alimentação (ripple) e sinais analógicos",
+      "topicId": "instrumentacao-e-diagnostico",
+      "subtopicId": "instrumentacao-e-diagnostico--osciloscopio",
+      "text": "Osciloscópio: trigger, base de tempo, ripple da alimentação e sinais analógicos"
+    },
+    {
+      "legacyRef": "t8#4",
+      "legacyTopicId": "t8",
+      "legacyIndex": 4,
+      "legacyText": "Soldagem básica THT/SMD (temperatura, fluxo, malha dessoldadora) e cuidados contra ESD",
+      "topicId": "instrumentacao-e-diagnostico",
+      "subtopicId": "instrumentacao-e-diagnostico--soldagem-basica-e-esd",
+      "text": "Soldagem básica THT/SMD (temperatura, fluxo, malha dessoldadora) e cuidados contra ESD"
+    },
+    {
+      "legacyRef": "t9#0",
+      "legacyTopicId": "t9",
+      "legacyIndex": 0,
+      "legacyText": "Leitura de esquemáticos comerciais (ex: placa dev ESP32 ou STM32 Nucleo)",
+      "topicId": "esquematicos-e-pcb-kicad",
+      "subtopicId": "esquematicos-e-pcb-kicad--leitura-de-esquematicos",
+      "text": "Leitura de esquemáticos de placas comerciais (ex.: placa de desenvolvimento ESP32 ou STM32 Nucleo)"
+    },
+    {
+      "legacyRef": "t9#1",
+      "legacyTopicId": "t9",
+      "legacyIndex": 1,
+      "legacyText": "Criação de esquemático no KiCad: símbolos, labels, ERC (Electrical Rules Check)",
+      "topicId": "esquematicos-e-pcb-kicad",
+      "subtopicId": "esquematicos-e-pcb-kicad--esquematico-no-kicad-e-erc",
+      "text": "Esquemático no KiCad: símbolos, labels e ERC (Electrical Rules Check)"
+    },
+    {
+      "legacyRef": "t9#2",
+      "legacyTopicId": "t9",
+      "legacyIndex": 2,
+      "legacyText": "Associação de footprints e noções de componentes SMD (0805, 0603, SOT-23, QFN)",
+      "topicId": "esquematicos-e-pcb-kicad",
+      "subtopicId": "esquematicos-e-pcb-kicad--footprints-e-encapsulamentos-smd",
+      "text": "Associação de footprints e encapsulamentos SMD (0805, 0603, SOT-23, QFN)"
+    },
+    {
+      "legacyRef": "t9#3",
+      "legacyTopicId": "t9",
+      "legacyIndex": 3,
+      "legacyText": "Layout de PCB 2 camadas: posicionamento, plano de GND (ground plane) e largura de trilhas",
+      "topicId": "esquematicos-e-pcb-kicad",
+      "subtopicId": "esquematicos-e-pcb-kicad--layout-2-camadas",
+      "text": "Layout de PCB de 2 camadas: posicionamento, plano de GND e largura de trilhas"
+    },
+    {
+      "legacyRef": "t9#4",
+      "legacyTopicId": "t9",
+      "legacyIndex": 4,
+      "legacyText": "DRC (Design Rules Check), visualização 3D e geração de arquivos Gerber + BOM para fabricação",
+      "topicId": "esquematicos-e-pcb-kicad",
+      "subtopicId": "esquematicos-e-pcb-kicad--drc-gerber-e-bom",
+      "text": "DRC (Design Rules Check), visualização 3D e geração de Gerber e BOM para fabricação"
+    },
+    {
+      "legacyRef": "t10#0",
+      "legacyTopicId": "t10",
+      "legacyIndex": 0,
+      "legacyText": "Tipos de tamanho fixo (<stdint.h>: uint8_t, uint32_t) e <stdbool.h>",
+      "topicId": "c-para-embarcados",
+      "subtopicId": "c-para-embarcados--tipos-de-tamanho-fixo",
+      "text": "Tipos de tamanho fixo (`<stdint.h>`: `uint8_t`, `uint32_t`) e `<stdbool.h>`"
+    },
+    {
+      "legacyRef": "t10#1",
+      "legacyTopicId": "t10",
+      "legacyIndex": 1,
+      "legacyText": "Operadores bitwise (&, |, ^, ~, <<, >>) para setar, limpar e testar bits de registradores",
+      "topicId": "c-para-embarcados",
+      "subtopicId": "c-para-embarcados--operadores-bitwise",
+      "text": "Operadores bit a bit (`&`, `|`, `^`, `~`, `<<`, `>>`) para setar, limpar e testar bits de registradores"
+    },
+    {
+      "legacyRef": "t10#2",
+      "legacyTopicId": "t10",
+      "legacyIndex": 2,
+      "legacyText": "Ponteiros, aritmética de ponteiros, const correctness e ponteiros de função (callbacks/FSM)",
+      "topicId": "c-para-embarcados",
+      "subtopicId": "c-para-embarcados--ponteiros-e-callbacks",
+      "text": "Ponteiros, aritmética de ponteiros, const correctness e ponteiros de função (callbacks, FSM)"
+    },
+    {
+      "legacyRef": "t10#3",
+      "legacyTopicId": "t10",
+      "legacyIndex": 3,
+      "legacyText": "Qualificadores críticos: volatile (evitar otimização indevida), static (escopo e duração) e extern",
+      "topicId": "c-para-embarcados",
+      "subtopicId": "c-para-embarcados--volatile-static-extern",
+      "text": "Qualificadores `volatile` (MMIO e flags de ISR; não garante atomicidade), `static` e `extern`"
+    },
+    {
+      "legacyRef": "t10#4",
+      "legacyTopicId": "t10",
+      "legacyIndex": 4,
+      "legacyText": "Structs, unions, bitfields, alinhamento de memória (padding) e riscos de __attribute__((packed))",
+      "topicId": "c-para-embarcados",
+      "subtopicId": "c-para-embarcados--structs-unions-e-alinhamento",
+      "text": "Structs, unions, bitfields, alinhamento (padding) e riscos de `__attribute__((packed))`"
+    },
+    {
+      "legacyRef": "t10#5",
+      "legacyTopicId": "t10",
+      "legacyIndex": 5,
+      "legacyText": "Boas práticas: evitar malloc() em runtime, máquinas de estado finitas (FSM) e modularização (.h/.c)",
+      "topicId": "c-para-embarcados",
+      "subtopicId": "c-para-embarcados--boas-praticas-sem-malloc-e-fsm",
+      "text": "Boas práticas: evitar `malloc()` em tempo de execução, máquinas de estado finitas e modularização (`.h`/`.c`)"
+    },
+    {
+      "legacyRef": "t11#0",
+      "legacyTopicId": "t11",
+      "legacyIndex": 0,
+      "legacyText": "C++ para embarcados: classes, namespaces, referências e RAII (ex: lock automático de mutex)",
+      "topicId": "cpp-embarcado-e-rust",
+      "subtopicId": "cpp-embarcado-e-rust--cpp-classes-e-raii",
+      "text": "C++ para embarcados: classes, namespaces, referências e RAII (ex.: lock automático de mutex)"
+    },
+    {
+      "legacyRef": "t11#1",
+      "legacyTopicId": "t11",
+      "legacyIndex": 1,
+      "legacyText": "Zero-cost abstractions: constexpr, enum class, templates básicos e desativação de RTTI/Exceptions",
+      "topicId": "cpp-embarcado-e-rust",
+      "subtopicId": "cpp-embarcado-e-rust--abstracoes-de-custo-zero",
+      "text": "Abstrações de custo zero: `constexpr`, `enum class`, templates básicos e RTTI/exceções desativados"
+    },
+    {
+      "legacyRef": "t11#2",
+      "legacyTopicId": "t11",
+      "legacyIndex": 2,
+      "legacyText": "Diferenças de footprint (Flash/RAM) entre C e C++ bem escrito",
+      "topicId": "cpp-embarcado-e-rust",
+      "subtopicId": "cpp-embarcado-e-rust--footprint-c-x-cpp",
+      "text": "Diferenças de footprint (flash/RAM) entre C e C++ bem escrito"
+    },
+    {
+      "legacyRef": "t11#3",
+      "legacyTopicId": "t11",
+      "legacyIndex": 3,
+      "legacyText": "Panorama Rust no_std: ownership, borrow checker e segurança de concorrência sem Garbage Collector",
+      "topicId": "cpp-embarcado-e-rust",
+      "subtopicId": "cpp-embarcado-e-rust--rust-no-std-ownership",
+      "text": "Panorama de Rust `no_std`: ownership, borrow checker e concorrência segura sem coletor de lixo"
+    },
+    {
+      "legacyRef": "t11#4",
+      "legacyTopicId": "t11",
+      "legacyIndex": 4,
+      "legacyText": "Ecossistema Rust embarcado: embedded-hal, probe-rs e programação assíncrona com Embassy",
+      "topicId": "cpp-embarcado-e-rust",
+      "subtopicId": "cpp-embarcado-e-rust--ecossistema-rust-embarcado",
+      "text": "Ecossistema Rust embarcado: `embedded-hal`, probe-rs e programação assíncrona com Embassy"
+    },
+    {
+      "legacyRef": "t12#0",
+      "legacyTopicId": "t12",
+      "legacyIndex": 0,
+      "legacyText": "Configuração de ambiente profissional: VS Code + ESP-IDF ou STM32CubeIDE / CMake",
+      "topicId": "microcontroladores-na-pratica",
+      "subtopicId": "microcontroladores-na-pratica--ambiente-profissional",
+      "text": "Ambiente profissional: VS Code + ESP-IDF ou STM32CubeIDE, com CMake"
+    },
+    {
+      "legacyRef": "t12#1",
+      "legacyTopicId": "t12",
+      "legacyIndex": 1,
+      "legacyText": "GPIO com interrupções externas (EXTI) e temporização não-bloqueante com Hardware Timers",
+      "topicId": "microcontroladores-na-pratica",
+      "subtopicId": "microcontroladores-na-pratica--gpio-exti-e-timers",
+      "text": "GPIO com interrupções externas (EXTI) e temporização não bloqueante com timers de hardware"
+    },
+    {
+      "legacyRef": "t12#2",
+      "legacyTopicId": "t12",
+      "legacyIndex": 2,
+      "legacyText": "Geração de PWM por hardware (controle de brilho/servo) e leitura de ADC (polling vs DMA)",
+      "topicId": "microcontroladores-na-pratica",
+      "subtopicId": "microcontroladores-na-pratica--pwm-e-adc",
+      "text": "PWM por hardware (brilho, servo) e leitura de ADC (polling × DMA)"
+    },
+    {
+      "legacyRef": "t12#3",
+      "legacyTopicId": "t12",
+      "legacyIndex": 3,
+      "legacyText": "Watchdog Timer (IWDG/WWDG) para recuperação automática de travamentos em campo",
+      "topicId": "microcontroladores-na-pratica",
+      "subtopicId": "microcontroladores-na-pratica--watchdog",
+      "text": "Watchdog (ex.: IWDG/WWDG no STM32) para recuperar travamentos em campo"
+    },
+    {
+      "legacyRef": "t12#4",
+      "legacyTopicId": "t12",
+      "legacyIndex": 4,
+      "legacyText": "Armazenamento não-volátil na Flash interna / NVS para salvar configurações",
+      "topicId": "microcontroladores-na-pratica",
+      "subtopicId": "microcontroladores-na-pratica--armazenamento-nao-volatil",
+      "text": "Armazenamento não volátil na flash interna / NVS para salvar configurações"
+    },
+    {
+      "legacyRef": "t12#5",
+      "legacyTopicId": "t12",
+      "legacyIndex": 5,
+      "legacyText": "Simulação sem hardware físico: Wokwi (ESP32/RP2040/STM32) e Renode",
+      "topicId": "microcontroladores-na-pratica",
+      "subtopicId": "microcontroladores-na-pratica--simulacao-sem-hardware",
+      "text": "Simulação sem hardware: Wokwi (ESP32, RP2040, STM32) e Renode"
+    },
+    {
+      "legacyRef": "t13#0",
+      "legacyTopicId": "t13",
+      "legacyIndex": 0,
+      "legacyText": "UART: assíncrono, baud rate, start/stop bits, paridade, framing e recepção por interrupção/DMA",
+      "topicId": "protocolos-de-comunicacao-embarcada",
+      "subtopicId": "protocolos-de-comunicacao-embarcada--uart",
+      "text": "UART: assíncrono, baud rate, start/stop bits, paridade, framing e recepção por interrupção/DMA"
+    },
+    {
+      "legacyRef": "t13#1",
+      "legacyTopicId": "t13",
+      "legacyIndex": 1,
+      "legacyText": "I2C: SDA/SCL open-drain, resistores pull-up, endereçamento 7-bit, ACK/NACK e clock stretching",
+      "topicId": "protocolos-de-comunicacao-embarcada",
+      "subtopicId": "protocolos-de-comunicacao-embarcada--i2c",
+      "text": "I2C: SDA/SCL open-drain, pull-ups, endereço de 7 bits, ACK/NACK e clock stretching (controlador/alvo)"
+    },
+    {
+      "legacyRef": "t13#2",
+      "legacyTopicId": "t13",
+      "legacyIndex": 2,
+      "legacyText": "SPI: full-duplex, MOSI/MISO/SCLK/CS, modos de polaridade/fase (CPOL/CPHA) e alta velocidade",
+      "topicId": "protocolos-de-comunicacao-embarcada",
+      "subtopicId": "protocolos-de-comunicacao-embarcada--spi",
+      "text": "SPI: full-duplex, SCLK, SDO/SDI (MOSI/MISO), CS e modos CPOL/CPHA"
+    },
+    {
+      "legacyRef": "t13#3",
+      "legacyTopicId": "t13",
+      "legacyIndex": 3,
+      "legacyText": "Debug de barramento: identificar NACK, endereço errado ou CPOL/CPHA invertido no analisador lógico",
+      "topicId": "protocolos-de-comunicacao-embarcada",
+      "subtopicId": "protocolos-de-comunicacao-embarcada--debug-de-barramento",
+      "text": "Debug de barramento no analisador lógico: NACK, endereço errado e CPOL/CPHA invertidos"
+    },
+    {
+      "legacyRef": "t13#4",
+      "legacyTopicId": "t13",
+      "legacyIndex": 4,
+      "legacyText": "Protocolos industriais/automotivos: RS-485 (diferencial), Modbus RTU e barramento CAN / CAN-FD",
+      "topicId": "protocolos-de-comunicacao-embarcada",
+      "subtopicId": "protocolos-de-comunicacao-embarcada--rs485-modbus-e-can",
+      "text": "Panorama industrial e automotivo: RS-485 (diferencial), Modbus RTU e CAN / CAN FD"
+    },
+    {
+      "legacyRef": "t14#0",
+      "legacyTopicId": "t14",
+      "legacyIndex": 0,
+      "legacyText": "Conceitos de Tempo Real (Hard vs Soft Real-Time) e Scheduler Preemptivo baseado em prioridades",
+      "topicId": "rtos-freertos-e-zephyr",
+      "subtopicId": "rtos-freertos-e-zephyr--tempo-real-e-escalonador",
+      "text": "Tempo real (hard × soft) e escalonador preemptivo por prioridades"
+    },
+    {
+      "legacyRef": "t14#1",
+      "legacyTopicId": "t14",
+      "legacyIndex": 1,
+      "legacyText": "Criação de Tasks, estados (Running, Ready, Blocked, Suspended) e dimensionamento de Stack",
+      "topicId": "rtos-freertos-e-zephyr",
+      "subtopicId": "rtos-freertos-e-zephyr--tasks-estados-e-stack",
+      "text": "Tasks, estados (Running, Ready, Blocked, Suspended) e dimensionamento de stack"
+    },
+    {
+      "legacyRef": "t14#2",
+      "legacyTopicId": "t14",
+      "legacyIndex": 2,
+      "legacyText": "Comunicação segura entre tasks: Queues (filas), Stream Buffers e Task Notifications",
+      "topicId": "rtos-freertos-e-zephyr",
+      "subtopicId": "rtos-freertos-e-zephyr--filas-e-notificacoes",
+      "text": "Comunicação entre tasks: filas, stream buffers e task notifications"
+    },
+    {
+      "legacyRef": "t14#3",
+      "legacyTopicId": "t14",
+      "legacyIndex": 3,
+      "legacyText": "Sincronização: Semáforos binários/contadores vs Mutexes (herança de prioridade contra inversão)",
+      "topicId": "rtos-freertos-e-zephyr",
+      "subtopicId": "rtos-freertos-e-zephyr--semaforos-e-mutexes",
+      "text": "Sincronização: semáforos binários e contadores × mutexes (herança de prioridade contra inversão)"
+    },
+    {
+      "legacyRef": "t14#4",
+      "legacyTopicId": "t14",
+      "legacyIndex": 4,
+      "legacyText": "Boas práticas em ISRs: uso obrigatório de funções *FromISR() e processamento diferido",
+      "topicId": "rtos-freertos-e-zephyr",
+      "subtopicId": "rtos-freertos-e-zephyr--boas-praticas-em-isr",
+      "text": "Boas práticas em ISRs: APIs `...FromISR()` do FreeRTOS e processamento diferido"
+    },
+    {
+      "legacyRef": "t14#5",
+      "legacyTopicId": "t14",
+      "legacyIndex": 5,
+      "legacyText": "Detecção de Stack Overflow, Deadlocks e introdução ao ecossistema Zephyr RTOS",
+      "topicId": "rtos-freertos-e-zephyr",
+      "subtopicId": "rtos-freertos-e-zephyr--stack-overflow-deadlock-e-zephyr",
+      "text": "Detecção de stack overflow e deadlocks; introdução ao Zephyr RTOS"
+    },
+    {
+      "legacyRef": "t15#0",
+      "legacyTopicId": "t15",
+      "legacyIndex": 0,
+      "legacyText": "Wi-Fi em MCUs: modos STA/AP, reconexão automática com exponential backoff e provisionamento",
+      "topicId": "conectividade-iot-e-telemetria",
+      "subtopicId": "conectividade-iot-e-telemetria--wifi-reconexao-e-provisionamento",
+      "text": "Wi-Fi em MCUs: modos STA/AP, reconexão com backoff exponencial e provisionamento"
+    },
+    {
+      "legacyRef": "t15#1",
+      "legacyTopicId": "t15",
+      "legacyIndex": 1,
+      "legacyText": "Bluetooth Low Energy (BLE): GAP, GATT, Services, Characteristics e Notify vs Read",
+      "topicId": "conectividade-iot-e-telemetria",
+      "subtopicId": "conectividade-iot-e-telemetria--ble-gap-gatt",
+      "text": "Bluetooth Low Energy: GAP, GATT, serviços, características e notify × read"
+    },
+    {
+      "legacyRef": "t15#2",
+      "legacyTopicId": "t15",
+      "legacyIndex": 2,
+      "legacyText": "Noções de LPWAN: LoRa / LoRaWAN para longas distâncias e baixo consumo",
+      "topicId": "conectividade-iot-e-telemetria",
+      "subtopicId": "conectividade-iot-e-telemetria--lpwan-lora",
+      "text": "Noções de LPWAN: LoRa/LoRaWAN para longa distância e baixo consumo"
+    },
+    {
+      "legacyRef": "t15#3",
+      "legacyTopicId": "t15",
+      "legacyIndex": 3,
+      "legacyText": "MQTT sobre TLS (porta 8883): certificados CA, autenticação e Last Will and Testament (LWT)",
+      "topicId": "conectividade-iot-e-telemetria",
+      "subtopicId": "conectividade-iot-e-telemetria--mqtt-sobre-tls",
+      "text": "MQTT sobre TLS (porta 8883): certificados de CA, autenticação e Last Will and Testament"
+    },
+    {
+      "legacyRef": "t15#4",
+      "legacyTopicId": "t15",
+      "legacyIndex": 4,
+      "legacyText": "Resiliência offline: armazenar leituras em buffer/Flash quando a rede cai e sincronizar depois",
+      "topicId": "conectividade-iot-e-telemetria",
+      "subtopicId": "conectividade-iot-e-telemetria--resiliencia-offline",
+      "text": "Resiliência offline: guardar leituras em buffer/flash quando a rede cai e sincronizar depois"
+    },
+    {
+      "legacyRef": "t16#0",
+      "legacyTopicId": "t16",
+      "legacyIndex": 0,
+      "legacyText": "Os 4 pilares do Embedded Linux: Toolchain, Bootloader (U-Boot), Kernel Linux e Root Filesystem",
+      "topicId": "embedded-linux",
+      "subtopicId": "embedded-linux--quatro-pilares",
+      "text": "Os 4 pilares do Linux embarcado: toolchain, bootloader (U-Boot), kernel Linux e root filesystem"
+    },
+    {
+      "legacyRef": "t16#1",
+      "legacyTopicId": "t16",
+      "legacyIndex": 1,
+      "legacyText": "Cross-compilation: compilar código C/C++ no PC x86_64 para rodar em ARM (aarch64/armhf)",
+      "topicId": "embedded-linux",
+      "subtopicId": "embedded-linux--compilacao-cruzada",
+      "text": "Compilação cruzada: do PC x86_64 para Arm (aarch64/armhf)"
+    },
+    {
+      "legacyRef": "t16#2",
+      "legacyTopicId": "t16",
+      "legacyIndex": 2,
+      "legacyText": "Device Tree (.dts/.dtb): como o hardware é descrito para o Kernel Linux",
+      "topicId": "embedded-linux",
+      "subtopicId": "embedded-linux--device-tree",
+      "text": "Device Tree (`.dts`/`.dtb`): como o hardware é descrito para o kernel"
+    },
+    {
+      "legacyRef": "t16#3",
+      "legacyTopicId": "t16",
+      "legacyIndex": 3,
+      "legacyText": "Acesso a hardware em user-space: libgpiod (substituindo sysfs legado), spidev e i2c-dev",
+      "topicId": "embedded-linux",
+      "subtopicId": "embedded-linux--hardware-em-user-space",
+      "text": "Hardware em user space: libgpiod (no lugar do sysfs legado), spidev e i2c-dev"
+    },
+    {
+      "legacyRef": "t16#4",
+      "legacyTopicId": "t16",
+      "legacyIndex": 4,
+      "legacyText": "Introdução prática ao Buildroot (gerar imagem Linux enxuta) e conceitos do Yocto Project (recipes/layers)",
+      "topicId": "embedded-linux",
+      "subtopicId": "embedded-linux--buildroot-e-yocto-introducao",
+      "text": "Introdução prática ao Buildroot e conceitos do Yocto Project (recipes, layers)"
+    },
+    {
+      "legacyRef": "t17#0",
+      "legacyTopicId": "t17",
+      "legacyIndex": 0,
+      "legacyText": "Debugging por hardware via SWD/JTAG: breakpoints, watchpoints, backtrace e inspeção de registradores com GDB + OpenOCD",
+      "topicId": "debug-profissional",
+      "subtopicId": "debug-profissional--swd-jtag-e-gdb",
+      "text": "Debug por hardware via SWD/JTAG: breakpoints, watchpoints, backtrace e registradores com GDB + OpenOCD"
+    },
+    {
+      "legacyRef": "t17#1",
+      "legacyTopicId": "t17",
+      "legacyIndex": 1,
+      "legacyText": "Testes unitários no host (PC) sem hardware: Unity, Ceedling e Mocking de periféricos (CMock)",
+      "topicId": "testes-de-firmware",
+      "subtopicId": "testes-de-firmware--testes-unitarios-no-host",
+      "text": "Testes unitários no host, sem hardware: Unity, Ceedling e mocks de periféricos (CMock)"
+    },
+    {
+      "legacyRef": "t17#2",
+      "legacyTopicId": "t17",
+      "legacyIndex": 2,
+      "legacyText": "Arquitetura de Bootloader e tabela de partições (Factory, OTA_0, OTA_1)",
+      "topicId": "bootloaders-e-ota",
+      "subtopicId": "bootloaders-e-ota--bootloader-e-particoes",
+      "text": "Arquitetura de bootloader e tabela de partições (ex.: factory, ota_0 e ota_1 no ESP-IDF)"
+    },
+    {
+      "legacyRef": "t17#3",
+      "legacyTopicId": "t17",
+      "legacyIndex": 3,
+      "legacyText": "Atualização OTA (Over-The-Air) segura com verificação de integridade e rollback automático",
+      "topicId": "bootloaders-e-ota",
+      "subtopicId": "bootloaders-e-ota--ota-segura-com-rollback",
+      "text": "Atualização OTA segura com verificação de integridade e rollback automático"
+    },
+    {
+      "legacyRef": "t17#4",
+      "legacyTopicId": "t17",
+      "legacyIndex": 4,
+      "legacyText": "Fundamentos de segurança: Secure Boot, Flash Encryption e assinatura criptográfica de firmware",
+      "topicId": "seguranca-de-firmware",
+      "subtopicId": "seguranca-de-firmware--secure-boot-e-criptografia-de-flash",
+      "text": "Fundamentos: secure boot, criptografia da flash e assinatura de firmware"
+    },
+    {
+      "legacyRef": "t18#0",
+      "legacyTopicId": "t18",
+      "legacyIndex": 0,
+      "legacyText": "Engenharia de contexto: fornecer trechos exatos do datasheet, versão do SDK e restrições de RAM/Flash",
+      "topicId": "ia-como-copiloto-de-engenharia",
+      "subtopicId": "ia-como-copiloto-de-engenharia--engenharia-de-contexto",
+      "text": "Engenharia de contexto: trechos exatos do datasheet, versão do SDK e limites de RAM/flash"
+    },
+    {
+      "legacyRef": "t18#1",
+      "legacyTopicId": "t18",
+      "legacyIndex": 1,
+      "legacyText": "Resumo e extração de tabelas de registradores de datasheets de 800+ páginas com validação cruzada",
+      "topicId": "ia-como-copiloto-de-engenharia",
+      "subtopicId": "ia-como-copiloto-de-engenharia--extracao-de-tabelas-de-registradores",
+      "text": "Resumo e extração de tabelas de registradores de manuais extensos, com validação cruzada na fonte"
+    },
+    {
+      "legacyRef": "t18#2",
+      "legacyTopicId": "t18",
+      "legacyIndex": 2,
+      "legacyText": "Geração assistida de boilerplate (drivers, CMakeLists, mocks de teste) seguida de revisão linha a linha",
+      "topicId": "ia-como-copiloto-de-engenharia",
+      "subtopicId": "ia-como-copiloto-de-engenharia--boilerplate-com-revisao",
+      "text": "Geração assistida de boilerplate (drivers, CMakeLists, mocks) com revisão linha a linha"
+    },
+    {
+      "legacyRef": "t18#3",
+      "legacyTopicId": "t18",
+      "legacyIndex": 3,
+      "legacyText": "Uso de agentes CLI / IDE para refatoração e análise estática, mantendo testes determinísticos como juiz",
+      "topicId": "ia-como-copiloto-de-engenharia",
+      "subtopicId": "ia-como-copiloto-de-engenharia--agentes-com-testes-como-juiz",
+      "text": "Agentes de CLI/IDE para refatoração e análise estática, com testes determinísticos como juiz"
+    },
+    {
+      "legacyRef": "t18#4",
+      "legacyTopicId": "t18",
+      "legacyIndex": 4,
+      "legacyText": "Identificação de alucinações comuns de IA em embarcados (registradores inexistentes, APIs antigas)",
+      "topicId": "ia-como-copiloto-de-engenharia",
+      "subtopicId": "ia-como-copiloto-de-engenharia--alucinacoes-comuns",
+      "text": "Alucinações comuns de IA em embarcados (registradores inexistentes, APIs antigas)"
+    },
+    {
+      "legacyRef": "t19#0",
+      "legacyTopicId": "t19",
+      "legacyIndex": 0,
+      "legacyText": "Consumo de APIs de LLMs via Python com Structured Outputs (respostas garantidas em JSON Schema)",
+      "topicId": "integracao-de-ia-e-automacao",
+      "subtopicId": "integracao-de-ia-e-automacao--saidas-estruturadas",
+      "text": "APIs de LLM em Python com saídas estruturadas (JSON Schema) e validação da resposta"
+    },
+    {
+      "legacyRef": "t19#1",
+      "legacyTopicId": "t19",
+      "legacyIndex": 1,
+      "legacyText": "RAG (Retrieval-Augmented Generation) aplicado a manuais técnicos e logs de manutenção",
+      "topicId": "integracao-de-ia-e-automacao",
+      "subtopicId": "integracao-de-ia-e-automacao--rag-em-manuais-e-logs",
+      "text": "RAG (Retrieval-Augmented Generation) sobre manuais técnicos e logs de manutenção"
+    },
+    {
+      "legacyRef": "t19#2",
+      "legacyTopicId": "t19",
+      "legacyIndex": 2,
+      "legacyText": "Automação de alertas: transformar séries temporais de sensores em relatórios acionáveis",
+      "topicId": "integracao-de-ia-e-automacao",
+      "subtopicId": "integracao-de-ia-e-automacao--alertas-a-partir-de-series-temporais",
+      "text": "Automação de alertas: de séries temporais de sensores a relatórios acionáveis"
+    },
+    {
+      "legacyRef": "t19#3",
+      "legacyTopicId": "t19",
+      "legacyIndex": 3,
+      "legacyText": "Custos, latência, rate limits e fallback determinístico quando a API de IA estiver indisponível",
+      "topicId": "integracao-de-ia-e-automacao",
+      "subtopicId": "integracao-de-ia-e-automacao--custos-latencia-e-fallback",
+      "text": "Custos, latência, limites de taxa e fallback determinístico quando a API de IA estiver indisponível"
+    },
+    {
+      "legacyRef": "t19#4",
+      "legacyTopicId": "t19",
+      "legacyIndex": 4,
+      "legacyText": "Avaliação básica (Evals) para garantir que o sistema não alucine diagnósticos técnicos",
+      "topicId": "integracao-de-ia-e-automacao",
+      "subtopicId": "integracao-de-ia-e-automacao--avaliacoes-evals",
+      "text": "Avaliações (evals) para detectar diagnósticos técnicos alucinados"
+    },
+    {
+      "legacyRef": "t20#0",
+      "legacyTopicId": "t20",
+      "legacyIndex": 0,
+      "legacyText": "Fundamentos de ML aplicado a sinais: coleta de dataset, janelamento, FFT (espectro) e extração de features",
+      "topicId": "edge-ai-e-tinyml",
+      "subtopicId": "edge-ai-e-tinyml--ml-aplicado-a-sinais",
+      "text": "ML aplicado a sinais: coleta de dataset, janelamento, FFT e extração de features"
+    },
+    {
+      "legacyRef": "t20#1",
+      "legacyTopicId": "t20",
+      "legacyIndex": 1,
+      "legacyText": "Quantização de modelos (Float32 -> INT8) e pruning para caber em dezenas/centenas de KB de RAM",
+      "topicId": "edge-ai-e-tinyml",
+      "subtopicId": "edge-ai-e-tinyml--quantizacao-e-pruning",
+      "text": "Quantização (float32 → int8) e pruning para caber na RAM do MCU, sempre medindo a perda de acurácia"
+    },
+    {
+      "legacyRef": "t20#2",
+      "legacyTopicId": "t20",
+      "legacyIndex": 2,
+      "legacyText": "TinyML em MCUs (ESP32-S3 / STM32): Edge Impulse e LiteRT / TensorFlow Lite for Microcontrollers",
+      "topicId": "edge-ai-e-tinyml",
+      "subtopicId": "edge-ai-e-tinyml--tinyml-em-mcus",
+      "text": "TinyML em MCUs (ex.: ESP32-S3, STM32): Edge Impulse e LiteRT para microcontroladores (antigo TensorFlow Lite for Microcontrollers)"
+    },
+    {
+      "legacyRef": "t20#3",
+      "legacyTopicId": "t20",
+      "legacyIndex": 3,
+      "legacyText": "Medição real de latência (ms), uso de Flash/RAM (Tensor Arena) e consumo energético da inferência",
+      "topicId": "edge-ai-e-tinyml",
+      "subtopicId": "edge-ai-e-tinyml--medicao-de-latencia-memoria-e-energia",
+      "text": "Medição real de latência, uso de flash/RAM (tensor arena) e energia da inferência"
+    },
+    {
+      "legacyRef": "t20#4",
+      "legacyTopicId": "t20",
+      "legacyIndex": 4,
+      "legacyText": "Visão computacional na borda (Raspberry Pi / Jetson / NPUs) com ONNX Runtime / OpenCV",
+      "topicId": "edge-ai-e-tinyml",
+      "subtopicId": "edge-ai-e-tinyml--visao-na-borda-panorama",
+      "text": "Panorama de visão computacional na borda (Raspberry Pi, Jetson, NPUs) com ONNX Runtime e OpenCV"
+    },
+    {
+      "legacyRef": "t21#0",
+      "legacyTopicId": "t21",
+      "legacyIndex": 0,
+      "legacyText": "README de nível engenheiro: problema, arquitetura (diagrama), pinout/esquemático e como reproduzir",
+      "topicId": "portfolio-prova-de-trabalho",
+      "subtopicId": "portfolio-prova-de-trabalho--readme-de-engenharia",
+      "text": "README de nível engenheiro: problema, arquitetura (diagrama), pinagem/esquemático e como reproduzir"
+    },
+    {
+      "legacyRef": "t21#1",
+      "legacyTopicId": "t21",
+      "legacyIndex": 1,
+      "legacyText": "Demonstração visual: GIF ou vídeo curto (30-60s) do projeto rodando na bancada ou no Wokwi",
+      "topicId": "portfolio-prova-de-trabalho",
+      "subtopicId": "portfolio-prova-de-trabalho--demonstracao-visual",
+      "text": "Demonstração visual: GIF ou vídeo curto (30–60 s) do projeto rodando na bancada ou no Wokwi"
+    },
+    {
+      "legacyRef": "t21#2",
+      "legacyTopicId": "t21",
+      "legacyIndex": 2,
+      "legacyText": "Documentação de Trade-offs: explicar POR QUE escolheu FreeRTOS, MQTT ou quantização INT8",
+      "topicId": "portfolio-prova-de-trabalho",
+      "subtopicId": "portfolio-prova-de-trabalho--trade-offs-documentados",
+      "text": "Trade-offs documentados: por que escolheu FreeRTOS, MQTT ou quantização int8"
+    },
+    {
+      "legacyRef": "t21#3",
+      "legacyTopicId": "t21",
+      "legacyIndex": 3,
+      "legacyText": "Código limpo: sem credenciais hardcoded, com CI rodando e licença open-source",
+      "topicId": "portfolio-prova-de-trabalho",
+      "subtopicId": "portfolio-prova-de-trabalho--codigo-limpo-ci-e-licenca",
+      "text": "Código limpo: sem credenciais no código, com CI rodando e licença open source"
+    },
+    {
+      "legacyRef": "t21#4",
+      "legacyTopicId": "t21",
+      "legacyIndex": 4,
+      "legacyText": "Organizar os 3 a 5 melhores repositórios fixados (Pinned) no topo do perfil do GitHub",
+      "topicId": "portfolio-prova-de-trabalho",
+      "subtopicId": "portfolio-prova-de-trabalho--repositorios-fixados",
+      "text": "Os 3 a 5 melhores repositórios fixados no topo do perfil do GitHub"
+    },
+    {
+      "legacyRef": "t22#0",
+      "legacyTopicId": "t22",
+      "legacyIndex": 0,
+      "legacyText": "Currículo de 1 página, layout limpo em coluna única, focado em resultados e palavras-chave da vaga",
+      "topicId": "curriculo-ats-e-linkedin",
+      "subtopicId": "curriculo-ats-e-linkedin--curriculo-uma-pagina",
+      "text": "Currículo de 1 página em coluna única, focado em resultados e palavras-chave da vaga"
+    },
+    {
+      "legacyRef": "t22#1",
+      "legacyTopicId": "t22",
+      "legacyIndex": 1,
+      "legacyText": "Fórmula de bullet points: Ação técnica + Ferramenta/Protocolo + Resultado/Métrica verificável",
+      "topicId": "curriculo-ats-e-linkedin",
+      "subtopicId": "curriculo-ats-e-linkedin--formula-dos-bullets",
+      "text": "Fórmula dos bullets: ação técnica + ferramenta/protocolo + resultado verificável (números que você realmente mediu)"
+    },
+    {
+      "legacyRef": "t22#2",
+      "legacyTopicId": "t22",
+      "legacyIndex": 2,
+      "legacyText": "LinkedIn otimizado: headline clara (ex: \"Desenvolvedor Sistemas Embarcados | C/C++ | FreeRTOS | Linux | IoT\")",
+      "topicId": "curriculo-ats-e-linkedin",
+      "subtopicId": "curriculo-ats-e-linkedin--headline-do-linkedin",
+      "text": "LinkedIn com headline clara (ex.: \"Sistemas Embarcados | C/C++ | FreeRTOS | Linux | IoT\")"
+    },
+    {
+      "legacyRef": "t22#3",
+      "legacyTopicId": "t22",
+      "legacyIndex": 3,
+      "legacyText": "Posts técnicos curtos mostrando seus projetos, capturas de analisador lógico e aprendizados reais",
+      "topicId": "curriculo-ats-e-linkedin",
+      "subtopicId": "curriculo-ats-e-linkedin--posts-tecnicos",
+      "text": "Posts técnicos curtos com seus projetos, capturas de analisador lógico e aprendizados reais"
+    },
+    {
+      "legacyRef": "t22#4",
+      "legacyTopicId": "t22",
+      "legacyIndex": 4,
+      "legacyText": "Estratégia de aplicação: combinar candidaturas diretas com abordagem respeitosa a gestores/engenheiros",
+      "topicId": "curriculo-ats-e-linkedin",
+      "subtopicId": "curriculo-ats-e-linkedin--estrategia-de-candidatura",
+      "text": "Estratégia de candidatura: aplicações diretas combinadas com abordagem respeitosa a gestores e engenheiros"
+    },
+    {
+      "legacyRef": "t23#0",
+      "legacyTopicId": "t23",
+      "legacyIndex": 0,
+      "legacyText": "Live coding em C: manipulação de bits, ponteiros, strings, ring buffer e endianness",
+      "topicId": "simulacao-de-entrevistas",
+      "subtopicId": "simulacao-de-entrevistas--live-coding-em-c",
+      "text": "Live coding em C: manipulação de bits, ponteiros, strings, ring buffer e endianness"
+    },
+    {
+      "legacyRef": "t23#1",
+      "legacyTopicId": "t23",
+      "legacyIndex": 1,
+      "legacyText": "Cenários de troubleshooting: \"O sensor I2C parou de responder em campo, o que você faz?\"",
+      "topicId": "simulacao-de-entrevistas",
+      "subtopicId": "simulacao-de-entrevistas--cenarios-de-troubleshooting",
+      "text": "Cenários de troubleshooting: \"o sensor I2C parou de responder em campo; o que você faz?\""
+    },
+    {
+      "legacyRef": "t23#2",
+      "legacyTopicId": "t23",
+      "legacyIndex": 2,
+      "legacyText": "System Design de dispositivo IoT: escolha de MCU, energia, conectividade, OTA e segurança",
+      "topicId": "simulacao-de-entrevistas",
+      "subtopicId": "simulacao-de-entrevistas--system-design-iot",
+      "text": "System design de dispositivo IoT: escolha de MCU, energia, conectividade, OTA e segurança"
+    },
+    {
+      "legacyRef": "t23#3",
+      "legacyTopicId": "t23",
+      "legacyIndex": 3,
+      "legacyText": "Storytelling técnico (método STAR) para explicar bugs difíceis que você resolveu nos projetos",
+      "topicId": "simulacao-de-entrevistas",
+      "subtopicId": "simulacao-de-entrevistas--storytelling-star",
+      "text": "Storytelling técnico (método STAR) para explicar bugs difíceis que você resolveu"
+    },
+    {
+      "legacyRef": "t23#4",
+      "legacyTopicId": "t23",
+      "legacyIndex": 4,
+      "legacyText": "Perguntas inteligentes para fazer ao entrevistador (processo de testes, CI/CD, bancada)",
+      "topicId": "simulacao-de-entrevistas",
+      "subtopicId": "simulacao-de-entrevistas--perguntas-ao-entrevistador",
+      "text": "Perguntas para fazer ao entrevistador (processo de testes, CI/CD, bancada)"
+    }
+  ],
+  "checklist": [
+    {
+      "legacyId": "ats1",
+      "id": "ats1",
+      "group": "curriculo"
+    },
+    {
+      "legacyId": "ats2",
+      "id": "ats2",
+      "group": "curriculo"
+    },
+    {
+      "legacyId": "ats3",
+      "id": "ats3",
+      "group": "curriculo"
+    },
+    {
+      "legacyId": "ats4",
+      "id": "ats4",
+      "group": "github"
+    },
+    {
+      "legacyId": "ats5",
+      "id": "ats5",
+      "group": "linkedin"
+    },
+    {
+      "legacyId": "ats6",
+      "id": "ats6",
+      "group": "linkedin"
+    },
+    {
+      "legacyId": "ats7",
+      "id": "ats7",
+      "group": "curriculo"
+    }
+  ],
+  "pace": {
+    "field": "pace",
+    "target": "plan.hoursPerWeek",
+    "missingDefault": 20,
+    "invalidDefault": 20,
+    "min": 2,
+    "max": 60,
+    "integer": true
+  },
+  "orphanKeyPrefix": "v1:"
+}

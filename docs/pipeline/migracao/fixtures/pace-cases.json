@@ -1,0 +1,203 @@
+{
+  "description": "Tabela de pace v1 -> plan.hoursPerWeek. Entrada: {pace, topics:{}, ats:{}}. NaN/Infinity não existem em JSON; o caso numérico não finito é coberto em código (Number.POSITIVE_INFINITY -> 20, tipo_invalido).",
+  "now": "2026-12-18T12:00:00.000Z",
+  "cases": [
+    {
+      "pace": 20,
+      "expectedHoursPerWeek": 20,
+      "found": "valido",
+      "issue": null
+    },
+    {
+      "pace": 10,
+      "expectedHoursPerWeek": 10,
+      "found": "valido",
+      "issue": null
+    },
+    {
+      "pace": 5,
+      "expectedHoursPerWeek": 5,
+      "found": "valido",
+      "issue": null
+    },
+    {
+      "pace": 2,
+      "expectedHoursPerWeek": 2,
+      "found": "valido",
+      "issue": null
+    },
+    {
+      "pace": 60,
+      "expectedHoursPerWeek": 60,
+      "found": "valido",
+      "issue": null
+    },
+    {
+      "pace": 15,
+      "expectedHoursPerWeek": 15,
+      "found": "valido",
+      "issue": null
+    },
+    {
+      "pace": 12.5,
+      "expectedHoursPerWeek": 13,
+      "found": "coagido",
+      "issue": {
+        "path": "pace",
+        "code": "tipo_invalido",
+        "severity": "aviso"
+      }
+    },
+    {
+      "pace": 1.4,
+      "expectedHoursPerWeek": 20,
+      "found": "invalido",
+      "issue": {
+        "path": "pace",
+        "code": "fora_do_dominio",
+        "severity": "aviso"
+      }
+    },
+    {
+      "pace": 0,
+      "expectedHoursPerWeek": 20,
+      "found": "invalido",
+      "issue": {
+        "path": "pace",
+        "code": "fora_do_dominio",
+        "severity": "aviso"
+      }
+    },
+    {
+      "pace": -5,
+      "expectedHoursPerWeek": 20,
+      "found": "invalido",
+      "issue": {
+        "path": "pace",
+        "code": "fora_do_dominio",
+        "severity": "aviso"
+      }
+    },
+    {
+      "pace": 61,
+      "expectedHoursPerWeek": 20,
+      "found": "invalido",
+      "issue": {
+        "path": "pace",
+        "code": "fora_do_dominio",
+        "severity": "aviso"
+      }
+    },
+    {
+      "pace": 100,
+      "expectedHoursPerWeek": 20,
+      "found": "invalido",
+      "issue": {
+        "path": "pace",
+        "code": "fora_do_dominio",
+        "severity": "aviso"
+      }
+    },
+    {
+      "pace": "10",
+      "expectedHoursPerWeek": 10,
+      "found": "coagido",
+      "issue": {
+        "path": "pace",
+        "code": "tipo_invalido",
+        "severity": "aviso"
+      }
+    },
+    {
+      "pace": " 20 ",
+      "expectedHoursPerWeek": 20,
+      "found": "coagido",
+      "issue": {
+        "path": "pace",
+        "code": "tipo_invalido",
+        "severity": "aviso"
+      }
+    },
+    {
+      "pace": "20h",
+      "expectedHoursPerWeek": 20,
+      "found": "invalido",
+      "issue": {
+        "path": "pace",
+        "code": "tipo_invalido",
+        "severity": "aviso"
+      }
+    },
+    {
+      "pace": "",
+      "expectedHoursPerWeek": 20,
+      "found": "invalido",
+      "issue": {
+        "path": "pace",
+        "code": "tipo_invalido",
+        "severity": "aviso"
+      }
+    },
+    {
+      "pace": null,
+      "expectedHoursPerWeek": 20,
+      "found": "invalido",
+      "issue": {
+        "path": "pace",
+        "code": "tipo_invalido",
+        "severity": "aviso"
+      }
+    },
+    {
+      "pace": true,
+      "expectedHoursPerWeek": 20,
+      "found": "invalido",
+      "issue": {
+        "path": "pace",
+        "code": "tipo_invalido",
+        "severity": "aviso"
+      }
+    },
+    {
+      "pace": [
+        20
+      ],
+      "expectedHoursPerWeek": 20,
+      "found": "invalido",
+      "issue": {
+        "path": "pace",
+        "code": "tipo_invalido",
+        "severity": "aviso"
+      }
+    },
+    {
+      "pace": {
+        "h": 20
+      },
+      "expectedHoursPerWeek": 20,
+      "found": "invalido",
+      "issue": {
+        "path": "pace",
+        "code": "tipo_invalido",
+        "severity": "aviso"
+      }
+    },
+    {
+      "pace": "NaN",
+      "expectedHoursPerWeek": 20,
+      "found": "invalido",
+      "issue": {
+        "path": "pace",
+        "code": "tipo_invalido",
+        "severity": "aviso"
+      }
+    },
+    {
+      "pace": "(ausente)",
+      "note": "chave pace ausente",
+      "expectedHoursPerWeek": 20,
+      "found": "ausente",
+      "issue": null
+    }
+  ]
+}

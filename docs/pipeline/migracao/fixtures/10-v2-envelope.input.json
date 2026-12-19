@@ -1,0 +1,41 @@
+{
+  "app": "roadmap-ti-2026",
+  "kind": "progress",
+  "version": 2,
+  "exportedAt": "2026-12-18T12:00:00.000Z",
+  "contentRevision": "2026-12",
+  "state": {
+    "version": 2,
+    "createdAt": "2026-12-18T12:00:00.000Z",
+    "updatedAt": "2026-12-18T12:00:00.000Z",
+    "plan": {
+      "hoursPerWeek": 10,
+      "scope": "essencial",
+      "startDate": null,
+      "trackFocus": null
+    },
+    "topics": {
+      "c-para-embarcados": {
+        "status": "doing",
+        "checked": [
+          "c-para-embarcados--operadores-bitwise",
+          "c-para-embarcados--tipos-de-tamanho-fixo"
+        ],
+        "notes": "",
+        "startedAt": "2026-12-18T12:00:00.000Z",
+        "updatedAt": "2026-12-18T12:00:00.000Z"
+      }
+    },
+    "projects": {},
+    "checklist": {
+      "ats1": true
+    },
+    "questions": {},
+    "orphaned": {
+      "topics": {},
+      "subtopics": {},
+      "checklist": {}
+    },
+    "migratedFrom": null
+  }
+}

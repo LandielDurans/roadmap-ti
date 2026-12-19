@@ -1,0 +1,44 @@
+{
+  "case": "09-ja-v2-bruto",
+  "layer": "importState (v2-bruto) + migrateV1 (rejeita)",
+  "now": "2026-12-18T12:00:00.000Z",
+  "migrateV1": {
+    "status": "rejeitado",
+    "report": {
+      "counts": {
+        "legacyTopicsFound": 0,
+        "topicsWritten": 0,
+        "topicsSkippedDefault": 0,
+        "status": {
+          "todo": 0,
+          "doing": 0,
+          "done": 0
+        },
+        "checkedSubtopics": 0,
+        "notesCarried": 0,
+        "notesTruncated": 0,
+        "checklistChecked": 0,
+        "orphanedTopics": 0,
+        "orphanedSubtopics": 0,
+        "orphanedChecklist": 0
+      },
+      "pace": {
+        "found": "ausente",
+        "hoursPerWeek": 20
+      }
+    },
+    "issues": [
+      {
+        "path": "version",
+        "code": "formato_desconhecido",
+        "severity": "erro"
+      }
+    ],
+    "state": null
+  },
+  "importState": {
+    "ok": true,
+    "source": "v2-bruto",
+    "stateEquals": "input"
+  }
+}
