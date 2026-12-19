@@ -1,0 +1,118 @@
+{
+  "case": "07-proto-pollution",
+  "layer": "importState + migrateV1 (defesa em profundidade)",
+  "now": "2026-12-18T12:00:00.000Z",
+  "migrateV1": {
+    "status": "migrado",
+    "report": {
+      "counts": {
+        "legacyTopicsFound": 1,
+        "topicsWritten": 1,
+        "topicsSkippedDefault": 0,
+        "status": {
+          "todo": 0,
+          "doing": 0,
+          "done": 1
+        },
+        "checkedSubtopics": 5,
+        "notesCarried": 0,
+        "notesTruncated": 0,
+        "checklistChecked": 1,
+        "orphanedTopics": 0,
+        "orphanedSubtopics": 0,
+        "orphanedChecklist": 0
+      },
+      "pace": {
+        "found": "valido",
+        "hoursPerWeek": 10
+      }
+    },
+    "issues": [
+      {
+        "path": "__proto__",
+        "code": "chave_proibida",
+        "severity": "aviso"
+      },
+      {
+        "path": "ats.__proto__",
+        "code": "chave_proibida",
+        "severity": "aviso"
+      },
+      {
+        "path": "topics.__proto__",
+        "code": "chave_proibida",
+        "severity": "aviso"
+      },
+      {
+        "path": "topics.constructor",
+        "code": "chave_proibida",
+        "severity": "aviso"
+      },
+      {
+        "path": "topics.t1.__proto__",
+        "code": "chave_proibida",
+        "severity": "aviso"
+      }
+    ],
+    "state": {
+      "version": 2,
+      "createdAt": "2026-12-18T12:00:00.000Z",
+      "updatedAt": "2026-12-18T12:00:00.000Z",
+      "plan": {
+        "hoursPerWeek": 10
+      },
+      "topics": {
+        "estruturas-de-dados-e-memoria": {
+          "status": "done",
+          "checked": [
+            "estruturas-de-dados-e-memoria--complemento-de-dois-e-overflow",
+            "estruturas-de-dados-e-memoria--complexidade-big-o",
+            "estruturas-de-dados-e-memoria--estruturas-essenciais",
+            "estruturas-de-dados-e-memoria--sistemas-numericos",
+            "estruturas-de-dados-e-memoria--stack-heap-e-fragmentacao"
+          ],
+          "notes": "",
+          "updatedAt": "2026-12-18T12:00:00.000Z"
+        }
+      },
+      "projects": {},
+      "checklist": {
+        "ats1": true
+      },
+      "questions": {},
+      "orphaned": {
+        "topics": {},
+        "subtopics": {},
+        "checklist": {}
+      },
+      "migratedFrom": {
+        "version": 1,
+        "at": "2026-12-18T12:00:00.000Z",
+        "sourceKey": "roadmap_ti_2026_state_v1",
+        "report": {
+          "mapped": 2,
+          "orphaned": 0,
+          "warnings": 5
+        }
+      }
+    }
+  },
+  "importState": {
+    "ok": true,
+    "source": "v1",
+    "stateEquals": "migrateV1.state",
+    "warningsEqual": "migrateV1.issues",
+    "summary": {
+      "topicsWithProgress": 1,
+      "checkedSubtopics": 5,
+      "notes": 0,
+      "checklist": 1
+    }
+  },
+  "invariants": [
+    "({}).polluted === undefined",
+    "Object.prototype.hasOwnProperty.call(Object.prototype, 'status') === false",
+    "Object.prototype.hasOwnProperty.call(Object.prototype, 'x') === false",
+    "Object.prototype.hasOwnProperty.call(Object.prototype, 'ats1') === false"
+  ]
+}
