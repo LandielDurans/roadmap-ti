@@ -1,0 +1,253 @@
+{
+  "case": "05-v1-tipos-errados",
+  "layer": "migrateV1 + importState",
+  "now": "2026-12-18T12:00:00.000Z",
+  "migrateV1": {
+    "status": "migrado",
+    "report": {
+      "counts": {
+        "legacyTopicsFound": 7,
+        "topicsWritten": 4,
+        "topicsSkippedDefault": 1,
+        "status": {
+          "todo": 2,
+          "doing": 1,
+          "done": 1
+        },
+        "checkedSubtopics": 10,
+        "notesCarried": 2,
+        "notesTruncated": 0,
+        "checklistChecked": 2,
+        "orphanedTopics": 6,
+        "orphanedSubtopics": 0,
+        "orphanedChecklist": 2
+      },
+      "pace": {
+        "found": "coagido",
+        "hoursPerWeek": 15
+      }
+    },
+    "issues": [
+      {
+        "path": "ats.ats1",
+        "code": "tipo_invalido",
+        "severity": "aviso"
+      },
+      {
+        "path": "ats.ats2",
+        "code": "tipo_invalido",
+        "severity": "aviso"
+      },
+      {
+        "path": "ats.ats3",
+        "code": "tipo_invalido",
+        "severity": "aviso"
+      },
+      {
+        "path": "ats.ats8",
+        "code": "id_desconhecido",
+        "severity": "aviso"
+      },
+      {
+        "path": "ats.foo",
+        "code": "id_desconhecido",
+        "severity": "aviso"
+      },
+      {
+        "path": "pace",
+        "code": "tipo_invalido",
+        "severity": "aviso"
+      },
+      {
+        "path": "theme",
+        "code": "id_desconhecido",
+        "severity": "aviso"
+      },
+      {
+        "path": "topics.T1",
+        "code": "id_desconhecido",
+        "severity": "aviso"
+      },
+      {
+        "path": "topics.t1.status",
+        "code": "fora_do_dominio",
+        "severity": "aviso"
+      },
+      {
+        "path": "topics.t2.notes",
+        "code": "tipo_invalido",
+        "severity": "aviso"
+      },
+      {
+        "path": "topics.t2.status",
+        "code": "tipo_invalido",
+        "severity": "aviso"
+      },
+      {
+        "path": "topics.t2.subtopics",
+        "code": "tipo_invalido",
+        "severity": "aviso"
+      },
+      {
+        "path": "topics.t24",
+        "code": "id_desconhecido",
+        "severity": "aviso"
+      },
+      {
+        "path": "topics.t3.notes",
+        "code": "tipo_invalido",
+        "severity": "aviso"
+      },
+      {
+        "path": "topics.t3.subtopics[0]",
+        "code": "tipo_invalido",
+        "severity": "aviso"
+      },
+      {
+        "path": "topics.t3.subtopics[1]",
+        "code": "tipo_invalido",
+        "severity": "aviso"
+      },
+      {
+        "path": "topics.t3.subtopics[2]",
+        "code": "tipo_invalido",
+        "severity": "aviso"
+      },
+      {
+        "path": "topics.t3.subtopics[3]",
+        "code": "tipo_invalido",
+        "severity": "aviso"
+      },
+      {
+        "path": "topics.t3.subtopics[4]",
+        "code": "tipo_invalido",
+        "severity": "aviso"
+      },
+      {
+        "path": "topics.t4.status",
+        "code": "tipo_invalido",
+        "severity": "aviso"
+      },
+      {
+        "path": "topics.t4.subtopics",
+        "code": "tipo_invalido",
+        "severity": "aviso"
+      },
+      {
+        "path": "topics.t5",
+        "code": "tipo_invalido",
+        "severity": "aviso"
+      },
+      {
+        "path": "topics.t6",
+        "code": "tipo_invalido",
+        "severity": "aviso"
+      },
+      {
+        "path": "topics.t7.extra",
+        "code": "id_desconhecido",
+        "severity": "aviso"
+      }
+    ],
+    "state": {
+      "version": 2,
+      "createdAt": "2026-12-18T12:00:00.000Z",
+      "updatedAt": "2026-12-18T12:00:00.000Z",
+      "plan": {
+        "hoursPerWeek": 15
+      },
+      "topics": {
+        "estruturas-de-dados-e-memoria": {
+          "status": "todo",
+          "checked": [
+            "estruturas-de-dados-e-memoria--sistemas-numericos"
+          ],
+          "notes": "",
+          "updatedAt": "2026-12-18T12:00:00.000Z"
+        },
+        "linux-e-terminal": {
+          "status": "todo",
+          "checked": [],
+          "notes": "42",
+          "updatedAt": "2026-12-18T12:00:00.000Z"
+        },
+        "git-e-github": {
+          "status": "doing",
+          "checked": [
+            "git-e-github--branches-e-pull-requests",
+            "git-e-github--fluxo-diario",
+            "git-e-github--github-actions-ci"
+          ],
+          "notes": "",
+          "updatedAt": "2026-12-18T12:00:00.000Z"
+        },
+        "arquitetura-de-computadores-e-mcus": {
+          "status": "done",
+          "checked": [
+            "arquitetura-de-computadores-e-mcus--clock-e-baixo-consumo",
+            "arquitetura-de-computadores-e-mcus--dma",
+            "arquitetura-de-computadores-e-mcus--endianness",
+            "arquitetura-de-computadores-e-mcus--harvard-von-neumann-e-registradores",
+            "arquitetura-de-computadores-e-mcus--interrupcoes-e-nvic",
+            "arquitetura-de-computadores-e-mcus--mapa-de-memoria"
+          ],
+          "notes": "Nota válida.",
+          "updatedAt": "2026-12-18T12:00:00.000Z"
+        }
+      },
+      "projects": {},
+      "checklist": {
+        "ats1": true,
+        "ats2": true
+      },
+      "questions": {},
+      "orphaned": {
+        "topics": {
+          "v1:t2.subtopics": "abc",
+          "v1:t3.notes": {
+            "a": 1
+          },
+          "v1:t5": "x",
+          "v1:t6": null,
+          "v1:T1": {
+            "status": "done"
+          },
+          "v1:t24": {
+            "status": "done",
+            "subtopics": [
+              true
+            ],
+            "notes": "Entrada de tópico que não existe na v1."
+          }
+        },
+        "subtopics": {},
+        "checklist": {
+          "v1:ats8": true,
+          "v1:foo": true
+        }
+      },
+      "migratedFrom": {
+        "version": 1,
+        "at": "2026-12-18T12:00:00.000Z",
+        "sourceKey": "roadmap_ti_2026_state_v1",
+        "report": {
+          "mapped": 6,
+          "orphaned": 8,
+          "warnings": 24
+        }
+      }
+    }
+  },
+  "importState": {
+    "ok": true,
+    "source": "v1",
+    "stateEquals": "migrateV1.state",
+    "warningsEqual": "migrateV1.issues",
+    "summary": {
+      "topicsWithProgress": 4,
+      "checkedSubtopics": 10,
+      "notes": 2,
+      "checklist": 2
+    }
+  }
+}

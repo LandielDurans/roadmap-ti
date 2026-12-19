@@ -1,0 +1,272 @@
+{
+  "pace": 10,
+  "topics": {
+    "t1": {
+      "status": "todo",
+      "subtopics": [
+        false,
+        false,
+        false,
+        false,
+        false
+      ],
+      "notes": ""
+    },
+    "t2": {
+      "status": "doing",
+      "subtopics": [
+        true,
+        true,
+        false,
+        false,
+        false
+      ],
+      "notes": ""
+    },
+    "t3": {
+      "status": "todo",
+      "subtopics": [
+        false,
+        false,
+        false,
+        false,
+        false
+      ],
+      "notes": ""
+    },
+    "t4": {
+      "status": "todo",
+      "subtopics": [
+        false,
+        false,
+        false,
+        false,
+        false
+      ],
+      "notes": ""
+    },
+    "t5": {
+      "status": "todo",
+      "subtopics": [
+        false,
+        false,
+        false,
+        false,
+        false
+      ],
+      "notes": ""
+    },
+    "t6": {
+      "status": "todo",
+      "subtopics": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ],
+      "notes": ""
+    },
+    "t7": {
+      "status": "todo",
+      "subtopics": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ],
+      "notes": ""
+    },
+    "t8": {
+      "status": "todo",
+      "subtopics": [
+        false,
+        false,
+        false,
+        false,
+        false
+      ],
+      "notes": ""
+    },
+    "t9": {
+      "status": "todo",
+      "subtopics": [
+        false,
+        false,
+        false,
+        false,
+        false
+      ],
+      "notes": ""
+    },
+    "t10": {
+      "status": "todo",
+      "subtopics": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ],
+      "notes": ""
+    },
+    "t11": {
+      "status": "todo",
+      "subtopics": [
+        false,
+        false,
+        false,
+        false,
+        false
+      ],
+      "notes": ""
+    },
+    "t12": {
+      "status": "todo",
+      "subtopics": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ],
+      "notes": ""
+    },
+    "t13": {
+      "status": "todo",
+      "subtopics": [
+        false,
+        false,
+        false,
+        false,
+        false
+      ],
+      "notes": ""
+    },
+    "t14": {
+      "status": "todo",
+      "subtopics": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ],
+      "notes": ""
+    },
+    "t15": {
+      "status": "todo",
+      "subtopics": [
+        false,
+        false,
+        false,
+        false,
+        false
+      ],
+      "notes": ""
+    },
+    "t16": {
+      "status": "todo",
+      "subtopics": [
+        false,
+        false,
+        false,
+        false,
+        false
+      ],
+      "notes": ""
+    },
+    "t17": {
+      "status": "todo",
+      "subtopics": [
+        false,
+        false,
+        false,
+        false,
+        false
+      ],
+      "notes": ""
+    },
+    "t18": {
+      "status": "todo",
+      "subtopics": [
+        false,
+        false,
+        false,
+        false,
+        false
+      ],
+      "notes": ""
+    },
+    "t19": {
+      "status": "todo",
+      "subtopics": [
+        false,
+        false,
+        false,
+        false,
+        false
+      ],
+      "notes": ""
+    },
+    "t20": {
+      "status": "todo",
+      "subtopics": [
+        false,
+        false,
+        false,
+        false,
+        false
+      ],
+      "notes": ""
+    },
+    "t21": {
+      "status": "doing",
+      "subtopics": [
+        true,
+        false,
+        false,
+        false,
+        false
+      ],
+      "notes": "Escolher 3 projetos para fixar."
+    },
+    "t22": {
+      "status": "todo",
+      "subtopics": [
+        false,
+        false,
+        false,
+        false,
+        false
+      ],
+      "notes": ""
+    },
+    "t23": {
+      "status": "todo",
+      "subtopics": [
+        false,
+        false,
+        false,
+        false,
+        false
+      ],
+      "notes": ""
+    }
+  },
+  "ats": {
+    "ats1": false,
+    "ats2": false,
+    "ats3": false,
+    "ats4": false,
+    "ats5": false,
+    "ats6": false,
+    "ats7": false
+  }
+}
