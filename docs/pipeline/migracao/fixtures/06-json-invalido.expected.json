@@ -1,0 +1,25 @@
+{
+  "case": "06-json-invalido",
+  "layer": "importState + persistence",
+  "now": "2026-12-18T12:00:00.000Z",
+  "parse": {
+    "ok": false,
+    "code": "json_invalido"
+  },
+  "importState": {
+    "ok": false,
+    "errors": [
+      {
+        "path": "$",
+        "code": "json_invalido",
+        "severity": "erro"
+      }
+    ]
+  },
+  "persistence": {
+    "v2Written": false,
+    "v1Untouched": true,
+    "hydratedWith": "createDefaultState(now)",
+    "banner": "v1-ilegivel"
+  }
+}

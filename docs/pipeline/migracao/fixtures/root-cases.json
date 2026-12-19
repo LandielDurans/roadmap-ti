@@ -1,0 +1,343 @@
+{
+  "description": "Estruturas de raiz: o que migrateV1 rejeita e o que importState responde. \"version-2-rejeita\" tem topics {} e sem plan: não é v2 válido nem v1 -> formato_desconhecido (v2 bruto exige o validador v2).",
+  "now": "2026-12-18T12:00:00.000Z",
+  "cases": [
+    {
+      "name": "null",
+      "raw": null,
+      "migrateV1": {
+        "status": "rejeitado",
+        "issues": [
+          {
+            "path": "$",
+            "code": "nao_objeto",
+            "severity": "erro"
+          }
+        ],
+        "topics": null
+      },
+      "importState": {
+        "ok": false,
+        "errorCode": "nao_objeto"
+      }
+    },
+    {
+      "name": "string",
+      "raw": "abc",
+      "migrateV1": {
+        "status": "rejeitado",
+        "issues": [
+          {
+            "path": "$",
+            "code": "nao_objeto",
+            "severity": "erro"
+          }
+        ],
+        "topics": null
+      },
+      "importState": {
+        "ok": false,
+        "errorCode": "nao_objeto"
+      }
+    },
+    {
+      "name": "numero",
+      "raw": 1,
+      "migrateV1": {
+        "status": "rejeitado",
+        "issues": [
+          {
+            "path": "$",
+            "code": "nao_objeto",
+            "severity": "erro"
+          }
+        ],
+        "topics": null
+      },
+      "importState": {
+        "ok": false,
+        "errorCode": "nao_objeto"
+      }
+    },
+    {
+      "name": "array",
+      "raw": [],
+      "migrateV1": {
+        "status": "rejeitado",
+        "issues": [
+          {
+            "path": "$",
+            "code": "nao_objeto",
+            "severity": "erro"
+          }
+        ],
+        "topics": null
+      },
+      "importState": {
+        "ok": false,
+        "errorCode": "nao_objeto"
+      }
+    },
+    {
+      "name": "objeto-vazio",
+      "raw": {},
+      "migrateV1": {
+        "status": "rejeitado",
+        "issues": [
+          {
+            "path": "topics",
+            "code": "formato_desconhecido",
+            "severity": "erro"
+          }
+        ],
+        "topics": null
+      },
+      "importState": {
+        "ok": false,
+        "errorCode": "formato_desconhecido"
+      }
+    },
+    {
+      "name": "sem-topics",
+      "raw": {
+        "pace": 20,
+        "ats": {}
+      },
+      "migrateV1": {
+        "status": "rejeitado",
+        "issues": [
+          {
+            "path": "topics",
+            "code": "formato_desconhecido",
+            "severity": "erro"
+          }
+        ],
+        "topics": null
+      },
+      "importState": {
+        "ok": false,
+        "errorCode": "formato_desconhecido"
+      }
+    },
+    {
+      "name": "topics-numero",
+      "raw": {
+        "topics": 1
+      },
+      "migrateV1": {
+        "status": "rejeitado",
+        "issues": [
+          {
+            "path": "topics",
+            "code": "formato_desconhecido",
+            "severity": "erro"
+          }
+        ],
+        "topics": null
+      },
+      "importState": {
+        "ok": false,
+        "errorCode": "formato_desconhecido"
+      }
+    },
+    {
+      "name": "topics-array",
+      "raw": {
+        "topics": []
+      },
+      "migrateV1": {
+        "status": "rejeitado",
+        "issues": [
+          {
+            "path": "topics",
+            "code": "formato_desconhecido",
+            "severity": "erro"
+          }
+        ],
+        "topics": null
+      },
+      "importState": {
+        "ok": false,
+        "errorCode": "formato_desconhecido"
+      }
+    },
+    {
+      "name": "topics-null",
+      "raw": {
+        "topics": null
+      },
+      "migrateV1": {
+        "status": "rejeitado",
+        "issues": [
+          {
+            "path": "topics",
+            "code": "formato_desconhecido",
+            "severity": "erro"
+          }
+        ],
+        "topics": null
+      },
+      "importState": {
+        "ok": false,
+        "errorCode": "formato_desconhecido"
+      }
+    },
+    {
+      "name": "topics-t1-vazio",
+      "raw": {
+        "topics": {
+          "t1": {}
+        }
+      },
+      "migrateV1": {
+        "status": "vazio",
+        "issues": [
+          {
+            "path": "topics.t1.status",
+            "code": "tipo_invalido",
+            "severity": "aviso"
+          },
+          {
+            "path": "topics.t1.subtopics",
+            "code": "tipo_invalido",
+            "severity": "aviso"
+          }
+        ],
+        "topics": {}
+      },
+      "importState": {
+        "ok": true,
+        "source": "v1"
+      }
+    },
+    {
+      "name": "version-1-aceita",
+      "raw": {
+        "version": 1,
+        "topics": {}
+      },
+      "migrateV1": {
+        "status": "vazio",
+        "issues": [],
+        "topics": {}
+      },
+      "importState": {
+        "ok": true,
+        "source": "v1"
+      }
+    },
+    {
+      "name": "version-2-rejeita",
+      "raw": {
+        "version": 2,
+        "topics": {}
+      },
+      "migrateV1": {
+        "status": "rejeitado",
+        "issues": [
+          {
+            "path": "version",
+            "code": "formato_desconhecido",
+            "severity": "erro"
+          }
+        ],
+        "topics": null
+      },
+      "importState": {
+        "ok": false,
+        "errorCode": "formato_desconhecido"
+      }
+    },
+    {
+      "name": "version-3-rejeita",
+      "raw": {
+        "version": 3,
+        "topics": {}
+      },
+      "migrateV1": {
+        "status": "rejeitado",
+        "issues": [
+          {
+            "path": "version",
+            "code": "formato_desconhecido",
+            "severity": "erro"
+          }
+        ],
+        "topics": null
+      },
+      "importState": {
+        "ok": false,
+        "errorCode": "versao_nao_suportada"
+      }
+    },
+    {
+      "name": "version-string-rejeita",
+      "raw": {
+        "version": "1",
+        "topics": {}
+      },
+      "migrateV1": {
+        "status": "rejeitado",
+        "issues": [
+          {
+            "path": "version",
+            "code": "formato_desconhecido",
+            "severity": "erro"
+          }
+        ],
+        "topics": null
+      },
+      "importState": {
+        "ok": false,
+        "errorCode": "formato_desconhecido"
+      }
+    },
+    {
+      "name": "campo-app-rejeita",
+      "raw": {
+        "app": "roadmap-ti-2026",
+        "topics": {}
+      },
+      "migrateV1": {
+        "status": "rejeitado",
+        "issues": [
+          {
+            "path": "app",
+            "code": "formato_desconhecido",
+            "severity": "erro"
+          }
+        ],
+        "topics": null
+      },
+      "importState": {
+        "ok": false,
+        "errorCode": "formato_desconhecido"
+      }
+    },
+    {
+      "name": "ats-nao-objeto",
+      "raw": {
+        "topics": {},
+        "ats": [
+          true,
+          true
+        ]
+      },
+      "migrateV1": {
+        "status": "vazio",
+        "issues": [
+          {
+            "path": "ats",
+            "code": "tipo_invalido",
+            "severity": "aviso"
+          }
+        ],
+        "topics": {}
+      },
+      "importState": {
+        "ok": true,
+        "source": "v1"
+      }
+    }
+  ]
+}

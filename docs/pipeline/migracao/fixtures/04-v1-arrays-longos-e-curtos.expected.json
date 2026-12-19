@@ -1,0 +1,147 @@
+{
+  "case": "04-v1-arrays-longos-e-curtos",
+  "layer": "migrateV1",
+  "now": "2026-12-18T12:00:00.000Z",
+  "migrateV1": {
+    "status": "migrado",
+    "report": {
+      "counts": {
+        "legacyTopicsFound": 5,
+        "topicsWritten": 7,
+        "topicsSkippedDefault": 0,
+        "status": {
+          "todo": 0,
+          "doing": 6,
+          "done": 1
+        },
+        "checkedSubtopics": 10,
+        "notesCarried": 0,
+        "notesTruncated": 0,
+        "checklistChecked": 0,
+        "orphanedTopics": 0,
+        "orphanedSubtopics": 4,
+        "orphanedChecklist": 0
+      },
+      "pace": {
+        "found": "valido",
+        "hoursPerWeek": 20
+      }
+    },
+    "issues": [
+      {
+        "path": "topics.t20.subtopics[5]",
+        "code": "id_desconhecido",
+        "severity": "aviso"
+      },
+      {
+        "path": "topics.t20.subtopics[6]",
+        "code": "id_desconhecido",
+        "severity": "aviso"
+      },
+      {
+        "path": "topics.t3.subtopics[5]",
+        "code": "id_desconhecido",
+        "severity": "aviso"
+      },
+      {
+        "path": "topics.t3.subtopics[7]",
+        "code": "id_desconhecido",
+        "severity": "aviso"
+      }
+    ],
+    "state": {
+      "version": 2,
+      "createdAt": "2026-12-18T12:00:00.000Z",
+      "updatedAt": "2026-12-18T12:00:00.000Z",
+      "plan": {
+        "hoursPerWeek": 20
+      },
+      "topics": {
+        "git-e-github": {
+          "status": "doing",
+          "checked": [
+            "git-e-github--fluxo-diario"
+          ],
+          "notes": "",
+          "updatedAt": "2026-12-18T12:00:00.000Z"
+        },
+        "eletronica-essencial-para-firmware": {
+          "status": "doing",
+          "checked": [
+            "eletronica-essencial-para-firmware--ohm-kirchhoff-e-divisores",
+            "eletronica-essencial-para-firmware--pull-up-pull-down-e-debounce"
+          ],
+          "notes": "",
+          "updatedAt": "2026-12-18T12:00:00.000Z"
+        },
+        "arquitetura-de-computadores-e-mcus": {
+          "status": "doing",
+          "checked": [],
+          "notes": "",
+          "updatedAt": "2026-12-18T12:00:00.000Z"
+        },
+        "debug-profissional": {
+          "status": "doing",
+          "checked": [],
+          "notes": "",
+          "updatedAt": "2026-12-18T12:00:00.000Z"
+        },
+        "testes-de-firmware": {
+          "status": "doing",
+          "checked": [
+            "testes-de-firmware--testes-unitarios-no-host"
+          ],
+          "notes": "",
+          "updatedAt": "2026-12-18T12:00:00.000Z"
+        },
+        "bootloaders-e-ota": {
+          "status": "doing",
+          "checked": [
+            "bootloaders-e-ota--ota-segura-com-rollback"
+          ],
+          "notes": "",
+          "updatedAt": "2026-12-18T12:00:00.000Z"
+        },
+        "edge-ai-e-tinyml": {
+          "status": "done",
+          "checked": [
+            "edge-ai-e-tinyml--medicao-de-latencia-memoria-e-energia",
+            "edge-ai-e-tinyml--ml-aplicado-a-sinais",
+            "edge-ai-e-tinyml--quantizacao-e-pruning",
+            "edge-ai-e-tinyml--tinyml-em-mcus",
+            "edge-ai-e-tinyml--visao-na-borda-panorama"
+          ],
+          "notes": "",
+          "updatedAt": "2026-12-18T12:00:00.000Z"
+        }
+      },
+      "projects": {},
+      "checklist": {},
+      "questions": {},
+      "orphaned": {
+        "topics": {},
+        "subtopics": {
+          "v1:t3": [
+            "t3#5",
+            "t3#7"
+          ],
+          "v1:t20": [
+            "t20#5",
+            "t20#6"
+          ]
+        },
+        "checklist": {}
+      },
+      "migratedFrom": {
+        "version": 1,
+        "at": "2026-12-18T12:00:00.000Z",
+        "sourceKey": "roadmap_ti_2026_state_v1",
+        "report": {
+          "mapped": 7,
+          "orphaned": 4,
+          "warnings": 4
+        }
+      }
+    }
+  }
+}
