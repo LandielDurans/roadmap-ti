@@ -1,0 +1,30 @@
+# Roadmap TI 2026 em container.
+#   docker compose up -d --build
+# Acesso: http://localhost:8095  e, na rede local, http://<IP-desta-máquina>:8095
+# Para mudar a porta: ROADMAP_PORT=9000 docker compose up -d  (ou defina no arquivo .env)
+# Para expor só nesta máquina: ROADMAP_BIND=127.0.0.1 docker compose up -d
+name: roadmap-ti-2026
+
+services:
+  roadmap:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: roadmap-ti-2026:2.0.0
+    container_name: roadmap-ti-2026
+    ports:
+      - "${ROADMAP_BIND:-0.0.0.0}:${ROADMAP_PORT:-8095}:8080"
+    restart: unless-stopped
+    read_only: true
+    tmpfs:
+      - /tmp:size=16m
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8080/healthz"]
+      interval: 30s
+      timeout: 3s
+      start_period: 5s
+      retries: 3
