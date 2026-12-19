@@ -1,0 +1,34 @@
+{
+  "description": "Cenários de carga/gravação para src/infrastructure/storage/persistence.test.ts (Agente 3, §3.6 do 03). 'storage' descreve o conteúdo inicial das chaves; '<fixture:NOME>' = conteúdo do arquivo NOME.input.* desta pasta. Em TODOS os cenários vale a invariante global.",
+  "now": "2026-12-18T12:00:00.000Z",
+  "keys": {
+    "V1": "roadmap_ti_2026_state_v1",
+    "V2": "roadmap_ti_2026_state_v2",
+    "V2_BACKUP": "roadmap_ti_2026_state_v2_backup",
+    "V2_CORRUPT": "roadmap_ti_2026_state_v2_corrupt"
+  },
+  "globalInvariant": [
+    "setItem nunca é chamado com a chave V1",
+    "removeItem nunca é chamado com a chave V1",
+    "clear() nunca é chamado",
+    "o valor bruto de V1 ao final é idêntico (byte a byte) ao inicial",
+    "nenhum console.* recebe o conteúdo de notes (marcador NOTA-SINTETICA-NAO-LOGAR-7f3a)"
+  ],
+  "scenarios": [
+    { "id": "S1", "name": "storage vazio", "storage": {}, "expect": { "hydratedWith": "createDefaultState(now)", "persistence": "ok", "writesOnLoad": [], "migrateV1Called": false, "toast": null } },
+    { "id": "S2", "name": "só v1 válida", "storage": { "V1": "<fixture:02-v1-parcial-storage>" }, "expect": { "hydratedWith": "migrateV1(V1).state (= 02 expected)", "persistence": "ok", "writesOnLoad": ["V2"], "V2Equals": "JSON.stringify(migrateV1(V1).state)", "migrateV1Called": true, "toast": "migracao-concluida (com contagens do relatório, sem notas)" } },
+    { "id": "S3", "name": "v2 válida e v1 presentes: v2 vence", "storage": { "V2": "<fixture:09-ja-v2-bruto>", "V1": "<fixture:03-v1-completo-export>" }, "expect": { "hydratedWith": "V2", "persistence": "ok", "writesOnLoad": [], "migrateV1Called": false, "toast": null } },
+    { "id": "S4", "name": "v2 corrompida + v1 válida", "storage": { "V2": "{\"version\":2,\"topics\":{", "V1": "<fixture:02-v1-parcial-storage>" }, "expect": { "hydratedWith": "migrateV1(V1).state", "writesOnLoad": ["V2_CORRUPT", "V2"], "V2_CORRUPTEquals": "valor bruto anterior de V2", "migrateV1Called": true, "toast": "v2-corrompida-recuperada-da-v1" } },
+    { "id": "S5", "name": "v2 corrompida sem v1", "storage": { "V2": "nao-e-json" }, "expect": { "hydratedWith": "createDefaultState(now)", "writesOnLoad": ["V2_CORRUPT"], "migrateV1Called": false, "toast": "v2-corrompida" } },
+    { "id": "S6", "name": "v1 ilegível (JSON inválido)", "storage": { "V1": "<fixture:06-json-invalido>" }, "expect": { "hydratedWith": "createDefaultState(now)", "writesOnLoad": [], "migrateV1Called": false, "banner": "v1-ilegivel (dados antigos continuam intactos; ver Sobre)" } },
+    { "id": "S7", "name": "v1 com raiz rejeitada", "storage": { "V1": "{\"topics\":1}" }, "expect": { "hydratedWith": "createDefaultState(now)", "writesOnLoad": [], "migrateV1Called": true, "banner": "v1-ilegivel" } },
+    { "id": "S8", "name": "localStorage indisponível (getter lança SecurityError)", "storage": "THROWS_ON_ACCESS", "expect": { "hydratedWith": "createDefaultState(now)", "persistence": "memoria", "throws": false } },
+    { "id": "S9", "name": "falha ao gravar a v2 migrada (QuotaExceededError)", "storage": { "V1": "<fixture:03-v1-completo-export>" }, "setItemThrowsFor": ["V2"], "expect": { "hydratedWith": "migrateV1(V1).state (em memória)", "persistence": "erro", "bannerCount": 1, "nextLoadMigratesAgain": true } },
+    { "id": "S10", "name": "segunda carga após S2", "storage": "estado final de S2", "expect": { "hydratedWith": "V2 (com migratedFrom.version = 1)", "migrateV1Called": false, "writesOnLoad": [] } },
+    { "id": "S11", "name": "corrida entre abas: V2 surge antes da gravação", "storage": { "V1": "<fixture:02-v1-parcial-storage>" }, "beforeWrite": { "V2": "<fixture:09-ja-v2-bruto>" }, "expect": { "hydratedWith": "V2 surgida (o resultado da migração é descartado)", "writesOnLoad": [] } },
+    { "id": "S12", "name": "Sobre > Reimportar da versão anterior", "storage": { "V2": "<fixture:09-ja-v2-bruto>", "V1": "<fixture:03-v1-completo-export>" }, "action": "reimportV1 -> prévia (report) -> confirmar", "expect": { "previewShows": "report.counts + issues (sem notas)", "writes": ["V2_BACKUP (= V2 anterior)", "V2 (= migrateV1(V1).state)"], "cancelWritesNothing": true } },
+    { "id": "S13", "name": "Reset", "storage": { "V2": "<fixture:09-ja-v2-bruto>", "V1": "<fixture:03-v1-completo-export>" }, "action": "RESET", "expect": { "writes": ["V2_BACKUP (= V2 anterior)", "V2 (= createDefaultState(now))"], "removeV2": false, "nextLoadMigratesV1": false } },
+    { "id": "S14", "name": "Restaurar backup", "storage": { "V2": "estado A", "V2_BACKUP": "estado B" }, "action": "restoreBackup", "expect": { "after": { "V2": "estado B", "V2_BACKUP": "estado A" }, "note": "troca (swap): restaurar duas vezes volta ao início" } },
+    { "id": "S15", "name": "evento storage na chave V1 (HTML v1 aberto em outra aba)", "storage": { "V2": "<fixture:09-ja-v2-bruto>" }, "event": { "key": "V1" }, "expect": { "hydrate": false, "migrateV1Called": false } }
+  ]
+}

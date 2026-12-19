@@ -1,0 +1,30 @@
+# Gerados localmente (o container gera os próprios)
+node_modules
+.next
+out
+dist-claude
+next-env.d.ts
+*.tsbuildinfo
+
+# Testes e relatórios
+e2e
+test-results
+playwright-report
+blob-report
+coverage
+
+# Documentação e referências (não entram no build)
+docs
+referencias
+*.md
+
+# Git, editores e segredos
+.git
+.gitignore
+.vscode
+.idea
+.env*
+.DS_Store
+Dockerfile
+compose.yaml
+.dockerignore
