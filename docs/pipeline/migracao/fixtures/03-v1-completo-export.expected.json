@@ -1,0 +1,261 @@
+{
+  "case": "03-v1-completo-export",
+  "layer": "migrateV1 + importState",
+  "now": "2026-12-18T12:00:00.000Z",
+  "migrateV1": {
+    "status": "migrado",
+    "report": {
+      "counts": {
+        "legacyTopicsFound": 23,
+        "topicsWritten": 19,
+        "topicsSkippedDefault": 7,
+        "status": {
+          "todo": 2,
+          "doing": 10,
+          "done": 7
+        },
+        "checkedSubtopics": 51,
+        "notesCarried": 6,
+        "notesTruncated": 0,
+        "checklistChecked": 4,
+        "orphanedTopics": 0,
+        "orphanedSubtopics": 0,
+        "orphanedChecklist": 0
+      },
+      "pace": {
+        "found": "valido",
+        "hoursPerWeek": 20
+      }
+    },
+    "issues": [],
+    "state": {
+      "version": 2,
+      "createdAt": "2026-12-18T12:00:00.000Z",
+      "updatedAt": "2026-12-18T12:00:00.000Z",
+      "plan": {
+        "hoursPerWeek": 20
+      },
+      "topics": {
+        "estruturas-de-dados-e-memoria": {
+          "status": "done",
+          "checked": [
+            "estruturas-de-dados-e-memoria--complemento-de-dois-e-overflow",
+            "estruturas-de-dados-e-memoria--complexidade-big-o",
+            "estruturas-de-dados-e-memoria--estruturas-essenciais",
+            "estruturas-de-dados-e-memoria--sistemas-numericos",
+            "estruturas-de-dados-e-memoria--stack-heap-e-fragmentacao"
+          ],
+          "notes": "Revisar complemento de dois com exemplos de overflow em uint8_t.",
+          "updatedAt": "2026-12-18T12:00:00.000Z"
+        },
+        "linux-e-terminal": {
+          "status": "done",
+          "checked": [
+            "linux-e-terminal--bash-scripting",
+            "linux-e-terminal--hierarquia-e-permissoes",
+            "linux-e-terminal--processos-e-systemd",
+            "linux-e-terminal--redes-na-pratica",
+            "linux-e-terminal--ssh-e-acesso-remoto"
+          ],
+          "notes": "",
+          "updatedAt": "2026-12-18T12:00:00.000Z"
+        },
+        "git-e-github": {
+          "status": "done",
+          "checked": [
+            "git-e-github--branches-e-pull-requests",
+            "git-e-github--conventional-commits-e-semver",
+            "git-e-github--fluxo-diario",
+            "git-e-github--github-actions-ci"
+          ],
+          "notes": "Praticar rebase interativo num repositório de teste.",
+          "updatedAt": "2026-12-18T12:00:00.000Z"
+        },
+        "apis-e-bancos-de-dados": {
+          "status": "doing",
+          "checked": [
+            "apis-e-bancos-de-dados--http-e-rest",
+            "apis-e-bancos-de-dados--websockets-e-mqtt"
+          ],
+          "notes": "",
+          "updatedAt": "2026-12-18T12:00:00.000Z"
+        },
+        "ingles-tecnico-e-datasheets": {
+          "status": "done",
+          "checked": [
+            "ingles-tecnico-e-datasheets--anatomia-de-um-datasheet",
+            "ingles-tecnico-e-datasheets--datasheet-x-reference-manual",
+            "ingles-tecnico-e-datasheets--diagramas-de-tempo",
+            "ingles-tecnico-e-datasheets--erratas",
+            "ingles-tecnico-e-datasheets--vocabulario-tecnico-em-ingles"
+          ],
+          "notes": "",
+          "updatedAt": "2026-12-18T12:00:00.000Z"
+        },
+        "eletronica-essencial-para-firmware": {
+          "status": "doing",
+          "checked": [
+            "eletronica-essencial-para-firmware--desacoplamento-e-filtro-rc",
+            "eletronica-essencial-para-firmware--ohm-kirchhoff-e-divisores",
+            "eletronica-essencial-para-firmware--pull-up-pull-down-e-debounce"
+          ],
+          "notes": "",
+          "updatedAt": "2026-12-18T12:00:00.000Z"
+        },
+        "arquitetura-de-computadores-e-mcus": {
+          "status": "doing",
+          "checked": [
+            "arquitetura-de-computadores-e-mcus--harvard-von-neumann-e-registradores"
+          ],
+          "notes": "Linha 1: revisar NVIC.\nLinha 2: testar DMA circular com \"aspas\" e acentuação: ção, ã, é.",
+          "updatedAt": "2026-12-18T12:00:00.000Z"
+        },
+        "instrumentacao-e-diagnostico": {
+          "status": "todo",
+          "checked": [],
+          "notes": "Antes de energizar, ler o tópico de segurança de bancada.",
+          "updatedAt": "2026-12-18T12:00:00.000Z"
+        },
+        "c-para-embarcados": {
+          "status": "done",
+          "checked": [
+            "c-para-embarcados--boas-praticas-sem-malloc-e-fsm",
+            "c-para-embarcados--operadores-bitwise",
+            "c-para-embarcados--ponteiros-e-callbacks",
+            "c-para-embarcados--structs-unions-e-alinhamento",
+            "c-para-embarcados--tipos-de-tamanho-fixo",
+            "c-para-embarcados--volatile-static-extern"
+          ],
+          "notes": "NOTA-SINTETICA-NAO-LOGAR-7f3a ponteiros de função para FSM.",
+          "updatedAt": "2026-12-18T12:00:00.000Z"
+        },
+        "cpp-embarcado-e-rust": {
+          "status": "todo",
+          "checked": [
+            "cpp-embarcado-e-rust--footprint-c-x-cpp"
+          ],
+          "notes": "",
+          "updatedAt": "2026-12-18T12:00:00.000Z"
+        },
+        "microcontroladores-na-pratica": {
+          "status": "doing",
+          "checked": [
+            "microcontroladores-na-pratica--ambiente-profissional",
+            "microcontroladores-na-pratica--gpio-exti-e-timers",
+            "microcontroladores-na-pratica--pwm-e-adc",
+            "microcontroladores-na-pratica--simulacao-sem-hardware",
+            "microcontroladores-na-pratica--watchdog"
+          ],
+          "notes": "",
+          "updatedAt": "2026-12-18T12:00:00.000Z"
+        },
+        "protocolos-de-comunicacao-embarcada": {
+          "status": "done",
+          "checked": [
+            "protocolos-de-comunicacao-embarcada--debug-de-barramento",
+            "protocolos-de-comunicacao-embarcada--i2c",
+            "protocolos-de-comunicacao-embarcada--rs485-modbus-e-can",
+            "protocolos-de-comunicacao-embarcada--spi",
+            "protocolos-de-comunicacao-embarcada--uart"
+          ],
+          "notes": "",
+          "updatedAt": "2026-12-18T12:00:00.000Z"
+        },
+        "rtos-freertos-e-zephyr": {
+          "status": "doing",
+          "checked": [
+            "rtos-freertos-e-zephyr--tasks-estados-e-stack",
+            "rtos-freertos-e-zephyr--tempo-real-e-escalonador"
+          ],
+          "notes": "",
+          "updatedAt": "2026-12-18T12:00:00.000Z"
+        },
+        "debug-profissional": {
+          "status": "done",
+          "checked": [
+            "debug-profissional--swd-jtag-e-gdb"
+          ],
+          "notes": "Breakpoints de hardware são limitados por núcleo.",
+          "updatedAt": "2026-12-18T12:00:00.000Z"
+        },
+        "testes-de-firmware": {
+          "status": "doing",
+          "checked": [
+            "testes-de-firmware--testes-unitarios-no-host"
+          ],
+          "notes": "",
+          "updatedAt": "2026-12-18T12:00:00.000Z"
+        },
+        "bootloaders-e-ota": {
+          "status": "doing",
+          "checked": [
+            "bootloaders-e-ota--bootloader-e-particoes"
+          ],
+          "notes": "",
+          "updatedAt": "2026-12-18T12:00:00.000Z"
+        },
+        "seguranca-de-firmware": {
+          "status": "doing",
+          "checked": [
+            "seguranca-de-firmware--secure-boot-e-criptografia-de-flash"
+          ],
+          "notes": "",
+          "updatedAt": "2026-12-18T12:00:00.000Z"
+        },
+        "ia-como-copiloto-de-engenharia": {
+          "status": "doing",
+          "checked": [
+            "ia-como-copiloto-de-engenharia--engenharia-de-contexto"
+          ],
+          "notes": "",
+          "updatedAt": "2026-12-18T12:00:00.000Z"
+        },
+        "portfolio-prova-de-trabalho": {
+          "status": "doing",
+          "checked": [
+            "portfolio-prova-de-trabalho--demonstracao-visual",
+            "portfolio-prova-de-trabalho--readme-de-engenharia"
+          ],
+          "notes": "",
+          "updatedAt": "2026-12-18T12:00:00.000Z"
+        }
+      },
+      "projects": {},
+      "checklist": {
+        "ats1": true,
+        "ats2": true,
+        "ats4": true,
+        "ats7": true
+      },
+      "questions": {},
+      "orphaned": {
+        "topics": {},
+        "subtopics": {},
+        "checklist": {}
+      },
+      "migratedFrom": {
+        "version": 1,
+        "at": "2026-12-18T12:00:00.000Z",
+        "sourceKey": "roadmap_ti_2026_state_v1",
+        "report": {
+          "mapped": 23,
+          "orphaned": 0,
+          "warnings": 0
+        }
+      }
+    }
+  },
+  "importState": {
+    "ok": true,
+    "source": "v1",
+    "stateEquals": "migrateV1.state",
+    "warningsEqual": "migrateV1.issues",
+    "summary": {
+      "topicsWithProgress": 19,
+      "checkedSubtopics": 51,
+      "notes": 6,
+      "checklist": 4
+    }
+  },
+  "sensitiveMarker": "NOTA-SINTETICA-NAO-LOGAR-7f3a"
+}
