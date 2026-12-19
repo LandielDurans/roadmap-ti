@@ -220,7 +220,3 @@ Regras:
   armazenamento).
 - [`docs/pipeline/`](docs/pipeline/): relatórios do pipeline de engenharia que construiu esta versão
   (consulta, arquitetura, migração, execução, auditoria e fechamento).
-
-## Licença
-
-Ainda não definida (o pacote está marcado como `private` no `package.json`).
