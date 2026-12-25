@@ -1,10 +1,7 @@
 // Domínios que a área acrescenta à política de links (ADR 0007). Um por linha, com justificativa.
 export const DOMAINS: readonly string[] = [
   "lpi.org", // Linux Professional Institute: objetivos e material oficial da LPIC-1.
-  "learning.lpi.org", // Portal oficial de material de estudo gratuito do LPI, também em português.
   "redhat.com", // Red Hat: documentação do RHEL, objetivos da RHCSA e cursos oficiais.
-  "docs.redhat.com", // Documentação oficial do Red Hat Enterprise Linux.
-  "docs.fedoraproject.org", // Documentação oficial do Fedora.
   "fedoraproject.org", // Projeto Fedora.
   "rockylinux.org", // Projeto Rocky Linux: distribuição e livro de administração abertos.
   "almalinux.org", // Projeto AlmaLinux.
@@ -42,14 +39,12 @@ export const DOMAINS: readonly string[] = [
   "brendangregg.com", // Autor do método USE e de ferramentas do BCC: referência primária.
   "strace.io", // Site oficial do strace.
   "podman.io", // Site oficial do Podman.
-  "docs.podman.io", // Documentação oficial do Podman.
   "opencontainers.org", // Open Container Initiative: especificações de imagem e execução.
   "kubernetes.io", // Documentação oficial do Kubernetes.
   "libvirt.org", // Documentação oficial do libvirt.
   "linux-kvm.org", // Projeto KVM.
   "virtualbox.org", // Documentação oficial do VirtualBox.
   "cloud-init.io", // Site oficial do cloud-init.
-  "docs.cloud-init.io", // Documentação oficial do cloud-init.
   "opentofu.org", // Documentação oficial do OpenTofu.
   "docs.aws.amazon.com", // Fornecedor de nuvem: documentação oficial.
   "cloud.google.com", // Fornecedor de nuvem: documentação oficial.
@@ -65,6 +60,4 @@ export const DOMAINS: readonly string[] = [
   "gitlab.com", // Hospedagem oficial do projeto cryptsetup (LUKS).
   "sre.google", // Livros de SRE do Google, abertos.
   "overthewire.org", // Wargames abertos para treinar o terminal.
-  "refspecs.linuxfoundation.org", // Linux Foundation: padrão FHS.
-  "training.linuxfoundation.org", // Linux Foundation: cursos e certificações oficiais.
 ];
