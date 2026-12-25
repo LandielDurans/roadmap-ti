@@ -162,7 +162,7 @@ export function Waveform({
                   y2={bottom}
                 />
                 <text x={t * scale + 4} y={rowsTop - 8}>
-                  {t > 0 ? time(t) : ""}
+                  {t > 0 && t * scale + time(t).length * 8 + 6 < width ? time(t) : ""}
                 </text>
               </g>
             ))}
@@ -273,7 +273,7 @@ export function Waveform({
                     x={flag - 22}
                     y={top ? 0 : bottom - 6}
                     width={44}
-                    height={HANDLE + 8}
+                    height={HANDLE + 10}
                   />
                   <rect x={flag - 13} y={top ? 4 : bottom + 6} width={26} height={24} rx={4} />
                   <text x={flag} y={top ? 21 : bottom + 23} textAnchor="middle">

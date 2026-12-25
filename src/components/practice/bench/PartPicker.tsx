@@ -67,8 +67,13 @@ function Body({ part, value }: { part: Part; value: number }) {
     <svg className="bench-body" viewBox="0 0 96 32" role="img">
       <title>{`Capacitor cerâmico marcado ${capacitorCode(value)}`}</title>
       <path className="bench-lead" d="M0 11H34M0 21H34" />
-      <circle cx={48} cy={16} r={15} fill="#d9924a" />
-      <text x={48} y={21} textAnchor="middle" style={{ fill: "#2a1604", fontWeight: 700 }}>
+      <circle cx={48} cy={16} r={16} fill="#d9924a" />
+      <text
+        x={48}
+        y={21}
+        textAnchor="middle"
+        style={{ fill: "#2a1604", fontWeight: 700, fontSize: 15 }}
+      >
         {capacitorCode(value)}
       </text>
     </svg>
