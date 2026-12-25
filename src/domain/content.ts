@@ -1,5 +1,6 @@
 // Contratos do conteúdo (02 §4). O conteúdo é estático e tipado em src/content/**.
 import type {
+  AreaId,
   ChecklistItemId,
   GlossaryTermId,
   PhaseId,
@@ -127,7 +128,10 @@ export interface Project {
   phaseIds: PhaseId[];
   topicIds: TopicId[];
   components: string[];
-  /** Como fazer sem hardware (simulador), sem preço e sem "100% gratuito" se não for verdade. */
+  /**
+   * Hardware: como fazer sem hardware (simulador). Outras áreas: ambiente mínimo para fazer em
+   * casa (o rótulo vem de `Area.labels.setup`). Sem preço e sem "100% gratuito" se não for verdade.
+   */
   withoutHardware: string;
   architecture: string[];
   deliverables: ProjectDeliverable[];
@@ -139,7 +143,8 @@ export interface Project {
   legacyIndex?: 1 | 2 | 3 | 4 | 5;
 }
 
-export type QuestionCategory =
+/** Categorias da área Hardware. */
+export type HardwareQuestionCategory =
   | "c-memoria"
   | "arquitetura-mcu"
   | "eletronica"
@@ -151,6 +156,9 @@ export type QuestionCategory =
   | "qualidade-git"
   | "ia-edge"
   | "comportamental";
+/** As outras áreas usam categorias com o prefixo da área (ADR 0010). */
+export type QuestionCategory =
+  HardwareQuestionCategory | `be-${string}` | `fe-${string}` | `ia-${string}` | `cs-${string}`;
 
 export interface InterviewQuestion {
   id: QuestionId;
@@ -186,6 +194,29 @@ export interface Role {
   entryTips: string[];
 }
 
+/** Sem valor: preço muda. A tela só diz se é gratuito e manda conferir na página oficial. */
+export type CourseCost = "gratuito" | "gratuito-certificado-pago" | "pago";
+
+/** Curso, formação ou certificação recomendada na área (página oficial de quem oferece). */
+export interface Course {
+  /** Com o prefixo da área. Não guarda progresso. */
+  id: string;
+  kind: "curso" | "certificacao" | "formacao";
+  title: string;
+  provider: string;
+  url: string;
+  lang: "pt-BR" | "en";
+  cost: CourseCost;
+  level: "base" | "intermediario" | "avancado";
+  /** O que ensina, em uma ou duas frases concretas. */
+  focus: string;
+  /** Para quem vale a pena (e o que precisa saber antes). */
+  bestFor: string;
+  /** Ressalva honesta: o que falta, o que muda, quando não escolher. */
+  caveat: string;
+  topicIds: TopicId[];
+}
+
 export type ChecklistGroup = "curriculo" | "linkedin" | "github" | "candidatura";
 
 export interface ChecklistItem {
@@ -205,4 +236,71 @@ export interface ContentBundle {
   roles: Role[];
   checklist: ChecklistItem[];
   revision: string;
+}
+
+/** Telas que existem dentro de cada área. */
+export type AreaViewId =
+  "inicio" | "roadmap" | "trilhas" | "projetos" | "carreira" | "glossario" | "plano";
+export const AREA_VIEW_IDS: readonly AreaViewId[] = [
+  "inicio",
+  "roadmap",
+  "trilhas",
+  "projetos",
+  "carreira",
+  "glossario",
+  "plano",
+];
+
+export interface AreaTab {
+  /** Rótulo completo (tooltip, título). Precisa continuar compreensível fora do contexto. */
+  label: string;
+  /** Rótulo curto (navegação inferior). */
+  short: string;
+  /** Nome do ícone (mapa em components/ui/icons). */
+  icon: string;
+  /** Título (h1) da tela. */
+  title: string;
+  /** Texto de abertura da tela. */
+  intro: string;
+}
+
+/** Identidade de uma área: textos e abas. As cores ficam no CSS, em `[data-area="<id>"]`. */
+export interface Area {
+  id: AreaId;
+  order: number;
+  /** "Back-end Java & IA" */
+  label: string;
+  /** "Back-end" */
+  short: string;
+  icon: string;
+  /** h1 da página inicial da área. */
+  headline: string;
+  /** Uma frase para o cartão da escolha de roadmap. */
+  tagline: string;
+  /** Parágrafo de abertura da área (sem contagens escritas à mão). */
+  summary: string;
+  /** "Do zero a …" */
+  destination: string;
+  tabs: Record<AreaViewId, AreaTab>;
+  labels: {
+    /** Título da seção `withoutHardware` do projeto. */
+    setup: string;
+    /** Título da linha do tempo de fases na página inicial da área. */
+    timeline: string;
+  };
+  /** Aviso fixo da área (ex.: limites legais em Cibersegurança). */
+  notice?: { title: string; text: string };
+}
+
+/** Conteúdo de UMA área: mesmo formato do bundle, mais a identidade. */
+export interface AreaContent extends ContentBundle {
+  area: Area;
+  questionCategories: { id: QuestionCategory; label: string }[];
+  /** Vazio quando a área ainda não tem recomendações. */
+  courses: Course[];
+}
+
+/** Todas as áreas. Os campos do bundle são a soma, na ordem das áreas (busca, validação, import). */
+export interface SiteContent extends ContentBundle {
+  areas: AreaContent[];
 }
