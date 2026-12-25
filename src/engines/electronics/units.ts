@@ -13,7 +13,6 @@ const PREFIXES: readonly (readonly [string, number])[] = [
   ["n", 1e-9],
   ["p", 1e-12],
 ];
-const NO_PREFIX: ReadonlySet<BaseUnit> = new Set(["dB", "x"]);
 
 const comma = (s: string) => s.replace(".", ",").replace("-", "−");
 /** Casas decimais que deixam `digits` algarismos significativos. */
@@ -31,7 +30,8 @@ function digitsOf(v: number, digits: number, trim: boolean): string {
 /** `0.0047` com "A" vira "4,70 mA". `trim` tira zeros à direita ("4,7 kΩ"). */
 export function formatSI(value: number, unit: BaseUnit, digits = 3, trim = false): string {
   if (!Number.isFinite(value)) return `– ${unit}`;
-  if (unit === "dB") return `${comma(value.toFixed(1))} dB`;
+  // Nunca "−0,0 dB".
+  if (unit === "dB") return `${comma(Math.abs(value) < 0.05 ? "0" : value.toFixed(1))} dB`;
   if (unit === "x") return `${digitsOf(value, digits, true)}×`;
   // Abaixo de 1 pico é ruído de arredondamento, não medida.
   if (Math.abs(value) < 1e-12) return `0 ${unit}`;
@@ -57,15 +57,12 @@ export function parseUnit(text: string): { base: BaseUnit; scale: number } {
   throw new Error(`unidade desconhecida: "${text}"`);
 }
 
-/** Valor já na unidade da meta, com a unidade: (128.4, "µA") → "128 µA". */
-export function formatIn(value: number, unit: string, digits = 3): string {
+/** Limite escrito na unidade da meta: (10, "ms") → "10 ms". */
+export function formatIn(value: number, unit: string): string {
   const { base } = parseUnit(unit);
-  if (NO_PREFIX.has(base)) return formatSI(value, base, digits);
-  if (!Number.isFinite(value)) return `– ${unit}`;
-  if (Math.abs(value) >= 10 ** digits)
-    return `${comma(String(Math.round(value)).replace(/\B(?=(\d{3})+$)/g, " "))} ${unit}`;
-  if (Math.abs(value) < 5e-4) return `0 ${unit}`;
-  return `${digitsOf(value, digits, false)} ${unit}`;
+  return base === "dB" || base === "x"
+    ? formatSI(value, base).replace(/,0(?= dB)/, "")
+    : `${digitsOf(value, 4, true)} ${unit}`;
 }
 
 /**

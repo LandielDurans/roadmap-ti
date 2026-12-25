@@ -75,3 +75,15 @@ export function toleranceOf(
     };
   });
 }
+
+/** Valores com que a bancada começa. Nunca cumprem todas as metas. */
+export function startValues(e: CircuitExercise): Record<string, number> {
+  const { parts } = describeCircuit(e.circuit);
+  const passes = (v: Record<string, number>) => checkCircuit(e, v).every((g) => g.pass);
+  const start = Object.fromEntries(parts.map((p) => [p.id, p.start]));
+  if (!passes(start)) return start;
+  for (const p of parts)
+    for (const v of [p.max, p.min])
+      if (!passes({ ...start, [p.id]: v })) return { ...start, [p.id]: v };
+  return start;
+}

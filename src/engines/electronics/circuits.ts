@@ -224,7 +224,12 @@ const MODELS: { [M in CircuitSpec["model"]]: CircuitModel } = {
   },
 };
 
-export const describeCircuit = (c: CircuitSpec): CircuitModel => MODELS[c.model];
+export function describeCircuit(c: CircuitSpec): CircuitModel {
+  const model = MODELS[c.model];
+  // Sem carga, "VOUT sem carga" seria a mesma leitura duas vezes.
+  if (c.model !== "divisor" || c.loadOhms !== undefined) return model;
+  return { ...model, measures: model.measures.filter((m) => m.id !== "vopen") };
+}
 
 /** VOL usado para dimensionar o pull-up (NXP UM10204, tabela 9: 0,4 V acima de 2 V, 0,2·VDD até 2 V). */
 export const volMax = (vdd: number): number => (vdd > 2 ? 0.4 : 0.2 * vdd);
@@ -246,9 +251,9 @@ export function measure(
   switch (circuit.model) {
     case "divisor": {
       const [r1, r2] = [pick("r1"), pick("r2")];
-      const { vin, loadOhms = Number.POSITIVE_INFINITY } = circuit;
+      const { vin, loadOhms } = circuit;
       // Divisor com a carga em paralelo com R2; saída equivalente de Thévenin sem a carga.
-      const low = parallel(r2, loadOhms);
+      const low = parallel(r2, loadOhms ?? Number.POSITIVE_INFINITY);
       const current = vin / (r1 + low);
       const vout = current * low;
       return {
@@ -257,7 +262,7 @@ export function measure(
         pr1: current ** 2 * r1,
         pr2: vout ** 2 / r2,
         rth: parallel(r1, r2),
-        vopen: (vin * r2) / (r1 + r2),
+        ...(loadOhms === undefined ? {} : { vopen: (vin * r2) / (r1 + r2) }),
       };
     }
     case "led": {

@@ -28,11 +28,14 @@ describe("formatSI", () => {
     expect(formatSI(1e-7, "F", 3, true)).toBe("100 nF");
     expect(formatSI(1e6, "Ω", 3, true)).toBe("1 MΩ");
   });
-  it("na unidade da meta, sem trocar o prefixo", () => {
-    expect(formatIn(128.4, "µA")).toBe("128 µA");
-    expect(formatIn(12_000, "µA")).toBe("12 000 µA");
-    expect(formatIn(0.0312, "mA")).toBe("0,0312 mA");
-    expect(formatIn(-40.12, "dB")).toBe("−40,1 dB");
+  it("limite da meta sai na unidade em que foi escrito", () => {
+    expect(formatIn(300, "µA")).toBe("300 µA");
+    expect(formatIn(2.8, "V")).toBe("2,8 V");
+    expect(formatIn(-40, "dB")).toBe("−40 dB");
+    expect(formatIn(3, "x")).toBe("3×");
+  });
+  it("zero em decibel não vem com sinal", () => {
+    expect(formatSI(-1e-9, "dB")).toBe("0 dB");
   });
 });
 
