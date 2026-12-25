@@ -1,10 +1,12 @@
 // Integração do ProgressProvider com o storage (auditoria #5 e #12): flush em pagehide e
 // visibilitychange, evento storage (S15), cancelamento da gravação pendente em
 // importar/zerar/restaurar e gravação suspensa quando a V2 danificada é a única cópia.
-import { act, render, waitFor } from "@testing-library/react";
+import { act, render, renderHook, waitFor } from "@testing-library/react";
+import type { ReactNode } from "react";
 import { afterEach, describe, expect, it } from "vitest";
 import { CONTENT } from "@/content";
 import type { TopicId } from "@/domain/ids";
+import type { Chapter } from "@/domain/lesson";
 import {
   type AppStateV2,
   createDefaultState,
@@ -20,6 +22,7 @@ import {
   useProgressActions,
   useProgressMeta,
 } from "./ProgressProvider";
+import { useLessonProgress } from "./useLessonProgress";
 
 const NOW = "2026-12-18T12:00:00.000Z";
 const TOPIC = "c-para-embarcados" as TopicId;
@@ -197,5 +200,117 @@ describe("ProgressProvider × storage", () => {
     act(() => h.api.releaseWrites());
     expect(note(h.v2())).toBe("editando");
     expect(h.api.writesHeld()).toBe(false);
+  });
+});
+
+describe("aulas em mais de uma aba", () => {
+  const solve = (h: ReturnType<typeof harness>, exerciseId: string) =>
+    act(() => h.api.act({ type: "SOLVE_EXERCISE", topicId: TOPIC, exerciseId }));
+  const flush = () =>
+    act(() => {
+      window.dispatchEvent(new Event("pagehide"));
+    });
+  /** Outra aba gravou `state` (o navegador avisa as demais pelo evento storage). */
+  const otherTab = (h: ReturnType<typeof harness>, state: AppStateV2) => {
+    const text = JSON.stringify(state);
+    h.mem.setItem(STORAGE_KEY_V2, text);
+    act(() => {
+      window.dispatchEvent(new StorageEvent("storage", { key: STORAGE_KEY_V2, newValue: text }));
+    });
+  };
+  const solved = (s: AppStateV2 | null) => s?.lessons?.[TOPIC]?.solved;
+
+  it("aba com o site antigo aberto regrava sem o campo: os exercícios não somem", async () => {
+    const h = harness();
+    await hydrated(h);
+    solve(h, "primeiro");
+    flush();
+    const { lessons: _, ...old } = h.v2() ?? createDefaultState(NOW);
+    old.topics[TOPIC] = {
+      status: "doing",
+      checked: [],
+      notes: "escrita na aba antiga",
+      updatedAt: NOW,
+    };
+    otherTab(h, old);
+    expect(note(h.api.state())).toBe("escrita na aba antiga");
+    expect(solved(h.api.state())).toEqual(["primeiro"]);
+    solve(h, "segundo");
+    flush();
+    expect(solved(h.v2())).toEqual(["primeiro", "segundo"]);
+    expect(note(h.v2())).toBe("escrita na aba antiga");
+  });
+
+  it("duas abas novas somam: a que recebe o estado continua dele", async () => {
+    const h = harness();
+    await hydrated(h);
+    solve(h, "primeiro");
+    flush();
+    const other = h.v2() ?? createDefaultState(NOW);
+    otherTab(h, {
+      ...other,
+      lessons: { [TOPIC]: { solved: ["da-outra", "primeiro"], updatedAt: NOW } },
+    });
+    solve(h, "segundo");
+    flush();
+    expect(solved(h.v2())).toEqual(["da-outra", "primeiro", "segundo"]);
+  });
+
+  it("zerar em outra aba, mesmo antiga, zera os exercícios aqui também", async () => {
+    const h = harness();
+    await hydrated(h);
+    solve(h, "primeiro");
+    flush();
+    otherTab(h, createDefaultState(NOW));
+    expect(solved(h.api.state())).toBeUndefined();
+  });
+
+  it("importar um arquivo de antes das aulas troca tudo, e 'restaurar' devolve", async () => {
+    const h = harness();
+    await hydrated(h);
+    solve(h, "primeiro");
+    flush();
+    act(() => {
+      h.api.replace(createDefaultState(NOW));
+    });
+    expect(solved(h.v2())).toBeUndefined();
+    act(() => {
+      h.api.restore();
+    });
+    expect(solved(h.api.state())).toEqual(["primeiro"]);
+    expect(solved(h.v2())).toEqual(["primeiro"]);
+  });
+});
+
+describe("useLessonProgress", () => {
+  it("capítulo concluído = todos os subtópicos dele marcados; reabrir desmarca", async () => {
+    const topic = CONTENT.topics.find((t) => t.id === TOPIC);
+    if (!topic) throw new Error(TOPIC);
+    const chapter = (covers: string[]): Chapter => ({ id: "c", title: "c", covers, blocks: [] });
+    const [a, ...rest] = topic.subtopics.map((s) => s.id) as [string, ...string[]];
+    const wrapper = ({ children }: { children: ReactNode }) => (
+      <ProgressProvider
+        content={CONTENT}
+        storageFactory={() => createSafeStorage(() => createMemoryStorage())}
+      >
+        {children}
+      </ProgressProvider>
+    );
+    const { result } = renderHook(
+      () => ({ lesson: useLessonProgress(TOPIC), app: useProgress().app }),
+      { wrapper },
+    );
+    act(() => result.current.lesson.setChapterDone(chapter([a]), true));
+    expect(result.current.lesson.isChapterDone(chapter([a]))).toBe(true);
+    expect(result.current.lesson.isChapterDone(chapter([a, ...rest]))).toBe(false);
+    expect(result.current.lesson.isChapterDone(chapter([]))).toBe(false);
+    act(() => result.current.lesson.setChapterDone(chapter(rest), true));
+    expect(result.current.app.topics[TOPIC]?.status).toBe("done");
+    act(() => result.current.lesson.solve("x"));
+    expect(result.current.lesson.solved.has("x")).toBe(true);
+    expect(result.current.app.topics[TOPIC]?.status).toBe("done");
+    act(() => result.current.lesson.setChapterDone(chapter([a]), false));
+    expect(result.current.app.topics[TOPIC]?.status).toBe("doing");
+    expect(result.current.app.topics[TOPIC]?.checked).toHaveLength(rest.length);
   });
 });

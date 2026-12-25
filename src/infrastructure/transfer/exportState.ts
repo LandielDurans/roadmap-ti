@@ -1,5 +1,6 @@
 // Exportação: envelope v2 (02 §3.3). Sem efeitos: o download/cópia fica em infrastructure/browser.
 import type { AppStateV2 } from "@/domain/state";
+import { toSavedForm } from "./savedForm";
 
 export interface ExportEnvelopeV2 {
   app: "roadmap-ti-2026";
@@ -21,7 +22,7 @@ export function buildEnvelope(
     version: 2,
     exportedAt: now,
     contentRevision,
-    state,
+    state: toSavedForm(state),
   };
 }
 

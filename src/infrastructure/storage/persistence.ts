@@ -3,6 +3,7 @@ import type { ContentBundle } from "@/domain/content";
 import {
   type AppStateV2,
   createDefaultState,
+  STORAGE_KEY_DRAFTS,
   STORAGE_KEY_V1,
   STORAGE_KEY_V2,
   STORAGE_KEY_V2_BACKUP,
@@ -11,6 +12,7 @@ import {
 import { type MigrationReport, migrateV1 } from "@/infrastructure/migration/migrateV1";
 import { type ImportResult, importValue } from "@/infrastructure/transfer/importState";
 import { parseJsonSafe } from "@/infrastructure/transfer/safeJson";
+import { toSavedForm } from "@/infrastructure/transfer/savedForm";
 import { validateState } from "@/infrastructure/transfer/validateState";
 import type { SafeStorage, StorageResult } from "./safeStorage";
 
@@ -174,7 +176,7 @@ export function loadState(storage: SafeStorage, content: ContentBundle, now: str
   if (again && again !== "corrompida") {
     return { state: again, persistence: "ok", notices, hasV1, hasBackup, migrateCalled: true };
   }
-  const w = writeKey(storage, STORAGE_KEY_V2, JSON.stringify(state));
+  const w = saveState(storage, state);
   notices.push(
     corrupted
       ? { kind: "v2-corrompida-recuperada-da-v1" }
@@ -190,8 +192,20 @@ export function loadState(storage: SafeStorage, content: ContentBundle, now: str
   };
 }
 
+/** Progresso e backup valem mais que rascunho: com o espaço cheio, os rascunhos cedem o lugar. */
+function writeProgress(storage: SafeStorage, key: string, text: string): StorageResult<void> {
+  const first = writeKey(storage, key, text);
+  if (first.ok || first.reason !== "cota") return first;
+  const drafts = storage.get(STORAGE_KEY_DRAFTS);
+  if (!drafts.ok || drafts.value === null) return first;
+  storage.remove(STORAGE_KEY_DRAFTS);
+  const second = writeKey(storage, key, text);
+  if (!second.ok) storage.set(STORAGE_KEY_DRAFTS, drafts.value);
+  return second;
+}
+
 export function saveState(storage: SafeStorage, state: AppStateV2): StorageResult<void> {
-  return writeKey(storage, STORAGE_KEY_V2, JSON.stringify(state));
+  return writeProgress(storage, STORAGE_KEY_V2, JSON.stringify(toSavedForm(state)));
 }
 
 /** Copia a V2 atual (se houver) para o slot de backup. */
@@ -199,7 +213,7 @@ export function backupCurrent(storage: SafeStorage): StorageResult<void> {
   const r = storage.get(STORAGE_KEY_V2);
   if (!r.ok) return r;
   if (r.value === null) return { ok: true, value: undefined };
-  return writeKey(storage, STORAGE_KEY_V2_BACKUP, r.value);
+  return writeProgress(storage, STORAGE_KEY_V2_BACKUP, r.value);
 }
 
 /** Substitui o estado (importar/reimportar): backup → grava a nova V2. */

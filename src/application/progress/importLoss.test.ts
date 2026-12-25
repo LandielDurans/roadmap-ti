@@ -86,4 +86,19 @@ describe("o que a importação tira", () => {
       { area: "ia", topics: 0, notes: 1 },
     ]);
   });
+
+  it("conta os exercícios que o arquivo não tem, mesmo com o tópico igual", () => {
+    const { topic } = ids("ia");
+    const now = {
+      ...filled("ia"),
+      lessons: { [topic.id]: { solved: ["um", "dois", "tres"], updatedAt: NOW } },
+    };
+    const kept = { ...now, lessons: { [topic.id]: { solved: ["dois", "novo"], updatedAt: NOW } } };
+    expect(importLoss(CONTENT, now, now)).toEqual([]);
+    const [loss] = importLoss(CONTENT, now, kept);
+    expect(loss).toMatchObject({ area: "ia", topics: 0, exercises: 2 });
+    expect(loss && lossText(loss)).toBe("2 exercícios");
+    // Arquivo de antes das aulas: nada de `lessons` nele.
+    expect(importLoss(CONTENT, now, filled("ia"))).toMatchObject([{ exercises: 3 }]);
+  });
 });
