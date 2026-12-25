@@ -1,11 +1,64 @@
 "use client";
+import { type CSSProperties, useId, useState } from "react";
 import { useContent, useProgress } from "@/application/progress/ProgressProvider";
-import { percent, topicStatus, trackProgress } from "@/application/progress/selectors";
+import { topicStatus } from "@/application/progress/selectors";
 import { StatusChip } from "@/components/ui/Chips";
 import { Icon } from "@/components/ui/icons";
-import { ProgressBar } from "@/components/ui/Progress";
 import { RichText } from "@/components/ui/RichText";
-import { AreaViewHeader, formatHours } from "./shared";
+import type { Topic, Track } from "@/domain/content";
+import type { AppStateV2 } from "@/domain/state";
+import { AreaViewHeader } from "./shared";
+
+/** Uma trilha como linha de metrô: uma marca por tópico. Os nomes aparecem ao abrir. */
+function TrackLine({ track, topics, app }: { track: Track; topics: Topic[]; app: AppStateV2 }) {
+  const [open, setOpen] = useState(false);
+  const id = useId();
+  const states = topics.map((t) => topicStatus(t.id, app));
+  const done = states.filter((s) => s === "done").length;
+  return (
+    <li className="track" style={{ "--track": track.color } as CSSProperties}>
+      <h2>
+        <button
+          type="button"
+          className="track-head"
+          aria-expanded={open}
+          aria-controls={id}
+          onClick={() => setOpen((o) => !o)}
+        >
+          <span className="track-icon">
+            <Icon name={track.icon} size={22} />
+          </span>
+          <span className="track-name">{track.label}</span>
+          <span className="track-count">
+            {done}/{topics.length}
+            <span className="sr-only"> tópicos concluídos</span>
+          </span>
+          <Icon name="chevronDown" size={20} className={open ? "rotate-180" : ""} />
+          <span className="track-line" aria-hidden="true">
+            {topics.map((t, i) => (
+              <i key={t.id} data-state={states[i]} />
+            ))}
+          </span>
+        </button>
+      </h2>
+      <div id={id} hidden={!open} className="track-body">
+        <p className="text-sm text-text-muted">{track.description}</p>
+        <ol>
+          {topics.map((t, i) => (
+            <li key={t.id}>
+              <a href={`#topico-${t.id}`}>
+                <span className="min-w-0">
+                  <RichText text={t.title} />
+                </span>
+                <StatusChip status={states[i] ?? "todo"} />
+              </a>
+            </li>
+          ))}
+        </ol>
+      </div>
+    </li>
+  );
+}
 
 export function TracksView() {
   const content = useContent();
@@ -13,49 +66,15 @@ export function TracksView() {
   return (
     <div>
       <AreaViewHeader view="trilhas" eyebrow={`${content.tracks.length} trilhas`} />
-      <ul className="grid gap-5 lg:grid-cols-2">
-        {content.tracks.map((tr) => {
-          const topics = content.topics.filter((t) => t.track === tr.id);
-          const prog = trackProgress(content, app, tr.id);
-          return (
-            <li key={tr.id} className="card grid content-start gap-4">
-              <div className="flex items-start gap-3">
-                <span
-                  className="grid size-11 flex-none place-items-center rounded-full border"
-                  style={{ color: tr.color, borderColor: `${tr.color}66` }}
-                >
-                  <Icon name={tr.icon} size={22} />
-                </span>
-                <div className="min-w-0">
-                  <h2 className="text-xl font-bold">{tr.label}</h2>
-                  <p className="text-sm text-text-muted">{tr.description}</p>
-                </div>
-              </div>
-              <div className="grid gap-1.5">
-                <ProgressBar value={prog.completion} label={`Progresso da trilha ${tr.label}`} />
-                <p className="text-xs text-text-subtle">
-                  {percent(prog.completion)}% · {topics.length} tópicos ·{" "}
-                  {formatHours(prog.totalHours)}
-                </p>
-              </div>
-              <ol className="grid gap-1.5">
-                {topics.map((t) => (
-                  <li key={t.id}>
-                    <a
-                      href={`#topico-${t.id}`}
-                      className="flex min-h-11 flex-wrap items-center justify-between gap-2 rounded-xl px-3 py-2 text-text no-underline hover:bg-surface-2"
-                    >
-                      <span className="min-w-0 text-sm font-semibold">
-                        <RichText text={t.title} />
-                      </span>
-                      <StatusChip status={topicStatus(t.id, app)} />
-                    </a>
-                  </li>
-                ))}
-              </ol>
-            </li>
-          );
-        })}
+      <ul className="grid items-start gap-3 lg:grid-cols-2">
+        {content.tracks.map((tr) => (
+          <TrackLine
+            key={tr.id}
+            track={tr}
+            app={app}
+            topics={content.topics.filter((t) => t.track === tr.id)}
+          />
+        ))}
       </ul>
     </div>
   );
