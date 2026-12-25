@@ -399,7 +399,7 @@ export const ia: Scene = {
   companion: ({ geo, current, finished }) => {
     const p = geo.points[finished ? geo.points.length - 1 : current] ?? { x: 0, y: 0 };
     const size = geo.mode === "largo" ? 62 : 44;
-    return { x: Math.max(size / 2, p.x - geo.size * 0.46), y: p.y - geo.size * 0.36, size };
+    return { x: Math.max(size / 2, p.x - geo.size * 0.52), y: p.y - geo.size * 0.2, size };
   },
   Runner: () => <span className="ia-signal" />,
   speed: 240,
