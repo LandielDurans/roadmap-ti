@@ -584,7 +584,7 @@ export const QUESTIONS: InterviewQuestion[] = [
       "Ninguém sabe a senha de root de um servidor da família Red Hat e nenhuma conta tem `sudo`. Como você recupera o acesso?",
     answer: [
       "Preciso do console e de uma parada combinada. No menu do GRUB, edito a entrada com `e` e acrescento ao fim da linha do kernel `rd.break`, para parar no initramfs, ou `init=/bin/bash`, para trocar o processo 1 por um shell. Com `rd.break`, a raiz real está em `/sysroot`, só para leitura: `mount -o remount,rw /sysroot`, `chroot /sysroot` e `passwd`.",
-      "O passo que derruba candidato é o SELinux. O `/etc/shadow` foi regravado sem a política carregada e fica com rótulo errado, o que impede o login. `touch /.autorelabel` antes de sair faz o sistema reetiquetar tudo no próximo boot, o que pode demorar em disco grande. O procedimento exato mudou entre versões do RHEL, então confiro a documentação da versão instalada.",
+      "O passo que derruba candidato é o SELinux. O `/etc/shadow` foi regravado sem a política carregada e fica com rótulo errado, o que impede o login. `touch /.autorelabel` antes de sair faz o sistema reetiquetar tudo no próximo boot, o que pode demorar em disco grande. O procedimento pode variar entre versões, então confiro a documentação da que está instalada.",
       "Resolvido, trato a causa: contas pessoais com `sudo` e a senha de root guardada num cofre. E tiro a lição de segurança: quem tem o console tem a máquina, a menos que haja senha no GRUB e disco cifrado. A armadilha é decorar os comandos sem treinar; numa prova prática ou às três da manhã, isso aparece.",
     ],
     followUps: [
