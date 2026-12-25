@@ -7,7 +7,7 @@ const AREAS = ["hardware", "backend", "frontend", "ia", "ciber", "linux"];
 const art = (area: string, mood?: "parado" | "andando" | "comemora") => {
   const { container, unmount } = render(<Companion area={area} mood={mood} />);
   const svg = container.querySelector("svg.companion") as SVGElement;
-  const html = svg.innerHTML;
+  const html = Array.from(svg.children, (c) => c.outerHTML).join("");
   expect(svg).toHaveAttribute("aria-hidden", "true");
   unmount();
   return html;
