@@ -219,7 +219,7 @@ describe("views", () => {
       for (const art of Array.from(map.querySelectorAll(".station-art")))
         expect(art.childElementCount, area.id).toBeGreaterThan(0);
       expect(map.querySelectorAll(".companion"), area.id).toHaveLength(1);
-      drawings.add(map.querySelector(".companion")?.innerHTML ?? "");
+      drawings.add(map.querySelector(".companion")?.firstElementChild?.outerHTML ?? "");
     }
     expect(drawings.size).toBe(AREAS.length);
   });
