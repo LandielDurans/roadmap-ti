@@ -110,7 +110,7 @@ const exemplo1: CircuitExercise = {
 - **`nackAt`**: 0 é o endereço, 1 é o primeiro byte de dados. Depois do NACK vem STOP, e os bytes seguintes não saem. Em leitura, o último byte já recebe NACK do controlador, porque é assim que ela termina: não precisa declarar.
 - **SPI**: `mosi` e `miso` com o mesmo tamanho. Preencha com `0x00` ou `0xff` o que não importa.
 - I2C não tem START repetido: para mostrar "aponta o registrador e lê", use `ordenar` ou duas capturas.
-- A pessoa liga a grade de bits (UART) ou os pontos de leitura (I2C e SPI) quando quiser. A decodificação só aparece depois de acertar.
+- A pessoa liga a grade de bits (UART) ou os pontos de leitura (I2C e SPI) quando quiser. A decodificação só aparece depois de acertar. Em célula estreita ela usa as letras da norma do I2C: S (START), A (ACK), N (NACK) e P (STOP); aproximar mostra por extenso.
 
 ### Respostas (`accept`)
 - Escreva número em hexadecimal como `"0x4F"`. Assim valem `4F`, `4fh`, `0b01001111` e `79`. Sem o `0x`, só vale o texto igual.
