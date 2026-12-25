@@ -1,7 +1,10 @@
 import { act, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { areaHref } from "@/application/routing/hashRoute";
 import { App } from "@/components/App";
+import { AREAS, CONTENT } from "@/content";
+import { AREA_VIEW_IDS, type Course, type SiteContent } from "@/domain/content";
 import { inputText } from "@/test/fixtures/migration";
 
 async function go(hash: string) {
@@ -18,26 +21,230 @@ beforeEach(() => {
 });
 
 describe("views", () => {
-  const VIEWS: [string, RegExp][] = [
-    ["#inicio", /Sistemas Embarcados/],
-    ["#roadmap", /^Roadmap$/],
-    ["#trilhas", /^Trilhas$/],
-    ["#projetos", /^Projetos$/],
-    ["#carreira", /Carreira & Entrevistas/],
-    ["#glossario", /^Glossário$/],
-    ["#plano", /Plano de estudo/],
-    ["#sobre", /Sobre e como usar/],
-  ];
-
-  it("renderiza as 8 views sem erro, com um único h1 cada", async () => {
+  it("escolha, Sobre e todas as telas de cada área abrem sem erro, com um único h1", async () => {
     const errors = vi.spyOn(console, "error");
     render(<App />);
     await waitFor(() => expect(document.documentElement.dataset.hydrated).toBe("true"));
-    for (const [hash, title] of VIEWS) {
-      await go(hash);
+    const screens: { hash: string; title: string; area?: string }[] = [
+      { hash: "#inicio", title: "Escolha seu roadmap" },
+      { hash: "#sobre", title: "Sobre e como usar" },
+      ...AREAS.flatMap(({ area }) =>
+        AREA_VIEW_IDS.map((v) => ({
+          hash: areaHref(area.id, v),
+          title: v === "inicio" ? area.headline : area.tabs[v].title,
+          area: area.id,
+        })),
+      ),
+    ];
+    expect(AREAS).toHaveLength(5);
+    expect(screens).toHaveLength(2 + 5 * 7);
+    for (const s of screens) {
+      await go(s.hash);
       const h1s = screen.getAllByRole("heading", { level: 1 });
-      expect(h1s).toHaveLength(1);
-      expect(h1s[0]).toHaveTextContent(title);
+      expect(h1s, s.hash).toHaveLength(1);
+      expect(h1s[0], s.hash).toHaveTextContent(s.title);
+      expect(document.documentElement.dataset.area, s.hash).toBe(s.area);
+    }
+    expect(errors).not.toHaveBeenCalled();
+  }, 30_000);
+
+  it("plano: avisa quando a trilha priorizada está fora do escopo", async () => {
+    const user = userEvent.setup();
+    render(<App />);
+    await go(areaHref("ia", "plano"));
+    const focus = screen.getByLabelText("Priorizar trilha (opcional)");
+    await user.selectOptions(focus, "ia-rag");
+    expect(focus).toHaveAccessibleDescription(/pré-requisitos desta trilha vêm junto/);
+    await user.click(screen.getByRole("radio", { name: "Só essenciais" }));
+    await user.selectOptions(focus, "ia-modelos");
+    expect(focus).toHaveAccessibleDescription(/não tem tópico pendente neste escopo/);
+    await user.click(screen.getByRole("radio", { name: "Tudo" }));
+    expect(focus).toHaveAccessibleDescription(/pré-requisitos desta trilha vêm junto/);
+  });
+
+  it("limpar filtros do roadmap devolve o foco ao primeiro filtro", async () => {
+    const user = userEvent.setup();
+    render(<App />);
+    await go(areaHref("backend", "roadmap"));
+    await user.type(screen.getByLabelText("Filtrar por texto"), "zzzz");
+    const [first] = screen.getAllByRole("button", { name: "Limpar filtros" });
+    if (!first) throw new Error("sem botão de limpar");
+    await user.click(first);
+    expect(screen.getByLabelText("Filtrar por texto")).toHaveValue("");
+    expect(screen.getByLabelText("Fase")).toHaveFocus();
+  });
+
+  it("links antigos (#roadmap, #plano…) continuam abrindo Hardware", async () => {
+    render(<App />);
+    for (const v of AREA_VIEW_IDS.filter((x) => x !== "inicio")) {
+      await go(`#${v}`);
+      const { tabs } = AREAS[0]?.area ?? {};
+      expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent(tabs?.[v].title ?? "?");
+      expect(document.documentElement.dataset.area).toBe("hardware");
+    }
+  });
+
+  it("escolha: um cartão por roadmap, com contagens calculadas e link para a área", async () => {
+    render(<App />);
+    const main = screen.getByRole("main");
+    for (const { area, phases, topics } of AREAS) {
+      const card = within(main).getByRole("link", { name: area.label }).closest("article");
+      expect(card).toHaveAttribute("data-area", area.id);
+      expect(within(main).getByRole("link", { name: area.label })).toHaveAttribute(
+        "href",
+        `#${area.id}`,
+      );
+      expect(card).toHaveTextContent(`Fases${phases.length}`);
+      expect(card).toHaveTextContent(`Tópicos${topics.length}`);
+    }
+    expect(within(main).queryByText("Continuar de onde parei")).toBeNull();
+  });
+
+  it("escolha: oferece continuar o último tópico, seja de que área for", async () => {
+    const user = userEvent.setup();
+    const site = AREAS.find((a) => a.area.id === "backend");
+    const topic = site?.topics[0];
+    if (!topic) return; // conteúdo da área ainda vazio
+    render(<App />);
+    await go(`#topico-${topic.id}`);
+    const dialog = await screen.findByRole("dialog");
+    await user.click(within(dialog).getAllByRole("checkbox")[0] as HTMLElement);
+    await go("#inicio");
+    const heading = await screen.findByText("Continuar de onde parei");
+    const section = heading.closest("section") as HTMLElement;
+    expect(section).toHaveAttribute("data-area", "backend");
+    expect(within(section).getByRole("link")).toHaveAttribute("href", `#topico-${topic.id}`);
+  });
+
+  it("trocar de área mantém a mesma tela", async () => {
+    const user = userEvent.setup();
+    render(<App />);
+    await go("#backend-plano");
+    const nav = screen.getAllByRole("navigation", { name: "Trocar de roadmap" })[0] as HTMLElement;
+    expect(within(nav).getByRole("link", { name: "Back-end" })).toHaveAttribute(
+      "aria-current",
+      "true",
+    );
+    await user.click(within(nav).getByRole("link", { name: "Ciber" }));
+    await go("#ciber-plano");
+    expect(window.location.hash).toBe("#ciber-plano");
+    expect(document.documentElement.dataset.area).toBe("ciber");
+    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Plano de operação");
+    await waitFor(() => expect(screen.getByRole("heading", { level: 1 })).toHaveFocus());
+  });
+
+  it("filtros e ritmo do plano são de cada área", async () => {
+    const user = userEvent.setup();
+    render(<App />);
+    await go("#backend-roadmap");
+    const strip = screen.getByRole("navigation", { name: "Estágios do pipeline" });
+    const step = within(strip).getAllByRole("button")[1] as HTMLElement;
+    await user.click(step);
+    expect(step).toHaveAttribute("aria-pressed", "true");
+    await go("#ia-roadmap");
+    expect(screen.getByLabelText("Fase")).toHaveValue("");
+    await go("#backend-roadmap");
+    expect(screen.getByLabelText("Fase")).toHaveValue("be-fase-1");
+
+    await go("#ciber-plano");
+    await user.click(screen.getByRole("radio", { name: "20 h" }));
+    await go("#hardware-plano");
+    expect(screen.getByRole("radio", { name: "10 h" })).toHaveAttribute("aria-checked", "true");
+    await go("#ciber-plano");
+    expect(screen.getByRole("radio", { name: "20 h" })).toHaveAttribute("aria-checked", "true");
+  });
+
+  it("barra inferior: os cinco roadmaps na escolha; dentro de uma área, quatro telas e Mais", async () => {
+    render(<App />);
+    const bottom = () => {
+      const navs = screen.getAllByRole("navigation", { name: "Navegação principal" });
+      return within(navs.find((n) => n.classList.contains("bottom-nav")) as HTMLElement);
+    };
+    expect(
+      bottom()
+        .getAllByRole("link")
+        .map((a) => a.getAttribute("href")),
+    ).toEqual(["#hardware", "#backend", "#frontend", "#ia", "#ciber"]);
+    // O rótulo curto não tira o nome completo de quem usa leitor de tela.
+    expect(bottom().getByRole("link", { name: "IA & Claude" })).toHaveTextContent(/^IA$/);
+    expect(bottom().queryByRole("button")).toBeNull();
+    // Sem "Mais" na escolha, Sobre precisa continuar a um toque.
+    expect(
+      within(screen.getByRole("main")).getByRole("link", { name: "Como usar este site" }),
+    ).toHaveAttribute("href", "#sobre");
+    await go("#frontend");
+    expect(bottom().getAllByRole("link")).toHaveLength(4);
+    expect(bottom().getByRole("button", { name: "Mais" })).toBeInTheDocument();
+  });
+
+  it("IA: a linha do tempo e a faixa do roadmap mostram as três camadas", async () => {
+    render(<App />);
+    const layers = [
+      ["Usar", 4],
+      ["Construir", 7],
+      ["Modelos por dentro", 3],
+    ] as const;
+    await go("#ia");
+    for (const [name, n] of layers) {
+      const region = screen.getByRole("region", { name });
+      expect(within(region).getAllByRole("link", { name: /^FASE \d+/ })).toHaveLength(n);
+    }
+    await go("#ia-roadmap");
+    const strip = screen.getByRole("navigation", { name: "Camadas do aprendizado" });
+    for (const [name, n] of layers) {
+      expect(within(within(strip).getByRole("list", { name })).getAllByRole("button")).toHaveLength(
+        n,
+      );
+    }
+    await go("#backend");
+    expect(screen.queryByRole("region", { name: "Construir" })).toBeNull();
+  });
+
+  it("Front-end: cada fase tem um quadro do storyboard", async () => {
+    render(<App />);
+    await go("#frontend");
+    const frames = document.querySelectorAll(".phase-line .phase-sketch svg");
+    expect(frames).toHaveLength(10);
+    for (const f of Array.from(frames)) expect(f.childElementCount).toBe(1);
+    await go("#backend");
+    expect(document.querySelector(".phase-sketch")).toBeNull();
+  });
+
+  it("Cibersegurança mostra o aviso de autorização na página inicial e nos projetos", async () => {
+    render(<App />);
+    for (const hash of ["#ciber", "#ciber-projetos"]) {
+      await go(hash);
+      expect(screen.getByText("Só com autorização")).toBeInTheDocument();
+    }
+    await go("#backend-projetos");
+    expect(screen.queryByText("Só com autorização")).toBeNull();
+  });
+
+  it("área sem conteúdo ainda não quebra nenhuma tela", async () => {
+    const errors = vi.spyOn(console, "error");
+    const empty: SiteContent = {
+      ...CONTENT,
+      areas: CONTENT.areas.map((a) => ({
+        ...a,
+        topics: [],
+        projects: [],
+        questions: [],
+        glossary: [],
+        roles: [],
+        checklist: [],
+        courses: [],
+      })),
+      topics: [],
+      projects: [],
+      questions: [],
+      glossary: [],
+      roles: [],
+      checklist: [],
+    };
+    render(<App content={empty} />);
+    for (const v of AREA_VIEW_IDS) {
+      await go(areaHref("ia", v));
+      expect(screen.getAllByRole("heading", { level: 1 })).toHaveLength(1);
     }
     expect(errors).not.toHaveBeenCalled();
   });
@@ -61,7 +268,7 @@ describe("views", () => {
       "true",
     );
     await user.click(within(dialog).getByRole("button", { name: "Fechar tópico" }));
-    await waitFor(() => expect(window.location.hash).toBe("#roadmap"));
+    await waitFor(() => expect(window.location.hash).toBe("#hardware-roadmap"));
     await waitFor(() =>
       expect(document.activeElement?.getAttribute("href")).toBe("#topico-c-para-embarcados"),
     );
@@ -156,9 +363,123 @@ describe("views", () => {
     expect(await screen.findByText(/progresso não será salvo/)).toBeInTheDocument();
   });
 
-  it("hash inválido cai no início", async () => {
+  it("hash inválido cai na escolha de roadmap", async () => {
     render(<App />);
     await go("#topico-nao-existe");
-    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent(/Sistemas Embarcados/);
+    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Escolha seu roadmap");
+  });
+});
+
+/** Cursos inventados: o teste não depende da lista real, que muda com o conteúdo. */
+function siteWithCourses(courses: Course[]): SiteContent {
+  return {
+    ...CONTENT,
+    areas: CONTENT.areas.map((a) => (a.area.id === "backend" ? { ...a, courses } : a)),
+  };
+}
+const topicIds = (AREAS.find((a) => a.area.id === "backend")?.topics ?? [])
+  .slice(0, 2)
+  .map((t) => t.id);
+const course = (n: number, over: Partial<Course> = {}): Course => ({
+  id: `be-curso-${n}`,
+  kind: "curso",
+  title: `Curso ${n}`,
+  provider: "Escola de Teste",
+  url: `https://example.com/curso-${n}`,
+  lang: "pt-BR",
+  cost: "gratuito",
+  level: "base",
+  focus: `Ensina o assunto ${n} com \`código\`.`,
+  bestFor: `Quem está no ponto ${n}.`,
+  caveat: `Limite do curso ${n}.`,
+  topicIds,
+  ...over,
+});
+
+describe("cursos e certificações em Carreira", () => {
+  const open = async (courses: Course[]) => {
+    render(<App content={siteWithCourses(courses)} />);
+    await go("#backend-carreira");
+  };
+  const section = () => screen.getByRole("region", { name: "Cursos e certificações" });
+  const titles = () =>
+    within(section())
+      .getAllByRole("article")
+      .map((a) => within(a).getByRole("heading", { level: 3 }).textContent);
+
+  it("some quando a área não tem cursos", async () => {
+    await open([]);
+    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Carreira");
+    expect(screen.queryByText("Cursos e certificações")).toBeNull();
+  });
+
+  it("cartão: conteúdo, ressalva à vista, link externo seguro e tópicos que abrem o detalhe", async () => {
+    const user = userEvent.setup();
+    await open([
+      course(1, { kind: "certificacao", cost: "gratuito-certificado-pago", lang: "en" }),
+    ]);
+    expect(section()).toHaveTextContent("confira na página oficial");
+    const card = within(section()).getByRole("article");
+    for (const text of [
+      "Certificação · Escola de Teste",
+      "Gratuito, certificado pago",
+      "Inglês",
+      "Do zero",
+      "Ensina o assunto 1 com código.",
+      "Quem está no ponto 1.",
+    ])
+      expect(card).toHaveTextContent(text);
+    expect(within(card).getByText("Limite do curso 1.")).toBeVisible();
+    const link = within(card).getByRole("link", { name: /Página oficial de Curso 1.*nova aba/ });
+    expect(link).toHaveAttribute("href", "https://example.com/curso-1");
+    expect(link).toHaveAttribute("target", "_blank");
+    expect(link).toHaveAttribute("rel", "noopener noreferrer");
+
+    const toggle = within(card).getByRole("button", { name: /2 tópicos relacionados/ });
+    expect(toggle).toHaveAttribute("aria-expanded", "false");
+    expect(within(card).getAllByRole("link")).toHaveLength(1);
+    await user.click(toggle);
+    expect(toggle).toHaveAttribute("aria-expanded", "true");
+    expect(
+      within(card)
+        .getAllByRole("link")
+        .slice(1)
+        .map((a) => a.getAttribute("href")),
+    ).toEqual(topicIds.map((id) => `#topico-${id}`));
+    await go(`#topico-${topicIds[0]}`);
+    expect(await screen.findByRole("dialog")).toBeInTheDocument();
+  });
+
+  it("filtra por custo, idioma e nível, diz quantos sobraram e limpa", async () => {
+    const user = userEvent.setup();
+    await open([
+      course(1),
+      course(2, { cost: "pago", level: "avancado" }),
+      course(3, { lang: "en", level: "avancado" }),
+    ]);
+    const s = within(section());
+    expect(s.getByText("3 de 3 opções")).toHaveAttribute("aria-live", "polite");
+    await user.selectOptions(s.getByLabelText("Nível"), "avancado");
+    expect(titles()).toEqual(["Curso 2", "Curso 3"]);
+    await user.selectOptions(s.getByLabelText("Idioma"), "en");
+    expect(titles()).toEqual(["Curso 3"]);
+    expect(s.getByText("1 de 3 opções")).toBeInTheDocument();
+    // Combinação sem resultado não pode ser escolhida.
+    expect(s.getByRole("option", { name: "Pago (0)" })).toBeDisabled();
+    expect(s.getByRole("option", { name: "Gratuito (1)" })).toBeEnabled();
+    await user.click(s.getByRole("button", { name: "Limpar filtros" }));
+    expect(titles()).toHaveLength(3);
+    expect(s.getByLabelText("Nível")).toHaveValue("");
+    expect(s.getByLabelText("Custo")).toHaveFocus();
+  });
+
+  it("lista longa começa com seis e leva o foco ao primeiro novo", async () => {
+    const user = userEvent.setup();
+    await open(Array.from({ length: 9 }, (_, i) => course(i + 1)));
+    expect(titles()).toHaveLength(6);
+    await user.click(within(section()).getByRole("button", { name: "Mostrar todos os 9" }));
+    expect(titles()).toHaveLength(9);
+    expect(within(section()).getByRole("heading", { name: "Curso 7" })).toHaveFocus();
+    expect(within(section()).queryByRole("button", { name: /Mostrar todos/ })).toBeNull();
   });
 });

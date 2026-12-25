@@ -5,17 +5,14 @@ import { StatusChip } from "@/components/ui/Chips";
 import { Icon } from "@/components/ui/icons";
 import { ProgressBar } from "@/components/ui/Progress";
 import { RichText } from "@/components/ui/RichText";
-import { formatHours, ViewHeader } from "./shared";
+import { AreaViewHeader, formatHours } from "./shared";
 
 export function TracksView() {
   const content = useContent();
   const { app } = useProgress();
   return (
     <div>
-      <ViewHeader title="Trilhas" eyebrow={`${content.tracks.length} trilhas`}>
-        As trilhas cortam as fases por assunto. Os tópicos aparecem na ordem em que os
-        pré-requisitos são cumpridos.
-      </ViewHeader>
+      <AreaViewHeader view="trilhas" eyebrow={`${content.tracks.length} trilhas`} />
       <ul className="grid gap-5 lg:grid-cols-2">
         {content.tracks.map((tr) => {
           const topics = content.topics.filter((t) => t.track === tr.id);
