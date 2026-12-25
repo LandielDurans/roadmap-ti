@@ -2,11 +2,15 @@ import fs from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
 import { CONTENT } from "@/content";
+import { lessonExercises } from "@/domain/lesson";
+import { LESSON_LOADERS } from "./lessons/loaders";
 
 // Tudo o que o progresso salvo guarda pelo id (domain/state.ts). Renomear ou tirar um id publicado
 // some com o progresso de quem já estudou. A lista só cresce: `npm run ids:freeze` acrescenta os novos.
 const FILE = path.join(import.meta.dirname, "saved-ids.json");
 type Saved = Record<string, string[]>;
+
+const phases = await Promise.all(Object.values(LESSON_LOADERS).map((load) => load()));
 
 const current: Saved = {
   topics: CONTENT.topics.map((t) => t.id),
@@ -17,6 +21,10 @@ const current: Saved = {
   checklist: CONTENT.checklist.map((c) => c.id),
   questions: CONTENT.questions.map((q) => q.id),
   tracks: CONTENT.tracks.map((t) => t.id),
+  // Salvos dentro do tópico: o mesmo id pode existir em duas aulas.
+  exercises: phases.flatMap((p) =>
+    p.LESSONS.flatMap((l) => lessonExercises(l).map((e) => `${l.topicId}/${e.id}`)),
+  ),
 };
 const read = (): Saved =>
   fs.existsSync(FILE) ? (JSON.parse(fs.readFileSync(FILE, "utf8")) as Saved) : {};
