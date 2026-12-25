@@ -228,8 +228,10 @@ describe("regras proibidas (02 §7.1)", () => {
   });
 
   it("sem alert/confirm/prompt nativos", () => {
-    const bad = code.filter((f) => /(?<![\w.])(alert|confirm|prompt)\(/.test(read(f)));
-    expect(bad).toEqual([]);
+    // `prompt(): string` e `prompt() {` são declarações de método (o terminal simulado tem uma).
+    const native = /(?<![\w.])(alert|confirm|prompt)\((?!\)\s*[:{])/;
+    expect(native.test('if (confirm("Apagar?")) return;')).toBe(true);
+    expect(code.filter((f) => native.test(read(f)))).toEqual([]);
   });
 
   it("animações só dentro de prefers-reduced-motion: no-preference e sem scale", () => {
