@@ -4,7 +4,24 @@
 // Proibidos: blogs, Medium, YouTube de terceiros, lojas, encurtadores.
 // Ampliar a lista exige justificativa de uma linha (comentário ao lado do domínio).
 
-export const ALLOWED_DOMAINS: readonly string[] = [
+import { COURSE_DOMAINS as BACKEND_COURSES } from "./areas/backend/courses";
+import { DOMAINS as BACKEND_DOMAINS } from "./areas/backend/domains";
+import { COURSE_DOMAINS as CIBER_COURSES } from "./areas/ciber/courses";
+import { DOMAINS as CIBER_DOMAINS } from "./areas/ciber/domains";
+import { COURSE_DOMAINS as FRONTEND_COURSES } from "./areas/frontend/courses";
+import { DOMAINS as FRONTEND_DOMAINS } from "./areas/frontend/domains";
+import { COURSE_DOMAINS as IA_COURSES } from "./areas/ia/courses";
+import { DOMAINS as IA_DOMAINS } from "./areas/ia/domains";
+
+const BASE_DOMAINS: readonly string[] = [
+  // --- Anthropic (usada por mais de uma área) ---
+  "anthropic.com", // Fornecedor do Claude: engenharia, pesquisa e políticas oficiais.
+  "platform.claude.com", // Documentação oficial da API do Claude.
+  "docs.claude.com", // Documentação oficial do Claude.
+  "code.claude.com", // Documentação oficial do Claude Code.
+  "support.claude.com", // Central de ajuda oficial do Claude.
+  "claude.com", // Site oficial do Claude (cursos e produto).
+  "modelcontextprotocol.io", // Especificação oficial do MCP.
   // --- Lista inicial do arquiteto (02 §5.1) ---
   "developer.arm.com",
   "st.com",
@@ -160,8 +177,33 @@ export const ALLOWED_DOMAINS: readonly string[] = [
   "elinux.org", // Wiki do Embedded Linux (Linux Foundation CE Working Group).
 ];
 
+/** Base + o que cada área acrescenta (ADR 0010), sem repetição. */
+export const ALLOWED_DOMAINS: readonly string[] = [
+  ...new Set([
+    ...BASE_DOMAINS,
+    ...BACKEND_DOMAINS,
+    ...FRONTEND_DOMAINS,
+    ...IA_DOMAINS,
+    ...CIBER_DOMAINS,
+  ]),
+];
+
+/** Sites de quem oferece os cursos recomendados: valem só na lista de cursos. */
+export const COURSE_ONLY_DOMAINS: readonly string[] = [
+  ...new Set([...BACKEND_COURSES, ...FRONTEND_COURSES, ...IA_COURSES, ...CIBER_COURSES]),
+];
+
 /** Verdadeiro se a URL é https e o host está na lista (ou é subdomínio de um item). */
 export function isAllowedUrl(raw: string): boolean {
+  return matches(raw, ALLOWED_DOMAINS);
+}
+
+/** Link de curso: a política geral mais o site de quem oferece. */
+export function isAllowedCourseUrl(raw: string): boolean {
+  return isAllowedUrl(raw) || matches(raw, COURSE_ONLY_DOMAINS);
+}
+
+function matches(raw: string, domains: readonly string[]): boolean {
   let url: URL;
   try {
     url = new URL(raw);
@@ -171,5 +213,5 @@ export function isAllowedUrl(raw: string): boolean {
   if (url.protocol !== "https:") return false;
   if (url.username || url.password) return false;
   const host = url.hostname.toLowerCase();
-  return ALLOWED_DOMAINS.some((d) => host === d || host.endsWith(`.${d}`));
+  return domains.some((d) => host === d || host.endsWith(`.${d}`));
 }

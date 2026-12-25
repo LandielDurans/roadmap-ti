@@ -1,22 +1,30 @@
-import type { ContentBundle } from "@/domain/content";
-import { CHECKLIST } from "./checklist";
-import { GLOSSARY } from "./glossary";
-import { QUESTIONS } from "./interview";
+import type { AreaContent, SiteContent } from "@/domain/content";
+import { BACKEND_AREA } from "./areas/backend";
+import { CIBER_AREA } from "./areas/ciber";
+import { FRONTEND_AREA } from "./areas/frontend";
+import { HARDWARE_AREA } from "./areas/hardware";
+import { IA_AREA } from "./areas/ia";
 import { CONTENT_REVISION } from "./meta";
-import { PHASES } from "./phases";
-import { PROJECTS } from "./projects";
-import { ROLES } from "./roles";
-import { TOPICS } from "./topics";
-import { TRACKS } from "./tracks";
 
-export const CONTENT: ContentBundle = {
-  tracks: TRACKS,
-  phases: PHASES,
-  topics: TOPICS,
-  projects: PROJECTS,
-  questions: QUESTIONS,
-  glossary: GLOSSARY,
-  roles: ROLES,
-  checklist: CHECKLIST,
+/** Na ordem de `Area.order`. */
+export const AREAS: AreaContent[] = [
+  HARDWARE_AREA,
+  BACKEND_AREA,
+  FRONTEND_AREA,
+  IA_AREA,
+  CIBER_AREA,
+];
+
+/** Site inteiro: `areas` para as telas; os campos somados para busca, validação e importação. */
+export const CONTENT: SiteContent = {
+  areas: AREAS,
+  tracks: AREAS.flatMap((a) => a.tracks),
+  phases: AREAS.flatMap((a) => a.phases),
+  topics: AREAS.flatMap((a) => a.topics),
+  projects: AREAS.flatMap((a) => a.projects),
+  questions: AREAS.flatMap((a) => a.questions),
+  glossary: AREAS.flatMap((a) => a.glossary),
+  roles: AREAS.flatMap((a) => a.roles),
+  checklist: AREAS.flatMap((a) => a.checklist),
   revision: CONTENT_REVISION,
 };
