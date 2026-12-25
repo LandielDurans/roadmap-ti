@@ -15,6 +15,8 @@ type CursorId = "A" | "B";
 const yOf = (level: 0 | 1 | "z") => (level === 1 ? HIGH : level === 0 ? LOW : (HIGH + LOW) / 2);
 const time = (t: number) => formatSI(t, "s", 4, true);
 
+const SHORT: Record<string, string> = { START: "S", ACK: "A", NACK: "N", STOP: "P" };
+
 /** Analisador lógico: a onda rola na horizontal, os cursores A e B medem o tempo entre bordas. */
 export function Waveform({
   wave,
@@ -220,8 +222,9 @@ export function Waveform({
             {decoded
               ? wave.spans.map((s) => {
                   const w = (s.to - s.from) * scale;
-                  // Rótulo que não cabe some; aproximar mostra.
-                  const text = s.label.length * 7.9 + 6 <= w ? s.label : "";
+                  // Sem espaço vale a abreviação da norma do I2C, e depois nada: aproximar mostra.
+                  const text =
+                    [s.label, SHORT[s.label] ?? ""].find((t) => t.length * 7.9 + 6 <= w) ?? "";
                   return (
                     <g
                       key={`${s.channel}-${s.from}`}
