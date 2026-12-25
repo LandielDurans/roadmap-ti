@@ -3,7 +3,7 @@ import type { Phase, Project } from "@/domain/content";
 import type { AreaId } from "@/domain/ids";
 import type { TopicStatus } from "@/domain/state";
 
-/** Estado de uma fase na linha do tempo, nas palavras de cada área. */
+/** Estado de uma fase no mapa, nas palavras de cada área. */
 export const PHASE_STATE_LABEL: Record<AreaId, Record<TopicStatus, string>> = {
   hardware: { todo: "A fazer", doing: "Em andamento", done: "Concluída" },
   backend: { todo: "pendente", doing: "rodando", done: "verde" },
@@ -12,17 +12,46 @@ export const PHASE_STATE_LABEL: Record<AreaId, Record<TopicStatus, string>> = {
   ciber: { todo: "A liberar", doing: "Em curso", done: "Liberado" },
 };
 
-/** Como ler a linha do tempo, já que a forma muda em cada área. */
-export const TIMELINE_HINT: Record<AreaId, string> = {
-  hardware: "Comprimento proporcional às horas de cada fase; o preenchimento mostra seu progresso.",
-  backend: "Cada bloco é um tópico do estágio e acende conforme você avança.",
-  frontend: "Cada quadro é uma fase. A régua tem uma marca por tópico e a cota mostra as horas.",
-  ia: "Três camadas: usar, construir e entender por dentro. Cada ponto é um tópico; em telas largas, as linhas ligam cada pré-requisito ao tópico que ele alimenta na fase seguinte.",
-  ciber: "Cada degrau é um nível e cada traço, um tópico: conclua todos para liberá-lo.",
+/**
+ * Título que cabe embaixo de uma estação do mapa. Só para as fases de título comprido; o título
+ * inteiro aparece ao abrir a fase e é o que o leitor de tela lê. A chave é texto porque uma área nova
+ * pode registrar aqui as fases dela.
+ */
+export const SHORT_TITLE: Readonly<Record<string, string>> = {
+  "fase-0": "Base científica",
+  "fase-1": "Computação e ferramentas",
+  "fase-3": "Por dentro do chip",
+  "fase-4": "Firmware bare-metal",
+  "fase-5": "Sinais e placas",
+  "fase-6": "RTOS e IoT",
+  "fase-8": "Qualidade e normas",
+  "fase-9": "Edge AI",
+  "fase-10": "Carreira",
+  "be-fase-0": "Antes do servidor",
+  "be-fase-5": "Sistemas distribuídos",
+  "be-fase-6": "Nuvem e entrega",
+  "be-fase-7": "IA no back-end",
+  "be-fase-8": "IA em produção",
+  "be-fase-9": "Carreira",
+  "fe-fase-6": "Produtos com IA",
+  "fe-fase-9": "Portfólio e carreira",
+  "ia-fase-1": "Prompt e contexto",
+  "ia-fase-3": "Claude Code",
+  "ia-fase-4": "API do Claude",
+  "ia-fase-9": "Qualidade e produção",
+  "ia-fase-11": "A base do modelo",
+  "ia-fase-13": "Larga escala",
+  "cs-fase-0": "Ética, lei e laboratório",
+  "cs-fase-8": "Binários",
+  "lx-fase-0": "Terminal",
+  "lx-fase-1": "Arquivos e permissões",
+  "lx-fase-3": "Processos e pacotes",
+  "lx-fase-9": "Contêineres e nuvem",
+  "lx-fase-10": "Provas e carreira",
 };
 
-/** Áreas em que a linha do tempo ocupa a largura toda da página inicial. */
-export const WIDE_TIMELINE: readonly AreaId[] = ["frontend"];
+export const shortTitle = (phase: Pick<Phase, "id" | "title">): string =>
+  SHORT_TITLE[phase.id] ?? phase.title;
 
 const COMPACT_LABEL: Partial<Record<AreaId, string>> = { ia: "IA" };
 /** Rótulo para colunas de ~60px (barra inferior e seletor de área no celular). */
