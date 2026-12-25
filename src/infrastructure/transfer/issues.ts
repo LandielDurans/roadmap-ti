@@ -22,7 +22,7 @@ export interface ImportIssue {
 }
 
 const MESSAGES: Record<ImportIssueCode, string> = {
-  muito_grande: "O arquivo passa do limite de 1 MB e não foi lido.",
+  muito_grande: "O arquivo passa do limite de 16 MB e não foi lido.",
   json_invalido: "O texto não é um JSON válido (talvez tenha sido cortado ao copiar).",
   nao_objeto: "O conteúdo não é um objeto de progresso.",
   formato_desconhecido: "Formato não reconhecido: não parece um progresso deste roadmap.",

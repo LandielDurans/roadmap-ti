@@ -1,4 +1,11 @@
-import type { ChecklistItemId, ProjectId, QuestionId, SubtopicId, TopicId } from "@/domain/ids";
+import type {
+  AreaId,
+  ChecklistItemId,
+  ProjectId,
+  QuestionId,
+  SubtopicId,
+  TopicId,
+} from "@/domain/ids";
 import type { AppStateV2, Confidence, PlanState, TopicStatus } from "@/domain/state";
 
 export type PersistenceStatus = "ok" | "memoria" | "erro";
@@ -18,8 +25,8 @@ export type Action =
   | { type: "TOGGLE_PROJECT_DELIVERABLE"; projectId: ProjectId; deliverableId: string; now: string }
   | { type: "TOGGLE_CHECKLIST"; itemId: ChecklistItemId; now: string }
   | { type: "SET_QUESTION_CONFIDENCE"; questionId: QuestionId; level: Confidence; now: string }
-  | { type: "SET_PACE"; hoursPerWeek: number; now: string }
-  | { type: "SET_PLAN_OPTIONS"; options: Partial<PlanState>; now: string }
+  | { type: "SET_PACE"; area: AreaId; hoursPerWeek: number; now: string }
+  | { type: "SET_PLAN_OPTIONS"; area: AreaId; options: Partial<PlanState>; now: string }
   | { type: "REPLACE_STATE"; state: AppStateV2 }
   | { type: "RESET"; now: string }
   | { type: "SET_PERSISTENCE"; persistence: PersistenceStatus };
