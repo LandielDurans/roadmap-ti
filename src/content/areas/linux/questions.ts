@@ -27,7 +27,7 @@ export const QUESTIONS: InterviewQuestion[] = [
     question:
       "O que acontece entre você digitar `ls *.log` e a lista aparecer? Quem trata o asterisco?",
     answer: [
-      "O shell lê a linha, separa em palavras e faz as expansões. É ele que troca `*.log` pelos nomes que existem na pasta; o `ls` recebe a lista pronta e nunca vê o asterisco. Depois o shell decide o que é `ls`: alias, função, comando interno ou um programa procurado nas pastas do `PATH`, em ordem.",
+      "O shell lê a linha, separa em palavras, troca o alias, se `ls` for um, e faz as expansões. É ele que troca `*.log` pelos nomes que existem na pasta; o `ls` recebe a lista pronta e nunca vê o asterisco. Depois decide o que vai executar: função, comando interno ou um programa procurado nas pastas do `PATH`, em ordem.",
       "Achado o programa, o shell cria um processo filho, que passa a executar o `ls`, e espera ele terminar. O código de saída fica em `$?`: zero é sucesso. `type -a ls` mostra tudo o que atende por aquele nome, e costuma revelar que o `ls` colorido é um alias.",
       "A consequência prática é grande. Um arquivo chamado `-rf` na pasta vira opção quando você roda `rm *`, e um padrão sem correspondência é entregue ao comando do jeito que foi escrito, no Bash em sua configuração padrão. Por isso `rm -- *` ou `rm ./*` são hábitos melhores, e aspas em volta de variável não são enfeite.",
     ],
@@ -176,7 +176,7 @@ export const QUESTIONS: InterviewQuestion[] = [
     answer: [
       "`kill` sozinho manda SIGTERM, um pedido: o programa pode tratá-lo, fechar arquivos, terminar o que começou e sair. `kill -9` manda SIGKILL, que o kernel aplica sem avisar o programa. Nada é fechado com cuidado, então pode sobrar arquivo temporário, trava ou dado pela metade.",
       "A ordem certa é pedir, esperar e só então forçar. O systemd faz isso por você: `systemctl stop` manda SIGTERM, espera o prazo de `TimeoutStopSec` e então usa SIGKILL. Num banco de dados, forçar pode custar uma recuperação demorada na subida.",
-      "Um processo no estado `D` do `ps` está parado dentro do kernel, normalmente esperando disco ou NFS, e pode só atender o sinal quando a operação terminar. Já o estado `Z`, zumbi, é um processo que já terminou e espera o pai ler o resultado: não há o que matar, o problema está no pai.",
+      "Um processo no estado `D` do `ps` está parado dentro do kernel, normalmente esperando disco ou NFS. Algumas dessas esperas o kernel deixa um sinal fatal interromper; nas outras, o `-9` só é atendido quando a operação terminar. Já o estado `Z`, zumbi, é um processo que já terminou e espera o pai ler o resultado: não há o que matar, o problema está no pai.",
     ],
     followUps: [
       "Para que muitos serviços usam o SIGHUP?",
@@ -211,8 +211,8 @@ export const QUESTIONS: InterviewQuestion[] = [
       "Um script funciona no seu terminal e falha quando agendado. Por quê? E quando você prefere um timer do systemd ao cron?",
     answer: [
       "O agendador roda com outro ambiente: `PATH` curto, sem o seu `~/.bashrc`, outra pasta atual, sem terminal e, às vezes, com outro usuário. Reproduzo com `env -i` e o mesmo usuário, e corrijo no script: caminho absoluto, variáveis definidas ali, pasta de trabalho explícita. No `crontab`, o `%` ainda tem significado especial e precisa de barra invertida.",
-      "O timer dá o que falta no cron: log no journal por unidade, execução perdida recuperada com `Persistent=true`, dependência de outras unidades, limite de recurso, atraso aleatório para não disparar cem máquinas juntas e nenhuma sobreposição, porque a unidade já ativa não é iniciada de novo. `systemctl list-timers` mostra a última e a próxima execução.",
-      "O cron continua sendo simples, presente em quase todo Unix e suficiente para muita coisa. O que não muda é a necessidade de saber que falhou: tarefa agendada sem aviso de falha é um defeito esperando a data. Também confiro o fuso da máquina: onde há horário de verão, uma hora do dia some ou se repete, e a tarefa marcada nela pode falhar ou rodar duas vezes.",
+      "O timer traz pronto o que no cron depende de complemento, como o anacron, ou de código seu: log no journal por unidade, execução perdida recuperada com `Persistent=true` nos timers de `OnCalendar`, dependência de outras unidades, limite de recurso, atraso aleatório para não disparar cem máquinas juntas e nenhuma sobreposição, porque a unidade já ativa não é iniciada de novo. `systemctl list-timers` mostra a última e a próxima execução.",
+      "O cron continua sendo simples, presente em quase todo Unix e suficiente para muita coisa. O que não muda é a necessidade de saber que falhou: tarefa agendada sem aviso de falha é um defeito esperando a data. Também confiro o fuso da máquina: onde há horário de verão, uma hora do dia some ou se repete. O cron do Debian e o cronie tratam a tarefa de hora fixa, que roda uma vez só, mas a que usa curinga segue o relógio novo; deixar o servidor em UTC evita a dúvida.",
     ],
     followUps: [
       "Como você evita duas execuções simultâneas usando cron?",
@@ -229,7 +229,7 @@ export const QUESTIONS: InterviewQuestion[] = [
       "Como descobrir a qual pacote pertence um arquivo, o que uma atualização mudou e como voltar atrás, nas duas famílias?",
     answer: [
       "O dono do arquivo sai com `dpkg -S /caminho` na família Debian e `rpm -qf /caminho` na Red Hat. Para o caminho inverso, `dpkg -L pacote` e `rpm -ql pacote` listam o que o pacote instalou. Se o arquivo ainda não existe na máquina, a busca é nos repositórios: `apt-file search` ou `dnf provides`.",
-      "O histórico está em `/var/log/apt/history.log` e em `dnf history`. No `dnf`, `dnf history info` mostra o que mudou naquela transação e `dnf history undo` tenta desfazê-la, se as versões antigas ainda estiverem disponíveis. No `apt` não há desfazer: instala-se a versão anterior com `apt install pacote=versao` e trava-se com `apt-mark hold` até entender.",
+      "O histórico está em `/var/log/apt/history.log` e em `dnf history`. No `dnf`, `dnf history info` mostra o que mudou naquela transação e `dnf history undo` tenta desfazê-la, se as versões antigas ainda estiverem disponíveis. O `apt` ganhou `history-list` e `history-undo` no ciclo da versão 3.1, e eles já vêm no Ubuntu 26.04; onde não existem, como no Debian 13, instala-se a versão anterior com `apt install pacote=versao`. Nos dois casos, trava-se com `apt-mark hold` até entender.",
       "A armadilha é tratar a volta de pacote como garantia. Se a versão nova já converteu o banco ou a configuração, voltar o binário não resolve. Por isso o plano de mudança inclui snapshot ou backup, teste numa máquina igual e um momento combinado para decidir se volta.",
     ],
     followUps: [
@@ -325,7 +325,7 @@ export const QUESTIONS: InterviewQuestion[] = [
     answer: [
       "No cliente, `ssh -v usuario@servidor` mostra qual configuração foi lida, quais chaves foram oferecidas e o que o servidor respondeu. Confiro se é o usuário certo, se a chave certa está sendo oferecida (`-i` ou `IdentityFile`) e se a parte privada não está legível para outras pessoas, porque o cliente se recusa a usá-la.",
       "No servidor, leio o log: `journalctl -u sshd` na família Red Hat, `-u ssh` na Debian. As causas mais comuns são a chave pública ausente ou quebrada em duas linhas no `~/.ssh/authorized_keys`, e permissão aberta demais: com `StrictModes`, o serviço ignora a chave se a pasta pessoal, `~/.ssh` ou o arquivo puderem ser alterados por outros. `700` na pasta e `600` no arquivo resolvem.",
-      "Depois vêm as causas menos óbvias: `AllowUsers` ou `PubkeyAuthentication` no `sshd_config`, conta expirada, contexto do SELinux errado quando a pasta pessoal fica fora de `/home` (`restorecon -Rv ~/.ssh`), ou um algoritmo antigo que o servidor novo não aceita. A armadilha é mudar várias coisas e ainda fechar a única sessão aberta.",
+      "Depois vêm as causas menos óbvias: `AllowUsers` ou `PubkeyAuthentication` no `sshd_config`, conta expirada, contexto do SELinux errado (`restorecon -Rv ~/.ssh`; se a pasta pessoal fica fora de `/home`, registre antes a equivalência com `semanage fcontext -a -e /home /outra`), ou um algoritmo antigo que o servidor novo não aceita. A armadilha é mudar várias coisas e ainda fechar a única sessão aberta.",
     ],
     followUps: [
       "Qual é a diferença entre a chave do servidor e a sua chave, e o que significa o aviso de que a identificação do host mudou?",
@@ -378,9 +378,9 @@ export const QUESTIONS: InterviewQuestion[] = [
     level: "junior",
     question: "O Nginx devolve 502. E se fosse 504? O que cada um diz e onde você olha?",
     answer: [
-      "Os dois dizem que o Nginx está vivo e que o problema está atrás dele. 502, “Bad Gateway”, é que a conversa com a aplicação falhou: ela recusou a conexão, caiu no meio ou respondeu algo inválido. 504, “Gateway Timeout”, é que ela aceitou e não respondeu no prazo.",
+      "Os dois dizem que o Nginx está vivo e que o problema está atrás dele. 502, “Bad Gateway”, é que a conversa com a aplicação falhou: ela recusou a conexão, caiu no meio ou respondeu algo inválido. 504, “Gateway Timeout”, é que o prazo acabou sem resposta: em geral ela aceitou o pedido e está lenta, mas uma conexão que nem se completa, porque um firewall descarta os pacotes, também dá 504.",
       "No 502, vejo se a aplicação está no ar e escutando onde o Nginx procura: `systemctl status`, `ss -ltnp` e um `curl` direto em `127.0.0.1:porta`, sem passar pelo proxy. O log de erro do Nginx diz qual foi: “connect() failed (111: Connection refused)” ou “(13: Permission denied)”, que na família Red Hat costuma ser o SELinux e se resolve com o booleano `httpd_can_network_connect`.",
-      "No 504, a pergunta é por que está lento: consulta presa no banco, serviço externo, fila de processos cheia. Aumentar o `proxy_read_timeout` esconde o sintoma e segura mais conexões abertas, o que pode piorar tudo. A armadilha é reiniciar os dois serviços sem ler o log: volta a funcionar e ninguém fica sabendo por quê.",
+      "No 504, vejo no log de erro se o prazo venceu ao conectar ou ao ler a resposta. Ao conectar, é caminho de rede ou aplicação que parou de aceitar conexões. Ao ler, a pergunta é por que está lento: consulta presa no banco, serviço externo, fila de processos cheia. Aumentar o `proxy_read_timeout` esconde o sintoma e segura mais conexões abertas, o que pode piorar tudo. A armadilha é reiniciar os dois serviços sem ler o log: volta a funcionar e ninguém fica sabendo por quê.",
     ],
     followUps: [
       "Como distinguir uma aplicação lenta de uma fila de conexões cheia?",
@@ -452,7 +452,7 @@ export const QUESTIONS: InterviewQuestion[] = [
     question:
       "O site dá 403 ou “Permission denied” e as permissões estão certas. Alguém sugere desligar o SELinux. O que você faz?",
     answer: [
-      "Confirmo se é ele antes de discutir. `ausearch -m avc -ts recent` mostra a negação com o domínio do processo, o tipo do arquivo e a ação. Se não há negação ali, o problema é outro. Colocar só aquele domínio em modo permissivo por alguns minutos, com `semanage permissive -a httpd_t`, também testa a hipótese sem abrir a máquina inteira.",
+      "Confirmo se é ele antes de discutir. `ausearch -m avc -ts recent` mostra a negação com o domínio do processo, o tipo do arquivo e a ação. Se não há negação ali, o problema quase sempre é outro; a exceção são as regras `dontaudit`, que negam sem registrar e que `semodule -DB` desliga durante o teste (`semodule -B` religa). Colocar só aquele domínio em modo permissivo por alguns minutos, com `semanage permissive -a httpd_t`, também testa a hipótese sem abrir a máquina inteira.",
       "Quase todos os casos caem em três. Rótulo errado: os arquivos vieram com `mv` de outra pasta ou o site mora num caminho fora do padrão; registro o tipo com `semanage fcontext` e aplico com `restorecon`. Porta fora do padrão: `semanage port`. Comportamento previsto, mas desligado: um booleano, como `setsebool -P httpd_can_network_connect on`.",
       "Prefiro `semanage fcontext` a `chcon`, porque o segundo se perde na próxima reetiquetagem. E deixo o `audit2allow` por último: ele transforma qualquer negação em permissão, inclusive a que está barrando um ataque. Desligar troca um ajuste de cinco minutos por um servidor em que a invasão do site alcança tudo o que o usuário do servidor web alcança.",
     ],
@@ -491,7 +491,7 @@ export const QUESTIONS: InterviewQuestion[] = [
       "O `uptime` mostra carga 12 numa máquina de quatro núcleos. Isso é ruim? O que você olha em seguida?",
     answer: [
       "A carga no Linux conta processos prontos para rodar e também os que estão em espera que não pode ser interrompida, em geral por disco. Então 12 em quatro núcleos quer dizer fila, mas não diz fila de quê. Os três números são médias de 1, 5 e 15 minutos: comparo para saber se está subindo, descendo ou estável.",
-      "Separo com `vmstat 1`: a coluna `r` alta com pouco tempo ocioso aponta CPU; a coluna `b` e o `wa` altos apontam disco. `pidstat 1` e `top` mostram quem consome; `iostat -xz 1` mostra o disco. Se o núcleo dá suporte, `/proc/pressure` diz direto quanto tempo se perdeu esperando CPU, memória ou disco.",
+      "Separo com `vmstat 1`: a coluna `r` alta com pouco tempo ocioso aponta CPU; a coluna `b` e o `wa` altos apontam disco. `pidstat 1` e `top` mostram quem consome; `iostat -xz 1` mostra o disco. Se o kernel tem esse recurso ligado, `/proc/pressure` diz direto quanto tempo se perdeu esperando CPU, memória ou disco.",
       "E pergunto o que o usuário sente: carga alta num servidor de processamento noturno pode ser uso bom da máquina, e carga baixa com resposta lenta indica espera por outro serviço. A armadilha é decorar que carga acima do número de núcleos é problema, ou subir o tamanho da máquina antes de saber qual recurso falta.",
     ],
     followUps: [
@@ -527,7 +527,7 @@ export const QUESTIONS: InterviewQuestion[] = [
       "Um programa trava ao iniciar e não escreve nada no log. Como você descobre o que ele está esperando?",
     answer: [
       "Vejo o estado com `ps -o pid,stat,wchan:30,cmd -p PID`: rodando sem parar, dormindo ou em espera de disco são problemas diferentes. Depois, `strace -f -tt -p PID` mostra a chamada em que ele está parado. Um `connect` sem retorno indica rede; um `futex` indica trava interna; um `read` num descritor me leva a `ls -l /proc/PID/fd` para saber o que é aquele número.",
-      "Quando ele falha em vez de travar, começo pelo início: `strace -f -e trace=file programa` e leio de trás para a frente, procurando `ENOENT` ou `EACCES` logo antes da saída. É assim que se acha o arquivo de configuração que a mensagem não cita ou a biblioteca procurada no lugar errado.",
+      "Quando ele falha em vez de travar, começo pelo início: `strace -f -e trace=%file programa` e leio de trás para a frente, procurando `ENOENT` ou `EACCES` logo antes da saída. É assim que se acha o arquivo de configuração que a mensagem não cita ou a biblioteca procurada no lugar errado.",
       "Cuidado em produção: o `strace` para o processo a cada chamada e pode deixá-lo muito mais lento, então uso por poucos segundos e com filtro. Para medir por mais tempo, `perf` ou ferramentas de eBPF custam bem menos. A armadilha é trazer a ferramenta pesada antes do simples: `journalctl -u`, porta ocupada e disco cheio explicam boa parte dos casos.",
     ],
     followUps: [
@@ -712,7 +712,7 @@ export const QUESTIONS: InterviewQuestion[] = [
     question:
       "Você assume um servidor importante que ninguém documentou, e quem o montou saiu da empresa. Como começa?",
     answer: [
-      "Começo olhando sem tocar. O que escuta e quem conecta (`ss -tulpn`, `ss -tn`), o que sobe no boot, o que está agendado em cron e timers, o que foi instalado fora do gerenciador de pacotes, quais arquivos de `/etc` diferem do pacote original (`rpm -Va` ou `debsums`), onde estão os dados e se há backup. Registro enquanto leio.",
+      "Começo olhando sem tocar. O que escuta e quem conecta (`ss -tulpn`, `ss -tn`), o que sobe no boot, o que está agendado em cron e timers, o que foi instalado fora do gerenciador de pacotes, quais arquivos de `/etc` diferem do pacote original (`rpm -Va`, ou `debsums -ce`, porque sem o `-e` ele ignora os de configuração), onde estão os dados e se há backup. Registro enquanto leio.",
       "Em seguida, falo com gente: quem usa, em que horário, o que dói quando ele para. Garanto uma cópia restaurável antes de qualquer melhoria, porque ela é a minha rede de proteção. Só então proponho o que mudar, começando pelo que ameaça o serviço, e não pelo que me incomoda.",
       "No fim, a máquina deveria poder ser refeita sem mim: descrevo a configuração num playbook, testo numa cópia e comparo. A armadilha é a vontade de arrumar tudo na primeira semana, ou de criticar quem saiu. Aquela regra estranha do firewall pode estar segurando a folha de pagamento.",
     ],
