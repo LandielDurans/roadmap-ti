@@ -1,7 +1,7 @@
 // Árvore → instruções da máquina. Cada expressão vira um closure; só as chamadas de função do
 // programa viram instruções separadas, para que a recursão use a pilha da máquina e não a do
-// JavaScript. A ordem de avaliação é a do gcc: argumentos da direita para a esquerda, destino da
-// atribuição antes do valor, e o contrário na atribuição composta.
+// JavaScript. A ordem de avaliação é a do gcc: argumentos da direita para a esquerda; na
+// atribuição, o valor antes do destino, menos quando o valor é uma chamada direta de função.
 import { binary, bitNot, compare, convert, negate, overflow, promoted, shift } from "./arith";
 import type { CallSite, Expr, ExprOf, FnDef, FnSym, Init, Label, Stmt, VarSym } from "./ast";
 import { show } from "./ast";
@@ -248,10 +248,9 @@ class FnGen {
         const p = ps[i] as (typeof ps)[number];
         const a = args[i];
         if (p.slot) {
-          if (f[p.slot] !== a) {
-            f[p.slot] = a;
-            m.mut++;
-          }
+          if (f[p.slot] !== a) m.mut++;
+          // Grava mesmo quando "igual": para o JavaScript, 0 e -0 são iguais.
+          f[p.slot] = a;
         } else {
           const at = (f[0] as number) + p.v.addr;
           m.born(at, this.size(p.v.t), false);
@@ -1227,12 +1226,15 @@ class FnGen {
   }
 
   private assign(e: ExprOf<"assign">): Ev {
-    const p = this.place(e.a);
-    if (hasCall(e.b) && p.slot === undefined && p.at === undefined) {
-      const addr = this.spill(p.addr, e.tok);
-      return this.store({ ...p, addr }, e.a.t, this.ev(e.b), e.tok);
+    let y: Ev | null = null;
+    if (e.b.k !== "call") {
+      y = this.ev(e.b);
+      if (hasCall(e.a)) y = this.spill(y, e.tok);
     }
-    const v = this.store(p, e.a.t, this.ev(e.b), e.tok);
+    let p = this.place(e.a);
+    if (!y && p.slot === undefined && p.at === undefined)
+      p = { ...p, addr: this.spill(p.addr, e.tok) };
+    const v = this.store(p, e.a.t, y ?? this.ev(e.b), e.tok);
     if (!p.bit) return v;
     // O valor da atribuição a um campo de bits é o que coube nele.
     const rd = this.getter(p, e.a.t, e.tok);
@@ -1273,10 +1275,8 @@ class FnGen {
         const old = f[s];
         if (old === undefined) return this.noValue(name, tok);
         const v = calc(old, b);
-        if (v !== old) {
-          f[s] = v;
-          m.mut++;
-        }
+        if (v !== old) m.mut++;
+        f[s] = v;
         return v;
       };
     }
@@ -1423,7 +1423,7 @@ class FnGen {
         (next) => (f) => {
           const at = (f[0] as number) + off;
           m.born(at, size, false);
-          if (f[dst] === undefined) return this.noReturn(name, loc);
+          if (f[dst] === undefined) return this.noReturn(e, name);
           m.restore(f[dst] as number, at);
           return next;
         },
@@ -1435,14 +1435,16 @@ class FnGen {
     if (e.t.k === "void") return () => 0;
     return (f) => {
       const v = f[dst];
-      return v === undefined ? this.noReturn(name, loc) : v;
+      return v === undefined ? this.noReturn(e, name) : v;
     };
   }
-  private noReturn(name: string, loc: Loc): never {
+  private noReturn(e: ExprOf<"call">, name: string): never {
+    const def = e.f.k === "fn" ? e.f.sym.def : undefined;
+    const used = e.tok.from === "pessoa" ? ` na linha ${e.tok.line}` : "";
     throw new Fault(
-      `\`${name}\` terminou sem passar por um \`return\` com valor, e o resultado foi usado aqui. Todo caminho da função precisa devolver algo.`,
+      `\`${name}\` chegou ao fim sem passar por um \`return\` com valor, e o resultado foi usado${used}. Todo caminho da função precisa devolver algo.`,
       "control reaches end of non-void function [-Wreturn-type]",
-      loc,
+      def ? def.end : e.tok,
     );
   }
 
