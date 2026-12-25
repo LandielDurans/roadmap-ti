@@ -66,7 +66,13 @@ describe("views", () => {
     const user = userEvent.setup();
     render(<App />);
     await go(areaHref("backend", "roadmap"));
+    // Os filtros começam fechados: a tela em repouso é só o mapa.
+    const toggle = screen.getByRole("button", { name: "Filtros" });
+    expect(toggle).toHaveAttribute("aria-expanded", "false");
+    expect(screen.getByLabelText("Fase")).not.toBeVisible();
+    await user.click(toggle);
     await user.type(screen.getByLabelText("Filtrar por texto"), "zzzz");
+    expect(screen.getByText("Nenhum tópico com esses filtros")).toBeInTheDocument();
     const [first] = screen.getAllByRole("button", { name: "Limpar filtros" });
     if (!first) throw new Error("sem botão de limpar");
     await user.click(first);
@@ -137,10 +143,11 @@ describe("views", () => {
     const user = userEvent.setup();
     render(<App />);
     await go("#backend-roadmap");
-    const strip = screen.getByRole("navigation", { name: "Estágios do pipeline" });
-    const step = within(strip).getAllByRole("button")[1] as HTMLElement;
-    await user.click(step);
-    expect(step).toHaveAttribute("aria-pressed", "true");
+    const map = screen.getByRole("navigation", { name: "Estágios do pipeline" });
+    const station = within(map).getAllByRole("button")[1] as HTMLElement;
+    await user.click(station);
+    expect(station).toHaveAttribute("aria-expanded", "true");
+    expect(screen.getByLabelText("Fase")).toHaveValue("be-fase-1");
     await go("#ia-roadmap");
     expect(screen.getByLabelText("Fase")).toHaveValue("");
     await go("#backend-roadmap");
@@ -177,7 +184,7 @@ describe("views", () => {
     expect(bottom().getByRole("button", { name: "Mais" })).toBeInTheDocument();
   });
 
-  it("IA: a linha do tempo e a faixa do roadmap mostram as três camadas", async () => {
+  it("IA: o mapa mostra as três camadas, na página inicial e no roadmap", async () => {
     render(<App />);
     const layers = [
       ["Usar", 4],
@@ -190,9 +197,9 @@ describe("views", () => {
       expect(within(region).getAllByRole("link", { name: /^FASE \d+/ })).toHaveLength(n);
     }
     await go("#ia-roadmap");
-    const strip = screen.getByRole("navigation", { name: "Camadas do aprendizado" });
+    const map = screen.getByRole("navigation", { name: "Camadas do aprendizado" });
     for (const [name, n] of layers) {
-      expect(within(within(strip).getByRole("list", { name })).getAllByRole("button")).toHaveLength(
+      expect(within(within(map).getByRole("list", { name })).getAllByRole("button")).toHaveLength(
         n,
       );
     }
@@ -200,14 +207,106 @@ describe("views", () => {
     expect(screen.queryByRole("region", { name: "Construir" })).toBeNull();
   });
 
-  it("Front-end: cada fase tem um quadro do storyboard", async () => {
+  it("cada área tem o próprio mapa: uma estação por fase, com desenho, e um personagem só", async () => {
+    render(<App />);
+    const drawings = new Set<string>();
+    for (const { area, phases } of AREAS) {
+      await go(areaHref(area.id, "roadmap"));
+      const map = document.querySelector(".map") as HTMLElement;
+      expect(map, area.id).toHaveAttribute("data-scene", area.id);
+      const nav = within(map).getByRole("navigation", { name: area.labels.timeline });
+      expect(within(nav).getAllByRole("button"), area.id).toHaveLength(phases.length);
+      for (const art of Array.from(map.querySelectorAll(".station-art")))
+        expect(art.childElementCount, area.id).toBeGreaterThan(0);
+      expect(map.querySelectorAll(".companion"), area.id).toHaveLength(1);
+      drawings.add(map.querySelector(".companion")?.firstElementChild?.outerHTML ?? "");
+    }
+    expect(drawings.size).toBe(AREAS.length);
+  });
+
+  it("mapa em repouso não mostra horas, prioridade nem resultados; tudo a um clique", async () => {
+    const user = userEvent.setup();
+    render(<App />);
+    await go("#ciber-roadmap");
+    const main = screen.getByRole("main");
+    const phase = AREAS.find((a) => a.area.id === "ciber")?.phases[4];
+    if (!phase) throw new Error("sem fase");
+    const noise = /\d+ h\b|Essencial|%/;
+    const visible = () =>
+      Array.from(main.querySelectorAll<HTMLElement>("p, li, span"))
+        .filter((el) => el.childElementCount === 0 && !el.closest("[hidden], .sr-only"))
+        .map((el) => el.textContent)
+        .join(" ");
+    expect(visible()).not.toMatch(noise);
+    await user.click(within(main).getByRole("button", { name: new RegExp(`: ${phase.title}\\.`) }));
+    const panel = within(main).getByRole("region", { name: phase.title });
+    expect(within(panel).getByText(phase.description)).toBeVisible();
+    expect(visible()).not.toMatch(noise);
+    await user.click(within(panel).getByRole("button", { name: "Detalhes" }));
+    expect(visible()).toMatch(noise);
+    expect(within(panel).getByText(phase.outcomes[0] as string)).toBeVisible();
+  });
+
+  it("mapa pelo teclado: setas andam, Enter abre, Esc fecha e devolve o foco", async () => {
+    const user = userEvent.setup();
+    render(<App />);
+    await go("#backend-roadmap");
+    const map = screen.getByRole("navigation", { name: "Estágios do pipeline" });
+    const stations = within(map).getAllByRole("button");
+    stations[0]?.focus();
+    await user.keyboard("{ArrowRight}{ArrowDown}{ArrowLeft}");
+    expect(stations[1]).toHaveFocus();
+    await user.keyboard("{End}");
+    expect(stations.at(-1)).toHaveFocus();
+    await user.keyboard("{Home}{ArrowLeft}");
+    expect(stations[0]).toHaveFocus();
+    await user.keyboard("{Enter}");
+    expect(stations[0]).toHaveAttribute("aria-expanded", "true");
+    const panel = screen.getByRole("region", { name: "Antes do primeiro servidor" });
+    // O painel vem logo depois da estação na ordem do Tab.
+    await user.tab();
+    expect(panel).toContainElement(document.activeElement as HTMLElement);
+    await user.keyboard("{Escape}");
+    expect(screen.queryByRole("region", { name: "Antes do primeiro servidor" })).toBeNull();
+    expect(stations[0]).toHaveFocus();
+  });
+
+  it("filtro de tópico apaga no mapa as fases sem resultado; a lista mostra só o que passou", async () => {
+    const user = userEvent.setup();
+    render(<App />);
+    await go("#backend-roadmap");
+    const site = AREAS.find((a) => a.area.id === "backend");
+    const topic = site?.topics.at(-1);
+    if (!site || !topic) throw new Error("sem tópico");
+    await user.click(screen.getByRole("button", { name: "Filtros" }));
+    await user.type(screen.getByLabelText("Filtrar por texto"), topic.title);
+    const lit = document.querySelectorAll(".map-station:not([data-dim])");
+    expect(lit).toHaveLength(1);
+    expect(lit[0]).toHaveAccessibleName(new RegExp(`^${site.phases.at(-1)?.code}: `));
+    // Abrir uma fase apagada explica o vazio, sem trocar o mapa por uma tela de erro.
+    await user.click(document.querySelector(".map-station[data-dim]") as HTMLElement);
+    expect(screen.getByText("Nenhum tópico desta fase passa nos filtros.")).toBeInTheDocument();
+    await user.keyboard("{Escape}");
+    await user.click(screen.getByRole("radio", { name: "Lista" }));
+    expect(screen.getAllByRole("table")).toHaveLength(1);
+    expect(document.querySelectorAll("tbody tr")).toHaveLength(1);
+    // Sair e voltar mantém a lista de quem prefere lista.
+    await go("#backend");
+    await go("#backend-roadmap");
+    expect(screen.getByRole("radio", { name: "Lista" })).toHaveAttribute("aria-checked", "true");
+    await user.click(screen.getByRole("radio", { name: "Mapa" }));
+  });
+
+  it("página inicial: a estação do mapa abre a mesma fase no roadmap", async () => {
+    const user = userEvent.setup();
     render(<App />);
     await go("#frontend");
-    const frames = document.querySelectorAll(".phase-line .phase-sketch svg");
-    expect(frames).toHaveLength(10);
-    for (const f of Array.from(frames)) expect(f.childElementCount).toBe(1);
-    await go("#backend");
-    expect(document.querySelector(".phase-sketch")).toBeNull();
+    const map = screen.getByRole("navigation", { name: "Quadros da jornada" });
+    const third = within(map).getAllByRole("link")[2] as HTMLElement;
+    expect(third).toHaveAttribute("href", "#frontend-roadmap");
+    await user.click(third);
+    await go("#frontend-roadmap");
+    expect(screen.getByRole("region", { name: "Design que funciona" })).toBeInTheDocument();
   });
 
   it("Cibersegurança mostra o aviso de autorização na página inicial e nos projetos", async () => {
@@ -249,10 +348,12 @@ describe("views", () => {
     expect(errors).not.toHaveBeenCalled();
   });
 
-  it("drawer do tópico mostra <stdint.h> como texto e devolve o foco ao card", async () => {
+  it("drawer do tópico mostra <stdint.h> como texto e devolve o foco à parada do mapa", async () => {
     const user = userEvent.setup();
     render(<App />);
     await go("#roadmap");
+    expect(document.querySelector('a[href="#topico-c-para-embarcados"]')).toBeNull();
+    await user.click(screen.getByRole("button", { name: /Arquitetura de MCUs/ }));
     const card = document.querySelector<HTMLAnchorElement>('a[href="#topico-c-para-embarcados"]');
     expect(card).not.toBeNull();
     card?.focus();
