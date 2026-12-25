@@ -65,14 +65,20 @@ describe.each(CASES)("$circuit.model", (e) => {
   it("nada sai da área do gráfico em nenhum valor da gaveta", () => {
     for (const values of grid)
       for (const c of charts(e, values)) {
+        const outside: string[] = [];
         const inside = (x: number, y: number) => {
-          expect(x, `${c.id} x ${JSON.stringify(values)}`).toBeGreaterThanOrEqual(c.x.min - 1e-12);
-          expect(x).toBeLessThanOrEqual(c.x.max * (1 + 1e-9));
-          expect(y, `${c.id} y ${JSON.stringify(values)}`).toBeGreaterThanOrEqual(c.y.min - 1e-12);
-          expect(y).toBeLessThanOrEqual(c.y.max * (1 + 1e-9) + 1e-12);
+          const ok =
+            x >= c.x.min - 1e-12 &&
+            x <= c.x.max * (1 + 1e-9) &&
+            y >= c.y.min - 1e-12 &&
+            y <= c.y.max * (1 + 1e-9) + 1e-12;
+          if (!ok) outside.push(`${c.id} ${x};${y} ${JSON.stringify(values)}`);
         };
+        for (const t of c.x.ticks) inside(t, c.y.min);
+        for (const t of c.y.ticks) inside(c.x.min, t);
         for (const l of c.lines) for (const [x, y] of l.points) inside(x, y);
         for (const m of c.marks) inside(m.x, m.y);
+        expect(outside).toEqual([]);
         expect(c.x.ticks.length).toBeGreaterThanOrEqual(3);
         expect(c.x.ticks.length).toBeLessThanOrEqual(8);
         expect(c.y.ticks.length).toBeGreaterThanOrEqual(3);

@@ -122,12 +122,11 @@ export function charts(e: CircuitExercise, values: Readonly<Record<string, numbe
     case "led": {
       const top = 0.04;
       const r = v("r");
-      const max = niceMax(c.vin);
       return [
         {
           id: "reta-de-carga",
           title: "Reta de carga: onde o resistor encontra o LED",
-          x: { ...linear(max, "V", "tensão", 5), max: Math.max(c.vin * 1.05, c.vf * 1.15) },
+          x: linear(Math.max(c.vin * 1.05, c.vf * 1.15), "V", "tensão"),
           y: linear(top, "A", "corrente"),
           lines: [
             {
@@ -289,7 +288,7 @@ export function charts(e: CircuitExercise, values: Readonly<Record<string, numbe
         {
           id: "reta-de-carga",
           title: "Reta de carga: chave aberta à direita, fechada à esquerda",
-          x: { ...linear(niceMax(c.vcc), "V", "VCE", 5), max: c.vcc * 1.05 },
+          x: linear(c.vcc * 1.05, "V", "VCE", 5),
           y: linear(top, "A", "corrente"),
           lines: [
             {
