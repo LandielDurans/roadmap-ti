@@ -1,13 +1,29 @@
 "use client";
-import type { AreaId } from "@/domain/ids";
+import { COMPANIONS } from "./companions";
 
 export type CompanionMood = "parado" | "andando" | "comemora";
 
 /** Personagem da área: anda no mapa e no trilho da aula. Decorativo (aria-hidden). */
-export function Companion({ size = 40 }: { area: AreaId; mood?: CompanionMood; size?: number }) {
+export function Companion({
+  area,
+  mood = "parado",
+  size = 40,
+}: {
+  area: string;
+  mood?: CompanionMood;
+  size?: number;
+}) {
+  const Draw = COMPANIONS[area] ?? COMPANIONS.hardware;
   return (
-    <svg width={size} height={size} viewBox="0 0 40 40" aria-hidden="true">
-      <circle cx="20" cy="20" r="12" fill="var(--color-primary)" />
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 64 64"
+      className="companion"
+      data-mood={mood}
+      aria-hidden="true"
+    >
+      {Draw ? <Draw mood={mood} /> : null}
     </svg>
   );
 }
