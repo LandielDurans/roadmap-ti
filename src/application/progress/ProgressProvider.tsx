@@ -17,7 +17,8 @@ import {
   useState,
   useSyncExternalStore,
 } from "react";
-import type { ContentBundle } from "@/domain/content";
+import type { AreaContent, SiteContent } from "@/domain/content";
+import { type AreaId, DEFAULT_AREA } from "@/domain/ids";
 import { type AppStateV2, STORAGE_KEY_V2, STORAGE_KEY_V2_BACKUP } from "@/domain/state";
 import { nowIso } from "@/infrastructure/browser/environment";
 import {
@@ -67,7 +68,7 @@ interface Ctx {
   dismissNotice: (kind: LoadNotice["kind"]) => void;
   corruptCopies: () => { key: string; raw: string }[];
   releaseWrites: () => void;
-  content: ContentBundle;
+  content: SiteContent;
 }
 
 const ProgressCtx = createContext<Ctx | null>(null);
@@ -79,7 +80,7 @@ export function ProgressProvider({
   storageFactory = defaultStorageFactory,
   clock = nowIso,
 }: {
-  content: ContentBundle;
+  content: SiteContent;
   children: ReactNode;
   storageFactory?: () => SafeStorage;
   clock?: () => string;
@@ -323,6 +324,23 @@ export function useProgressMeta(): ProgressMeta {
   return useCtx().meta;
 }
 
-export function useContent(): ContentBundle {
+/** Site inteiro (todas as áreas): busca, dados, escolha de roadmap. */
+export function useSite(): SiteContent {
   return useCtx().content;
+}
+
+const AreaCtx = createContext<AreaId>(DEFAULT_AREA);
+
+/** Define a área ativa para as telas abaixo (vem da rota). */
+export function AreaProvider({ area, children }: { area: AreaId; children: ReactNode }) {
+  return <AreaCtx.Provider value={area}>{children}</AreaCtx.Provider>;
+}
+
+/** Conteúdo e identidade da área ativa. */
+export function useContent(): AreaContent {
+  const { areas } = useSite();
+  const id = useContext(AreaCtx);
+  const found = areas.find((a) => a.area.id === id);
+  if (!found) throw new Error(`Área sem conteúdo: ${id}`);
+  return found;
 }
