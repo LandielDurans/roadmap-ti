@@ -208,7 +208,7 @@ void USART2_IRQHandler(void) {
               "O endereço é 111 0110 e o byte seguinte é 0110 0000.",
             ],
             explain:
-              "O `0x60` é a identificação de fábrica do BME280. O NACK no fim é normal: em uma leitura, quem recebe é o controlador, e ele recusa o último byte para avisar que terminou. NACK só é defeito quando vem logo depois do endereço ou no meio de uma escrita.",
+              "O `0x60` é a identificação de fábrica do BME280. O NACK no fim é normal: em uma leitura, quem recebe é o controlador, e ele recusa o último byte para avisar que terminou. O NACK que pede investigação é o que vem logo depois do endereço ou no meio de uma escrita.",
           },
         },
         {
@@ -481,7 +481,7 @@ void USART2_IRQHandler(void) {
               "Bits em 1: 0, 1, 2, 3, 4, 6, 8 e 9.",
             ],
             explain:
-              "Dividido por 16 o clock fica em 5,25 MHz. Dividido por 8 daria 10,5 MHz, só 5% acima do limite: funcionaria na sua mesa e falharia em outra peça ou em outra temperatura. No chip real, grave a configuração primeiro e ligue `SPE` por último, porque alguns campos só aceitam mudança com o periférico desligado.",
+              "Dividido por 16 o clock fica em 5,25 MHz. Dividido por 8 daria 10,5 MHz, só 5% acima do limite: pode funcionar na sua mesa e falhar em outra peça ou em outra temperatura. No chip real, grave a configuração primeiro e ligue `SPE` por último, porque alguns campos só aceitam mudança com o periférico desligado.",
           },
         },
       ],
