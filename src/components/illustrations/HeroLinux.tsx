@@ -22,9 +22,9 @@ const LAYERS: { label: string; d: string; fill: string; y: number }[] = [
     fill: "#2f5487",
     y: 212,
   },
-  { label: "rede e discos", d: "M136 236 L434 236 L404 296 L166 296 Z", fill: "#24426e", y: 272 },
-  { label: "permissões", d: "M166 296 L404 296 L352 354 L218 354 Z", fill: "#1b3358", y: 331 },
-  { label: "kernel", d: "M218 354 L352 354 L304 414 L274 418 Z", fill: "#142643", y: 380 },
+  { label: "rede e discos", d: "M136 236 L434 236 L420 296 L166 296 Z", fill: "#24426e", y: 272 },
+  { label: "permissões", d: "M166 296 L420 296 L392 354 L212 354 Z", fill: "#1b3358", y: 331 },
+  { label: "kernel", d: "M212 354 L392 354 L334 416 L272 422 Z", fill: "#142643", y: 380 },
 ];
 
 const STARS: [number, number, number][] = [
@@ -69,6 +69,15 @@ export function HeroLinux({ className = "" }: { className?: string }) {
           <stop offset="0" stopColor="#fde047" stopOpacity="0.55" />
           <stop offset="1" stopColor="#facc15" stopOpacity="0" />
         </radialGradient>
+        <linearGradient id="hl-fade" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0" stopColor="#fff" stopOpacity="0" />
+          <stop offset="0.16" stopColor="#fff" />
+          <stop offset="0.84" stopColor="#fff" />
+          <stop offset="1" stopColor="#fff" stopOpacity="0" />
+        </linearGradient>
+        <mask id="hl-shore">
+          <rect width="560" height="440" fill="url(#hl-fade)" />
+        </mask>
       </defs>
 
       <g fill="none" stroke="url(#hl-aurora)" strokeLinecap="round">
@@ -89,14 +98,14 @@ export function HeroLinux({ className = "" }: { className?: string }) {
       ))}
 
       {/* mar */}
-      <rect x="0" y={WATER} width="560" height="264" rx="10" fill="url(#hl-sea)" />
+      <rect x="0" y={WATER} width="560" height="264" fill="url(#hl-sea)" mask="url(#hl-shore)" />
 
       {/* camadas submersas */}
       {LAYERS.map((l) => (
         <path key={l.label} d={l.d} fill={l.fill} stroke="#8fb8e8" strokeOpacity="0.45" />
       ))}
       <path
-        d="M150 176 L132 208 L136 236 L166 296 L218 354 L246 236 Z"
+        d="M150 176 L132 208 L136 236 L166 296 L212 354 L246 236 Z"
         fill="#fff"
         opacity="0.05"
       />

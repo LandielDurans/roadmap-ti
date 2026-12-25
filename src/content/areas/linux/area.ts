@@ -25,7 +25,7 @@ export const AREA: Area = {
       icon: "mountain",
       title: "Travessia",
       intro:
-        "Onze etapas, do primeiro comando ao servidor que se refaz sozinho. Cada uma sustenta o peso da próxima. Filtre por trilha, prioridade e status e abra um tópico para estudar.",
+        "Do primeiro comando ao servidor que se refaz sozinho: cada etapa sustenta o peso da próxima. Filtre por trilha, prioridade e status e abra um tópico para estudar.",
     },
     trilhas: {
       label: "Rotas (trilhas)",
