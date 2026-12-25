@@ -6,8 +6,9 @@ import {
   useProgressActions,
 } from "@/application/progress/ProgressProvider";
 import { projectCompletion } from "@/application/progress/selectors";
+import { projectCode } from "@/components/area/identity";
 import { HoursChip, STATUS_LABEL, StatusChip } from "@/components/ui/Chips";
-import { Banner, SegmentedControl } from "@/components/ui/Controls";
+import { Banner, EmptyState, SegmentedControl } from "@/components/ui/Controls";
 import { Dialog } from "@/components/ui/Dialog";
 import { Icon } from "@/components/ui/icons";
 import { ProgressBar } from "@/components/ui/Progress";
@@ -15,7 +16,7 @@ import { plain, RichText } from "@/components/ui/RichText";
 import { useIndexes } from "@/components/useIndexes";
 import type { Project, ProjectLevel } from "@/domain/content";
 import type { TopicStatus } from "@/domain/state";
-import { ViewHeader } from "./shared";
+import { AreaNotice, AreaViewHeader } from "./shared";
 
 export const LEVEL_LABEL: Record<ProjectLevel, string> = {
   iniciante: "Iniciante",
@@ -40,6 +41,7 @@ function List({ title, items }: { title: string; items: string[] }) {
 }
 
 function ProjectBody({ project: p }: { project: Project }) {
+  const { area } = useContent();
   const { app } = useProgress();
   const { act } = useProgressActions();
   const ix = useIndexes();
@@ -101,7 +103,7 @@ function ProjectBody({ project: p }: { project: Project }) {
       </section>
       <List title="Componentes" items={p.components} />
       <section className="grid gap-2">
-        <h3 className="text-lg font-bold">Sem hardware</h3>
+        <h3 className="text-lg font-bold">{area.labels.setup}</h3>
         <p className="text-text-muted">
           <RichText text={p.withoutHardware} />
         </p>
@@ -151,11 +153,15 @@ export function ProjectsView({
 
   return (
     <div>
-      <ViewHeader title="Projetos" eyebrow={`${content.projects.length} projetos de portfólio`}>
-        Do primeiro firmware ao projeto de contratação. Todos têm um caminho sem hardware
-        (simulador) e uma lista de entregáveis para marcar.
-      </ViewHeader>
+      <AreaViewHeader
+        view="projetos"
+        eyebrow={`${content.projects.length} projetos de portfólio`}
+      />
       <div className="grid gap-10">
+        <AreaNotice />
+        {content.projects.length === 0 ? (
+          <EmptyState title="Os projetos deste roadmap ainda vão chegar" />
+        ) : null}
         {levels.map((lv) => {
           const items = content.projects.filter((p) => p.level === lv);
           if (!items.length) return null;
@@ -170,7 +176,7 @@ export function ProjectsView({
                       className="card card-link flex h-full flex-col gap-3"
                     >
                       <div className="flex items-start justify-between gap-2">
-                        <span className="label-mono">{p.id.toUpperCase()}</span>
+                        <span className="label-mono">{projectCode(p)}</span>
                         <StatusChip status={app.projects[p.id]?.status ?? "todo"} />
                       </div>
                       <h3 className="text-lg font-bold">
@@ -214,6 +220,7 @@ export function ProjectsView({
         subtitle={
           shown ? (
             <div className="flex flex-wrap gap-2">
+              <span className="chip text-text-muted">{projectCode(shown)}</span>
               <span className="chip text-text-muted">{LEVEL_LABEL[shown.level]}</span>
               <HoursChip hours={shown.hours} />
             </div>

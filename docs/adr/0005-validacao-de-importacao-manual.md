@@ -6,7 +6,7 @@
 O validador fica em `src/infrastructure/transfer/` e é escrito à mão, sem Zod:
 - tolerante: campo inválido vira aviso e recebe o padrão; só estrutura raiz inválida é erro;
 - reviver que descarta `__proto__`, `constructor` e `prototype`;
-- limite de 1 MB; notas truncadas em 20.000 caracteres;
+- limite de 16 MB (era 1 MB até a 2.0.0; com cinco roadmaps e anotações longas o próprio export passava disso, e a carga usa o mesmo limite); notas truncadas em 20.000 caracteres;
 - detecção de formato (envelope v2, v2 bruto, v1 → `migrateV1`).
 
 Retorno: `ImportResult` com `ImportIssue { path, code, severity, message(pt-BR) }`. O mesmo validador vale para o estado lido do storage.

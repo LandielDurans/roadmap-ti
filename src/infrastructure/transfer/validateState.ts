@@ -1,7 +1,14 @@
 // Validador tolerante do estado v2 (ADR 0005): campo inválido vira aviso + padrão;
 // só a estrutura raiz inválida é erro. Usado na importação e na carga do storage.
 import type { ContentBundle } from "@/domain/content";
-import { TRACK_IDS, type TrackId } from "@/domain/ids";
+import {
+  AREA_IDS,
+  AREA_PREFIX,
+  type AreaId,
+  DEFAULT_AREA,
+  TRACK_IDS,
+  type TrackId,
+} from "@/domain/ids";
 import {
   type AppStateV2,
   CONFIDENCE_LEVELS,
@@ -12,6 +19,7 @@ import {
   PACE_MIN,
   PLAN_SCOPES,
   type PlanScope,
+  type PlanState,
   type ProjectProgress,
   sortedUnique,
   TOPIC_STATUSES,
@@ -59,6 +67,61 @@ function readStringArray(v: unknown, path: string, issues: IssueList): string[] 
   return out;
 }
 
+const isNewArea = (id: string): id is Exclude<AreaId, "hardware"> =>
+  id !== DEFAULT_AREA && (AREA_IDS as readonly string[]).includes(id);
+
+/** Trilha pode ser foco do plano da área? (existe no conteúdo e pertence à área) */
+function isTrackOf(area: AreaId, v: unknown, trackIds: ReadonlySet<string>): v is TrackId {
+  if (!isStr(v)) return false;
+  if (area === DEFAULT_AREA) return (TRACK_IDS as readonly string[]).includes(v);
+  return v.startsWith(AREA_PREFIX[area]) && trackIds.has(v);
+}
+
+function readPlan(
+  p: Record<string, unknown>,
+  path: string,
+  area: AreaId,
+  trackIds: ReadonlySet<string>,
+  issues: IssueList,
+): PlanState {
+  const plan: PlanState = { ...DEFAULT_PLAN };
+  const at = (key: string) => joinPath(path, key);
+  if (typeof p.hoursPerWeek === "number" && Number.isFinite(p.hoursPerWeek)) {
+    const r = Math.round(p.hoursPerWeek);
+    if (r >= PACE_MIN && r <= PACE_MAX) {
+      plan.hoursPerWeek = r;
+      if (r !== p.hoursPerWeek) issues.add(at("hoursPerWeek"), "tipo_invalido");
+    } else issues.add(at("hoursPerWeek"), "fora_do_dominio");
+  } else issues.add(at("hoursPerWeek"), "tipo_invalido");
+  if ((PLAN_SCOPES as readonly unknown[]).includes(p.scope)) plan.scope = p.scope as PlanScope;
+  else if (p.scope !== undefined) issues.add(at("scope"), "fora_do_dominio");
+  if (isStr(p.startDate) && ISO_DATE_RE.test(p.startDate)) plan.startDate = p.startDate;
+  else if (p.startDate !== null && p.startDate !== undefined)
+    issues.add(at("startDate"), "tipo_invalido");
+  if (isTrackOf(area, p.trackFocus, trackIds)) plan.trackFocus = p.trackFocus;
+  else if (p.trackFocus !== null && p.trackFocus !== undefined)
+    issues.add(at("trackFocus"), "fora_do_dominio");
+  return plan;
+}
+
+/** Tira de `orphaned` o que passou a existir. Só move valor aceito e nunca por cima de um atual. */
+function restore(
+  from: Record<string, unknown>,
+  prefix: string,
+  into: Record<string, unknown>,
+  accepts: (id: string, raw: unknown) => boolean,
+): void {
+  for (const [key, raw] of Object.entries(from)) {
+    if (!key.startsWith(prefix)) continue;
+    const id = key.slice(prefix.length);
+    if (Object.hasOwn(into, id) || !accepts(id, raw)) continue;
+    into[id] = raw;
+    delete from[key];
+  }
+}
+
+const record = (v: unknown): Record<string, unknown> => (isPlainObject(v) ? { ...v } : {});
+
 export function validateState(value: unknown, content: ContentBundle, now: string): ValidateResult {
   const issues = new IssueList();
   if (!isPlainObject(value)) {
@@ -87,29 +150,8 @@ export function validateState(value: unknown, content: ContentBundle, now: strin
     return now;
   };
 
-  // plano
-  const p = value.plan;
-  let hours = DEFAULT_PLAN.hoursPerWeek;
-  if (typeof p.hoursPerWeek === "number" && Number.isFinite(p.hoursPerWeek)) {
-    const r = Math.round(p.hoursPerWeek);
-    if (r >= PACE_MIN && r <= PACE_MAX) {
-      hours = r;
-      if (r !== p.hoursPerWeek) issues.add("plan.hoursPerWeek", "tipo_invalido");
-    } else issues.add("plan.hoursPerWeek", "fora_do_dominio");
-  } else issues.add("plan.hoursPerWeek", "tipo_invalido");
-  let scope: PlanScope = DEFAULT_PLAN.scope;
-  if ((PLAN_SCOPES as readonly unknown[]).includes(p.scope)) scope = p.scope as PlanScope;
-  else if (p.scope !== undefined) issues.add("plan.scope", "fora_do_dominio");
-  let startDate: string | null = null;
-  if (isStr(p.startDate) && ISO_DATE_RE.test(p.startDate)) startDate = p.startDate;
-  else if (p.startDate !== null && p.startDate !== undefined)
-    issues.add("plan.startDate", "tipo_invalido");
-  let trackFocus: TrackId | null = null;
-  if ((TRACK_IDS as readonly unknown[]).includes(p.trackFocus))
-    trackFocus = p.trackFocus as TrackId;
-  else if (p.trackFocus !== null && p.trackFocus !== undefined)
-    issues.add("plan.trackFocus", "fora_do_dominio");
-
+  const trackIds = new Set<string>(content.tracks.map((t) => t.id));
+  const plan = readPlan(value.plan, "plan", DEFAULT_AREA, trackIds, issues);
   // órfãos existentes (preservados)
   const orphaned: AppStateV2["orphaned"] = { topics: {}, subtopics: {}, checklist: {} };
   if (isPlainObject(value.orphaned)) {
@@ -124,6 +166,54 @@ export function validateState(value: unknown, content: ContentBundle, now: strin
       for (const [k, v] of Object.entries(o.checklist)) orphaned.checklist[k] = Boolean(v);
     }
   } else if (value.orphaned !== undefined) issues.add("orphaned", "tipo_invalido");
+
+  // Uma versão sem as áreas novas (aba antiga, rollback) guarda em `orphaned` o que não conhece.
+  // Ao voltar para uma versão que conhece o id, o item retorna ao lugar (ADR 0010).
+  const isConfidence = (v: unknown) => (CONFIDENCE_LEVELS as readonly unknown[]).includes(v);
+  const rawTopics = record(value.topics);
+  const rawProjects = record(value.projects);
+  const rawQuestions = record(value.questions);
+  const rawChecklist = record(value.checklist);
+  const rawPlans = record(value.areaPlans);
+  restore(orphaned.topics, "", rawTopics, (id, v) => topicsById.has(id) && isPlainObject(v));
+  restore(
+    orphaned.topics,
+    "projeto:",
+    rawProjects,
+    (id, v) => projectsById.has(id) && isPlainObject(v),
+  );
+  restore(
+    orphaned.topics,
+    "pergunta:",
+    rawQuestions,
+    (id, v) => questionIds.has(id) && isConfidence(v),
+  );
+  restore(orphaned.topics, "plano:", rawPlans, (id, v) => isNewArea(id) && isPlainObject(v));
+  restore(orphaned.checklist, "", rawChecklist, (id) => checklistIds.has(id));
+  /** Subtópicos/entregáveis órfãos de `key` que voltaram a existir (saem de `orphaned`). */
+  const takeSubs = (key: string, known: ReadonlySet<string>): string[] => {
+    const list = orphaned.subtopics[key] ?? [];
+    const back = list.filter((id) => known.has(id));
+    const rest = list.filter((id) => !known.has(id));
+    if (rest.length > 0) orphaned.subtopics[key] = rest;
+    else delete orphaned.subtopics[key];
+    return back;
+  };
+
+  // planos das outras áreas
+  const areaPlans: NonNullable<AppStateV2["areaPlans"]> = {};
+  if (value.areaPlans !== undefined && !isPlainObject(value.areaPlans))
+    issues.add("areaPlans", "tipo_invalido");
+  for (const [id, raw] of Object.entries(rawPlans)) {
+    const path = joinPath("areaPlans", id);
+    if (isNewArea(id) && isPlainObject(raw))
+      areaPlans[id] = readPlan(raw, path, id, trackIds, issues);
+    else {
+      orphaned.topics[`plano:${id}`] = raw;
+      issues.add(path, isNewArea(id) ? "tipo_invalido" : "id_desconhecido");
+    }
+  }
+
   const orphanSub = (key: string, id: string) => {
     const list = orphaned.subtopics[key] ?? [];
     if (!list.includes(id)) list.push(id);
@@ -132,7 +222,7 @@ export function validateState(value: unknown, content: ContentBundle, now: strin
 
   // tópicos
   const topics: Record<string, TopicProgress> = {};
-  for (const [id, raw] of Object.entries(value.topics)) {
+  for (const [id, raw] of Object.entries(rawTopics)) {
     const path = joinPath("topics", id);
     if (!topicsById.has(id)) {
       orphaned.topics[id] = raw;
@@ -144,7 +234,7 @@ export function validateState(value: unknown, content: ContentBundle, now: strin
       issues.add(path, "tipo_invalido");
       continue;
     }
-    const checked: string[] = [];
+    const checked: string[] = takeSubs(id, allSubtopics);
     for (const sid of readStringArray(raw.checked, joinPath(path, "checked"), issues)) {
       if (allSubtopics.has(sid)) checked.push(sid);
       else {
@@ -165,63 +255,63 @@ export function validateState(value: unknown, content: ContentBundle, now: strin
 
   // projetos
   const projects: Record<string, ProjectProgress> = {};
-  if (isPlainObject(value.projects)) {
-    for (const [id, raw] of Object.entries(value.projects)) {
-      const path = joinPath("projects", id);
-      const project = projectsById.get(id);
-      if (!project || !isPlainObject(raw)) {
-        orphaned.topics[`projeto:${id}`] = raw;
-        issues.add(path, project ? "tipo_invalido" : "id_desconhecido");
-        continue;
-      }
-      const known = new Set(project.deliverables.map((d) => d.id));
-      const deliverables = readStringArray(
-        raw.deliverables ?? [],
-        joinPath(path, "deliverables"),
-        issues,
-      );
-      // Entregável renomeado/removido numa revisão do conteúdo: guardar à parte, com aviso
-      // (auditoria #6), em `orphaned.subtopics["projeto:<id>:entregaveis"]`.
-      for (const d of deliverables) {
-        if (known.has(d)) continue;
-        orphanSub(`projeto:${id}:entregaveis`, d);
-        issues.add(joinPath(path, `deliverables:${d}`), "id_desconhecido");
-      }
-      projects[id] = {
-        status: readStatus(raw.status, joinPath(path, "status"), issues),
-        deliverables: sortedUnique(deliverables.filter((d) => known.has(d))),
-        notes: readNotes(raw.notes, joinPath(path, "notes"), issues),
-        updatedAt: date(raw.updatedAt, joinPath(path, "updatedAt")),
-      };
+  if (value.projects !== undefined && !isPlainObject(value.projects))
+    issues.add("projects", "tipo_invalido");
+  for (const [id, raw] of Object.entries(rawProjects)) {
+    const path = joinPath("projects", id);
+    const project = projectsById.get(id);
+    if (!project || !isPlainObject(raw)) {
+      orphaned.topics[`projeto:${id}`] = raw;
+      issues.add(path, project ? "tipo_invalido" : "id_desconhecido");
+      continue;
     }
-  } else if (value.projects !== undefined) issues.add("projects", "tipo_invalido");
+    const known = new Set<string>(project.deliverables.map((d) => d.id));
+    const back = takeSubs(`projeto:${id}:entregaveis`, known);
+    const deliverables = readStringArray(
+      raw.deliverables ?? [],
+      joinPath(path, "deliverables"),
+      issues,
+    );
+    // Entregável renomeado/removido numa revisão do conteúdo: guardar à parte, com aviso
+    // (auditoria #6), em `orphaned.subtopics["projeto:<id>:entregaveis"]`.
+    for (const d of deliverables) {
+      if (known.has(d)) continue;
+      orphanSub(`projeto:${id}:entregaveis`, d);
+      issues.add(joinPath(path, `deliverables:${d}`), "id_desconhecido");
+    }
+    projects[id] = {
+      status: readStatus(raw.status, joinPath(path, "status"), issues),
+      deliverables: sortedUnique([...back, ...deliverables.filter((d) => known.has(d))]),
+      notes: readNotes(raw.notes, joinPath(path, "notes"), issues),
+      updatedAt: date(raw.updatedAt, joinPath(path, "updatedAt")),
+    };
+  }
 
   // checklist
   const checklist: Record<string, boolean> = {};
-  if (isPlainObject(value.checklist)) {
-    for (const [id, v] of Object.entries(value.checklist)) {
-      const path = joinPath("checklist", id);
-      if (typeof v !== "boolean") issues.add(path, "tipo_invalido");
-      if (!checklistIds.has(id)) {
-        orphaned.checklist[id] = Boolean(v);
-        issues.add(path, "id_desconhecido");
-      } else if (v) checklist[id] = true;
-    }
-  } else if (value.checklist !== undefined) issues.add("checklist", "tipo_invalido");
+  if (value.checklist !== undefined && !isPlainObject(value.checklist))
+    issues.add("checklist", "tipo_invalido");
+  for (const [id, v] of Object.entries(rawChecklist)) {
+    const path = joinPath("checklist", id);
+    if (typeof v !== "boolean") issues.add(path, "tipo_invalido");
+    if (!checklistIds.has(id)) {
+      orphaned.checklist[id] = Boolean(v);
+      issues.add(path, "id_desconhecido");
+    } else if (v) checklist[id] = true;
+  }
 
   // perguntas
   const questions: Record<string, Confidence> = {};
-  if (isPlainObject(value.questions)) {
-    for (const [id, v] of Object.entries(value.questions)) {
-      const path = joinPath("questions", id);
-      if (!questionIds.has(id)) {
-        orphaned.topics[`pergunta:${id}`] = v;
-        issues.add(path, "id_desconhecido");
-      } else if ((CONFIDENCE_LEVELS as readonly unknown[]).includes(v))
-        questions[id] = v as Confidence;
-      else issues.add(path, "fora_do_dominio");
-    }
-  } else if (value.questions !== undefined) issues.add("questions", "tipo_invalido");
+  if (value.questions !== undefined && !isPlainObject(value.questions))
+    issues.add("questions", "tipo_invalido");
+  for (const [id, v] of Object.entries(rawQuestions)) {
+    const path = joinPath("questions", id);
+    if (!questionIds.has(id)) {
+      orphaned.topics[`pergunta:${id}`] = v;
+      issues.add(path, "id_desconhecido");
+    } else if (isConfidence(v)) questions[id] = v as Confidence;
+    else issues.add(path, "fora_do_dominio");
+  }
 
   // origem da migração
   let migratedFrom: MigratedFrom | null = null;
@@ -247,7 +337,7 @@ export function validateState(value: unknown, content: ContentBundle, now: strin
     version: 2,
     createdAt: date(value.createdAt, "createdAt"),
     updatedAt: date(value.updatedAt, "updatedAt"),
-    plan: { hoursPerWeek: hours, scope, startDate, trackFocus },
+    plan,
     topics,
     projects,
     checklist,
@@ -255,5 +345,7 @@ export function validateState(value: unknown, content: ContentBundle, now: strin
     orphaned,
     migratedFrom,
   };
+  // Campo opcional: só existe se houver algum plano (arquivo antigo continua idêntico).
+  if (Object.keys(areaPlans).length > 0) state.areaPlans = areaPlans;
   return { ok: true, state, warnings: issues.items };
 }

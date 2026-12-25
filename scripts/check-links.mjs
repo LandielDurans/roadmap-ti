@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 // Checagem manual (usa rede) dos links do conteúdo: `npm run links:check`.
 // Não roda no `check`/CI: sites oficiais bloqueiam robôs (403) e isso não é erro do conteúdo.
+// Só parte do conteúdo: `node scripts/check-links.mjs src/content/areas/ia` (arquivo ou pasta).
 // Extrai as URLs dos arquivos de conteúdo por regex (url: "https://...") e testa HEAD → GET.
 import fs from "node:fs";
 import path from "node:path";
@@ -19,14 +20,23 @@ function walk(dir) {
   });
 }
 
+const targets = process.argv.slice(2).map((a) => path.resolve(a));
+const inTargets = (file) =>
+  targets.length === 0 || targets.some((t) => file === t || file.startsWith(t + path.sep));
+
 const urls = new Map();
-for (const file of walk(CONTENT_DIR)) {
+for (const file of walk(CONTENT_DIR).filter(inTargets)) {
   const src = fs.readFileSync(file, "utf8");
   for (const m of src.matchAll(/url:\s*"(https:\/\/[^"]+)"/g)) {
     const list = urls.get(m[1]) ?? [];
     list.push(path.relative(ROOT, file));
     urls.set(m[1], list);
   }
+}
+
+if (targets.length > 0 && urls.size === 0) {
+  console.error(`links:check: nenhuma URL em ${process.argv.slice(2).join(", ")} (caminho certo?)`);
+  process.exit(2);
 }
 
 async function probe(url) {
