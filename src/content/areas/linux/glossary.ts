@@ -23,7 +23,7 @@ export const GLOSSARY: GlossaryTerm[] = [
     id: "lx-apparmor",
     term: "AppArmor",
     definition:
-      "Controle de acesso obrigatório usado por padrão em Ubuntu, Debian e SUSE, que limita cada programa por um perfil baseado em caminhos de arquivo. Cumpre o papel que o SELinux tem na família Red Hat.",
+      "Controle de acesso obrigatório usado por padrão no Ubuntu e no Debian, que limita cada programa por um perfil baseado em caminhos de arquivo. Cumpre o papel do SELinux, que a SUSE passou a usar no lugar dele a partir do SUSE Linux Enterprise 16.",
     topicIds: ["lx-apparmor-e-isolamento"],
     seeAlso: ["lx-selinux", "lx-capabilities"],
   },
@@ -117,7 +117,7 @@ export const GLOSSARY: GlossaryTerm[] = [
     id: "lx-chave-ssh",
     term: "Chave SSH",
     definition:
-      "Par de chaves que identifica você: a pública vai para o `authorized_keys` do servidor, a privada fica só na sua máquina, com senha. Substitui a senha no login e não trafega pela rede.",
+      "Par de chaves que identifica você: a pública vai para o `authorized_keys` do servidor, a privada fica só na sua máquina, com senha. Substitui a senha no login, e a parte privada nunca trafega pela rede.",
     topicIds: ["lx-ssh"],
     seeAlso: ["lx-ssh"],
   },
@@ -413,7 +413,7 @@ export const GLOSSARY: GlossaryTerm[] = [
     id: "lx-namespace",
     term: "Namespace",
     definition:
-      "Recurso do kernel que dá a um grupo de processos uma visão própria de algo: PIDs, rede, montagens, usuários. É metade do que faz um contêiner; a outra metade são os cgroups.",
+      "Recurso do kernel que dá a um grupo de processos uma visão própria de algo: PIDs, rede, montagens, usuários. É o que separa a visão de um contêiner; quem limita o gasto dele são os cgroups.",
     topicIds: ["lx-namespaces-e-cgroups"],
     seeAlso: ["lx-cgroup", "lx-conteiner", "lx-chroot"],
   },
@@ -555,7 +555,7 @@ export const GLOSSARY: GlossaryTerm[] = [
     id: "lx-quadlet",
     term: "Quadlet",
     definition:
-      "Arquivo que descreve um contêiner, volume ou rede do Podman e do qual o systemd gera um serviço. O contêiner passa a subir no boot, reiniciar e registrar log como qualquer outra unidade.",
+      "Arquivo que descreve um contêiner, volume ou rede do Podman, do qual um gerador cria o serviço do systemd. O contêiner passa a reiniciar e registrar log como qualquer outra unidade, e sobe no boot se o arquivo tiver a seção `[Install]`.",
     topicIds: ["lx-conteineres-com-podman"],
     seeAlso: ["lx-podman", "lx-arquivo-de-unidade", "lx-systemd"],
   },
@@ -640,7 +640,7 @@ export const GLOSSARY: GlossaryTerm[] = [
     term: "SELinux",
     expansion: "Security-Enhanced Linux",
     definition:
-      "Controle de acesso obrigatório que limita cada processo a tipos de arquivo e porta previstos numa política, mesmo que ele rode como root. Vem ligado na família Red Hat. As negações ficam no log de auditoria.",
+      "Controle de acesso obrigatório que limita cada processo a tipos de arquivo e porta previstos numa política, mesmo que ele rode como root. Vem ligado na família Red Hat e, desde a versão 16, no SUSE Linux Enterprise. As negações ficam no log de auditoria.",
     topicIds: ["lx-selinux"],
     seeAlso: ["lx-contexto-de-seguranca", "lx-apparmor", "lx-auditd"],
   },
@@ -656,7 +656,7 @@ export const GLOSSARY: GlossaryTerm[] = [
     id: "lx-shadow",
     term: "shadow",
     definition:
-      "Arquivo `/etc/shadow`, com os hashes de senha e as regras de validade de cada conta, legível só pelo root. Fica separado do `/etc/passwd`, que todos os programas precisam ler.",
+      "Arquivo `/etc/shadow`, com os hashes de senha e as regras de validade de cada conta, que usuário comum não lê: só o root e, no Debian e no Ubuntu, o grupo `shadow`. Fica separado do `/etc/passwd`, que todos os programas precisam ler.",
     topicIds: ["lx-usuarios-e-grupos", "lx-pam-e-contas-centralizadas"],
     seeAlso: ["lx-hash", "lx-pam", "lx-uid"],
   },
@@ -688,7 +688,7 @@ export const GLOSSARY: GlossaryTerm[] = [
     id: "lx-sistema-de-arquivos",
     term: "Sistema de arquivos",
     definition:
-      "Organização dos dados num volume: nomes, pastas, permissões e blocos. ext4 é o padrão no Debian e no Ubuntu Server, e XFS no RHEL; os dois crescem montados, mas só o ext4 pode ser reduzido, e desmontado.",
+      "Organização dos dados num volume: nomes, pastas, permissões e blocos. ext4 é o padrão no Debian e no Ubuntu Server, e XFS no RHEL; os dois crescem montados. Reduzir, na prática, só o ext4, e desmontado.",
     topicIds: ["lx-sistemas-de-arquivos"],
     seeAlso: ["lx-inode", "lx-ponto-de-montagem"],
   },
@@ -746,7 +746,7 @@ export const GLOSSARY: GlossaryTerm[] = [
     id: "lx-swap",
     term: "Swap",
     definition:
-      "Espaço em disco para onde o kernel manda páginas de memória pouco usadas. Ter um pouco ocupado é normal; troca constante, vista em `si` e `so` no `vmstat`, indica falta de memória.",
+      "Área, em geral em disco, para onde o kernel manda páginas de memória pouco usadas; com zram, ela fica comprimida na própria memória. Ter um pouco ocupado é normal; troca constante, vista em `si` e `so` no `vmstat`, indica falta de memória.",
     topicIds: ["lx-desempenho", "lx-discos-e-particoes"],
     seeAlso: ["lx-oom-killer", "lx-cache-de-pagina"],
   },
