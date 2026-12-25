@@ -1,7 +1,15 @@
 import { describe, expect, it } from "vitest";
 import { AREAS } from "@/content";
 import { AREA_IDS } from "@/domain/ids";
-import { compactLabel, groupByLayer, phaseLayer, projectCode, splitTabLabel } from "./identity";
+import {
+  compactLabel,
+  groupByLayer,
+  phaseLayer,
+  projectCode,
+  SHORT_TITLE,
+  shortTitle,
+  splitTabLabel,
+} from "./identity";
 
 describe("camadas de fases", () => {
   const phasesOf = (id: string) => AREAS.find((a) => a.area.id === id)?.phases ?? [];
@@ -39,6 +47,25 @@ describe("compactLabel", () => {
     const labels = AREAS.map((a) => compactLabel(a.area));
     expect(labels).toEqual(["Hardware", "Back-end", "Front-end", "IA", "Ciber"]);
     for (const l of labels) expect(l.length).toBeLessThanOrEqual(9);
+  });
+});
+
+describe("shortTitle", () => {
+  it("todo título de estação cabe em duas linhas curtas, sem repetir na mesma área", () => {
+    for (const { area, phases } of AREAS) {
+      const titles = phases.map(shortTitle);
+      expect(new Set(titles).size, area.id).toBe(titles.length);
+      for (const t of titles) expect(t.length, `${area.id}: ${t}`).toBeLessThanOrEqual(25);
+    }
+  });
+
+  it("nenhum título curto aponta para uma fase que não existe", () => {
+    const areaOf = (id: string) => id.replace(/-?fase-\d+$/, "");
+    const ids = new Set<string>(AREAS.flatMap((a) => a.phases.map((p) => p.id)));
+    const known = new Set([...ids].map(areaOf));
+    // Prefixo que nenhuma área usa ainda é de área em construção em outra branch.
+    const lost = Object.keys(SHORT_TITLE).filter((id) => known.has(areaOf(id)) && !ids.has(id));
+    expect(lost).toEqual([]);
   });
 });
 
