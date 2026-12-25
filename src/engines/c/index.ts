@@ -168,11 +168,11 @@ class Runner {
         if (code) throw new Exit(code);
       } catch (e) {
         if (!(e instanceof Exit)) throw e;
-        if (e.code)
-          throw new Fault(
-            `O programa terminou com o código ${e.code & 255}, e não 0. Por convenção, 0 quer dizer que deu certo.`,
-            `exit status ${e.code & 255}`,
-          );
+        if (e.code & 255)
+          m.warnings.push({
+            message: `O programa terminou com o código ${e.code & 255}. Por convenção, 0 quer dizer que deu certo.`,
+            original: `exit status ${e.code & 255}`,
+          });
       }
       const leak = m.leaked();
       if (leak.count)

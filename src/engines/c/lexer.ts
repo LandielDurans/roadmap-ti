@@ -10,6 +10,8 @@ export interface Tok extends Loc {
   sp: boolean;
   /** Macros já expandidas neste token, para não repetir. */
   hide?: ReadonlySet<string>;
+  /** Veio do corpo desta macro, escrito nesta posição. */
+  mac?: Loc & { name: string };
 }
 
 const PUNCT = [

@@ -140,6 +140,8 @@ export class Parser extends Sema {
   private scope: Scope = { names: new Map(), tags: new Map(), up: null };
   private readonly file = this.scope;
   private fn: FnCtx | null = null;
+  /** `extern int x;` escrito dentro de uma função, antes de `x` aparecer no arquivo. */
+  private readonly externs = new Map<string, VarSym>();
   /** Valor já lido, à espera do campo certo num inicializador sem chaves. */
   private pend: Expr | null = null;
   readonly statics: VarSym[] = [];
@@ -218,6 +220,8 @@ export class Parser extends Sema {
     return undefined;
   }
   private inProto = false;
+  /** Dentro da lista de parâmetros: `int v[n]` pode usar o `n` que veio antes. */
+  private inParams = 0;
   /** Tipo definido por um cabeçalho já incluído. */
   private libType(name: string): CType | undefined {
     const h = headerType(name, this.tg);
@@ -884,7 +888,7 @@ export class Parser extends Sema {
           );
         const v = this.constInt(e);
         if (v === undefined) {
-          if (!this.fn)
+          if (!this.fn && !this.inParams)
             this.err(
               at,
               `O tamanho de \`${name}\` precisa ser conhecido na compilação: um número ou um \`#define\`.`,
@@ -934,6 +938,8 @@ export class Parser extends Sema {
       const params: Param[] = [];
       let variadic = false;
       let open = false;
+      this.push();
+      this.inParams++;
       if (this.is(")")) open = true;
       else if (this.is("void") && this.is(")", this.peek())) this.next();
       else {
@@ -963,11 +969,12 @@ export class Parser extends Sema {
               `parameter ${params.length + 1} has incomplete type`,
             );
           params.push({ name: d.name, t });
-          if (d.name) {
-            // Nome já visível para os próximos parâmetros (`int n, int v[n]`).
-          }
+          if (d.name && !this.scope.names.has(d.name))
+            this.scope.names.set(d.name, this.mkVar(d.name, t, "auto", at));
         } while (this.eat(","));
       }
+      this.pop();
+      this.inParams--;
       if (!this.is(")"))
         this.err(
           this.tok,
@@ -1172,9 +1179,10 @@ export class Parser extends Sema {
       );
     const isStatic = !this.fn || sp.sc === "static" || sp.sc === "extern";
     let sym: VarSym;
-    const old = this.fn ? undefined : this.file.names.get(d.name);
+    const early = this.externs.get(d.name);
+    const old = this.fn ? undefined : (this.file.names.get(d.name) ?? early);
     if (sp.sc === "extern" && this.fn) {
-      const g = this.file.names.get(d.name);
+      const g = this.file.names.get(d.name) ?? early;
       if (g?.k === "var") {
         this.scope.names.set(d.name, g);
         return;
@@ -1189,12 +1197,14 @@ export class Parser extends Sema {
           `conflicting types for '${d.name}'; have '${typeName(d.t)}'`,
         );
       sym = old;
+      this.file.names.set(d.name, old);
       if (sp.sc !== "extern") old.extern = false;
       if (old.t.k === "arr" && old.t.len === null) old.t = d.t;
     } else {
       sym = this.mkVar(d.name, d.t, isStatic ? "static" : "auto", d.tok);
       sym.extern = sp.sc === "extern";
       sym.vla = d.vla;
+      if (this.fn && sym.extern) this.externs.set(d.name, sym);
       this.declare(sym, d.tok);
       if (isStatic) this.statics.push(sym);
       else this.fn?.locals.push(sym);
@@ -1246,9 +1256,7 @@ export class Parser extends Sema {
       this.err(
         d.tok,
         `O compilador não conhece o tamanho de \`${d.name}\`: \`${typeName(unqual(sym.t))}\` não foi definida até aqui.`,
-        this.fn
-          ? `storage size of '${d.name}' isn't known`
-          : `storage size of '${d.name}' isn't known`,
+        `storage size of '${d.name}' isn't known`,
       );
     sym.ro = !!(sym.t.cq || (sym.t.k === "arr" && this.deepConst(sym.t))) && !sym.t.vq;
     return sym;
@@ -1476,8 +1484,8 @@ export class Parser extends Sema {
     return f && (!def.union || i === 0) ? { t: f.t, off: f.off, bit: f.bit } : null;
   }
 
-  private initElided(t: CType, off: number, init: Init) {
-    for (let i = 0; ; i++) {
+  private initElided(t: CType, off: number, init: Init, from = 0) {
+    for (let i = from; ; i++) {
       const s = this.slotAt(t, i);
       if (!s) return;
       if (i > 0) {
@@ -1502,9 +1510,12 @@ export class Parser extends Sema {
     while (!this.is("}")) {
       let s = this.slotAt(t, i);
       let last = i;
+      /** Níveis abertos por `.a.b = v`: os valores seguintes continuam de dentro para fora. */
+      let inside: { t: CType; off: number; i: number }[] = [];
       if (this.is("[") || (this.is(".") && this.peek().k === "id")) {
         let cur: { t: CType; off: number; bit?: Field["bit"] } = { t, off: 0 };
         let first = true;
+        inside = [];
         while (this.is("[") || this.is(".")) {
           const at = this.next();
           if (at.s === "[") {
@@ -1526,8 +1537,9 @@ export class Parser extends Sema {
                 `O índice ${last} está fora do vetor, que tem ${len} posições.`,
                 "array index in initializer exceeds array bounds",
               );
-            cur = { t: el, off: cur.off + n * this.sizeof(el) };
             if (first) i = n;
+            else inside.unshift({ t: cur.t, off: cur.off, i: n });
+            cur = { t: el, off: cur.off + n * this.sizeof(el) };
           } else {
             const name = this.next();
             if (cur.t.k !== "struct")
@@ -1544,13 +1556,18 @@ export class Parser extends Sema {
                 `'${typeName(cur.t)}' has no member named '${name.s}'`,
               );
             const f = path[path.length - 1] as Field;
-            const inner = path.reduce((o, x) => o + (x.bit ? 0 : x.off), 0);
-            if (first)
-              i = ((cur.t as StructT).def.fields ?? [])
-                .filter((x) => x.name || x.t.k === "struct")
-                .indexOf(path[0] as Field);
+            // Um campo de `struct` sem nome passa por mais de um nível.
+            for (const x of path) {
+              const n = ((cur.t as StructT).def.fields ?? [])
+                .filter((y) => y.name || y.t.k === "struct")
+                .indexOf(x);
+              if (first) i = n;
+              else inside.unshift({ t: cur.t, off: cur.off, i: n });
+              first = false;
+              cur = { t: x.t, off: cur.off + x.off, bit: x.bit };
+            }
+            cur.bit = f.bit;
             last = i;
-            cur = { t: f.t, off: cur.off + inner, bit: f.bit };
           }
           first = false;
         }
@@ -1571,6 +1588,7 @@ export class Parser extends Sema {
       } else {
         const from = init.items.length;
         this.initElem(s.t, off + s.off, s.bit, init);
+        for (const l of inside) this.initElided(l.t, off + l.off, init, l.i + 1);
         // `[a ... b] = v`: repete para o resto da faixa.
         const made = init.items.slice(from);
         const step = this.sizeof(s.t);

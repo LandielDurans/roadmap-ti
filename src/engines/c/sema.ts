@@ -49,6 +49,13 @@ export class Sema {
   }
 
   err(at: Loc, message: string, original: string): never {
+    const { mac } = at as Tok;
+    if (mac?.from === "pessoa")
+      throw new CompileError(
+        `${message} Isto vem da macro \`${mac.name}\`, usada na linha ${at.line}: confira o \`#define\` dela.`,
+        original,
+        mac,
+      );
     throw new CompileError(message, original, at);
   }
   warn(at: Loc, message: string, original: string) {
@@ -77,7 +84,8 @@ export class Sema {
   /** Usa o valor: vetor vira ponteiro para o primeiro elemento; função vira ponteiro. */
   rval(e: Expr): Expr {
     if (e.t.k === "arr") return { k: "decay", a: e, t: ptrTo(e.t.of), tok: e.tok };
-    if (e.t.k === "func") return { ...e, t: ptrTo(e.t) };
+    // `*p` com `p` ponteiro para função volta a ser `p`.
+    if (e.t.k === "func") return { ...(e.k === "deref" ? e.a : e), t: ptrTo(e.t) };
     return e;
   }
 
