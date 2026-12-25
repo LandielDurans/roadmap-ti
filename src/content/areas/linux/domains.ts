@@ -68,4 +68,8 @@ export const DOMAINS: readonly string[] = [
   "cisofy.com", // CISOfy: documentação oficial do Lynis.
   "open-scap.org", // Projeto OpenSCAP: documentação oficial.
   "tuned-project.org", // Site oficial do TuneD.
+  "smartmontools.org", // Site oficial do smartmontools (`smartctl` e `smartd`).
+  "curl.se", // Documentação oficial do curl.
+  "tcpdump.org", // Projeto tcpdump e libpcap: manuais oficiais.
+  "netplan.readthedocs.io", // Documentação oficial do Netplan (Ubuntu).
 ];
