@@ -21,6 +21,7 @@ import type { AreaContent, SiteContent } from "@/domain/content";
 import { type AreaId, DEFAULT_AREA } from "@/domain/ids";
 import { type AppStateV2, STORAGE_KEY_V2, STORAGE_KEY_V2_BACKUP } from "@/domain/state";
 import { nowIso } from "@/infrastructure/browser/environment";
+import { createDraftStore, type DraftStore } from "@/infrastructure/storage/drafts";
 import {
   createPersister,
   type LoadNotice,
@@ -68,6 +69,7 @@ interface Ctx {
   dismissNotice: (kind: LoadNotice["kind"]) => void;
   corruptCopies: () => { key: string; raw: string }[];
   releaseWrites: () => void;
+  drafts: DraftStore;
   content: SiteContent;
 }
 
@@ -86,6 +88,7 @@ export function ProgressProvider({
   clock?: () => string;
 }) {
   const [store] = useState(() => createStore(storeReducer, initialStoreState(PRERENDER_NOW)));
+  const [drafts] = useState(() => createDraftStore(storageFactory));
   const storageRef = useRef<SafeStorage | null>(null);
   const persisterRef = useRef<Persister | null>(null);
   /** Último `app` já gravado (ou deliberadamente não gravável); mudanças além dele agendam. */
@@ -134,9 +137,12 @@ export function ProgressProvider({
       persister.schedule(s.app);
     });
 
-    const flush = () => persister.flush();
+    const flush = () => {
+      persister.flush();
+      drafts.flush();
+    };
     const onVisibility = () => {
-      if (document.visibilityState === "hidden") persister.flush();
+      if (document.visibilityState === "hidden") flush();
     };
     const onStorage = (e: StorageEvent) => {
       if (e.key === STORAGE_KEY_V2_BACKUP) {
@@ -165,14 +171,14 @@ export function ProgressProvider({
     document.addEventListener("visibilitychange", onVisibility);
     window.addEventListener("storage", onStorage);
     return () => {
-      persister.flush();
+      flush();
       persisterRef.current = null;
       unsub();
       window.removeEventListener("pagehide", flush);
       document.removeEventListener("visibilitychange", onVisibility);
       window.removeEventListener("storage", onStorage);
     };
-  }, [store, content]);
+  }, [store, content, drafts]);
 
   const act = useCallback(
     (a: ActionInput) => store.dispatch({ ...a, now: clockRef.current() } as Action),
@@ -283,6 +289,7 @@ export function ProgressProvider({
       dismissNotice,
       corruptCopies,
       releaseWrites,
+      drafts,
       content,
     }),
     [
@@ -296,6 +303,7 @@ export function ProgressProvider({
       dismissNotice,
       corruptCopies,
       releaseWrites,
+      drafts,
       content,
     ],
   );
@@ -322,6 +330,24 @@ export function useProgressActions() {
 
 export function useProgressMeta(): ProgressMeta {
   return useCtx().meta;
+}
+
+/** Rascunho de um exercício: o que a pessoa escreveu e ainda não resolveu (ADR 0011). */
+export function useDraft(
+  topicId: string,
+  exerciseId: string,
+): [draft: string | null, save: (draft: string) => void] {
+  const { drafts } = useCtx();
+  const key = `${topicId}/${exerciseId}`;
+  const [draft, setDraft] = useState(() => drafts.get(key));
+  const save = useCallback(
+    (text: string) => {
+      setDraft(text);
+      drafts.set(key, text);
+    },
+    [drafts, key],
+  );
+  return [draft, save];
 }
 
 /** Site inteiro (todas as áreas): busca, dados, escolha de roadmap. */

@@ -79,6 +79,20 @@ function applyStatus(
   return next;
 }
 
+/** Troca os subtópicos marcados: marcar o último conclui o tópico, desmarcar um o reabre. */
+function applyChecked(
+  t: TopicProgress,
+  checked: ReadonlySet<string>,
+  all: readonly string[],
+  now: string,
+): TopicProgress {
+  const next: TopicProgress = { ...t, checked: sortedUnique(checked) };
+  if (checked.size < t.checked.length)
+    return t.status === "done" ? applyStatus(next, "doing", now) : next;
+  if (all.length > 0 && all.every((id) => checked.has(id))) return applyStatus(next, "done", now);
+  return t.status === "todo" ? applyStatus(next, "doing", now) : next;
+}
+
 export function appReducer(app: AppStateV2, action: Action): AppStateV2 {
   switch (action.type) {
     case "SET_TOPIC_STATUS":
@@ -89,17 +103,33 @@ export function appReducer(app: AppStateV2, action: Action): AppStateV2 {
     case "TOGGLE_SUBTOPIC":
       return withTopic(app, action.topicId, action.now, (t) => {
         const set = new Set(t.checked);
-        const wasChecked = set.has(action.subtopicId);
-        if (wasChecked) set.delete(action.subtopicId);
-        else set.add(action.subtopicId);
-        const checked = sortedUnique(set);
-        const all = action.subtopicIds.length > 0 && action.subtopicIds.every((id) => set.has(id));
-        let next: TopicProgress = { ...t, checked };
-        if (!wasChecked && all) next = applyStatus(next, "done", action.now);
-        else if (!wasChecked && t.status === "todo") next = applyStatus(next, "doing", action.now);
-        else if (wasChecked && t.status === "done") next = applyStatus(next, "doing", action.now);
-        return next;
+        if (!set.delete(action.subtopicId)) set.add(action.subtopicId);
+        return applyChecked(t, set, action.subtopicIds, action.now);
       });
+    case "SET_SUBTOPICS": {
+      const have = new Set(app.topics[action.topicId]?.checked ?? []);
+      if (action.ids.every((id) => have.has(id) === action.checked)) return app;
+      return withTopic(app, action.topicId, action.now, (t) => {
+        const set = new Set(t.checked);
+        for (const id of action.ids) action.checked ? set.add(id) : set.delete(id);
+        return applyChecked(t, set, action.subtopicIds, action.now);
+      });
+    }
+    case "SOLVE_EXERCISE": {
+      const solved = app.lessons?.[action.topicId]?.solved ?? [];
+      if (solved.includes(action.exerciseId)) return app;
+      const entry = {
+        solved: sortedUnique([...solved, action.exerciseId]),
+        updatedAt: action.now,
+      };
+      // Praticar é estudar: tira o tópico do "a fazer" e o traz para "continuar de onde parei".
+      return withTopic(
+        { ...app, lessons: { ...app.lessons, [action.topicId]: entry } },
+        action.topicId,
+        action.now,
+        (t) => (t.status === "todo" ? applyStatus(t, "doing", action.now) : t),
+      );
+    }
     case "SET_TOPIC_NOTES":
       return withTopic(app, action.topicId, action.now, (t) => ({
         ...t,
