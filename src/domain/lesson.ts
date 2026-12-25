@@ -321,11 +321,12 @@ export interface CircuitExercise extends ExerciseBase {
 }
 
 export type CircuitSpec =
-  /** Medidas: `vout`, `current`, `pr1`, `pr2`, `rth`. Escolhe `r1` e `r2`. */
+  /** Medidas: `vout`, `vopen` (sem carga), `current`, `pr1`, `pr2`, `rth`. Escolhe `r1` e `r2`. */
   | { model: "divisor"; vin: number; loadOhms?: number }
   /** Medidas: `current`, `pr`, `vr`. Escolhe `r`. */
   | { model: "led"; vin: number; vf: number }
-  /** Medidas: `fc`, `tau`, `gain` (dB na `probeHz`), `settle` (ms até 99%). Escolhe `r` e `c`. */
+  /** Medidas: `fc`, `tau`, `gain` (dB na `probeHz`), `settle` (ms até 99%), `vprobe`, `rout`.
+   *  Escolhe `r` e `c`. */
   | { model: "rc-passa-baixa"; vin: number; probeHz: number }
   /** Medidas: `riseTime` (ns, 30% a 70%), `sink` (mA). Escolhe `r`. */
   | { model: "pull-up"; vdd: number; busPf: number }

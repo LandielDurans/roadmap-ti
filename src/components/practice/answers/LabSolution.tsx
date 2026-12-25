@@ -41,7 +41,8 @@ export function LabSolution({ exercise: e }: { exercise: LabExercise }) {
         <dl className="ex-values">
           {Object.entries(e.solution).map(([id, value]) => (
             <div key={id}>
-              <dt>{id.toUpperCase()}</dt>
+              {/* Mesmo nome da bancada: o resistor de pull-up é RP. */}
+              <dt>{e.circuit.model === "pull-up" ? "RP" : id.toUpperCase()}</dt>
               <dd>{withPrefix(value, id.startsWith("c") ? "F" : "Ω")}</dd>
             </div>
           ))}
