@@ -2,6 +2,7 @@
 //   TOPIC=be-colecoes-do-java npx vitest run src/content/lessons/backend.test.ts
 // Com TOPIC (um ou mais ids, separados por vírgula) só essas aulas são conferidas.
 import { describe, expect, it } from "vitest";
+import { checkRules } from "@/application/practice/grading";
 import { loadRunner, passed, type RunResult } from "@/application/practice/runner";
 import type { Topic } from "@/domain/content";
 import type { AreaId } from "@/domain/ids";
@@ -311,15 +312,8 @@ async function exercise(e: Exercise, at: string) {
 
 /** Nomes das regras de estrutura que o texto ainda não cumpre. */
 function textRules(text: string, rules: Extract<Exercise, { kind: "texto" }>["rules"]): string[] {
-  return rules
-    .filter(
-      (r) =>
-        (r.must ?? []).some((re) => !new RegExp(re, "imu").test(text)) ||
-        (r.mustNot ?? []).some((re) => new RegExp(re, "imu").test(text)) ||
-        text.trim().length < (r.minChars ?? 0) ||
-        text.length > (r.maxChars ?? Number.POSITIVE_INFINITY),
-    )
-    .map((r) => r.name);
+  const ok = checkRules(text, rules);
+  return rules.filter((_, i) => !ok[i]).map((r) => r.name);
 }
 
 export async function describeLessons(area: AreaId) {
