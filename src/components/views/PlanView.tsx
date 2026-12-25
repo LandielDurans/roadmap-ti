@@ -11,14 +11,8 @@ import { CopyButton } from "@/components/ui/CopyButton";
 import { RichText } from "@/components/ui/RichText";
 import { useIndexes } from "@/components/useIndexes";
 import type { TrackId } from "@/domain/ids";
-import { PACE_MAX, PACE_MIN, type PlanScope } from "@/domain/state";
-import { formatHours, ViewHeader } from "./shared";
-
-const SCOPE_LABEL: Record<PlanScope, string> = {
-  essencial: "Só essenciais",
-  "essencial+diferencial": "Essenciais + diferenciais",
-  tudo: "Tudo",
-};
+import { PACE_MAX, PACE_MIN, type PlanScope, planOf } from "@/domain/state";
+import { AreaViewHeader, formatHours, SCOPE_LABEL } from "./shared";
 
 export function PlanView() {
   const content = useContent();
@@ -26,25 +20,26 @@ export function PlanView() {
   const { act } = useProgressActions();
   const ix = useIndexes();
   const id = useId();
-  const pace = app.plan.hoursPerWeek;
+  const area = content.area.id;
+  const planState = planOf(app, area);
+  const pace = planState.hoursPerWeek;
   const preset = [5, 10, 20].includes(pace) ? String(pace) : "custom";
   const [customOpen, setCustomOpen] = useState(preset === "custom");
   const [customValue, setCustomValue] = useState(String(pace));
 
   const plan = useMemo(
-    () => buildWeeklyPlan(content, app, { ...app.plan, reviewShare: DEFAULT_REVIEW_SHARE }),
-    [content, app],
+    () => buildWeeklyPlan(content, app, { ...planState, reviewShare: DEFAULT_REVIEW_SHARE }),
+    [content, app, planState],
+  );
+  const focusInPlan = plan.weeks.some((w) =>
+    w.study.some((s) => ix.topic.get(s.topicId)?.track === planState.trackFocus),
   );
   const [showAll, setShowAll] = useState(false);
   const weeks = showAll ? plan.weeks : plan.weeks.slice(0, 12);
 
   return (
     <div>
-      <ViewHeader title="Plano de estudo" eyebrow="Plano semanal no seu ritmo">
-        O plano respeita os pré-requisitos, reserva 15% do tempo para revisão espaçada (1, 3 e 8
-        semanas depois) e marca o fim de cada fase com projetos sugeridos. Tópicos concluídos ficam
-        de fora.
-      </ViewHeader>
+      <AreaViewHeader view="plano" eyebrow="Plano semanal no seu ritmo" />
 
       <section aria-label="Opções do plano" className="card mb-6 grid gap-5">
         <div className="grid gap-5 lg:grid-cols-2">
@@ -59,7 +54,7 @@ export function PlanView() {
                   return;
                 }
                 setCustomOpen(false);
-                act({ type: "SET_PACE", hoursPerWeek: Number(v) });
+                act({ type: "SET_PACE", area, hoursPerWeek: Number(v) });
               }}
               options={[
                 { value: "5", label: "5 h" },
@@ -85,7 +80,7 @@ export function PlanView() {
                     setCustomValue(e.target.value);
                     const n = Number(e.target.value);
                     if (Number.isFinite(n) && n >= PACE_MIN && n <= PACE_MAX)
-                      act({ type: "SET_PACE", hoursPerWeek: n });
+                      act({ type: "SET_PACE", area, hoursPerWeek: n });
                   }}
                 />
               </div>
@@ -93,8 +88,8 @@ export function PlanView() {
           </div>
           <SegmentedControl<PlanScope>
             label="Escopo"
-            value={app.plan.scope}
-            onChange={(scope) => act({ type: "SET_PLAN_OPTIONS", options: { scope } })}
+            value={planState.scope}
+            onChange={(scope) => act({ type: "SET_PLAN_OPTIONS", area, options: { scope } })}
             options={(Object.keys(SCOPE_LABEL) as PlanScope[]).map((s) => ({
               value: s,
               label: SCOPE_LABEL[s],
@@ -102,7 +97,7 @@ export function PlanView() {
           />
         </div>
         <div className="grid gap-4 sm:grid-cols-2">
-          <div className="grid gap-1.5">
+          <div className="grid content-start gap-1.5">
             <label htmlFor={`${id}-start`} className="label-mono">
               Data de início (opcional)
             </label>
@@ -110,10 +105,11 @@ export function PlanView() {
               id={`${id}-start`}
               type="date"
               className="input"
-              value={app.plan.startDate ?? ""}
+              value={planState.startDate ?? ""}
               onChange={(e) =>
                 act({
                   type: "SET_PLAN_OPTIONS",
+                  area,
                   options: {
                     startDate: /^\d{4}-\d{2}-\d{2}$/.test(e.target.value) ? e.target.value : null,
                   },
@@ -121,17 +117,19 @@ export function PlanView() {
               }
             />
           </div>
-          <div className="grid gap-1.5">
+          <div className="grid content-start gap-1.5">
             <label htmlFor={`${id}-focus`} className="label-mono">
               Priorizar trilha (opcional)
             </label>
             <select
               id={`${id}-focus`}
+              aria-describedby={`${id}-focus-help`}
               className="input"
-              value={app.plan.trackFocus ?? ""}
+              value={planState.trackFocus ?? ""}
               onChange={(e) =>
                 act({
                   type: "SET_PLAN_OPTIONS",
+                  area,
                   options: { trackFocus: (e.target.value || null) as TrackId | null },
                 })
               }
@@ -143,6 +141,13 @@ export function PlanView() {
                 </option>
               ))}
             </select>
+            <p id={`${id}-focus-help`} aria-live="polite" className="text-sm text-text-muted">
+              {!planState.trackFocus
+                ? "Adianta uma trilha e o que ela exige."
+                : focusInPlan
+                  ? "Os pré-requisitos desta trilha vêm junto, antes do resto."
+                  : "Esta trilha não tem tópico pendente neste escopo: escolha um escopo maior para ela entrar no plano."}
+            </p>
           </div>
         </div>
       </section>
@@ -166,7 +171,7 @@ export function PlanView() {
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
         <h2 className="text-2xl font-bold">Semanas</h2>
         <CopyButton
-          text={() => planToText(plan, content)}
+          text={() => planToText(plan, content, content.area.label)}
           label="Copiar plano"
           fallbackTitle="Copie o plano"
         />
@@ -208,7 +213,7 @@ export function PlanView() {
               {w.milestones.map((m) => (
                 <div key={m.phaseId} className="rounded-xl border border-primary/40 p-2 text-xs">
                   <p className="font-semibold text-primary-text">
-                    Marco: fim da {ix.phase.get(m.phaseId)?.code}
+                    Marco: fim de {ix.phase.get(m.phaseId)?.code}
                   </p>
                   {m.projectIds.length ? (
                     <p className="text-text-muted">

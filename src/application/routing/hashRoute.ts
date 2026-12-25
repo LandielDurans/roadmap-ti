@@ -1,49 +1,74 @@
-// Rotas por #hash simples (ADR 0006). Nunca "#/x" nem query.
-export type ViewId =
-  "inicio" | "roadmap" | "trilhas" | "projetos" | "carreira" | "glossario" | "plano" | "sobre";
-export const VIEW_IDS: readonly ViewId[] = [
-  "inicio",
-  "roadmap",
-  "trilhas",
-  "projetos",
-  "carreira",
-  "glossario",
-  "plano",
-  "sobre",
-];
+// Rotas por #hash simples (ADR 0006 e 0010). Nunca "#/x" nem query.
+//   #inicio            escolha de roadmap
+//   #<área>            página inicial da área          (#backend)
+//   #<área>-<tela>     tela da área                    (#ciber-plano)
+//   #sobre             sobre, dados e backup (site inteiro)
+//   #topico-<id> etc.  detalhe; a área sai do id
+// Links anteriores às áreas (#roadmap, #plano…) continuam valendo e abrem Hardware.
+import { AREA_VIEW_IDS, type AreaViewId } from "@/domain/content";
+import { AREA_IDS, type AreaId, DEFAULT_AREA } from "@/domain/ids";
+
+export type ViewId = "escolha" | "sobre" | AreaViewId;
 
 export type Route =
-  | { view: ViewId }
-  | { view: "roadmap"; topicId: string }
-  | { view: "projetos"; projectId: string }
-  | { view: "glossario"; termId: string }
-  | { view: "carreira"; questionId: string };
+  | { view: "escolha" }
+  | { view: "sobre" }
+  | { view: AreaViewId; area: AreaId }
+  | { view: "roadmap"; area: AreaId; topicId: string }
+  | { view: "projetos"; area: AreaId; projectId: string }
+  | { view: "glossario"; area: AreaId; termId: string }
+  | { view: "carreira"; area: AreaId; questionId: string };
 
+/** Área dona do id, ou null se o id não existe. */
 export interface RouteLookup {
-  topic(id: string): boolean;
-  project(id: string): boolean;
-  term(id: string): boolean;
-  question(id: string): boolean;
+  topic(id: string): AreaId | null;
+  project(id: string): AreaId | null;
+  term(id: string): AreaId | null;
+  question(id: string): AreaId | null;
 }
 
 const HASH_RE = /^#?([a-z0-9-]{1,120})$/;
-export const DEFAULT_ROUTE: Route = { view: "inicio" };
+export const DEFAULT_ROUTE: Route = { view: "escolha" };
+
+const isAreaView = (v: string): v is AreaViewId => (AREA_VIEW_IDS as readonly string[]).includes(v);
+
+/** Hash de uma tela da área. */
+export function areaHref(area: AreaId, view: AreaViewId = "inicio"): string {
+  return view === "inicio" ? `#${area}` : `#${area}-${view}`;
+}
+
+/** Todas as telas sem detalhe, por hash. Mapa fechado: nada é montado a partir do que foi digitado. */
+const VIEW_ROUTES: ReadonlyMap<string, Route> = new Map<string, Route>([
+  ["inicio", { view: "escolha" }],
+  ["sobre", { view: "sobre" }],
+  ...AREA_VIEW_IDS.filter((v) => v !== "inicio").map((view): [string, Route] => [
+    view,
+    { view, area: DEFAULT_AREA },
+  ]),
+  // "#backend-inicio" não é gerado pelo site, mas é o palpite natural de quem digita.
+  ...AREA_IDS.map((area): [string, Route] => [`${area}-inicio`, { view: "inicio", area }]),
+  ...AREA_IDS.flatMap((area) =>
+    AREA_VIEW_IDS.map((view): [string, Route] => [areaHref(area, view).slice(1), { view, area }]),
+  ),
+]);
 
 export function parseHash(hash: string, lookup: RouteLookup): Route {
   const m = HASH_RE.exec(hash.trim().toLowerCase());
   if (!m?.[1]) return DEFAULT_ROUTE;
   const key = m[1];
-  if ((VIEW_IDS as readonly string[]).includes(key)) return { view: key as ViewId };
-  const prefixed: [string, keyof RouteLookup, (id: string) => Route][] = [
-    ["topico-", "topic", (id) => ({ view: "roadmap", topicId: id })],
-    ["projeto-", "project", (id) => ({ view: "projetos", projectId: id })],
-    ["termo-", "term", (id) => ({ view: "glossario", termId: id })],
-    ["pergunta-", "question", (id) => ({ view: "carreira", questionId: id })],
+  const simple = VIEW_ROUTES.get(key);
+  if (simple) return simple;
+  const prefixed: [string, keyof RouteLookup, (id: string, area: AreaId) => Route][] = [
+    ["topico-", "topic", (id, area) => ({ view: "roadmap", area, topicId: id })],
+    ["projeto-", "project", (id, area) => ({ view: "projetos", area, projectId: id })],
+    ["termo-", "term", (id, area) => ({ view: "glossario", area, termId: id })],
+    ["pergunta-", "question", (id, area) => ({ view: "carreira", area, questionId: id })],
   ];
   for (const [prefix, kind, make] of prefixed) {
     if (key.startsWith(prefix)) {
       const id = key.slice(prefix.length);
-      return id && lookup[kind](id) ? make(id) : DEFAULT_ROUTE;
+      const area = id ? lookup[kind](id) : null;
+      return area ? make(id, area) : DEFAULT_ROUTE;
     }
   }
   return DEFAULT_ROUTE;
@@ -54,16 +79,6 @@ export function formatRoute(route: Route): string {
   if ("projectId" in route) return `#projeto-${route.projectId}`;
   if ("termId" in route) return `#termo-${route.termId}`;
   if ("questionId" in route) return `#pergunta-${route.questionId}`;
-  return `#${route.view}`;
+  if ("area" in route && isAreaView(route.view)) return areaHref(route.area, route.view);
+  return route.view === "sobre" ? "#sobre" : "#inicio";
 }
-
-export const VIEW_TITLES: Record<ViewId, string> = {
-  inicio: "Início",
-  roadmap: "Roadmap",
-  trilhas: "Trilhas",
-  projetos: "Projetos",
-  carreira: "Carreira & Entrevistas",
-  glossario: "Glossário",
-  plano: "Plano de estudo",
-  sobre: "Sobre e como usar",
-};

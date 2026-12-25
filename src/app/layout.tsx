@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { JetBrains_Mono, Manrope } from "next/font/google";
-import { PHASES } from "@/content/phases";
+import { AREAS } from "@/content";
+import { APP_NAME, APP_SUBTITLE } from "@/content/meta";
 import "./globals.css";
 
 const sans = Manrope({
@@ -14,13 +15,13 @@ const mono = JetBrains_Mono({
   variable: "--font-jetbrains",
 });
 
-const TITLE = "Roadmap TI: Hardware, Sistemas Embarcados & IA";
+const TITLE = `${APP_NAME}: ${APP_SUBTITLE}`;
 const SEARCH_SUMMARY =
-  "Roadmap interativo em português para estudar hardware, sistemas embarcados e IA na borda, do zero ao primeiro emprego. Organiza 11 fases e 8 trilhas com tópicos e subtópicos marcáveis, progresso salvo no próprio navegador, plano semanal, projetos de portfólio, perguntas de entrevista e glossário. Visual escuro com vidro em tons de roxo, azul e magenta.";
+  "Cinco roadmaps interativos em português, do zero ao avançado: hardware e sistemas embarcados; back-end com Java e IA; front-end com IA; IA na prática com Claude, skills, RAG, GraphRAG, agentes e modelos do zero; e cibersegurança. Cada um tem fases, trilhas, tópicos com subtópicos marcáveis, projetos de portfólio, perguntas de entrevista, glossário, cursos recomendados e plano semanal, com o progresso salvo no próprio navegador. Visual escuro, com cores e abas próprias em cada roadmap.";
 
 export const metadata: Metadata = {
   description:
-    "Roadmap interativo de hardware, sistemas embarcados e IA: fases, trilhas, projetos, perguntas de entrevista, glossário e plano semanal, com progresso salvo no navegador.",
+    "Cinco roadmaps interativos em português: hardware e embarcados, back-end com Java e IA, front-end com IA, IA na prática com Claude, RAG e GraphRAG, e cibersegurança. Progresso salvo no navegador.",
 };
 
 export const viewport: Viewport = {
@@ -40,19 +41,25 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <div style={{ padding: 24, maxWidth: 720, margin: "0 auto" }}>
             <h1>{TITLE}</h1>
             <p>
-              Este roadmap é interativo e precisa de JavaScript para marcar progresso, filtrar e
-              montar o plano. Ative o JavaScript para usar. Resumo das fases:
+              Os roadmaps são interativos e precisam de JavaScript para marcar progresso, filtrar e
+              montar o plano. Ative o JavaScript para usar. Resumo do conteúdo:
             </p>
-            <ol>
-              {PHASES.map((p) => (
-                <li key={p.id}>
-                  <strong>
-                    {p.code} · {p.title}
-                  </strong>
-                  : {p.description}
-                </li>
-              ))}
-            </ol>
+            {AREAS.map(({ area, phases }) => (
+              <section key={area.id}>
+                <h2>{area.label}</h2>
+                <p>{area.summary}</p>
+                <ol>
+                  {phases.map((p) => (
+                    <li key={p.id}>
+                      <strong>
+                        {p.code} · {p.title}
+                      </strong>
+                      : {p.description}
+                    </li>
+                  ))}
+                </ol>
+              </section>
+            ))}
           </div>
         </noscript>
         {children}

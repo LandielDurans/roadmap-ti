@@ -6,8 +6,10 @@ import {
   PACE_MAX,
   PACE_MIN,
   type ProjectProgress,
+  planOf,
   sortedUnique,
   type TopicProgress,
+  withPlan,
 } from "@/domain/state";
 import type { Action, PersistenceStatus } from "./actions";
 
@@ -131,15 +133,17 @@ export function appReducer(app: AppStateV2, action: Action): AppStateV2 {
     case "SET_PACE": {
       const h = Math.round(action.hoursPerWeek);
       if (!Number.isFinite(h) || h < PACE_MIN || h > PACE_MAX) return app;
-      return { ...app, updatedAt: action.now, plan: { ...app.plan, hoursPerWeek: h } };
+      const plan = { ...planOf(app, action.area), hoursPerWeek: h };
+      return withPlan({ ...app, updatedAt: action.now }, action.area, plan);
     }
     case "SET_PLAN_OPTIONS": {
-      const plan = { ...app.plan, ...action.options };
+      const current = planOf(app, action.area);
+      const plan = { ...current, ...action.options };
       const h = Math.round(plan.hoursPerWeek);
       plan.hoursPerWeek = Number.isFinite(h)
         ? Math.min(PACE_MAX, Math.max(PACE_MIN, h))
-        : app.plan.hoursPerWeek;
-      return { ...app, updatedAt: action.now, plan };
+        : current.hoursPerWeek;
+      return withPlan({ ...app, updatedAt: action.now }, action.area, plan);
     }
     case "REPLACE_STATE":
       return action.state;
