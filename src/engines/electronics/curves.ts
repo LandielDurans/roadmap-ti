@@ -270,8 +270,8 @@ export function charts(e: CircuitExercise, values: Readonly<Record<string, numbe
               : []),
           ],
           guides: [
-            { axis: "y", at: 0.7 * c.vdd, label: "lê 1 acima daqui" },
-            { axis: "y", at: 0.3 * c.vdd, label: "lê 0 abaixo daqui" },
+            { axis: "y", at: 0.7 * c.vdd, label: "lê 1 acima" },
+            { axis: "y", at: 0.3 * c.vdd, label: "lê 0 abaixo" },
           ],
           // O cruzamento de 70% precisa cair dentro desta janela, contada a partir dos 30%.
           zone: t1 <= end ? { axis: "x", from: t1, to: Math.min(end, t1 + goal) } : undefined,

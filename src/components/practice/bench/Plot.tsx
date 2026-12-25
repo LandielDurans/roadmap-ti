@@ -132,7 +132,10 @@ export function Plot({ chart }: { chart: Chart }) {
           ) : null}
           {chart.marks.map((m) => {
             const left = px(m.x) > PAD.left + w * 0.6;
-            const low = py(m.y) < PAD.top + 22;
+            // Embaixo quando falta espaço em cima ou quando a guia já escreveu ali.
+            const low =
+              py(m.y) < PAD.top + 22 ||
+              chart.guides?.some((g) => g.axis === "y" && Math.abs(py(g.at) - py(m.y)) < 12);
             return (
               <g key={`${m.label}-${m.y}`} className="bench-mark">
                 <circle cx={px(m.x)} cy={py(m.y)} r={5} />
