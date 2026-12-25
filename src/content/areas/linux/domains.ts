@@ -40,6 +40,7 @@ export const DOMAINS: readonly string[] = [
   "strace.io", // Site oficial do strace.
   "podman.io", // Site oficial do Podman.
   "opencontainers.org", // Open Container Initiative: especificações de imagem e execução.
+  "openprinting.github.io", // OpenPrinting: projeto que mantém o CUPS, com o manual oficial.
   "kubernetes.io", // Documentação oficial do Kubernetes.
   "libvirt.org", // Documentação oficial do libvirt.
   "linux-kvm.org", // Projeto KVM.
