@@ -79,25 +79,29 @@ export function StationPanel({
           </button>
         </div>
       </div>
-      <ol className="panel-stops" style={{ "--half": half } as React.CSSProperties}>
-        {stops.map((s, i) => (
-          <li
-            key={s.id}
-            data-state={s.state}
-            data-break={i === half - 1 ? "" : undefined}
-            style={{ "--i": i } as React.CSSProperties}
-          >
-            <a href={s.href} className="stop" data-next={s === next ? "" : undefined}>
-              <StopMark state={s.state} />
-              <span className="stop-text">
-                <RichText text={s.title} />
-                {details ? <span className="stop-meta">{s.meta}</span> : null}
-              </span>
-              <span className="sr-only">, {STOP_STATE[s.state]}</span>
-            </a>
-          </li>
-        ))}
-      </ol>
+      {stops.length === 0 ? (
+        <p className="panel-text">Nenhum tópico desta fase passa nos filtros.</p>
+      ) : (
+        <ol className="panel-stops" style={{ "--half": half } as React.CSSProperties}>
+          {stops.map((s, i) => (
+            <li
+              key={s.id}
+              data-state={s.state}
+              data-break={i === half - 1 ? "" : undefined}
+              style={{ "--i": i } as React.CSSProperties}
+            >
+              <a href={s.href} className="stop" data-next={s === next ? "" : undefined}>
+                <StopMark state={s.state} />
+                <span className="stop-text">
+                  <RichText text={s.title} />
+                  {details ? <span className="stop-meta">{s.meta}</span> : null}
+                </span>
+                <span className="sr-only">, {STOP_STATE[s.state]}</span>
+              </a>
+            </li>
+          ))}
+        </ol>
+      )}
       <div id={`${base}-d`} className="panel-details" hidden={!details}>
         <p className="panel-hours">{station.meta}</p>
         {station.note ? <p>{station.note}</p> : null}

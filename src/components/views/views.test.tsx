@@ -283,6 +283,10 @@ describe("views", () => {
     const lit = document.querySelectorAll(".map-station:not([data-dim])");
     expect(lit).toHaveLength(1);
     expect(lit[0]).toHaveAccessibleName(new RegExp(`^${site.phases.at(-1)?.code}: `));
+    // Abrir uma fase apagada explica o vazio, sem trocar o mapa por uma tela de erro.
+    await user.click(document.querySelector(".map-station[data-dim]") as HTMLElement);
+    expect(screen.getByText("Nenhum tópico desta fase passa nos filtros.")).toBeInTheDocument();
+    await user.keyboard("{Escape}");
     await user.click(screen.getByRole("radio", { name: "Lista" }));
     expect(screen.getAllByRole("table")).toHaveLength(1);
     expect(document.querySelectorAll("tbody tr")).toHaveLength(1);

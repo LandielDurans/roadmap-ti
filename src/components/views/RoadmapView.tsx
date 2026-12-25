@@ -172,7 +172,7 @@ export function RoadmapView() {
         </div>
       </section>
 
-      {active && visible.length === 0 ? (
+      {active && (mode === "mapa" ? matching : visible).length === 0 ? (
         <EmptyState title="Nenhum tópico com esses filtros">
           <button type="button" className="btn mt-2" onClick={clear}>
             Limpar filtros
