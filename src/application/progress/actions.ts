@@ -20,6 +20,17 @@ export type Action =
       subtopicIds: readonly SubtopicId[];
       now: string;
     }
+  | {
+      /** Marca ou desmarca de uma vez os subtópicos de um capítulo. */
+      type: "SET_SUBTOPICS";
+      topicId: TopicId;
+      ids: readonly SubtopicId[];
+      checked: boolean;
+      /** Todos os subtópicos do tópico: com todos marcados, ele fica concluído. */
+      subtopicIds: readonly SubtopicId[];
+      now: string;
+    }
+  | { type: "SOLVE_EXERCISE"; topicId: TopicId; exerciseId: string; now: string }
   | { type: "SET_TOPIC_NOTES"; topicId: TopicId; notes: string; now: string }
   | { type: "SET_PROJECT_STATUS"; projectId: ProjectId; status: TopicStatus; now: string }
   | { type: "TOGGLE_PROJECT_DELIVERABLE"; projectId: ProjectId; deliverableId: string; now: string }
