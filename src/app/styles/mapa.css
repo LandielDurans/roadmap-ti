@@ -681,8 +681,8 @@
       opacity: 0.6;
     }
   }
-  /* Fora da tela, nada anima. */
-  .map[data-live="false"][data-mode] * {
+  /* Fora da tela, nada fica em laço. As entradas, que acabam sozinhas, terminam. */
+  .map[data-live="false"][data-mode] :not(.map-companion, .map-panel, li) {
     animation-play-state: paused;
   }
 }

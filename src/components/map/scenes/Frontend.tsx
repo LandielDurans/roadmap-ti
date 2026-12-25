@@ -199,12 +199,14 @@ function shapes(geo: Geometry): ReactNode[] {
 }
 
 /** Ponta da caneta: já saiu da estação atual e começa o próximo traço. */
-const REACH = 0.42;
+const reach = (geo: Geometry) => (geo.mode === "coluna" ? 0.62 : 0.42);
 function nib(p: SceneProps): Pt {
   const { geo, current, finished } = p;
   const link = finished ? undefined : geo.links[current];
-  if (link) return along(link, REACH);
+  if (link) return along(link, reach(geo));
   const last = geo.points.at(-1) ?? { x: 0, y: 0 };
+  // Na coluna o rótulo fica ao lado: a caneta descansa embaixo da estação.
+  if (geo.mode === "coluna") return { x: last.x + 4, y: last.y + geo.size * 0.88 };
   return { x: last.x + geo.size * 0.5, y: last.y };
 }
 
@@ -242,7 +244,7 @@ function Backdrop(p: SceneProps) {
             pathLength={1}
             stroke={ROSE}
             strokeWidth={thick}
-            strokeDasharray={`${REACH} 2`}
+            strokeDasharray={`${reach(geo)} 2`}
           />
         ) : null}
       </g>

@@ -325,12 +325,10 @@ function virusAt(p: SceneProps): Pt & { size: number } {
   const link = finished ? undefined : geo.links[current];
   const last = geo.points[finished ? geo.points.length - 1 : current] ?? { x: 0, y: 0 };
   if (!link) {
-    // No pote (ou encurralado na última sala), do lado de dentro da planta.
-    const row = geo.rows.at(-1);
-    const side = geo.mode === "coluna" ? 1 : row?.dir === 1 ? 1 : -1;
-    const far = geo.size / 2 + size * 0.55;
-    if (geo.mode === "coluna") return { x: inside(last.x), y: last.y + far + 6, size };
-    return { x: inside(last.x + side * far), y: last.y, size };
+    // No pote (ou encurralado na última sala), do lado de dentro da planta e longe do rótulo.
+    if (geo.mode === "coluna") return { x: geo.width - 38, y: last.y + 14, size: 52 };
+    const side = geo.rows.at(-1)?.dir ?? 1;
+    return { x: inside(last.x + side * (geo.size / 2 + size * 0.55)), y: last.y, size };
   }
   const at = along(link, 0.5);
   if (geo.mode === "coluna") return { x: inside(at.x + size * 0.86), y: at.y, size };
