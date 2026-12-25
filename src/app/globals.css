@@ -881,7 +881,7 @@
   }
 
   /* Troca de roadmap: cada item usa as cores e o canto da própria área (data-area no item).
-     No celular as colunas seguem o rótulo: com larguras iguais, seis nomes não cabem em 360px. */
+     No celular as colunas seguem o rótulo; abaixo de 390px, seis nomes só cabem em duas linhas. */
   .area-switch {
     display: grid;
     grid-template-columns: repeat(6, auto);
@@ -915,6 +915,16 @@
   }
   .pill-full {
     display: none;
+  }
+  @media (max-width: 389px) {
+    .area-switch {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+    .area-pill {
+      flex-direction: row;
+      gap: 5px;
+      min-height: 44px;
+    }
   }
   .area-pill:hover {
     border-color: var(--color-primary);
@@ -959,6 +969,12 @@
       padding: 4px 2px;
       letter-spacing: -0.02em;
     }
+    .sidebar .pill-short {
+      display: block;
+    }
+    .sidebar .pill-full {
+      display: none;
+    }
   }
 
   .bottom-nav {
@@ -999,6 +1015,22 @@
   .bottom-nav [aria-current="page"] {
     color: #fff;
     background: var(--nav-active);
+  }
+  /* Abaixo de 360px os seis roadmaps da tela de escolha não cabem inteiros numa linha só. */
+  @media (max-width: 359px) {
+    body:has(.bottom-nav > [data-area]) {
+      --bottom-nav-h: 112px;
+    }
+    .bottom-nav:has(> [data-area]) {
+      grid-auto-flow: row;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 4px;
+    }
+    .bottom-nav > a[data-area] {
+      flex-direction: row;
+      gap: 5px;
+      min-height: 44px;
+    }
   }
 
   .glow-mesh {
@@ -2318,7 +2350,7 @@
     border-color: var(--color-primary);
   }
   :root[data-area="linux"] .btn-primary:hover {
-    background: #fde047;
+    background: var(--color-primary-text);
   }
   /* Lasca de gelo: dois cantos inteiros e dois quebrados. */
   :root[data-area="linux"] :is(.side-tab, .view-icon, .btn-primary) {
