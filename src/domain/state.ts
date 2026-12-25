@@ -1,5 +1,13 @@
 // Estado v2 (ADR 0004). Progresso por conjunto de ids; a chave v1 é somente leitura.
-import type { ChecklistItemId, ProjectId, QuestionId, SubtopicId, TopicId, TrackId } from "./ids";
+import type {
+  AreaId,
+  ChecklistItemId,
+  ProjectId,
+  QuestionId,
+  SubtopicId,
+  TopicId,
+  TrackId,
+} from "./ids";
 
 export const STORAGE_KEY_V2 = "roadmap_ti_2026_state_v2";
 export const STORAGE_KEY_V2_BACKUP = "roadmap_ti_2026_state_v2_backup";
@@ -61,7 +69,10 @@ export interface AppStateV2 {
   version: 2;
   createdAt: string;
   updatedAt: string;
+  /** Plano da área Hardware (nasceu antes das áreas). */
   plan: PlanState;
+  /** Planos das outras áreas (ADR 0010). Ausente até a pessoa mexer num deles. */
+  areaPlans?: Partial<Record<Exclude<AreaId, "hardware">, PlanState>>;
   /** Só entradas tocadas (sem criação preguiçosa no render). */
   topics: Record<TopicId, TopicProgress>;
   projects: Record<ProjectId, ProjectProgress>;
@@ -77,6 +88,17 @@ export const DEFAULT_PLAN: Readonly<PlanState> = Object.freeze({
   startDate: null,
   trackFocus: null,
 });
+
+/** Plano da área; o padrão (congelado) quando a pessoa ainda não mexeu nele. */
+export function planOf(app: AppStateV2, area: AreaId): Readonly<PlanState> {
+  return area === "hardware" ? app.plan : (app.areaPlans?.[area] ?? DEFAULT_PLAN);
+}
+
+export function withPlan(app: AppStateV2, area: AreaId, plan: PlanState): AppStateV2 {
+  return area === "hardware"
+    ? { ...app, plan }
+    : { ...app, areaPlans: { ...app.areaPlans, [area]: plan } };
+}
 
 /** Fonte única do estado padrão (carga sem dados, reset e base da migração). */
 export function createDefaultState(now: string): AppStateV2 {

@@ -52,14 +52,13 @@ function addDays(iso: string, days: number): string | null {
   return d.toISOString().slice(0, 10);
 }
 
-const phaseNum = (p: string) => Number(p.replace("fase-", ""));
-
 export function buildWeeklyPlan(
   content: ContentBundle,
   state: AppStateV2,
   options: PlanOptions,
 ): WeeklyPlan {
   const byId = new Map(content.topics.map((t) => [t.id, t]));
+  const phaseIndex = new Map(content.phases.map((p, i) => [p.id, i]));
   const isDone = (t: Topic) => topicCompletion(t, state) >= 1;
 
   // 1–2) escopo + pré-requisitos não concluídos (recursivo)
@@ -84,14 +83,30 @@ export function buildWeeklyPlan(
     return true;
   });
 
-  // 3) ordenação topológica (Kahn) com desempate (foco, fase, ordem)
+  // 3) ordenação topológica (Kahn) com desempate (foco e o que ele exige, fase, ordem)
   const pendingIds = new Set(pending.map((t) => t.id));
   const indegree = new Map<TopicId, number>();
   for (const t of pending)
     indegree.set(t.id, t.prerequisites.filter((p) => pendingIds.has(p)).length);
+  // O foco puxa junto o que a trilha exige: sem os pré-requisitos, ela ficaria travada até o fim.
+  const neededByFocus = new Set<TopicId>();
+  const need = (t: Topic) => {
+    for (const pre of t.prerequisites) {
+      const p = pendingIds.has(pre) && !neededByFocus.has(pre) ? byId.get(pre) : undefined;
+      if (!p) continue;
+      neededByFocus.add(p.id);
+      need(p);
+    }
+  };
+  if (options.trackFocus) for (const t of pending) if (t.track === options.trackFocus) need(t);
+  const focusRank = (t: Topic) => {
+    if (!options.trackFocus) return 0;
+    if (t.track === options.trackFocus) return 0;
+    return neededByFocus.has(t.id) ? 1 : 2;
+  };
   const key = (t: Topic) => [
-    options.trackFocus && t.track === options.trackFocus ? 0 : 1,
-    phaseNum(t.phase),
+    focusRank(t),
+    phaseIndex.get(t.phase) ?? content.phases.length,
     t.order,
   ];
   const cmp = (a: Topic, b: Topic) => {
@@ -181,13 +196,13 @@ function fmtHours(h: number): string {
 }
 
 /** Texto do plano para "Copiar" (sem formatação especial). */
-export function planToText(plan: WeeklyPlan, content: ContentBundle): string {
+export function planToText(plan: WeeklyPlan, content: ContentBundle, areaLabel: string): string {
   const title = new Map(content.topics.map((t) => [t.id, t.title.replace(/`/g, "")]));
   const phase = new Map(content.phases.map((p) => [p.id, `${p.code} · ${p.title}`]));
   const project = new Map(content.projects.map((p) => [p.id, p.title.replace(/`/g, "")]));
   const o = plan.options;
   const lines = [
-    "Plano de estudo — Roadmap TI (Hardware, Sistemas Embarcados & IA)",
+    `Plano de estudo — Roadmap TI (${areaLabel})`,
     `Ritmo: ${o.hoursPerWeek} h/semana · Escopo: ${o.scope} · Revisão: ${Math.round(o.reviewShare * 100)}% do tempo`,
     `${plan.weeks.length} semanas · ${fmtHours(plan.totalStudyHours)} de estudo · ${plan.skippedDone} tópico(s) já concluído(s) fora do plano`,
     "",

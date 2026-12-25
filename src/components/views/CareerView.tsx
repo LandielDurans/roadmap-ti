@@ -5,15 +5,15 @@ import {
   useProgress,
   useProgressActions,
 } from "@/application/progress/ProgressProvider";
-import { Disclosure, SegmentedControl, Tabs } from "@/components/ui/Controls";
+import { Disclosure, EmptyState, SegmentedControl, Tabs } from "@/components/ui/Controls";
 import { Icon } from "@/components/ui/icons";
 import { plain, RichText } from "@/components/ui/RichText";
 import { useIndexes } from "@/components/useIndexes";
 import { CHECKLIST_GROUPS } from "@/content/checklist";
-import { QUESTION_CATEGORIES } from "@/content/interview";
 import type { QuestionCategory } from "@/domain/content";
 import type { Confidence } from "@/domain/state";
-import { ViewHeader } from "./shared";
+import { CoursesSection } from "./CoursesSection";
+import { AreaViewHeader } from "./shared";
 
 const CONFIDENCE_LABEL: Record<Confidence, string> = {
   "nao-vista": "Não vista",
@@ -27,7 +27,13 @@ export function CareerView({ questionId }: { questionId?: string }) {
   const { act } = useProgressActions();
   const ix = useIndexes();
   const target = questionId ? content.questions.find((q) => q.id === questionId) : undefined;
-  const [cat, setCat] = useState<QuestionCategory>(target?.category ?? "c-memoria");
+  // Categoria sem pergunta não vira aba vazia.
+  const categories = content.questionCategories.filter((c) =>
+    content.questions.some((q) => q.category === c.id),
+  );
+  const [cat, setCat] = useState<QuestionCategory | undefined>(
+    target?.category ?? categories[0]?.id,
+  );
 
   useEffect(() => {
     if (!target) return;
@@ -44,10 +50,16 @@ export function CareerView({ questionId }: { questionId?: string }) {
 
   return (
     <div className="grid gap-10">
-      <ViewHeader title="Carreira & Entrevistas" eyebrow="Cargos · checklist · perguntas">
-        Cargos de entrada na área, o que estudar e mostrar para cada um, um checklist de currículo e
-        portfólio, e {content.questions.length} perguntas de entrevista com resposta comentada.
-      </ViewHeader>
+      <AreaViewHeader
+        view="carreira"
+        eyebrow={[
+          `${content.roles.length} cargos`,
+          content.courses.length ? `${content.courses.length} cursos e certificações` : "",
+          `${content.questions.length} perguntas`,
+        ]
+          .filter(Boolean)
+          .join(" · ")}
+      />
 
       <section aria-labelledby="career-roles" className="grid gap-4">
         <h2 id="career-roles" className="text-2xl font-bold">
@@ -103,6 +115,8 @@ export function CareerView({ questionId }: { questionId?: string }) {
         </ul>
       </section>
 
+      <CoursesSection courses={content.courses} />
+
       <section aria-labelledby="career-checklist" className="grid gap-4">
         <h2 id="career-checklist" className="text-2xl font-bold">
           Checklist de currículo e portfólio
@@ -154,76 +168,80 @@ export function CareerView({ questionId }: { questionId?: string }) {
         <p className="text-sm text-text-muted">
           Responda em voz alta antes de abrir a resposta. Marque sua confiança para revisar depois.
         </p>
-        <Tabs
-          label="Categorias de perguntas"
-          value={cat}
-          onChange={setCat}
-          tabs={QUESTION_CATEGORIES.map((c) => ({
-            id: c.id,
-            label: `${c.label} (${content.questions.filter((q) => q.category === c.id).length})`,
-          }))}
-        >
-          <ul className="grid gap-3">
-            {questions.map((q) => (
-              <li
-                key={q.id}
-                id={`pergunta-${q.id}`}
-                className={`grid gap-2 ${target?.id === q.id ? "rounded-2xl ring-2 ring-primary" : ""}`}
-              >
-                <Disclosure
-                  defaultOpen={target?.id === q.id}
-                  summary={
-                    <span className="grid gap-1">
-                      <span className="label-mono">
-                        {q.level === "junior" ? "Júnior" : "Pleno"}
-                      </span>
-                      <RichText text={q.question} />
-                    </span>
-                  }
+        {cat ? (
+          <Tabs
+            label="Categorias de perguntas"
+            value={cat}
+            onChange={setCat}
+            tabs={categories.map((c) => ({
+              id: c.id,
+              label: `${c.label} (${content.questions.filter((q) => q.category === c.id).length})`,
+            }))}
+          >
+            <ul className="grid gap-3">
+              {questions.map((q) => (
+                <li
+                  key={q.id}
+                  id={`pergunta-${q.id}`}
+                  className={`grid gap-2 ${target?.id === q.id ? "rounded-2xl ring-2 ring-primary" : ""}`}
                 >
-                  <div className="grid gap-3">
-                    {q.answer.map((para) => (
-                      <p key={para}>
-                        <RichText text={para} />
-                      </p>
-                    ))}
-                    {q.followUps.length ? (
-                      <div>
-                        <p className="label-mono mb-1">Perguntas de acompanhamento</p>
-                        <ul className="grid list-disc gap-1 pl-5">
-                          {q.followUps.map((f) => (
-                            <li key={f}>
-                              <RichText text={f} />
-                            </li>
-                          ))}
-                        </ul>
-                      </div>
-                    ) : null}
-                    <div className="flex flex-wrap gap-2">
-                      {q.topicIds.map((id) => (
-                        <a key={id} href={`#topico-${id}`} className="btn">
-                          {plain(ix.topic.get(id)?.title ?? id)}
-                        </a>
+                  <Disclosure
+                    defaultOpen={target?.id === q.id}
+                    summary={
+                      <span className="grid gap-1">
+                        <span className="label-mono">
+                          {q.level === "junior" ? "Júnior" : "Pleno"}
+                        </span>
+                        <RichText text={q.question} />
+                      </span>
+                    }
+                  >
+                    <div className="grid gap-3">
+                      {q.answer.map((para) => (
+                        <p key={para}>
+                          <RichText text={para} />
+                        </p>
                       ))}
+                      {q.followUps.length ? (
+                        <div>
+                          <p className="label-mono mb-1">Perguntas de acompanhamento</p>
+                          <ul className="grid list-disc gap-1 pl-5">
+                            {q.followUps.map((f) => (
+                              <li key={f}>
+                                <RichText text={f} />
+                              </li>
+                            ))}
+                          </ul>
+                        </div>
+                      ) : null}
+                      <div className="flex flex-wrap gap-2">
+                        {q.topicIds.map((id) => (
+                          <a key={id} href={`#topico-${id}`} className="btn">
+                            {plain(ix.topic.get(id)?.title ?? id)}
+                          </a>
+                        ))}
+                      </div>
                     </div>
-                  </div>
-                </Disclosure>
-                <SegmentedControl<Confidence>
-                  label={`Confiança: ${plain(q.question).slice(0, 60)}`}
-                  hideLabel
-                  value={app.questions[q.id] ?? "nao-vista"}
-                  onChange={(level) =>
-                    act({ type: "SET_QUESTION_CONFIDENCE", questionId: q.id, level })
-                  }
-                  options={(Object.keys(CONFIDENCE_LABEL) as Confidence[]).map((c) => ({
-                    value: c,
-                    label: CONFIDENCE_LABEL[c],
-                  }))}
-                />
-              </li>
-            ))}
-          </ul>
-        </Tabs>
+                  </Disclosure>
+                  <SegmentedControl<Confidence>
+                    label={`Confiança: ${plain(q.question).slice(0, 60)}`}
+                    hideLabel
+                    value={app.questions[q.id] ?? "nao-vista"}
+                    onChange={(level) =>
+                      act({ type: "SET_QUESTION_CONFIDENCE", questionId: q.id, level })
+                    }
+                    options={(Object.keys(CONFIDENCE_LABEL) as Confidence[]).map((c) => ({
+                      value: c,
+                      label: CONFIDENCE_LABEL[c],
+                    }))}
+                  />
+                </li>
+              ))}
+            </ul>
+          </Tabs>
+        ) : (
+          <EmptyState title="As perguntas deste roadmap ainda vão chegar" />
+        )}
       </section>
     </div>
   );
