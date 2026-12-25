@@ -681,7 +681,7 @@ add("math.h", "double modf(double x, double *i)", (m, a, c) => {
 add("assert.h", "void __assert_fail(const char *e, int line, const char *fn)", (m, a, c) => {
   const text = m.text(a[0] as number, c.loc);
   throw new Fault(
-    `O \`assert\` falhou: \`${text}\` é falso.`,
+    `O \`assert\` falhou: \`${text}\` é falso neste ponto, e o programa para aqui de propósito.`,
     `main.c:${a[1]}: ${m.text(a[2] as number, c.loc)}: Assertion \`${text}' failed.`,
     c.loc,
   );
@@ -708,5 +708,63 @@ add("stdarg.h", "char *__builtin_va_start(void)", () => 0);
 add("stdarg.h", "char *__builtin_va_copy(char *ap)", (m, a, c) =>
   m.copyArgs(a[0] as number, c.loc),
 );
+for (const [suf, t, bits] of [
+  ["", "unsigned", 32],
+  ["ll", "unsigned long long", 64],
+] as const) {
+  const text = (v: unknown) => BigInt.asUintN(bits, BigInt(v as number)).toString(2);
+  add(
+    "",
+    `int __builtin_popcount${suf}(${t} x)`,
+    (_m, a) => text(a[0]).replace(/0/g, "").length,
+    2,
+  );
+  add(
+    "",
+    `int __builtin_parity${suf}(${t} x)`,
+    (_m, a) => text(a[0]).replace(/0/g, "").length & 1,
+    2,
+  );
+  for (const k of ["clz", "ctz"])
+    add(
+      "",
+      `int __builtin_${k}${suf}(${t} x)`,
+      (_m, a, c) => {
+        if (!a[0])
+          throw new Fault(
+            `\`__builtin_${k}(0)\` é comportamento indefinido: confira se o valor não é zero antes.`,
+            `runtime error: passing zero to ${k}(), which is not a valid argument`,
+            c.loc,
+          );
+        const b = text(a[0]);
+        return k === "clz" ? bits - b.length : b.length - 1 - b.lastIndexOf("1");
+      },
+      2,
+    );
+}
+for (const [n, t] of [
+  [16, "unsigned short"],
+  [32, "unsigned"],
+  [64, "unsigned long long"],
+] as const)
+  add(
+    "",
+    `${t} __builtin_bswap${n}(${t} x)`,
+    (_m, a) => {
+      let r = 0n;
+      for (let v = BigInt(a[0] as number), i = 0; i < n; i += 8, v >>= 8n)
+        r = (r << 8n) | (v & 255n);
+      return norm(r, false);
+    },
+    2,
+  );
+add("", "long __builtin_expect(long x, long v)", (_m, a) => a[0], 0);
+add("", "void __builtin_unreachable(void)", (_m, _a, c) => {
+  throw new Fault(
+    "O programa chegou num ponto marcado como impossível (`__builtin_unreachable`).",
+    "runtime error: execution reached an unreachable program point",
+    c.loc,
+  );
+});
 /** Só nos testes: bytes de `malloc` que ainda não foram liberados. */
 add("teste", "long heap_em_uso(void)", (m) => m.leaked().bytes);

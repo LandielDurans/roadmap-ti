@@ -367,6 +367,7 @@ export class Preprocessor {
       col: at.col,
       from: at.from,
       hide: uni(t.hide, hide),
+      mac: t.mac ?? { name: at.s, line: t.line, col: t.col, from: t.from },
     });
     const own = (list: Tok[], sp: boolean) =>
       list.map((t, i) => ({ ...t, sp: i ? t.sp : sp, hide: uni(t.hide, hide) }));
