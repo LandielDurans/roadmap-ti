@@ -1,25 +1,30 @@
 "use client";
-// Busca global como combobox ARIA (setas, Enter, Esc). Até 20 resultados tipados.
+// Busca global como combobox ARIA (setas, Enter, Esc). Até 20 resultados de todos os roadmaps,
+// com a área no rótulo e a área ativa primeiro.
 import { useId, useMemo, useRef, useState } from "react";
 import { normalize } from "@/application/search/normalize";
-import { buildSearchIndex, search } from "@/application/search/searchIndex";
 import { Icon } from "@/components/ui/icons";
-import type { ContentBundle } from "@/domain/content";
+import type { SiteContent } from "@/domain/content";
+import type { AreaId } from "@/domain/ids";
+import { createSiteSearch } from "./siteSearch";
 
 export function GlobalSearch({
-  content,
+  site,
+  area,
   onNavigate,
 }: {
-  content: ContentBundle;
+  site: SiteContent;
+  /** Área ativa: os resultados dela vêm primeiro. */
+  area: AreaId | null;
   onNavigate: (href: string) => void;
 }) {
-  const index = useMemo(() => buildSearchIndex(content), [content]);
+  const searchSite = useMemo(() => createSiteSearch(site), [site]);
   const [query, setQuery] = useState("");
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState(0);
   const listId = useId();
   const inputRef = useRef<HTMLInputElement>(null);
-  const results = useMemo(() => search(index, query), [index, query]);
+  const results = useMemo(() => searchSite(query, area), [searchSite, query, area]);
   const show = open && normalize(query).length >= 2;
 
   const go = (href: string) => {
@@ -44,8 +49,8 @@ export function GlobalSearch({
         aria-activedescendant={show && results[active] ? `${listId}-opt-${active}` : undefined}
         autoComplete="off"
         spellCheck={false}
-        placeholder="Buscar no roadmap"
-        className="input rounded-full pr-11 pl-4"
+        placeholder="Buscar em tudo"
+        className="input rounded-pill pr-11 pl-4"
         value={query}
         onChange={(e) => {
           setQuery(e.target.value);
@@ -94,7 +99,9 @@ export function GlobalSearch({
               onMouseEnter={() => setActive(i)}
               onClick={() => go(r.href)}
             >
-              <span className="min-w-0 truncate">{r.title}</span>
+              <span className="min-w-0 truncate" title={r.title}>
+                {r.title}
+              </span>
               <span className="label-mono flex-none">{r.hint}</span>
             </div>
           ))}

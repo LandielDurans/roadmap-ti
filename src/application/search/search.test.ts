@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { filterTopics } from "@/application/filters/filters";
+import { CONTENT } from "@/content";
 import type { ContentBundle } from "@/domain/content";
 import { createDefaultState } from "@/domain/state";
 import { normalize } from "./normalize";
@@ -73,8 +74,7 @@ describe("busca", () => {
 });
 
 describe("busca no conteúdo real", () => {
-  it("<stdint.h> e termos sem acento são encontrados", async () => {
-    const { CONTENT } = await import("@/content");
+  it("<stdint.h> e termos sem acento são encontrados", () => {
     const idx = buildSearchIndex(CONTENT);
     expect(search(idx, "stdint.h").map((r) => r.id)).toContain("c-para-embarcados");
     expect(search(idx, "eletronica").length).toBeGreaterThan(0);

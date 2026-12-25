@@ -3,6 +3,43 @@
 Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e versionamento
 [SemVer](https://semver.org/lang/pt-BR/).
 
+## [Não lançado]
+
+O site deixa de ser só de Hardware e passa a ter cinco roadmaps. Contagens por roadmap no
+[README](README.md#o-que-tem-dentro); decisões no [ADR 0010](docs/adr/0010-multiplas-areas.md).
+
+### Adicionado
+
+- Quatro roadmaps completos, com 269 tópicos novos (346 no total, 5.746 h estimadas): Back-end Java & IA,
+  Front-end com IA, IA na prática (Claude, RAG & GraphRAG) e Cibersegurança.
+- Tela de escolha de roadmap e identidade própria em cada um: abas, cores, ilustração e linha do tempo.
+- Roadmap de IA em três camadas (Usar, Construir e Modelos por dentro), com um bloco de skills cirúrgicas
+  e economia de tokens.
+- Cursos e certificações na tela de carreira: 96 itens, com custo, idioma, nível e ressalva, e filtros.
+  Hardware ainda não tem cursos.
+- Plano semanal próprio em cada roadmap.
+- Prévia da importação mostra, por roadmap, o progresso que será perdido.
+- Lista gravada dos ids que o progresso salva (`src/content/saved-ids.json`): um teste falha se algum
+  sumir ou mudar de nome. `npm run ids:freeze` acrescenta os novos.
+
+### Alterado
+
+- O progresso de Hardware continua como estava: mesmos ids, mesmo plano e mesma migração da v1.
+- `#inicio` abre a escolha de roadmap. Os outros links antigos continuam valendo e abrem Hardware.
+- A busca global procura em todos os roadmaps, com o atual primeiro.
+- Item de progresso desconhecido, guardado à parte, volta ao lugar quando passa a existir. Isso cobre a
+  aba antiga aberta e a volta temporária à 2.0.0, menos o ritmo e as opções do plano (ADR 0010).
+- Limite de importação de 1 MB para 16 MB.
+- `npm run check` se recusa a rodar com variáveis de teste parcial no ambiente.
+- `scripts/check-links.mjs` aceita um arquivo ou pasta e falha quando não acha nenhuma URL.
+
+### Corrigido
+
+- Progresso acima de 1 MB era gravado, mas não abria na visita seguinte.
+- Ao limpar os filtros do roadmap, o foco volta ao primeiro filtro em vez de se perder.
+- Priorizar uma trilha no plano agora adianta também os pré-requisitos dela. Antes, trilhas como RAG
+  quase não saíam do lugar. A tela avisa quando a trilha está fora do escopo escolhido.
+
 ## [2.0.0] - 2026-12-18
 
 Reescrita completa do roadmap em Next.js, substituindo o HTML único da v1.

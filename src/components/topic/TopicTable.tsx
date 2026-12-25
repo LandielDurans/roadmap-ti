@@ -46,7 +46,7 @@ export function TopicTable({
                   <td className="whitespace-nowrap text-text-muted">
                     {ix.phase.get(t.phase)?.code}
                   </td>
-                  <td className="text-text-muted">{ix.track.get(t.track)?.label}</td>
+                  <td className="min-w-32 text-text-muted">{ix.track.get(t.track)?.label}</td>
                   <td className="tabular-nums">{t.hours} h</td>
                   <td className="min-w-32">
                     <div className="flex items-center gap-2">

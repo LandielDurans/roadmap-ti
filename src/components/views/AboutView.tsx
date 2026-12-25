@@ -1,11 +1,13 @@
 "use client";
 import { useEffect, useState } from "react";
 import {
-  useContent,
   useProgress,
   useProgressActions,
   useProgressMeta,
+  useSite,
 } from "@/application/progress/ProgressProvider";
+import { overallProgress } from "@/application/progress/selectors";
+import { areaHref } from "@/application/routing/hashRoute";
 import { DataPanel, ImportPreview } from "@/components/layout/DataPanel";
 import { Banner } from "@/components/ui/Controls";
 import { CopyButton } from "@/components/ui/CopyButton";
@@ -17,7 +19,7 @@ import { CONTENT_REVISION, CONTENT_REVISION_LABEL } from "@/content/meta";
 import { STORAGE_KEY_V1 } from "@/domain/state";
 import { isFramed } from "@/infrastructure/browser/environment";
 import type { ImportResult } from "@/infrastructure/transfer/importState";
-import { ViewHeader } from "./shared";
+import { formatHours, ViewHeader } from "./shared";
 
 const CONSOLE_COMMAND = `copy(localStorage.getItem('${STORAGE_KEY_V1}'))`;
 
@@ -70,7 +72,7 @@ function DamagedCopies() {
 }
 
 export function AboutView() {
-  const content = useContent();
+  const site = useSite();
   const { persistence, app } = useProgress();
   const meta = useProgressMeta();
   const { reset, restore, previewV1, replace } = useProgressActions();
@@ -84,11 +86,39 @@ export function AboutView() {
     <div className="grid gap-8">
       <ViewHeader
         title="Sobre e como usar"
+        icon="info"
         eyebrow={`Revisão do conteúdo: ${CONTENT_REVISION_LABEL}`}
       >
-        Um roadmap de estudo para quem quer trabalhar com hardware, sistemas embarcados e IA na
-        borda, do zero ao primeiro emprego.
+        {site.areas.length} roadmaps de estudo no mesmo lugar, do zero ao avançado, com progresso
+        salvo no próprio navegador.
       </ViewHeader>
+
+      <section className="grid gap-3" aria-labelledby="about-areas">
+        <h2 id="about-areas" className="text-2xl font-bold">
+          Os roadmaps
+        </h2>
+        <ul className="grid gap-4 md:grid-cols-2">
+          {site.areas.map((a) => (
+            <li key={a.area.id} data-area={a.area.id}>
+              <a
+                href={areaHref(a.area.id)}
+                className="card card-link grid h-full content-start gap-3 text-text"
+              >
+                <span className="flex items-center gap-3">
+                  <Icon name={a.area.icon} size={24} className="flex-none text-primary-text" />
+                  <span className="text-lg font-bold">{a.area.label}</span>
+                </span>
+                <span className="text-sm text-text-muted">{a.area.summary}</span>
+                <span className="text-sm text-text-subtle">
+                  {a.phases.length} fases · {a.tracks.length} trilhas · {a.topics.length} tópicos ·{" "}
+                  {a.projects.length} projetos · {a.questions.length} perguntas ·{" "}
+                  {a.glossary.length} termos · {formatHours(overallProgress(a, app).totalHours)}
+                </span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </section>
 
       <section className="card grid gap-3" aria-labelledby="about-how">
         <h2 id="about-how" className="text-2xl font-bold">
@@ -96,20 +126,24 @@ export function AboutView() {
         </h2>
         <ol className="grid list-decimal gap-2 pl-5 text-text-muted">
           <li>
-            Comece pelo <a href="#plano">Plano</a>: escolha o ritmo (5, 10, 20 horas ou outro valor)
-            e o escopo. O plano monta as semanas respeitando os pré-requisitos.
+            <a href="#inicio">Escolha um roadmap</a>. Dá para trocar a qualquer momento e seguir
+            mais de um: cada um tem progresso e plano próprios.
           </li>
           <li>
-            Abra cada tópico no <a href="#roadmap">Roadmap</a>, leia o resumo, marque os subtópicos
-            conforme estuda e use o mini-desafio e a autoavaliação para saber se dominou.
+            Abra o plano de estudo do roadmap e escolha o ritmo (5, 10, 20 horas ou outro valor) e o
+            escopo. Ele monta as semanas respeitando os pré-requisitos.
           </li>
           <li>
-            A cada fim de fase, faça um dos <a href="#projetos">Projetos</a>: é o que vai para o
-            portfólio. Todos têm um caminho por simulador.
+            Em cada tópico, leia o resumo, marque os subtópicos conforme estuda e use o mini-desafio
+            e a autoavaliação para saber se dominou.
           </li>
           <li>
-            Perto de procurar vaga, use <a href="#carreira">Carreira</a> para o checklist de
-            currículo e para treinar as perguntas de entrevista.
+            A cada fim de fase, faça um dos projetos: é o que vai para o portfólio. Todos dizem o
+            mínimo necessário para fazer em casa.
+          </li>
+          <li>
+            Perto de procurar vaga, use a tela de carreira para o checklist de currículo e para
+            treinar as perguntas de entrevista.
           </li>
         </ol>
         <p className="text-sm text-text-subtle">
@@ -160,7 +194,7 @@ export function AboutView() {
 
       <section className="card grid gap-4" aria-labelledby="about-v1">
         <h2 id="about-v1" className="text-2xl font-bold">
-          Trazer o progresso do HTML antigo
+          Trazer o progresso do HTML antigo (Hardware)
         </h2>
         <p className="text-text-muted">
           Se você usava a versão anterior (um único arquivo HTML) neste mesmo endereço, o progresso
@@ -271,10 +305,10 @@ export function AboutView() {
           </li>
           <li>Normas pagas aparecem marcadas como tal, com o que dá para estudar de graça.</li>
           <li>
-            {content.topics.length} tópicos,{" "}
-            {content.topics.reduce((s, t) => s + t.subtopics.length, 0)} subtópicos,{" "}
-            {content.projects.length} projetos, {content.questions.length} perguntas e{" "}
-            {content.glossary.length} termos. Revisão {CONTENT_REVISION}.
+            No total: {site.topics.length} tópicos,{" "}
+            {site.topics.reduce((s, t) => s + t.subtopics.length, 0)} subtópicos,{" "}
+            {site.projects.length} projetos, {site.questions.length} perguntas e{" "}
+            {site.glossary.length} termos. Revisão {CONTENT_REVISION}.
           </li>
         </ul>
       </section>
@@ -294,9 +328,9 @@ export function AboutView() {
         }}
       >
         <p>
-          Status, subtópicos, anotações, projetos, checklist e plano voltam ao padrão. O progresso
-          atual vai para o backup e pode ser restaurado. Os dados da versão anterior, se houver, não
-          são tocados.
+          Em todos os roadmaps, status, subtópicos, anotações, projetos, checklist e plano voltam ao
+          padrão. O progresso atual vai para o backup e pode ser restaurado. Os dados da versão
+          anterior, se houver, não são tocados.
         </p>
       </ConfirmDialog>
       <ConfirmDialog
