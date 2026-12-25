@@ -60,4 +60,11 @@ export const DOMAINS: readonly string[] = [
   "gitlab.com", // Hospedagem oficial do projeto cryptsetup (LUKS).
   "sre.google", // Livros de SRE do Google, abertos.
   "overthewire.org", // Wargames abertos para treinar o terminal.
+  "kea.readthedocs.io", // Manual oficial do Kea DHCP (ISC).
+  "nic.br", // NIC.br: boas práticas de operação de redes no Brasil.
+  "sssd.io", // Site oficial do SSSD.
+  "bpftrace.org", // Site oficial do bpftrace.
+  "cisofy.com", // CISOfy: documentação oficial do Lynis.
+  "open-scap.org", // Projeto OpenSCAP: documentação oficial.
+  "tuned-project.org", // Site oficial do TuneD.
 ];
