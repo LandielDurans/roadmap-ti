@@ -325,3 +325,23 @@ describe("persistência — cenários S1–S15 (03 §3.6)", () => {
     vi.useRealTimers();
   });
 });
+
+describe("estado grande", () => {
+  it("mais de 1 MB de anotações grava, reabre e volta igual (antes abria vazio)", () => {
+    const { storage } = setup({});
+    const topics = Object.fromEntries(
+      content.topics
+        .slice(0, 70)
+        .map((t) => [
+          t.id,
+          { status: "doing" as const, checked: [], notes: "語".repeat(19_000), updatedAt: NOW },
+        ]),
+    );
+    const state = { ...createDefaultState(NOW), topics };
+    expect(new Blob([JSON.stringify(state)]).size).toBeGreaterThan(1024 * 1024);
+    expect(saveState(storage, state).ok).toBe(true);
+    const loaded = loadState(storage, content, NOW);
+    expect(loaded.notices).toEqual([]);
+    expect(loaded.state.topics).toEqual(topics);
+  });
+});

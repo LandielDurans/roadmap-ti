@@ -1,22 +1,17 @@
+// Navegação de uma área: rótulos e ícones vêm de `area.tabs`; aqui fica só a ordem.
 import type { ViewId } from "@/application/routing/hashRoute";
+import type { AreaViewId } from "@/domain/content";
 
-export interface NavItem {
-  view: ViewId;
-  label: string;
-  short: string;
-  icon: string;
+/** Telas da navegação inferior (celular); as demais ficam em "Mais". */
+export const BOTTOM_VIEWS: readonly AreaViewId[] = ["inicio", "roadmap", "projetos", "plano"];
+export const MORE_VIEWS: readonly AreaViewId[] = ["trilhas", "carreira", "glossario"];
+
+export const SITE_TITLES: Record<"escolha" | "sobre", string> = {
+  escolha: "Escolha seu roadmap",
+  sobre: "Sobre e como usar",
+};
+
+/** Tela a manter ao trocar de área; fora de uma área (escolha, Sobre) abre a página inicial. */
+export function viewToKeep(current: ViewId): AreaViewId {
+  return current === "escolha" || current === "sobre" ? "inicio" : current;
 }
-
-export const NAV_ITEMS: NavItem[] = [
-  { view: "inicio", label: "Início", short: "Início", icon: "house" },
-  { view: "roadmap", label: "Roadmap", short: "Roadmap", icon: "map" },
-  { view: "trilhas", label: "Trilhas", short: "Trilhas", icon: "route" },
-  { view: "projetos", label: "Projetos", short: "Projetos", icon: "projects" },
-  { view: "carreira", label: "Carreira & Entrevistas", short: "Carreira", icon: "career" },
-  { view: "glossario", label: "Glossário", short: "Glossário", icon: "book" },
-  { view: "plano", label: "Plano de estudo", short: "Plano", icon: "calendar" },
-  { view: "sobre", label: "Sobre e como usar", short: "Sobre", icon: "info" },
-];
-
-export const BOTTOM_VIEWS: ViewId[] = ["inicio", "roadmap", "projetos", "plano"];
-export const MORE_VIEWS: ViewId[] = ["trilhas", "carreira", "glossario", "sobre"];

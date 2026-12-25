@@ -1,7 +1,12 @@
 // Parse seguro compartilhado (03 §3.4). Único JSON.parse sobre dado de usuário.
 import { type ImportIssue, joinPath, makeIssue } from "./issues";
 
-export const MAX_IMPORT_BYTES = 1_048_576;
+/**
+ * Teto de leitura (importação e storage). O localStorage guarda perto de 5 milhões de caracteres,
+ * até 3 bytes cada em UTF-8: tudo o que o site consegue gravar tem de caber aqui, ou o progresso
+ * seria salvo e depois recusado.
+ */
+export const MAX_IMPORT_BYTES = 16 * 1024 * 1024;
 export const MAX_DEPTH = 32;
 export const FORBIDDEN_KEYS: ReadonlySet<string> = new Set([
   "__proto__",

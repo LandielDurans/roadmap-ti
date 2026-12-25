@@ -5,7 +5,7 @@ import { normalize } from "@/application/search/normalize";
 import { EmptyState } from "@/components/ui/Controls";
 import { plain, RichText } from "@/components/ui/RichText";
 import { useIndexes } from "@/components/useIndexes";
-import { ViewHeader } from "./shared";
+import { AreaViewHeader } from "./shared";
 
 function letterOf(term: string): string {
   const l = normalize(term).charAt(0).toUpperCase();
@@ -47,9 +47,7 @@ export function GlossaryView({ termId }: { termId?: string }) {
 
   return (
     <div>
-      <ViewHeader title="Glossário" eyebrow={`${content.glossary.length} termos`}>
-        Siglas e conceitos que aparecem no roadmap, cada um ligado aos tópicos onde é estudado.
-      </ViewHeader>
+      <AreaViewHeader view="glossario" eyebrow={`${content.glossary.length} termos`} />
       <div className="card mb-6 grid gap-4">
         <div className="grid gap-1.5">
           <label htmlFor={`${id}-q`} className="label-mono">
@@ -59,7 +57,7 @@ export function GlossaryView({ termId }: { termId?: string }) {
             id={`${id}-q`}
             type="search"
             className="input"
-            placeholder="ex.: DMA, impedancia"
+            placeholder="sigla ou conceito"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
           />

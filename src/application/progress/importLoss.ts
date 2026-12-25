@@ -1,0 +1,96 @@
+// O que a importação tira do progresso atual, por roadmap. Importar substitui tudo (ADR 0008):
+// um arquivo antigo, só de Hardware, apagaria os outros roadmaps sem a pessoa perceber.
+import type { AreaContent, SiteContent } from "@/domain/content";
+import type { AreaId } from "@/domain/ids";
+import type { AppStateV2, TopicStatus } from "@/domain/state";
+
+export interface AreaLoss {
+  area: AreaId;
+  label: string;
+  topics: number;
+  notes: number;
+  projects: number;
+  questions: number;
+  checklist: number;
+}
+
+const RANK: Record<TopicStatus, number> = { todo: 0, doing: 1, done: 2 };
+
+interface Entry {
+  status: TopicStatus;
+  items: readonly string[];
+  notes: string;
+}
+/** Volta atrás no status ou perde um item marcado. */
+function regresses(now: Entry, next: Entry | undefined): boolean {
+  if (!next) return now.status !== "todo" || now.items.length > 0;
+  if (RANK[next.status] < RANK[now.status]) return true;
+  const kept = new Set(next.items);
+  return now.items.some((id) => !kept.has(id));
+}
+const losesNote = (now: Entry, next: Entry | undefined) =>
+  now.notes.trim() !== "" && (next?.notes ?? "").trim() === "";
+
+function lossOf(content: AreaContent, now: AppStateV2, next: AppStateV2): AreaLoss {
+  const topic = (app: AppStateV2, id: string): Entry | undefined => {
+    const e = app.topics[id];
+    return e && { status: e.status, items: e.checked, notes: e.notes };
+  };
+  const project = (app: AppStateV2, id: string): Entry | undefined => {
+    const e = app.projects[id];
+    return e && { status: e.status, items: e.deliverables, notes: e.notes };
+  };
+  const pairs = (ids: string[], read: typeof topic) =>
+    ids.flatMap((id) => {
+      const current = read(now, id);
+      return current ? [[current, read(next, id)] as const] : [];
+    });
+  const topics = pairs(
+    content.topics.map((t) => t.id),
+    topic,
+  );
+  const projects = pairs(
+    content.projects.map((p) => p.id),
+    project,
+  );
+  const count = <T>(list: readonly T[], test: (item: T) => boolean) => list.filter(test).length;
+  return {
+    area: content.area.id,
+    label: content.area.label,
+    topics: count(topics, ([a, b]) => regresses(a, b)),
+    projects: count(projects, ([a, b]) => regresses(a, b)),
+    notes: count([...topics, ...projects], ([a, b]) => losesNote(a, b)),
+    questions: count(
+      content.questions,
+      (q) =>
+        (now.questions[q.id] ?? "nao-vista") !== "nao-vista" &&
+        (next.questions[q.id] ?? "nao-vista") === "nao-vista",
+    ),
+    checklist: count(
+      content.checklist,
+      (i) => now.checklist[i.id] === true && next.checklist[i.id] !== true,
+    ),
+  };
+}
+
+/** Só os roadmaps que perdem alguma coisa, na ordem do site. */
+export function importLoss(site: SiteContent, now: AppStateV2, next: AppStateV2): AreaLoss[] {
+  return site.areas
+    .map((a) => lossOf(a, now, next))
+    .filter((l) => l.topics + l.notes + l.projects + l.questions + l.checklist > 0);
+}
+
+const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
+
+/** "3 tópicos, 1 anotação e 2 perguntas" */
+export function lossText(loss: AreaLoss): string {
+  const parts = [
+    loss.topics > 0 ? plural(loss.topics, "tópico", "tópicos") : "",
+    loss.projects > 0 ? plural(loss.projects, "projeto", "projetos") : "",
+    loss.notes > 0 ? plural(loss.notes, "anotação", "anotações") : "",
+    loss.questions > 0 ? plural(loss.questions, "pergunta", "perguntas") : "",
+    loss.checklist > 0 ? plural(loss.checklist, "item do checklist", "itens do checklist") : "",
+  ].filter(Boolean);
+  const last = parts.pop() ?? "";
+  return parts.length > 0 ? `${parts.join(", ")} e ${last}` : last;
+}

@@ -27,7 +27,7 @@ export default function GlobalError({ retry }: { error: unknown; retry: () => vo
           lineHeight: 1.5,
         }}
       >
-        <title>Erro · Roadmap TI 2026</title>
+        <title>Erro · Roadmap TI</title>
         <main style={{ maxWidth: 560, margin: "0 auto", padding: "64px 24px" }}>
           <h1 style={{ fontSize: 28 }}>Algo deu errado</h1>
           <p style={{ color: "#c9c4d8" }}>

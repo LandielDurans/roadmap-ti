@@ -35,9 +35,10 @@ test.describe("pacote da página do Claude (dist-claude/)", () => {
     const { errors, urls } = watch(page);
     await page.goto(BASE);
     await expect(page.locator("html[data-hydrated='true']")).toHaveCount(1);
-    await expect(page.getByRole("heading", { level: 1 })).toContainText("Sistemas Embarcados");
+    await expect(page.getByRole("heading", { level: 1 })).toContainText("Escolha seu roadmap");
     // navegação por hash
-    await page.locator('a[href="#roadmap"]').first().click();
+    await page.locator('a[href="#hardware"]').first().click();
+    await page.locator('a[href="#hardware-roadmap"]').first().click();
     await expect(page.getByRole("heading", { level: 1, name: "Roadmap" })).toBeVisible();
     await page.locator('a[href="#topico-c-para-embarcados"]').first().click();
     const dialog = page.getByRole("dialog");
@@ -63,7 +64,8 @@ test.describe("pacote da página do Claude (dist-claude/)", () => {
     const frame = page.frameLocator("#app");
     await expect(frame.locator("html[data-hydrated='true']")).toHaveCount(1);
     await expect(frame.getByText(/progresso não será salvo/)).toBeVisible();
-    await frame.locator('a[href="#roadmap"]').first().click();
+    await frame.locator('a[href="#hardware"]').first().click();
+    await frame.locator('a[href="#hardware-roadmap"]').first().click();
     await frame.locator('a[href="#topico-c-para-embarcados"]').first().click();
     const dialog = frame.getByRole("dialog");
     await dialog.getByRole("checkbox").first().check();

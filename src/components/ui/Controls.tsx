@@ -204,14 +204,18 @@ export function Banner({
   );
 }
 
-export function ExternalLink({ href, children }: { href: string; children: ReactNode }) {
+export function ExternalLink({
+  href,
+  children,
+  className = "inline-flex items-center gap-1.5 underline decoration-primary/50 underline-offset-4 hover:decoration-primary-text",
+}: {
+  href: string;
+  children: ReactNode;
+  /** Troca a aparência de link de texto (ex.: `btn`); destino e segurança não mudam. */
+  className?: string;
+}) {
   return (
-    <a
-      href={href}
-      target="_blank"
-      rel="noopener noreferrer"
-      className="inline-flex items-center gap-1.5 underline decoration-primary/50 underline-offset-4 hover:decoration-primary-text"
-    >
+    <a href={href} target="_blank" rel="noopener noreferrer" className={className}>
       {children}
       <Icon name="external" size={14} />
       <span className="sr-only">(abre em nova aba)</span>
