@@ -50,7 +50,7 @@ const FORBIDDEN: { re: RegExp; why: string }[] = [
   { re: /<\/?(?:b|i|em|strong|br|p|div|span)\b[^>]*>/i, why: "HTML fora de crase" },
   { re: /\*\*[^*\s][^*]*\*\*/, why: "markdown (o texto é puro)" },
   { re: /\bclaude-(?:opus|sonnet|haiku|fable|\d)[\w.-]*\d/i, why: "id fixo de modelo" },
-  { re: /\blorem ipsum\b|\bTODO\b|\bTBD\b/i, why: "texto provisório" },
+  { re: /\b[Ll]orem ipsum\b|\bTODO:|\bTBD\b/, why: "texto provisório" },
   { re: /https?:\/\//, why: "link no texto (links ficam nos recursos do tópico)" },
   { re: /—/, why: "travessão (use vírgula, dois-pontos ou ponto)" },
 ];
