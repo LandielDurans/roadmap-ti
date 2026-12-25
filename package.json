@@ -2,7 +2,7 @@
   "name": "roadmap-ti-2026",
   "version": "2.0.0",
   "private": true,
-  "description": "Roadmap interativo de Hardware, Sistemas Embarcados e IA (Next.js, export estático relativo).",
+  "description": "Cinco roadmaps interativos: Hardware, Back-end, Front-end, IA e Cibersegurança (Next.js, export estático relativo).",
   "engines": {
     "node": ">=20.9.0"
   },
@@ -20,7 +20,8 @@
     "verify:claude": "node scripts/verify-claude.mjs",
     "test:e2e": "node scripts/package-claude-page.mjs && playwright test",
     "links:check": "node scripts/check-links.mjs",
-    "check": "npm run lint && npm run typecheck && npm run test && npm run build && npm run verify:export && npm run package:claude && npm run verify:claude && npm run test:e2e"
+    "ids:freeze": "FREEZE_IDS=1 vitest run src/content/saved-ids.test.ts",
+    "check": "node scripts/check-env.mjs && npm run lint && npm run typecheck && npm run test && npm run build && npm run verify:export && npm run package:claude && npm run verify:claude && npm run test:e2e"
   },
   "dependencies": {
     "lucide-react": "1.94.0",

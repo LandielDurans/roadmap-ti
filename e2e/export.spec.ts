@@ -1,5 +1,6 @@
 // E2E do export estático (02 §2.4 B): subdiretório, iframe sandbox, storage bloqueado,
-// larguras 360/700/1280 sem rolagem horizontal, foco/teclado, alvos de 44px e migração da v1.
+// larguras 360/700/1280 sem rolagem horizontal, foco/teclado, alvos de 44px, migração da v1 e
+// identidade de cada área (ADR 0010).
 import fs from "node:fs";
 import path from "node:path";
 import { expect, type Page, test } from "@playwright/test";
@@ -7,6 +8,36 @@ import { expect, type Page, test } from "@playwright/test";
 const BASE = "/x/y/";
 const V1_KEY = "roadmap_ti_2026_state_v1";
 const V2_KEY = "roadmap_ti_2026_state_v2";
+
+/** Áreas e o que as distingue na página inicial (título, ilustração e linha do tempo). */
+const AREAS = [
+  {
+    id: "hardware",
+    h1: /Sistemas Embarcados/,
+    art: /Placa de desenvolvimento/,
+    timeline: "Linha do tempo das fases",
+  },
+  {
+    id: "backend",
+    h1: /Back-end com Java/,
+    art: /Serviços de back-end/,
+    timeline: "Estágios do pipeline",
+  },
+  {
+    id: "frontend",
+    h1: /telas com intenção/,
+    art: /Prancheta de design/,
+    timeline: "Quadros da jornada",
+  },
+  {
+    id: "ia",
+    h1: /Claude, RAG & GraphRAG/,
+    art: /grafo de conhecimento/,
+    timeline: "Camadas do aprendizado",
+  },
+  { id: "ciber", h1: /Cibersegurança/, art: /Radar/, timeline: "Níveis de acesso" },
+] as const;
+const AREA_VIEWS = ["", "-roadmap", "-trilhas", "-projetos", "-carreira", "-glossario", "-plano"];
 
 function collectErrors(page: Page) {
   const errors: string[] = [];
@@ -67,17 +98,115 @@ async function noHorizontalOverflow(page: Page) {
 }
 
 test.describe("subdiretório /x/y/", () => {
-  test("carrega sem nenhum erro e mostra herói, anéis e fases", async ({ page }) => {
+  test("carrega sem nenhum erro na escolha, com um cartão por roadmap", async ({ page }) => {
     const errors = collectErrors(page);
     await page.goto(BASE);
     await hydrated(page);
-    await expect(page.getByRole("heading", { level: 1 })).toContainText("Sistemas Embarcados");
-    await expect(page.getByRole("img", { name: /Placa de desenvolvimento/ })).toBeVisible();
-    await expect(page.getByRole("img", { name: /Progresso\. Geral/ })).toBeVisible();
-    await expect(page.getByText("Linha do tempo das fases")).toBeVisible();
+    await expect(page.getByRole("heading", { level: 1 })).toContainText("Escolha seu roadmap");
+    for (const a of AREAS) await expect(page.locator(`article[data-area="${a.id}"]`)).toBeVisible();
     const meta = page.locator('head > title + meta[name="claude:search"]');
     await expect(meta).toHaveCount(1);
     expect(errors).toEqual([]);
+  });
+
+  for (const a of AREAS) {
+    test(`${a.id}: do cartão à página inicial, com herói, anéis e linha do tempo`, async ({
+      page,
+    }) => {
+      const errors = collectErrors(page);
+      await page.goto(BASE);
+      await hydrated(page);
+      await page.locator(`article[data-area="${a.id}"] a`).click();
+      await expect(page).toHaveURL(new RegExp(`#${a.id}$`));
+      await expect(page.locator("html")).toHaveAttribute("data-area", a.id);
+      await expect(page.getByRole("heading", { level: 1 })).toContainText(a.h1);
+      await expect(page.getByRole("img", { name: a.art })).toBeVisible();
+      await expect(page.getByRole("img", { name: /Progresso\. Geral/ })).toBeVisible();
+      await expect(page.getByRole("heading", { level: 2, name: a.timeline })).toBeVisible();
+      expect(errors).toEqual([]);
+    });
+  }
+
+  test("trocar de área mantém a tela e muda o tema, também nos diálogos", async ({ page }) => {
+    await page.goto(`${BASE}#backend-plano`);
+    await hydrated(page);
+    const colors = new Set<string>();
+    for (const id of ["ciber", "ia", "frontend", "hardware", "backend"]) {
+      await page.locator(`.sidebar .area-switch a[data-area="${id}"]`).click();
+      await expect(page).toHaveURL(new RegExp(`#${id}-plano$`));
+      await expect(page.locator("html")).toHaveAttribute("data-area", id);
+      await page.locator(".sidebar").getByRole("button", { name: /Dados/ }).click();
+      const dialog = page.getByRole("dialog");
+      await expect(dialog).toBeVisible();
+      colors.add(await dialog.evaluate((el) => getComputedStyle(el).backgroundColor));
+      await page.keyboard.press("Escape");
+      await expect(page.getByRole("dialog")).toHaveCount(0);
+    }
+    expect(colors.size).toBe(AREAS.length);
+  });
+
+  test("celular: cinco roadmaps na barra inferior e no seletor, cada nome inteiro na sua coluna", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 360, height: 800 });
+    for (const [hash, selector] of [
+      ["inicio", ".bottom-nav a"],
+      ["frontend", "header .area-pill"],
+    ]) {
+      await page.goto(`${BASE}#${hash}`);
+      await hydrated(page);
+      const items = page.locator(selector as string);
+      await expect(items).toHaveCount(AREAS.length);
+      const boxes = await items.evaluateAll((els) =>
+        els.map((el) => {
+          const label = Array.from(el.querySelectorAll("span")).find((s) => s.offsetWidth > 0);
+          const { top, left, right } = el.getBoundingClientRect();
+          const text = label?.getBoundingClientRect();
+          return { top, free: Math.min((text?.left ?? 0) - left, right - (text?.right ?? 0)) };
+        }),
+      );
+      expect(new Set(boxes.map((b) => Math.round(b.top))).size, `${hash}: uma linha só`).toBe(1);
+      for (const b of boxes) expect(b.free, `${hash}: folga lateral`).toBeGreaterThanOrEqual(2);
+    }
+  });
+
+  test("IA: catorze fases em três camadas, na página inicial e no roadmap", async ({ page }) => {
+    await page.goto(`${BASE}#ia`);
+    await hydrated(page);
+    for (const [name, n] of [
+      ["Usar", 4],
+      ["Construir", 7],
+      ["Modelos por dentro", 3],
+    ] as const) {
+      const layer = page.getByRole("region", { name, exact: true });
+      await expect(layer.locator(".phase-row")).toHaveCount(n);
+    }
+    await page.goto(`${BASE}#ia-roadmap`);
+    await expect(page.locator(".phase-step")).toHaveCount(14);
+  });
+
+  test("Carreira: cursos com filtro, ressalva à vista e link externo seguro", async ({ page }) => {
+    await page.goto(`${BASE}#ia-carreira`);
+    await hydrated(page);
+    const section = page.getByRole("region", { name: "Cursos e certificações" });
+    await expect(section.getByText(/confira na página oficial/)).toBeVisible();
+    const cards = section.getByRole("article");
+    await expect(cards.first().locator(".course-caveat dd")).toBeVisible();
+    const link = cards.first().getByRole("link", { name: /Página oficial/ });
+    await expect(link).toHaveAttribute("href", /^https:/);
+    await expect(link).toHaveAttribute("rel", "noopener noreferrer");
+    await section.getByRole("combobox", { name: "Custo" }).selectOption("gratuito");
+    const costs = cards.locator("ul[aria-label='Custo, idioma e nível'] > li:first-child");
+    await expect(costs.first()).toHaveText("Gratuito");
+    expect(new Set(await costs.allTextContents())).toEqual(new Set(["Gratuito"]));
+  });
+
+  test("links antigos continuam abrindo Hardware", async ({ page }) => {
+    for (const v of ["roadmap", "trilhas", "projetos", "carreira", "glossario", "plano"]) {
+      await page.goto(`${BASE}#${v}`);
+      await hydrated(page);
+      await expect(page.locator("html")).toHaveAttribute("data-area", "hardware");
+    }
   });
 
   test("hash abre o tópico com <stdint.h> literal e o progresso persiste", async ({ page }) => {
@@ -105,7 +234,7 @@ test.describe("subdiretório /x/y/", () => {
     await expect(page.getByRole("dialog").getByRole("checkbox").first()).toBeChecked();
     await page.keyboard.press("Escape");
     await expect(page.getByRole("dialog")).toHaveCount(0);
-    await expect(page).toHaveURL(/#roadmap$/);
+    await expect(page).toHaveURL(/#hardware-roadmap$/);
     expect(errors).toEqual([]);
   });
 
@@ -228,10 +357,12 @@ test.describe("subdiretório /x/y/", () => {
 
   test("reduced motion: nenhuma animação rodando", async ({ page }) => {
     await page.emulateMedia({ reducedMotion: "reduce" });
-    await page.goto(BASE);
-    await hydrated(page);
-    const running = await page.evaluate(() => document.getAnimations().length);
-    expect(running).toBe(0);
+    for (const hash of ["inicio", ...AREAS.map((a) => a.id)]) {
+      await page.goto(`${BASE}#${hash}`);
+      await hydrated(page);
+      const running = await page.evaluate(() => document.getAnimations().length);
+      expect(running, hash).toBe(0);
+    }
   });
 });
 
@@ -263,7 +394,8 @@ test.describe("iframe sandbox (origem opaca)", () => {
     const frame = page.frameLocator("#app");
     await expect(frame.locator("html[data-hydrated='true']")).toHaveCount(1);
     await expect(frame.getByText(/progresso não será salvo/)).toBeVisible();
-    await frame.locator('a[href="#roadmap"]').first().click();
+    await frame.locator('a[href="#hardware"]').first().click();
+    await frame.locator('a[href="#hardware-roadmap"]').first().click();
     await expect(frame.getByRole("heading", { level: 1, name: "Roadmap" })).toBeVisible();
     await frame.locator('a[href="#topico-c-para-embarcados"]').first().click();
     const dialog = frame.getByRole("dialog");
@@ -297,34 +429,59 @@ test.describe("iframe sandbox (origem opaca)", () => {
   });
 });
 
-const VIEWS = [
-  "inicio",
-  "roadmap",
-  "trilhas",
-  "projetos",
-  "carreira",
-  "glossario",
-  "plano",
-  "sobre",
-];
+/** Telas de uma área e, por último, os painéis de um tópico e de um projeto dela. */
+async function openScreens(page: Page, area: string, visit: (name: string) => Promise<void>) {
+  for (const v of AREA_VIEWS) {
+    await page.goto(`${BASE}#${area}${v}`);
+    await hydrated(page);
+    await visit(`${area}${v}`);
+  }
+  for (const [view, prefix] of [
+    ["roadmap", "topico"],
+    ["projetos", "projeto"],
+  ]) {
+    await page.goto(`${BASE}#${area}-${view}`);
+    await page.locator(`main a[href^="#${prefix}-"]`).first().click();
+    await expect(page.getByRole("dialog")).toBeVisible();
+    await visit(`${area}: painel de ${prefix}`);
+    await page.keyboard.press("Escape");
+    await expect(page.getByRole("dialog")).toHaveCount(0);
+  }
+}
 
 for (const width of [360, 700, 1280]) {
-  test(`largura ${width}px: nenhuma view com rolagem horizontal`, async ({ page }) => {
+  const measure = (page: Page, bad: string[], small: string[]) => async (name: string) => {
+    await page.waitForTimeout(50);
+    const { scroll, client } = await noHorizontalOverflow(page);
+    if (scroll > client) bad.push(`${name}: ${scroll} > ${client}`);
+    small.push(...(await smallFonts(page)).map((f) => `${name}: ${f}`));
+  };
+
+  test(`largura ${width}px: escolha e Sobre sem rolagem horizontal`, async ({ page }) => {
     await page.setViewportSize({ width, height: 900 });
     const bad: string[] = [];
     const small: string[] = [];
-    for (const v of [...VIEWS, "topico-c-para-embarcados", "projeto-p01"]) {
+    for (const v of ["inicio", "sobre"]) {
       await page.goto(`${BASE}#${v}`);
       await hydrated(page);
-      await page.waitForTimeout(50);
-      const { scroll, client } = await noHorizontalOverflow(page);
-      if (scroll > client) bad.push(`${v}: ${scroll} > ${client}`);
-      small.push(...(await smallFonts(page)).map((f) => `${v}: ${f}`));
+      await measure(page, bad, small)(v);
     }
     expect(bad).toEqual([]);
-    // Nada abaixo de 13px (briefing, R02 §8.2; auditoria #7), medido na fonte COMPUTADA.
     expect(small).toEqual([]);
   });
+
+  for (const { id } of AREAS) {
+    test(`largura ${width}px, ${id}: nenhuma tela com rolagem horizontal`, async ({ page }) => {
+      test.setTimeout(90_000);
+      await page.setViewportSize({ width, height: 900 });
+      const bad: string[] = [];
+      const small: string[] = [];
+      await openScreens(page, id, measure(page, bad, small));
+      expect(bad).toEqual([]);
+      // Nada abaixo de 13px (briefing, R02 §8.2; auditoria #7), medido na fonte COMPUTADA.
+      expect(small).toEqual([]);
+    });
+  }
 }
 
 test("controle negativo: o detector de overflow acusa conteúdo largo", async ({ page }) => {
@@ -341,39 +498,43 @@ test("controle negativo: o detector de overflow acusa conteúdo largo", async ({
   expect(scroll).toBeGreaterThan(client);
 });
 
-for (const width of [360, 1280]) {
+/** Controles visíveis com menos de 44px em alguma direção. */
+async function smallTargets(page: Page) {
+  return page.evaluate(() => {
+    const sel =
+      "button, select, input:not([type=checkbox]):not([type=file]):not([type=hidden]), textarea, [role=tab], [role=radio], .btn, .side-tab, .area-pill, .bottom-nav a, .check-row, .card-link, .phase-row";
+    const out: string[] = [];
+    for (const el of Array.from(document.querySelectorAll<HTMLElement>(sel))) {
+      const r = el.getBoundingClientRect();
+      const style = getComputedStyle(el);
+      if (r.width === 0 || r.height === 0 || style.visibility === "hidden") continue;
+      if (el.closest("[hidden], .sr-only, .skip-link")) continue;
+      if (el.classList.contains("sr-only")) continue;
+      if (r.height < 44 || r.width < 44)
+        out.push(
+          `${el.tagName}.${el.className.toString().slice(0, 40)} ${Math.round(r.width)}x${Math.round(r.height)} "${(el.textContent ?? "").trim().slice(0, 30)}"`,
+        );
+    }
+    return out;
+  });
+}
+
+for (const width of [360, 1024, 1280]) {
   test(`alvos interativos ≥ 44px em ${width}px`, async ({ page }) => {
+    test.setTimeout(90_000);
     await page.setViewportSize({ width, height: 900 });
     const small: string[] = [];
-    for (const v of [
+    const hashes = [
       "inicio",
-      "roadmap",
-      "carreira",
-      "plano",
       "sobre",
       "topico-c-para-embarcados",
-    ]) {
+      ...AREAS.flatMap((a) => ["", "-roadmap", "-carreira", "-plano"].map((v) => `${a.id}${v}`)),
+    ];
+    for (const v of hashes) {
       await page.goto(`${BASE}#${v}`);
       await hydrated(page);
       await settleAnimations(page);
-      const found = await page.evaluate(() => {
-        const sel =
-          "button, select, input:not([type=checkbox]):not([type=file]):not([type=hidden]), textarea, [role=tab], [role=radio], .btn, .nav-item, .bottom-nav a, .check-row, .card-link";
-        const out: string[] = [];
-        for (const el of Array.from(document.querySelectorAll<HTMLElement>(sel))) {
-          const r = el.getBoundingClientRect();
-          const style = getComputedStyle(el);
-          if (r.width === 0 || r.height === 0 || style.visibility === "hidden") continue;
-          if (el.closest("[hidden], .sr-only, .skip-link")) continue;
-          if (el.classList.contains("sr-only")) continue;
-          if (r.height < 44 || r.width < 44)
-            out.push(
-              `${el.tagName}.${el.className.toString().slice(0, 40)} ${Math.round(r.width)}x${Math.round(r.height)} "${(el.textContent ?? "").trim().slice(0, 30)}"`,
-            );
-        }
-        return out;
-      });
-      small.push(...found.map((f) => `${v}: ${f}`));
+      small.push(...(await smallTargets(page)).map((f) => `${v}: ${f}`));
     }
     expect(small).toEqual([]);
   });
