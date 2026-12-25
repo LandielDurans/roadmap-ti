@@ -40,6 +40,7 @@ test.describe("pacote da página do Claude (dist-claude/)", () => {
     await page.locator('a[href="#hardware"]').first().click();
     await page.locator('a[href="#hardware-roadmap"]').first().click();
     await expect(page.getByRole("heading", { level: 1, name: "Roadmap" })).toBeVisible();
+    await page.getByRole("button", { name: /Arquitetura de MCUs/ }).click();
     await page.locator('a[href="#topico-c-para-embarcados"]').first().click();
     const dialog = page.getByRole("dialog");
     await expect(dialog.locator("code", { hasText: "<stdint.h>" }).first()).toBeVisible();
@@ -66,6 +67,7 @@ test.describe("pacote da página do Claude (dist-claude/)", () => {
     await expect(frame.getByText(/progresso não será salvo/)).toBeVisible();
     await frame.locator('a[href="#hardware"]').first().click();
     await frame.locator('a[href="#hardware-roadmap"]').first().click();
+    await frame.getByRole("button", { name: /Arquitetura de MCUs/ }).click();
     await frame.locator('a[href="#topico-c-para-embarcados"]').first().click();
     const dialog = frame.getByRole("dialog");
     await dialog.getByRole("checkbox").first().check();

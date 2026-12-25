@@ -3,13 +3,13 @@
 // identidade de cada área (ADR 0010).
 import fs from "node:fs";
 import path from "node:path";
-import { expect, type Page, test } from "@playwright/test";
+import { expect, type FrameLocator, type Page, test } from "@playwright/test";
 
 const BASE = "/x/y/";
 const V1_KEY = "roadmap_ti_2026_state_v1";
 const V2_KEY = "roadmap_ti_2026_state_v2";
 
-/** Áreas e o que as distingue na página inicial (título, ilustração e linha do tempo). */
+/** Áreas e o que as distingue na página inicial (título, ilustração e nome do mapa). */
 const AREAS = [
   {
     id: "hardware",
@@ -55,6 +55,12 @@ function collectErrors(page: Page) {
 async function hydrated(page: Page) {
   await expect(page.locator("html[data-hydrated='true']")).toHaveCount(1);
 }
+
+/** No mapa, os tópicos de uma fase aparecem ao abrir a estação dela. */
+const station = (root: Page | FrameLocator, title: RegExp) =>
+  root.locator(".map").getByRole("button", { name: title });
+/** Fase onde está `c-para-embarcados`. */
+const FIRMWARE = /Arquitetura de MCUs/;
 
 /** Espera as animações finitas (fade-in com translate gera alturas fracionárias no meio). */
 async function settleAnimations(page: Page) {
@@ -110,9 +116,7 @@ test.describe("subdiretório /x/y/", () => {
   });
 
   for (const a of AREAS) {
-    test(`${a.id}: do cartão à página inicial, com herói, anéis e linha do tempo`, async ({
-      page,
-    }) => {
+    test(`${a.id}: do cartão à página inicial, com herói, anéis e mapa`, async ({ page }) => {
       const errors = collectErrors(page);
       await page.goto(BASE);
       await hydrated(page);
@@ -123,6 +127,7 @@ test.describe("subdiretório /x/y/", () => {
       await expect(page.getByRole("img", { name: a.art })).toBeVisible();
       await expect(page.getByRole("img", { name: /Progresso\. Geral/ })).toBeVisible();
       await expect(page.getByRole("heading", { level: 2, name: a.timeline })).toBeVisible();
+      await expect(page.locator(".map")).toHaveAttribute("data-scene", a.id);
       expect(errors).toEqual([]);
     });
   }
@@ -179,10 +184,10 @@ test.describe("subdiretório /x/y/", () => {
       ["Modelos por dentro", 3],
     ] as const) {
       const layer = page.getByRole("region", { name, exact: true });
-      await expect(layer.locator(".phase-row")).toHaveCount(n);
+      await expect(layer.locator(".map-station")).toHaveCount(n);
     }
     await page.goto(`${BASE}#ia-roadmap`);
-    await expect(page.locator(".phase-step")).toHaveCount(14);
+    await expect(page.locator(".map-station")).toHaveCount(14);
   });
 
   test("Carreira: cursos com filtro, ressalva à vista e link externo seguro", async ({ page }) => {
@@ -261,6 +266,7 @@ test.describe("subdiretório /x/y/", () => {
     await page.goto(`${BASE}#inicio`);
     await hydrated(page);
     await page.goto(`${BASE}#roadmap`);
+    await station(page, FIRMWARE).click();
     await page.locator('a[href="#topico-c-para-embarcados"]').first().click();
     await expect(page.getByRole("dialog")).toBeVisible();
     await page.keyboard.press("Escape");
@@ -271,9 +277,16 @@ test.describe("subdiretório /x/y/", () => {
     await expect(page.getByRole("dialog")).toHaveCount(0);
   });
 
-  test("teclado: Enter no card abre o drawer e Esc devolve o foco ao card", async ({ page }) => {
+  test("teclado: Enter abre a estação e o tópico; Esc devolve o foco à parada", async ({
+    page,
+  }) => {
     await page.goto(`${BASE}#roadmap`);
     await hydrated(page);
+    await page.locator(".map-station").first().focus();
+    await page.keyboard.press("ArrowRight");
+    await expect(page.locator(".map-station").nth(1)).toBeFocused();
+    await page.keyboard.press("ArrowLeft");
+    await page.keyboard.press("Enter");
     const card = page.locator('a[href="#topico-como-estudar-engenharia"]').first();
     await card.focus();
     await page.keyboard.press("Enter");
@@ -283,6 +296,43 @@ test.describe("subdiretório /x/y/", () => {
     await page.keyboard.press("Escape");
     await expect(dialog).toHaveCount(0);
     await expect(card).toBeFocused();
+    await page.keyboard.press("Escape");
+    await expect(page.locator(".map-panel")).toHaveCount(0);
+    await expect(page.locator(".map-station").first()).toBeFocused();
+  });
+
+  test("celular: a rota desce em ordem, e abrir uma estação mostra o painel sem rolar", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 360, height: 800 });
+    for (const { id } of AREAS) {
+      await page.goto(`${BASE}#${id}-roadmap`);
+      await hydrated(page);
+      const tops = await page
+        .locator(".map-station")
+        .evaluateAll((els) => els.map((el) => el.getBoundingClientRect().top));
+      expect(tops, id).toEqual([...tops].sort((a, b) => a - b));
+      const last = page.locator(".map-station").nth(6);
+      await last.click();
+      await expect(last).toHaveAttribute("aria-expanded", "true");
+      const go = page.locator(".map-panel .btn-primary");
+      await expect(go, id).toBeInViewport({ ratio: 1 });
+      await expect(last, id).toBeInViewport();
+    }
+  });
+
+  test("trocar de estação mantém a clicada e o painel dela à vista", async ({ page }) => {
+    await page.goto(`${BASE}#backend-roadmap`);
+    await hydrated(page);
+    await page.locator(".map-station").first().click();
+    await expect(page.locator(".map-panel")).toBeVisible();
+    const target = page.locator(".map-station").nth(5);
+    await target.scrollIntoViewIfNeeded();
+    await target.click();
+    await expect(target).toHaveAttribute("aria-expanded", "true");
+    await expect(page.locator(".map-panel")).toHaveCount(1);
+    await expect(page.locator(".map-panel .btn-primary")).toBeInViewport({ ratio: 1 });
+    await expect(target).toBeInViewport();
   });
 
   test("busca global sem acento encontra e navega", async ({ page }) => {
@@ -357,7 +407,7 @@ test.describe("subdiretório /x/y/", () => {
 
   test("reduced motion: nenhuma animação rodando", async ({ page }) => {
     await page.emulateMedia({ reducedMotion: "reduce" });
-    for (const hash of ["inicio", ...AREAS.map((a) => a.id)]) {
+    for (const hash of ["inicio", ...AREAS.flatMap((a) => [a.id, `${a.id}-roadmap`])]) {
       await page.goto(`${BASE}#${hash}`);
       await hydrated(page);
       const running = await page.evaluate(() => document.getAnimations().length);
@@ -380,6 +430,7 @@ test.describe("storage bloqueado", () => {
     await page.goto(`${BASE}#roadmap`);
     await hydrated(page);
     await expect(page.getByText(/progresso não será salvo/)).toBeVisible();
+    await station(page, FIRMWARE).click();
     await page.locator('a[href="#topico-c-para-embarcados"]').first().click();
     await page.getByRole("dialog").getByRole("checkbox").first().check();
     await expect(page.getByRole("dialog").getByRole("checkbox").first()).toBeChecked();
@@ -397,6 +448,7 @@ test.describe("iframe sandbox (origem opaca)", () => {
     await frame.locator('a[href="#hardware"]').first().click();
     await frame.locator('a[href="#hardware-roadmap"]').first().click();
     await expect(frame.getByRole("heading", { level: 1, name: "Roadmap" })).toBeVisible();
+    await station(frame, FIRMWARE).click();
     await frame.locator('a[href="#topico-c-para-embarcados"]').first().click();
     const dialog = frame.getByRole("dialog");
     await expect(dialog.locator("code", { hasText: "<stdint.h>" }).first()).toBeVisible();
@@ -429,7 +481,7 @@ test.describe("iframe sandbox (origem opaca)", () => {
   });
 });
 
-/** Telas de uma área e, por último, os painéis de um tópico e de um projeto dela. */
+/** Telas de uma área, o mapa com uma fase aberta, a lista e os painéis de um tópico e um projeto. */
 async function openScreens(page: Page, area: string, visit: (name: string) => Promise<void>) {
   for (const v of AREA_VIEWS) {
     await page.goto(`${BASE}#${area}${v}`);
@@ -441,12 +493,21 @@ async function openScreens(page: Page, area: string, visit: (name: string) => Pr
     ["projetos", "projeto"],
   ]) {
     await page.goto(`${BASE}#${area}-${view}`);
+    if (view === "roadmap") {
+      await page.locator(".map-station").first().click();
+      await page.getByRole("button", { name: "Detalhes" }).click();
+      await visit(`${area}: fase aberta`);
+    }
     await page.locator(`main a[href^="#${prefix}-"]`).first().click();
     await expect(page.getByRole("dialog")).toBeVisible();
     await visit(`${area}: painel de ${prefix}`);
     await page.keyboard.press("Escape");
     await expect(page.getByRole("dialog")).toHaveCount(0);
   }
+  await page.goto(`${BASE}#${area}-roadmap`);
+  await page.getByRole("radio", { name: "Lista" }).click();
+  await page.getByRole("button", { name: /^Filtros/ }).click();
+  await visit(`${area}: lista e filtros`);
 }
 
 for (const width of [360, 700, 1280]) {
@@ -502,7 +563,7 @@ test("controle negativo: o detector de overflow acusa conteúdo largo", async ({
 async function smallTargets(page: Page) {
   return page.evaluate(() => {
     const sel =
-      "button, select, input:not([type=checkbox]):not([type=file]):not([type=hidden]), textarea, [role=tab], [role=radio], .btn, .side-tab, .area-pill, .bottom-nav a, .check-row, .card-link, .phase-row";
+      "button, select, input:not([type=checkbox]):not([type=file]):not([type=hidden]), textarea, [role=tab], [role=radio], .btn, .side-tab, .area-pill, .bottom-nav a, .check-row, .card-link, .map-station, .stop, .track-head, .track-body a, .next-steps a";
     const out: string[] = [];
     for (const el of Array.from(document.querySelectorAll<HTMLElement>(sel))) {
       const r = el.getBoundingClientRect();
@@ -528,11 +589,15 @@ for (const width of [360, 1024, 1280]) {
       "inicio",
       "sobre",
       "topico-c-para-embarcados",
-      ...AREAS.flatMap((a) => ["", "-roadmap", "-carreira", "-plano"].map((v) => `${a.id}${v}`)),
+      ...AREAS.flatMap((a) =>
+        ["", "-roadmap", "-trilhas", "-carreira", "-plano"].map((v) => `${a.id}${v}`),
+      ),
     ];
     for (const v of hashes) {
       await page.goto(`${BASE}#${v}`);
       await hydrated(page);
+      if (v.endsWith("-roadmap")) await page.locator(".map-station").first().click();
+      if (v.endsWith("-trilhas")) await page.locator(".track-head").first().click();
       await settleAnimations(page);
       small.push(...(await smallTargets(page)).map((f) => `${v}: ${f}`));
     }
