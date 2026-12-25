@@ -1,5 +1,6 @@
 "use client";
 import { type KeyboardEvent, useId, useRef, useState } from "react";
+import { Icon } from "@/components/ui/icons";
 import { RichText } from "@/components/ui/RichText";
 import type { RegisterExercise } from "@/domain/lesson";
 import {
@@ -43,7 +44,7 @@ export default function RegisterLab({
   const [checked, setChecked] = useState(false);
   const reported = useRef(false);
   const grid = useRef<HTMLDivElement>(null);
-  const save = useDraft(onDraft);
+  const save = useDraft(onDraft, JSON.stringify(value));
 
   const change = (next: number) => {
     setValue(next);
@@ -214,7 +215,8 @@ export default function RegisterLab({
           Verificar
         </button>
         <button type="button" className="btn" onClick={() => change(register.initial >>> 0)}>
-          Valor inicial
+          <Icon name="reset" size={18} />
+          Voltar ao começo
         </button>
         <p
           className="bench-verdict"

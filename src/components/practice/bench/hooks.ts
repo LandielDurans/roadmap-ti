@@ -17,22 +17,29 @@ export function useWidth(ref: RefObject<HTMLElement | null>, fallback = 320): nu
   return width;
 }
 
-/** Salva o rascunho pouco depois da última mudança, e ao sair da tela. */
-export function useDraft(onDraft: (draft: string) => void): (draft: string) => void {
+/**
+ * Salva o rascunho pouco depois da última mudança, e ao sair da tela. `current` é o rascunho do que
+ * está na tela: salvar o mesmo não conta, porque a moldura libera "Ver solução" ao primeiro rascunho.
+ */
+export function useDraft(
+  onDraft: (draft: string) => void,
+  current: string,
+): (draft: string) => void {
   const pending = useRef<string | null>(null);
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
-  const save = useRef(onDraft);
+  const latest = useRef({ onDraft, current });
   useEffect(() => {
-    save.current = onDraft;
-  }, [onDraft]);
+    latest.current = { onDraft, current };
+  }, [onDraft, current]);
   const flush = useCallback(() => {
     clearTimeout(timer.current);
-    if (pending.current !== null) save.current(pending.current);
+    if (pending.current !== null) latest.current.onDraft(pending.current);
     pending.current = null;
   }, []);
   useEffect(() => flush, [flush]);
   return useCallback(
     (draft: string) => {
+      if (draft === latest.current.current) return;
       pending.current = draft;
       clearTimeout(timer.current);
       timer.current = setTimeout(flush, 300);

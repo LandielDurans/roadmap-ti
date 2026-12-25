@@ -60,8 +60,10 @@ export default function SignalLab({
   const [answers, setAnswers] = useState(() => restore(exercise, draft));
   const [checked, setChecked] = useState<{ ok: boolean; why: string | null }[] | null>(null);
   const [reading, setReading] = useState("nada");
+  /** Muda a cada recomeço: cursores e zoom voltam ao lugar. */
+  const [round, setRound] = useState(0);
   const reported = useRef(false);
-  const save = useDraft(onDraft);
+  const save = useDraft(onDraft, JSON.stringify(answers));
   const done = checked?.every((c) => c.ok) ?? false;
 
   const samples = useMemo<Sample[]>(() => {
@@ -69,12 +71,17 @@ export default function SignalLab({
     return how ? samplePoints(wave, how) : [];
   }, [signal, wave, reading]);
 
-  const write = (i: number, value: string) => {
-    const next = answers.map((a, j) => (j === i ? value : a));
+  const change = (next: string[]) => {
     setAnswers(next);
     setChecked(null);
     reported.current = false;
     save(JSON.stringify(next));
+  };
+  const write = (i: number, value: string) => change(answers.map((a, j) => (j === i ? value : a)));
+  const restart = () => {
+    change(asks.map(() => ""));
+    setReading("nada");
+    setRound((n) => n + 1);
   };
   const verify = () => {
     const ok = checkSignal(exercise, answers);
@@ -93,7 +100,13 @@ export default function SignalLab({
         verify();
       }}
     >
-      <Waveform wave={wave} samples={samples} dataRows={DATA_ROWS[signal.bus]} decoded={done} />
+      <Waveform
+        key={round}
+        wave={wave}
+        samples={samples}
+        dataRows={DATA_ROWS[signal.bus]}
+        decoded={done}
+      />
       <div className="bench-decoder">
         {signal.bus === "uart" ? (
           <label>
@@ -156,6 +169,10 @@ export default function SignalLab({
       <div className="bench-foot">
         <button type="submit" className="btn btn-primary">
           Verificar
+        </button>
+        <button type="button" className="btn" onClick={restart}>
+          <Icon name="reset" size={18} />
+          Voltar ao começo
         </button>
         <p
           className="bench-verdict"

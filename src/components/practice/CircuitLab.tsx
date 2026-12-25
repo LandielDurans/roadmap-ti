@@ -1,6 +1,7 @@
 "use client";
 import { useRef, useState } from "react";
 import { SegmentedControl } from "@/components/ui/Controls";
+import { Icon } from "@/components/ui/icons";
 import type { CircuitExercise } from "@/domain/lesson";
 import { checkCircuit, measure, startValues, toleranceOf } from "@/engines/electronics";
 import { describeCircuit } from "@/engines/electronics/circuits";
@@ -42,7 +43,7 @@ export default function CircuitLab({
   const [measureId, setMeasureId] = useState(exercise.goals[0]?.measure ?? model.measures[0]?.id);
   const [verdict, setVerdict] = useState<"none" | "pass" | "fail">("none");
   const reported = useRef(false);
-  const save = useDraft(onDraft);
+  const save = useDraft(onDraft, JSON.stringify(bench));
 
   const change = (next: Bench) => {
     setBench(next);
@@ -50,6 +51,7 @@ export default function CircuitLab({
     reported.current = false;
     save(JSON.stringify(next));
   };
+  const restart = () => change(restore(exercise, null));
   const setSeries = (series: Series) => {
     const values = { ...bench.values };
     for (const p of model.parts) {
@@ -120,6 +122,10 @@ export default function CircuitLab({
         <div className="bench-foot">
           <button type="button" className="btn btn-primary" onClick={verify}>
             Verificar
+          </button>
+          <button type="button" className="btn" onClick={restart}>
+            <Icon name="reset" size={18} />
+            Voltar ao começo
           </button>
           <p className="bench-verdict" data-verdict={verdict} aria-live="polite">
             {verdict === "pass"
