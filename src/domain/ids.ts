@@ -6,8 +6,15 @@ export const SLUG_RE = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 export const SUBTOPIC_ID_RE = /^[a-z0-9]+(?:-[a-z0-9]+)*--[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
 /** Áreas do site (ADR 0010). Cada área é um roadmap completo com identidade própria. */
-export type AreaId = "hardware" | "backend" | "frontend" | "ia" | "ciber";
-export const AREA_IDS: readonly AreaId[] = ["hardware", "backend", "frontend", "ia", "ciber"];
+export type AreaId = "hardware" | "backend" | "frontend" | "ia" | "ciber" | "linux";
+export const AREA_IDS: readonly AreaId[] = [
+  "hardware",
+  "backend",
+  "frontend",
+  "ia",
+  "ciber",
+  "linux",
+];
 export const DEFAULT_AREA: AreaId = "hardware";
 /**
  * Prefixo obrigatório de TODO id novo da área (tópico, projeto, pergunta, termo, cargo, fase,
@@ -21,8 +28,9 @@ export const AREA_PREFIX: Readonly<Record<AreaId, string>> = {
   frontend: "fe-",
   ia: "ia-",
   ciber: "cs-",
+  linux: "lx-",
 };
-type NewAreaPrefix = "be-" | "fe-" | "ia-" | "cs-";
+type NewAreaPrefix = "be-" | "fe-" | "ia-" | "cs-" | "lx-";
 
 export type HardwareTrackId = "fund" | "core" | "hw" | "emb" | "sinais" | "sec" | "ai" | "career";
 export type TrackId = HardwareTrackId | `${NewAreaPrefix}${string}`;

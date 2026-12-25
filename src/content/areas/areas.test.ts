@@ -15,6 +15,8 @@ import { FE_PROJECTS, FE_TOPICS } from "./frontend/blueprint";
 import { TOPICS_BY_FILE as FE_FILES } from "./frontend/topics";
 import { IA_PROJECTS, IA_TOPICS } from "./ia/blueprint";
 import { TOPICS_BY_FILE as IA_FILES } from "./ia/topics";
+import { LX_PROJECTS, LX_TOPICS } from "./linux/blueprint";
+import { TOPICS_BY_FILE as LX_FILES } from "./linux/topics";
 
 const ONLY = process.env.AREA;
 const STRICT = process.env.AREA_PARTIAL !== "1";
@@ -37,6 +39,7 @@ const TOTALS = {
   frontend: { topics: 54, hours: 652 },
   ia: { topics: 87, hours: 1166 },
   ciber: { topics: 68, hours: 1215 },
+  linux: { topics: 64, hours: 809 },
 } as const;
 
 const SPECS: Record<
@@ -47,6 +50,7 @@ const SPECS: Record<
   frontend: { topics: FE_TOPICS, projects: FE_PROJECTS, files: FE_FILES },
   ia: { topics: IA_TOPICS, projects: IA_PROJECTS, files: IA_FILES },
   ciber: { topics: CS_TOPICS, projects: CS_PROJECTS, files: CS_FILES },
+  linux: { topics: LX_TOPICS, projects: LX_PROJECTS, files: LX_FILES },
 };
 const NEW_AREAS = AREAS.filter(
   (a): a is AreaContent & { area: { id: keyof typeof SPECS } } =>

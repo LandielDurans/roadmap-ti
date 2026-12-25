@@ -20,7 +20,7 @@ RUN npm run build && npm run verify:export
 # --- Etapa 3: runtime ---------------------------------------------------------
 FROM nginxinc/nginx-unprivileged:1.31.7-alpine AS runtime
 LABEL org.opencontainers.image.title="roadmap-ti-2026" \
-      org.opencontainers.image.description="Cinco roadmaps interativos: Hardware, Back-end, Front-end, IA e Cibersegurança (export estático)"
+      org.opencontainers.image.description="Seis roadmaps interativos: Hardware, Back-end, Front-end, IA, Cibersegurança e Linux (export estático)"
 COPY docker/nginx.conf /etc/nginx/conf.d/default.conf
 COPY --from=build --chown=nginx:nginx /app/out /usr/share/nginx/html
 EXPOSE 8080
