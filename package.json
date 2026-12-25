@@ -2,7 +2,7 @@
   "name": "roadmap-ti-2026",
   "version": "2.0.0",
   "private": true,
-  "description": "Cinco roadmaps interativos: Hardware, Back-end, Front-end, IA e Cibersegurança (Next.js, export estático relativo).",
+  "description": "Seis roadmaps interativos: Hardware, Back-end, Front-end, IA, Cibersegurança e Linux (Next.js, export estático relativo).",
   "engines": {
     "node": ">=20.9.0"
   },

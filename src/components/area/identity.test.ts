@@ -37,7 +37,7 @@ describe("camadas de fases", () => {
 describe("compactLabel", () => {
   it("cabe numa coluna de celular em todas as áreas", () => {
     const labels = AREAS.map((a) => compactLabel(a.area));
-    expect(labels).toEqual(["Hardware", "Back-end", "Front-end", "IA", "Ciber"]);
+    expect(labels).toEqual(["Hardware", "Back-end", "Front-end", "IA", "Ciber", "Linux"]);
     for (const l of labels) expect(l.length).toBeLessThanOrEqual(9);
   });
 });

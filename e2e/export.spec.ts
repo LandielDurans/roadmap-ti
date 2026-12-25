@@ -36,6 +36,7 @@ const AREAS = [
     timeline: "Camadas do aprendizado",
   },
   { id: "ciber", h1: /Cibersegurança/, art: /Radar/, timeline: "Níveis de acesso" },
+  { id: "linux", h1: /Linux/, art: /Iceberg/, timeline: "Etapas da travessia" },
 ] as const;
 const AREA_VIEWS = ["", "-roadmap", "-trilhas", "-projetos", "-carreira", "-glossario", "-plano"];
 
@@ -131,7 +132,7 @@ test.describe("subdiretório /x/y/", () => {
     await page.goto(`${BASE}#backend-plano`);
     await hydrated(page);
     const colors = new Set<string>();
-    for (const id of ["ciber", "ia", "frontend", "hardware", "backend"]) {
+    for (const id of ["linux", "ciber", "ia", "frontend", "hardware", "backend"]) {
       await page.locator(`.sidebar .area-switch a[data-area="${id}"]`).click();
       await expect(page).toHaveURL(new RegExp(`#${id}-plano$`));
       await expect(page.locator("html")).toHaveAttribute("data-area", id);
@@ -145,7 +146,7 @@ test.describe("subdiretório /x/y/", () => {
     expect(colors.size).toBe(AREAS.length);
   });
 
-  test("celular: cinco roadmaps na barra inferior e no seletor, cada nome inteiro na sua coluna", async ({
+  test("celular: seis roadmaps na barra inferior e no seletor, cada nome inteiro na sua coluna", async ({
     page,
   }) => {
     await page.setViewportSize({ width: 360, height: 800 });

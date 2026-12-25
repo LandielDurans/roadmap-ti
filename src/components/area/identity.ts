@@ -10,6 +10,7 @@ export const PHASE_STATE_LABEL: Record<AreaId, Record<TopicStatus, string>> = {
   frontend: { todo: "rascunho", doing: "em edição", done: "publicado" },
   ia: { todo: "Inativa", doing: "Ativando", done: "Ativa" },
   ciber: { todo: "A liberar", doing: "Em curso", done: "Liberado" },
+  linux: { todo: "À frente", doing: "No caminho", done: "Atravessada" },
 };
 
 /** Como ler a linha do tempo, já que a forma muda em cada área. */
@@ -19,6 +20,7 @@ export const TIMELINE_HINT: Record<AreaId, string> = {
   frontend: "Cada quadro é uma fase. A régua tem uma marca por tópico e a cota mostra as horas.",
   ia: "Três camadas: usar, construir e entender por dentro. Cada ponto é um tópico; em telas largas, as linhas ligam cada pré-requisito ao tópico que ele alimenta na fase seguinte.",
   ciber: "Cada degrau é um nível e cada traço, um tópico: conclua todos para liberá-lo.",
+  linux: "Cada placa de gelo é uma etapa e cada marca, um tópico. O que você conclui fica firme.",
 };
 
 /** Áreas em que a linha do tempo ocupa a largura toda da página inicial. */
