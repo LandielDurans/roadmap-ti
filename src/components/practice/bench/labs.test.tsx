@@ -1,8 +1,13 @@
 import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import type { ReactNode } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { ProgressProvider } from "@/application/progress/ProgressProvider";
+import { CONTENT } from "@/content";
 import type { CircuitExercise, RegisterExercise, SignalExercise } from "@/domain/lesson";
+import { createMemoryStorage, createSafeStorage } from "@/infrastructure/storage/safeStorage";
 import CircuitLab from "../CircuitLab";
+import { ExerciseCard } from "../ExerciseCard";
 import RegisterLab from "../RegisterLab";
 import SignalLab from "../SignalLab";
 
@@ -149,6 +154,69 @@ describe("rascunho", () => {
     fireEvent.change(slider, { target: { value: "5" } });
     unmount();
     expect(p.onDraft).toHaveBeenCalledTimes(2);
+  });
+});
+
+describe("moldura", () => {
+  const labs: [string, (p: ReturnType<typeof setup>) => ReactNode][] = [
+    ["circuito", (p) => <CircuitLab exercise={led} {...p} />],
+    ["sinal", (p) => <SignalLab exercise={uart} {...p} />],
+    ["registrador", (p) => <RegisterLab exercise={moder} {...p} />],
+  ];
+  // A moldura libera "Ver solução" no primeiro rascunho: olhar e medir ainda não é mexer.
+  it.each(labs)("%s: abrir, olhar, verificar e sair não gera rascunho", async (_, lab) => {
+    const p = setup();
+    const { unmount } = render(lab(p));
+    for (const field of screen.getAllByRole("textbox")) {
+      await userEvent.click(field);
+      await userEvent.tab();
+    }
+    for (const radio of screen.queryAllByRole("radio", { name: /Tensão em R|Subida/ }))
+      await userEvent.click(radio);
+    await userEvent.click(verify());
+    await userEvent.click(screen.getByRole("button", { name: "Voltar ao começo" }));
+    unmount();
+    expect(p.onDraft).not.toHaveBeenCalled();
+  });
+
+  it("voltar ao começo desfaz a mudança e guarda isso", async () => {
+    const p = setup();
+    const { unmount } = render(<CircuitLab exercise={led} {...p} />);
+    const field = screen.getByRole("textbox", { name: /^R/ });
+    await userEvent.clear(field);
+    await userEvent.type(field, "270{Enter}");
+    await userEvent.click(screen.getByRole("button", { name: "Voltar ao começo" }));
+    expect(field).toHaveValue("10 kΩ");
+    unmount();
+    expect(JSON.parse(p.onDraft.mock.lastCall?.[0])).toEqual({
+      values: { r: 10000 },
+      series: "E12",
+    });
+  });
+
+  it("no cartão real: solução só depois de mexer, enunciado uma vez, explicação ao resolver", async () => {
+    render(
+      <ProgressProvider
+        content={CONTENT}
+        storageFactory={() => createSafeStorage(createMemoryStorage)}
+      >
+        <ExerciseCard
+          topicId={CONTENT.topics[0]?.id ?? ""}
+          exercise={{ ...led, prompt: "Escolha o resistor.", explain: "Porque limita a corrente." }}
+        />
+      </ProgressProvider>,
+    );
+    const field = await screen.findByRole("textbox", { name: /^R/ }, { timeout: 5000 });
+    expect(screen.getAllByText("Escolha o resistor.")).toHaveLength(1);
+    await userEvent.click(verify());
+    expect(screen.queryByRole("button", { name: "Ver solução" })).not.toBeInTheDocument();
+    await userEvent.clear(field);
+    await userEvent.type(field, "1k{Enter}");
+    expect(await screen.findByRole("button", { name: "Ver solução" })).toBeInTheDocument();
+    await userEvent.clear(field);
+    await userEvent.type(field, "270{Enter}");
+    await userEvent.click(verify());
+    expect(screen.getAllByText("Porque limita a corrente.")).toHaveLength(1);
   });
 });
 
