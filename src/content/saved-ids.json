@@ -4032,5 +4032,16 @@
     "sec",
     "sinais"
   ],
-  "exercises": []
+  "exercises": [
+    "protocolos-de-comunicacao-embarcada/erro-de-baud",
+    "protocolos-de-comunicacao-embarcada/espera-sem-prazo",
+    "protocolos-de-comunicacao-embarcada/i2c-leitura-do-id",
+    "protocolos-de-comunicacao-embarcada/ler-um-registrador",
+    "protocolos-de-comunicacao-embarcada/pull-up-do-cabo",
+    "protocolos-de-comunicacao-embarcada/sensor-a-300-metros",
+    "protocolos-de-comunicacao-embarcada/sensor-que-nao-responde",
+    "protocolos-de-comunicacao-embarcada/spi-cr1-do-bme280",
+    "protocolos-de-comunicacao-embarcada/spi-escrita-no-sensor",
+    "protocolos-de-comunicacao-embarcada/uart-modulo-sem-manual"
+  ]
 }
