@@ -1,11 +1,8 @@
 "use client";
 // Exportar (baixar/copiar) e importar (arquivo ou colar → prévia → confirmar) o progresso.
 import { useId, useState } from "react";
-import {
-  useContent,
-  useProgress,
-  useProgressActions,
-} from "@/application/progress/ProgressProvider";
+import { importLoss, lossText } from "@/application/progress/importLoss";
+import { useProgress, useProgressActions, useSite } from "@/application/progress/ProgressProvider";
 import { Banner } from "@/components/ui/Controls";
 import { CopyButton } from "@/components/ui/CopyButton";
 import { Icon } from "@/components/ui/icons";
@@ -35,6 +32,8 @@ export function ImportPreview({
   onCancel: () => void;
   confirmLabel?: string;
 }) {
+  const { app } = useProgress();
+  const site = useSite();
   if (!result.ok) {
     return (
       <Banner
@@ -56,6 +55,7 @@ export function ImportPreview({
     );
   }
   const s = result.summary;
+  const losses = importLoss(site, app, result.state);
   return (
     <section aria-label="Prévia da importação" className="card-flat grid gap-3">
       <p className="font-semibold">Prévia: {SOURCE_LABEL[result.source]}</p>
@@ -90,6 +90,20 @@ export function ImportPreview({
           </ul>
         </details>
       ) : null}
+      {losses.length > 0 ? (
+        <Banner kind="aviso">
+          <p className="font-semibold">
+            Este arquivo tem menos progresso que o seu. Se você confirmar, sai daqui:
+          </p>
+          <ul className="mt-1 list-disc pl-5">
+            {losses.map((l) => (
+              <li key={l.area}>
+                {l.label}: {lossText(l)}
+              </li>
+            ))}
+          </ul>
+        </Banner>
+      ) : null}
       <p className="text-sm text-text-muted">
         Ao confirmar, o progresso atual vai para um backup (restaurável em Sobre) e é substituído.
       </p>
@@ -107,14 +121,14 @@ export function ImportPreview({
 
 export function DataPanel() {
   const { app } = useProgress();
-  const content = useContent();
+  const site = useSite();
   const { replace } = useProgressActions();
   const toast = useToast();
   const id = useId();
   const [paste, setPaste] = useState("");
   const [result, setResult] = useState<ImportResult | null>(null);
 
-  const analyze = (text: string) => setResult(importState(text, content, nowIso()));
+  const analyze = (text: string) => setResult(importState(text, site, nowIso()));
 
   return (
     <div className="grid gap-6">
@@ -160,7 +174,7 @@ export function DataPanel() {
           Importar
         </h3>
         <p className="text-sm text-text-muted">
-          Aceita o arquivo desta versão e também o JSON exportado pelo HTML antigo. Limite de 1 MB.
+          Aceita o arquivo desta versão e também o JSON exportado pelo HTML antigo. Limite de 16 MB.
           Você vê uma prévia antes de confirmar.
         </p>
         <label className="btn w-fit cursor-pointer">

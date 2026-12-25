@@ -3,7 +3,8 @@
 import fs from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
-import { TRACKS } from "@/content/tracks";
+import { AREAS } from "@/content";
+import { AREA_IDS } from "@/domain/ids";
 
 const ROOT = path.resolve(__dirname, "../..");
 const CSS = fs.readFileSync(path.join(ROOT, "src/app/globals.css"), "utf8");
@@ -18,10 +19,28 @@ function walk(dir: string, exts: string[]): string[] {
   return out;
 }
 
-function token(name: string): string {
-  const m = new RegExp(`--color-${name}:\\s*(#[0-9a-fA-F]{6})`).exec(CSS);
-  if (!m?.[1]) throw new Error(`token ${name} ausente`);
+const HEX = /#[0-9a-fA-F]{6}/;
+
+/** Declarações do tema: o padrão do site ou o bloco `[data-area="…"]` da área. */
+function themeBlock(theme: string): string {
+  if (theme === "site") return CSS;
+  const m = new RegExp(`\\n\\[data-area="${theme}"\\] \\{([^}]*)\\}`).exec(CSS);
+  if (!m?.[1]) throw new Error(`tema ${theme} ausente`);
   return m[1];
+}
+
+/** Valor de uma variável no tema; o que a área não redefine vem do padrão. */
+function cssVar(theme: string, name: string): string {
+  const re = new RegExp(`${name}:\\s*([^;]+);`);
+  const v = re.exec(themeBlock(theme))?.[1] ?? re.exec(CSS)?.[1];
+  if (!v) throw new Error(`${name} ausente`);
+  return v;
+}
+
+function hexVar(theme: string, name: string): string {
+  const m = HEX.exec(cssVar(theme, name));
+  if (!m) throw new Error(`${name} sem cor hex em ${theme}`);
+  return m[0];
 }
 
 function luminance(hex: string): number {
@@ -37,42 +56,81 @@ function contrast(a: string, b: string): number {
   return (l1 + 0.05) / (l2 + 0.05);
 }
 
-describe("contraste dos tokens", () => {
+it("calcula contraste conhecido (controle)", () => {
+  expect(contrast("#000000", "#ffffff")).toBeCloseTo(21, 0);
+  expect(contrast("#777777", "#ffffff")).toBeLessThan(4.5);
+});
+
+it("cada área tem tema próprio (controle: as cores não caem todas no padrão)", () => {
+  expect(new Set(AREA_IDS.map((a) => hexVar(a, "--color-primary"))).size).toBe(AREA_IDS.length);
+  expect(new Set(AREA_IDS.map((a) => hexVar(a, "--color-bg"))).size).toBe(AREA_IDS.length);
+});
+
+describe.each(["site", ...AREA_IDS])("contraste do tema %s", (theme) => {
+  const token = (name: string) => hexVar(theme, `--color-${name}`);
   const backgrounds = ["bg", "bg-2", "surface", "surface-2", "surface-3"].map(token);
   const texts = ["text", "text-muted", "primary-text", "blue-text", "success", "warning", "danger"];
 
-  it("calcula contraste conhecido (controle)", () => {
-    expect(contrast("#000000", "#ffffff")).toBeCloseTo(21, 0);
-    expect(contrast("#777777", "#ffffff")).toBeLessThan(4.5);
+  it.each(texts)("%s ≥ 4.5:1 em todos os fundos", (t) => {
+    for (const bg of backgrounds) expect(contrast(token(t), bg)).toBeGreaterThanOrEqual(4.5);
   });
 
-  for (const t of texts) {
-    it(`${t} ≥ 4.5:1 em todos os fundos`, () => {
-      for (const bg of backgrounds) expect(contrast(token(t), bg)).toBeGreaterThanOrEqual(4.5);
-    });
-  }
-
-  it("text-subtle ≥ 4.5:1 em bg, surface e surface-2 (rótulos)", () => {
-    for (const bg of ["bg", "surface", "surface-2"].map(token))
+  it("text-subtle ≥ 4.5:1 em bg, bg-2, surface e surface-2 (rótulos)", () => {
+    for (const bg of ["bg", "bg-2", "surface", "surface-2"].map(token))
       expect(contrast(token("text-subtle"), bg)).toBeGreaterThanOrEqual(4.5);
   });
 
-  it("texto branco no botão primário e no perigo sólido", () => {
+  it("texto branco no botão primário (normal e hover) e no perigo sólido", () => {
     expect(contrast("#ffffff", token("primary-strong"))).toBeGreaterThanOrEqual(4.5);
+    expect(contrast("#ffffff", hexVar(theme, "--primary-hover"))).toBeGreaterThanOrEqual(4.5);
     expect(contrast("#ffffff", "#b91c1c")).toBeGreaterThanOrEqual(4.5);
   });
 
   it("anel de foco ≥ 3:1 sobre os fundos", () => {
-    expect(CSS).toMatch(/:focus-visible\s*{\s*outline:\s*2px solid #c4b5fd/);
-    for (const bg of backgrounds) expect(contrast("#c4b5fd", bg)).toBeGreaterThanOrEqual(3);
+    expect(CSS).toMatch(/:focus-visible\s*{\s*outline:\s*2px solid var\(--focus-ring\)/);
+    for (const bg of backgrounds)
+      expect(contrast(hexVar(theme, "--focus-ring"), bg)).toBeGreaterThanOrEqual(3);
   });
 
-  it("cores das trilhas legíveis como texto de chip", () => {
-    expect(TRACKS.length).toBe(8);
-    for (const tr of TRACKS) {
-      expect(contrast(tr.color, token("surface"))).toBeGreaterThanOrEqual(4.5);
-      expect(contrast(tr.color, token("surface-2"))).toBeGreaterThanOrEqual(4.5);
-    }
+  it("título em degradê (texto grande) e anéis de progresso ≥ 3:1", () => {
+    const stops = cssVar(theme, "--gradient-brand").match(/#[0-9a-fA-F]{6}/g) ?? [];
+    expect(stops).toHaveLength(3);
+    const rings = [1, 2, 3].map((n) => hexVar(theme, `--ring-${n}`));
+    for (const c of [...stops, ...rings])
+      for (const bg of ["bg", "bg-2", "surface"].map(token))
+        expect(contrast(c, bg)).toBeGreaterThanOrEqual(3);
+  });
+});
+
+describe("destaques próprios de cada área", () => {
+  const surfaces = (theme: string) =>
+    ["bg", "bg-2", "surface", "surface-2"].map((b) => hexVar(theme, `--color-${b}`));
+
+  it("IA: as três camadas são cores diferentes e legíveis como texto", () => {
+    const layers = [1, 2, 3].map((n) => {
+      const m = new RegExp(`\\[data-layer="${n}"\\] \\{\\s*--layer: (#[0-9a-f]{6});`).exec(CSS);
+      if (!m?.[1]) throw new Error(`camada ${n} sem cor`);
+      return m[1];
+    });
+    expect(new Set(layers).size).toBe(3);
+    for (const c of layers)
+      for (const bg of surfaces("ia")) expect(contrast(c, bg)).toBeGreaterThanOrEqual(4.5);
+  });
+
+  it("Front-end: contorno e alças da seleção ≥ 3:1, e o foco não se confunde com eles", () => {
+    const handle = hexVar("frontend", "--handle");
+    expect(handle).toBe(hexVar("frontend", "--color-primary"));
+    for (const bg of surfaces("frontend")) expect(contrast(handle, bg)).toBeGreaterThanOrEqual(3);
+    expect(hexVar("frontend", "--focus-ring")).not.toBe(handle);
+  });
+});
+
+describe("cores das trilhas legíveis como texto de chip", () => {
+  it.each(AREAS.map((a) => [a.area.id, a.tracks] as const))("%s", (area, tracks) => {
+    expect(tracks.length).toBeGreaterThanOrEqual(8);
+    for (const tr of tracks)
+      for (const bg of ["surface", "surface-2"])
+        expect(contrast(tr.color, hexVar(area, `--color-${bg}`))).toBeGreaterThanOrEqual(4.5);
   });
 });
 
@@ -124,12 +182,26 @@ describe("regras proibidas (02 §7.1)", () => {
   const code = walk(path.join(ROOT, "src"), [".tsx", ".ts", ".css"]).filter(
     (f) => !f.endsWith("a11y-tokens.test.ts"),
   );
+  // O conteúdo ensina essas APIs (XSS, Spring AI): ali, o que está entre aspas é texto, não código.
+  const isContent = (f: string) => f.startsWith(path.join(ROOT, "src/content") + path.sep);
+  // Vale para "…" e para `…` sem interpolação (prompts de várias linhas); com ${}, continua contando.
+  const dropStrings = (src: string) =>
+    src.replace(/"(?:[^"\\\n]|\\.)*"/g, '""').replace(/`(?:[^`\\$]|\\.|\$(?!\{))*`/g, "``");
   // Comentários podem citar as regras ("nunca innerHTML"); só o código conta.
-  const read = (f: string) =>
-    fs
-      .readFileSync(f, "utf8")
+  const read = (f: string) => {
+    const raw = fs.readFileSync(f, "utf8");
+    return (isContent(f) ? dropStrings(raw) : raw)
       .replace(/\/\*[\s\S]*?\*\//g, "")
       .replace(/(^|[^:"'`])\/\/.*$/gm, "$1");
+  };
+
+  it("controle negativo: tirar as aspas do conteúdo não esconde código", () => {
+    expect(dropStrings('text: "evite `innerHTML` e \\"eval(x)\\"", n: 1')).toBe('text: "", n: 1');
+    expect(dropStrings('el.innerHTML = "x"; eval(y)')).toBe('el.innerHTML = ""; eval(y)');
+    expect(dropStrings("prompt: `linha 1\nprocure innerHTML`, n: 1")).toBe("prompt: ``, n: 1");
+    // biome-ignore lint/suspicious/noTemplateCurlyInString: é o texto que o detector precisa manter
+    expect(dropStrings("`${eval(x)}`; el.innerHTML = y")).toContain("eval(x)");
+  });
 
   it("controle negativo: o detector acha innerHTML em código e ignora comentário", () => {
     const re = /innerHTML|dangerouslySetInnerHTML/;

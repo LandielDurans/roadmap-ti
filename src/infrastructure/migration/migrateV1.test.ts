@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { CONTENT } from "@/content";
 import { createDefaultState } from "@/domain/state";
 import { importState } from "@/infrastructure/transfer/importState";
 import type { ImportIssue } from "@/infrastructure/transfer/issues";
@@ -251,8 +252,7 @@ describe("casos construídos em código", () => {
 });
 
 describe("integração com o conteúdo real", () => {
-  it("fixture 03 migra igual com CONTENT e com o conteúdo sintético (sem órfãos novos)", async () => {
-    const { CONTENT } = await import("@/content");
+  it("fixture 03 migra igual com CONTENT e com o conteúdo sintético (sem órfãos novos)", () => {
     const raw = JSON.parse(inputText("03-v1-completo-export"));
     const real = migrateV1(raw, CONTENT, NOW);
     const synthetic = migrateV1(raw, content, NOW);

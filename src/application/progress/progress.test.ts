@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { ContentBundle, Project, Topic } from "@/domain/content";
-import { createDefaultState } from "@/domain/state";
+import { createDefaultState, planOf } from "@/domain/state";
 import { appReducer, initialStoreState, storeReducer } from "./reducer";
 import {
   essentialProgress,
@@ -139,11 +139,14 @@ describe("reducer", () => {
       now: T1,
     });
     expect(s.questions).toEqual({});
-    expect(appReducer(s, { type: "SET_PACE", hoursPerWeek: 61, now: T1 })).toBe(s);
-    s = appReducer(s, { type: "SET_PACE", hoursPerWeek: 20, now: T1 });
+    expect(appReducer(s, { type: "SET_PACE", area: "hardware", hoursPerWeek: 61, now: T1 })).toBe(
+      s,
+    );
+    s = appReducer(s, { type: "SET_PACE", area: "hardware", hoursPerWeek: 20, now: T1 });
     expect(s.plan.hoursPerWeek).toBe(20);
     s = appReducer(s, {
       type: "SET_PLAN_OPTIONS",
+      area: "hardware",
       options: { scope: "tudo", trackFocus: "emb" },
       now: T1,
     });
@@ -158,13 +161,31 @@ describe("reducer", () => {
     expect(appReducer(s, { type: "RESET", now: T1 })).toEqual(createDefaultState(T1));
   });
 
+  it("plano por área: cada uma guarda o seu e Hardware não muda (ADR 0010)", () => {
+    const s0 = createDefaultState(T0);
+    expect(planOf(s0, "ciber")).toEqual(s0.plan);
+    expect("areaPlans" in s0).toBe(false);
+    const s1 = appReducer(s0, { type: "SET_PACE", area: "ciber", hoursPerWeek: 25, now: T1 });
+    const s2 = appReducer(s1, {
+      type: "SET_PLAN_OPTIONS",
+      area: "backend",
+      options: { scope: "tudo", trackFocus: "be-ia" },
+      now: T1,
+    });
+    expect(s2.plan).toEqual(s0.plan);
+    expect(planOf(s2, "ciber").hoursPerWeek).toBe(25);
+    expect(planOf(s2, "backend")).toMatchObject({ scope: "tudo", trackFocus: "be-ia" });
+    expect(planOf(s2, "ia")).toEqual(s0.plan);
+    expect(appReducer(s2, { type: "SET_PACE", area: "ia", hoursPerWeek: 1, now: T1 })).toBe(s2);
+  });
+
   it("storeReducer hidrata e store notifica só quando muda", () => {
     const store = createStore(storeReducer, initialStoreState(T0));
     let calls = 0;
     store.subscribe(() => calls++);
     store.dispatch({ type: "HYDRATE", state: createDefaultState(T1), persistence: "memoria" });
     expect(store.getState()).toMatchObject({ hydrated: true, persistence: "memoria" });
-    store.dispatch({ type: "SET_PACE", hoursPerWeek: 999, now: T1 });
+    store.dispatch({ type: "SET_PACE", area: "hardware", hoursPerWeek: 999, now: T1 });
     expect(calls).toBe(1);
   });
 });
