@@ -10,6 +10,7 @@ export const LESSON_LOADERS: Readonly<Record<string, Loader>> = {
   "fase-3": () => import("./hardware/fase-3"),
   "fase-4": () => import("./hardware/fase-4"),
   "ia-fase-5": () => import("./ia/ia-fase-5"),
+  "lx-fase-1": () => import("./linux/lx-fase-1"),
 };
 /** Tópicos que já têm aula. */
 export const LESSON_TOPICS: ReadonlySet<string> = new Set([
@@ -19,4 +20,5 @@ export const LESSON_TOPICS: ReadonlySet<string> = new Set([
   "c-para-embarcados",
   "protocolos-de-comunicacao-embarcada",
   "ia-embeddings",
+  "lx-permissoes",
 ]);
