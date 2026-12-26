@@ -5,7 +5,7 @@ import { shortLine } from "../journal";
 import { type Co, type Proc, Quit, SIG, signalNumber } from "../kernel";
 import { cmdline } from "../proc";
 import type { LogEntry, UnitState } from "../system";
-import { nextCalendar, splitExec, statusText, type Unit } from "../systemd";
+import { nextCalendar, seconds, splitExec, statusText, type Unit } from "../systemd";
 import { parseDate, strftime, validZone } from "../time";
 import { compress } from "./archive";
 import { asRoot, zoneOf } from "./files";
@@ -228,7 +228,12 @@ function status(c: Cmd, raw: string, lines: number): { text: string; code: numbe
     row("Tasks", `${procs.length} (limit: 2276)`);
     const mem = procs.reduce((n, p) => n + p.rss, 0) * 0.55;
     const mb = (kb: number) => `${(kb / 1024).toFixed(1)}M`;
-    row("Memory", `${mb(mem)} (peak: ${mb(mem * 1.12)})`);
+    const max = PROPS.MemoryMax?.(c, u.name, u, st) ?? "infinity";
+    const roof =
+      max === "infinity"
+        ? ""
+        : `max: ${mb(Number(max) / 1024)} available: ${mb(Number(max) / 1024 - mem)} `;
+    row("Memory", `${mb(mem)} (${roof}peak: ${mb(mem * 1.12)})`);
     const cpu = procs.reduce((n, p) => n + p.time, 0);
     row("CPU", cpu < 1 ? `${Math.max(9, Math.round(cpu * 1000))}ms` : `${cpu.toFixed(3)}s`);
     row("CGroup", `/system.slice/${u.name}`);
@@ -309,49 +314,123 @@ function reloadService(c: Cmd, name: string): string | undefined {
   return undefined;
 }
 
-const PROPS: Record<string, (c: Cmd, name: string, u: Unit | undefined, st: UnitState) => string> =
-  {
-    Id: (_, n) => n,
-    Names: (_, n) => n,
-    Description: (c, n) => c.k.systemd.describe(n),
-    LoadState: (_c, _n, u) => (!u ? "not-found" : u.masked ? "masked" : "loaded"),
-    ActiveState: (_c, _n, _u, st) => st.active,
-    SubState: (_c, _n, _u, st) => st.sub,
-    UnitFileState: (c, n) => c.k.systemd.enabled(n),
-    UnitFilePreset: () => "enabled",
-    FragmentPath: (_c, _n, u) => u?.path ?? "",
-    DropInPaths: (_c, _n, u) => u?.drops.map((d) => d.path).join(" ") ?? "",
-    NeedDaemonReload: (_c, _n, u) => (u?.stale ? "yes" : "no"),
-    MainPID: (_c, _n, _u, st) => String(st.active === "active" ? (st.pid ?? 0) : 0),
-    ExecMainPID: (_c, _n, _u, st) => String(st.pid ?? 0),
-    ExecMainStatus: (_c, _n, _u, st) => String(st.sig ?? st.code ?? 0),
-    ExecMainCode: (_c, _n, _u, st) => (st.sig ? "2" : st.code === undefined ? "0" : "1"),
-    Result: (_c, _n, _u, st) => st.result ?? "success",
-    NRestarts: (_c, _n, _u, st) => String(st.restarts ?? 0),
-    ActiveEnterTimestamp: (c, _n, _u, st) => (st.active === "active" ? stamp(c, st.since) : ""),
-    Type: (c, _n, u) => (u && c.k.systemd.get(u, "Service", "Type")) || "simple",
-    Restart: (c, _n, u) => (u && c.k.systemd.get(u, "Service", "Restart")) || "no",
-    User: (c, _n, u) => (u && c.k.systemd.get(u, "Service", "User")) || "",
-    Group: (c, _n, u) => (u && c.k.systemd.get(u, "Service", "Group")) || "",
-    WorkingDirectory: (c, _n, u) => (u && c.k.systemd.get(u, "Service", "WorkingDirectory")) || "",
-    ExecStart: (c, _n, u) => {
-      const l = u && c.k.systemd.get(u, "Service", "ExecStart");
-      return l
-        ? `{ path=${l.split(/\s/)[0]} ; argv[]=${l} ; ignore_errors=no ; start_time=[n/a] ; stop_time=[n/a] ; pid=0 ; code=(null) ; status=0/0 }`
-        : "";
-    },
-    Environment: (c, _n, u) =>
-      u ? c.k.systemd.all(u, "Service", "Environment").join(" ").replace(/"/g, "") : "",
-    WantedBy: (c, _n, u) => (u ? c.k.systemd.all(u, "Install", "WantedBy").join(" ") : ""),
-    Requires: (c, _n, u) => (u ? c.k.systemd.all(u, "Unit", "Requires").join(" ") : ""),
-    Wants: (c, _n, u) => (u ? c.k.systemd.all(u, "Unit", "Wants").join(" ") : ""),
-    After: (c, _n, u) => (u ? c.k.systemd.all(u, "Unit", "After").join(" ") : ""),
-    MemoryCurrent: (c, n) => {
-      const kb = c.k.systemd.procs(n).reduce((x, p) => x + p.rss, 0);
-      return kb > 0 ? String(Math.round(kb * 0.55) * 1024) : "[not set]";
-    },
-    TasksCurrent: (c, n) => String(c.k.systemd.procs(n).length || "[not set]"),
+type Prop = (c: Cmd, name: string, u: Unit | undefined, st: UnitState) => string;
+/** Diretiva de `[Service]` como o arquivo escreve; sem ela, o padrão do systemd. */
+const own =
+  (key: string, or = ""): Prop =>
+  (c, _n, u) =>
+    (u && c.k.systemd.get(u, "Service", key)) || or;
+const lines =
+  (section: string, key: string): Prop =>
+  (c, _n, u) =>
+    u ? c.k.systemd.all(u, section, key).join(" ") : "";
+const flag =
+  (key: string): Prop =>
+  (c, _n, u) => {
+    const v = (u && c.k.systemd.get(u, "Service", key)) ?? "no";
+    return /^(yes|true|on|1)$/i.test(v) ? "yes" : /^(no|false|off|0)$/i.test(v) ? "no" : v;
   };
+/** `RestartSec=5` aparece como `RestartUSec=5s`. */
+const time =
+  (key: string, or: string): Prop =>
+  (c, _n, u) => {
+    const v = u && c.k.systemd.get(u, "Service", key);
+    return v === undefined ? or : v === "infinity" ? v : span(seconds(v, 0) * 1000) || "0";
+  };
+const bytes =
+  (key: string): Prop =>
+  (c, _n, u) => {
+    const m = /^([\d.]+)([KMGT]?)$/.exec((u && c.k.systemd.get(u, "Service", key)) ?? "");
+    return m ? String(Number(m[1]) * 1024 ** " KMGT".indexOf(m[2] || " ")) : "infinity";
+  };
+// Na ordem em que o systemd 255 escreve, que não é a ordem pedida em `-p`.
+const PROPS: Record<string, Prop> = {
+  Type: own("Type", "simple"),
+  Restart: own("Restart", "no"),
+  RestartUSec: time("RestartSec", "100ms"),
+  TimeoutStartUSec: time("TimeoutStartSec", "1min 30s"),
+  TimeoutStopUSec: time("TimeoutStopSec", "1min 30s"),
+  RemainAfterExit: flag("RemainAfterExit"),
+  MainPID: (_c, _n, _u, st) => String(st.active === "active" ? (st.pid ?? 0) : 0),
+  Result: (_c, _n, _u, st) => st.result ?? "success",
+  NRestarts: (_c, _n, _u, st) => String(st.restarts ?? 0),
+  ExecMainStartTimestamp: (c, _n, _u, st) =>
+    st.active === "active" && st.pid ? stamp(c, st.since) : "",
+  ExecMainPID: (_c, _n, _u, st) => String(st.pid ?? 0),
+  ExecMainCode: (_c, _n, _u, st) => (st.sig ? "2" : st.code === undefined ? "0" : "1"),
+  ExecMainStatus: (_c, _n, _u, st) => String(st.sig ?? st.code ?? 0),
+  ExecStart: (c, _n, u) => {
+    const l = u && c.k.systemd.get(u, "Service", "ExecStart");
+    return l
+      ? `{ path=${l.split(/\s/)[0]} ; argv[]=${l} ; ignore_errors=no ; start_time=[n/a] ; stop_time=[n/a] ; pid=0 ; code=(null) ; status=0/0 }`
+      : "";
+  },
+  Slice: (c, n, u) => (u ? own("Slice", "system.slice")(c, n, u, c.k.systemd.state(n)) : ""),
+  ControlGroup: (c, n) => (c.k.systemd.procs(n).length > 0 ? `/system.slice/${n}` : ""),
+  MemoryCurrent: (c, n) => {
+    const kb = c.k.systemd.procs(n).reduce((x, p) => x + p.rss, 0);
+    return kb > 0 ? String(Math.round(kb * 0.55) * 1024) : "[not set]";
+  },
+  TasksCurrent: (c, n) => String(c.k.systemd.procs(n).length || "[not set]"),
+  CPUQuotaPerSecUSec: (c, _n, u) => {
+    const v = Number.parseFloat((u && c.k.systemd.get(u, "Service", "CPUQuota")) ?? "");
+    return v > 0 ? span(v * 10) : "infinity";
+  },
+  MemoryHigh: bytes("MemoryHigh"),
+  MemoryMax: bytes("MemoryMax"),
+  Environment: (c, _n, u) =>
+    u ? c.k.systemd.all(u, "Service", "Environment").join(" ").replace(/"/g, "") : "",
+  EnvironmentFiles: (c, _n, u) =>
+    (u ? c.k.systemd.all(u, "Service", "EnvironmentFile") : [])
+      .map((f) => `${f.replace(/^-/, "")} (ignore_errors=${f.startsWith("-") ? "yes" : "no"})`)
+      .join("\n"),
+  UMask: own("UMask", "0022"),
+  LimitNOFILE: own("LimitNOFILE", "524288"),
+  WorkingDirectory: own("WorkingDirectory"),
+  StandardOutput: own("StandardOutput", "journal"),
+  User: own("User"),
+  Group: own("Group"),
+  DynamicUser: flag("DynamicUser"),
+  ReadWritePaths: lines("Service", "ReadWritePaths"),
+  ReadOnlyPaths: lines("Service", "ReadOnlyPaths"),
+  PrivateTmp: flag("PrivateTmp"),
+  PrivateDevices: flag("PrivateDevices"),
+  ProtectClock: flag("ProtectClock"),
+  ProtectKernelTunables: flag("ProtectKernelTunables"),
+  ProtectKernelModules: flag("ProtectKernelModules"),
+  ProtectKernelLogs: flag("ProtectKernelLogs"),
+  ProtectControlGroups: flag("ProtectControlGroups"),
+  PrivateNetwork: flag("PrivateNetwork"),
+  ProtectHome: flag("ProtectHome"),
+  ProtectSystem: flag("ProtectSystem"),
+  NoNewPrivileges: flag("NoNewPrivileges"),
+  LockPersonality: flag("LockPersonality"),
+  MemoryDenyWriteExecute: flag("MemoryDenyWriteExecute"),
+  RestrictRealtime: flag("RestrictRealtime"),
+  RestrictSUIDSGID: flag("RestrictSUIDSGID"),
+  KillMode: own("KillMode", "control-group"),
+  Id: (_, n) => n,
+  Names: (_, n) => n,
+  Requires: lines("Unit", "Requires"),
+  Wants: lines("Unit", "Wants"),
+  WantedBy: lines("Install", "WantedBy"),
+  After: lines("Unit", "After"),
+  Description: (c, n) => c.k.systemd.describe(n),
+  LoadState: (_c, _n, u) => (!u ? "not-found" : u.masked ? "masked" : "loaded"),
+  ActiveState: (_c, _n, _u, st) => st.active,
+  SubState: (_c, _n, _u, st) => st.sub,
+  FragmentPath: (_c, _n, u) => u?.path ?? "",
+  DropInPaths: (_c, _n, u) => u?.drops.map((d) => d.path).join(" ") ?? "",
+  UnitFileState: (c, n) => c.k.systemd.enabled(n),
+  UnitFilePreset: (_c, _n, u) => (u ? "enabled" : ""),
+  StateChangeTimestamp: (c, _n, _u, st) => (st.since ? stamp(c, st.since) : ""),
+  ActiveEnterTimestamp: (c, _n, _u, st) => (st.active === "active" ? stamp(c, st.since) : ""),
+  NeedDaemonReload: (_c, _n, u) => (u?.stale ? "yes" : "no"),
+};
+/** Existe no systemd e não está na tabela: melhor dizer do que omitir a linha. */
+const isProp = (p: string) =>
+  /Timestamp(Monotonic)?$|USec$|Accounting$|^Can[A-Z]|^Condition|^Limit[A-Z]/.test(p) ||
+  Object.values(SECTIONS).some((l) => l.includes(p));
 
 const systemctl: CommandFn = function* (c: Cmd): Co {
   const sd = c.k.systemd;
@@ -704,7 +783,16 @@ const systemctl: CommandFn = function* (c: Cmd): Co {
         const u = sd.unit(n);
         const name = u?.name ?? sd.full(n);
         const st = sd.state(name);
-        const keys = props.length > 0 ? props.filter((p) => PROPS[p]) : Object.keys(PROPS);
+        const miss = props.find((p) => !PROPS[p] && isProp(p));
+        if (miss)
+          c.unsupported(
+            `\`systemctl show -p ${miss}\``,
+            "É uma propriedade que o systemd guarda de cada unidade.",
+            "Veja as que existem aqui com `systemctl show serviço`.",
+          );
+        const keys = Object.keys(PROPS).filter((p) =>
+          props.length > 0 ? props.includes(p) : PROPS[p]?.(c, name, u, st) !== "",
+        );
         out.push(
           keys
             .map((k) => `${o.has("value") ? "" : `${k}=`}${PROPS[k]?.(c, name, u, st)}`)

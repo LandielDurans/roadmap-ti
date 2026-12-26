@@ -73,7 +73,7 @@ export function splitExec(s: string, env: Map<string, string>): string[] {
   }
   return out;
 }
-const seconds = (s: string | undefined, or: number): number => {
+export const seconds = (s: string | undefined, or: number): number => {
   if (s === undefined) return or;
   if (s === "infinity") return Number.POSITIVE_INFINITY;
   let t = 0;
