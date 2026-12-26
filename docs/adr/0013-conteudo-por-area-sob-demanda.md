@@ -19,7 +19,18 @@ O texto dos seis roadmaps descia inteiro na primeira visita: 1.873.587 B comprim
 - **`npm run verify:size` guarda o ganho.** Reprova se a primeira carga passar de 430.000 B + 13.500 B por área publicada, se houver texto de área nos arquivos iniciais ou se uma área passar de 340.000 B.
 
 ## Medido
-@@MEDIDAS@@
+Em 2026-12-26, com seis áreas. Primeira carga comprimida: de 1.873.587 B para **458.039 B**, com teto de 511.000. Cada área pesa de 188 a 318 KB ao ser aberta, e o texto da busca, 551 KB, só desce para quem busca.
+
+Tempo até o conteúdo aparecer, em segundos: mediana de 3 aberturas intercaladas (menor e maior), 390 × 844, processador 4 vezes mais lento, numa máquina em uso.
+
+| Rede | Endereço | Antes | Depois |
+|---|---|---:|---:|
+| 4G bom | Link de um tópico | 4,0 (2,9 a 5,0) | 3,4 (2,6 a 4,1) |
+| 4G bom | Página de uma área | 4,8 (4,0 a 7,5) | 3,0 (2,5 a 4,2) |
+| 4G lento | Link de um tópico | 11,3 (11,3 a 11,4) | 6,2 (6,2 a 7,4) |
+| 4G lento | Página de uma área | 12,7 (11,4 a 13,1) | 5,2 (5,1 a 5,6) |
+
+Em 4G lento o ganho é claro. Em 4G bom as faixas se cruzam: dá para dizer que não piorou, não quanto melhorou.
 
 ## Alternativas
 - **JSON por área com `fetch`:** não funciona em `file://` nem em iframe sem CORS.

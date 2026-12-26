@@ -20,7 +20,7 @@ Escrito em 2026-12-26 sobre a 2.1.0.
 
 **Custos:**
 - Abrir uma área fica mais lento (seção 1.4).
-- Link direto para tópico, em 4G bom, saiu mais lento no protótipo.
+- Link direto para tópico, em 4G bom, saiu mais lento no protótipo. Na versão final não: medidas no [ADR 0013](../adr/0013-conteudo-por-area-sob-demanda.md).
 
 **Pontos que mudam o trabalho em andamento:**
 - `feature/trilha-interativa` já usa o ADR 0012. Os nossos são **0013** e **0014**.
