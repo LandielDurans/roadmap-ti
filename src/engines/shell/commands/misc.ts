@@ -16,8 +16,12 @@ const outer =
   (c: Cmd) =>
     (BUILTINS[name] as NonNullable<(typeof BUILTINS)[string]>)(new Shell(c.k, c.p), c);
 
-const bash: CommandFn = function* (c: Cmd): Co {
+/** No Debian e no Ubuntu, `sh` é o dash: lê só o que o POSIX descreve. */
+const dash: CommandFn = (c: Cmd) => bashAs(c, true);
+const bash: CommandFn = (c: Cmd) => bashAs(c, false);
+const bashAs = function* (c: Cmd, posix: boolean): Co {
   const sh = new Shell(c.k, c.p);
+  sh.dash = posix;
   const args = [...c.args];
   let command: string | undefined;
   let check = false;
@@ -150,12 +154,13 @@ export function* start(sh: Shell, c: Cmd, then: () => Co<unknown>, interactive =
     return true;
   };
   sh.sourced++;
+  if (interactive && sh.dash) sh.vars.set("PS1", c.p.uid === 0 ? "# " : "$ ");
   if (interactive && sh.vars.get("PS1") === undefined) sh.vars.set("PS1", "\\s-\\v\\$ ");
   if (sh.login) {
     yield* run("/etc/profile");
     for (const f of [".bash_profile", ".bash_login", ".profile"])
       if (yield* run(`${home}/${f}`)) break;
-  } else {
+  } else if (!sh.dash) {
     yield* run("/etc/bash.bashrc");
     yield* run(`${home}/.bashrc`);
   }
@@ -697,7 +702,7 @@ export const MISC: Record<string, CommandFn> = {
   bash,
   sh: bash,
   rbash: bash,
-  dash: bash,
+  dash,
   date,
   cal,
   ncal: cal,

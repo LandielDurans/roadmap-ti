@@ -379,7 +379,8 @@ export function notFound(sh: Shell, p: Proc, name: string): number {
     explain(sh.k, p, name);
     return 127;
   }
-  if (name.includes("/")) sh.errTo(p, `${sh.where()}${name}: No such file or directory`);
+  if (sh.dash) sh.errTo(p, `${sh.where()}${name}: not found`);
+  else if (name.includes("/")) sh.errTo(p, `${sh.where()}${name}: No such file or directory`);
   else if (pkg && sh.interactive)
     sh.errTo(p, `Command '${name}' not found, but can be installed with:\nsudo apt install ${pkg}`);
   else {

@@ -160,6 +160,9 @@ export class Shell {
     return this.shopts.has(name);
   }
 
+  /** Este processo é o `sh` do Debian e do Ubuntu: sem as extensões do bash. */
+  dash = false;
+
   /** Variáveis de partida de um shell novo, a partir do ambiente. */
   init(env: Map<string, string>) {
     for (const [k, v] of env) {
@@ -177,7 +180,14 @@ export class Shell {
     put("IFS", " \t\n");
     put("PS4", "+ ");
     put("OPTIND", "1");
-    put("PPID", String(this.proc.ppid), { r: true });
+    put("PPID", String(this.proc.ppid), { r: !this.dash });
+    if (this.dash) {
+      this.flags.delete("B");
+      this.shopts.delete("extglob");
+      if (!this.vars.get("PATH"))
+        put("PATH", "/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin");
+      return;
+    }
     put("UID", String(this.proc.ruid), { r: true });
     put("EUID", String(this.proc.uid), { r: true });
     put("HOSTNAME", this.k.sys.hostname);
@@ -204,6 +214,7 @@ export class Shell {
   }
 
   private special(name: string): string | undefined {
+    if (this.dash) return name === "LINENO" ? String(this.line) : undefined;
     switch (name) {
       case "RANDOM":
         if (this.vars.find("RANDOM")?.value !== undefined) {
@@ -256,13 +267,14 @@ export class Shell {
 
   // ---------- Mensagens ----------
   where(): string {
+    if (this.dash) return `${this.name}: ${this.line}: `;
     return this.interactive ? "bash: " : `${this.name}: line ${this.line}: `;
   }
   errTo(p: Proc, msg: string) {
     if (p.fds.get(2)?.w) this.k.write(p, 2, `${msg}\n`);
   }
   err(msg: string) {
-    this.errTo(this.proc, this.where() + msg);
+    this.errTo(this.proc, this.where() + (this.dash ? asDash(msg) : msg));
   }
 
   // ---------- Sinais ----------
@@ -340,6 +352,7 @@ export class Shell {
     if (e instanceof Jump) return this.status;
     if (e instanceof ShellError) {
       this.err(e.message);
+      if (this.dash) return 2;
       return e.status === 127 && !this.flag("c") ? 1 : e.status;
     }
     if (e instanceof NotHere) return this.notHere(e);
@@ -355,11 +368,50 @@ export class Shell {
     return 2;
   }
   private syntax(e: SyntaxFail, src?: string, first = 1) {
-    const at = this.interactive ? "bash: " : `${this.name}: line ${e.line}: `;
+    if (this.dash) {
+      const { token: t, want } = e;
+      const what = t === "newline" || t === "redirection" ? t : `"${t}"`;
+      const text = t ? `${what} unexpected${want ? ` (expecting "${want}")` : ""}` : e.message;
+      const at = this.interactive ? this.line : e.line;
+      const kind = text === "Bad substitution" ? "" : "Syntax error: ";
+      this.errTo(this.proc, `${this.name}: ${at}: ${kind}${text}`);
+      return;
+    }
+    const at = this.interactive
+      ? "bash: "
+      : `${this.name}: ${this.inCommand() ? "-c: " : ""}line ${e.line}: `;
     for (const m of e.message.split("\n")) this.errTo(this.proc, at + m);
     if (!this.interactive && src !== undefined && e.message.includes("near unexpected"))
       this.errTo(this.proc, `${at}\`${src.split("\n")[e.line - first] ?? ""}'`);
   }
+  /** O texto acabou com algo aberto. */
+  private incomplete(e: Incomplete, src: string) {
+    const open = e.open === "heredoc" ? undefined : e.open;
+    if (this.dash) {
+      this.line = open ? e.line : (src.match(/\n/g) ?? []).length + 1;
+      const want = e.want ?? open;
+      this.err(
+        `Syntax error: ${
+          open === '"' || open === "'"
+            ? "Unterminated quoted string"
+            : open === "}"
+              ? "Missing '}'"
+              : open === "`"
+                ? "EOF in backquote substitution"
+                : `end of file unexpected${want ? ` (expecting "${want}")` : ""}`
+        }`,
+      );
+      return;
+    }
+    this.line = open ? e.line : src.replace(/\n$/, "").split("\n").length + 1;
+    const text = open
+      ? `unexpected EOF while looking for matching \`${open}'`
+      : "syntax error: unexpected end of file";
+    if (this.inCommand()) this.errTo(this.proc, `${this.name}: -c: line ${this.line}: ${text}`);
+    else this.err(text);
+  }
+  /** Lendo o texto de `bash -c`: só o erro de sintaxe diz isso. */
+  private inCommand = () => this.flag("c") && this.sourced + this.evals === 0 && !this.inTrap;
   private cleanup(from = 0) {
     for (const fd of this.temps.splice(from)) this.k.close(this.proc, fd);
   }
@@ -373,6 +425,7 @@ export class Shell {
         ? (n) => this.aliases.get(n)
         : undefined,
       () => this.shopt("extglob"),
+      this.dash,
     );
     const outer = this.line;
     for (;;) {
@@ -381,13 +434,7 @@ export class Shell {
         list = parser.next();
       } catch (e) {
         if (e instanceof Incomplete) {
-          const total = src.replace(/\n$/, "").split("\n").length;
-          this.line = e.open && e.open !== "heredoc" ? e.line : total + 1;
-          this.err(
-            e.open && e.open !== "heredoc"
-              ? `unexpected EOF while looking for matching \`${e.open}'`
-              : "syntax error: unexpected end of file",
-          );
+          this.incomplete(e, src);
         } else if (e instanceof SyntaxFail) this.syntax(e, src, o.line);
         else throw e;
         this.status = 2;
@@ -402,7 +449,7 @@ export class Shell {
         yield* this.list(list);
       } catch (e) {
         // Erro de expansão ou de atribuição descarta só o comando inteiro em que apareceu.
-        if (!(e instanceof ShellError) || e.fatal || e.status > 1) throw e;
+        if (!(e instanceof ShellError) || e.fatal || e.status > 1 || this.dash) throw e;
         this.err(e.message);
         this.status = e.status;
         this.cond = cond;
@@ -498,7 +545,7 @@ export class Shell {
       text = text === "" ? line : `${text}\n${line}`;
       if (text.trim() === "") return [];
       try {
-        const p = new Parser(text, 1, (n) => this.aliases.get(n));
+        const p = new Parser(text, 1, (n) => this.aliases.get(n), undefined, this.dash);
         const out: List = [];
         for (let l = p.next(); l; l = p.next()) out.push(...l);
         this.remember(text);
@@ -1349,7 +1396,7 @@ export class Shell {
       yield* this.withEnv(env, () => this.guarded(node.redirs, () => this.call(fn, argv)));
       return;
     }
-    if (BUILTINS[name]) {
+    if (this.hasBuiltin(name)) {
       yield* this.builtin(argv, node.redirs, env);
       return;
     }
@@ -1475,8 +1522,11 @@ export class Shell {
 
   /** Roda argumentos já expandidos, sem olhar funções (`command`, `builtin`). */
   *run(argv: string[]): Co<void> {
-    if (BUILTINS[argv[0] ?? ""]) yield* this.builtin(argv, [], new Map());
+    if (this.hasBuiltin(argv[0] ?? "")) yield* this.builtin(argv, [], new Map());
     else yield* this.external(argv, new Map(), [], argv.join(" "), false);
+  }
+  hasBuiltin(name: string): boolean {
+    return BUILTINS[name] !== undefined && !(this.dash && NOT_IN_DASH.has(name));
   }
   /** Caminho do programa, pelo PATH atual. */
   findProgram(name: string): string | undefined {
@@ -1527,7 +1577,10 @@ export class Shell {
     try {
       const n = p.files.stat(path);
       if (n.kind === "d") {
-        this.errTo(p, `${this.where()}${name}: Is a directory`);
+        this.errTo(
+          p,
+          `${this.where()}${name}: ${this.dash ? "Permission denied" : "Is a directory"}`,
+        );
         return 126;
       }
       if (!p.files.can(path, 1)) throw new FsError("EACCES", path);
@@ -1536,12 +1589,12 @@ export class Shell {
       if (!(e instanceof FsError)) throw e;
       const bad = e.path.startsWith("!")
         ? `${name}: ${e.path.slice(1)}: bad interpreter: ${e.message}`
-        : `${name}: ${e.message}`;
+        : `${name}: ${this.dash && e.errno === "ENOENT" ? "not found" : e.message}`;
       this.errTo(
         p,
         this.where() +
           (e.path.startsWith("!") && e.errno === "ENOENT"
-            ? `${name}: cannot execute: required file not found`
+            ? `${name}: ${this.dash ? "not found" : "cannot execute: required file not found"}`
             : bad),
       );
       return e.errno === "ENOENT" ? 127 : 126;
@@ -1552,6 +1605,13 @@ export class Shell {
   // ---------- Redirecionamento ----------
   redirError(p: Proc, e: unknown): number {
     if (e instanceof RedirDone) return e.status;
+    if (e instanceof FsError && this.dash) {
+      const read = e.errno === "ENOENT" && !this.creating;
+      const why =
+        e.errno === "ENOENT" ? (read ? "No such file" : "Directory nonexistent") : e.message;
+      this.errTo(p, `${this.where()}cannot ${this.creating ? "create" : "open"} ${e.path}: ${why}`);
+      return 2;
+    }
     if (e instanceof FsError) this.errTo(p, `${this.where()}${e.path}: ${e.message}`);
     else if (e instanceof ShellError) {
       if (e.fatal) throw e;
@@ -1622,6 +1682,8 @@ export class Shell {
       this.open(p, fd, target, input ? "r" : r.op === "<>" ? "rw" : r.op === ">>" ? "a" : "w");
     }
   }
+  /** O último redirecionamento era de escrita: o dash diz isso no erro. */
+  private creating = false;
   private open(p: Proc, fd: number, path: string, mode: "r" | "w" | "a" | "rw") {
     const { k } = this;
     const same = /^\/dev\/(?:std(in|out|err)|fd\/([0-9]))$/.exec(path);
@@ -1641,6 +1703,7 @@ export class Shell {
       k.put(p, fd, { r: true, w: true, dev: "null" });
       return;
     }
+    this.creating = mode !== "r";
     if (path === "") throw new FsError("ENOENT", path);
     const node =
       mode === "r"
@@ -1656,6 +1719,20 @@ export class Shell {
     });
   }
 }
+/** Comandos internos que só o bash tem. */
+const NOT_IN_DASH = new Set(
+  "source declare typeset let shopt pushd popd dirs mapfile readarray disown help history compgen complete logout builtin enable caller bind suspend".split(
+    " ",
+  ),
+);
+/** O mesmo erro nas palavras do dash. */
+const asDash = (msg: string): string =>
+  msg
+    .replace(/^(\S+): unbound variable$/, "$1: parameter not set")
+    .replace(/^.*: bad substitution$/, "Bad substitution")
+    .replace(/^(.*): division by 0 .*$/, 'arithmetic expression: division by zero: "$1"')
+    .replace(/^(\S+): readonly variable$/, "$1: is read only");
+
 /** A mensagem do redirecionamento já foi mostrada. */
 class RedirDone extends ShellError {
   constructor(status: number) {
