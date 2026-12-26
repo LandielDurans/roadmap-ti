@@ -18,8 +18,31 @@ export const proofs: LessonProofs = {
 }
 `,
       },
+      // As chaves da resposta em outra ordem.
+      {
+        swap: [
+          [
+            "{ status: 200, total: catalogo[item] * quantidade }",
+            "{ total: catalogo[item] * quantidade, status: 200 }",
+          ],
+          ["const recusa = { status: 400, total: 0 }", "const recusa = { total: 0, status: 400 }"],
+        ],
+      },
     ],
     reject: [
+      {
+        why: "cai com o corpo `null`, que é JSON válido",
+        swap: [["pedido ?? {}", "pedido"]],
+      },
+      {
+        why: "recusa e devolve o total mesmo assim",
+        swap: [
+          [
+            "quantidade > 10) return recusa",
+            "quantidade > 10) return { status: 400, total: catalogo[item] * quantidade }",
+          ],
+        ],
+      },
       {
         why: "usa o preço que veio do navegador",
         swap: [
@@ -71,8 +94,26 @@ function verPedido(conta, id, pedidos) {
 }
 `,
       },
+      // Copia o registro e tira da cópia o que não sai.
+      {
+        swap: [
+          [
+            "const { id: numero, item, total } = pedido;\n  return { status: 200, corpo: { id: numero, item, total } };",
+            "const copia = { ...pedido };\n  for (const campo of Object.keys(copia)) {\n    if (!['id', 'item', 'total'].includes(campo)) delete copia[campo];\n  }\n  return { corpo: copia, status: 200 };",
+          ],
+        ],
+      },
     ],
     reject: [
+      {
+        why: "apaga os campos do registro, e a segunda consulta não acha mais o dono",
+        swap: [
+          [
+            "const { id: numero, item, total } = pedido;\n  return { status: 200, corpo: { id: numero, item, total } };",
+            "delete pedido.conta;\n  delete pedido.custo;\n  delete pedido.cartao;\n  return { status: 200, corpo: pedido };",
+          ],
+        ],
+      },
       {
         why: "não confere de quem é o pedido",
         swap: [[" && p.conta === conta", ""]],
@@ -126,6 +167,13 @@ function verPedido(conta, id, pedidos) {
           ],
         ],
       },
+      // O prefixo mais novo e o erro em JSON.
+      {
+        swap: [
+          ["criarCookie = (id) => `sid=", "criarCookie = (id) => `__Host-Http-sid="],
+          ['corpo: "conta ou senha incorreta"', 'corpo: { erro: "conta ou senha incorreta" }'],
+        ],
+      },
     ],
     reject: [
       {
@@ -144,6 +192,24 @@ function verPedido(conta, id, pedidos) {
           [
             'corpo: "conta ou senha incorreta"',
             'corpo: _contas.has(corpo.conta) ? "senha errada" : "conta não existe"',
+          ],
+        ],
+      },
+      {
+        why: "o erro em JSON repete o nome digitado",
+        swap: [
+          [
+            'corpo: "conta ou senha incorreta"',
+            'corpo: { erro: "não foi possível entrar como " + corpo.conta }',
+          ],
+        ],
+      },
+      {
+        why: "sorteia um novo e deixa a sessão anterior aberta",
+        swap: [
+          [
+            "      sessoes.delete(sid);\n      const id = novoId();\n",
+            "      const id = novoId();\n",
           ],
         ],
       },
