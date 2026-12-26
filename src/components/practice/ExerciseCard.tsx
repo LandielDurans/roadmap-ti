@@ -20,6 +20,7 @@ import type { Exercise, ExerciseKind, ExerciseLevel } from "@/domain/lesson";
 import { Answer, AnswerSolution, isAnswer } from "./answers";
 import { LabHost } from "./answers/LabHost";
 import { LabSolution } from "./answers/LabSolution";
+import { Statement } from "./Statement";
 
 const LEVEL: Record<ExerciseLevel, { label: string; step: number }> = {
   aquecimento: { label: "Aquecimento", step: 1 },

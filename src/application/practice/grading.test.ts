@@ -292,6 +292,7 @@ describe("achar-linha", () => {
     expect(gradeFindLine(e(2, 4), [4, 2]).status).toBe("certo");
     expect(gradeFindLine(e(2), [3])).toMatchObject({ status: "errado", marks: [false] });
     expect(gradeFindLine(e(2), [3]).message).toContain("linha 3");
+    expect(gradeFindLine({ ...e(2), lang: "texto" }, [3]).message).not.toMatch(/rodar/);
     expect(gradeFindLine(e(2, 4), [2]).message).toMatch(/há outra linha/);
     expect(gradeFindLine(e(2, 4), [2, 3, 4]).message).toMatch(/1 linha marcada faz/);
   });

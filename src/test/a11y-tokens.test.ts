@@ -224,7 +224,10 @@ describe("regras proibidas (02 §7.1)", () => {
   });
 
   it("sem 100vh e sem overflow-x hidden no body", () => {
-    expect(code.filter((f) => /100vh/.test(read(f)))).toEqual([]);
+    // As aulas citam `100vh` para ensinar o defeito.
+    const site = code.filter((f) => !f.includes("/content/lessons/"));
+    expect(site.length).toBeGreaterThan(100);
+    expect(site.filter((f) => /100vh/.test(read(f)))).toEqual([]);
     expect(CSS).not.toMatch(/body\s*{[^}]*overflow-x:\s*hidden/);
   });
 

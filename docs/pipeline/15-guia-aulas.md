@@ -37,8 +37,12 @@ Depois `npm run lessons:index`. Não edite `index.ts` nem `loaders.ts` à mão.
 
 ## Exercícios
 - **Escolha o tipo pelo que se aprende.** Código que roda para escrever código; `achar-linha` para revisar; `prever` para entender execução; `ordenar` para processo; `numero` para conta; `terminal` para operar; `circuito`, `sinal` e `registrador` para bancada; `texto` para prompt, skill e relatório (confere só a estrutura, e a tela avisa). `quiz` é para decisão com alternativas defensáveis, nunca para decorar definição. No máximo metade dos exercícios pode ser `quiz` ou `associar`. Em `achar-linha` a tela já numera as linhas: não escreva `1.` no texto.
-- **Enunciado completo:** entrada, saída esperada, restrição. A pessoa não adivinha nome de método nem formato.
-- **Testes que pegam a resposta errada comum**, com nome em português que diz o comportamento ("lista vazia devolve 0") e `hint` que aponta onde olhar.
+- **Enunciado completo:** entrada, saída esperada, restrição. A pessoa não adivinha nome de método nem formato. Com três pedidos ou mais, use lista: linha começando com `- ` ou `1. ` no `prompt`.
+- **Só peça o que já foi ensinado.** Confira no `blueprint.ts` o que vem antes. Se a linguagem só aparece em fase posterior, o exercício entrega o código e pede uma decisão nele, ou usa outro tipo. Desafio final nunca exige linguagem que a pessoa ainda não viu.
+- **Cada verbo do `goal` tem um exercício em que a pessoa faz aquilo.** Reconhecer e ligar pares não contam como fazer. Se o `goal` diz "escreve", ela escreve; "mede", ela mede. Sem exercício, corte o verbo.
+- **Cada exigência do enunciado tem um teste, e cada teste derruba uma solução errada que você escreveu e rodou.** Inclua empate, limite exato, repetido e ordem dos passos. Em acesso e exclusão, teste a revogação. Nome do teste em português diz o comportamento ("lista vazia devolve 0") e o `hint` aponta onde olhar. Dica ou explicação que descreve uma saída vem da execução.
+- **`texto` se testa com gente teimosa.** Rode contra as regras três respostas boas com vocabulário diferente e duas ruins que tentam passar. Toda palavra que a aula, o enunciado ou o `fix` recomendam precisa passar; `mustNot` não pode pegar a frase negada ("não escolha as melhores"); regra sobre um dado exige as duas partes na mesma linha. Na dúvida, aceite: reprovar quem acertou é pior.
+- **A resposta não se entrega pela forma.** No `quiz`, a certa não é a mais longa: ressalva vai no `feedback`. No `associar`, os dois lados não repetem palavra, e pelo menos dois pares se confundem.
 - `starter` roda ou compila, mas não passa. Traz a assinatura e um comentário curto do que falta.
 - `hints`: de "o que olhar" até quase a resposta. `explain`: por que funciona, e o que muda no trabalho real.
 - Opção errada de `quiz` é um erro que gente de verdade comete, e o `feedback` corrige a ideia, não só diz "incorreto".
@@ -50,7 +54,7 @@ Depois `npm run lessons:index`. Não edite `index.ts` nem `loaders.ts` à mão.
 - Sem enchimento: "é importante ressaltar", "no mundo atual", "vamos mergulhar", elogio à pessoa, resumo do que acabou de dizer. Cada frase precisa ensinar algo.
 - Não invente comando, classe, opção, norma ou número. O que muda rápido, confira na documentação oficial. Se não deu para conferir, não escreva.
 - Sem link no texto (os links ficam nos recursos do tópico). Sem id fixo de modelo Claude.
-- Evite o padrão que denuncia texto gerado: três itens sempre, "não é X, é Y", pergunta retórica em todo parágrafo, todo capítulo com a mesma forma. Varie conforme o assunto pede.
+- Evite o padrão que denuncia texto gerado: três itens sempre, "não é X, é Y", pergunta retórica em todo parágrafo, todo capítulo com a mesma forma. Varie conforme o assunto pede. Metáfora serve uma vez, para abrir a ideia; depois use o nome certo.
 
 ## Verificação
 - `TOPIC=<id> npx vitest run src/content/lessons/<área>.test.ts`: roda a estrutura **e** as soluções nos motores.
