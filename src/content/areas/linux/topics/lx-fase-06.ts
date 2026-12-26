@@ -449,7 +449,7 @@ export const LX_FASE_06: Topic[] = [
         question:
           "No cliente NFS, os arquivos aparecem como dono `nobody` ou de outra pessoa. O que aconteceu?",
         answer:
-          "Os números de UID não batem entre as máquinas, ou o acesso veio do root do cliente e foi rebaixado por `root_squash`. Confira com `id` nos dois lados e `ls -ln`, que mostra o número em vez do nome. O conserto é identidade única, por contas centralizadas ou UID combinado, e não `no_root_squash`.",
+          "Dono de outra pessoa indica UID diferente entre as máquinas: compare `id` nos dois lados e `ls -ln`, que mostra o número. `nobody` tem dois motivos comuns: o arquivo foi criado pelo root do cliente, rebaixado por `root_squash`, ou a tradução de nomes do NFSv4 falhou, e `nfsidmap -d` mostra o domínio em uso. O conserto é identidade única nas máquinas, e não `no_root_squash`.",
       },
       {
         question:
