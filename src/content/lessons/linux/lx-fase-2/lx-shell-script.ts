@@ -345,12 +345,12 @@ export const lesson: Lesson = {
               {
                 name: "Log com `ERRO` responde 1",
                 check:
-                  "cd /tmp; runuser -u ana -- /home/ana/tem-erro.sh /home/ana/app.log > /dev/null 2>&1; [ $? = 1 ]",
+                  "[ -x /home/ana/tem-erro.sh ] || exit 1; cd /tmp; runuser -u ana -- /home/ana/tem-erro.sh /home/ana/app.log > /dev/null 2>&1; [ $? = 1 ]",
               },
               {
                 name: "Nome com espaço funciona",
                 check:
-                  "cd /tmp; runuser -u ana -- /home/ana/tem-erro.sh '/home/ana/log da loja.txt' > /dev/null 2>&1; [ $? = 1 ]",
+                  "[ -x /home/ana/tem-erro.sh ] || exit 1; cd /tmp; runuser -u ana -- /home/ana/tem-erro.sh '/home/ana/log da loja.txt' > /dev/null 2>&1; [ $? = 1 ]",
                 hint: "Aspas em volta do argumento, em todos os lugares em que ele aparece.",
               },
               {
@@ -790,13 +790,13 @@ export const lesson: Lesson = {
       {
         name: "Recusa pasta ausente e proibida, com mensagem no erro e nada na saída",
         check:
-          'cd /; for p in /tmp/nada /srv/cofre; do s=$(runuser -u ana -- /home/ana/resumo-pasta.sh "$p" 2>/tmp/e); [ $? != 0 ] && [ -z "$s" ] && [ -s /tmp/e ] || exit 1; done',
+          '[ -x /home/ana/resumo-pasta.sh ] || exit 1; cd /; for p in /tmp/nada /srv/cofre; do s=$(runuser -u ana -- /home/ana/resumo-pasta.sh "$p" 2>/tmp/e); [ $? != 0 ] && [ -z "$s" ] && [ -s /tmp/e ] || exit 1; done',
         hint: "Teste `-d` e `-r` antes de escrever a primeira linha da saída.",
       },
       {
         name: "Recusa argumento que falta, opção desconhecida e `-n` sem número",
         check:
-          "cd /home/ana/vazia; for a in '' '-z /home/ana/acervo' '-n dois /home/ana/acervo' '-n'; do s=$(runuser -u ana -- /home/ana/resumo-pasta.sh $a 2>/tmp/e); [ $? != 0 ] && [ -z \"$s\" ] && [ -s /tmp/e ] || exit 1; done",
+          "[ -x /home/ana/resumo-pasta.sh ] || exit 1; cd /home/ana/vazia; for a in '' '-z /home/ana/acervo' '-n dois /home/ana/acervo' '-n'; do s=$(runuser -u ana -- /home/ana/resumo-pasta.sh $a 2>/tmp/e); [ $? != 0 ] && [ -z \"$s\" ] && [ -s /tmp/e ] || exit 1; done",
         hint: "Quatro casos: nenhum argumento, `-z`, `-n dois` e `-n` sem nada depois. `[[ $itens =~ ^[0-9]+$ ]]` diz se é número.",
       },
       {
