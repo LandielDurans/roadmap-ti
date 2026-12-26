@@ -36,8 +36,8 @@ describe("views", () => {
         })),
       ),
     ];
-    expect(AREAS).toHaveLength(5);
-    expect(screens).toHaveLength(2 + 5 * 7);
+    expect(AREAS).toHaveLength(6);
+    expect(screens).toHaveLength(2 + 6 * 7);
     for (const s of screens) {
       await go(s.hash);
       const h1s = screen.getAllByRole("heading", { level: 1 });
@@ -161,7 +161,7 @@ describe("views", () => {
     expect(screen.getByRole("radio", { name: "20 h" })).toHaveAttribute("aria-checked", "true");
   });
 
-  it("barra inferior: os cinco roadmaps na escolha; dentro de uma área, quatro telas e Mais", async () => {
+  it("barra inferior: os seis roadmaps na escolha; dentro de uma área, quatro telas e Mais", async () => {
     render(<App />);
     const bottom = () => {
       const navs = screen.getAllByRole("navigation", { name: "Navegação principal" });
@@ -171,7 +171,7 @@ describe("views", () => {
       bottom()
         .getAllByRole("link")
         .map((a) => a.getAttribute("href")),
-    ).toEqual(["#hardware", "#backend", "#frontend", "#ia", "#ciber"]);
+    ).toEqual(["#hardware", "#backend", "#frontend", "#ia", "#ciber", "#linux"]);
     // O rótulo curto não tira o nome completo de quem usa leitor de tela.
     expect(bottom().getByRole("link", { name: "IA & Claude" })).toHaveTextContent(/^IA$/);
     expect(bottom().queryByRole("button")).toBeNull();
