@@ -119,7 +119,8 @@ O que vai para `System.err` não conta nos testes; em "Executar", aparece junto 
 7. **O `starter` precisa compilar.** Método que devolve valor começa com um `return` errado e plausível, não vazio. Variável declarada sem valor e lida depois não compila.
 8. **Exercício de corrigir erro de compilação é a exceção:** ali o `starter` não compila de propósito, e isso é válido. A pessoa vê a mensagem do `javac` e a explicação.
 9. **Teste o jeito alternativo de acertar.** Se dá para resolver com laço ou com `Stream`, os dois precisam passar. Não teste o nome de variável local nem o jeito de escrever.
-10. **Tamanho:** até uns 20 milhões de voltas de laço simples terminam em cerca de 1 segundo num computador comum, e num celular leva algumas vezes mais. Para mostrar custo, conte operações em vez de medir tempo.
+10. **Rode o `starter` e leia quais testes ele já passa.** Cada um precisa ser verdade para aquele código. Um teste de "não altera a lista recebida" com a lista já em ordem aprova quem a altera: use uma lista que mude de ordem em qualquer ordenação.
+11. **Tamanho:** até uns 20 milhões de voltas de laço simples terminam em cerca de 1 segundo num computador comum, e num celular leva algumas vezes mais. Para mostrar custo, conte operações em vez de medir tempo.
 
 ## Erros que você pode mostrar na aula
 
