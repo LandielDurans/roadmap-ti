@@ -593,7 +593,6 @@ export class Gen {
     }
     if (from.tag === "prim" && to.tag === "prim" && (from === to || to === VOID))
       return this.val(e, dst);
-    if (e.k === "Switch" && e.isExpr) return this.val(e, dst);
     if (from.tag !== "prim" && to.tag !== "prim") {
       const ef = this.etype(e);
       const et = erasure(to);
@@ -1528,7 +1527,7 @@ export class Gen {
     return this.makeLambda(g, e.type as Type, dst);
   }
   private mref(e: MRef, dst?: number): number {
-    const g = this.sub(this.lambdaName());
+    const g = this.sub(`${this.cls.bin}.::${e.name}`);
     const ps = (e.ptypes ?? []).map((t) => {
       const r = g.tmp();
       return { r, t };
@@ -2497,6 +2496,11 @@ export function codeOf(m: MethodSym): Code {
   else if (m.decl?.body) g.method(m, m.decl);
   else throw new Error(`sem corpo: ${name}`);
   const code = g.finish(m);
+  if (m.auto && m.name === "valueOf" && c.kind === "enum" && !c.lib && c.decl) {
+    // O `javac` escreve este método na linha em que o enum foi declarado.
+    code.hidden = false;
+    code.lines = [0, c.src.line(c.decl.pos)];
+  }
   m.code = code;
   return code;
 }

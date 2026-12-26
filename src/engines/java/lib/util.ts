@@ -2132,6 +2132,22 @@ export const UTIL: Record<string, string> = {
     public java.math.BigDecimal nextBigDecimal() { String s = $tok(); if (!$isDec(s)) throw new InputMismatchException(); $take(); return new java.math.BigDecimal(s.replace(",", "")); }
     public Scanner useLocale(Locale locale) { if (!locale.getLanguage().equals("en") && !locale.getLanguage().isEmpty()) System.$unsupported("Scanner.useLocale com vírgula decimal"); return this; }
   }`,
+  "java.util.ComparableTimSort": r`class ComparableTimSort {
+    static void sort(Object[] a, int lo, int hi) {
+      int runHi = lo + 1;
+      if (((Comparable) a[runHi++]).compareTo(a[lo]) < 0) {
+        while (runHi < hi && ((Comparable) a[runHi]).compareTo(a[runHi - 1]) < 0) runHi++;
+        for (int i = lo, j = runHi - 1; i < j; i++, j--) { Object t = a[i]; a[i] = a[j]; a[j] = t; }
+      } else while (runHi < hi && ((Comparable) a[runHi]).compareTo(a[runHi - 1]) >= 0) runHi++;
+      for (int start = runHi; start < hi; start++) {
+        Comparable pivot = (Comparable) a[start];
+        int left = lo, right = start;
+        while (left < right) { int mid = (left + right) >>> 1; if (pivot.compareTo(a[mid]) < 0) right = mid; else left = mid + 1; }
+        System.arraycopy(a, left, a, left + 1, start - left);
+        a[left] = pivot;
+      }
+    }
+  }`,
   "java.util.Arrays": "",
 };
 
@@ -2254,10 +2270,26 @@ UTIL["java.util.Arrays"] = r`public final class Arrays {
     public static <T> void sort(T[] a, int fromIndex, int toIndex, Comparator<? super T> c) {
       $range(a.length, fromIndex, toIndex);
       if (toIndex - fromIndex < 2) return;
-      if (c == null || c == Collections.$NATURAL) { if ($nsort(a, fromIndex, toIndex)) return; c = (Comparator<T>) (Comparator) Collections.$NATURAL; }
+      if (c == null || c == Collections.$NATURAL) { if ($nsort(a, fromIndex, toIndex)) return; if (toIndex - fromIndex < 32) { ComparableTimSort.sort(a, fromIndex, toIndex); return; } c = (Comparator<T>) (Comparator) Collections.$NATURAL; }
+      if (toIndex - fromIndex < 32) { $small((Object[]) a, fromIndex, toIndex, (Comparator<Object>) (Comparator) c); return; }
       Object[] src = new Object[a.length];
       System.arraycopy(a, 0, src, 0, a.length);
       $merge(src, (Object[]) a, fromIndex, toIndex, (Comparator<Object>) (Comparator) c);
+    }
+    // Até 32 itens, na mesma ordem de comparações do JDK: quem imprime no comparador vê igual.
+    private static void $small(Object[] a, int lo, int hi, Comparator<Object> c) {
+      int runHi = lo + 1;
+      if (c.compare(a[runHi++], a[lo]) < 0) {
+        while (runHi < hi && c.compare(a[runHi], a[runHi - 1]) < 0) runHi++;
+        for (int i = lo, j = runHi - 1; i < j; i++, j--) { Object t = a[i]; a[i] = a[j]; a[j] = t; }
+      } else while (runHi < hi && c.compare(a[runHi], a[runHi - 1]) >= 0) runHi++;
+      for (int start = runHi; start < hi; start++) {
+        Object pivot = a[start];
+        int left = lo, right = start;
+        while (left < right) { int mid = (left + right) >>> 1; if (c.compare(pivot, a[mid]) < 0) right = mid; else left = mid + 1; }
+        System.arraycopy(a, left, a, left + 1, start - left);
+        a[left] = pivot;
+      }
     }
     private static void $merge(Object[] src, Object[] dst, int lo, int hi, Comparator<Object> c) {
       if (hi - lo < 8) {
