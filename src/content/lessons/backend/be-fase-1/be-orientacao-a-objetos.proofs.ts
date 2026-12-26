@@ -202,6 +202,10 @@ class MultaComTeto extends MultaEmbrulhada {
           ["original.calcula(diaria, diasDeAtraso)", "original.calcula(diasDeAtraso, diaria)"],
         ],
       },
+      {
+        why: "o teto é dividido por todos os objetos",
+        swap: [["private final int teto;", "private static int teto;"]],
+      },
       { why: "aceita teto negativo", swap: [["teto < 0", "teto < -1"]] },
       { why: "recusa teto zero", swap: [["teto < 0", "teto <= 0"]] },
     ],

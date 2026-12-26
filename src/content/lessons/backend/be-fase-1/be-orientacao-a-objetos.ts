@@ -231,7 +231,7 @@ Exception in thread "main" java.lang.IllegalStateException: saldo insuficiente e
               "No construtor, `codigo == null || codigo.isBlank()`: o `null` precisa ser testado antes de chamar `isBlank`.",
             ],
             explain:
-              "Tente deixar este objeto com dois clientes: não há sequência de chamadas que consiga. Essa é a pergunta que resume o capítulo, e serve para qualquer classe sua. Os 14 lugares do sistema agora chamam `aluga`, e quem erra descobre na hora, com o código do equipamento na mensagem.",
+              "Tente deixar este objeto com dois clientes: não há sequência de chamadas que consiga. Essa é a pergunta que resume o capítulo, e serve para qualquer classe sua. Os 14 lugares do sistema agora chamam `aluga`, e quem erra descobre na hora, com o código do equipamento na mensagem. Os testes não procuram um `setCliente` esquecido. Se sobrou um, apague: ele devolve a regra aos 14 lugares.",
           },
         },
       ],
@@ -788,6 +788,12 @@ class ReciboDeAluguel extends Recibo {
                 name: "um teto pode embrulhar outro",
                 expr: "new MultaComTeto(new MultaComTeto((diaria, dias) -> 8000, 5000), 3000).calcula(1, 1)",
                 expect: "3000",
+              },
+              {
+                name: "cada objeto guarda o próprio teto",
+                expr: '{ Multa centro = new MultaComTeto((a, b) -> 800, 500); Multa praia = new MultaComTeto((a, b) -> 800, 100); return centro.calcula(1, 1) + " " + praia.calcula(1, 1); }',
+                expect: "500 100",
+                hint: "Um campo `static` existe uma vez só, na classe. O segundo objeto trocou o teto do primeiro.",
               },
               {
                 name: "teto negativo é recusado, zero não",
