@@ -168,7 +168,7 @@ export const lesson: Lesson = {
               "São 3 vezes 120, mais o DNS e o tempo do servidor.",
             ],
             explain:
-              "40 + 360 + 60 = 460 ms, e a página ainda nem começou a ser lida. Repare que dobrar a velocidade da internet não muda essa conta: ela depende da distância e do número de idas e voltas. Uma fonte vinda de outro domínio gasta mais 400 ms antes do primeiro byte dela.",
+              "40 + 360 + 60 = 460 ms, e a página ainda nem começou a ser lida. Repare que dobrar a velocidade da internet não muda essa conta: ela depende da distância e do número de idas e voltas. Uma fonte vinda de outro domínio, com os mesmos tempos de rede, gasta pelo menos mais 400 ms até o primeiro byte dela.",
           },
         },
         {
