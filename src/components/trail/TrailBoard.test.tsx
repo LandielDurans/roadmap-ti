@@ -1,11 +1,11 @@
-import { act, render, screen, within } from "@testing-library/react";
+import { act, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { areaHref } from "@/application/routing/hashRoute";
-import { App } from "@/components/App";
 import { AREAS } from "@/content";
 import type { AreaId } from "@/domain/ids";
 import { createDefaultState, STORAGE_KEY_V2 } from "@/domain/state";
+import { renderApp } from "@/test/site";
 
 async function open(area: AreaId, done: string[] = []) {
   const now = "2026-12-26T00:00:00.000Z";
@@ -13,7 +13,7 @@ async function open(area: AreaId, done: string[] = []) {
     done.map((id) => [id, { status: "done", checked: [], notes: "", updatedAt: now }]),
   );
   localStorage.setItem(STORAGE_KEY_V2, JSON.stringify({ ...createDefaultState(now), topics }));
-  render(<App />);
+  renderApp();
   await act(async () => {
     window.location.hash = areaHref(area, "trilhas");
     window.dispatchEvent(new HashChangeEvent("hashchange"));
