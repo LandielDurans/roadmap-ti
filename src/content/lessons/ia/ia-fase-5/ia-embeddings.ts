@@ -131,6 +131,12 @@ export const lesson: Lesson = {
                 expr: "cosseno([0, 0], [1, 2])",
                 expect: "0.0",
               },
+              {
+                name: "vetor de zeros no segundo lugar também",
+                hint: "São duas normas no divisor, e qualquer uma pode ser zero.",
+                expr: "cosseno([1, 2], [0, 0])",
+                expect: "0.0",
+              },
             ],
             hints: [
               "`sqrt(sum(x * x for x in a))` é a norma de `a`.",
@@ -309,7 +315,7 @@ export const lesson: Lesson = {
             level: "pratica",
             title: "O que precisa ser recalculado?",
             prompt:
-              "Complete `desatualizados(artigos, indice, modelo)`. `artigos` liga o id ao texto. `indice` liga o id a um registro com `modelo` e `hash`. Devolva a lista ordenada dos ids que precisam de vetor novo: o artigo não está no índice, o texto mudou ou o modelo é outro. A função `resumo(texto)` já calcula o hash.",
+              "Complete `desatualizados(artigos, indice, modelo)`. `artigos` liga o id ao texto, e `indice` liga o id a um registro com `modelo` e `hash`. Devolva a lista dos ids que precisam de vetor novo, em ordem alfabética e sem repetir. Um id entra quando:\n- o artigo não está no índice;\n- o texto mudou;\n- o modelo é outro.\nA função `resumo(texto)` já calcula o hash.",
             starter:
               'from hashlib import sha256\n\n\ndef resumo(texto):\n    return sha256(texto.encode()).hexdigest()\n\n\ndef desatualizados(artigos, indice, modelo):\n    faltam = []\n    for id, texto in artigos.items():\n        if id not in indice:\n            faltam.append(id)\n    return sorted(faltam)\n\n\nartigos = {"a1": "Rescisão do plano", "a2": "Segunda via"}\nindice = {"a1": {"modelo": "m-1", "hash": resumo("Rescisão do plano")}}\nprint(desatualizados(artigos, indice, "m-1"))\n',
             solution:
@@ -337,6 +343,12 @@ export const lesson: Lesson = {
                 expr: 'desatualizados({"a": "x"}, {"a": {"modelo": "m", "hash": resumo("x")}}, "m")',
                 expect: "[]",
               },
+              {
+                name: "texto e modelo mudaram: o id aparece uma vez só",
+                hint: "Três `if` separados põem o mesmo id na lista mais de uma vez.",
+                expr: 'desatualizados({"a": "x novo"}, {"a": {"modelo": "velho", "hash": resumo("x")}}, "novo")',
+                expect: "['a']",
+              },
             ],
             hints: [
               "`indice.get(id)` devolve o registro ou `None`.",
@@ -357,7 +369,7 @@ export const lesson: Lesson = {
     level: "desafio",
     title: "Uma busca com nota",
     prompt:
-      "Escreva duas funções. `buscar(pergunta, acervo, k)` recebe um vetor e um dicionário de id para vetor, e devolve os `k` ids mais próximos pelo cosseno, do maior para o menor; em empate, o id em ordem alfabética vem antes. `nota(testes, acervo, k)` recebe uma lista de pares `(vetor da pergunta, id certo)` e devolve a fração de perguntas em que o id certo está entre os `k` primeiros. Lista vazia dá `0.0`. A função `cosseno` já está pronta.",
+      "Escreva duas funções. A função `cosseno` já está pronta.\n- `buscar(pergunta, acervo, k)` recebe um vetor e um dicionário de id para vetor. Devolve os `k` ids de maior cosseno com a pergunta, do maior para o menor. Em empate, vem antes o id que vem antes na ordem alfabética.\n- `nota(testes, acervo, k)` recebe uma lista de pares `(vetor da pergunta, id certo)`. Devolve a fração de perguntas em que o id certo está entre os `k` primeiros. Sem nenhuma pergunta, devolve `0.0`.",
     setup:
       "from math import sqrt\n\n\ndef cosseno(a, b):\n    normas = sqrt(sum(x * x for x in a)) * sqrt(sum(x * x for x in b))\n    return sum(x * y for x, y in zip(a, b)) / normas if normas else 0.0\n",
     starter:
