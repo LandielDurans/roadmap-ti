@@ -77,11 +77,10 @@ export function CommandLine({ ref, session, view, cols, onSubmit, onKey }: Props
     setEdit({ text, from: at, to: at });
   };
   // O React põe o cursor no fim quando o texto muda por fora: devolve para onde ele deve ficar.
-  // biome-ignore lint/correctness/useExhaustiveDependencies: roda quando o texto muda
   useLayoutEffect(() => {
     if (place.current !== null) area.current?.setSelectionRange(place.current, place.current);
     place.current = null;
-  }, [edit.text]);
+  });
 
   const found = (() => {
     if (!search) return undefined;
