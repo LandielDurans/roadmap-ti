@@ -16,6 +16,9 @@ const CHAVE_CAIO =
   "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIGx43tCZ8R6PeimXufaO3mtTssJVSlhFeK7U00IJqyhA caio@notebook";
 const CHAVE_BIA =
   "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIJ6lK/pTUrAjLhCQ4y/4DAgk2elWvP91vPssIUjxRMC5 bia@desktop";
+/** Põe uma chave de prova ao lado da da Bia e entra por ela: o SSH recusa se dono ou permissão quebraram. */
+const ENTRA_EM_IMPLANTA =
+  "rm -f /tmp/p /tmp/p.pub; ssh-keygen -q -t ed25519 -N '' -f /tmp/p; cat /tmp/p.pub >> /home/implanta/.ssh/authorized_keys; ssh -i /tmp/p -o BatchMode=yes -o StrictHostKeyChecking=no implanta@localhost true";
 const [, BLOCO_CAIO = ""] = CHAVE_CAIO.split(" ");
 const [, BLOCO_BIA = ""] = CHAVE_BIA.split(" ");
 
@@ -720,8 +723,8 @@ estagio2,pessoa,recepcao,desligado,bia,2025-12-19`,
       },
       {
         name: "A chave dele saiu de `implanta`, e a da Bia ficou",
-        check: `[ -s /home/implanta/.ssh/authorized_keys ] && grep -qF '${BLOCO_BIA}' /home/implanta/.ssh/authorized_keys && ! grep -v '^ *#' /home/implanta/.ssh/authorized_keys | grep -qF '${BLOCO_CAIO}'`,
-        hint: "Cada linha de `/home/implanta/.ssh/authorized_keys` é uma chave. Apague só a dele: `sudo sed -i '/caio@/d' ARQUIVO` tira as linhas com esse texto.",
+        check: `[ -s /home/implanta/.ssh/authorized_keys ] && grep -qF '${BLOCO_BIA}' /home/implanta/.ssh/authorized_keys && ! grep -v '^ *#' /home/implanta/.ssh/authorized_keys | grep -qF '${BLOCO_CAIO}' && { ${ENTRA_EM_IMPLANTA}; }`,
+        hint: "Cada linha de `/home/implanta/.ssh/authorized_keys` é uma chave. Apague só a dele: `sudo sed -i '/caio@/d' ARQUIVO` tira as linhas com esse texto. Se trocar o arquivo por outro, confira o dono: o SSH ignora chave em arquivo de outra conta.",
       },
       {
         name: "A cópia das 2h saiu da agenda do Caio e roda pela conta `copia`",
