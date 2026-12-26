@@ -5,7 +5,7 @@ const SENHA = ["sudo passwd nina", "provisoria-318", "provisoria-318"];
 const TROCA = "sudo chage -d 0 nina";
 
 const FECHA = ["sudo usermod -L -e 1 caio", "sudo pkill -u caio"];
-const DAVI = ["sudo chage -E 2026-06-30 davi", "sudo usermod -aG projeto davi"];
+const DAVI = ["sudo chage -E 2026-07-01 davi", "sudo usermod -aG projeto davi"];
 const COLETOR = "sudo useradd -r -s /usr/sbin/nologin coletor";
 
 export const proofs: LessonProofs = {
@@ -48,6 +48,14 @@ export const proofs: LessonProofs = {
       { why: "sem o nome", answer: ["sudo useradd -m -s /bin/bash nina", ...SENHA, TROCA] },
       { why: "não tem senha, só a obrigação de trocar", answer: [NINA, TROCA] },
       { why: "não obriga a troca", answer: [NINA, ...SENHA] },
+      {
+        why: "a casa fica aberta para qualquer conta gravar",
+        answer: [NINA, ...SENHA, TROCA, "sudo chmod 777 /home/nina"],
+      },
+      {
+        why: "a conta nova administra a máquina",
+        answer: [NINA, ...SENHA, TROCA, "sudo usermod -aG sudo nina"],
+      },
       {
         why: "o passwd depois do chage apaga a obrigação",
         answer: [NINA, TROCA, ...SENHA],
@@ -102,6 +110,18 @@ export const proofs: LessonProofs = {
       },
       { why: "a bia ficou para trás", answer: ["sudo usermod -aG sudo,suporte caio"] },
       {
+        why: "o atalho dá sudo à bia",
+        answer: ["for u in caio bia; do sudo usermod -aG sudo,suporte,projeto $u; done"],
+      },
+      {
+        why: "o -M troca a lista inteira, e a ana sai do sudo",
+        answer: [
+          "sudo gpasswd -M caio sudo",
+          "sudo gpasswd -M bia,caio suporte",
+          "sudo gpasswd -M bia,caio projeto",
+        ],
+      },
+      {
         why: "troca o grupo principal em vez de acrescentar",
         answer: ["sudo usermod -g sudo caio", "sudo usermod -aG projeto bia"],
       },
@@ -114,7 +134,7 @@ export const proofs: LessonProofs = {
           "sudo chage -E 0 caio",
           "sudo passwd -l caio",
           "sudo killall -u caio",
-          "sudo usermod -e 2026-06-30 davi",
+          "sudo usermod -e 2026-07-01 davi",
           "sudo gpasswd -a davi projeto",
           "sudo adduser --system --group coletor",
         ],
@@ -123,7 +143,7 @@ export const proofs: LessonProofs = {
         answer: [
           "sudo usermod --expiredate 2026-03-10 caio",
           "sudo kill 2500 2517",
-          "sudo usermod -G suporte,projeto -e 2026-06-30 davi",
+          "sudo usermod -G suporte,projeto -e 2026-07-01 davi",
           "sudo useradd --system --shell /bin/false coletor",
         ],
       },
@@ -163,10 +183,36 @@ export const proofs: LessonProofs = {
         answer: [...FECHA, "sudo chage -M 112 davi", "sudo usermod -aG projeto davi", COLETOR],
       },
       {
-        why: "o davi sai do suporte",
+        why: "a data do -E já é dia fechado, e o davi perde o último dia de trabalho",
         answer: [
           ...FECHA,
           "sudo chage -E 2026-06-30 davi",
+          "sudo usermod -aG projeto davi",
+          COLETOR,
+        ],
+      },
+      {
+        why: "o davi ganha sudo junto",
+        answer: [
+          ...FECHA,
+          "sudo chage -E 2026-07-01 davi",
+          "sudo usermod -aG projeto,sudo davi",
+          COLETOR,
+        ],
+      },
+      {
+        why: "o coletor ganha sudo",
+        answer: [...FECHA, ...DAVI, `${COLETOR} -G sudo`],
+      },
+      {
+        why: "abre a casa do caio para todas as contas lerem",
+        answer: [...FECHA, "sudo chmod -R o+rX /home/caio", ...DAVI, COLETOR],
+      },
+      {
+        why: "o davi sai do suporte",
+        answer: [
+          ...FECHA,
+          "sudo chage -E 2026-07-01 davi",
           "sudo usermod -G projeto davi",
           COLETOR,
         ],
