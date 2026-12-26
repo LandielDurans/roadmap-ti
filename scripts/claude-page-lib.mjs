@@ -51,6 +51,10 @@ export function collectRefs(text, fileRel) {
   for (const m of text.matchAll(/["'`]static\/((?:chunks|media)\/[A-Za-z0-9._\-/]+)["'`]/g)) {
     refs.add(`${ASSET_DIR}/static/${m[1]}`);
   }
+  // Motores de código, baixados por fetch: "motores/x" por extenso em src/engines/*/assets.ts
+  for (const m of text.matchAll(/["'`]motores\/([A-Za-z0-9._\-/]+)["'`]/g)) {
+    refs.add(`motores/${m[1]}`);
+  }
   // CSS url(...) relativa ao arquivo
   if (fileRel.endsWith(".css")) {
     for (const m of text.matchAll(/url\(\s*["']?([^"')]+?)["']?\s*\)/g)) {

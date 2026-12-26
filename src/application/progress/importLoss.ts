@@ -8,6 +8,8 @@ export interface AreaLoss {
   area: AreaId;
   label: string;
   topics: number;
+  /** Exercícios resolvidos nas aulas. */
+  exercises: number;
   notes: number;
   projects: number;
   questions: number;
@@ -58,6 +60,10 @@ function lossOf(content: AreaContent, now: AppStateV2, next: AppStateV2): AreaLo
     area: content.area.id,
     label: content.area.label,
     topics: count(topics, ([a, b]) => regresses(a, b)),
+    exercises: content.topics.reduce((sum, t) => {
+      const kept = new Set(next.lessons?.[t.id]?.solved);
+      return sum + count(now.lessons?.[t.id]?.solved ?? [], (e) => !kept.has(e));
+    }, 0),
     projects: count(projects, ([a, b]) => regresses(a, b)),
     notes: count([...topics, ...projects], ([a, b]) => losesNote(a, b)),
     questions: count(
@@ -77,7 +83,7 @@ function lossOf(content: AreaContent, now: AppStateV2, next: AppStateV2): AreaLo
 export function importLoss(site: SiteContent, now: AppStateV2, next: AppStateV2): AreaLoss[] {
   return site.areas
     .map((a) => lossOf(a, now, next))
-    .filter((l) => l.topics + l.notes + l.projects + l.questions + l.checklist > 0);
+    .filter((l) => l.topics + l.exercises + l.notes + l.projects + l.questions + l.checklist > 0);
 }
 
 const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
@@ -86,6 +92,7 @@ const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one :
 export function lossText(loss: AreaLoss): string {
   const parts = [
     loss.topics > 0 ? plural(loss.topics, "tópico", "tópicos") : "",
+    loss.exercises > 0 ? plural(loss.exercises, "exercício", "exercícios") : "",
     loss.projects > 0 ? plural(loss.projects, "projeto", "projetos") : "",
     loss.notes > 0 ? plural(loss.notes, "anotação", "anotações") : "",
     loss.questions > 0 ? plural(loss.questions, "pergunta", "perguntas") : "",

@@ -7,12 +7,29 @@ import { AREAS, CONTENT } from "@/content";
 import { AREA_VIEW_IDS, type Course, type SiteContent } from "@/domain/content";
 import { inputText } from "@/test/fixtures/migration";
 
+// As telas daqui são as do guia do tópico. A página com aula tem os testes dela (TopicPage.test.tsx
+// e e2e), e assim uma aula nova não muda o que este arquivo confere.
+vi.mock("@/content/lessons", async (original) => ({
+  ...(await original<typeof import("@/content/lessons")>()),
+  hasLesson: () => false,
+}));
+
 async function go(hash: string) {
   await act(async () => {
     window.location.hash = hash;
     window.dispatchEvent(new HashChangeEvent("hashchange"));
   });
 }
+
+/** Página do tópico aberto. A lista de onde a pessoa veio continua montada, escondida. */
+const topicPage = async () => {
+  const title = await waitFor(() => {
+    const h1 = screen.getByRole("heading", { level: 1 });
+    expect(h1.closest("article.aula")).not.toBeNull();
+    return h1;
+  });
+  return { page: title.closest("article") as HTMLElement, title };
+};
 
 beforeEach(() => {
   vi.restoreAllMocks();
@@ -36,8 +53,8 @@ describe("views", () => {
         })),
       ),
     ];
-    expect(AREAS).toHaveLength(5);
-    expect(screens).toHaveLength(2 + 5 * 7);
+    expect(AREAS).toHaveLength(6);
+    expect(screens).toHaveLength(2 + 6 * 7);
     for (const s of screens) {
       await go(s.hash);
       const h1s = screen.getAllByRole("heading", { level: 1 });
@@ -66,7 +83,13 @@ describe("views", () => {
     const user = userEvent.setup();
     render(<App />);
     await go(areaHref("backend", "roadmap"));
+    // Os filtros começam fechados: a tela em repouso é só o mapa.
+    const toggle = screen.getByRole("button", { name: "Filtros" });
+    expect(toggle).toHaveAttribute("aria-expanded", "false");
+    expect(screen.getByLabelText("Fase")).not.toBeVisible();
+    await user.click(toggle);
     await user.type(screen.getByLabelText("Filtrar por texto"), "zzzz");
+    expect(screen.getByText("Nenhum tópico com esses filtros")).toBeInTheDocument();
     const [first] = screen.getAllByRole("button", { name: "Limpar filtros" });
     if (!first) throw new Error("sem botão de limpar");
     await user.click(first);
@@ -107,8 +130,8 @@ describe("views", () => {
     if (!topic) return; // conteúdo da área ainda vazio
     render(<App />);
     await go(`#topico-${topic.id}`);
-    const dialog = await screen.findByRole("dialog");
-    await user.click(within(dialog).getAllByRole("checkbox")[0] as HTMLElement);
+    const { page } = await topicPage();
+    await user.click(within(page).getAllByRole("checkbox")[0] as HTMLElement);
     await go("#inicio");
     const heading = await screen.findByText("Continuar de onde parei");
     const section = heading.closest("section") as HTMLElement;
@@ -137,10 +160,11 @@ describe("views", () => {
     const user = userEvent.setup();
     render(<App />);
     await go("#backend-roadmap");
-    const strip = screen.getByRole("navigation", { name: "Estágios do pipeline" });
-    const step = within(strip).getAllByRole("button")[1] as HTMLElement;
-    await user.click(step);
-    expect(step).toHaveAttribute("aria-pressed", "true");
+    const map = screen.getByRole("navigation", { name: "Estágios do pipeline" });
+    const station = within(map).getAllByRole("button")[1] as HTMLElement;
+    await user.click(station);
+    expect(station).toHaveAttribute("aria-expanded", "true");
+    expect(screen.getByLabelText("Fase")).toHaveValue("be-fase-1");
     await go("#ia-roadmap");
     expect(screen.getByLabelText("Fase")).toHaveValue("");
     await go("#backend-roadmap");
@@ -154,7 +178,7 @@ describe("views", () => {
     expect(screen.getByRole("radio", { name: "20 h" })).toHaveAttribute("aria-checked", "true");
   });
 
-  it("barra inferior: os cinco roadmaps na escolha; dentro de uma área, quatro telas e Mais", async () => {
+  it("barra inferior: os seis roadmaps na escolha; dentro de uma área, quatro telas e Mais", async () => {
     render(<App />);
     const bottom = () => {
       const navs = screen.getAllByRole("navigation", { name: "Navegação principal" });
@@ -164,7 +188,7 @@ describe("views", () => {
       bottom()
         .getAllByRole("link")
         .map((a) => a.getAttribute("href")),
-    ).toEqual(["#hardware", "#backend", "#frontend", "#ia", "#ciber"]);
+    ).toEqual(["#hardware", "#backend", "#frontend", "#ia", "#ciber", "#linux"]);
     // O rótulo curto não tira o nome completo de quem usa leitor de tela.
     expect(bottom().getByRole("link", { name: "IA & Claude" })).toHaveTextContent(/^IA$/);
     expect(bottom().queryByRole("button")).toBeNull();
@@ -177,7 +201,7 @@ describe("views", () => {
     expect(bottom().getByRole("button", { name: "Mais" })).toBeInTheDocument();
   });
 
-  it("IA: a linha do tempo e a faixa do roadmap mostram as três camadas", async () => {
+  it("IA: o mapa mostra as três camadas, na página inicial e no roadmap", async () => {
     render(<App />);
     const layers = [
       ["Usar", 4],
@@ -190,9 +214,9 @@ describe("views", () => {
       expect(within(region).getAllByRole("link", { name: /^FASE \d+/ })).toHaveLength(n);
     }
     await go("#ia-roadmap");
-    const strip = screen.getByRole("navigation", { name: "Camadas do aprendizado" });
+    const map = screen.getByRole("navigation", { name: "Camadas do aprendizado" });
     for (const [name, n] of layers) {
-      expect(within(within(strip).getByRole("list", { name })).getAllByRole("button")).toHaveLength(
+      expect(within(within(map).getByRole("list", { name })).getAllByRole("button")).toHaveLength(
         n,
       );
     }
@@ -200,14 +224,106 @@ describe("views", () => {
     expect(screen.queryByRole("region", { name: "Construir" })).toBeNull();
   });
 
-  it("Front-end: cada fase tem um quadro do storyboard", async () => {
+  it("cada área tem o próprio mapa: uma estação por fase, com desenho, e um personagem só", async () => {
+    render(<App />);
+    const drawings = new Set<string>();
+    for (const { area, phases } of AREAS) {
+      await go(areaHref(area.id, "roadmap"));
+      const map = document.querySelector(".map") as HTMLElement;
+      expect(map, area.id).toHaveAttribute("data-scene", area.id);
+      const nav = within(map).getByRole("navigation", { name: area.labels.timeline });
+      expect(within(nav).getAllByRole("button"), area.id).toHaveLength(phases.length);
+      for (const art of Array.from(map.querySelectorAll(".station-art")))
+        expect(art.childElementCount, area.id).toBeGreaterThan(0);
+      expect(map.querySelectorAll(".companion"), area.id).toHaveLength(1);
+      drawings.add(map.querySelector(".companion")?.firstElementChild?.outerHTML ?? "");
+    }
+    expect(drawings.size).toBe(AREAS.length);
+  });
+
+  it("mapa em repouso não mostra horas, prioridade nem resultados; tudo a um clique", async () => {
+    const user = userEvent.setup();
+    render(<App />);
+    await go("#ciber-roadmap");
+    const main = screen.getByRole("main");
+    const phase = AREAS.find((a) => a.area.id === "ciber")?.phases[4];
+    if (!phase) throw new Error("sem fase");
+    const noise = /\d+ h\b|Essencial|%/;
+    const visible = () =>
+      Array.from(main.querySelectorAll<HTMLElement>("p, li, span"))
+        .filter((el) => el.childElementCount === 0 && !el.closest("[hidden], .sr-only"))
+        .map((el) => el.textContent)
+        .join(" ");
+    expect(visible()).not.toMatch(noise);
+    await user.click(within(main).getByRole("button", { name: new RegExp(`: ${phase.title}\\.`) }));
+    const panel = within(main).getByRole("region", { name: phase.title });
+    expect(within(panel).getByText(phase.description)).toBeVisible();
+    expect(visible()).not.toMatch(noise);
+    await user.click(within(panel).getByRole("button", { name: "Detalhes" }));
+    expect(visible()).toMatch(noise);
+    expect(within(panel).getByText(phase.outcomes[0] as string)).toBeVisible();
+  });
+
+  it("mapa pelo teclado: setas andam, Enter abre, Esc fecha e devolve o foco", async () => {
+    const user = userEvent.setup();
+    render(<App />);
+    await go("#backend-roadmap");
+    const map = screen.getByRole("navigation", { name: "Estágios do pipeline" });
+    const stations = within(map).getAllByRole("button");
+    stations[0]?.focus();
+    await user.keyboard("{ArrowRight}{ArrowDown}{ArrowLeft}");
+    expect(stations[1]).toHaveFocus();
+    await user.keyboard("{End}");
+    expect(stations.at(-1)).toHaveFocus();
+    await user.keyboard("{Home}{ArrowLeft}");
+    expect(stations[0]).toHaveFocus();
+    await user.keyboard("{Enter}");
+    expect(stations[0]).toHaveAttribute("aria-expanded", "true");
+    const panel = screen.getByRole("region", { name: "Antes do primeiro servidor" });
+    // O painel vem logo depois da estação na ordem do Tab.
+    await user.tab();
+    expect(panel).toContainElement(document.activeElement as HTMLElement);
+    await user.keyboard("{Escape}");
+    expect(screen.queryByRole("region", { name: "Antes do primeiro servidor" })).toBeNull();
+    expect(stations[0]).toHaveFocus();
+  });
+
+  it("filtro de tópico apaga no mapa as fases sem resultado; a lista mostra só o que passou", async () => {
+    const user = userEvent.setup();
+    render(<App />);
+    await go("#backend-roadmap");
+    const site = AREAS.find((a) => a.area.id === "backend");
+    const topic = site?.topics.at(-1);
+    if (!site || !topic) throw new Error("sem tópico");
+    await user.click(screen.getByRole("button", { name: "Filtros" }));
+    await user.type(screen.getByLabelText("Filtrar por texto"), topic.title);
+    const lit = document.querySelectorAll(".map-station:not([data-dim])");
+    expect(lit).toHaveLength(1);
+    expect(lit[0]).toHaveAccessibleName(new RegExp(`^${site.phases.at(-1)?.code}: `));
+    // Abrir uma fase apagada explica o vazio, sem trocar o mapa por uma tela de erro.
+    await user.click(document.querySelector(".map-station[data-dim]") as HTMLElement);
+    expect(screen.getByText("Nenhum tópico desta fase passa nos filtros.")).toBeInTheDocument();
+    await user.keyboard("{Escape}");
+    await user.click(screen.getByRole("radio", { name: "Lista" }));
+    expect(screen.getAllByRole("table")).toHaveLength(1);
+    expect(document.querySelectorAll("tbody tr")).toHaveLength(1);
+    // Sair e voltar mantém a lista de quem prefere lista.
+    await go("#backend");
+    await go("#backend-roadmap");
+    expect(screen.getByRole("radio", { name: "Lista" })).toHaveAttribute("aria-checked", "true");
+    await user.click(screen.getByRole("radio", { name: "Mapa" }));
+  });
+
+  it("página inicial: a estação do mapa abre a mesma fase no roadmap", async () => {
+    const user = userEvent.setup();
     render(<App />);
     await go("#frontend");
-    const frames = document.querySelectorAll(".phase-line .phase-sketch svg");
-    expect(frames).toHaveLength(10);
-    for (const f of Array.from(frames)) expect(f.childElementCount).toBe(1);
-    await go("#backend");
-    expect(document.querySelector(".phase-sketch")).toBeNull();
+    const map = screen.getByRole("navigation", { name: "Quadros da jornada" });
+    const third = within(map).getAllByRole("link")[2] as HTMLElement;
+    expect(third).toHaveAttribute("href", "#frontend-roadmap");
+    await user.click(third);
+    await go("#frontend-roadmap");
+    expect(screen.getByRole("region", { name: "Design que funciona" })).toBeInTheDocument();
   });
 
   it("Cibersegurança mostra o aviso de autorização na página inicial e nos projetos", async () => {
@@ -249,26 +365,30 @@ describe("views", () => {
     expect(errors).not.toHaveBeenCalled();
   });
 
-  it("drawer do tópico mostra <stdint.h> como texto e devolve o foco ao card", async () => {
+  it("página do tópico mostra <stdint.h> como texto e, na volta, o foco está na parada do mapa", async () => {
     const user = userEvent.setup();
     render(<App />);
     await go("#roadmap");
+    expect(document.querySelector('a[href="#topico-c-para-embarcados"]')).toBeNull();
+    await user.click(screen.getByRole("button", { name: /Arquitetura de MCUs/ }));
     const card = document.querySelector<HTMLAnchorElement>('a[href="#topico-c-para-embarcados"]');
     expect(card).not.toBeNull();
     card?.focus();
     await user.keyboard("{Enter}");
     await go("#topico-c-para-embarcados");
-    const dialog = await screen.findByRole("dialog");
-    expect(within(dialog).getAllByText("<stdint.h>").length).toBeGreaterThan(0);
-    expect(dialog.querySelector("h2")).toHaveFocus();
+    const { page, title } = await topicPage();
+    expect(within(page).getAllByText("<stdint.h>").length).toBeGreaterThan(0);
+    expect(title).toHaveFocus();
+    expect(document.title).toContain("C moderna para embarcados");
+    expect(card).not.toBeVisible();
     // marcar um subtópico muda o status para "Em andamento"
-    await user.click(within(dialog).getAllByRole("checkbox")[0] as HTMLElement);
-    expect(within(dialog).getByRole("radio", { name: /Em andamento/ })).toHaveAttribute(
+    await user.click(within(page).getAllByRole("checkbox")[0] as HTMLElement);
+    expect(within(page).getByRole("radio", { name: /Em andamento/ })).toHaveAttribute(
       "aria-checked",
       "true",
     );
-    await user.click(within(dialog).getByRole("button", { name: "Fechar tópico" }));
-    await waitFor(() => expect(window.location.hash).toBe("#hardware-roadmap"));
+    await user.click(within(page).getByRole("link", { name: "Roadmap" }));
+    await waitFor(() => expect(window.location.hash).toMatch(/^#(hardware-)?roadmap$/));
     await waitFor(() =>
       expect(document.activeElement?.getAttribute("href")).toBe("#topico-c-para-embarcados"),
     );
@@ -279,8 +399,8 @@ describe("views", () => {
     render(<App />);
     await waitFor(() => expect(document.documentElement.dataset.hydrated).toBe("true"));
     await go("#topico-c-para-embarcados");
-    const dialog = await screen.findByRole("dialog");
-    await user.type(within(dialog).getByLabelText("Minhas anotações"), "nota rapida");
+    const { page } = await topicPage();
+    await user.type(within(page).getByLabelText("Minhas anotações"), "nota rapida");
     // sem esperar nenhum debounce: a aba é fechada/oculta imediatamente
     act(() => {
       window.dispatchEvent(new Event("pagehide"));
@@ -319,8 +439,8 @@ describe("views", () => {
     });
     render(<App />);
     await go("#topico-c-para-embarcados");
-    const dialog = await screen.findByRole("dialog");
-    await user.click(within(dialog).getByRole("button", { name: "Copiar prompt" }));
+    const { page } = await topicPage();
+    await user.click(within(page).getByRole("button", { name: "Copiar prompt" }));
     const area = await screen.findByLabelText("Texto para copiar");
     expect((area as HTMLTextAreaElement).value.length).toBeGreaterThan(20);
   });
@@ -447,7 +567,8 @@ describe("cursos e certificações em Carreira", () => {
         .map((a) => a.getAttribute("href")),
     ).toEqual(topicIds.map((id) => `#topico-${id}`));
     await go(`#topico-${topicIds[0]}`);
-    expect(await screen.findByRole("dialog")).toBeInTheDocument();
+    const { page: article } = await topicPage();
+    expect(article).toBeVisible();
   });
 
   it("filtra por custo, idioma e nível, diz quantos sobraram e limpa", async () => {

@@ -1,0 +1,5 @@
+3 10 -4 7
+bomba 3.75
+uma linha inteira
+
+fim
