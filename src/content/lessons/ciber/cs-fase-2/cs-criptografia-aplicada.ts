@@ -136,23 +136,23 @@ _instalar_cryptography()
 const PBKDF2_PURO = `import hashlib as _hl, hmac as _hm
 
 
-def _pbkdf2(nome, senha, sal, voltas, tamanho=None):
-    base = _hm.new(bytes(senha), None, nome)
-    tamanho = tamanho or base.digest_size
+def _pbkdf2(hash_name, password, salt, iterations, dklen=None):
+    base = _hm.new(bytes(password), None, hash_name)
+    dklen = dklen or base.digest_size
     saida, parte = b"", 1
-    while len(saida) < tamanho:
+    while len(saida) < dklen:
         h = base.copy()
-        h.update(bytes(sal) + parte.to_bytes(4, "big"))
+        h.update(bytes(salt) + parte.to_bytes(4, "big"))
         u = h.digest()
         t = int.from_bytes(u, "big")
-        for _ in range(voltas - 1):
+        for _ in range(iterations - 1):
             h = base.copy()
             h.update(u)
             u = h.digest()
             t ^= int.from_bytes(u, "big")
         saida += t.to_bytes(len(u), "big")
         parte += 1
-    return saida[:tamanho]
+    return saida[:dklen]
 
 
 _hl.pbkdf2_hmac = _pbkdf2
@@ -178,6 +178,27 @@ def _em_tempo_constante(chamada):
     antes = _comparacoes[0]
     chamada()
     return _comparacoes[0] > antes
+`;
+
+/** Conta os bytes que o código pede ao gerador do sistema, por `os`, `secrets` ou `SystemRandom`. */
+const ESPIA_DO_SORTEIO = `import os as _os, random as _rd
+
+_os._original = getattr(_os, "_original", _os.urandom)
+_sorteados = [0]
+
+
+def _urandom_contado(tamanho):
+    _sorteados[0] += tamanho
+    return _os._original(tamanho)
+
+
+_os.urandom = _rd._urandom = _urandom_contado
+
+
+def _bytes_do_sistema(chamada):
+    antes = _sorteados[0]
+    chamada()
+    return _sorteados[0] - antes
 `;
 
 /** Dois cifrados com a mesma chave; o nonce se repete ou não. */
@@ -223,7 +244,7 @@ const AC = "CN = AC Interna da Clinica";
 const SITE = "agenda.clinica.test";
 /** A linha do arquivo traz este veredito, e nenhum outro. */
 const veredito = (arquivo: string, palavra: string) =>
-  `[ "$(grep -iE '^[^a-z]*${arquivo}[.]crt' /home/ana/vereditos.txt | grep -oiwE 'aceito|emissor|nome|validade' | tr A-Z a-z | sort -u)" = ${palavra} ]`;
+  `[ "$(grep -iE '^[^a-z]*([^ ]*/)?${arquivo}[.]crt' /home/ana/vereditos.txt | grep -oiwE 'aceito|emissor|nome|validade' | tr A-Z a-z | sort -u)" = ${palavra} ]`;
 
 export const lesson: Lesson = {
   topicId: "cs-criptografia-aplicada",
@@ -347,7 +368,7 @@ import hmac
 
 def aviso_autentico(corpo, assinatura, segredo):
     esperado = "sha256=" + hmac.new(segredo, corpo, hashlib.sha256).hexdigest()
-    return hmac.compare_digest(esperado, assinatura)
+    return hmac.compare_digest(esperado.encode(), assinatura.encode())
 
 
 corpo = b'{"pedido": 71, "situacao": "pago"}'
@@ -393,10 +414,10 @@ print("aviso falso aceito?", aviso_autentico(corpo, falso, b"segredo-combinado")
             hints: [
               "Duas linhas mudam: a que calcula e a que compara.",
               "O hash comum recebe só o corpo. O HMAC recebe o segredo, o corpo e o algoritmo: `hmac.new(segredo, corpo, hashlib.sha256)`.",
-              'Monte o texto esperado inteiro, `"sha256=" + hmac.new(...).hexdigest()`, e passe os dois para `hmac.compare_digest`.',
+              'Monte o texto esperado inteiro, `"sha256=" + hmac.new(...).hexdigest()`, e passe os dois para `hmac.compare_digest`, com `.encode()` em cada um.',
             ],
             explain:
-              "O segredo dentro da conta é o que prova a origem. E o `==` entrega informação: ele para no primeiro caractere errado, e quem mede o tempo de muitas respostas descobre a assinatura aos poucos. Vários serviços de pagamento e de repositório assinam seus avisos deste jeito. Leia sempre os bytes do corpo como chegaram: se você converter o JSON e escrever de novo, um espaço muda o resumo.",
+              "O segredo dentro da conta é o que prova a origem. E o `==` entrega informação: ele para no primeiro caractere errado, e quem mede o tempo de muitas respostas descobre a assinatura aos poucos. Vários serviços de pagamento e de repositório assinam seus avisos deste jeito. Leia sempre os bytes do corpo como chegaram: se você converter o JSON e escrever de novo, um espaço muda o resumo. O `.encode()` na comparação cobre um detalhe: com texto, `compare_digest` só aceita ASCII, e uma assinatura com acento viraria erro em vez de recusa.",
           },
         },
       ],
@@ -462,8 +483,8 @@ print("aviso falso aceito?", aviso_autentico(corpo, falso, b"segredo-combinado")
             level: "pratica",
             runtime: "python",
             prompt:
-              'Troque o SHA-256 puro por PBKDF2, que vem na biblioteca padrão do Python. O registro tem quatro campos separados por cifrão: `pbkdf2_sha256$voltas$sal$resumo`, com sal e resumo em hexadecimal.\n- `guardar(senha, voltas)` sorteia um sal de 16 bytes a cada chamada e devolve o registro.\n- `conferir(senha, registro)` refaz a conta com o sal e as voltas que estão no registro.\n- `precisa_refazer(registro, minimo)` devolve `True` se o registro usa outro algoritmo ou menos voltas que o mínimo.\nA conta é `hashlib.pbkdf2_hmac("sha256", senha_em_bytes, sal_em_bytes, voltas)`. Os testes usam poucas voltas para você não esperar.',
-            setup: `${ESPIA_DA_COMPARACAO}\n${PBKDF2_PURO}`,
+              'Troque o SHA-256 puro por PBKDF2, que vem na biblioteca padrão do Python. O registro tem quatro campos separados por cifrão: `pbkdf2_sha256$voltas$sal$resumo`, com sal e resumo em hexadecimal.\n- `guardar(senha, voltas)` sorteia um sal de 16 bytes no gerador do sistema, a cada chamada, e devolve o registro.\n- `conferir(senha, registro)` refaz a conta com o sal e as voltas que estão no registro.\n- `precisa_refazer(registro, minimo)` devolve `True` se o registro usa outro algoritmo ou menos voltas que o mínimo.\nA conta é `hashlib.pbkdf2_hmac("sha256", senha_em_bytes, sal_em_bytes, voltas)`. Os testes usam poucas voltas para você não esperar.',
+            setup: `${ESPIA_DA_COMPARACAO}\n${ESPIA_DO_SORTEIO}\n${PBKDF2_PURO}`,
             starter: `import hashlib
 import hmac
 import secrets
@@ -520,6 +541,12 @@ print(guardar("girafa azul no telhado", 1000))
                 name: "a mesma senha guardada duas vezes dá registros diferentes",
                 hint: "O sal precisa ser sorteado dentro da função, a cada chamada.",
                 expr: `guardar("abc", 5) != guardar("abc", 5) and guardar("abc", 5).split("$")[2] != guardar("abc", 5).split("$")[2]`,
+                expect: "True",
+              },
+              {
+                name: "o sal vem do gerador do sistema",
+                hint: "`secrets` e `os.urandom` leem o gerador do sistema. O módulo `random` foi feito para simulação, e o que ele sorteia dá para prever.",
+                expr: `_bytes_do_sistema(lambda: guardar("abc", 5)) >= 16`,
                 expect: "True",
               },
               {
@@ -998,6 +1025,10 @@ print(revelar(um, dois, b"consulta na terca"))
           ],
         },
         {
+          k: "texto",
+          text: "Com um token de verdade, o mesmo comando costuma reclamar no fim. O JWT usa a variante base64url, que troca `+` e `/` por `-` e `_` e corta o `=` do final. Continua sendo só codificação: refaça as trocas e o texto aparece.",
+        },
+        {
           k: "exercicio",
           exercise: {
             kind: "achar-linha",
@@ -1049,8 +1080,9 @@ def selo_confere(recebido, corpo, segredo):
     level: "desafio",
     runtime: "python",
     prompt:
-      "Escreva o cofre da clínica. `carregar_chaves()` já existe: devolve um dicionário com o número e os bytes de cada chave, vindos do cofre de segredos. O pacote guardado segue o desenho do último capítulo: um byte com o número da chave, 12 bytes de nonce e o cifrado com o selo.\n- `guardar(nome, dados)` cifra com a chave `ATUAL`, com nonce novo a cada chamada. O nome do arquivo, em UTF-8, entra como dado associado.\n- `abrir(nome, pacote)` usa a chave indicada no primeiro byte e devolve os dados. Pacote alterado, curto, de outro arquivo ou com chave desconhecida lança `ArquivoRecusado`, sempre com o texto `arquivo recusado`.\n- `trocar_chave(nome, pacote)` devolve um pacote com o mesmo conteúdo, cifrado com a chave `ATUAL`. Um pacote que não abre também lança `ArquivoRecusado`.",
-    setup: `${AESGCM_PURO}
+      "Escreva o cofre da clínica. `carregar_chaves()` já existe: devolve um dicionário com o número e os bytes de cada chave, vindos do cofre de segredos. O pacote guardado segue o desenho do último capítulo: um byte com o número da chave, 12 bytes de nonce e o cifrado com o selo.\n- `guardar(nome, dados)` cifra com a chave `ATUAL`, com um nonce novo a cada chamada, sorteado no gerador do sistema. O nome do arquivo, em UTF-8, entra como dado associado.\n- `abrir(nome, pacote)` usa a chave indicada no primeiro byte e devolve os dados. Pacote alterado, curto, de outro arquivo ou com chave desconhecida lança `ArquivoRecusado`, sempre com o texto `arquivo recusado`.\n- `trocar_chave(nome, pacote)` devolve um pacote com o mesmo conteúdo, cifrado com a chave `ATUAL`. Um pacote que não abre também lança `ArquivoRecusado`.",
+    setup: `${ESPIA_DO_SORTEIO}
+${AESGCM_PURO}
 
 def carregar_chaves():
     return {1: b"chave antiga, so para a aula...!", 2: b"chave atual, tambem so da aula.!"}
@@ -1155,6 +1187,12 @@ print(len(pacote), abrir("exame-71.txt", pacote))
         name: "guardar duas vezes o mesmo arquivo dá pacotes diferentes",
         hint: "O nonce precisa ser sorteado dentro de `guardar`.",
         expr: `(lambda a, b: a != b and a[1:13] != b[1:13])(guardar("a.txt", b"igual"), guardar("a.txt", b"igual"))`,
+        expect: "True",
+      },
+      {
+        name: "o nonce vem do gerador do sistema",
+        hint: "`os.urandom(12)` ou `secrets.token_bytes(12)`. O módulo `random` é previsível, e um contador em memória volta ao zero quando o programa reinicia.",
+        expr: `_bytes_do_sistema(lambda: guardar("a.txt", b"igual")) >= 12`,
         expect: "True",
       },
       {
