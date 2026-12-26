@@ -559,3 +559,106 @@ suite("pacotes", [
     ],
   },
 ]);
+
+const CADERNO: ShellSetup = {
+  users: [{ name: "caderno", uid: 990 }],
+  files: {
+    "/etc/systemd/system/caderno.service":
+      "[Unit]\nDescription=Caderno\n[Service]\nExecStart=/srv/caderno.sh\n[Install]\nWantedBy=multi-user.target\n",
+    "/srv/caderno.sh": {
+      mode: "0755",
+      content:
+        '#!/bin/bash\nset -e\necho "$(id -un) [$STATE_DIRECTORY] [$RUNTIME_DIRECTORY]" >> /var/lib/caderno/inicios.log\nwhile true; do sleep 5; done\n',
+    },
+    "/var/lib/caderno/2025/jan.txt": "x\n",
+  },
+  services: [{ name: "caderno", active: true, enabled: true }],
+};
+/** Acrescenta diretivas ao `[Service]` e reinicia. */
+const unit = (text: string) =>
+  `sudo sed -i 's|^\\[Service\\]|&\\n${text}|' /etc/systemd/system/caderno.service && sudo systemctl daemon-reload && sudo systemctl restart caderno`;
+// O texto do que muda de dono vem do systemd.exec(5).
+suite("serviço do systemd", [
+  {
+    name: "`StateDirectory=` passa a pasta inteira para a conta do serviço",
+    setup: CADERNO,
+    steps: [
+      unit("User=caderno\\nStateDirectory=caderno"),
+      { run: "systemctl is-active caderno", out: "active" },
+      {
+        run: "cat /var/lib/caderno/inicios.log",
+        out: "root [] []\ncaderno [/var/lib/caderno] []",
+      },
+      { run: "find /var/lib/caderno ! -user caderno -o ! -group caderno", out: "" },
+      // Se a pasta de cima já é da conta, o que está dentro fica como está.
+      "sudo touch /var/lib/caderno/2025/fev.txt; sudo chmod 700 /var/lib/caderno; sudo systemctl restart caderno",
+      {
+        run: "stat -c '%U %a' /var/lib/caderno /var/lib/caderno/2025/fev.txt",
+        out: "caderno 755\nroot 644",
+      },
+    ],
+  },
+  {
+    name: "sem `StateDirectory=`, trocar só o `User=` derruba o serviço",
+    setup: CADERNO,
+    steps: [
+      unit("User=caderno"),
+      { run: "systemctl is-active caderno", out: "failed" },
+      { run: "sudo journalctl -u caderno --no-pager", out: /inicios\.log: Permission denied/ },
+    ],
+  },
+  {
+    name: "`RuntimeDirectory=` existe só enquanto o serviço roda",
+    setup: CADERNO,
+    steps: [
+      unit(
+        "User=caderno\\nStateDirectory=caderno\\nRuntimeDirectory=caderno/a b\\nCacheDirectory=caderno\\nCacheDirectoryMode=0700\\nConfigurationDirectory=caderno",
+      ),
+      {
+        run: "tail -1 /var/lib/caderno/inicios.log",
+        out: "caderno [/var/lib/caderno] [/run/caderno/a:/run/b]",
+      },
+      {
+        run: "stat -c '%n %U %a' /run/caderno /run/caderno/a /run/b /var/cache/caderno /etc/caderno",
+        out: "/run/caderno root 755\n/run/caderno/a caderno 755\n/run/b caderno 755\n/var/cache/caderno caderno 700\n/etc/caderno root 755",
+      },
+      {
+        run: "systemctl show -p StateDirectory -p CacheDirectoryMode -p RuntimeDirectory caderno; systemctl show -p StateDirectory --value cron",
+        out: "RuntimeDirectory=caderno/a b\nStateDirectory=caderno\nCacheDirectoryMode=0700",
+      },
+      "sudo systemctl stop caderno",
+      {
+        run: "ls -d /run/caderno/a /run/b /var/cache/caderno 2>/dev/null",
+        out: "/var/cache/caderno",
+      },
+    ],
+  },
+]);
+
+suite("perfil do shell", [
+  {
+    name: "`return` no `~/.profile` encerra o perfil, e não a sessão",
+    setup: { files: { "/home/ana/.profile": "export ANTES=1\nreturn 0\nexport DEPOIS=1\n" } },
+    steps: [{ run: 'echo "[$ANTES][$DEPOIS]"', out: "[1][]" }],
+  },
+  {
+    name: "script com `-l` lê o perfil, e sem `-l` não lê",
+    setup: {
+      files: {
+        "/home/ana/.profile": 'PATH="$HOME/ferramentas:$PATH"\n',
+        "/home/ana/ferramentas/contar": { mode: "0755", content: "#!/bin/sh\necho 3\n" },
+        "/home/ana/com.sh": { mode: "0755", content: "#!/bin/bash -l\ncontar\n" },
+        "/home/ana/sem.sh": { mode: "0755", content: "#!/bin/bash\ncontar\n" },
+      },
+    },
+    steps: [
+      { run: "env -i HOME=$HOME PATH=/usr/bin ./com.sh", out: "3", code: 0 },
+      { run: "env -i HOME=$HOME PATH=/usr/bin bash -l ~/sem.sh", out: "3", code: 0 },
+      {
+        run: "env -i HOME=$HOME PATH=/usr/bin ./sem.sh",
+        err: "./sem.sh: line 2: contar: command not found",
+        code: 127,
+      },
+    ],
+  },
+]);
