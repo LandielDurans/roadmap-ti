@@ -181,6 +181,18 @@ describe("serviços, tempo e registros", () => {
     m.exec("sudo pkill -f run.sh");
     expect(m.exec("systemctl is-active app").code).not.toBe(0);
   });
+  it("systemctl show lê a unidade, na ordem do systemd, e avisa o que não tem", () => {
+    const m = boot({
+      files: {
+        "/etc/systemd/system/fila.service":
+          "[Service]\nExecStart=/usr/bin/sleep 900\nRestartSec=5\nMemoryMax=200M\nNoNewPrivileges=true\n",
+      },
+    });
+    expect(
+      out(m, "systemctl show fila -p Id -p MemoryMax,RestartUSec -p NoNewPrivileges -p Nada"),
+    ).toBe("RestartUSec=5s\nMemoryMax=209715200\nNoNewPrivileges=yes\nId=fila.service");
+    expect(m.exec("systemctl show fila -p ActiveExitTimestamp").unsupported).toBe(true);
+  });
   it("máquina padrão não tem serviço com falha", () => {
     expect(out(boot(), "systemctl --failed --no-legend")).toBe("");
   });
@@ -219,11 +231,30 @@ describe("rede, pacotes e discos", () => {
     const m = boot();
     m.exec("ssh-keygen -q -t ed25519 -N '' -f ~/.ssh/id_ed25519");
     m.exec("cat ~/.ssh/id_ed25519.pub >> ~/.ssh/authorized_keys");
-    m.exec("chmod 600 ~/.ssh/authorized_keys");
     const ssh = "ssh -o StrictHostKeyChecking=no -o BatchMode=yes ana@localhost hostname";
+    // Com a umask 0002 o arquivo nasce 664, e o SSH do Ubuntu aceita: o grupo é só da ana.
+    expect(out(m, "stat -c %a ~/.ssh/authorized_keys")).toBe("664");
+    expect(out(m, ssh)).toBe("lab");
+    m.exec("chmod 666 ~/.ssh/authorized_keys");
+    expect(err(m, ssh)).toBe("ana@localhost: Permission denied (publickey,password).");
+    m.exec("chmod 600 ~/.ssh/authorized_keys");
     expect(out(m, ssh)).toBe("lab");
     m.exec("chmod 644 ~/.ssh/id_ed25519");
     expect(err(m, ssh)).toContain("UNPROTECTED PRIVATE KEY FILE");
+  });
+  it("mudança no sshd_config só vale depois do reload, e dá para testar cada jeito de entrar", () => {
+    const m = boot();
+    const password =
+      "ssh localhost -o StrictHostKeyChecking=no -o PubkeyAuthentication=no -o PreferredAuthentications=password true";
+    m.exec("echo 'PasswordAuthentication no' | sudo tee /etc/ssh/sshd_config.d/00-senha.conf");
+    m.exec(password);
+    expect(m.mode()).toBe("secret");
+    m.key("c");
+    m.exec("sudo systemctl reload ssh");
+    expect(err(m, password)).toBe("ana@localhost: Permission denied (publickey).");
+    expect(err(boot(), "ssh -o BatchMode=yes localhost true")).toBe(
+      "Host key verification failed.",
+    );
   });
   it("particiona, formata e monta o disco livre", () => {
     const m = boot();
