@@ -4,6 +4,7 @@
 //   npm run verify:web -- <id do tópico>  só essas aulas (um ou mais ids)
 //   npm run verify:web -- --isolamento    só o isolamento dos motores
 // Em cada exercício `web`, a solução precisa passar e o ponto de partida precisa falhar.
+import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { chromium } from "@playwright/test";
@@ -27,6 +28,14 @@ import { createWebSandbox } from "/src/engines/web/index.ts";
 import { LESSON_LOADERS } from "/src/content/lessons/loaders.ts";
 globalThis.motores = { loadRunner, passed, createWebSandbox, lessonExercises, LESSON_LOADERS };
 `;
+/** Gelasio tem as medidas da Georgia, que falta no Linux e existe em Windows, macOS e iOS. */
+const GEORGIA = [400, 700]
+  .map((weight) => {
+    const file = `node_modules/@fontsource/gelasio/files/gelasio-latin-${weight}-normal.woff2`;
+    const data = fs.readFileSync(path.join(root, file)).toString("base64");
+    return `@font-face{font-family:Georgia;font-weight:${weight};src:url(data:font/woff2;base64,${data})}`;
+  })
+  .join("");
 /** Pedidos que chegaram ao servidor vindos do código "da pessoa". Precisa ficar vazio. */
 const leaks = [];
 const files = engineFiles();
@@ -112,20 +121,28 @@ async function lessons() {
   if (ids.length === 0)
     for (const e of await manualExercises())
       if (e.kind === "web") found.push({ topic: "manual", id: e.id, exercise: e });
+  const proofs = await webProofs(found);
   for (const f of found) {
-    const r = await page.evaluate(async ({ phase, topic, id, exercise }) => {
-      const { LESSON_LOADERS, lessonExercises, createWebSandbox } = globalThis.motores;
-      const find = async () => {
-        const { LESSONS } = await LESSON_LOADERS[phase]();
-        return lessonExercises(LESSONS.find((l) => l.topicId === topic)).find((x) => x.id === id);
-      };
-      const e = exercise ?? (await find());
-      const box = createWebSandbox(document.getElementById("previa"));
-      const solution = await box.test(e.solution, e.tests);
-      const starter = await box.test(e.starter, e.tests);
-      box.dispose();
-      return { solution, starter };
-    }, f);
+    const r = await page.evaluate(
+      async ({ phase, topic, id, exercise, georgia }) => {
+        const { LESSON_LOADERS, lessonExercises, createWebSandbox } = globalThis.motores;
+        const find = async () => {
+          const { LESSONS } = await LESSON_LOADERS[phase]();
+          return lessonExercises(LESSONS.find((l) => l.topicId === topic)).find((x) => x.id === id);
+        };
+        const e = exercise ?? (await find());
+        const box = createWebSandbox(document.getElementById("previa"));
+        const solution = await box.test(e.solution, e.tests);
+        const starter = await box.test(e.starter, e.tests);
+        const css = `${georgia}${e.solution.css}`;
+        const inGeorgia = /georgia/i.test(e.solution.css)
+          ? await box.test({ ...e.solution, css }, e.tests)
+          : null;
+        box.dispose();
+        return { solution, starter, inGeorgia };
+      },
+      { ...f, georgia: GEORGIA },
+    );
     const at = `${f.topic}/${f.id}`;
     const bad = r.solution.tests.filter((t) => !t.pass);
     check(
@@ -133,14 +150,67 @@ async function lessons() {
       `${at}: a solução não passa`,
       JSON.stringify({ status: r.solution.status, erro: r.solution.error, falhas: bad }),
     );
+    if (r.inGeorgia)
+      check(
+        r.inGeorgia.tests.every((t) => t.pass),
+        `${at}: a solução não passa num computador que tem a fonte Georgia`,
+        JSON.stringify(r.inGeorgia.tests.filter((t) => !t.pass)),
+      );
     check(!r.solution.error, `${at}: a solução tem erro no console`, r.solution.error?.message);
     check(
       r.starter.tests.some((t) => !t.pass) || r.starter.status === "erro-execucao",
       `${at}: o ponto de partida já passa`,
     );
+    for (const { files, why } of proofs.get(at) ?? []) {
+      const p = await page.evaluate(
+        async ({ f, files }) => {
+          const { LESSON_LOADERS, lessonExercises, createWebSandbox } = globalThis.motores;
+          const { LESSONS } = await LESSON_LOADERS[f.phase]();
+          const e = lessonExercises(LESSONS.find((l) => l.topicId === f.topic)).find(
+            (x) => x.id === f.id,
+          );
+          const box = createWebSandbox(document.getElementById("previa"));
+          const r = await box.test(files, e.tests);
+          box.dispose();
+          return r;
+        },
+        { f, files },
+      );
+      const open = p.tests.filter((t) => !t.pass);
+      const pass = p.status === "ok" && open.length === 0 && p.tests.length > 0;
+      if (why === null)
+        check(pass, `${at}: reprova resposta certa`, JSON.stringify({ erro: p.error, open }));
+      else check(!pass, `${at}: aprova quem erra`, why);
+    }
   }
   await page.close();
   return found.length;
+}
+
+/** `tópico/exercício` → arquivos de cada prova. `why` nulo: resposta certa. */
+async function webProofs(found) {
+  const out = new Map();
+  const { proofAnswer } = await server.ssrLoadModule("/src/content/lessons/proofs.ts");
+  const { LESSON_LOADERS } = await server.ssrLoadModule("/src/content/lessons/loaders.ts");
+  const { lessonExercises } = await server.ssrLoadModule("/src/domain/lesson.ts");
+  const dir = path.join(root, "src/content/lessons");
+  const all = fs.readdirSync(dir, { recursive: true }).filter((f) => f.endsWith(".proofs.ts"));
+  for (const f of found) {
+    const file = all.find((p) => path.basename(p) === `${f.topic}.proofs.ts`);
+    if (!file) continue;
+    const { proofs } = await server.ssrLoadModule(`/src/content/lessons/${file}`);
+    const { LESSONS } = await LESSON_LOADERS[f.phase]();
+    const e = lessonExercises(LESSONS.find((l) => l.topicId === f.topic)).find(
+      (x) => x.id === f.id,
+    );
+    const p = proofs[f.id];
+    if (p)
+      out.set(`${f.topic}/${f.id}`, [
+        ...p.accept.map((a) => ({ files: proofAnswer(e, a), why: null })),
+        ...p.reject.map((a) => ({ files: proofAnswer(e, a), why: a.why })),
+      ]);
+  }
+  return out;
 }
 
 /** Tentativas de sair da caixa. Cada uma devolve texto; "fora" significa que conseguiu. */
@@ -310,6 +380,51 @@ async function forms() {
   await page.close();
 }
 
+/** Ajudantes que leem a página como a pessoa a percebe. */
+async function helpers() {
+  const page = await open();
+  const r = await page.evaluate(async () => {
+    const box = globalThis.motores.createWebSandbox(document.getElementById("previa"));
+    const out = await box.test(
+      {
+        html: `<p id="caixa">Bloco B<span hidden> escondido</span></p>
+          <p id="linhas">um dois três <b>quatro</b> cinco</p>
+          <button id="svg"><svg aria-label="Ligar" role="img" width="9" height="9"></svg></button>
+          <button id="titulo"><svg width="9" height="9"><title>Fechar</title></svg></button>
+          <button id="foto"><img alt="Menu" src=""> <span aria-hidden="true">x</span></button>
+          <label>Seu nome <input id="campo" placeholder="Ana"></label>
+          <input id="solto" placeholder="Busca"><button id="vazio"></button>
+          <div id="gaveta"></div><div id="gira"></div>`,
+        css: `#caixa { text-transform: uppercase; } #linhas { width: 8em; font: 20px monospace; }
+          #gaveta { position: fixed; left: -200px; transition: left 900ms; } #gaveta.aberta { left: 0; }
+          #gira { animation: g 1s infinite; } @keyframes g { to { rotate: 1turn; } }`,
+        js: "",
+      },
+      [
+        { name: "textOf", check: "return textOf('#caixa') === 'Bloco B'" },
+        {
+          name: "linesOf",
+          check: "const l = linesOf('#linhas'); return l.join('|') === 'um dois três|quatro cinco'",
+        },
+        {
+          name: "nameOf",
+          check:
+            "return ['svg', 'titulo', 'foto', 'campo', 'solto', 'vazio'].map((i) => nameOf('#' + i)).join('|') === 'Ligar|Fechar|Menu|Seu nome|Busca|'",
+        },
+        {
+          name: "settle",
+          check:
+            "$('#gaveta').classList.add('aberta'); await settle(); return css('#gaveta', 'left') === '0px'",
+        },
+      ],
+    );
+    box.dispose();
+    return out;
+  });
+  check(r.tests.length === 4 && r.tests.every((t) => t.pass), "web: ajudantes", JSON.stringify(r));
+  await page.close();
+}
+
 /** Laço infinito em cada motor: mede a maior pausa da página enquanto ele roda. */
 async function freeze() {
   const page = await open();
@@ -391,6 +506,7 @@ try {
     await isolation();
     await focus();
     await forms();
+    await helpers();
     await freeze();
   }
   console.log(
