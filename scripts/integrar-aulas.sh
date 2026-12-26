@@ -2,7 +2,7 @@
 # Junta a branch de um lote de aulas na branch atual e roda o portão do lote.
 #   bash scripts/integrar-aulas.sh feature/aulas-<fase> <pasta da fase>…
 # Os índices e os ids salvos são gerados de novo aqui: os lotes não os versionam.
-set -u
+set -uo pipefail
 cd "$(dirname "$0")/.." || exit 1
 branch="${1:?uso: integrar-aulas.sh <branch> <pasta>…}"; shift
 [ "$#" -gt 0 ] || { echo "diga a pasta da fase"; exit 1; }
@@ -16,7 +16,7 @@ for area in $(for d in "$@"; do basename "$(dirname "$d")"; done | sort -u); do
 done
 rm -f "$saved"
 npm run -s lessons:index && npm run -s ids:freeze > /dev/null || exit 1
-npx biome check --write src/content | tail -1
+npx biome check --write src/content | tail -1 || exit 1
 ids=$(for d in "$@"; do ls "$d"/*.proofs.ts; done | xargs -n1 basename | sed 's/\.proofs\.ts$//')
 fail=$(mktemp)
 (npx tsc --noEmit || echo tipos >> "$fail") &

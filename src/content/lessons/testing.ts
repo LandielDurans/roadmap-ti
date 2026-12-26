@@ -469,8 +469,10 @@ export async function describeLessons(area: AreaId) {
   describe(`aulas: ${area}`, () => {
     it.skipIf(!ONLY)("toda aula pedida em TOPIC foi encontrada", () => {
       const found = selected.map((l) => l.lesson.topicId);
-      const lost = (ONLY ?? []).filter((id) => topics.has(id) && !found.includes(id));
-      expect(lost, "rode npm run lessons:index antes").toEqual([]);
+      const elsewhere = (id: string) =>
+        AREAS.some((a) => a !== content && a.topics.some((t) => t.id === id));
+      const lost = (ONLY ?? []).filter((id) => !found.includes(id) && !elsewhere(id));
+      expect(lost, "id errado, ou falta npm run lessons:index").toEqual([]);
     });
     it("toda aula é de um tópico desta fase", () => {
       for (const { lesson, phase } of lessons)

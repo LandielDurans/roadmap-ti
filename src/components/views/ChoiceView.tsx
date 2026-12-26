@@ -124,9 +124,10 @@ export function ChoiceView() {
           </span>
         </h1>
         <p className="max-w-3xl text-lg text-text-muted">
-          São {site.areas.length} caminhos completos, do zero ao avançado, cada um com fases,
-          trilhas, projetos de portfólio, perguntas de entrevista, glossário e plano semanal. Dá
-          para seguir mais de um: o progresso de todos fica salvo neste navegador.{" "}
+          São {site.areas.length} roteiros do zero ao avançado, cada um com fases, trilhas, projetos
+          de portfólio, perguntas de entrevista, glossário e plano semanal. As aulas completas
+          chegam por fase; onde ainda não há uma, o tópico diz o que estudar e como conferir. O
+          progresso fica salvo neste navegador.{" "}
           <a
             href="#sobre"
             className="font-semibold text-primary-text underline decoration-primary/50 underline-offset-4"
@@ -134,27 +135,25 @@ export function ChoiceView() {
             Como usar este site
           </a>
         </p>
-        <nav aria-label="Famílias de roadmaps">
-          <ul className="family-index">
-            {families.map((f) => (
-              <li key={f.id}>
-                <a href={familyHref(f.id)} className="family-link">
-                  <Icon name={f.icon} size={18} />
-                  {f.label}
-                  <span className="family-count">
-                    {f.areas.length}
-                    <span className="sr-only">
-                      {" "}
-                      {f.areas.length === 1 ? "roadmap" : "roadmaps"}
-                    </span>
-                  </span>
-                </a>
-              </li>
-            ))}
-          </ul>
-        </nav>
       </header>
+      {/* Antes das famílias: quem volta quer retomar, e no celular o resto fica abaixo da dobra. */}
       <ContinueCard />
+      <nav aria-label="Famílias de roadmaps">
+        <ul className="family-index">
+          {families.map((f) => (
+            <li key={f.id}>
+              <a href={familyHref(f.id)} className="family-link">
+                <Icon name={f.icon} size={18} />
+                {f.label}
+                <span className="family-count">
+                  {f.areas.length}
+                  <span className="sr-only"> {f.areas.length === 1 ? "roadmap" : "roadmaps"}</span>
+                </span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </nav>
       {families.map((f) => (
         <section
           key={f.id}

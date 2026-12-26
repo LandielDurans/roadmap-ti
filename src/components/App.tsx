@@ -308,18 +308,18 @@ function Shell() {
                 type="button"
                 className="btn flex-none max-sm:w-11 max-sm:px-0"
                 onClick={() => setDataOpen(true)}
-                aria-label="Dados: exportar e importar"
+                aria-label="Backup: exportar e importar"
               >
                 <Icon name="data" size={18} />
-                <span className="max-sm:hidden">Dados</span>
+                <span className="max-sm:hidden">Backup</span>
               </button>
-              {route.view === "escolha" ? null : (
+              {areaId ? (
                 <AreaSwitch
                   current={route.view}
                   area={areaId}
                   className="max-sm:basis-full xl:hidden"
                 />
-              )}
+              ) : null}
             </header>
           )}
           <main ref={mainRef} id="conteudo" className="grid gap-6">
@@ -327,13 +327,13 @@ function Shell() {
               <Banner kind="aviso">
                 Seu progresso não será salvo neste ambiente: o navegador bloqueou o armazenamento
                 local (comum quando a página está embutida em outra). Tudo funciona, mas exporte o
-                JSON em Dados antes de sair.
+                JSON em Backup antes de sair.
               </Banner>
             ) : null}
             {persistence === "erro" ? (
               <Banner kind="erro">
                 Não foi possível salvar a última alteração (armazenamento cheio ou bloqueado).
-                Exporte o JSON em Dados para não perder o progresso.
+                Exporte o JSON em Backup para não perder o progresso.
               </Banner>
             ) : null}
             <LoadNotices />
@@ -378,7 +378,11 @@ function Shell() {
           }}
         />
       )}
-      <Dialog open={dataOpen} onClose={() => setDataOpen(false)} title="Dados: exportar e importar">
+      <Dialog
+        open={dataOpen}
+        onClose={() => setDataOpen(false)}
+        title="Backup: exportar e importar"
+      >
         <DataPanel />
       </Dialog>
     </>

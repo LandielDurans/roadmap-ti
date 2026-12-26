@@ -76,6 +76,7 @@
         "src/application/**",
         "src/infrastructure/**",
         "src/engines/**",
+        "src/domain/**",
         "!**/*.test.ts",
         "!**/*.test.tsx"
       ],
@@ -97,6 +98,8 @@
                   {
                     "group": [
                       "@/content/**",
+                      "../**/content",
+                      "../**/content/**",
                       "!@/content/meta",
                       "!@/content/lessons",
                       "!@/content/areas/loaders"
