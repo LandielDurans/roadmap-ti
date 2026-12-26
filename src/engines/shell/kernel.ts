@@ -136,6 +136,7 @@ export interface OpenFile {
   sub?: boolean;
 }
 
+const QUOTA = 4000;
 export class Proc implements Who {
   ppid = 1;
   pgid: number;
@@ -166,8 +167,8 @@ export class Proc implements Who {
   traps?: (sig: number) => boolean;
   ignored = new Set<number>();
   service?: string;
-  /** Parada já avisada ao shell pai. */
-  quota = 0;
+  /** Passos que ainda pode dar em segundo plano nesta rodada. Quem nasce no meio dela também tem. */
+  quota = QUOTA;
   running = false;
   files: Files;
 
@@ -327,6 +328,14 @@ export class Kernel {
     if (f.r) f.pipe.readers--;
     if (f.w) f.pipe.writers--;
   }
+  /** Arquivos apagados que algum programa ainda mantém abertos. */
+  orphans(): Inode[] {
+    const out = new Set<Inode>();
+    for (const p of this.procs.values())
+      for (const f of p.fds.values())
+        if (f.node?.kind === "f" && f.node.was && !this.fs.inodes.has(f.node.ino)) out.add(f.node);
+    return [...out];
+  }
   isTty(p: Proc, fd: number): boolean {
     return p.fds.get(fd)?.dev === "tty";
   }
@@ -353,7 +362,8 @@ export class Kernel {
       }
       const data = n.data;
       if (data.length + text.length > FILE_CAP) throw new FsError("ENOSPC", "write error");
-      if (f.append || f.pos >= data.length) {
+      if (n.size !== undefined) p.files.grow(n, text);
+      else if (f.append || f.pos >= data.length) {
         p.files.store(
           n,
           (f.pos > data.length && !f.append ? data.padEnd(f.pos, "\0") : data) + text,
@@ -632,7 +642,7 @@ export class Kernel {
     let steps = 0;
     // O que roda em segundo plano divide uma cota: não pode deixar o terminal lento.
     let spare = 12_000;
-    for (const p of this.procs.values()) p.quota = 4000;
+    for (const p of this.procs.values()) p.quota = QUOTA;
     for (;;) {
       if (o.done?.()) return "done";
       let ran = false;

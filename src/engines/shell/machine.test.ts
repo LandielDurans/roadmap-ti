@@ -158,6 +158,16 @@ describe("permissões e usuários", () => {
     m.exec("lab");
     expect(m.exec("echo $?").stdout.trim()).toBe("1");
   });
+  it("a preparação da aula recusa uid repetido e já entrega o firewall ligado", () => {
+    expect(() => boot({ users: [{ name: "app", uid: 998 }] })).toThrow(/systemd-network/);
+    const m = boot({
+      files: {
+        "/etc/ufw/ufw.conf": "ENABLED=yes\nLOGLEVEL=low\n",
+        "/etc/ufw/user.rules": "### tuple ### allow tcp 22 0.0.0.0/0 any 0.0.0.0/0 in\n",
+      },
+    });
+    expect(out(m, "sudo ufw status | grep ALLOW")).toMatch(/^22\/tcp +ALLOW +Anywhere$/);
+  });
   it("SUID roda com a identidade do dono", () => {
     const m = boot();
     expect(m.exec("ls -l /usr/bin/passwd").stdout).toMatch(/^-rwsr-xr-x/);
@@ -265,6 +275,55 @@ describe("rede, pacotes e discos", () => {
   });
 });
 
+describe("arquivo aberto", () => {
+  const setup: ShellSetup = {
+    files: {
+      "/etc/systemd/system/api.service": "[Service]\nExecStart=/opt/api.sh\n",
+      "/opt/api.sh": {
+        mode: "0755",
+        content:
+          "#!/bin/bash\nexec 3>>/var/log/api.log\nwhile true; do echo tick >&3; sleep 5; done\n",
+      },
+      "/var/log/api.log": "@tamanho:21G\num\ndois\n",
+    },
+  };
+  const used = "df --output=used -BG / | tail -1 | tr -dc 0-9";
+  it("apagar um registro em uso não libera o disco até o programa soltar o arquivo", () => {
+    const m = boot(setup);
+    expect(out(m, "stat -c %s /var/log/api.log; tail -1 /var/log/api.log")).toBe(
+      `${21 * 1024 ** 3}\ndois`,
+    );
+    m.exec("sudo systemctl start api; sudo rm /var/log/api.log");
+    expect(Number(out(m, used))).toBeGreaterThan(20);
+    const open = "lsof +L1 | grep -q '/var/log/api.log (deleted)'";
+    expect(out(m, "sudo lsof +L1 | sed -n 2p")).toMatch(
+      /^bash +\d+ root +3w +REG +8,2 +\d+ +0 +\d+ \/var\/log\/api\.log \(deleted\)$/,
+    );
+    expect(holds(m, `${open} && [ "$(${used})" -gt 20 ]`)).toBe(true);
+    m.exec("sudo truncate -s 0 /proc/$(pgrep -f api.sh | head -1)/fd/3");
+    expect(Number(out(m, used))).toBeLessThan(10);
+    m.exec("sudo systemctl restart api");
+    expect(holds(m, `! ${open} && [ -f /var/log/api.log ]`)).toBe(true);
+  });
+  it("tail -f segue o arquivo, tail -F segue o nome", () => {
+    const m = boot();
+    m.exec("echo um > r.log; tail -f r.log > f & tail -F r.log > g 2>&1 &");
+    m.exec("sleep 2; mv r.log r.old; echo velho >> r.old; echo novo > r.log; sleep 4");
+    expect(out(m, "cat f")).toBe("um\nvelho");
+    expect(out(m, "cat g")).toBe(
+      "um\ntail: 'r.log' has become inaccessible: No such file or directory\ntail: 'r.log' has appeared;  following new file\nnovo",
+    );
+  });
+  it("lsof escolhe o descritor, e `$!` no meio da palavra não é histórico", () => {
+    const m = boot();
+    m.exec("sleep 90 &");
+    expect(out(m, "lsof -a -p $! -d cwd,txt | awk 'NR>1 {print $4, $NF}'")).toBe(
+      "cwd /home/ana\ntxt /usr/bin/sleep",
+    );
+    expect(out(m, "readlink /proc/$!/exe")).toBe("/usr/bin/sleep");
+  });
+});
+
 describe("conferência dos objetivos", () => {
   it("roda como root numa cópia: não muda nada na máquina", () => {
     const m = boot({ files: { "/root/a": { content: "1", mode: "0600" } } });
@@ -274,6 +333,11 @@ describe("conferência dos objetivos", () => {
     );
     expect(out(m, "ls -la /tmp; ps -e | wc -l; systemctl is-active cron")).toBe(before);
     expect(out(m, "pwd; ls -d /home/ana")).toBe("/home/ana\n/home/ana");
+  });
+  it("conversa com o servidor web que a pessoa deixou no ar", () => {
+    const m = boot({ files: { "/home/ana/site/index.html": "oi\n" } });
+    m.exec("cd site; python3 -m http.server 8080 > /dev/null 2>&1 &");
+    expect(holds(m, "curl -fs localhost:8080 | grep -qx oi")).toBe(true);
   });
   it("enxerga o shell da pessoa pelo `lab`", () => {
     const m = boot();

@@ -15,7 +15,7 @@ import {
 } from "../bytes";
 import { type Cmd, type CommandFn, cq, human, lpad, pad, parseSize, q } from "../cmd";
 import { convert } from "../format";
-import { byCode } from "../fs";
+import { byCode, type Inode } from "../fs";
 import { CLASSES } from "../glob";
 import { type Co, Quit } from "../kernel";
 
@@ -216,6 +216,9 @@ const tail: CommandFn = function* (c: Cmd): Co {
   let code = 0;
   let first = true;
   const sizes = new Map<string, number>();
+  // `-f` segue o arquivo aberto, mesmo renomeado; `-F` segue o nome, mesmo que troque de arquivo.
+  const held = new Map<string, Inode>();
+  const byName = o.has("F") || o.get("f") === "name";
   let shown = "";
   for (const path of files) {
     let text: string;
@@ -231,6 +234,11 @@ const tail: CommandFn = function* (c: Cmd): Co {
       code = 1;
       if (o.has("F")) sizes.set(path, -1);
       continue;
+    }
+    const node = path === "-" ? undefined : c.fs.look(path);
+    if (node && (o.has("f") || o.has("F"))) {
+      held.set(path, node);
+      c.k.put(c.p, 2 + held.size, { r: true, w: false, node });
     }
     if (heads) c.say(`${first ? "" : "\n"}==> ${path === "-" ? "standard input" : path} <==`);
     first = false;
@@ -257,14 +265,17 @@ const tail: CommandFn = function* (c: Cmd): Co {
     if (pid !== undefined && !c.k.procs.has(Number(pid))) return code;
     for (const [path, old] of sizes) {
       if (path === "-") continue;
-      const node = c.fs.look(path);
-      if (!node) {
-        if (old >= 0 && o.has("F")) {
-          c.warn(`${q(path)} has become inaccessible: No such file or directory`);
-          sizes.set(path, -1);
-        }
+      const node = byName ? c.fs.look(path) : held.get(path);
+      if (byName && old >= 0 && (!node || node !== held.get(path))) {
+        c.warn(`${q(path)} has become inaccessible: No such file or directory`);
+        sizes.set(path, -1);
+        if (node) held.set(path, node);
+        else held.delete(path);
+        // O arquivo novo aparece na volta seguinte.
         continue;
       }
+      if (!node) continue;
+      held.set(path, node);
       const text = c.fs.content(node);
       if (old < 0) c.warn(`${q(path)} has appeared;  following new file`);
       else if (text.length < old) c.warn(`${path}: file truncated`);
