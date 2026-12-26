@@ -179,7 +179,7 @@ export function PartPicker({
           value={index}
           aria-label={`${part.label}, ${part.role}`}
           aria-valuetext={show(value)}
-          style={{ "--k": index / (values.length - 1) } as React.CSSProperties}
+          style={{ "--part-pos": index / (values.length - 1) } as React.CSSProperties}
           onChange={(e) => go(Number(e.target.value))}
           onKeyDown={onSlider}
         />
