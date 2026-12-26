@@ -178,6 +178,12 @@ export class Preprocessor {
             name ? "macro names must be identifiers" : "no macro name given in #define directive",
             name ?? d,
           );
+        const opt = rest.find((x) => x.s === "__VA_OPT__" && x.k === "id");
+        if (opt)
+          throw new Unsupported(
+            "`__VA_OPT__` é do C23 e não é simulado aqui. Use `##__VA_ARGS__`, que o gcc também aceita.",
+            opt,
+          );
         const m: Macro = { params: null, variadic: false, body: rest.slice(1) };
         if (has(rest[1], "(") && !(rest[1] as Tok).sp) {
           const params: string[] = [];
@@ -187,7 +193,12 @@ export class Preprocessor {
             if (has(p, "...")) {
               m.variadic = true;
               params.push("__VA_ARGS__");
-            } else if (p.k === "id") params.push(p.s);
+            } else if (p.k === "id" && has(rest[k + 1], "..."))
+              throw new Unsupported(
+                "Parâmetro variável com nome (`args...`) é uma extensão do gcc. Use `...` e `__VA_ARGS__`.",
+                p,
+              );
+            else if (p.k === "id") params.push(p.s);
             else
               throw new CompileError(
                 `Parâmetro inválido na macro \`${name.s}\`.`,
@@ -232,14 +243,19 @@ export class Preprocessor {
         }
         const why = notSimulatedHeader(h);
         if (why) throw new Unsupported(`\`${h}\` ${why}.`, d);
-        const close = near(h, HEADERS);
+        const close = near(h, HEADERS, 2);
         if (!close && m[2])
           throw new Unsupported(
             `\`${h}\` seria outro arquivo do seu projeto, e o editor daqui tem um arquivo só. Coloque as declarações dele neste arquivo.`,
             d,
           );
+        if (!close)
+          throw new Unsupported(
+            `\`${h}\` não faz parte deste simulador. Se for de uma biblioteca, o exercício precisa ser feito na sua máquina; se não, confira o nome.`,
+            d,
+          );
         throw new CompileError(
-          `O cabeçalho \`${h}\` não existe.${close ? ` Você quis dizer \`${close}\`?` : ""}`,
+          `O cabeçalho \`${h}\` não existe. Você quis dizer \`${close}\`?`,
           `${h}: No such file or directory`,
           d,
         );

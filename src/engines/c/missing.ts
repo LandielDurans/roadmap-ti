@@ -51,6 +51,10 @@ const RULES: [RegExp, string][] = [
     /^(wchar_t|wprintf|wcslen|mbstowcs|setlocale)$/,
     "é de texto largo (`wchar_t`), que não é simulado aqui",
   ],
+  [
+    /^(atexit|at_quick_exit|quick_exit|_Exit|aligned_alloc|posix_memalign|l{0,2}div(_t)?|strtold|mblen|mbtowc|wctomb|rand_r|drand48|random|srandom|vf?scanf|vsscanf|ungetc|v?asprintf|getline|getdelim|clearerr|dprintf|memccpy|mempcpy|memmem|bzero|bcopy|bcmp|stp?n?cpy|stpcpy|strcasestr|strchrnul|strndup|strsep|strcoll|strxfrm|strerror_r|strtoimax|strtoumax|imaxabs|imaxdiv|l?lrint[fl]?|llround[fl]?|ilogb[fl]?|logb[fl]?|erfc?[fl]?|[lt]gamma[fl]?|remainder[fl]?|remquo[fl]?|nextafter[fl]?|nexttoward[fl]?|fma[fl]?|nan[fl]?|frexpf|modff|isascii|toascii|(gm|local)time(_r)?|mktime|asctime(_r)?|ctime(_r)?|strftime|difftime|timespec_get|clock_gettime|max_align_t|wint_t|sig_atomic_t|ssize_t|atomic_\w+|fpclassify|isnormal|_Float(16|32|64|128)|__float128|__int128|_BitInt|_Decimal\d+|_Imaginary|__auto_type|__real__|__imag__|__label__)$/,
+    "existe na biblioteca do C ou no gcc, mas este simulador ainda não tem",
+  ],
   [/^(gets|scanf_s|strcpy_s|printf_s|fopen_s|_s)$/, "não faz parte do C11 que o gcc oferece"],
   [
     /^(TEST_ASSERT\w*|UNITY_\w+|RUN_TEST|CU_\w+|mock\w*)$/,

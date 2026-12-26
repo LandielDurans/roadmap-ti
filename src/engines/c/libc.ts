@@ -250,6 +250,11 @@ add(
 );
 add(
   STDLIB,
+  "long long atoll(const char *s)",
+  (m, a, c) => norm(BigInt.asIntN(64, readText(m, a[0] as number, c.loc, 10)[0]), true) as number,
+);
+add(
+  STDLIB,
   "double atof(const char *s)",
   (m, a, c) => readFloat(textSource(m, a[0] as number, c.loc)) ?? 0,
 );
@@ -475,6 +480,32 @@ add(STRING, "char *strncat(char *d, const char *s, size_t n)", (m, a, c) => {
   m.poke((a[0] as number) + m.cstr(a[0] as number, c.loc).length, [...s, 0], c.loc);
   return a[0];
 });
+// Estas devolvem o tamanho que o texto teria: é assim que se descobre o corte.
+add(STRING, "size_t strlcpy(char *d, const char *s, size_t n)", (m, a, c) =>
+  bounded(m, a[0] as number, len(a[2] as number), [...m.cstr(a[1] as number, c.loc)], c.loc),
+);
+add(STRING, "size_t strlcat(char *d, const char *s, size_t n)", (m, a, c) => {
+  const n = len(a[2] as number);
+  const s = [...m.cstr(a[1] as number, c.loc)];
+  const had = m.cstr(a[0] as number, c.loc, n).length;
+  return had >= n ? n + s.length : had + bounded(m, (a[0] as number) + had, n - had, s, c.loc);
+});
+const folded = (b: Uint8Array) => b.map((x) => (x >= 65 && x <= 90 ? x + 32 : x));
+const CASE = "strings.h Arduino.h";
+add(CASE, "int strcasecmp(const char *a, const char *b)", (m, a, c) => {
+  const x = folded(m.cstr(a[0] as number, c.loc));
+  const y = folded(m.cstr(a[1] as number, c.loc));
+  return cmpBytes(x, y, Math.max(x.length, y.length) + 1);
+});
+add(CASE, "int strncasecmp(const char *a, const char *b, size_t n)", (m, a, c) => {
+  const n = len(a[2] as number);
+  const x = folded(m.cstr(a[0] as number, c.loc, n));
+  return cmpBytes(x, folded(m.cstr(a[1] as number, c.loc, n)), n);
+});
+add("strings.h", "int ffs(int x)", (_m, a) => {
+  const x = a[0] as number;
+  return x ? 32 - Math.clz32(x & -x) : 0;
+});
 add(STRING, "int strcmp(const char *a, const char *b)", (m, a, c) => {
   const x = m.cstr(a[0] as number, c.loc).slice();
   const y = m.cstr(a[1] as number, c.loc);
@@ -630,6 +661,11 @@ const one: Record<string, (x: number) => number> = {
   log: Math.log,
   log2: Math.log2,
   log10: Math.log10,
+  log1p: Math.log1p,
+  expm1: Math.expm1,
+  asinh: Math.asinh,
+  acosh: Math.acosh,
+  atanh: Math.atanh,
 };
 const two: Record<string, (x: number, y: number) => number> = {
   pow,
@@ -666,6 +702,28 @@ for (const [n, f] of [
   add("math.h", `long ${n}(double x)`, (_m, a) => f(a[0] as number) + 0);
   add("math.h", `long ${n}f(float x)`, (_m, a) => f(a[0] as number) + 0);
 }
+for (const [n, t, round] of [
+  ["ldexp", "double", (x: number) => x],
+  ["ldexpf", "float", Math.fround],
+  ["scalbn", "double", (x: number) => x],
+  ["scalbnf", "float", Math.fround],
+] as const)
+  add("math.h", `${t} ${n}(${t} x, int e)`, (_m, a) => {
+    // Em dois passos, para `2 ** e` não estourar antes da multiplicação.
+    const e = Math.max(-2200, Math.min(2200, a[1] as number));
+    const h = Math.trunc(e / 2);
+    return round((a[0] as number) * 2 ** h * 2 ** (e - h));
+  });
+add("math.h", "double frexp(double x, int *e)", (m, a, c) => {
+  let x = a[0] as number;
+  let e = 0;
+  if (x && Number.isFinite(x)) {
+    for (; Math.abs(x) >= 1; e++) x /= 2;
+    for (; Math.abs(x) < 0.5; e--) x *= 2;
+  }
+  m.writer(INT, c.loc)(a[1] as number, e);
+  return x;
+});
 add("math.h", "int isnan(double x)", (_m, a) => (Number.isNaN(a[0]) ? 1 : 0));
 add("math.h", "int isinf(double x)", (_m, a) =>
   Math.abs(a[0] as number) === Number.POSITIVE_INFINITY ? 1 : 0,

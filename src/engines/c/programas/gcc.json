@@ -65,6 +65,14 @@
     "stdout": "0xA0 1 0\n0x000004A0\n0xA7FFFFFF\n192\nbit 4 apagado\n",
     "tipo": "ok"
   },
+  "c11-argv": {
+    "stdout": "1 1\n",
+    "tipo": "ok"
+  },
+  "c11-digrafos": {
+    "stdout": "6 ação\n",
+    "tipo": "ok"
+  },
   "cont-define-funcao-longa": {
     "stdout": "falhou: 2 * 2 == 5\n1\n",
     "tipo": "ok"
@@ -267,6 +275,14 @@
   },
   "int-sinal": {
     "stdout": "soma vira positiva\ncomparacao com cast\n-2 sem sinal e enorme\n4294967295\n-3\n-1\n1\n-4\n2147483644\n1\n0\n1\n",
+    "tipo": "ok"
+  },
+  "lib-math-expoente": {
+    "stdout": "-0.65625 4 -10.5\n4.94066e-324 8.98847e+307 0\n9.999999995e-10 1.0000000005e-09 0.88137358702 1.31695789692 0.549306144334\n",
+    "tipo": "ok"
+  },
+  "lib-texto-posix": {
+    "stdout": "11 tempe\n7 abcde 1\n0 0 1\n7 0 -9007199254740993\n",
     "tipo": "ok"
   },
   "macro-avancado": {
@@ -718,7 +734,7 @@
     "stdout": "",
     "tipo": "ub",
     "line": 4,
-    "msg": "load of misaligned address 0x7b87798f0021 for type 'const uint32_t', which requires 4 byte alignment"
+    "msg": "load of misaligned address 0x7bc8e22f0021 for type 'const uint32_t', which requires 4 byte alignment"
   },
   "ub-div-zero": {
     "stdout": "",
@@ -835,7 +851,7 @@
     "msg": "heap-buffer-overflow"
   },
   "ub-malloc-sem-valor": {
-    "stdout": "97668\n",
+    "stdout": "98001\n",
     "tipo": "ub",
     "line": 7,
     "msg": "'n' may be used uninitialized [-Wmaybe-uninitialized]"
@@ -870,7 +886,7 @@
     "msg": "SEGV"
   },
   "ub-printf-falta": {
-    "stdout": "1 -809405144\n",
+    "stdout": "1 1376278360\n",
     "tipo": "ub",
     "line": 3,
     "msg": "format '%d' expects a matching 'int' argument [-Wformat=]"
@@ -888,7 +904,7 @@
     "msg": "SEGV"
   },
   "ub-printf-tipo": {
-    "stdout": "-1416401816\n",
+    "stdout": "-67557880\n",
     "tipo": "ub",
     "line": 3,
     "msg": "format '%d' expects argument of type 'int', but argument 2 has type 'double' [-Wformat=]"
@@ -896,7 +912,7 @@
   "ub-recursao-infinita": {
     "stdout": "",
     "tipo": "ub",
-    "line": 3,
+    "line": 2,
     "msg": "stack-overflow"
   },
   "ub-scanf-sem-e": {
@@ -907,7 +923,7 @@
     "msg": "SEGV"
   },
   "ub-sem-return": {
-    "stdout": "-18518552\n",
+    "stdout": "-2017104408\n",
     "tipo": "ub",
     "line": 2,
     "msg": "control reaches end of non-void function [-Wreturn-type]"

@@ -105,6 +105,7 @@ ${Array.from({ length: 8 }, (_, i) => `#define A${i} ${16 + i}\n`).join("")}
 #define constrain(amt, low, high) ((amt) < (low) ? (low) : ((amt) > (high) ? (high) : (amt)))
 #define sq(x) ((x) * (x))
 #define F(s) (s)
+#define word(...) __word(__VA_ARGS__)
 #define PROGMEM
 #define pgm_read_byte(p) (*(const uint8_t *)(p))
 #define pgm_read_word(p) (*(const uint16_t *)(p))

@@ -3,7 +3,7 @@ import type { Builtin, CallSite } from "./ast";
 import { type Board, CLOCK, IRQ_NUMBERS, MS } from "./board";
 import { Fault, type Loc, Unsupported } from "./diagnostics";
 import { floatText, format } from "./format";
-import { rest } from "./libc";
+import { libc, rest } from "./libc";
 import type { Machine } from "./machine";
 
 type F = (b: Board, a: number[], c: CallSite, m: Machine) => unknown;
@@ -397,7 +397,8 @@ serial("peek", "int peek(void)", (b, _a, _c, m) => {
 });
 /** Próximo byte, esperando até 1 s como o Arduino. */
 const timed = (b: Board, m: Machine): number => {
-  const stop = m.cyc + CLOCK;
+  // `Serial.setTimeout`: 1 segundo, se ninguém mudar.
+  const stop = m.cyc + (m.lib.serialWait ?? 1000) * MS;
   b.sync();
   while (!b.rxBuf.length && m.cyc < stop) b.advance(Math.min(Math.max(b.next(), m.cyc + 1), stop));
   return b.rxBuf[0] ?? -1;
@@ -432,3 +433,58 @@ serial("readBytes", "size_t readBytes(char *buf, size_t n)", (b, a, c, m) =>
 serial("readBytesUntil", "size_t readBytesUntil(char end, char *buf, size_t n)", (b, a, c, m) =>
   until(b, m, a, c.loc, (a[0] as number) & 255, a[1] as number, a[2] as number),
 );
+
+// ---------- texto ----------
+
+/** Número em texto na base pedida, como no `itoa` do avr-libc: sinal só na base 10. */
+const digits = (v: number, base: number, signed: boolean) =>
+  signed && base === 10 ? String(v) : (v >>> 0).toString(base);
+for (const [name, type, signed] of [
+  ["itoa", "int", true],
+  ["ltoa", "long", true],
+  ["utoa", "unsigned", false],
+  ["ultoa", "unsigned long", false],
+] as const)
+  add(ARD, `char *${name}(${type} v, char *s, int base)`, (_b, a, c, m) => {
+    const base = a[2] as number;
+    if (base < 2 || base > 36)
+      throw new Fault("A base vai de 2 a 36.", `${name}: invalid radix ${base}`, c.loc);
+    m.poke(a[1] as number, [...enc.encode(digits(a[0] as number, base, signed)), 0], c.loc);
+    return a[1];
+  });
+add(ARD, "char *dtostrf(double v, int width, unsigned char prec, char *s)", (_b, a, c, m) => {
+  const [v, width, prec, s] = a as [number, number, number, number];
+  const t = Number.isFinite(v)
+    ? (v < 0 || Object.is(v, -0) ? "-" : "") + floatText(Math.abs(v), "f", prec)
+    : Number.isNaN(v)
+      ? "NAN"
+      : v < 0
+        ? "-INF"
+        : "INF";
+  const w = Math.abs(width);
+  m.poke(s, [...enc.encode(width < 0 ? t.padEnd(w) : t.padStart(w)), 0], c.loc);
+  return s;
+});
+add(ARD, "unsigned short __word(int h, ...)", (_b, a, c) =>
+  c.types.length > 1
+    ? (((a[0] as number) & 255) << 8) | ((a[1] as number) & 255)
+    : (a[0] as number) & 0xffff,
+);
+for (const [name, like] of [
+  ["isAlpha", "isalpha"],
+  ["isAlphaNumeric", "isalnum"],
+  ["isDigit", "isdigit"],
+  ["isHexadecimalDigit", "isxdigit"],
+  ["isSpace", "isspace"],
+  ["isWhitespace", "isblank"],
+  ["isPrintable", "isprint"],
+  ["isGraph", "isgraph"],
+  ["isControl", "iscntrl"],
+  ["isPunct", "ispunct"],
+  ["isUpperCase", "isupper"],
+  ["isLowerCase", "islower"],
+] as const)
+  add(ARD, `_Bool ${name}(int c)`, (_b, a, c, m) => (libc.get(like)?.f(m, a, c) ? 1 : 0));
+serial("setTimeout", "void setTimeout(unsigned long ms)", (_b, a, _c, m) => {
+  m.lib.serialWait = a[0] as number;
+});

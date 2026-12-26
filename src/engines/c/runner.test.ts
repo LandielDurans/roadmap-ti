@@ -149,11 +149,30 @@ describe("não suportado nunca é erro da pessoa", () => {
     ["#include <iostream>\nint main() { std::cout << 1; }", "iostream"],
     ['#include "stm32f1xx_hal.h"\nint main(void) { HAL_Init(); }', "fsk32.h"],
     ["#include <complex.h>\nint main(void) { return 0; }", "complex.h"],
+    ["#include <Keypad.h>\nint main(void) { return 0; }", "Keypad.h"],
+    [
+      "#include <time.h>\nint main(void) { time_t t = 0; struct tm *q = localtime(&t); return !q; }",
+      "struct tm",
+    ],
+    ["#include <stdlib.h>\nint main(void) { return div(7, 7).rem; }", "div"],
+    ["int soma(a, b) int a, b; { return a + b; }\nint main(void) { return soma(1, -1); }", "K&R"],
+    ["__attribute__((constructor)) void f(void) {}\nint main(void) { return 0; }", "constructor"],
+    ["int main(void) { auto x = 0; return x; }", "C23"],
+    ["#define L(f, args...) f(args)\nint main(void) { return 0; }", "__VA_ARGS__"],
   ])("%s", async (code, word) => {
     const r = await runC({ code, tests: [{ name: "a", stdout: "" }] });
     expect(r.status).toBe("nao-suportado");
     expect(r.error?.message).toContain(word);
   });
+});
+
+it("novidades do C23 que o gcc atual aceita", async () => {
+  const code = `#include <stdio.h>
+enum modo : unsigned char { LIGADO = 1 };
+[[nodiscard]] static int um(void) { return LIGADO; }
+int main(void) { constexpr int n = 3; int v[n] = {}; bool b = true;
+  printf("%d %zu %d %d", v[2], sizeof(enum modo), um(), b); return 0; }`;
+  expect((await runC({ code, tests: [] })).stdout).toBe("0 1 1 1");
 });
 
 it("o contrato é o mesmo dos outros motores", async () => {
