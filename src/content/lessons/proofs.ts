@@ -69,11 +69,7 @@ export function proofAnswer(e: Exercise, p: ProofAnswer): NonNullable<ProofAnswe
  * `.proofs.ts` e passa nas regras de forma (`shape`).
  */
 export const BEFORE_PROOFS: ReadonlySet<string> = new Set([
-  "be-colecoes-e-generics",
-  "be-sql-e-modelagem",
-  "c-para-embarcados",
   "fe-como-o-navegador-monta-a-tela",
-  "fe-como-usar-este-roadmap",
   "fe-css-fundamentos",
   "fe-css-moderno",
   "fe-formularios",
@@ -82,6 +78,4 @@ export const BEFORE_PROOFS: ReadonlySet<string> = new Set([
   "fe-processo-criativo",
   "fe-repertorio-e-referencias",
   "fe-responsivo-e-container-queries",
-  "ia-embeddings",
-  "protocolos-de-comunicacao-embarcada",
 ]);
