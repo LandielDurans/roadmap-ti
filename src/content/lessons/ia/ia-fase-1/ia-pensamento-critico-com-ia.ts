@@ -136,7 +136,7 @@ export const lesson: Lesson = {
             prompt:
               "Esta resposta foi escrita para a aula. Os números das linhas 1 e 2 estão mesmo na planilha do café, e a taxa da linha 4 está no contrato. Marque as duas linhas que apresentam uma dedução como se fosse coisa sabida.",
             lang: "texto",
-            code: "1. Em março o café teve 1.240 pedidos, segundo a planilha enviada.\n2. Desses, 310 foram feitos depois das 18h.\n3. Os clientes da noite querem receber em casa.\n4. O aplicativo cobra uma taxa por pedido, prevista no contrato anexado.\n5. O entregador próprio dará mais lucro que o aplicativo.\n6. Na minha avaliação, vale começar por um bairro só.",
+            code: "Em março o café teve 1.240 pedidos, segundo a planilha enviada.\nDesses, 310 foram feitos depois das 18h.\nOs clientes da noite querem receber em casa.\nO aplicativo cobra uma taxa por pedido, prevista no contrato anexado.\nO entregador próprio dará mais lucro que o aplicativo.\nNa minha avaliação, vale começar por um bairro só.",
             lines: [3, 5],
             hints: [
               "Para cada linha, pergunte onde você abriria um documento para conferir.",
@@ -273,7 +273,7 @@ print("esperaram mais:", pioraram, "de", len(antes))
           k: "aviso",
           tone: "erro-comum",
           title: "Aceitar porque a explicação é boa",
-          text: "O mesmo experimento das 199 pessoas partiu de um incômodo: mostrar a explicação da máquina ao lado da sugestão não parecia reduzir a confiança cega, e há estudos em que ela até aumentou. Entender o argumento não é o mesmo que conferir. Refaça a conta, abra o contrato, ligue para o fornecedor.",
+          text: "O mesmo experimento das 199 pessoas partiu de um incômodo: mostrar a explicação da máquina ao lado da sugestão não parecia reduzir a confiança cega, e alguns estudos sugeriam que podia até aumentar. Entender o argumento não é o mesmo que conferir. Refaça a conta, abra o contrato, ligue para o fornecedor.",
         },
         {
           k: "texto",
