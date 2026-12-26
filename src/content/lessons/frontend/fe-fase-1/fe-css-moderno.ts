@@ -183,14 +183,29 @@ const RADIO_PRONTA = RADIO_FINAL.replace(
     "  color: var(--cartao);\n  background: var(--destaque);",
   );
 
-/** Escolhe um tema, conclui transições e devolve as cores que importam. */
+/** Escolhe um tema, conclui as transições e lê a cor de cada parte que devia seguir uma propriedade. */
 const TEMA = `const tema = async (id) => {
   await click('#' + id);
-  for (const a of document.getAnimations()) if (a instanceof CSSTransition) a.finish();
-  await wait(20);
-  return { fundo: css('body', 'background-color') + css('html', 'background-color'), cartao: css('.programa', 'background-color'), botao: css('.tocar', 'background-color'), disco: css('.disco', 'background-image') };
+  await settle();
 };
+const ACIMA = ['html', 'body', '.ui', '.programa'];
+const partes = (prop) =>
+  ({
+    '--fundo': [css('body', 'background-color') + css('html', 'background-color')],
+    '--cartao': [css('.programa', 'background-color')],
+    '--texto': [css('h1', 'color'), css('.programa p', 'color'), css('legend', 'color')],
+    '--destaque': [css('.tocar', 'background-color'), css('.disco', 'background-image')],
+  })[prop];
 `;
+
+/** Pedaço da nota de decisão: do nome do lugar até o próximo lugar. */
+const NOTA = (lugar: string, resto: string) =>
+  `^\\W*${lugar}\\W(?:(?!\\n\\W*(?:bal[ãa]o|menu|doar|selos)\\W)[\\s\\S])*?${resto}`;
+const SELO = "(?:ampl|rec[ée]|limitad|widely|newly|limited|baseline|dispon|experiment)";
+/** Do rótulo ao texto dele, sem sair da linha. */
+const AQUI = "[^\\p{L}\\d\\n]+";
+const QUANDO =
+  "(?:\\d{1,2}[/.-]\\d{1,2}|\\d{4}-\\d{2}|janeiro|fevereiro|mar[çc]o|abril|maio|junho|julho|agosto|setembro|outubro|novembro|dezembro|(?:\\d+|um|dois|tr[êe]s|seis) (?:m[êe]s|mes|ano|semana)|semestre|trimestre)";
 
 export const lesson: Lesson = {
   topicId: "fe-css-moderno",
@@ -263,7 +278,7 @@ export const lesson: Lesson = {
             level: "pratica",
             title: "A biblioteca no lugar dela",
             prompt:
-              "O botão `Tocar` devia ser verde e redondo. Faça a regra `.tocar` vencer sem mudar nenhum seletor e sem `!important`. `Compartilhar` continua azul, do jeito da biblioteca. Aqui os dois códigos estão no mesmo arquivo, então use blocos `@layer`.",
+              "O botão `Tocar` devia ser verde e redondo, e a biblioteca vence. Resolva com blocos `@layer`, porque aqui os dois códigos estão no mesmo arquivo:\n- a regra `.tocar` vence, com as cores e a borda que ela já tem\n- nenhum seletor muda, e não há `!important`\n- `Compartilhar` continua azul, do jeito da biblioteca",
             editable: ["css"],
             starter: {
               html: BOTOES_HTML,
@@ -432,7 +447,7 @@ ${RADIO}}
             level: "pratica",
             title: "O anel que enche",
             prompt:
-              "Marque a caixa na prévia: o anel pula de 25% para 100%, embora a folha já peça uma transição de 1 segundo em `--tocado`. Declare a propriedade com `@property`, do tipo porcentagem, para ela deslizar. Não mexa no resto.",
+              "Marque a caixa na prévia: o anel pula de 25% para 100%, embora a folha já peça uma transição de 1 segundo em `--tocado`. Declare a propriedade com `@property`, do tipo porcentagem, para ela deslizar. É só o que falta na folha.",
             editable: ["css"],
             starter: { html: ANEL_HTML, css: ANEL_CSS, js: "" },
             solution: {
@@ -535,6 +550,89 @@ ${ANEL_CSS}`,
             ],
             explain:
               "`:has()` lê o documento, e só ele. Quando o estado já está lá, o navegador mantém tudo em dia e não há classe para esquecer de tirar. Quando vem de fora, a classe ou o atributo posto por um script continua sendo o caminho.",
+          },
+        },
+        {
+          k: "exercicio",
+          exercise: {
+            id: "tres-temas",
+            kind: "web",
+            level: "pratica",
+            title: "Três temas, zero JavaScript",
+            prompt:
+              "A página já define quatro propriedades de cor no `:root`, mas ninguém as lê: as cores continuam escritas à mão, e a biblioteca pinta o botão de azul. Faça a escolha do tema trocar a página inteira:\n- o fundo da página segue `--fundo`, o cartão segue `--cartao`, o texto segue `--texto`, e o botão e o centro do disco seguem `--destaque`\n- `Noite` tem fundo escuro, em que letra branca teria contraste de 7 ou mais\n- `Feira` tem um fundo diferente dos outros dois, e as outras cores são escolha sua\n- nos três temas, todo texto tem contraste de pelo menos 4,5\n- o disco gira só enquanto `Tocar` está marcado\n- nada de `!important`",
+            editable: ["css"],
+            starter: {
+              html: TEMAS_HTML,
+              css: `/* ---- biblioteca ---- */\n${LIB_FINAL}\n/* ---- rádio ---- */\n${RADIO_FINAL}\n/* Os temas e o disco girando entram aqui. */\n`,
+              js: "",
+            },
+            solution: {
+              html: TEMAS_HTML,
+              css: `/* ---- biblioteca ---- */
+@layer biblioteca {
+${LIB_FINAL}}
+
+/* ---- rádio ---- */
+${RADIO_PRONTA}
+:root:has(#noite:checked) {
+  --fundo: #1e1b2e;
+  --cartao: #2d2845;
+  --texto: #f5f3ff;
+  --destaque: #f0abfc;
+}
+:root:has(#feira:checked) {
+  --fundo: #fde047;
+  --cartao: #fffbeb;
+  --texto: #450a0a;
+  --destaque: #b91c1c;
+}
+.programa:has(#tocar:checked) .disco {
+  animation-play-state: running;
+}
+`,
+              js: "",
+            },
+            tests: [
+              {
+                name: "nos três temas, cada parte segue a propriedade dela",
+                hint: "O teste muda uma propriedade por vez e olha a parte. Se ela não reage, a cor ainda está escrita à mão, ou a biblioteca está vencendo.",
+                check: `${TEMA}for (const id of ['quintal', 'noite', 'feira']) { await tema(id); for (const prop of ['--fundo', '--cartao', '--texto', '--destaque']) { const antes = partes(prop); for (const s of ACIMA) $(s).style.setProperty(prop, 'rgb(1, 2, 3)', 'important'); await settle(); const depois = partes(prop); for (const s of ACIMA) $(s).style.removeProperty(prop); await settle(); if (depois.some((cor, i) => cor === antes[i])) return false; } } return true`,
+              },
+              {
+                name: "os três temas têm fundos diferentes, e voltar para `Quintal` devolve as cores dele",
+                hint: "Redefina as propriedades só enquanto a opção está marcada.",
+                check: `${TEMA}const cores = async (id) => { await tema(id); return ['--fundo', '--cartao', '--texto', '--destaque'].map((p) => partes(p).join()); }; const q = await cores('quintal'); const n = await cores('noite'); const f = await cores('feira'); return new Set([q[0], n[0], f[0]]).size === 3 && (await cores('quintal')).join() === q.join()`,
+              },
+              {
+                name: "nos três temas, todo texto tem contraste de 4,5 ou mais",
+                hint: "O texto do botão também precisa vir do tema. Em `Noite`, letra branca num destaque claro some.",
+                check: `${TEMA}for (const id of ['quintal', 'noite', 'feira']) { await tema(id); for (const e of ['h1', '.programa p', '.tocar', 'legend', '.temas label']) if (contrast(e) < 4.5) return false; } return true`,
+              },
+              {
+                name: "o fundo de `Noite` é escuro",
+                hint: "Escuro aqui quer dizer que letra branca teria contraste de 7 ou mais.",
+                check: `${TEMA}await tema('noite'); const giz = document.createElement('span'); giz.style.color = 'white'; $('.ui').append(giz); return contrast(giz) >= 7`,
+              },
+              {
+                name: "o disco gira só enquanto `Tocar` está marcado",
+                hint: "A animação já existe e está pausada. Quem tem a caixa marcada dentro é o `.programa`.",
+                check:
+                  "const troca = (rs) => { for (const r of rs) { if (r.media?.mediaText.includes('prefers-reduced-motion')) r.media.mediaText = /no-preference/.test(r.media.mediaText) ? 'all' : 'not all'; if (r.cssRules) troca(r.cssRules); } }; for (const s of document.styleSheets) troca(s.cssRules); const gira = () => $('.disco').getAnimations().some((a) => a.playState === 'running'); const antes = gira(); await click('#tocar'); const durante = gira(); await click('#tocar'); return !antes && durante && !gira()",
+              },
+              {
+                name: "sem `!important`",
+                check:
+                  "return ![...document.styleSheets].flatMap((s) => [...s.cssRules]).some((r) => r.cssText.includes('!important'))",
+              },
+            ],
+            hints: [
+              "Quatro passos: biblioteca numa camada, cores trocadas por `var()`, um bloco por tema, uma regra para o disco.",
+              "O tema se escolhe na raiz: `:root:has(#noite:checked) { --fundo: …; }`. Lá dentro só há propriedades, nenhuma regra repetida.",
+              "O disco: `.programa:has(#tocar:checked) .disco { animation-play-state: running; }`",
+            ],
+            explain:
+              "Cada tema tem quatro linhas, e nenhuma delas sabe que existe botão ou disco. O estado mora nos controles, o `:has()` leva o estado até a raiz e a herança distribui as cores. Num produto você ainda guardaria a escolha entre visitas, e isso pede script. Mas, se o script falhar, a troca continua funcionando.",
           },
         },
         {
@@ -641,83 +739,102 @@ ${ANEL_CSS}`,
     },
   ],
   challenge: {
-    id: "tres-temas",
-    kind: "web",
+    id: "nota-de-decisao",
+    kind: "texto",
     level: "desafio",
-    title: "Três temas, zero JavaScript",
+    title: "Três novidades, uma nota",
     prompt:
-      "A página já define quatro propriedades de cor no `:root`, mas as cores continuam escritas à mão na folha, e a biblioteca pinta o botão de azul. Faça a escolha do tema trocar a página inteira: fundo, cartão, texto, botão e o centro do disco. `Noite` tem fundo escuro, `Feira` usa as cores que você quiser, e nos três o texto e o botão têm contraste de pelo menos 4,5. Quando `Tocar` está marcado, o disco gira, e quando não está, ele para. Sem `!important`.",
-    editable: ["css"],
-    starter: {
-      html: TEMAS_HTML,
-      css: `/* ---- biblioteca ---- */\n${LIB_FINAL}\n/* ---- rádio ---- */\n${RADIO_FINAL}\n/* Os temas e o disco girando entram aqui. */\n`,
-      js: "",
-    },
-    solution: {
-      html: TEMAS_HTML,
-      css: `/* ---- biblioteca ---- */
-@layer biblioteca {
-${LIB_FINAL}}
+      "A Rádio Quintal quer três novidades, e a Nina testou cada uma num navegador que não as conhece:\n- `Balão`: a explicação da palavra `vinheta`, presa a ela com `position-area`. Sem o recurso, abre inteira no canto da tela.\n- `Menu`: o menu de velocidade, preso ao botão com `position-area`. Sem o recurso, abre em cima do botão de pausar.\n- `Doar`: o botão que surge com a rolagem, por `animation-timeline`. Sem o recurso, fica invisível.\n\nEscreva a nota de decisão, com três linhas para cada uma e o fecho:\n- depois do nome, `USAR` se a falta tira um detalhe, `RESERVA` ou `ESPERAR` se ela impede a tarefa\n- em `Perde:`, o que essa pessoa deixa de ver ou de fazer\n- em `Recebe:`, o que você entrega a ela no lugar\n- em `Selos:`, o selo que a MDN mostra hoje para `position-area` e `animation-timeline`\n- em `Conferido em:` e `Rever em:`, as duas datas",
+    starter: `Balão:
+Perde:
+Recebe:
 
-/* ---- rádio ---- */
-${RADIO_PRONTA}
-:root:has(#noite:checked) {
-  --fundo: #1e1b2e;
-  --cartao: #2d2845;
-  --texto: #f5f3ff;
-  --destaque: #f0abfc;
-}
-:root:has(#feira:checked) {
-  --fundo: #fde047;
-  --cartao: #fffbeb;
-  --texto: #450a0a;
-  --destaque: #b91c1c;
-}
-.programa:has(#tocar:checked) .disco {
-  animation-play-state: running;
-}
+Menu:
+Perde:
+Recebe:
+
+Doar:
+Perde:
+Recebe:
+
+Selos:
+Conferido em:
+Rever em:
 `,
-      js: "",
-    },
-    tests: [
+    rules: [
       {
-        name: "cada tema muda o fundo, o cartão, o botão e o disco",
-        hint: "Se uma dessas partes não muda, ela ainda tem a cor escrita à mão, ou a biblioteca está vencendo.",
-        check: `${TEMA}const q = await tema('quintal'); const n = await tema('noite'); const f = await tema('feira'); return ['fundo', 'cartao', 'botao', 'disco'].every((k) => new Set([q[k], n[k], f[k]]).size === 3)`,
+        name: "a decisão do balão combina com o que se perde nele",
+        must: ["^\\W*bal[ãa]o\\W+usar(?![\\p{L}\\d])"],
+        fix: "Escreva `Balão: USAR`. Sem o recurso ele abre no canto, inteiro: perde-se a posição, e não a explicação.",
       },
       {
-        name: "voltar para `Quintal` devolve as cores do começo",
-        hint: "Redefina as propriedades só enquanto a opção está marcada.",
-        check: `${TEMA}const antes = JSON.stringify(await tema('quintal')); await tema('noite'); return JSON.stringify(await tema('quintal')) === antes && css('.tocar', 'background-color') === 'rgb(63, 98, 18)'`,
+        name: "a decisão do menu combina com o que se perde nele",
+        must: ["^\\W*menu\\W+(?:usar com )?(?:reserva|esperar)(?![\\p{L}\\d])"],
+        fix: "Depois de `Menu:`, escreva `RESERVA` ou `ESPERAR`. Um menu em cima do botão de pausar impede a pessoa de pausar.",
       },
       {
-        name: "nos três temas, texto e botão têm contraste de 4,5 ou mais",
-        hint: "O texto do botão também precisa vir do tema. Em `Noite`, letra branca num destaque claro some.",
-        check: `${TEMA}for (const id of ['quintal', 'noite', 'feira']) { await tema(id); for (const e of ['h1', '.programa p', '.tocar', 'legend', '.temas label']) if (contrast(e) < 4.5) return false; } return true`,
+        name: "a decisão do botão de doar combina com o que se perde nele",
+        must: ["^\\W*doar\\W+(?:usar com )?(?:reserva|esperar)(?![\\p{L}\\d])"],
+        fix: "Depois de `Doar:`, escreva `RESERVA` ou `ESPERAR`. Um botão invisível é uma doação que não acontece.",
       },
       {
-        name: "o fundo de `Noite` é escuro",
-        check: `${TEMA}await tema('noite'); const giz = document.createElement('span'); giz.style.color = 'white'; $('.ui').append(giz); return contrast(giz) >= 9`,
+        name: "cada `Perde:` diz o que falta naquele caso",
+        must: [
+          NOTA(
+            "bal[ãa]o",
+            `perde${AQUI}[^\\n]*(?:lugar|posi[çc]|canto|pert|long|lado|encost|(?:n|à |com )a? ?palavra|pres[ao]|junt|detalhe|alinh|pr[óo]xim|v[íi]nculo|liga[çc]|solt|distan|afast|visual|est[ée]tic|enfeite)`,
+          ),
+          NOTA("menu", `perde${AQUI}[^\\n]*(?:paus|parar|interromp|bot[ãa]o|cobr|tap|em cima)`),
+          NOTA("doar", `perde${AQUI}[^\\n]*(?:doa|bot[ãa]o|contribu|colabor|apoi|ajud)`),
+        ],
+        fix: "Fale da tela, e não do recurso. No balão, a posição ao lado da palavra. No menu, o botão de pausar coberto. Em `Doar`, o botão que a pessoa não vê.",
       },
       {
-        name: "o disco gira só enquanto `Tocar` está marcado",
-        hint: "A animação já existe e está pausada. Quem tem a caixa marcada dentro é o `.programa`.",
-        check:
-          "const troca = (rs) => { for (const r of rs) { if (r.media?.mediaText.includes('prefers-reduced-motion')) r.media.mediaText = /no-preference/.test(r.media.mediaText) ? 'all' : 'not all'; if (r.cssRules) troca(r.cssRules); } }; for (const s of document.styleSheets) troca(s.cssRules); const gira = () => $('.disco').getAnimations().some((a) => a.playState === 'running'); const antes = gira(); await click('#tocar'); const durante = gira(); await click('#tocar'); return !antes && durante && !gira()",
+        name: "cada `Recebe:` descreve o que a pessoa encontra",
+        must: [
+          NOTA("bal[ãa]o", `recebe${AQUI}(?!nada\\W*$)\\S[^\\n]{14,}`),
+          NOTA("menu", `recebe${AQUI}(?!nada\\W*$)\\S[^\\n]{14,}`),
+          NOTA("doar", `recebe${AQUI}(?!nada\\W*$)\\S[^\\n]{14,}`),
+        ],
+        fix: "Em cada `Recebe:`, escreva uma frase com o que aparece na tela de quem não tem o recurso. `ESPERAR` também entrega algo: o que existe hoje.",
       },
       {
-        name: "sem `!important`",
-        check:
-          "return ![...document.styleSheets].flatMap((s) => [...s.cssRules]).some((r) => r.cssText.includes('!important'))",
+        name: "os dois recursos têm o selo do dia",
+        must: [
+          `selos(?:[\\s\\S]*\\n)?(?=[^\\n]*position-area)(?=[^\\n]*${SELO})`,
+          `selos(?:[\\s\\S]*\\n)?(?=[^\\n]*animation-timeline)(?=[^\\n]*${SELO})`,
+        ],
+        fix: "Na linha `Selos:`, cite `position-area` e `animation-timeline` com o selo de cada um: ampla, recém-disponível ou limitada.",
+      },
+      {
+        name: "a nota diz quando foi conferida e quando será revista",
+        must: [`^\\W*conferido em${AQUI}[^\\n]*${QUANDO}`, `^\\W*rever em${AQUI}[^\\n]*${QUANDO}`],
+        fix: "Preencha `Conferido em:` com a data de hoje e `Rever em:` com uma data ou um prazo, como `seis meses`.",
       },
     ],
+    model: `Balão: USAR
+Perde: só a posição ao lado da palavra. A explicação abre no canto da tela.
+Recebe: o texto inteiro da vinheta, com o botão de fechar.
+
+Menu: RESERVA
+Perde: o botão de pausar, que fica coberto pelo menu.
+Recebe: o menu preso embaixo da tela com position: fixed, longe dos controles. A âncora entra dentro de @supports.
+
+Doar: RESERVA
+Perde: a doação, porque o botão nunca aparece.
+Recebe: o botão visível desde o começo, sem animação. O opacity: 0 passa para dentro do @supports, junto com a animação.
+
+Selos: position-area e animation-timeline, os dois recém-disponíveis.
+Conferido em: 26/12/2026
+Rever em: junho de 2027, ou antes se a rádio trocar o player.
+`,
     hints: [
-      "Quatro passos: biblioteca numa camada, cores trocadas por `var()`, um bloco por tema, uma regra para o disco.",
-      "O tema se escolhe na raiz: `:root:has(#noite:checked) { --fundo: …; }`. Lá dentro só há propriedades, nenhuma regra repetida.",
-      "O disco: `.programa:has(#tocar:checked) .disco { animation-play-state: running; }`",
+      "Nos três casos, faça a mesma pergunta: essa pessoa ainda consegue ler, pausar e doar?",
+      "O balão e o menu usam o mesmo recurso e pedem respostas diferentes. Só um deles atrapalha outra coisa na tela.",
+      "Para `Recebe:`, pense no que você escreveria fora do `@supports`: um menu fixo embaixo, um botão que já nasce visível.",
     ],
     explain:
-      "Cada tema tem quatro linhas, e nenhuma delas sabe que existe botão ou disco. O estado mora nos controles, o `:has()` leva o estado até a raiz e a herança distribui as cores. Num produto você ainda guardaria a escolha entre visitas, e isso pede script. Mas, se o script falhar, a troca continua funcionando.",
+      "O balão e o menu dependem do mesmo recurso, com o mesmo selo, e receberam decisões diferentes. É essa a parte que nenhuma tabela de compatibilidade responde. O caso do botão é o mais traiçoeiro: basta deixar o `opacity: 0` fora do `@supports` para esconder a doação de quem usa um navegador antigo, e no seu computador tudo parece certo.",
   },
   recap: [
     "Entre camadas, vence a última declarada, sem olhar especificidade. Fora de camada vence todas.",

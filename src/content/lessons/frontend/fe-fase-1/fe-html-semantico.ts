@@ -86,6 +86,19 @@ const JANELA_CSS = `${NOITE}button {
 }
 `;
 
+const JANELA_JS = `// Já pronto. Com <dialog>, abre com showModal(). Com uma div, só faz a caixa aparecer.
+const janela = document.querySelector("#sinopse");
+
+document.querySelector("#abrir").addEventListener("click", () => {
+  if (janela.showModal) janela.showModal();
+  else janela.hidden = false;
+});
+document.querySelector("#fechar").addEventListener("click", () => {
+  if (janela.close) janela.close();
+  else janela.hidden = true;
+});
+`;
+
 const CINE_CSS = `/* Os estilos miram elementos. A cada troca certa, a página se monta. */
 body {
   margin: 0;
@@ -195,7 +208,7 @@ export const lesson: Lesson = {
   topicId: "fe-html-semantico",
   opening:
     "Rosa é cega e quer saber a que horas começa o filme de sexta no cineclube da praça. Ela pede ao leitor de tela a lista de títulos da página, para pular direto às sessões. A lista vem vazia. Pede os botões: vazia também. Só que na tela existe um título enorme e um botão amarelo bem no meio. Onde eles foram parar?",
-  goal: "No fim você pega uma página feita só de `div`, troca cada caixa pelo elemento certo e prova, com o teclado e com a lista de títulos, que dá para usá-la sem ver a tela.",
+  goal: "No fim você pega uma página feita só de `div`, troca cada caixa pelo elemento certo e entrega uma página que dá para usar só com o teclado ou só de ouvido.",
   chapters: [
     {
       id: "faz-ou-leva",
@@ -204,7 +217,7 @@ export const lesson: Lesson = {
       blocks: [
         {
           k: "texto",
-          text: "O navegador monta duas versões da sua página. Uma é o desenho. A outra é a árvore de acessibilidade: uma lista de coisas com papel (botão, título, imagem), nome (o texto que as identifica) e estado (aberto, marcado). Leitor de tela, comando de voz e outras ferramentas trabalham com a segunda. Uma `div` amarela com letra grande aparece no desenho. Na árvore, ela é só texto solto.",
+          text: "Lembre da árvore de acessibilidade, a versão da página que o leitor de tela consulta: cada coisa com seu papel, seu nome e seu estado. O título enorme e o botão amarelo que a Rosa procurava eram `div`. No desenho eles aparecem. Na árvore, são só texto solto.",
         },
         {
           k: "texto",
@@ -234,7 +247,7 @@ export const lesson: Lesson = {
             level: "aquecimento",
             title: "Duas caixas que fingem",
             prompt:
-              "Com o mouse, as duas caixas amarelas funcionam. Com o teclado, o Tab passa reto. Troque cada `div` pelo elemento certo: `Ver no mapa` leva à parte da página com `id` igual a `mapa`, e `Quero um lembrete` chama `lembrar()`. Mantenha a classe `acao`, que cuida do visual.",
+              "Com o mouse, as duas caixas amarelas funcionam. Com o teclado, o Tab passa reto. Troque cada `div` pelo elemento certo:\n- `Ver no mapa` leva à parte da página com `id` igual a `mapa`\n- `Quero um lembrete` chama `lembrar()` e responde a Enter e a Espaço\n- os dois mantêm a classe `acao`, que cuida do visual",
             editable: ["html"],
             starter: {
               html: `<p>Sexta, 19h30, na Praça do Coreto.</p>
@@ -471,7 +484,7 @@ export const lesson: Lesson = {
             level: "pratica",
             title: "A grade de horários",
             prompt:
-              "Transforme esta pilha de `div` em tabela, sem mudar nenhum texto. `Horários da semana` é o nome da tabela. A primeira linha tem os cabeçalhos de coluna, e o nome do filme é o cabeçalho de cada linha. O primeiro teste procura um horário do mesmo jeito que um leitor de tela: pelo cabeçalho da linha e o da coluna.",
+              "Transforme esta pilha de `div` em tabela, sem mudar nenhum texto:\n- `Horários da semana` é o nome da tabela\n- a primeira linha tem os cabeçalhos de coluna\n- o nome do filme é o cabeçalho de cada linha\n\nO primeiro teste procura um horário do mesmo jeito que um leitor de tela: pelo cabeçalho da linha e o da coluna.",
             editable: ["html"],
             starter: {
               html: `<div>Horários da semana</div>
@@ -535,9 +548,15 @@ export const lesson: Lesson = {
                   "return $$('th[scope=col]').length === 3 && $$('th[scope=row]').length === 2 && $$('td').length === 4",
               },
               {
+                name: "nenhum texto mudou de lugar",
+                hint: "São três linhas de três células, na ordem em que os textos já estavam.",
+                check:
+                  "return $$('tr').map((l) => [...l.cells].map((c) => textOf(c)).join(' / ')).join(' | ') === 'Filme / Sexta / Sábado | O farol de Itaúna / 19h30 / 18h | O trem da noite / 21h15 / 20h30'",
+              },
+              {
                 name: "a tabela tem nome",
                 hint: "O nome é o primeiro filho da tabela e tem elemento próprio.",
-                check: "return $('table > caption')?.textContent.trim() === 'Horários da semana'",
+                check: "return textOf('table > caption') === 'Horários da semana'",
               },
             ],
             hints: [
@@ -576,23 +595,27 @@ export const lesson: Lesson = {
             level: "pratica",
             title: "O texto pela função",
             prompt:
-              "Quatro imagens do site do cineclube. Ligue cada situação ao texto alternativo que serve a ela.",
+              "Cinco imagens do site do cineclube. Ligue cada situação ao texto alternativo que serve a ela.",
             pairs: [
               {
-                left: "Logotipo sozinho dentro do link que volta ao início",
-                right: '`alt="Cineclube da Praça, página inicial"`',
+                left: "Foto da praça cheia, abrindo a notícia sobre o recorde",
+                right: '`alt="Gente sentada até na escada da igreja"`',
               },
               {
-                left: "Alfinete de mapa no mesmo link em que está escrito Como chegar",
+                left: "A mesma foto, pequena, sozinha dentro do link para o álbum",
+                right: '`alt="Ver todas as imagens da noite"`',
+              },
+              {
+                left: "Alfinete de mapa ao lado das palavras Como chegar, no mesmo link",
                 right: '`alt=""`',
               },
               {
-                left: "Foto que abre a notícia sobre o recorde de público",
-                right: '`alt="Praça lotada, com gente sentada até na escada da igreja"`',
+                left: "Logotipo sozinho dentro do link que volta ao início",
+                right: '`alt="Cineclube, página inicial"`',
               },
               {
-                left: "Gráfico de público por mês, com a tabela logo abaixo",
-                right: '`alt="O público dobrou de março a junho. Números na tabela abaixo."`',
+                left: "Gráfico de público por mês",
+                right: '`alt="Dobrou entre março e junho, de 80 para 160 pessoas"`',
               },
             ],
             hints: [
@@ -600,7 +623,7 @@ export const lesson: Lesson = {
               "No link, o que importa é para onde ele vai. No gráfico, a conclusão.",
             ],
             explain:
-              "O texto certo depende do trabalho que a imagem faz naquele lugar, e por isso uma ferramenta que descreve fotos sozinha erra tanto: ela vê a lua, mas não vê o link. Use a sugestão da IA como rascunho e responda você à pergunta sobre a função.",
+              "A mesma foto recebeu dois textos, porque fazia dois trabalhos: contar uma notícia e levar ao álbum. É por isso que uma ferramenta que descreve fotos sozinha erra tanto. Ela vê a praça, mas não vê o link. Use a sugestão da IA como rascunho e responda você à pergunta sobre a função.",
           },
         },
         {
@@ -627,7 +650,7 @@ export const lesson: Lesson = {
             {
               from: 5,
               to: 6,
-              text: "A proporção. Com ela o navegador guarda o lugar antes de a foto chegar.",
+              text: "Guardam o lugar da foto, como você viu na aula sobre o navegador.",
             },
           ],
         },
@@ -638,21 +661,21 @@ export const lesson: Lesson = {
         {
           k: "exercicio",
           exercise: {
-            id: "lugar-guardado",
+            id: "largura-do-arquivo",
             kind: "numero",
             level: "pratica",
-            title: "Quanto espaço guardar?",
+            title: "De que tamanho é o arquivo?",
             prompt:
-              'A foto acima tem `width="1600"` e `height="900"` no HTML, e o CSS diz `max-width: 100%; height: auto`. Num celular, a coluna tem 320 px de largura. Quantos pixels de altura o navegador reserva antes de baixar a foto?',
-            answer: 180,
+              "Um notebook abre a página do exemplo numa janela de 1000 px. A tela dele usa 2 pixels físicos para cada pixel de CSS. Pelo `sizes`, a foto ocupa quanto da janela? Quantos pixels de largura o arquivo precisa ter, no mínimo, para encher esse espaço sem borrar?",
+            answer: 1000,
             tolerance: 0.5,
             unit: "px",
             hints: [
-              "Os atributos dão a proporção. A largura quem dá é a coluna.",
-              "320 é um quinto de 1600. Faça a mesma conta com a altura.",
+              "48rem são 768 px na letra padrão. A janela passa disso, então vale a primeira parte do `sizes`.",
+              "Metade de 1000 é o espaço em pixels de CSS. Falta multiplicar pela densidade.",
             ],
             explain:
-              "900 dividido por 1600, vezes 320, dá 180. Sem os dois atributos, a altura começaria perto de zero e o texto pularia para baixo quando a foto chegasse, bem na hora em que alguém ia tocar em `Guardar lugar`.",
+              "Meia janela dá 500 px de CSS, e com densidade 2 são 1000 pixels de arquivo. O de 800 borraria, então o navegador tende a pegar o de 1600. Tende, porque a escolha é dele: com a conexão ruim, pode preferir o menor. Num celular de 360 px com a mesma densidade, a conta dá 720, e o de 800 basta.",
           },
         },
         {
@@ -680,7 +703,7 @@ export const lesson: Lesson = {
         },
         {
           k: "texto",
-          text: "O `dialog` modal cuida das três partes que quase todo código feito à mão esquece. O foco entra na janela quando ela abre. O que está atrás fica inerte, fora do alcance do Tab. Ao fechar, o foco volta para o botão que abriu. No selo Baseline da MDN, os três recursos aparecem como amplamente disponíveis. Detalhes deles são mais novos, como o `name` que deixa só um `details` aberto por vez, então confira o selo do pedaço que for usar.",
+          text: "O `dialog` modal cuida das três partes que quase todo código feito à mão esquece. O foco entra na janela quando ela abre. O que está atrás fica inerte, fora do alcance do Tab. Ao fechar, o foco volta para o botão que abriu. No selo Baseline, `details` e `dialog` aparecem como amplamente disponíveis. O `popover` é recém-disponível, desde janeiro de 2025. O `name`, que deixa só um `details` aberto por vez, também é mais novo que o próprio `details`: confira o selo do pedaço que for usar.",
         },
         {
           k: "exercicio",
@@ -690,28 +713,20 @@ export const lesson: Lesson = {
             level: "pratica",
             title: "A sinopse numa janela",
             prompt:
-              "Esta janela foi feita com uma `div` que aparece e some. O foco fica perdido atrás dela, e Esc não faz nada. Troque a `div` por `<dialog>` (sem o `hidden`) e, no JavaScript, use `janela.showModal()` para abrir e `janela.close()` para fechar.",
-            editable: ["html", "js"],
+              "Esta janela foi feita com uma `div` que aparece e some. O foco fica perdido atrás dela, e Esc não faz nada. O JavaScript já sabe abrir as duas versões. No HTML:\n- troque a `div` por um `<dialog>` que começa fechado\n- dê à janela o nome `Sinopse`, que já está escrito no título dela",
+            editable: ["html"],
             starter: {
               html: `<h1>O farol de Itaúna</h1>
 <button type="button" id="abrir">Ler a sinopse</button>
 
-<div id="sinopse" aria-labelledby="nome" hidden>
+<div id="sinopse" hidden>
   <h2 id="nome">Sinopse</h2>
   <p>Uma faroleira de 70 anos decide apagar a luz. Na mesma noite, um barco pede passagem.</p>
   <button type="button" id="fechar">Fechar</button>
 </div>
 `,
               css: JANELA_CSS,
-              js: `const janela = document.querySelector("#sinopse");
-
-document.querySelector("#abrir").addEventListener("click", () => {
-  janela.hidden = false;
-});
-document.querySelector("#fechar").addEventListener("click", () => {
-  janela.hidden = true;
-});
-`,
+              js: JANELA_JS,
             },
             solution: {
               html: `<h1>O farol de Itaúna</h1>
@@ -724,15 +739,7 @@ document.querySelector("#fechar").addEventListener("click", () => {
 </dialog>
 `,
               css: JANELA_CSS,
-              js: `const janela = document.querySelector("#sinopse");
-
-document.querySelector("#abrir").addEventListener("click", () => {
-  janela.showModal();
-});
-document.querySelector("#fechar").addEventListener("click", () => {
-  janela.close();
-});
-`,
+              js: JANELA_JS,
             },
             tests: [
               {
@@ -742,7 +749,7 @@ document.querySelector("#fechar").addEventListener("click", () => {
               },
               {
                 name: "ao abrir, o foco entra na janela",
-                hint: "`show()` e o atributo `open` só mostram. Quem prende o foco é `showModal()`.",
+                hint: "Só o `<dialog>` tem `showModal()`, que prende o foco. A `div` apenas aparece.",
                 check:
                   "await click('#abrir'); return $('#sinopse').matches(':modal') && $('#sinopse').contains(document.activeElement)",
               },
@@ -757,14 +764,20 @@ document.querySelector("#fechar").addEventListener("click", () => {
                 check:
                   "await click('#abrir'); const abriu = box('#sinopse').height > 0; await click('#fechar'); return abriu && box('#sinopse').height === 0",
               },
+              {
+                name: "a janela se chama `Sinopse`",
+                hint: "`aria-labelledby` recebe o `id` do elemento onde o nome já está escrito.",
+                check:
+                  "return $('#sinopse').tagName === 'DIALOG' && nameOf('#sinopse').startsWith('Sinopse') && ($('#sinopse').hasAttribute('aria-labelledby') || $('#sinopse').hasAttribute('aria-label')) && nameOf('#sinopse').length < 20",
+              },
             ],
             hints: [
-              "São duas trocas no HTML (abertura e fechamento da `div`) e duas no JavaScript.",
-              "Se a janela não aparece, veja se o `hidden` ficou no `<dialog>`.",
-              "`janela.hidden = false` vira `janela.showModal()`, e `janela.hidden = true` vira `janela.close()`.",
+              "A abertura e o fechamento da `div` mudam de nome, e o resto do conteúdo fica como está.",
+              "Se a janela não aparece, veja se o `hidden` ficou no `<dialog>`. Ele já começa fechado sozinho.",
+              '`<dialog id="sinopse" aria-labelledby="nome">`',
             ],
             explain:
-              "O código ficou do mesmo tamanho e ganhou foco preso, Esc, fundo inerte e retorno do foco. O nome da janela vem do `aria-labelledby`, que aponta para o `h2`. No trabalho, abra a janela e aperte Tab até cansar: se o foco escapar para trás dela, alguém usou `show()`.",
+              "Uma etiqueta trocada, e a janela ganhou foco preso, Esc, fundo inerte e retorno do foco. Ao abrir, o leitor de tela diz o nome dela. No trabalho, abra a janela e aperte Tab até cansar: se o foco escapar para trás, alguém usou `show()`, que mostra sem interromper, no lugar de `showModal()`.",
           },
         },
         {
@@ -786,11 +799,14 @@ document.querySelector("#fechar").addEventListener("click", () => {
     level: "desafio",
     title: "A página que a Rosa consegue usar",
     prompt:
-      "Reescreva a marcação sem mudar os textos visíveis. Diga o idioma da página e dê à aba o nome `Cinema na praça | Cineclube da Praça`. Marque o topo, o menu, o conteúdo principal e o rodapé. No sumário, `Cinema na praça, toda sexta` é nível 1, `Próximas sessões` e `Como chegar` são nível 2 e cada filme é nível 3. Os dois itens do menu levam às partes `sessoes` e `chegar`. `Guardar lugar` funciona pelo teclado. A lua é enfeite. Os cartazes mostram um farol aceso no mar e um trem sob a lua: escreva o texto de cada um. O foco segue a ordem do código.",
+      "Reescreva a marcação sem mudar os textos visíveis:\n- o idioma é português do Brasil, e a aba diz `Cinema na praça | Cineclube da Praça`\n- topo, menu, conteúdo principal e rodapé são regiões\n- `Cinema na praça, toda sexta` é título de nível 1, `Próximas sessões` e `Como chegar` são nível 2, e cada filme é nível 3\n- os dois itens do menu levam às partes `sessoes` e `chegar`\n- `Guardar lugar` responde a Enter e a Espaço\n- a lua é enfeite, e o `alt` de cada cartaz conta a cena, sem começar por `imagem de`: um farol aceso no mar, um trem sob a lua\n- o foco segue a ordem do código",
     editable: ["html"],
     starter: {
-      html: `<html>
+      html: `<!doctype html>
+<html>
 <head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Document</title>
 </head>
 <body>
@@ -833,8 +849,11 @@ document.querySelector("#fechar").addEventListener("click", () => {
       js: CINE_JS,
     },
     solution: {
-      html: `<html lang="pt-BR">
+      html: `<!doctype html>
+<html lang="pt-BR">
 <head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Cinema na praça | Cineclube da Praça</title>
 </head>
 <body>
@@ -880,6 +899,12 @@ document.querySelector("#fechar").addEventListener("click", () => {
     },
     tests: [
       {
+        name: "os textos visíveis são os mesmos, na mesma ordem",
+        hint: "Só a marcação muda. Compare com o começo pelo botão Restaurar, se precisar.",
+        check:
+          "return textOf(document.body) === 'Cineclube da Praça Sessões Como chegar Cinema na praça, toda sexta Traga cadeira e casaco. Se chover, a sessão vai para o salão da biblioteca. Próximas sessões O farol de Itaúna Uma faroleira de 70 anos decide apagar a luz. Guardar lugar O trem da noite O último vagão não consta no horário. Guardar lugar Como chegar A tela fica diante do coreto, do lado da biblioteca. Feito por quem mora aqui.'",
+      },
+      {
         name: "o sumário tem cinco títulos, nos níveis pedidos",
         hint: "Leia só os `h`: 1, 2, 3, 3, 2, na ordem da página.",
         check:
@@ -905,9 +930,9 @@ document.querySelector("#fechar").addEventListener("click", () => {
       },
       {
         name: "a lua é ignorada e cada cartaz diz o que mostra",
-        hint: "Enfeite tem `alt` vazio, e não ausente. Nos cartazes, conte a cena em poucas palavras.",
+        hint: "Enfeite tem `alt` vazio, e não ausente. Num cartaz, repetir o título não conta nada: diga o que aparece no desenho.",
         check:
-          "const alt = $$('img').map((i) => i.getAttribute('alt')); return alt.length === 3 && alt[0]?.trim() === '' && /farol/i.test(alt[1] ?? '') && /trem/i.test(alt[2] ?? '') && alt[1].trim().length > 9 && alt[2].trim().length > 9",
+          "const alt = $$('img').map((i) => i.getAttribute('alt')?.trim()); const [lua, farol = '', trem = ''] = alt; return alt.length === 3 && lua === '' && !/^imagem/i.test(farol) && !/^imagem/i.test(trem) && /farol/i.test(farol) && /\\bmar\\b|onda|água|oceano|aces[oa]|luz|ilumin/i.test(farol) && /trem|vag[ãõ]|locomotiva|trilho/i.test(trem) && /\\blua\\b|luar/i.test(trem)",
       },
       {
         name: "o foco anda na ordem do código",
@@ -919,7 +944,7 @@ document.querySelector("#fechar").addEventListener("click", () => {
         name: "a página diz o idioma e tem nome próprio na aba",
         hint: "Um fica em `<html>`, o outro dentro de `<head>`.",
         check:
-          "return /^pt\\b/i.test(document.documentElement.lang) && document.title.trim() === 'Cinema na praça | Cineclube da Praça'",
+          "return /^pt(-br)?$/i.test(document.documentElement.lang) && document.title.trim() === 'Cinema na praça | Cineclube da Praça'",
       },
     ],
     hints: [
