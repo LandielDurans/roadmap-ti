@@ -106,6 +106,26 @@ export const lesson: Lesson = {
         },
         {
           k: "texto",
+          text: "O quarto teste depende de um pedaço de HTML que você vai precisar ler e escrever nesta aula:",
+        },
+        {
+          k: "codigo",
+          lang: "html",
+          title: "O texto que fica quando a foto falha",
+          code: '<p>Barracas abertas</p>\n<img src="barraca.jpg" alt="Barraca de frutas com toldo vermelho">',
+          notes: [
+            {
+              from: 1,
+              text: "Um elemento abre com o nome entre `<` e `>` e fecha com o mesmo nome depois de uma barra. Para trocar de elemento, troque nos dois lugares.",
+            },
+            {
+              from: 2,
+              text: "`alt` é um atributo: nome, sinal de igual e valor entre aspas, dentro da abertura. É ele que aparece no lugar da foto e que o leitor de tela fala. A `<img>` não tem fechamento.",
+            },
+          ],
+        },
+        {
+          k: "texto",
           text: 'Com dois cliques no `index.html`, HTML e CSS já funcionam. Repare no endereço: ele começa com `file://`, e o navegador limita mais um arquivo de disco do que um site. Um script com `type="module"`, por exemplo, nem carrega. Quando chegar a esse ponto, ou quando quiser simular uma rede lenta, sirva a pasta por um servidor local:',
         },
         {
@@ -252,13 +272,13 @@ export const lesson: Lesson = {
                 name: "em 320 pixels não existe rolagem para o lado",
                 hint: "Alguma medida continua maior que a tela, ou o texto ainda não pode quebrar.",
                 check:
-                  "await width(320); await wait(50); return document.documentElement.scrollWidth <= window.innerWidth;",
+                  'await width(320); await wait(50); return box(".endereco").right <= window.innerWidth && document.documentElement.scrollWidth <= window.innerWidth;',
               },
               {
-                name: "em 320 pixels o endereço ocupa mais de uma linha",
-                hint: "Procure a propriedade que proíbe a quebra de linha.",
+                name: "em 320 pixels o endereço aparece inteiro, em mais de uma linha",
+                hint: "Procure a propriedade que proíbe a quebra de linha. Esconder o que sobra não conta como caber.",
                 check:
-                  'await width(320); await wait(50); const e = $(".endereco"); return e.textContent.includes("biblioteca") && box(e).height > 50;',
+                  'await width(320); await wait(50); const e = $(".endereco"); return linesOf(e).length >= 2 && e.scrollHeight <= box(e).height + 1;',
               },
               {
                 name: "em tela larga a caixa não passa de 480 pixels",
@@ -289,7 +309,7 @@ export const lesson: Lesson = {
         },
         {
           k: "diagrama",
-          caption: "Comece em cima e desça só quando o degrau anterior não bastar.",
+          caption: "Do menor ao maior empurrão. Passe ao seguinte só quando o anterior não bastar.",
           diagram: {
             type: "camadas",
             layers: [
@@ -347,7 +367,7 @@ export const lesson: Lesson = {
               "Na revisão, quem escreveu o conserto foi você. No trecho, uma parte já é dela.",
             ],
             explain:
-              "Quanto mais alto o degrau, mais do raciocínio fica com a IA. Às vezes a solução inteira é a escolha certa, por exemplo quando o prazo acaba. Aí ela vira dívida: anote e refaça depois, sem consulta.",
+              "Quanto maior o empurrão, mais do raciocínio fica com a IA. Às vezes a solução inteira é a escolha certa, por exemplo quando o prazo acaba. Aí ela vira dívida: anote e refaça depois, sem consulta.",
           },
         },
         {
@@ -362,36 +382,53 @@ export const lesson: Lesson = {
             title: "Escreva o seu pedido",
             level: "pratica",
             prompt:
-              'Outro defeito na página da feira: com o mouse, "Quero uma barraca" funciona. Com o teclado, o Tab passa direto por ele. No HTML está `<div class="botao">Quero uma barraca</div>`. Escreva a mensagem que você mandaria à IA. Conte uma tentativa, o que você esperava e o que aconteceu, peça um degrau baixo e diga que não quer o código pronto.',
+              'Outro defeito na página da feira: com o mouse, "Quero uma barraca" funciona. Com o teclado, o Tab passa direto por ele. No HTML está `<div class="botao">Quero uma barraca</div>`. Escreva a mensagem que você mandaria à IA, em até 700 caracteres:\n- conte uma tentativa sua, o que você esperava e o que aconteceu;\n- peça uma ajuda pequena: uma pergunta, uma dica ou uma revisão;\n- diga que não quer o código pronto.',
             starter: "o botão não funciona no teclado, arruma",
             rules: [
               {
+                name: "Fala deste defeito, o do teclado",
+                must: ["(\\btab\\b|teclad|\\bfoco\\b)"],
+                fix: "A mensagem ainda não diz que o botão falha com o teclado.",
+              },
+              {
                 name: "Conta uma tentativa sua",
                 must: [
-                  "\\b(tentei|testei|troquei|mudei|coloquei|pus|apertei|percorri|adicionei|usei)",
+                  "(?:^|[^\\p{L}])(?!(?:achei|esperei|imaginei|pensei|sei|usarei|farei)(?!\\p{L}))(?:\\p{L}{2,}ei|fiz|pus|li|abri|vi|dei|escrevi|percorri|inseri|já tent\\p{L}+)(?!\\p{L})",
                 ],
                 fix: 'Diga o que você já fez, mesmo que não tenha dado certo. Comece com "tentei" ou "testei".',
               },
               {
                 name: "Diz o que esperava",
-                must: ["\\b(espero|esperava|esperei|previ|imaginei|achei que|deveria|era para)"],
+                must: [
+                  "(espero|esperava|esperei|esperando|previ|imagin|achei|achava|pensei|pensava|acreditava|supus|deveria|devia|era para|era pra|queria que)",
+                ],
                 fix: "Falta a sua previsão: o que você achava que ia acontecer?",
               },
               {
+                name: "Conta o que aconteceu",
+                must: [
+                  "(\\bnada\\b|continu|direto|\\breto\\b|\\bpul[ao]|pulou|ignor|mesmo assim|na mesma|sem efeito|só funciona|\\bmas\\b|porém|segu(?:e|iu)|(?:não|nao) (?:mud|funcion|par|receb|adiant|deu|dá|acontec|foi|resolv|peg|ganh|entr|cheg|vai|acend|respond|fez))",
+                ],
+                fix: "Depois da tentativa, o que você viu na tela? Conte mesmo que seja nada.",
+              },
+              {
                 name: "Pede um degrau baixo",
-                must: ["(pergunta|dica|pista|revis)"],
+                must: [
+                  "(pergunt|dica|pista|revis|aponte|onde (?:eu )?(?:devo |posso )?(?:olhar|procurar|mexer)|por onde come[çc]|que conceito|que propriedade)",
+                ],
                 fix: "Peça uma pergunta, uma dica ou uma revisão.",
               },
               {
                 name: "Recusa a solução pronta",
-                must: ["(não|nao|sem|nem)\\s+(\\S+\\s+){0,5}(código|codigo|solução|resposta|html)"],
+                must: [
+                  "(?:não|nao|sem|nem)\\s+(?:[^\\s.!?]+\\s+){0,5}(?:código|codigo|solução|solucao|resposta|html|pront[oa]|css)|(?:não|nao|nem)\\s+(?:me\\s+|precisa\\s+|quero que (?:você )?)?(?:resolv|arrum|consert|corrij|escrev|entreg|mand|faça|faca|refaça)",
+                ],
                 fix: 'Deixe claro o limite, por exemplo "não escreva o código".',
               },
               {
                 name: "Cabe numa mensagem curta",
-                minChars: 120,
                 maxChars: 700,
-                fix: "Entre 120 e 700 caracteres: contexto suficiente, sem colar a página inteira.",
+                fix: "Passou de 700 caracteres. Fique com o defeito e tire o resto da página.",
               },
             ],
             model:
@@ -462,7 +499,7 @@ export const lesson: Lesson = {
                   "Funcionam nas versões atuais. Quem está numa versão antiga não consegue ver quanto vai pagar, e o selo não avisa isso.",
               },
               {
-                text: "Uso a animação e, no menu, faço antes uma posição que funcione sem o recurso.",
+                text: "Uso a animação e dou ao menu uma posição que funcione sem o recurso.",
                 correct: true,
                 feedback:
                   "A falta da animação não atrapalha ninguém. A falta do menu impede a compra, então ele ganha uma base que funciona sozinha.",
@@ -539,6 +576,71 @@ export const lesson: Lesson = {
           ],
         },
         {
+          k: "exercicio",
+          exercise: {
+            kind: "texto",
+            id: "anote-o-conserto",
+            title: "Explique o conserto",
+            level: "pratica",
+            prompt:
+              'A foto da feira não carregou no celular de um morador, e no lugar dela ficou um vazio. Você descobriu que a `<img>` estava sem `alt` e escreveu `alt="Barraca de frutas com toldo vermelho"`. Anote o caso no caderno, com uma linha para cada item:\n- `Sintoma:` o que se vê na tela, sem dizer a causa;\n- `Hipótese:` um primeiro palpite, mesmo errado;\n- `Causa real:` o que faltava no código;\n- `Perceber antes:` um teste que mostra o defeito antes de publicar;\n- `Conserto:` o que você mudou e por que isso resolve.',
+            starter: "Sintoma:\nHipótese:\nCausa real:\nPerceber antes:\nConserto:",
+            rules: [
+              {
+                name: "O sintoma é só o que se vê",
+                must: [
+                  "^[ \\t*-]*sintoma[ \\t]*:[ \\t]*\\n?[ \\t]*(?!hip[oó]tese|causa|perceber|conserto)\\S",
+                ],
+                mustNot: [
+                  "^[ \\t*-]*sintoma[ \\t]*:[^\\n]*(\\balt\\b|atributo|código|codigo|<img)",
+                ],
+                fix: "No sintoma vai o que o morador viu. O que faltava no código fica para a causa real.",
+              },
+              {
+                name: "A hipótese tem um palpite",
+                must: [
+                  "^[ \\t*-]*hip[oó]tese[ \\t]*:[ \\t]*\\n?[ \\t]*(?!sintoma|causa|perceber|conserto)\\S",
+                ],
+                fix: "Escreva o primeiro palpite que alguém teria ao ver o vazio, mesmo que esteja errado.",
+              },
+              {
+                name: "A causa real aponta o que faltava no código",
+                must: [
+                  "^[ \\t*-]*causa(?: real)?[ \\t]*:\\s*[^\\n]*(\\balt\\b|texto alternativo|descri)",
+                ],
+                fix: "A internet falha de vez em quando, e isso você não controla. O que faltava na `<img>`?",
+              },
+              {
+                name: "Perceber antes é um teste que dá para repetir",
+                must: [
+                  "^[ \\t*-]*perceber antes[ \\t]*:\\s*[^\\n]*(bloque|recarreg|test|abr|deslig|desativ|offline|sem (?:a )?(?:internet|rede|imagem|foto)|tir|apag|troc|confer|procur|busc|simul|quebr|leitor|rede|\\balt\\b)",
+                ],
+                fix: '"Prestar mais atenção" não é um teste. Diga o que você faz na página para o vazio aparecer.',
+              },
+              {
+                name: "O conserto diz o que mudou",
+                must: ["^[ \\t*-]*conserto[ \\t]*:[\\s\\S]*(\\balt\\b|texto alternativo|descri)"],
+                fix: "Diga que parte da `<img>` você mudou.",
+              },
+              {
+                name: "O conserto diz por que resolve",
+                must: [
+                  "^[ \\t*-]*conserto[ \\t]*:[\\s\\S]*(porque|por isso|pois|assim|agora|para |quando|\\bse\\b|então|já que|aparec|mostr|\\blê|\\bler|fala|no lugar|explic|sabe|entend)",
+                ],
+                fix: "Falta o motivo: o que acontece agora quando a foto não chega?",
+              },
+            ],
+            model:
+              "Sintoma: a foto da feira não apareceu no celular do morador e ficou um vazio no lugar.\nHipótese: a internet dele estava ruim.\nCausa real: a <img> não tinha o atributo alt, e o navegador não tinha o que mostrar.\nPerceber antes: bloquear o endereço da foto no painel de rede e recarregar.\nConserto: escrevi um alt que descreve a cena. Se a foto falhar, o navegador mostra esse texto no lugar dela.",
+            hints: [
+              "O exemplo do endereço cortado, logo acima, tem a mesma forma. Troque o defeito.",
+              "Para o motivo, complete a frase: agora, se a foto não chegar, a pessoa...",
+            ],
+            explain:
+              "A hipótese da internet ruim não está errada, só não é o que você controla: foto falha todo dia. A última linha é a que vai para a mensagem do commit e para a conversa com quem perguntar por que você mudou aquilo. Se ela não sai, o conserto ainda é da IA.",
+          },
+        },
+        {
           k: "texto",
           text: "Escrever ajuda; reler no tempo certo ajuda mais. Volte ao registro em uma, três e oito semanas. Leia só o sintoma, tente dizer a causa e então confira.",
         },
@@ -603,7 +705,7 @@ export const lesson: Lesson = {
     title: "Assine a página da feira",
     level: "desafio",
     prompt:
-      'Esta é a página que a IA entregou, inteira. Ela parece pronta e tem quatro defeitos. Faça os testes da bancada, leia o código e conserte no HTML e no CSS. O botão precisa continuar com `id="inscrever"` e o texto da página não pode mudar.',
+      'Esta é a página que a IA entregou, inteira. Ela parece pronta e tem quatro defeitos. Faça os testes da bancada, leia o código e conserte no HTML e no CSS.\n- O botão continua com `id="inscrever"`.\n- O texto que já aparece na página não muda.\n- Onde faltar um texto, escreva mais que uma palavra: diga o que a pessoa deixou de ver.',
     editable: ["html", "css"],
     starter: {
       html: `<main>\n  <h1>Feira do Bairro</h1>\n  <img src="${FOTO}">\n  <p class="endereco">Praça Coronel Antônio Figueiredo de Almeida, ao lado da biblioteca municipal</p>\n  <p>Sábado, das 8h às 13h</p>\n  <a class="botao" href="#mapa">Ver o mapa</a>\n  <div class="botao" id="inscrever">Quero uma barraca</div>\n</main>`,
@@ -620,31 +722,31 @@ export const lesson: Lesson = {
         name: "em 320 pixels o endereço aparece inteiro, sem rolagem para o lado",
         hint: "O mesmo defeito do capítulo 3, agora no meio de outras regras.",
         check:
-          'await width(320); await wait(50); const e = $(".endereco"); return !!e && box(e).height > 30 && document.documentElement.scrollWidth <= window.innerWidth;',
+          'await width(320); await wait(50); const e = $(".endereco"); return !!e && linesOf(e).length >= 2 && e.scrollHeight <= box(e).height + 1 && box(e).right <= window.innerWidth && document.documentElement.scrollWidth <= window.innerWidth;',
       },
       {
         name: "a foto tem um texto alternativo que descreve a cena",
         hint: "Se a foto não chegar, o que a pessoa lê no lugar dela? Uma palavra solta diz pouco.",
         check:
-          'const alt = ($("img")?.getAttribute("alt") ?? "").trim(); return alt.length >= 12 && alt.includes(" ");',
+          'const alt = ($("img")?.getAttribute("alt") ?? "").trim(); return alt.split(/\\s+/).length >= 2;',
       },
       {
         name: "o Tab para em Quero uma barraca",
-        hint: "Que elemento do HTML já nasce recebendo foco, Enter e barra de espaço?",
+        hint: "Que elemento do HTML já nasce recebendo foco, Enter e barra de espaço? Sem `tabindex`: ele não precisa.",
         check:
-          'const b = $("#inscrever"); if (!b) return false; b.focus(); return document.activeElement === b && b.matches("button, a[href]");',
+          'const b = $("#inscrever"); if (!b) return false; for (let i = 0; i < 6 && document.activeElement !== b; i++) await key(document.activeElement, "Tab"); return document.activeElement === b && b.matches("button, a[href]");',
       },
       {
-        name: "nenhuma regra apaga o contorno de foco",
-        hint: "Procure `:focus` no CSS. Se tirar o contorno padrão, ponha outro no lugar.",
+        name: "com o teclado, dá para ver em qual botão você está",
+        hint: "Procure `:focus` no CSS. Se tirar o contorno padrão, ponha outro sinal no lugar.",
         check:
-          'const rules = [...document.styleSheets].flatMap((s) => [...s.cssRules]).filter((r) => r.selectorText?.includes(":focus")); return rules.every((r) => { const o = r.style; const gone = o.outlineStyle === "none" || parseFloat(o.outlineWidth) === 0; return !gone || (!!o.boxShadow && o.boxShadow !== "none") || !!o.border; });',
+          'const look = (e) => { const s = getComputedStyle(e); const w = parseFloat(s.borderTopWidth); return [s.boxShadow, w, w > 0 ? s.borderTopColor : "", s.backgroundColor, s.textDecorationLine].join("|"); }; const all = [...$$("a[href], button")]; for (const e of all) { e.blur(); await settle(); const before = look(e); e.focus({ focusVisible: true }); await settle(); const s = getComputedStyle(e); const ring = s.outlineStyle !== "none" && parseFloat(s.outlineWidth) > 0 && !/, 0\\)$/.test(s.outlineColor); if (!ring && look(e) === before) return false; } return all.length > 0;',
       },
       {
-        name: "o conteúdo continua na página",
-        hint: "O conserto não pode apagar informação: título, endereço, horário e os dois botões.",
+        name: "o texto que já aparecia continua igual",
+        hint: "O conserto não apaga, não esconde nem reescreve: título, endereço, horário e os dois botões.",
         check:
-          'const t = document.body.textContent; return ["Feira do Bairro", "Praça Coronel", "biblioteca municipal", "8h às 13h", "Ver o mapa", "Quero uma barraca"].every((x) => t.includes(x));',
+          'const flat = (t) => t.replace(/\\s+/g, ""); return flat(textOf(document.body)) === flat("Feira do Bairro Praça Coronel Antônio Figueiredo de Almeida, ao lado da biblioteca municipal Sábado, das 8h às 13h Ver o mapa Quero uma barraca");',
       },
     ],
     hints: [
