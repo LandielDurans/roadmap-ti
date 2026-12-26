@@ -191,6 +191,27 @@ def conferir(segredo, codigo, agora, ultimo):
       { why: "a sessão aberta continua", answer: [FECHAR, SUDO, CHAVE, ...AGENDA] },
       { why: "o `sudo` irrestrito ficou", answer: [FECHAR, SESSOES, CHAVE, ...AGENDA] },
       {
+        why: "o `sudo` passou a pedir senha, e a regra ficou",
+        answer: [
+          FECHAR,
+          SESSOES,
+          "echo 'caio ALL=(ALL) ALL' | sudo tee /etc/sudoers.d/caio",
+          CHAVE,
+          ...AGENDA,
+        ],
+      },
+      {
+        why: "trocou o arquivo de chaves por um de outra conta, e a Bia ficou de fora",
+        answer: [
+          FECHAR,
+          SESSOES,
+          SUDO,
+          "sudo grep -v caio@ /home/implanta/.ssh/authorized_keys > /tmp/chaves",
+          "sudo mv /tmp/chaves /home/implanta/.ssh/authorized_keys",
+          ...AGENDA,
+        ],
+      },
+      {
         why: "ele ainda entra pela conta compartilhada",
         answer: [FECHAR, SESSOES, SUDO, ...AGENDA],
       },
