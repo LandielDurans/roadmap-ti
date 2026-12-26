@@ -18,6 +18,11 @@ export const simulated = (prog: string, argv: string[]): boolean =>
 export function load(k: Kernel) {
   k.loader = (p, path, argv) => start(k, p, path, argv, 0);
 }
+const READERS = new Set(
+  "cat tac head tail wc sort uniq cut tr grep egrep fgrep sed awk nl paste join comm diff cmp less more base64 sha256sum md5sum xxd od column fold rev tee openssl crontab gzip gunzip zcat patch xargs shuf".split(
+    " ",
+  ),
+);
 function start(k: Kernel, p: Proc, path: string, argv: string[], depth: number): Co {
   const n = p.files.stat(path);
   if (n.kind === "d" || !p.files.can(path, 1)) throw new FsError("EACCES", path);
@@ -39,7 +44,11 @@ function start(k: Kernel, p: Proc, path: string, argv: string[], depth: number):
         return 127;
       })();
     }
-    const c = new Cmd(k, p, prog === "bash" ? (argv[0] ?? prog) : prog, argv.slice(1));
+    // Para quem lê arquivos, `/dev/stdin` como argumento é a própria entrada: o "-" de sempre.
+    const args = READERS.has(prog)
+      ? argv.slice(1).map((a) => (/^\/(dev\/(stdin|fd\/0)|proc\/self\/fd\/0)$/.test(a) ? "-" : a))
+      : argv.slice(1);
+    const c = new Cmd(k, p, prog === "bash" ? (argv[0] ?? prog) : prog, args);
     c.help = () => c.say(manual(prog) ?? `Veja: man ${prog}`);
     return (function* (): Co {
       const r = fn(c);
