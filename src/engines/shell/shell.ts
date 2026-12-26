@@ -378,6 +378,8 @@ export class Shell {
     const t = this.traps.get("EXIT");
     if (t === undefined || t === "") return;
     this.traps.delete("EXIT");
+    // O sinal que trouxe até aqui já foi atendido: não pode interromper a própria armadilha.
+    this.proc.pending = [];
     yield* this.trap(t);
   }
 
@@ -888,6 +890,9 @@ export class Shell {
     }
     if (group) k.tty.fg = this.proc.pgid;
     for (const c of kids) k.reap(c.pid);
+    // O sinal pegou o script junto com o programa: ele encerra aqui, com o `$?` de antes.
+    if (!this.interactive && this.proc.pending.some((x) => !this.traps.has(SIGNALS[x] ?? "")))
+      yield* this.signals();
     const last = kids[kids.length - 1];
     if (!last) return;
     this.status = last.code;
@@ -900,6 +905,8 @@ export class Shell {
           ? text
           : `${this.where()}${String(last.pid).padStart(5)} ${text.padEnd(23)} ${src}`,
       );
+    // A armadilha roda logo depois do programa, antes de o `set -e` ou o fim do script encerrarem.
+    if (!this.interactive) yield* this.signals();
   }
 
   // ---------- Trabalhos ----------
@@ -1581,6 +1588,10 @@ export class Shell {
     return BUILTINS[name] !== undefined && !(this.dash && NOT_IN_DASH.has(name));
   }
   /** Caminho do programa: o que o `hash` lembra ou, na primeira vez, o PATH atual. */
+  /** Todos os programas com este nome no `PATH` da sessão, que o processo do shell nem sempre tem. */
+  search(name: string): string[] {
+    return searchPath(this.proc.files, this.vars.get("PATH") ?? "", name, true);
+  }
   findProgram(name: string): string | undefined {
     // `export PATH=…`, `unset PATH` e parentes também zeram a tabela.
     const now = this.vars.get("PATH");

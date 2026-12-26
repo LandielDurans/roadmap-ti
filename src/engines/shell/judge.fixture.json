@@ -3270,7 +3270,8 @@
     "name": "programa que mudou de lugar",
     "files": {
       "um/prog": "#!/bin/bash\necho um\n",
-      "dois/prog": "#!/bin/bash\necho dois\n"
+      "dois/prog": "#!/bin/bash\necho dois\n",
+      "tres/so-aqui": "#!/bin/bash\necho aqui\n"
     },
     "cases": [
       {
@@ -3295,6 +3296,104 @@
         "line": "hash -p /usr/bin/true prog; prog; echo $?; hash -t prog; PATH=$PATH; prog",
         "out": "0\n/usr/bin/true\ndois\n",
         "err": "",
+        "code": 0
+      },
+      {
+        "line": "chmod +x tres/so-aqui; type so-aqui; echo $?; command -v so-aqui; echo $?; PATH=$PATH:$PWD/tres; type so-aqui; type -a so-aqui; type -P so-aqui; type -p so-aqui; type -t so-aqui; command -v so-aqui; command -V so-aqui; so-aqui; which so-aqui",
+        "out": "1\n1\nso-aqui is /home/ana/t/tres/so-aqui\nso-aqui is /home/ana/t/tres/so-aqui\n/home/ana/t/tres/so-aqui\n/home/ana/t/tres/so-aqui\nfile\n/home/ana/t/tres/so-aqui\nso-aqui is /home/ana/t/tres/so-aqui\naqui\n/home/ana/t/tres/so-aqui\n",
+        "err": "bash: type: so-aqui: not found\n",
+        "code": 0
+      }
+    ]
+  },
+  {
+    "name": "armadilha de saída e sinal",
+    "files": {
+      "a.sh": "#!/bin/bash\nset -euo pipefail\ntrap 'echo limpo $?' EXIT\necho inicio\nsleep 5\necho nunca\n",
+      "b.sh": "#!/bin/bash\ntrap 'echo limpo $?' EXIT\necho inicio\nsleep 5\necho nunca\n",
+      "c.sh": "#!/bin/bash\nset -e\ntmp=$(mktemp -d)\ntrap 'rm -rf \"$tmp\"; echo apagou' EXIT\necho \"$tmp\" > onde\ntrap 'echo termo; exit 7' TERM\nsleep 0.6\n",
+      "d.sh": "#!/bin/bash\nset -e\ntrap 'echo saiu $?' EXIT\nfalse\necho nunca\n"
+    },
+    "cases": [
+      {
+        "line": "timeout 0.4 bash a.sh; echo $?",
+        "out": "inicio\nlimpo 0\n124\n",
+        "err": "",
+        "code": 0
+      },
+      {
+        "line": "timeout 0.4 bash b.sh; echo $?",
+        "out": "inicio\nlimpo 0\n124\n",
+        "err": "",
+        "code": 0
+      },
+      {
+        "line": "bash c.sh & sleep 0.3; kill $!; wait $!; echo $?; ls -d \"$(cat onde)\" 2> /dev/null; echo $?",
+        "out": "termo\napagou\n7\n2\n",
+        "err": "",
+        "code": 0
+      },
+      {
+        "line": "timeout -s INT 0.4 bash a.sh; echo $?; timeout -s HUP 0.4 bash a.sh; echo $?",
+        "out": "inicio\nlimpo 0\n124\ninicio\nlimpo 0\n124\n",
+        "err": "",
+        "code": 0
+      },
+      {
+        "line": "bash d.sh; echo $?",
+        "out": "saiu 1\n1\n",
+        "err": "",
+        "code": 0
+      },
+      {
+        "line": "bash a.sh & sleep 0.3; kill $!; wait $!; echo $?",
+        "out": "inicio\nlimpo 0\n143\n",
+        "err": "",
+        "code": 0
+      }
+    ]
+  },
+  {
+    "name": "caractere escapado no sed e no awk",
+    "files": {
+      "w.txt": "a\tb\r\nbar\r\nx.y^z\n",
+      "s.sh": "#!/bin/bash\r\necho oi\r\n"
+    },
+    "cases": [
+      {
+        "line": "sed 's/\\r$//' w.txt | od -c; sed -i 's/\\r$//' s.sh; bash s.sh; grep -c $'\\r' s.sh",
+        "out": "0000000   a  \\t   b  \\n   b   a   r  \\n   x   .   y   ^   z  \\n\n0000016\noi\n0\n",
+        "err": "",
+        "code": 1
+      },
+      {
+        "line": "sed 's/[\\t]/T/;s/\\r//' w.txt | od -c; sed 's/r\\r/X/' w.txt | od -c; sed -n '/\\r$/p' w.txt | wc -l",
+        "out": "0000000   a   T   b  \\n   b   a   r  \\n   x   .   y   ^   z  \\n\n0000016\n0000000   a  \\t   b  \\r  \\n   b   a   X  \\n   x   .   y   ^   z  \\n\n0000017\n2\n",
+        "err": "",
+        "code": 0
+      },
+      {
+        "line": "sed 's/\\o141/A/;s/\\d098/B/;s/\\x0d//' w.txt | od -c; sed 's/x/\\x41\\o102\\d067\\r/' w.txt | tail -1 | od -c",
+        "out": "0000000   A  \\t   B  \\n   B   A   r  \\n   x   .   y   ^   z  \\n\n0000016\n0000000   A   B   C  \\r   .   y   ^   z  \\n\n0000011\n",
+        "err": "",
+        "code": 0
+      },
+      {
+        "line": "sed 'y/\\t\\r/TR/' w.txt; sed '1a a\\tb\\rc' w.txt | od -c; sed -E 's/(\\r)?$/|/' w.txt; sed 's/[\\\\r]/_/g' w.txt | od -c",
+        "out": "aTbR\nbarR\nx.y^z\n0000000   a  \\t   b  \\r  \\n   a  \\t   b  \\r   c  \\n   b   a   r  \\r  \\n\n0000020   x   .   y   ^   z  \\n\n0000026\na\tb|\nbar|\nx.y^z|\n0000000   a  \\t   b  \\r  \\n   b   a   _  \\r  \\n   x   .   y   ^   z  \\n\n0000020\n",
+        "err": "",
+        "code": 0
+      },
+      {
+        "line": "awk '{sub(/\\r$/,\"\")}1' w.txt | od -c; awk '{gsub(/[\\t\\r]/,\"<>\")}1' w.txt; awk '/\\r/{n++}END{print n}' w.txt; awk '{gsub(/\\015/,\"#\")}1' w.txt; awk -F'\\r' '{print NF}' w.txt",
+        "out": "0000000   a  \\t   b  \\n   b   a   r  \\n   x   .   y   ^   z  \\n\n0000016\na<>b<>\nbar<>\nx.y^z\n2\na\tb#\nbar#\nx.y^z\n2\n2\n1\n",
+        "err": "",
+        "code": 0
+      },
+      {
+        "line": "grep -c '\\t' w.txt; grep -cE '\\r$' w.txt; grep -cP '\\r$' w.txt; [[ t =~ \\t ]]; echo $?; expr atb : '.*\\t'",
+        "out": "0\n0\n2\n0\n2\n",
+        "err": "grep: warning: stray \\ before t\ngrep: warning: stray \\ before r\n",
         "code": 0
       }
     ]
