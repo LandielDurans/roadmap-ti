@@ -1,6 +1,8 @@
 // Juiz das aulas (só testes). Uso, durante a escrita:
 //   TOPIC=be-colecoes-do-java npx vitest run src/content/lessons/backend.test.ts
 // Com TOPIC (um ou mais ids, separados por vírgula) só essas aulas são conferidas.
+import { existsSync } from "node:fs";
+import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { checkRules } from "@/application/practice/grading";
 import { loadRunner, passed, type RunResult } from "@/application/practice/runner";
@@ -20,6 +22,7 @@ import { checkCircuit, checkRegister, checkSignal } from "@/engines/electronics"
 import { createMachine } from "@/engines/shell";
 import { AREAS } from "../index";
 import { LESSON_LOADERS } from "./loaders";
+import { BEFORE_PROOFS, type LessonProofs, MIN_PROOFS, proofAnswer } from "./proofs";
 
 const ONLY = process.env.TOPIC?.split(",").map((s) => s.trim());
 
@@ -34,6 +37,9 @@ export const MIN = {
   explain: 60,
   prompt: 40,
 } as const;
+
+/** Acima disto, um enunciado sem lista vira um bloco no celular. */
+const MAX_FLAT_PROMPT = 420;
 
 const RUNTIME_OF: Partial<Record<CodeLang, CodeRuntime>> = {
   java: "java",
@@ -310,6 +316,105 @@ async function exercise(e: Exercise, at: string) {
   }
 }
 
+const words = (s: string) =>
+  new Set(
+    s
+      .normalize("NFD")
+      .replace(/\p{M}/gu, "")
+      .toLowerCase()
+      .match(/[a-z]{5,}/g) ?? [],
+  );
+
+/** A resposta não se entrega pela forma, e enunciado longo se lê em lista. */
+function shape(e: Exercise, at: string) {
+  expect(
+    e.prompt.length <= MAX_FLAT_PROMPT || e.prompt.includes("\n"),
+    `${at}: enunciado de ${e.prompt.length} caracteres num parágrafo só; use lista`,
+  ).toBe(true);
+  if (e.kind === "quiz" && e.options.filter((o) => o.correct).length === 1) {
+    const size = (ok: boolean) =>
+      Math.max(...e.options.filter((o) => Boolean(o.correct) === ok).map((o) => o.text.length));
+    expect(
+      size(true) <= size(false) * 1.1,
+      `${at}: a opção certa é a mais longa (${size(true)} contra ${size(false)}); passe a ressalva para o feedback`,
+    ).toBe(true);
+  }
+  if (e.kind === "associar") {
+    const given = e.pairs.filter((p) => {
+      const right = words(p.right);
+      return [...words(p.left)].some((w) => right.has(w));
+    });
+    expect(
+      given.length,
+      `${at}: pares que se acham pela palavra repetida: ${given.map((p) => p.left).join(" | ")}`,
+    ).toBeLessThanOrEqual(1);
+  }
+}
+
+/** Arquivo de provas da aula, ou null. */
+async function loadProofs(area: AreaId, phase: string, id: string): Promise<LessonProofs | null> {
+  const file = join(import.meta.dirname, area, phase, `${id}.proofs.ts`);
+  if (!existsSync(file)) return null;
+  return ((await import(/* @vite-ignore */ file)) as { proofs: LessonProofs }).proofs;
+}
+
+/** Aprovado, reprovado ou, em `web`, null: quem roda é `npm run verify:web`. */
+async function judge(
+  e: Exercise,
+  answer: ReturnType<typeof proofAnswer>,
+): Promise<{ pass: boolean; note: string } | null> {
+  switch (e.kind) {
+    case "codigo": {
+      const base = { tests: e.tests, setup: e.setup, board: e.board };
+      const r = await (await loadRunner(e.runtime)).run({ ...base, code: answer as string });
+      return { pass: passed(r), note: `${r.status}: ${why(r)}` };
+    }
+    case "texto": {
+      const missing = textRules(answer as string, e.rules);
+      return { pass: missing.length === 0, note: `não cumpre: ${missing.join("; ")}` };
+    }
+    case "terminal": {
+      const machine = createMachine(e.setup);
+      for (const cmd of answer as readonly string[]) machine.exec(cmd);
+      const open = machine.check(e.goals).filter((g) => !g.pass);
+      return { pass: open.length === 0, note: `em aberto: ${JSON.stringify(open)}` };
+    }
+    case "circuito": {
+      const open = checkCircuit(e, answer as Record<string, number>).filter((g) => !g.pass);
+      return { pass: open.length === 0, note: JSON.stringify(open) };
+    }
+    default:
+      return null;
+  }
+}
+
+/** O teste aprova quem acertou de outro jeito e reprova cada erro previsto. */
+async function prove(e: Exercise, proofs: LessonProofs, at: string) {
+  const min = MIN_PROOFS[e.kind];
+  const p = proofs[e.id];
+  if (!p) {
+    expect(min, `${at}: faltam provas em .proofs.ts`).toBeUndefined();
+    return;
+  }
+  expect(p.accept.length, `${at}: respostas certas diferentes`).toBeGreaterThanOrEqual(
+    min?.accept ?? 0,
+  );
+  expect(p.reject.length, `${at}: erros que reprovam`).toBeGreaterThanOrEqual(min?.reject ?? 0);
+  for (const [i, a] of p.accept.entries()) {
+    const r = await judge(e, proofAnswer(e, a));
+    if (r) expect(r.pass, `${at}: reprova resposta certa (accept ${i + 1}): ${r.note}`).toBe(true);
+  }
+  for (const bad of p.reject) {
+    const r = await judge(e, proofAnswer(e, bad));
+    if (!r) continue;
+    expect(r.pass, `${at}: aprova quem erra: ${bad.why}`).toBe(false);
+    // Código que nem compila reprova por outro motivo e não prova nada sobre os testes.
+    expect(r.note, `${at}: a prova não roda: ${bad.why}`).not.toMatch(
+      /^(erro-compilacao|nao-suportado|indisponivel)/,
+    );
+  }
+}
+
 /** Nomes das regras de estrutura que o texto ainda não cumpre. */
 function textRules(text: string, rules: Extract<Exercise, { kind: "texto" }>["rules"]): string[] {
   const ok = checkRules(text, rules);
@@ -320,10 +425,11 @@ export async function describeLessons(area: AreaId) {
   const content = AREAS.find((a) => a.area.id === area);
   if (!content) throw new Error(`área desconhecida: ${area}`);
   const topics = new Map(content.topics.map((t) => [t.id, t]));
-  const lessons: { lesson: Lesson; phase: string }[] = [];
+  const lessons: { lesson: Lesson; phase: string; proofs: LessonProofs | null }[] = [];
   for (const p of content.phases) {
     const loaded = await LESSON_LOADERS[p.id]?.();
-    for (const lesson of loaded?.LESSONS ?? []) lessons.push({ lesson, phase: p.id });
+    for (const lesson of loaded?.LESSONS ?? [])
+      lessons.push({ lesson, phase: p.id, proofs: await loadProofs(area, p.id, lesson.topicId) });
   }
   const selected = lessons.filter((l) => !ONLY || ONLY.includes(l.lesson.topicId));
 
@@ -333,9 +439,9 @@ export async function describeLessons(area: AreaId) {
         expect(topics.get(lesson.topicId)?.phase, lesson.topicId).toBe(phase);
       expect(dupes(lessons.map((l) => l.lesson.topicId))).toEqual([]);
     });
-    describe.each(selected.map((l) => [l.lesson.topicId, l.lesson] as const))(
+    describe.each(selected.map((l) => [l.lesson.topicId, l.lesson, l.proofs] as const))(
       "%s",
-      (id, lesson) => {
+      (id, lesson, proofs) => {
         const topic = topics.get(id);
         it("estrutura e texto", () => {
           if (!topic) throw new Error(`tópico inexistente: ${id}`);
@@ -347,6 +453,20 @@ export async function describeLessons(area: AreaId) {
           async (eid, e) => exercise(e, `${id}/${eid}`),
           60_000,
         );
+        if (proofs || !BEFORE_PROOFS.has(id)) {
+          it("a resposta não se entrega pela forma", () => {
+            for (const e of lessonExercises(lesson)) shape(e, `${id}/${e.id}`);
+          });
+          it("toda prova é de um exercício da aula", () => {
+            const known = lessonExercises(lesson).map((e) => e.id);
+            expect(Object.keys(proofs ?? {}).filter((k) => !known.includes(k))).toEqual([]);
+          });
+          it.each(lessonExercises(lesson).map((e) => [e.id, e] as const))(
+            "provas de %s",
+            async (eid, e) => prove(e, proofs ?? {}, `${id}/${eid}`),
+            120_000,
+          );
+        }
         const shown = lesson.chapters.flatMap((c) =>
           c.blocks.flatMap((b) =>
             b.k === "codigo" && b.output !== undefined && RUNTIME_OF[b.lang] ? [b] : [],
