@@ -1,0 +1,105 @@
+// Texto-fonte, posições e diagnósticos no formato do `javac`.
+import type { RunError } from "@/application/practice/runner";
+
+export class Source {
+  readonly starts: number[] = [0];
+  constructor(
+    readonly text: string,
+    readonly file = "Main.java",
+    /** Linhas de código escondido antes do código da pessoa. */
+    readonly hidden = 0,
+    readonly isLib = false,
+  ) {
+    for (let i = 0; i < text.length; i++) if (text.charCodeAt(i) === 10) this.starts.push(i + 1);
+  }
+  private index(pos: number): number {
+    let lo = 0;
+    let hi = this.starts.length - 1;
+    while (lo < hi) {
+      const mid = (lo + hi + 1) >> 1;
+      if ((this.starts[mid] as number) <= pos) lo = mid;
+      else hi = mid - 1;
+    }
+    return lo;
+  }
+  /** 1 = primeira linha do código da pessoa. */
+  line(pos: number): number {
+    return this.index(pos) + 1 - this.hidden;
+  }
+  column(pos: number): number {
+    return pos - (this.starts[this.index(pos)] as number) + 1;
+  }
+  lineText(pos: number): string {
+    const i = this.index(pos);
+    const end = i + 1 < this.starts.length ? (this.starts[i + 1] as number) - 1 : this.text.length;
+    return this.text.slice(this.starts[i], end).replace(/\r$/, "");
+  }
+}
+
+export interface Diag {
+  src: Source;
+  pos: number;
+  /** Texto original do `javac`, sem o prefixo com arquivo e linha. */
+  original: string;
+  /** Explicação em português. */
+  pt: string;
+}
+
+/** Recurso de Java que existe, mas que este motor não simula. */
+export class Unsupported extends Error {
+  constructor(
+    readonly what: string,
+    readonly src?: Source,
+    readonly pos?: number,
+  ) {
+    super(what);
+  }
+}
+
+/** Erro que impede continuar a leitura do código (sintaxe). */
+export class FatalDiag extends Error {
+  constructor(readonly diag: Diag) {
+    super(diag.original);
+  }
+}
+
+export class Log {
+  readonly diags: Diag[] = [];
+  /** O `javac` avisa que resumiu mensagens de método incompatível. */
+  simplified = false;
+  private readonly seen = new Set<string>();
+  add(src: Source, pos: number, original: string, pt: string): void {
+    // Como no `javac`: um erro por posição.
+    const key = `${src.file}:${pos}`;
+    if (this.seen.has(key)) return;
+    this.seen.add(key);
+    this.diags.push({ src, pos, original, pt });
+  }
+}
+
+function render(d: Diag): string {
+  const [first, ...rest] = d.original.split("\n");
+  const tail = rest.length > 0 ? `\n${rest.join("\n")}` : "";
+  const caret = " ".repeat(Math.max(0, d.src.column(d.pos) - 1));
+  return `${d.src.file}:${d.src.line(d.pos)}: error: ${first}\n${d.src.lineText(d.pos)}\n${caret}^${tail}`;
+}
+
+/** Junta os diagnósticos como o `javac` imprime e escolhe o primeiro para a mensagem principal. */
+export function toRunError(diags: readonly Diag[], simplified = false): RunError {
+  const first = diags[0];
+  if (!first) return { message: "O código não compila." };
+  const n = diags.length;
+  const note = simplified
+    ? "Note: Some messages have been simplified; recompile with -Xdiags:verbose to get full output\n"
+    : "";
+  const line = first.src.line(first.pos);
+  const more =
+    n > 1
+      ? ` Há mais ${n - 1} ${n === 2 ? "erro" : "erros"} depois deste; corrija o primeiro e verifique de novo.`
+      : "";
+  return {
+    message: `${line > 0 ? `Linha ${line}: ` : ""}${first.pt}${more}`,
+    ...(line > 0 ? { line, column: first.src.column(first.pos) } : {}),
+    original: `${diags.map(render).join("\n")}\n${note}${n} ${n === 1 ? "error" : "errors"}`,
+  };
+}

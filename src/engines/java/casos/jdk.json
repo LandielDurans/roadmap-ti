@@ -1,0 +1,322 @@
+{
+  "ola": {
+    "id": "85be999f61cd",
+    "stdout": "Olá, mundo!\n"
+  },
+  "tipos-primitivos": {
+    "id": "b17a383c8ffc",
+    "stdout": "127 -32768 2147483647 9223372036854775807 1.1 0.1 A true\n-128 32767 -2147483648 -9223372036854775808 B\n1.200000023841858\n1.21\n-56 4464 b 3 -3\n98\nb\n195cab\n"
+  },
+  "divisao-inteira": {
+    "id": "a418f67b1fe3",
+    "stdout": "3\n3.5\n3.0\n1 -1 1 -3\n1.5 -1.5\n5.0\n0 1.0\n-727379968 1000000000000\n"
+  },
+  "estouro": {
+    "id": "f059f00d5fc2",
+    "stdout": "-2147483648\n2147483647\n-2147483648\n-2147483648\n-9223372036854775808\n-2\n-9223372036854775808\n2004310016\n-4288305131767734209\ninteger overflow\njava.lang.ArithmeticException: long overflow\njava.lang.ArithmeticException: integer overflow\n"
+  },
+  "bits": {
+    "id": "be839c92d072",
+    "stdout": "8 14 6 -13 15\n-2147483648 1 2 -4 15\n-9223372036854775808 1 15 -1 -72057594037927936\n101010 11111111111111111111111111111000 ffffffff 100\n8000000000000000 101 ff\n8 64 3 31 -2147483648\n8\n-4\nfalse true true false\n4294967295 4294905615 -4294967296\n"
+  },
+  "incremento": {
+    "id": "1ac8359c8045",
+    "stdout": "12\n7\n7\n15\n12 2 3 1\n6 2\n7\n5\nz\n1.5\n13\n-84\n25\n16\n"
+  },
+  "ponto-flutuante": {
+    "id": "09310aacc1cf",
+    "stdout": "0.30000000000000004\nInfinity -Infinity NaN\ntrue\nfalse\n1 false\n1.0E10 1.0E7 9999999.0 0.001 1.0E-4 1.23456789123E8\n100.0 1.0E10 0.1 3.4E38 1.0E-5 1.6777216E7\n0.1 0.10000000149011612 0.3 false\n1.7976931348623157E308 4.9E-324 3.4028235E38 1.4E-45\n0 2147483647 9223372036854775807 -9223372036854775808 44 A\n0.6666666666666666 0.6666667 2.5 1.0E-10\n1000000000000000001 9.223372036854776E18 1.2345679E8\n434.99999999999994 3.3000000000000003 1004.9999999999999\n"
+  },
+  "math": {
+    "id": "38581cf2ed0f",
+    "stdout": "7 1.0 2 2.5\n1024.0 12.0 3.0 5.0\n3 -2 2 0\n-2.0 -1.0 2.0 2.0 4.0 -0.0\n-4 2 -2 -1\n-1.0 -1 3.141592653589793 2.718281828459045\n180.0 3.141592653589793 0.0 1.0\n3.0 1.0 0.0 NaN\n10 -1.0\n"
+  },
+  "se-senao": {
+    "id": "dee2479afcd7",
+    "stdout": "A A B C D \ngrande\nb\natribuiu\ntrue\n1\n1.0\nb\nx\n120\nnull\n"
+  },
+  "lacos": {
+    "id": "86dd604c38d5",
+    "stdout": "0 1 2 \n3 -1 \numa vez \n0-10 2-9 4-8 6-7 \n11 21 \n*\n**\n***\n****\n7\nabcde\n0.0 0.25 0.5 0.75 \n1 1000 1000000 1000000000 \n"
+  },
+  "switch-classico": {
+    "id": "f199d554fc9d",
+    "stdout": "um\ndois\ndois\ntres\noutro\nB ou C\npadrao\ncaiu\nz\n02\ncaixa\n"
+  },
+  "switch-seta": {
+    "id": "5c0a9325a39f",
+    "stdout": "8 8 4 0 \ndois ou tres\nseta\n1\n1.5\nNPE\n"
+  },
+  "arrays": {
+    "id": "94e7a5e13a01",
+    "stdout": "9 3 [9, 1, 2]\n[18, 2, 4]\n[2, 4, 18] 1 -3\n[[0, 0, 0], [0, 0, 7]]\n1 2 0 \nnull [null, null]\n2 100 false true\n[2, 4, 18, 0, 0][4, 18]\nfalse 0.0 0 2\noi\noioi\n[1.5]\n6\ntrue\n[3, 2, 1]\n[]2431855\n"
+  },
+  "array-fora": {
+    "id": "cf6bcc56ee34",
+    "stdout": "0\n1\n2\n",
+    "error": "Exception in thread \"main\" java.lang.ArrayIndexOutOfBoundsException: Index 3 out of bounds for length 3\n\tat Main.main(Main.java:5)"
+  },
+  "divisao-por-zero": {
+    "id": "ecd380e09e16",
+    "stdout": "Infinity\n2\n",
+    "error": "Exception in thread \"main\" java.lang.ArithmeticException: / by zero\n\tat Main.dividir(Main.java:3)\n\tat Main.main(Main.java:8)"
+  },
+  "escopo-e-metodos": {
+    "id": "4226828912ef",
+    "stdout": "3 3.5 ab 0 6\n1 2\noi!\n6765 12\n12\n0\n1\n"
+  },
+  "sobrecarga": {
+    "id": "b3d0f668e4d6",
+    "stdout": "intintintintlongdoubledoubleObjectIntegervarargsvarargs\nlong String String Object charintchar\n"
+  },
+  "inteiros-caixa": {
+    "id": "c74efa0b0dbc",
+    "stdout": "true false true\nfalse true true\n8\n255\n43 7 3.5 true -9\n-1 1 -2 1\n7 1 1073217536 1231 96354 97\n2147483647 -9223372036854775808 127 -32768 65535\ntrue\ntrue false\n98\nigual\n-1 3 4 127.0 1\n"
+  },
+  "caracteres": {
+    "id": "e8c127090fe7",
+    "stdout": "LUx Llx Dx W- Llx - LUx W- \nÇé77qw\nc\n100\nd\n\t|'\"\"\\Aé\n3 1 2\ntrue 98 15\n"
+  },
+  "entrada-scanner": {
+    "id": "0533de9110b7",
+    "stdout": "soma 60\n[]\nnome Maria da Silva\n1.5\n[]\nfim\nfalse false\n"
+  },
+  "entrada-buffered": {
+    "id": "55b3c9d1ccff",
+    "stdout": "PRIMEIRA LINHA 43\n<>\n<ultima>\n"
+  },
+  "scanner-sem-entrada": {
+    "id": "8d0fc518c678",
+    "stdout": "false\n",
+    "error": "Exception in thread \"main\" java.util.NoSuchElementException\n\tat Main.main(Main.java:6)"
+  },
+  "scanner-tipo-errado": {
+    "id": "04d0b618ed19",
+    "stdout": "nao era numero: abc\n5\n1 false 2,5xtrue99999999997\n",
+    "error": "Exception in thread \"main\" java.util.NoSuchElementException\n\tat Main.main(Main.java:9)"
+  },
+  "compacto": {
+    "id": "2520e4270529",
+    "stdout": "compacto 42\n[1, 2, 3]\n"
+  },
+  "compacto-com-classe": {
+    "id": "5b375f2a6bf3",
+    "stdout": "3 Ponto[x=1, y=2]\n"
+  },
+  "recursao-infinita": {
+    "id": "8700d328c6a7",
+    "stdout": "estourou true\nseguiu\n"
+  },
+  "var-e-final": {
+    "id": "fd758925abc2",
+    "stdout": "a1\n11txt1.5c1\n5\n2\n9\n"
+  },
+  "inicializacao": {
+    "id": "50a5f3177b7e",
+    "stdout": "campo a\nstatic 1\nmain\ncampo b\ninstancia 2\nconstrutor\ncampo b\ninstancia 2\nconstrutor\n5\ncarregou\n6\n"
+  },
+  "texto-em-bloco": {
+    "id": "d3422ee4747a",
+    "stdout": "{\n  \"nome\": \"Ana\",\n  \"idade\": 3\n}\nlinha 1 continua\n  recuada\tfim\n\"aspas\" e \"\"\" tres\nespaco \nfim\noi Bia\n2\n"
+  },
+  "ordem-de-avaliacao": {
+    "id": "75af552c9b69",
+    "stdout": "1 2 3 4 3\na c d true\na b c true\n1 2 0 5 5 7\n1 2 3 3\n7 8 x15\n"
+  },
+  "numeros-literais": {
+    "id": "c3d53e3cb23b",
+    "stdout": "1000000 65535 170 1.05E-9 0.5 5.0 1000.0 8.0 10.0 0 63\n-2147483648 -9223372036854775808 -2147483648 -1 A \u0000|\n3345\n127c1.0nulltrue\n"
+  },
+  "sair": {
+    "id": "b5df91b48eec",
+    "stdout": "antes\n"
+  },
+  "classe-simples": {
+    "id": "e4b21437d742",
+    "stdout": "true false\nConta[Ana, 70.0] 5.0 2\n71.0 true\nvalor inválido: -1.0\n"
+  },
+  "varias-classes": {
+    "id": "a1e301cd26fe",
+    "stdout": "Rex faz au\ngato faz ...miau\nbicho faz ...\narranhou\narranhou\ntrue\nCachorro Gato\ncce\n"
+  },
+  "interfaces": {
+    "id": "d901d4809c14",
+    "stdout": "círculo de área 3.141592653589793\nretângulo de área 6.0\nretângulo de área 4.0\n-1\nAB\n1.0\n"
+  },
+  "abstrata": {
+    "id": "78c106d97ac6",
+    "stdout": "bonus ainda vale 0.0\nLia: 1510.00\niniciar base\nZé: 100.00 Zé\n"
+  },
+  "records": {
+    "id": "002ddc2e9459",
+    "stdout": "Ponto[x=3, y=4] 3 true false 97\n5.0 Ponto[x=7, y=7] Ponto[x=9, y=4]\nPar[a=a, b=1] 32 Vazio[]0\nMisto[b=1, d=2.5, s=s, v=null, c=c, z=true, l=8589934592, f=1.5] -1725855146 true\ntrue\nx negativo\n"
+  },
+  "enums": {
+    "id": "8f1df88f03c6",
+    "stdout": "ALTO 2 MEDIO 3\n-2 true\nTERRA 9.81\nMARTE 3.73\nSOMA+7class Main$Op$1class Main$Op\nVEZES*12class Main$Op$2class Main$Op\nNo enum constant Main.Nivel.X\n{BAIXO=1, ALTO=3}\n[BAIXO, ALTO] [BAIXO, ALTO][BAIXO, MEDIO, ALTO][]\nm\n"
+  },
+  "selada-e-padroes": {
+    "id": "29442d8a7b2b",
+    "stdout": "3.141592653589793\n4.0\n6.0\nnulo\ninteiro 5\ninteiro grande 50\ntexto vazio\ntexto 3\narray de 3\nvertical em 1 de 2\nlinha\nlista 2\nDouble\nCharacter\n9\n4\n"
+  },
+  "genericos": {
+    "id": "45956aa26af9",
+    "stdout": "Caixa(6) Caixa(2)\n9z\n6.5\n[0, 1, 2, 2.5]\nbab\n[x, y, z]\n{k=[1, 2]}\n"
+  },
+  "heranca-e-polimorfismo": {
+    "id": "e42d18c68a5f",
+    "stdout": "campo A campo B campo A B BprivA\nA.Object B.String A.Object est A est B\ncampo AAcampo A\nC B\nsim\n"
+  },
+  "internas-e-anonimas": {
+    "id": "6720d8673cd1",
+    "stdout": "31\n31\n1 12\n2 14\nOlá, Ana\nOlá, local\nOlá, local\nOlá, local!\n1\n8 Q3\nanon\n"
+  },
+  "igualdade": {
+    "id": "cfc15d0002c7",
+    "stdout": "true false true true false true true\nfalse true true\n1 true\n2\ntrue -1\ntrue false false 33759 0\ntrue true true\n"
+  },
+  "excecoes": {
+    "id": "e88e2f920514",
+    "stdout": "sacou\nfaltam 5.0 5.0 Main$SaldoInsuficiente: faltam 5.0\nfinally\n1 2 1\nabre a\nabre b\nusa\nfecha b\nfecha a\npegou erro\nfim\ncorpo suprimida ao fechar\nClassCastException: class java.lang.String cannot be cast to class java.lang.Integer (java.lang.String and java.lang.Integer are in module java.base of loader 'bootstrap')\nembrulhada <- For input string: \"abc\" java.lang.NumberFormatException\nIndex 3 out of bounds for length 1\nIndex 5 out of bounds for length 3\nRange [2, 1) out of bounds for length 3\nnull\n-1\njava.lang.Integer\nfaltou\njava.lang.Error: erro\n0ff2f\n"
+  },
+  "excecao-nao-tratada": {
+    "id": "78e617fd5927",
+    "stdout": "inicio\n",
+    "error": "Exception in thread \"main\" Main$MinhaException: falhou aqui\n\tat Main.a(Main.java:6)\n\tat Main.a(Main.java:9)\n\tat Main.a(Main.java:9)\n\tat Main.main(Main.java:16)\nCaused by: java.lang.NullPointerException: Cannot invoke \"String.length()\" because \"s\" is null\n\tat Main.b(Main.java:12)\n\tat Main.a(Main.java:5)"
+  },
+  "npe-mensagens": {
+    "id": "061e9e6545e8",
+    "stdout": "Cannot assign field \"v\" because \"n.prox\" is null\nCannot read field \"nome\" because the return value of \"Main$No.p()\" is null\nCannot invoke \"String.length()\" because the return value of \"Main.nada()\" is null\nCannot invoke \"String.trim()\" because \"n.nome\" is null\nCannot load from int array because \"n.arr\" is null\nCannot read field \"v\" because \"Main.raiz\" is null\nCannot read the array length because \"n.arr\" is null\nCannot invoke \"String.length()\" because \"s\" is null\nCannot store to int array because \"v\" is null\nCannot invoke \"java.lang.Integer.intValue()\" because \"caixa\" is null\nCannot invoke \"String.length()\" because \"nomes[1]\" is null\nCannot invoke \"java.lang.Integer.intValue()\" because the return value of \"java.util.Map.get(Object)\" is null\nCannot read the array length because \"<local7>\" is null\nCannot throw exception because \"null\" is null\nCannot enter synchronized block because \"s\" is null\nCannot invoke \"java.util.List.iterator()\" because \"l\" is null\nCannot invoke \"String.hashCode()\" because \"<local8>\" is null\n"
+  },
+  "metodos-de-object": {
+    "id": "da986de01b70",
+    "stdout": "1 9 true\njava.lang.CloneNotSupportedException: Main$Q\ntrue true true\ntrue class java.lang.String int[] java.lang.Integer P int String[]\ntrue true\n"
+  },
+  "lista-ligada": {
+    "id": "015799589cd2",
+    "stdout": "[0 -> 1 -> 4 -> 9 -> 16] truefalse 4\n[16 -> 9 -> 1 -> 0]\n"
+  },
+  "arvore-binaria": {
+    "id": "5e64d91f8a4d",
+    "stdout": "<20, 30, 40, 50, 60, 70, 80> 7 3 [50, 30, 70, 20, 40, 60, 80]\n"
+  },
+  "modificadores-e-estaticos": {
+    "id": "25a3cf01445a",
+    "stdout": "2 2\n3 true\n1134903170 0.30000000000000004\n0.1\n"
+  },
+  "encadeamento-e-builder": {
+    "id": "99245461928a",
+    "stdout": "Ana[pão, leite]\n"
+  },
+  "comparavel": {
+    "id": "f4dfc23b250a",
+    "stdout": "[Duda20, Ana25, Bia30, Caio30]\n[Ana25, Bia30, Caio30, Duda20]\n[Caio30, Bia30, Ana25, Duda20]\n[Duda20, Ana25, Caio30, Bia30] Caio30Ana25\n[Duda20, Caio30, Bia30, Ana25]\n[null, a, b]\n[Duda20, Ana25, Caio30] Duda20\n"
+  },
+  "interface-funcional": {
+    "id": "e3054234d63b",
+    "stdout": "10\n5 9 13\n22 12 7\ntrue true false falsetrue\nforn 4\nababab\nX\n8\n2\ntrue 3 3\n15\n3\n"
+  },
+  "dispatch-super-interface": {
+    "id": "23e19994f4f7",
+    "stdout": "Olá, base, tudo bem?\nH2\nOlá, base, tudo bem?\nOlá, lambda\n"
+  },
+  "lambda-captura": {
+    "id": "07ecc5b735ea",
+    "stdout": "5 15 25 1 2 oi!\n32\n3628800\n"
+  },
+  "instanceof-e-escopo": {
+    "id": "4353deceeb1d",
+    "stdout": "longo abcdoutrodobro 88\ntrue 6\n3\n"
+  },
+  "yield-e-switch-aninhado": {
+    "id": "50965cf0d8c4",
+    "stdout": "5 20 4\ndivisão por zero\noperador %\ndois\n122\n"
+  },
+  "arraylist": {
+    "id": "8e3f8eb0b3f1",
+    "stdout": "[7, 10, 20, 30] 4 20 true 3 false\n[99, 7, 10, 20, 30, 1, 2, 3]\n[10, 20, 30, 2]\n[11, 21, 31, 3]\n[11, 21] true 1272367\n[3, 31, 21, 11]\n[31, 3, 21, 11] 31 3 1\n[31, 3, 21]\n[] true\n3 3\na\n[1, 5, 6]\n[1, 50, 55, 6]\n6 55 50 1 \n[1, 2][][[1], []][6, 55, 50, 1]16-1\n[a, b, z]a-b-z\n[7, 7, 7]\n1;50;55;6;\n"
+  },
+  "hashmap-ordem": {
+    "id": "aa759927324a",
+    "stdout": "{com=1, a=1, de=2, roma=2, e=1, ficou=1, do=2, o=2, raiva=1, roupa=1, rei=2, roeu=1, rato=2}\n[com, a, de, roma, e, ficou, do, o, raiva, roupa, rei, roeu, rato]\n[1, 1, 2, 2, 1, 1, 2, 2, 1, 1, 2, 1, 2]\n[com=1, a=1, de=2, roma=2, e=1, ficou=1, do=2, o=2, raiva=1, roupa=1, rei=2, roeu=1, rato=2]\nde=2 roma=2 do=2 o=2 rei=2 rato=2 \n{930=v30, 2883=v93, 1798=v58, 713=v23, 2666=v86, 1581=v51, 496=v16, 2449=v79, 1364=v44, 279=v9, 2232=v72, 1147=v37, 3100=v100, 62=v2, 2015=v65}\n{null=8, Aa=6, BB=7, a=2, 2.5=3, -7=5, true=4} 8 7\n[banana, uva, kiwi, maçã, figo, caju, goiaba, pera, melancia, abacaxi, manga, laranja, limão]\n[banana, kiwi, maçã, figo, caju, goiaba, pera, melancia, abacaxi, amora, manga, laranja, limão]\n[p, a, r, ã, g, ç, m, o]\n[16, 64, -1, 17, 33, 1, 5, 1000]\n[0.1, 1.5, 100.0, -3.25]\n[1099511627776, 7, -9]\n"
+  },
+  "map-metodos": {
+    "id": "9b0112b07f9d",
+    "stdout": "null 1 2 null\nnull true true 3 null 1\n{a=24, d=1, e=1}\na25 d2 e2 25 null\n{e=2}\n{e=2, z=26} 199 true\n{z=27}\n{a=[ana, alex], b=[bia, beto]}\nk=1 kq=2\nimutável\nduplicate key: a\nsem null\n{a=1, c=3}\n"
+  },
+  "treemap-treeset": {
+    "id": "981974b5e935",
+    "stdout": "{a=4, c=2, m=1, z=3} a z=3 c m null a=4\n{a=4, c=2} {m=1, z=3} {c=2, m=1} {a=4, c=2, m=1} {z=3, m=1, c=2, a=4} a=4 {c=2, m=1, z=3}\n[1, 3, 5, 9] 19 35null3 [1, 3][5, 9][1, 3, 5][9, 5, 3, 1]1[3, 5, 9]\n[b, a, bb, aa, ccc]\n{a=2, B=3}\nnão comparável\nsem null\n"
+  },
+  "filas-e-pilhas": {
+    "id": "67faa9303d94",
+    "stdout": "[3, 2, 1] 3 3 [2, 1]\naabnullnull\n[7, 9, 2, 1, 8] 78873\nvazia null\n[1, 3, 2, 5, 9, 8]\n1 2 3 5 8 9 \n[um, quatro, tres, dois, cinco] um\n[um, quatro, cinco, dois]\n[1, 2] 22false1\njava.util.EmptyStackException\n[0, 7, 1, 2] 021\n2170\n"
+  },
+  "modificar-durante-o-laco": {
+    "id": "fc03408697aa",
+    "stdout": "cme null [1, 3, 4]\npenúltimo escapa [1, 3]\nmap cme\n[4]\n",
+    "error": "Exception in thread \"main\" java.util.ConcurrentModificationException\n\tat Main.main(Main.java:7)"
+  },
+  "collections-utilitarios": {
+    "id": "ba2aa419462e",
+    "stdout": "[5, 7, 3, 2, 8, 10, 9, 6, 4, 1]\n[10, 9, 8, 7, 6, 5, 4, 3, 2, 1]\n[3, 2, 1, 10, 9, 8, 7, 6, 5, 4]\n2 -3\n36 64 -1077308326 0.00962895673974895 false -1894902459288369262 5 0.08956475003688573\nnull\n77\n[][1]{}true\n[3, 1, 2] [1]{1=a, 2=b}\n[2, 3]\n[2, 3, 4] true\n[1, 5, 2, 1, 8]\n"
+  },
+  "streams-basico": {
+    "id": "508aa5fe986c",
+    "compile": "Main.java:8: error: incompatible types: inference variable R has incompatible bounds\n    System.out.println(ps.stream().collect(Collectors.groupingBy(P::depto))); System.out.println(ps.stream().collect(Collectors.groupingBy(P::depto, Collectors.counting()))); System.out.println(ps.stream().collect(Collectors.groupingBy(P::depto, TreeMap::new, Collectors.averagingDouble(P::sal))));\n                                                                                                                                                                                                                     ^\n    upper bounds: String,Map<K#1,D>,Object\n    lower bounds: TreeMap<K#2,V>\n  where R,A#1,T#1,K#1,T#2,D,A#2,M,K#2,V are type-variables:\n    R extends Object declared in method <R,A#1>collect(Collector<? super T#1,A#1,R>)\n    A#1 extends Object declared in method <R,A#1>collect(Collector<? super T#1,A#1,R>)\n    T#1 extends Object declared in interface Stream\n    K#1 extends Object declared in method <T#2,K#1,D,A#2,M>groupingBy(Function<? super T#2,? extends K#1>,Supplier<M>,Collector<? super T#2,A#2,D>)\n    T#2 extends Object declared in method <T#2,K#1,D,A#2,M>groupingBy(Function<? super T#2,? extends K#1>,Supplier<M>,Collector<? super T#2,A#2,D>)\n    D extends Object declared in method <T#2,K#1,D,A#2,M>groupingBy(Function<? super T#2,? extends K#1>,Supplier<M>,Collector<? super T#2,A#2,D>)\n    A#2 extends Object declared in method <T#2,K#1,D,A#2,M>groupingBy(Function<? super T#2,? extends K#1>,Supplier<M>,Collector<? super T#2,A#2,D>)\n    M extends Map<K#1,D> declared in method <T#2,K#1,D,A#2,M>groupingBy(Function<? super T#2,? extends K#1>,Supplier<M>,Collector<? super T#2,A#2,D>)\n    K#2 extends Object declared in class TreeMap\n    V extends Object declared in class TreeMap\nMain.java:11: error: incompatible types: inference variable R has incompatible bounds\n    System.out.println(ps.stream().collect(Collectors.summarizingInt(P::idade))); System.out.println(ps.stream().map(P::nome).collect(Collectors.joining(\", \", \"[\", \"]\"))); ps.stream().skip(3).forEach(System.out::println); try { ps.stream().collect(Collectors.toMap(P::depto, P::nome)); } catch (IllegalStateException e) { System.out.println(e.getMessage()); } System.out.println(ps.stream().collect(Collectors.toMap(P::depto, P::nome, (a, b) -> a + \"+\" + b, LinkedHashMap::new)));\n                                                                                                                                                                                                                                                                                                                                                                                                              ^\n    upper bounds: String,Map<K#1,U>,Object\n    lower bounds: LinkedHashMap<K#2,V>\n  where R,A,T#1,K#1,T#2,U,M,K#2,V are type-variables:\n    R extends Object declared in method <R,A>collect(Collector<? super T#1,A,R>)\n    A extends Object declared in method <R,A>collect(Collector<? super T#1,A,R>)\n    T#1 extends Object declared in interface Stream\n    K#1 extends Object declared in method <T#2,K#1,U,M>toMap(Function<? super T#2,? extends K#1>,Function<? super T#2,? extends U>,BinaryOperator<U>,Supplier<M>)\n    T#2 extends Object declared in method <T#2,K#1,U,M>toMap(Function<? super T#2,? extends K#1>,Function<? super T#2,? extends U>,BinaryOperator<U>,Supplier<M>)\n    U extends Object declared in method <T#2,K#1,U,M>toMap(Function<? super T#2,? extends K#1>,Function<? super T#2,? extends U>,BinaryOperator<U>,Supplier<M>)\n    M extends Map<K#1,U> declared in method <T#2,K#1,U,M>toMap(Function<? super T#2,? extends K#1>,Function<? super T#2,? extends U>,BinaryOperator<U>,Supplier<M>)\n    K#2 extends Object declared in class LinkedHashMap\n    V extends Object declared in class LinkedHashMap\nNote: Some messages have been simplified; recompile with -Xdiags:verbose to get full output\n2 errors"
+  },
+  "streams-primitivos": {
+    "id": "cb702c32dfcb",
+    "stdout": "15 [0, 1, 2, 3, 4] 1,2,3\n13 [1, 2, 4, 8, 16, 32, 64, 128] 120\n[1, 3, 9, 27, 81] [a, b, c] zzz\n3 a|b|c 532\nOptionalInt.empty OptionalDouble[1.5] OptionalInt[3] 4.0 2432902008176640000\nIntSummaryStatistics{count=2, sum=12, min=4, average=6.000000, max=8} DoubleSummaryStatistics{count=3, sum=7.000000, min=1.000000, average=2.333333, max=4.000000}\n[5, 4, 3, 1] [2, 3] [1, 2]\nf1 f2 m2 20\nx.y.[X, Y]\nstream has already been operated upon or closed\n10/4 [1, 2]7 [1, -1, 2, -2, 3, -3][0:0, 1:1, 2:4]\n"
+  },
+  "optional": {
+    "id": "2ceafa46c986",
+    "stdout": "Optional[Ana] Optional.empty Ana ninguém falsetrue\n3 false x Ana!\nAna\nvazio\nNo value present\nsem id\ntrue true g 1\nnpe\n",
+    "error": "Exception in thread \"main\" java.util.NoSuchElementException: No value present\n\tat Main.main(Main.java:6)"
+  },
+  "string-metodos": {
+    "id": "3040dea1c08a",
+    "stdout": "[Olá, Mundo Java][Olá, Mundo Java][Olá, Mundo Java  ][  Olá, Mundo Java]19falsetrue\nOLÁ, MUNDO JAVAolá, mundo javal121414-1truetruetruetrue\nMundo Java|Mundo|Olá, Mundo J4v4|Olá, Mundo Kotlin|Olá, M*nd* J*v*|Olá, M#ndo Java\n[a, b, , c][a, b, , c, , ][a, b, c][a, b, , c][a, b][a, b, c][a, |, b][x, y-z]1\n1 -1 1 -32 -1 132\na, bx/yababababcd3.0truecfalsetrue 96354231\n1 cba a\tb\\n[a, b, , c]    x$   y$5%974321122112falseSSfalseq121\nnullxnulla1\n3seq[97, 88, 98, 88]um dois!1a\tb\n"
+  },
+  "stringbuilder": {
+    "id": "620ad23f65ad",
+    "stdout": "abc1d2.5truexynull31.5 22\nZQabc1d2.5truexynull31.5\n6 19 a bc1d2.5truexynull31.5 Qab false\nZQa|aQZ|falsefalse-1\n01234\n1x\nbc😀\nIndex 99 out of bounds for length 4\nRange [50, 4) out of bounds for length 4\nIndex -1 out of bounds for length 4\n"
+  },
+  "formatacao": {
+    "id": "f6d4aa35e003",
+    "stdout": "42|42   |00042|+42|1,234,567|ff|FF|10|s|       dir|esq       |abc|c|true|%|\n3.14 3      2.718 1.1       | 1.234568e+04 1.200e-04 0.500000 9,876,543.22 (5.50) -0003.14  7\na 1 ABC 1 1 a\n0.13 0.14 0.3 1.01 0.4null 0 1.0false true  a|b  |1 2 3\n0.3331.50000010000000000.00|0.1000000000000000.10000000000000000000NaN Infinity0xff ffffffffff\nIllegalFormatConversionException d != java.lang.Double\nFormat specifier '%d'\nConversion = 'q'\n2\n",
+    "error": "Exception in thread \"main\" java.util.IllegalFormatConversionException: f != java.lang.Integer\n\tat Main.main(Main.java:4)"
+  },
+  "bigdecimal": {
+    "id": "3cfd6a4789d5",
+    "stdout": "0.3 0.1000000000000000055511151231257827021181583404541015625 0.1 false 0 3412\n3.33 30.00 7.00 -10.00 2 4 10.0 1E+1 10 1000.000000 1.00 10.0011010.0\nNon-terminating decimal expansion; no exact representable decimal result.\n3,-3,1 2,-2,1 2,-2,1 3,-3,2 2,-2,1 3,-2,2 2,-3,1 \n11 1E+3 1000 1E-7 123.5 0.05 0.3333333 12.5 2.35 2.345\n15511210043330985984000000 913534 123456789012345678901234567900 1267650600228229401496703205376 true12 84 ff-34 7034535277573963776 2118159888true1\n3.75\n",
+    "error": "Exception in thread \"main\" java.lang.NumberFormatException: Character a is neither a decimal digit number, decimal point, nor \"e\" notation exponential mark.\n\tat Main.main(Main.java:6)"
+  },
+  "datas": {
+    "id": "1dc3661ba5a6",
+    "stdout": "2024-01-31 2024-02-29 2024-03-01 2023-01-31 WEDNESDAY JANUARY 31 true 31 2024-01-01 1\ntrue 409 P1Y1M15D 1 15/03/2025 2023-04-05 -1true13\n2024-02-29T13:05 2024-03-01T01:05 2024-02-29 13:05:00 2024-02-29 13:05 PT2H15M 61 00:01 PT1H30M\nInvalid date 'FEBRUARY 30'\nText '31/12/2023' could not be parsed at index 0\nTHURSDAY false [2024-01-31, 2024-02-01, 2024-02-02]2024-01-31T00:00\n",
+    "error": "Exception in thread \"main\" java.time.DateTimeException: Invalid value for MonthOfYear (valid values 1 - 12): 13\n\tat Main.main(Main.java:6)"
+  },
+  "regex": {
+    "id": "16361587c2df",
+    "stdout": "ana@mail.com ana mail 0-12\nbia@site.com bia site 14-26\ntrue a<1>b<2> true [um, dois, tres] 05-2024\n2 xx 2\n",
+    "error": "Exception in thread \"main\" java.util.regex.PatternSyntaxException: Dangling meta character '*' near index 0\n*\n^\n\tat Main.main(Main.java:5)"
+  },
+  "iteraveis-e-atomicos": {
+    "id": "b7dbca30c253",
+    "stdout": "10\n012\n6 778\n",
+    "error": "Exception in thread \"main\" java.util.NoSuchElementException\n\tat Main$Faixa$1.next(Main.java:4)\n\tat Main$Faixa$1.next(Main.java:4)\n\tat Main.main(Main.java:5)"
+  },
+  "matriz-e-algoritmos": {
+    "id": "721dd61fc86d",
+    "stdout": "[[19, 22], [43, 50]]\n[-3, 1, 2, 5, 5, 6, 9]\n[-3, 1, 2, 5, 5, 6, 9][-3, 1, 2, 5, 5, 6, 9]5-1\n2 3 5 7 11 13 17 19 23 29 \n15\ntrue\n54321\n101010\n"
+  },
+  "grafo-e-memoizacao": {
+    "id": "a4f2bdd032ff",
+    "stdout": "[a, b, c] [] 2880067194370816120\n{a=0, b=3, c=1}\n"
+  },
+  "arrays-utilitarios": {
+    "id": "16725f7459c7",
+    "stdout": "[uva, pera, abacaxi][uva, pera, abacaxi]uva+pera+abacaxiuva pera abacaxi\n[5, 2, 3, 4, 1]5falsetrue\ntrue 2 1\n[0, 1, 4, 9, 16]\n[0, 0, 1, 4, 9][0, 0, 1, 4, 9]\naberz3[a, b, e, r, z][1.0, 2.5][false, false]null-10\n2\nfixa\n[2, 4, 6]\n"
+  }
+}
