@@ -42,7 +42,7 @@ export const proofs: LessonProofs = {
         answer: [
           "echo 'nomes: 198.51.100.77' > leitura.txt",
           "echo 'senhas: 203.0.113.61' >> leitura.txt",
-          'echo "em risco: $(awk -F\';\' \'$4 == "198.51.100.77" && $5 == "0xC000006A" {print $3}\' falhas.csv | xargs)" >> leitura.txt',
+          'echo "em risco: $(awk -F\';\' \'$4 == "198.51.100.77" && $5 == "0xc000006a" {print $3}\' falhas.csv | xargs)" >> leitura.txt',
         ],
       },
     ],
@@ -58,6 +58,13 @@ export const proofs: LessonProofs = {
           "echo 'nomes: 198.51.100.77' > leitura.txt",
           "echo 'senhas: 203.0.113.61' >> leitura.txt",
           "echo \"em risco: $(grep 198.51.100.77 falhas.csv | cut -d';' -f3 | xargs)\" >> leitura.txt",
+        ],
+      },
+      {
+        why: "escreveu duas linhas de contas em risco",
+        answer: [
+          ...leitura("198.51.100.77", "203.0.113.61", "bia"),
+          "echo 'em risco: caio' >> ~/leitura.txt",
         ],
       },
       { why: "deixou as contas em branco", answer: leitura("198.51.100.77", "203.0.113.61", "") },
@@ -76,6 +83,28 @@ export const proofs: LessonProofs = {
     ],
     reject: [
       { why: "não separou a sessão", answer: caso({}) },
+      {
+        why: "despejou todos os valores do arquivo, um rótulo para cada",
+        answer: [
+          SESSAO,
+          "cut -d';' -f6 ~/eventos.csv | sort -u | sed 's/^/origem: /' > ~/caso.txt",
+          "cut -d';' -f3 ~/eventos.csv | sort -u | sed 's/^/conta: /' >> ~/caso.txt",
+          "cut -d';' -f4 ~/eventos.csv | sort -u | sed 's/^/logon: /' >> ~/caso.txt",
+          "printf 'criou: svc_print\\nservico: PrintHelper\\n' >> ~/caso.txt",
+        ],
+      },
+      {
+        why: "listou os dois serviços do dia",
+        answer: [SESSAO, ...caso({}), "echo 'servico: BackupLoja' >> ~/caso.txt"],
+      },
+      {
+        why: "tirou a entrada da sessão e repetiu a última linha",
+        answer: [
+          "grep 0x4a91c2 ~/eventos.csv | grep -v ';4624;' > ~/sessao.csv",
+          "tail -1 ~/sessao.csv >> ~/sessao.csv",
+          ...caso({}),
+        ],
+      },
       {
         why: "copiou o dia inteiro para a sessão",
         answer: ["cp ~/eventos.csv ~/sessao.csv", ...caso({})],

@@ -27,13 +27,13 @@ function falhas(): string {
   const existem = new Set(["bia", "caio"]);
   const linhas = ["hora;id;conta;ip;substatus"];
   nomes.forEach((nome, i) => {
-    const erro = existem.has(nome) ? "0xC000006A" : "0xC0000064";
+    const erro = existem.has(nome) ? "0xc000006a" : "0xc0000064";
     linhas.push(`20:${doisDigitos(i)}:04;4625;${nome};198.51.100.77;${erro}`);
-    linhas.push(`20:${doisDigitos(i)}:31;4625;suporte;203.0.113.61;0xC000006A`);
-    if (i % 3 === 0) linhas.push(`20:${doisDigitos(i)}:47;4625;suporte;203.0.113.61;0xC000006A`);
+    linhas.push(`20:${doisDigitos(i)}:31;4625;suporte;203.0.113.61;0xc000006a`);
+    if (i % 3 === 0) linhas.push(`20:${doisDigitos(i)}:47;4625;suporte;203.0.113.61;0xc000006a`);
   });
-  linhas.push("20:19:10;4625;ana;192.168.56.20;0xC000006A");
-  linhas.push("20:19:40;4625;estagio;192.168.56.33;0xC0000072");
+  linhas.push("20:19:10;4625;ana;192.168.56.20;0xc000006a");
+  linhas.push("20:19:40;4625;estagio;192.168.56.33;0xc0000072");
   return `${linhas.join("\n")}\n`;
 }
 
@@ -72,7 +72,7 @@ function eventos(): string {
         "-",
       );
   }
-  ev("08:55:10", 4625, "bia", "-", "3", "192.168.56.31", "0xC000006A");
+  ev("08:55:10", 4625, "bia", "-", "3", "192.168.56.31", "0xc000006a");
   ev("14:05:12", 4624, "ana", "0x2c7710", "10", "192.168.56.20", "-");
   ev("14:05:12", 4672, "ana", "0x2c7710", "-", "-", "privilégios especiais");
   ev(
@@ -87,7 +87,7 @@ function eventos(): string {
   ev(
     "14:07:58",
     7045,
-    "SYSTEM",
+    "-",
     "-",
     "-",
     "-",
@@ -101,7 +101,7 @@ function eventos(): string {
       "-",
       "3",
       "203.0.113.61",
-      "0xC000006A",
+      "0xc000006a",
     );
   ev("21:09:12", 4624, "suporte", "0x4a91c2", "10", "203.0.113.61", "-");
   ev("21:09:12", 4672, "suporte", "0x4a91c2", "-", "-", "privilégios especiais");
@@ -120,7 +120,7 @@ function eventos(): string {
     "-",
     "sc.exe create PrintHelper binPath= C:\\ProgramData\\ph\\ph.exe (pai: cmd.exe)",
   );
-  ev("21:12:21", 7045, "SYSTEM", "-", "-", "-", "serviço PrintHelper, C:\\ProgramData\\ph\\ph.exe");
+  ev("21:12:21", 7045, "-", "-", "-", "-", "serviço PrintHelper, C:\\ProgramData\\ph\\ph.exe");
   ev("21:14:02", 1102, "suporte", "0x4a91c2", "-", "-", "log de auditoria limpo");
   l.sort();
   return `hora;id;conta;logon_id;tipo;ip;detalhe\n${l.join("\n")}\n`;
@@ -200,7 +200,7 @@ export const lesson: Lesson = {
         {
           k: "codigo",
           lang: "texto",
-          title: "whoami /groups, em duas janelas da mesma pessoa",
+          title: "whoami /groups resumido, em duas janelas da mesma pessoa",
           code: 'Janela comum\n  BUILTIN\\Administrators      S-1-5-32-544  Group used for deny only\n  Mandatory Label\\Medium Mandatory Level\n\nJanela aberta com "Executar como administrador"\n  BUILTIN\\Administrators      S-1-5-32-544  Enabled group, Group owner\n  Mandatory Label\\High Mandatory Level',
           notes: [
             {
@@ -307,7 +307,7 @@ export const lesson: Lesson = {
                 text: "`C:\\Loja` com `NT AUTHORITY\\Authenticated Users:(I)(OI)(CI)(M)`",
                 correct: true,
                 feedback:
-                  "`M` permite gravar e apagar, e `Authenticated Users` é qualquer conta que entrou. Pasta criada direto em `C:\\` costuma herdar isso.",
+                  "`M` permite gravar e apagar, e `Authenticated Users` é qualquer conta que entrou. No Windows 10 e no 11, pasta criada direto em `C:\\` costuma herdar isso. No Server varia: confira.",
               },
               {
                 text: "`C:\\Program Files\\Rel` com `BUILTIN\\Users:(I)(OI)(CI)(RX)`",
@@ -336,7 +336,7 @@ export const lesson: Lesson = {
               "Depois veja a quem a entrada se aplica: um grupo de administradores ou qualquer pessoa?",
             ],
             explain:
-              "É a mesma falha da pasta do roteiro, no Linux: quem escreve onde um programa privilegiado mora ganha o privilégio dele. A correção é instalar em `Program Files` e tirar a entrada a mais com `icacls PASTA /remove GRUPO`. Teste antes se o serviço grava registro na própria pasta.",
+              "É a mesma falha da pasta do roteiro, no Linux: quem escreve onde um programa privilegiado mora ganha o privilégio dele. A correção é instalar em `Program Files` ou tirar a entrada a mais. Se ela tem `(I)`, vem da pasta de cima: `icacls PASTA /inheritance:d` corta a herança e deixa uma cópia das entradas na própria pasta. Depois, `icacls PASTA /remove GRUPO` tira a que sobra. Teste antes se o serviço grava registro na própria pasta.",
           },
         },
       ],
@@ -372,7 +372,7 @@ export const lesson: Lesson = {
         },
         {
           k: "texto",
-          text: "Para a bia não digitar a senha a cada pasta, tíquetes e hashes ficam na memória de um processo, o LSASS. Quem vira administrador numa estação tenta ler essa memória, e o prêmio é a credencial de quem passou por ali. Duas defesas vêm do próprio Windows. A proteção de LSA só deixa processos protegidos lerem o LSASS. O Credential Guard guarda os segredos de domínio num ambiente isolado, que nem o administrador da máquina lê.",
+          text: "Para a bia não digitar a senha a cada pasta, tíquetes e hashes ficam na memória de um processo, o LSASS. Quem vira administrador numa estação tenta ler essa memória, e o prêmio é a credencial de quem passou por ali. Duas defesas vêm do próprio Windows. A proteção de LSA só deixa processos protegidos lerem o LSASS. O Credential Guard guarda os hashes e o TGT de domínio num ambiente isolado, que nem o administrador da máquina lê. Os tíquetes de cada servidor ficam de fora.",
         },
         {
           k: "exercicio",
@@ -387,7 +387,8 @@ export const lesson: Lesson = {
               {
                 text: "Credential Guard ligado nas estações do domínio",
                 correct: true,
-                feedback: "Os hashes e tíquetes de domínio saem do alcance do administrador local.",
+                feedback:
+                  "Os hashes e o TGT de domínio saem do alcance do administrador local. Os tíquetes de serviço que já estavam ali, não.",
               },
               {
                 text: "Administrador do domínio nunca entra em estação comum",
@@ -439,7 +440,7 @@ export const lesson: Lesson = {
           exercise: {
             kind: "associar",
             id: "evento-e-frase",
-            title: "Os cinco números do alerta",
+            title: "Os números do alerta, e mais um",
             level: "aquecimento",
             prompt:
               "Ligue cada identificador à frase que você diria ao telefone para quem nunca abriu o Visualizador de Eventos.",
@@ -512,6 +513,8 @@ export const lesson: Lesson = {
                   "área de trabalho remota",
                   "area de trabalho remota",
                   "RDP",
+                  "área remota",
+                  "area remota",
                   "acesso remoto",
                   "conexão remota",
                   "logon remoto",
@@ -536,7 +539,7 @@ export const lesson: Lesson = {
         },
         {
           k: "texto",
-          text: "Duas leituras apressadas dão alarme falso ou silêncio. Muitos 4624 de tipo 3 por minuto num servidor de arquivos é só gente trabalhando. E numa invasão pela área de trabalho remota, as senhas erradas costumam aparecer como tipo 3, porque são conferidas pela rede antes de a tela abrir. Se você filtrar 4625 só por tipo 10, pode não ver a rajada.",
+          text: "Duas leituras apressadas dão alarme falso ou silêncio. Muitos 4624 de tipo 3 por minuto num servidor de arquivos é só gente trabalhando. E numa invasão pela área de trabalho remota com a autenticação em nível de rede (NLA) ligada, as senhas erradas costumam aparecer como tipo 3, porque são conferidas antes de a tela abrir. Se você filtrar 4625 só por tipo 10, pode não ver a rajada.",
         },
         {
           k: "aviso",
@@ -559,17 +562,21 @@ export const lesson: Lesson = {
           k: "codigo",
           lang: "texto",
           title: "Falhas de logon da última hora, com conta e origem",
-          code: "$filtro = @{ LogName = 'Security'; Id = 4625; StartTime = (Get-Date).AddHours(-1) }\nGet-WinEvent -FilterHashtable $filtro | ForEach-Object {\n  $dados = @{}\n  ([xml]$_.ToXml()).Event.EventData.Data | ForEach-Object { $dados[$_.Name] = $_.'#text' }\n  [pscustomobject]@{\n    hora = $_.TimeCreated; conta = $dados.TargetUserName\n    ip = $dados.IpAddress; substatus = $dados.SubStatus\n  }\n} | Export-Csv falhas.csv -Delimiter ';' -NoTypeInformation -Encoding utf8",
+          code: "$filtro = @{ LogName = 'Security'; Id = 4625; StartTime = (Get-Date).AddHours(-1) }\nGet-WinEvent -FilterHashtable $filtro | ForEach-Object {\n  $dados = @{}\n  ([xml]$_.ToXml()).Event.EventData.Data | ForEach-Object { $dados[$_.Name] = $_.'#text' }\n  [pscustomobject]@{\n    hora = $_.TimeCreated.ToString('HH:mm:ss'); id = $_.Id; conta = $dados.TargetUserName\n    ip = $dados.IpAddress; substatus = $dados.SubStatus\n  }\n} | Sort-Object hora | Export-Csv falhas.csv -Delimiter ';' -UseQuotes Never -Encoding utf8",
           notes: [
             {
               from: 1,
               text: "O filtro vai junto da pergunta. Buscar tudo e filtrar depois lê o log inteiro.",
             },
+            { from: 2, text: "Ler o log Segurança exige a janela de administrador." },
             {
               from: 4,
               text: "Cada campo do evento tem um nome no XML. Aqui eles viram uma tabela.",
             },
-            { from: 9, text: "Ler o log Segurança exige a janela de administrador." },
+            {
+              from: 9,
+              text: "O `-UseQuotes` é do PowerShell 7. No 5.1, que vem no Windows, troque por `-NoTypeInformation`: cada campo sai entre aspas, e o `tr -d` do Linux as tira.",
+            },
           ],
         },
         {
@@ -580,12 +587,12 @@ export const lesson: Lesson = {
             title: "Serviços instalados na semana",
             level: "pratica",
             prompt:
-              "Complete a consulta que lista os serviços instalados nos últimos 7 dias, do mais antigo para o mais novo. Lembre em que log mora esse evento.",
+              "Complete a consulta que lista os serviços instalados nos últimos 7 dias, do mais antigo para o mais novo. Lembre em que log mora esse evento, e escreva o nome dele em inglês, como no exemplo.",
             lang: "texto",
             template:
               "$filtro = @{\n  LogName   = '{{1}}'\n  Id        = {{2}}\n  StartTime = (Get-Date).{{3}}(-7)\n}\nGet-WinEvent -FilterHashtable $filtro -{{4}} |\n  Select-Object {{5}}, Message",
             blanks: [
-              { accept: ["System", "Sistema"], ignoreCase: true },
+              { accept: ["System"], ignoreCase: true },
               { accept: ["7045"] },
               { accept: ["AddDays"], ignoreCase: true },
               { accept: ["Oldest"], ignoreCase: true },
@@ -602,7 +609,7 @@ export const lesson: Lesson = {
         },
         {
           k: "texto",
-          text: "O `SubStatus` do 4625 separa dois ataques que a contagem mistura. `0xC0000064` diz que a conta não existe: alguém está descobrindo nomes. `0xC000006A` diz que a conta existe e a senha está errada. `0xC0000072` é conta desativada.",
+          text: "O `SubStatus` do 4625 separa dois ataques que a contagem mistura. `0xC0000064` diz que a conta não existe: alguém está descobrindo nomes. `0xC000006A` diz que a conta existe e a senha está errada. `0xC0000072` é conta desativada. O evento guarda esses códigos em minúsculas, então procure com `grep -i`.",
         },
         {
           k: "exercicio",
@@ -630,18 +637,18 @@ export const lesson: Lesson = {
               {
                 name: "As contas que ele acertou",
                 check:
-                  "f=/home/ana/leitura.txt; [ \"$(grep -i '^ *em risco:' $f | cut -d: -f2 | tr -s ', ' '\\n\\n' | grep . | grep -vix e | tr A-Z a-z | sort | tr '\\n' ' ')\" = 'bia caio ' ]",
+                  "f=/home/ana/leitura.txt; [ \"$(grep -ci '^ *em risco:' $f)\" = 1 ] && [ \"$(grep -i '^ *em risco:' $f | cut -d: -f2 | tr -s ', ' '\\n\\n' | grep . | grep -vix e | tr A-Z a-z | sort | tr '\\n' ' ')\" = 'bia caio ' ]",
                 hint: "No endereço que procurava nomes, veja as linhas em que o código é `0xC000006A`: senha errada de conta que existe.",
               },
             ],
             solution: [
               "awk -F';' '{print $4, $5}' ~/falhas.csv | sort | uniq -c",
-              "grep '198.51.100.77;0xC000006A' ~/falhas.csv",
+              "grep -i '198.51.100.77;0xC000006A' ~/falhas.csv",
               "printf 'nomes: 198.51.100.77\\nsenhas: 203.0.113.61\\nem risco: bia caio\\n' > ~/leitura.txt",
             ],
             hints: [
               "Junte endereço e código e conte: `awk -F';' '{print $4, $5}' falhas.csv | sort | uniq -c`.",
-              "Para as contas: `grep 'ENDEREÇO;0xC000006A' falhas.csv`.",
+              "Para as contas: `grep -i 'ENDEREÇO;0xC000006A' falhas.csv`.",
             ],
             explain:
               "Quem testou nomes não recebeu essa diferença na tela, só o seu log a guarda. Mesmo assim, bia e caio estão na lista dele. O outro endereço é mais urgente: já sabe o nome de uma conta poderosa e só falta a senha.",
@@ -664,11 +671,11 @@ export const lesson: Lesson = {
         },
         {
           k: "texto",
-          text: "Comece pequeno. O evento 1 inteiro, o 3 só para interpretadores como `powershell.exe` e `cmd.exe`, o 10 só quando o alvo é o `lsass.exe`. As regras ficam num XML, aplicado com `sysmon64 -c config.xml`, e exclusão ganha de inclusão: uma exceção larga demais, por exemplo para uma pasta inteira, vira o lugar onde se esconder.",
+          text: "Comece pequeno. O evento 1 inteiro, o 3 só para interpretadores como `powershell.exe` e `cmd.exe`, o 10 só quando o alvo é o `lsass.exe`. As regras ficam num XML. `sysmon64 -i config.xml` instala o serviço com elas, `sysmon64 -c config.xml` troca as regras depois, e exclusão ganha de inclusão: uma exceção larga demais, por exemplo para uma pasta inteira, vira o lugar onde se esconder.",
         },
         {
           k: "texto",
-          text: "A pergunta que mais rende é quem é o pai. `powershell.exe` aberto pelo `explorer.exe` é uma pessoa clicando. Aberto por um documento do Word, é o documento executando comandos. A outra é o caminho: programa do Windows mora em `C:\\Windows\\System32`, e o mesmo nome em outra pasta é fantasia. O Process Explorer mostra essa árvore ao vivo, com a assinatura de cada arquivo.",
+          text: "A pergunta que mais rende é quem é o pai. `powershell.exe` aberto pelo `explorer.exe` é uma pessoa clicando. Aberto por um documento do Word, é o documento executando comandos. A outra é o caminho: programa do Windows mora quase sempre em `C:\\Windows\\System32`. As versões de 32 bits ficam em `SysWOW64`, e o `explorer.exe`, direto em `C:\\Windows`. O mesmo nome fora dali é fantasia. O Process Explorer mostra essa árvore ao vivo, com a assinatura de cada arquivo.",
         },
         {
           k: "exercicio",
@@ -692,7 +699,7 @@ export const lesson: Lesson = {
         },
         {
           k: "texto",
-          text: "Falta juntar. O fio que costura os eventos de uma pessoa é o Logon ID, e ele aparece no 4624, 4672, 4688, 4720, 4732 e 1102. O 7045 fica sem ele: quem instala é o sistema. Você liga esse pelo horário e pelo comando que veio logo antes.",
+          text: "Falta juntar. O fio que costura os eventos de uma pessoa é o Logon ID, e ele aparece no 4624, 4672, 4688, 4720, 4732 e 1102. O 7045 não traz esse campo, e você o liga pelo horário e pelo comando que veio logo antes. O 4697, do log Segurança, registra a mesma instalação com a conta e o Logon ID, mas só se a auditoria dele estiver ligada.",
         },
       ],
     },
@@ -703,34 +710,37 @@ export const lesson: Lesson = {
     title: "A noite da SRV-LOJA",
     level: "desafio",
     prompt:
-      "De volta ao alerta. `~/eventos.csv` é o dia inteiro da SRV-LOJA, tirado do coletor central, porque o log local foi limpo. Campos: hora, id, conta, logon_id, tipo, ip e detalhe, separados por ponto e vírgula. A coluna conta diz quem fez.\n1. Ache a entrada que veio depois da rajada de falhas.\n2. Grave em `~/sessao.csv` todas as linhas com o Logon ID dessa entrada.\n3. Escreva `~/caso.txt` com cinco linhas: `origem:` o endereço, `conta:` a conta usada, `logon:` o Logon ID, `criou:` a conta que ele criou e `servico:` o nome do serviço que ele instalou.",
+      "De volta ao alerta. `~/eventos.csv` é o dia inteiro da SRV-LOJA, tirado do coletor central, porque o log local foi limpo. Campos: hora, id, conta, logon_id, tipo, ip e detalhe, separados por ponto e vírgula. A coluna conta diz quem fez, e o 7045 chegou sem ela.\n1. Ache a entrada que veio depois da rajada de falhas.\n2. Grave em `~/sessao.csv` todas as linhas com o Logon ID dessa entrada.\n3. Escreva `~/caso.txt` com cinco linhas: `origem:` o endereço, `conta:` a conta usada, `logon:` o Logon ID, `criou:` a conta que ele criou e `servico:` o nome do serviço que ele instalou.",
     setup: { files: { "/home/ana/eventos.csv": eventos() } },
     goals: [
       {
         name: "De onde veio e com que conta",
         check:
-          "f=/home/ana/caso.txt; grep -Eqi '^ *origem: *203\\.0\\.113\\.61 *$' $f && grep -Eqi '^ *conta: *suporte *$' $f",
+          "f=/home/ana/caso.txt; [ \"$(grep -Eci '^ *origem:' $f)\" = 1 ] && grep -Eqi '^ *origem: *203\\.0\\.113\\.61 *$' $f && [ \"$(grep -Eci '^ *conta:' $f)\" = 1 ] && grep -Eqi '^ *conta: *suporte *$' $f",
         hint: "Filtre os 4625 e veja que endereço insiste. Depois procure o 4624 desse mesmo endereço.",
       },
       {
         name: "O Logon ID da sessão",
-        check: "grep -Eqi '^ *logon: *0x4a91c2 *$' /home/ana/caso.txt",
+        check:
+          "f=/home/ana/caso.txt; [ \"$(grep -Eci '^ *logon:' $f)\" = 1 ] && grep -Eqi '^ *logon: *0x4a91c2 *$' $f",
         hint: "É o quarto campo do 4624 que veio do endereço de fora.",
       },
       {
         name: "`sessao.csv` com a sessão inteira e mais nada",
         check:
-          "f=/home/ana/sessao.csv; [ \"$(grep -c ';0x4a91c2;' $f)\" = \"$(grep -c ';0x4a91c2;' /home/ana/eventos.csv)\" ] && ! grep -v ';0x4a91c2;' $f | grep -qv '^hora;'",
-        hint: "Um `grep` pelo Logon ID, gravado com `>`. O cabeçalho pode ficar, linhas de outras sessões não.",
+          "[ \"$(grep -v '^hora;' /home/ana/sessao.csv | sort)\" = \"$(grep ';0x4a91c2;' /home/ana/eventos.csv | sort)\" ]",
+        hint: "Um `grep` pelo Logon ID, gravado com `>`. O cabeçalho pode ficar. Linha repetida, linha a menos ou de outra sessão, não.",
       },
       {
         name: "A conta que ele criou",
-        check: "grep -Eqi '^ *criou: *svc_print *$' /home/ana/caso.txt",
+        check:
+          "f=/home/ana/caso.txt; [ \"$(grep -Eci '^ *criou:' $f)\" = 1 ] && grep -Eqi '^ *criou: *svc_print *$' $f",
         hint: "Conta criada é o 4720. Leia o detalhe dentro da sessão dele.",
       },
       {
         name: "O serviço que ele instalou",
-        check: "grep -Eqi '^ *servi[cç]o: *PrintHelper *$' /home/ana/caso.txt",
+        check:
+          "f=/home/ana/caso.txt; [ \"$(grep -Eci '^ *servi[cç]o:' $f)\" = 1 ] && grep -Eqi '^ *servi[cç]o: *PrintHelper *$' $f",
         hint: "Há dois 7045 no dia, e nenhum tem Logon ID. Que comando da sessão veio um segundo antes de um deles?",
       },
     ],
