@@ -89,7 +89,7 @@ public class Main {
             runtime: "java",
             id: "a-pergunta-vira-parametro",
             title: "Perguntas que se combinam",
-            prompt: `Já existe \`${VENDA}\`. Escreva três métodos:\n- \`conta(List<Venda> vendas, Predicate<Venda> filtro)\` devolve quantas vendas passam no filtro;\n- \`daRegiao(String regiao)\` devolve um \`Predicate<Venda>\` que aceita só aquela região;\n- \`entre(int minimo, int maximo)\` devolve um \`Predicate<Venda>\` que aceita valores do mínimo ao máximo, incluindo os dois.`,
+            prompt: `Já existe \`${VENDA}\`. Escreva três métodos:\n- \`conta(List<Venda> vendas, Predicate<Venda> filtro)\` devolve quantas vendas passam no filtro;\n- \`daRegiao(String regiao)\` devolve um \`Predicate<Venda>\` que aceita só a região com exatamente esse nome;\n- \`entre(int minimo, int maximo)\` devolve um \`Predicate<Venda>\` que aceita valores do mínimo ao máximo, incluindo os dois.`,
             level: "aquecimento",
             setup: `import java.util.*;
 import java.util.function.*;
@@ -156,6 +156,12 @@ static Predicate<Venda> entre(int minimo, int maximo) {
                 name: "só a região pedida",
                 expr: 'conta(Dados.VENDAS, daRegiao("Norte"))',
                 expect: "2",
+              },
+              {
+                name: "nome parecido não é a mesma região",
+                expr: 'conta(Dados.VENDAS, daRegiao("S")) + " " + conta(Dados.VENDAS, daRegiao("sul"))',
+                expect: "0 0",
+                hint: "`S` é só o começo de `Sul`, e `sul` tem outra letra. Compare o texto inteiro.",
               },
               {
                 name: "a região pode vir de um texto montado",
@@ -329,7 +335,7 @@ public class Main {
 
         System.out.println(pedidos.stream()
             .sorted(Comparator.comparing(Pedido::centavos).reversed()
-                .thenComparing(p -> p.cliente()))
+                .thenComparing(Pedido::cliente))
             .map(Pedido::cliente)
             .limit(2)
             .toList());
@@ -346,7 +352,7 @@ public class Main {
             {
               from: 21,
               to: 22,
-              text: "Do maior para o menor valor e, no empate, pelo nome. O Java aceita `Pedido::cliente` também no desempate; o editor desta página ainda pede a forma com a seta ali.",
+              text: "Do maior para o menor valor e, no empate, pelo nome.",
             },
           ],
           output: "[caderno, caneta]\n[Beto, Ana]",
