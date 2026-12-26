@@ -369,7 +369,7 @@ function view(c: CircuitSpec, v: Values): View {
             <Label at={[88, 161]} value={formatSI(got("sink"), "A")} tone="live" />
             <Label at={[244, 142]} value={`${c.busPf}`} />
             <Label at={[244, 158]} name="pF" value="" />
-            <Label at={[282, 96]} anchor="end" name="SDA ou SCL" value="" />
+            <Label at={[282, 96]} anchor="end" name={c.line ?? "SDA ou SCL"} value="" />
           </>
         ),
       };

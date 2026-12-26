@@ -29,6 +29,9 @@ tópicos já têm a deles.
   `push`, sem merge, sem `AGENTS.md`.
 - Varie entre aulas da mesma fase: abertura, forma dos capítulos, tipo do desafio final e cenário. Sete
   aulas com o mesmo molde cansam mais que uma ruim.
+- Antes de escrever, faça um quadro do lote inteiro: por aula, a cena da abertura, a forma da prática
+  principal, o tipo do desafio final e a lição que só ela dá. Se duas linhas se parecem, mude uma. No
+  máximo metade dos desafios finais do lote pode ser do mesmo tipo.
 - Não repita o que a aula vizinha ensina. Se precisar, uma frase de lembrete e siga.
 - Fato que muda (versão, opção, norma, limite, preço) se confere em fonte oficial na hora. O que não
   deu para confirmar fica de fora da aula e entra no relatório.
