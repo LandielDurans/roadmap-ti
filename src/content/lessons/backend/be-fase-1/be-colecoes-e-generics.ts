@@ -554,8 +554,8 @@ static List<Venda> ranking(List<Venda> vendas) {
               },
               {
                 name: "a lista recebida continua como estava",
-                expr: '{ List<Venda> l = new ArrayList<>(List.of(new Venda("Ana", 300), new Venda("Beto", 900))); ranking(l); return l.get(0).nome(); }',
-                expect: "Ana",
+                expr: '{ List<Venda> l = new ArrayList<>(List.of(new Venda("Ana", 300), new Venda("Beto", 900), new Venda("Cida", 500))); ranking(l); return l.stream().map(v -> v.nome()).toList(); }',
+                expect: "[Ana, Beto, Cida]",
                 hint: "`sort` muda a própria lista. Ordene uma cópia.",
               },
               {
