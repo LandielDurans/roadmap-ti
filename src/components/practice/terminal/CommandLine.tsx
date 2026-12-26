@@ -31,8 +31,6 @@ interface Props {
   cols: number;
   onSubmit(line: string): void;
   onKey(k: "c" | "z" | "d", typed: string): void;
-  /** O paginador ou o editor está aberto por cima. */
-  hidden?: boolean;
 }
 interface Edit {
   text: string;
@@ -260,7 +258,7 @@ export function CommandLine({ ref, session, view, cols, onSubmit, onKey }: Props
             {wide ? "\n" : null}
           </>
         )}
-        <span className="term-cmd">
+        <span className="term-entered">
           {shown.slice(0, caret)}
           <span
             key={`${caret}/${shown.length}`}
