@@ -1,38 +1,14 @@
 import type { Lesson } from "@/domain/lesson";
 
-// Memória possível para as duas máquinas num computador de 8 GB, com 4 GB ou mais para ele.
-const GB = "\\s*(?:gb|gib|gigas?|g)\\b";
-const MEMORIA: Record<string, string> = {
-  "1": `(?:1(?:[.,]0)?${GB}|1024\\s*mb?\\b)`,
-  "1.5": `(?:1[.,]5${GB}|1536\\s*mb?\\b)`,
-  "2": `(?:2(?:[.,]0)?${GB}|2048\\s*mb?\\b)`,
-  "2.5": `(?:2[.,]5${GB}|2560\\s*mb?\\b)`,
-  "3": `(?:3(?:[.,]0)?${GB}|3072\\s*mb?\\b)`,
-};
-const SOBRA: Record<string, string> = {
-  "4": `(?:4(?:[.,]0)?${GB}|4096\\s*mb?\\b)`,
-  "4.5": `(?:4[.,]5${GB}|4608\\s*mb?\\b)`,
-  "5": `(?:5(?:[.,]0)?${GB}|5120\\s*mb?\\b)`,
-};
-/** Debian, Rocky e o que sobra. */
-const CONTAS = [
-  ["1", "2", "5"],
-  ["1", "2.5", "4.5"],
-  ["1", "3", "4"],
-  ["1.5", "2", "4.5"],
-  ["1.5", "2.5", "4"],
-  ["2", "2", "4"],
-] as const;
-const linha = (nome: string) => `^[^\\p{L}\\n]{0,8}${nome}[\\s*\`]*:`;
-/** Uma linha em qualquer ponto do texto, vista de uma vez a partir do começo. */
-const tem = (nome: string, valor: string) => `(?=[\\s\\S]*${linha(nome)}[^\\d\\n]*${valor})`;
-const cabe = (com: (d: string, r: string, s: string) => string) =>
-  `(?<![\\s\\S])(?:${CONTAS.map(([d, r, s]) => com(d, r, s)).join("|")})`;
+/** Uma parte do plano: do nome dela até a próxima linha que começa por um nome e dois-pontos. */
+const parte = (nome: string, valor: string) =>
+  `^[^\\p{L}\\n]{0,8}${nome}[^\\p{L}\\n:]{0,6}:(?:(?!\\n[^\\n:]{3,20}:)[\\s\\S])*?${valor}`;
+const QUANTIDADE = "\\d[\\d.,]*\\s*(?:[gm]i?b?\\b|gigas?\\b|megas?\\b)";
 
 export const lesson: Lesson = {
   topicId: "lx-instalacao-e-laboratorio",
   opening:
-    "Você resolveu aprender Linux e colocou o instalador no notebook de sempre, o das fotos, dos contratos e dos trabalhos da faculdade. Na quarta tela ele pergunta onde instalar, e a opção já marcada é usar o disco inteiro. Um Enter ali e o sistema novo entra no lugar de tudo o que havia. Quem trabalha com servidor passa por essa tela dezenas de vezes, e erra várias. Onde se erra assim sem perder nada?",
+    "Você resolveu aprender Linux e colocou o instalador no notebook de sempre, o das fotos, dos contratos e dos trabalhos da faculdade. Na quarta tela ele pergunta onde instalar, e a opção já marcada é usar o disco inteiro. Um Enter ali, outro na confirmação que ninguém lê, e o sistema novo entra no lugar de tudo o que havia. Quem trabalha com servidor passa por essa tela dezenas de vezes, e erra várias. Onde se erra assim sem perder nada?",
   goal: "No fim você confere uma imagem antes de usar, escreve o plano de duas máquinas virtuais que cabem no seu computador, verifica e corrige o que o instalador entregou e sabe a ordem de salvar um ponto e voltar a ele.",
   chapters: [
     {
@@ -42,7 +18,11 @@ export const lesson: Lesson = {
       blocks: [
         {
           k: "texto",
-          text: "Uma máquina virtual é um computador de mentira que roda numa janela do seu. Ela tem processador, memória, disco e placa de rede próprios, e o disco dela é um arquivo comum no seu disco. Se o instalador apaga tudo, apaga o conteúdo desse arquivo. Você cria outra e recomeça. O VirtualBox faz isso no Windows, no macOS e no Linux. Quem já usa Linux pode ficar com o KVM e o `virt-manager`, que costumam estar nos repositórios da distribuição.",
+          text: "Uma máquina virtual é um computador de mentira que roda numa janela do seu. Ela tem processador, memória, disco e placa de rede próprios, e o disco dela é um arquivo comum no seu disco. Se o instalador apaga tudo, apaga o conteúdo desse arquivo. Você cria outra e recomeça. O VirtualBox faz isso no Windows, no macOS e no Linux. Quem já usa Linux pode ficar com o KVM e o `virt-manager`, que vêm dos repositórios da distribuição.",
+        },
+        {
+          k: "texto",
+          text: "Se o seu Mac tem chip da Apple, atenção à imagem: nele o VirtualBox só roda sistemas feitos para processador Arm. Baixe a que tem `arm64` no nome, no Debian, ou `aarch64`, no Rocky. Onde esta aula diz `amd64`, leia o nome da sua.",
         },
         {
           k: "tabela",
@@ -140,7 +120,7 @@ export const lesson: Lesson = {
         },
         {
           k: "texto",
-          text: "Ninguém compara 64 caracteres no olho. No Debian, os resumos publicados ficam num arquivo chamado `SHA256SUMS`, na mesma pasta de download. Com `-c`, o `sha256sum` lê essa lista, refaz a conta de cada arquivo e responde `OK` ou `FAILED`, que quer dizer falhou. A lista cita imagens que você não baixou, e `--ignore-missing` manda pular as que faltam.",
+          text: "No Debian, os resumos publicados ficam num arquivo chamado `SHA256SUMS`, na mesma pasta de download. Com `-c`, o `sha256sum` lê essa lista, refaz a conta de cada arquivo e responde `OK` ou `FAILED`, que quer dizer falhou. A lista cita imagens que você não baixou, e `--ignore-missing` manda pular as que faltam.",
         },
         {
           k: "exercicio",
@@ -200,7 +180,25 @@ export const lesson: Lesson = {
           question:
             "Alguém invade o site e troca a imagem por uma com programa espião. Você baixa a imagem e a lista de resumos desse mesmo site, e a conferência diz `OK`. O que ela provou?",
           answer:
-            "Que o arquivo chegou igual ao que o site oferecia, e só. Quem trocou a imagem trocou também o resumo. Para saber quem publicou, existe a assinatura: um arquivo como `SHA256SUMS.sign`, feito com uma chave que só o projeto tem e verificado com o programa `gpg`. A página do Debian sobre autenticidade, nos recursos deste tópico, mostra as impressões digitais das chaves certas.",
+            "Que o arquivo chegou igual ao que o site oferecia, e só. Quem trocou a imagem trocou também o resumo. Para saber quem publicou, existe a assinatura: um arquivo como `SHA256SUMS.sign`, feito com uma chave que só o projeto tem.",
+        },
+        {
+          k: "texto",
+          text: "Essa conferência você faz na sua máquina, com o programa `gpg`; o terminal desta aula não tem. Baixe `SHA256SUMS.sign` da mesma pasta e rode `gpg --verify SHA256SUMS.sign SHA256SUMS`. Na primeira vez ele responde `No public key` e mostra o número da chave que falta. Procure esse número na página do Debian sobre autenticidade, nos recursos deste tópico. Só se ele estiver lá, busque a chave com `gpg --keyserver keyring.debian.org --recv-keys NÚMERO` e verifique outra vez:",
+        },
+        {
+          k: "terminal",
+          title: "A lista do Debian 13.8, conferida de verdade",
+          lines: [
+            { cmd: "gpg --verify SHA256SUMS.sign SHA256SUMS" },
+            {
+              out: 'gpg: Signature made Sat Nov 21 15:13:00 2026 -03\ngpg:                using RSA key DF9B9C49EAA9298432589D76DA87E80D6294BE9B\ngpg: Good signature from "Debian CD signing key <debian-cd@lists.debian.org>" [unknown]\ngpg: WARNING: This key is not certified with a trusted signature!\ngpg:          There is no indication that the signature belongs to the owner.\nPrimary key fingerprint: DF9B 9C49 EAA9 2984 3258  9D76 DA87 E80D 6294 BE9B',
+            },
+          ],
+        },
+        {
+          k: "texto",
+          text: "`Good signature` diz que a lista não mudou desde que foi assinada. O aviso em maiúsculas é esperado: o `gpg` lembra que não sabe de quem é a chave. Você sabe, porque comparou o número, que reaparece na última linha, com a página do projeto. Se aparecer `BAD signature`, não use nada do que baixou.",
         },
       ],
     },
@@ -211,7 +209,7 @@ export const lesson: Lesson = {
       blocks: [
         {
           k: "texto",
-          text: "O programa que cria máquinas virtuais usa um recurso do processador, chamado VT-x na Intel e AMD-V na AMD. Em muitos computadores ele vem desligado no firmware, o programa gravado na placa que roda antes do sistema. Se a primeira máquina virtual não ligar e a mensagem falar em virtualização, procure essa opção nas telas de configuração que abrem ao ligar o computador, em geral perto das opções da CPU. O caminho muda de um fabricante para outro, e o manual da placa mostra o dela.",
+          text: "O programa que cria máquinas virtuais usa um recurso do processador, chamado VT-x na Intel e AMD-V na AMD. Em muitos computadores ele vem desligado no firmware, o programa gravado na placa que roda antes do sistema. Se a primeira máquina virtual não ligar e a mensagem falar em virtualização, procure essa opção nas telas de configuração que abrem ao ligar o computador, em geral perto das opções da CPU. O caminho muda de um fabricante para outro.",
         },
         {
           k: "tabela",
@@ -265,7 +263,7 @@ export const lesson: Lesson = {
         },
         {
           k: "texto",
-          text: "A mensagem diz que a pasta não existe, então esta subiu por BIOS. Na que você vai instalar, o mesmo comando precisa listar alguns nomes. É a primeira conferência depois do login.",
+          text: "A mensagem diz que a pasta não existe, então esta subiu por BIOS. Na que você vai instalar, o mesmo comando precisa listar alguns nomes.",
         },
       ],
     },
@@ -284,7 +282,11 @@ export const lesson: Lesson = {
           head: ["Parte", "O que guarda", "Quando separar"],
           rows: [
             ["EFI", "O programa que dá a partida", "Sempre que a máquina usa UEFI"],
-            ["`/boot`", "O kernel", "Quando o instalador usa LVM ou cifra o disco"],
+            [
+              "`/boot`",
+              "O kernel",
+              "Quando o disco é cifrado ou usa LVM, a camada que deixa mudar o tamanho das partes depois",
+            ],
             ["`/`", "O sistema e, se nada for separado, todo o resto", "Existe sempre"],
             [
               "Swap",
@@ -300,11 +302,11 @@ export const lesson: Lesson = {
           question:
             "Um serviço com defeito começa a gravar mil linhas de registro por segundo em `/var/log`, na madrugada. O que muda, de manhã, entre uma máquina com tudo em `/` e outra com `/var` separada?",
           answer:
-            "Na primeira, o disco inteiro enche. Programas que não têm nada com o assunto param de gravar, e até entrar na máquina para consertar pode falhar. Na segunda, só `/var` enche: o serviço para, e o resto continua de pé. O preço vem no dia a dia, com 10 GB sobrando em `/var` e a raiz cheia. O LVM, que você estuda mais adiante, alivia isso ao deixar as partes crescerem depois.",
+            "Na primeira, o disco inteiro enche. Programas que não têm nada com o assunto param de gravar, e até entrar na máquina para consertar pode falhar. Na segunda, só `/var` enche: o serviço para, e o resto continua de pé. O preço vem no dia a dia, com 10 GB sobrando em `/var` e a raiz cheia. O LVM alivia isso, porque deixa uma parte crescer depois; ele tem um tópico próprio mais adiante.",
         },
         {
           k: "texto",
-          text: "Na sua máquina de estudo, aceite o desenho simples que o instalador sugere, com tudo em `/`. Separar `/var` é decisão de servidor que recebe muito registro, muita fila de e-mail ou um banco de dados.",
+          text: "Na sua máquina de estudo, aceite o desenho simples que o instalador sugere, com tudo em `/`.",
         },
         {
           k: "exercicio",
@@ -347,6 +349,11 @@ export const lesson: Lesson = {
           head: ["Pergunta", "Comando", "O que ver"],
           rows: [
             ["Que nome ela tem?", "`hostname`", "O nome do plano"],
+            [
+              "Ela conhece o próprio nome?",
+              "`cat /etc/hosts`",
+              "O mesmo nome na linha `127.0.1.1`, que o instalador do Debian cria",
+            ],
             ["Que fuso?", "`timedatectl`", "A linha `Time zone`"],
             ["O SSH está no ar agora?", "`systemctl is-active ssh`", "`active`"],
             ["E sobe sozinho na próxima vez?", "`systemctl is-enabled ssh`", "`enabled`"],
@@ -367,7 +374,7 @@ export const lesson: Lesson = {
         },
         {
           k: "texto",
-          text: "Ninguém reinstala por causa disso. Pôr `sudo` na frente de uma linha a executa como administrador; na sua máquina ele pede a sua senha, aqui não. `sudo hostnamectl set-hostname NOME` troca o nome e grava a troca. `sudo timedatectl set-timezone America/Recife` troca o fuso, e `timedatectl list-timezones` lista os nomes aceitos. `sudo systemctl start ssh` sobe o serviço agora, `sudo systemctl enable ssh` manda subir a cada partida, e `enable --now` faz as duas coisas. No Rocky o serviço se chama `sshd`.",
+          text: "Ninguém reinstala por causa disso. Pôr `sudo` na frente de uma linha a executa como administrador; na sua máquina ele pede a sua senha, aqui não. `sudo hostnamectl set-hostname NOME` troca o nome e grava a troca, mas não mexe em `/etc/hosts`, a lista de nomes que a máquina consulta primeiro. Ali, `sudo sed -i 's/VELHO/NOVO/' /etc/hosts` troca um texto por outro dentro do arquivo. `sudo timedatectl set-timezone America/Recife` troca o fuso, e `timedatectl list-timezones` lista os nomes aceitos. `sudo systemctl start ssh` sobe o serviço agora, `sudo systemctl enable ssh` manda subir a cada partida, e `enable --now` faz as duas coisas. No Rocky o serviço se chama `sshd`.",
         },
         {
           k: "exercicio",
@@ -377,13 +384,18 @@ export const lesson: Lesson = {
             title: "Deixe como estava no plano",
             level: "pratica",
             prompt:
-              "O instalador terminou e a máquina não ficou como você pediu. O plano era este:\n- nome da máquina: `debian01`;\n- fuso: `America/Sao_Paulo`;\n- servidor SSH no ar agora;\n- servidor SSH subindo sozinho a cada partida.\nConfira os quatro pontos e corrija. O nome precisa continuar valendo depois de reiniciar.",
+              "O instalador terminou e a máquina não ficou como você pediu. O plano era este:\n- nome da máquina: `debian01`, também na linha `127.0.1.1` de `/etc/hosts`;\n- fuso: `America/Sao_Paulo`;\n- servidor SSH no ar agora;\n- servidor SSH subindo sozinho a cada partida.\nConfira ponto por ponto e corrija. O nome precisa continuar valendo depois de reiniciar.",
             setup: { services: [{ name: "ssh", active: false, enabled: false }] },
             goals: [
               {
                 name: "O nome gravado é `debian01`",
                 check: "[ \"$(tr -d ' \\n' < /etc/hostname)\" = debian01 ]",
                 hint: "O `hostname` sozinho troca o nome só até reiniciar. Quem grava em `/etc/hostname` é o `hostnamectl`.",
+              },
+              {
+                name: "`/etc/hosts` tem o nome novo",
+                check: "grep -Eq '^127\\.0\\.1\\.1[[:space:]].*\\bdebian01\\b' /etc/hosts",
+                hint: "`cat /etc/hosts` mostra o nome velho na linha `127.0.1.1`. É ele que entra no lugar de `VELHO`.",
               },
               {
                 name: "O fuso é o de São Paulo",
@@ -408,6 +420,8 @@ export const lesson: Lesson = {
               "systemctl is-active ssh",
               "systemctl is-enabled ssh",
               "sudo hostnamectl set-hostname debian01",
+              "sudo sed -i 's/lab/debian01/' /etc/hosts",
+              "cat /etc/hosts",
               "sudo timedatectl set-timezone America/Sao_Paulo",
               "sudo systemctl enable --now ssh",
             ],
@@ -417,7 +431,7 @@ export const lesson: Lesson = {
               "Para o SSH, `sudo systemctl enable --now ssh` resolve os dois últimos pontos de uma vez.",
             ],
             explain:
-              "Conferir é ler, corrigir é mudar, e separar as duas coisas evita consertar o que já estava certo. O engano mais comum é parar no `start`: o SSH funciona hoje e some na primeira queda de energia. Guarde essa tabela: ela serve para qualquer servidor que alguém entregar a você.",
+              "Conferir é ler, corrigir é mudar, e separar as duas coisas evita consertar o que já estava certo. Nome velho em `/etc/hosts` costuma aparecer depois, como um aviso de que a máquina não encontra a si mesma. O engano mais comum, porém, é parar no `start`: o SSH funciona hoje e some na primeira queda de energia. Guarde essa tabela: ela serve para qualquer servidor que alguém entregar a você.",
           },
         },
       ],
@@ -608,80 +622,52 @@ export const lesson: Lesson = {
     title: "O plano do seu laboratório",
     level: "desafio",
     prompt:
-      "Escreva o plano antes de abrir o programa de máquinas virtuais. O computador tem 8 GB de memória e 100 GB livres, e as duas máquinas ficam ligadas juntas. Uma linha para cada item, começando pelo nome:\n- `debian01:` a memória e depois o disco. No mínimo 1 GB de memória e de 20 a 30 GB de disco.\n- `rocky01:` a memória e depois o disco. No mínimo 2 GB de memória e de 20 a 30 GB de disco.\n- `Sobra:` quanta memória fica para o computador. Precisam ser 4 GB ou mais. Trabalhe com meio GB como menor passo.\n- `Firmware:` qual, e a partição que ele exige.\n- `Rede:` as duas placas, e para que serve cada uma.\n- `Ponto salvo:` o nome, e como a máquina está na hora de salvar.\n- `Prova da volta:` o que você vai quebrar e como vai saber que voltou.\n- `Cópia:` onde ficam as anotações que não podem sumir com o laboratório.",
-    starter:
-      "debian01: 4 GB de memória, 50 GB de disco\nrocky01: 4 GB de memória, 50 GB de disco\nSobra:\nFirmware:\nRede:\nPonto salvo:\nProva da volta:\nCópia:",
+      "Escreva o plano antes de abrir o programa de máquinas virtuais, com os números do seu computador. Se ainda não souber quais são, use 8 GB de memória e 100 GB livres. As duas máquinas ficam ligadas juntas, e metade da memória continua com o computador. São cinco partes, cada uma começando pelo nome:\n- `Máquinas:` a memória e o disco da debian01 e da rocky01.\n- `Rede:` o tipo das duas placas, e para que serve cada uma.\n- `Ponto salvo:` o nome, e como a máquina está na hora de salvar.\n- `Prova da volta:` o que você vai estragar e o que vai mostrar que voltou.\n- `Cópia:` onde ficam as anotações que não podem sumir com o laboratório.",
+    starter: "Máquinas:\nRede:\nPonto salvo:\nProva da volta:\nCópia:",
     rules: [
       {
-        name: "Memória: cada máquina tem o mínimo dela, e as duas cabem juntas",
+        name: "Máquinas: memória e disco, com a unidade",
+        must: ["debian", "rocky", `(?:${QUANTIDADE}[\\s\\S]*?){2}`, "\\bdisco|\\bhd\\b|\\bssd\\b"],
+        fix: "Escreva quanto de memória e quanto de disco cada uma recebe, em GB ou MB.",
+      },
+      {
+        name: "Rede: as duas placas",
+        must: [parte("rede", "\\bnat\\b"), parte("rede", "\\bintern[ao]")],
+        fix: "Uma placa sai para a internet, a outra liga só as máquinas virtuais. Os dois tipos têm nome no capítulo 6.",
+      },
+      {
+        name: "Ponto salvo: a máquina desligada",
+        must: [parte("ponto salvo", "(?:deslig|parad|apagad|antes de ligar)")],
+        fix: "Diga em que estado a máquina está quando você cria o ponto. O capítulo 7 recomenda um.",
+      },
+      {
+        name: "Prova da volta: o estrago e o retorno",
         must: [
-          cabe((d, r) =>
-            [tem("debian01", MEMORIA[d] as string), tem("rocky01", MEMORIA[r] as string)].join(""),
+          parte("prova da volta", "(?:restaur|volt|recuper|retorn)"),
+          parte("prova da volta", ".{30}"),
+        ],
+        fix: "Conte o que você vai estragar de propósito, a volta ao ponto e o que precisa funcionar de novo.",
+      },
+      {
+        name: "Cópia: em outro lugar",
+        must: [
+          parte(
+            "c[óo]pia",
+            "(?:outr[oa] (?:disco|hd|ssd|computador|m[áa]quina f[íi]sica|lugar|aparelho|notebook)|extern|pen ?-?drive|\\busb\\b|nuvem|drive\\b|dropbox|\\bgit|celular|e-?mail|cart[ãa]o|papel|servidor d[aeo]|em casa)",
           ),
         ],
-        fix: "Some as duas: precisam caber em 4 GB. O Debian começa em 1 GB e o Rocky em 2 GB. Escreva a memória antes do disco, com a unidade.",
-      },
-      {
-        name: "Disco: de 20 a 30 GB em cada uma",
-        must: ["debian01", "rocky01"].map(
-          (nome) => `${linha(nome)}[^\\d\\n]*[\\d.,]+[^\\d\\n]+(?:2\\d|30)${GB}`,
-        ),
-        fix: "O segundo número de cada máquina é o disco, entre 20 e 30 GB.",
-      },
-      {
-        name: "Sobra: bate com a conta",
-        must: [
-          cabe((d, r, s) =>
-            [
-              tem("debian01", MEMORIA[d] as string),
-              tem("rocky01", MEMORIA[r] as string),
-              tem("sobra", SOBRA[s] as string),
-            ].join(""),
-          ),
-        ],
-        fix: "8 GB menos a memória das duas máquinas. O resultado precisa ser 4 GB ou mais.",
-      },
-      {
-        name: "Firmware: qual é e a partição que ele exige",
-        must: [`${linha("firmware")}(?=.*\\buefi\\b)(?=.*\\b(?:efi|esp)\\b)`],
-        fix: "Escolha o firmware atual e escreva o nome da partição que aparece por causa dele.",
-      },
-      {
-        name: "Rede: as duas placas e a função de cada uma",
-        must: [
-          `${linha("rede")}(?=.*\\bnat\\b)(?=.*\\bintern[ao])(?=.*(?:internet|baix|pacote|atualiz|sair|sai\\b))(?=.*(?:entre|duas|convers|enxerg|fala|ping|m[áa]quinas|\\bvms?\\b|laborat))`,
-        ],
-        fix: "Uma placa sai para a internet, a outra liga só as máquinas virtuais. Escreva o tipo e a função das duas.",
-      },
-      {
-        name: "Ponto salvo: o nome e a máquina desligada",
-        must: [`${linha("ponto salvo")}(?=.*\\blimp[oa])(?=.*(?:deslig|parada))`],
-        fix: "Use o nome que esta aula sugeriu e diga em que estado a máquina está quando você salva.",
-      },
-      {
-        name: "Prova da volta: o que quebra e o que confirma",
-        must: [
-          `${linha("prova da volta")}(?=.{35,})(?=.*(?:apag|remov|quebr|renome|desinstal|tir[ao]|troc|mud|estrag|alter|desativ))(?=.*(?:confer|confirm|\\bver\\b|vejo|aparec|mostr|exist|respond|abr|funcion|aceit|conect|volt[ao]u?\\b|igual|\\bcat\\b|\\bls\\b))`,
-        ],
-        fix: "São duas partes: o estrago que você faz de propósito e o que precisa voltar a funcionar.",
-      },
-      {
-        name: "Cópia: fora do disco do laboratório",
-        must: [
-          `${linha("c[óo]pia")}.*(?:extern|outr[oa]\\s|pen ?-?drive|nuvem|cart[ãa]o|remot|servidor|drive\\b)`,
-        ],
-        fix: "Ponto salvo e pasta no mesmo disco não contam: se o disco morrer, vão juntos. Diga em que outro lugar.",
+        fix: "Ponto salvo e pasta no mesmo disco morrem junto com ele. Diga em que outro lugar as anotações ficam.",
       },
     ],
     model:
-      "debian01: 1 GB de memória, 20 GB de disco\nrocky01: 2 GB de memória, 20 GB de disco\nSobra: 5 GB para o computador\nFirmware: UEFI nas duas, com partição EFI no disco\nRede: placa 1 em NAT para baixar pacotes da internet, placa 2 em rede interna para uma máquina falar com a outra\nPonto salvo: limpo, com a máquina desligada, depois da conferência\nProva da volta: removo o servidor SSH, vejo a conexão falhar, restauro e confirmo que ela volta a ser aceita\nCópia: as anotações ficam num pendrive e na nuvem",
+      "Máquinas: debian01 com 1 GB de memória e 20 GB de disco, rocky01 com 2 GB de memória e 20 GB de disco. Sobram 5 GB de memória para o computador\nRede: placa 1 em NAT, para baixar pacotes da internet. Placa 2 em rede interna, para uma máquina falar com a outra\nPonto salvo: limpo, criado com a máquina desligada, depois da conferência\nProva da volta: removo o servidor SSH, vejo a conexão falhar, restauro o ponto e confirmo que ela volta a ser aceita\nCópia: as anotações ficam num pendrive e na nuvem",
     hints: [
-      "Comece pela memória. Metade dos 8 GB é das máquinas virtuais, e o Rocky precisa de pelo menos 2.",
-      "O capítulo 3 tem o firmware, o 6 tem as duas placas e o 7 tem o ponto salvo e a cópia.",
+      "Comece pela memória. Metade fica com o computador, o Debian pede 1 GB e o Rocky pelo menos 2.",
+      "O capítulo 6 tem as duas placas. O 7 tem o ponto salvo e a cópia.",
       "Para a prova da volta, use o ensaio que você ordenou no capítulo 7, com as suas palavras.",
     ],
     explain:
-      "A plataforma confere a forma e as contas. Com o plano na mão, a instalação vira execução: crie as duas máquinas, siga o guia oficial de cada projeto, que está nos recursos do tópico, e rode a conferência do capítulo 5 no primeiro login. Troque os números pelos do seu computador. E guarde este texto: ele é a primeira página do seu caderno de operação.",
+      "A plataforma só procura as partes. As contas são suas: some a memória das duas e veja se sobra metade; some os discos, com espaço para o ponto salvo crescer. Com o plano na mão, a instalação vira execução: crie as duas máquinas, escolha UEFI, siga o guia oficial de cada projeto, que está nos recursos do tópico, e rode a conferência do capítulo 5 no primeiro login. E guarde este texto: ele é a primeira página do seu caderno de operação.",
   },
   recap: [
     "Máquina virtual serve para tudo neste roteiro. O WSL cobre terminal e scripts. Computador com dados, só depois de uma cópia testada.",
