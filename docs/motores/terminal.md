@@ -22,7 +22,7 @@ O terminal simula um servidor Ubuntu inteiro dentro do navegador: arquivos com d
 
 ## O que ele garante
 
-- **Resposta igual à do Linux.** O `bash` e os utilitários GNU desta máquina são o juiz: 495 linhas (2.009 comandos) dão a mesma saída, a mesma mensagem de erro e o mesmo código de saída nos dois. O que não dá para comparar aqui (o que exige root, `systemctl`, `apt`, `ufw`, `sudo`) segue o formato do Ubuntu 24.04.
+- **Resposta igual à do Linux.** O `bash` e os utilitários GNU desta máquina são o juiz: 511 linhas (2.124 comandos) dão a mesma saída, a mesma mensagem de erro e o mesmo código de saída nos dois. O que não dá para comparar aqui (o que exige root, `systemctl`, `apt`, `ufw`, `sudo`) segue o formato do Ubuntu 24.04.
 - **Comando certo nunca é "errado".** O que existe no Linux e não foi simulado responde que não foi simulado, com uma sugestão, e isso não conta contra a pessoa.
 - **Conferir não muda nada.** Cada objetivo roda numa cópia da máquina.
 - **Sempre o mesmo resultado.** Relógio, PIDs, UUIDs e "aleatórios" partem do mesmo ponto toda vez.
@@ -161,7 +161,15 @@ Matching Defaults entries for bia on lab:
 
 User bia may run the following commands on lab:
     (root) /usr/bin/systemctl restart ssh
+ana@lab:~$ sudo -l -U bia /usr/bin/systemctl restart ssh
+/usr/bin/systemctl restart ssh
+ana@lab:~$ sudo -l -U bia /usr/bin/systemctl stop ssh; echo $?
+1
 ```
+
+- **`sudo -l -U CONTA COMANDO` responde sobre a conta pedida,** e serve de objetivo: escreve o comando e sai com 0, ou não escreve nada e sai com 1. Só o root, ou quem pode tudo, pergunta por outra conta.
+- **`sudoedit` e `sudo -e` são o mesmo programa.** Os dois abrem o editor de `SUDO_EDITOR`, `VISUAL` ou `EDITOR`, nessa ordem. `crontab -e`, `visudo` e `systemctl edit` também seguem essas variáveis, e um script da aula serve de editor.
+- **Conta vencida não entra.** Depois de `usermod -e 1 caio` ou `chage -E 0 caio`, o `ssh` recusa até a chave certa, e o `su` recusa até vindo do root. A conta que vence hoje já está vencida, em UTC. Trancar só a senha (`passwd -l`, `usermod -L`) não fecha a entrada por chave. O `runuser` não confere o vencimento, como no real.
 
 ## `ShellSetup`, campo a campo
 
@@ -239,6 +247,8 @@ Se um processo de `processes` tem o nome do serviço, ele vira o processo princi
 
 A ideia que mais rende: **use em vez de olhar.** Monte, recarregue, execute o script, tente com a outra conta. A cópia é descartada depois.
 
+**O `check` pode reiniciar serviço e esperar.** `systemctl daemon-reload; systemctl restart agenda; curl -fs localhost:8080` atende na mesma linha. Com `sleep 301`, o `cron` da cópia roda o que vence nesse tempo, e o `check` só segue depois que a tarefa termina.
+
 ### `lab`: o que não fica no disco
 
 Dentro de um `check` existe o comando `lab`, que conta o que só a sessão da pessoa sabe. Fora dele, `lab` é "command not found".
@@ -292,7 +302,8 @@ São mais de 350 comandos, fora os internos do `bash`. As opções aceitas estã
 `chmod chown chgrp umask setfacl getfacl chattr lsattr setcap getcap namei`, `useradd adduser usermod userdel deluser groupadd groupmod groupdel gpasswd passwd chpasswd chage chsh id groups getent who w last lastlog su sudo visudo runuser newgrp sg nologin`.
 
 - SUID, SGID e sticky funcionam de verdade, inclusive a herança de grupo em pasta com SGID e o `rm` na pasta com sticky.
-- ACL e `chattr +i` valem para todos os comandos, inclusive para o root no caso do `+i`.
+- `chmod` com até quatro dígitos não tira o SUID nem o SGID de pasta, como o do GNU: `chmod 0755` numa pasta 2775 deixa 2755. Para tirar, `g-s`, `=755` ou `00755`.
+- ACL e `chattr +i` valem para todos os comandos, inclusive para o root no caso do `+i`: `sed -i`, `touch`, `chmod`, `ln` e `mv` também param nele.
 - Mudança de grupo só vale num login novo, como no real: `newgrp`, `sudo su - ana` ou sair e entrar.
 - `chage` e `chfn` só com opções, sem o modo de perguntas.
 
@@ -311,7 +322,7 @@ São mais de 350 comandos, fora os internos do `bash`. As opções aceitas estã
 
 `ip ss ping dig nslookup host resolvectl networkctl netplan hostnamectl curl wget nc ssh scp rsync ssh-keygen ssh-copy-id ssh-keyscan ufw openssl nginx`, e `ifconfig netstat traceroute` depois do `apt install`.
 
-- `ip`: `addr`, `link` (`set up` e `set down`, `add … type dummy`), `route`, `neigh`, com `-br`, `-c`, `-4`, `-6` e `-s`. O que se muda com `ip` some no reinício; o permanente é o `netplan`.
+- `ip`: `addr`, `link` (`set up` e `set down`, `add … type dummy`), `route`, `neigh`, com `-br`, `-c`, `-4`, `-6` e `-s`. O que se muda com `ip` some no reinício; o permanente é o `netplan`, que lê YAML com comentário em qualquer coluna.
 - `curl` só fala HTTP e HTTPS com a própria máquina e com os nomes da lista. Mostra cabeçalhos, código, corpo e `-w`. Não: `-F`, `-x`, `-K` e `--unix-socket`.
 - `ssh` entra na própria máquina (`ssh bia@localhost`), por senha ou chave, seguindo o `sshd_config` em uso. O `sshd_config` só passa a valer com `systemctl reload ssh`. Na primeira conexão ele pergunta sobre a chave do servidor: numa solução, use `-o StrictHostKeyChecking=accept-new`. Não: túneis (`-L`, `-R`, `-D`), `-J` e outras máquinas.
 - `ufw`: `enable disable reset status` (`verbose`, `numbered`), `default`, `allow deny reject limit`, `delete`, `insert`, `logging`, `app list`, `app info` e `show added`. `ufw enable` pergunta; numa solução, `sudo ufw --force enable`.
@@ -325,6 +336,7 @@ São mais de 350 comandos, fora os internos do `bash`. As opções aceitas estã
 
 - Partição, LVM, sistema de arquivos e `/etc/fstab` funcionam juntos. Não: snapshot e thin do LVM, RAID, criptografia, btrfs e zfs.
 - `apt` instala o que está no catálogo, com dependências, serviço ligado e arquivos no lugar. Pacote que existe no Ubuntu e não no catálogo responde `[simulador]`. PPA também.
+- `dpkg -S` acha o pacote de todo programa, unidade do systemd e arquivo com SUID ou SGID da máquina. Arquivo sem dono ali foi posto por alguém.
 - Precisam de `sudo apt install` antes de usar:
 
 ```text
@@ -621,11 +633,11 @@ TOPIC=lx-permissoes npx vitest run src/content/lessons/linux.test.ts
 node scripts/compare-shell.mjs
 ```
 
-No `try-shell`, `^C`, `^Z` e `^D` são teclas, `^W` deixa o programa da frente rodar 5 segundos e `^Q` fecha o `nano` ou o `less` sem salvar. Ele avisa quando uma linha não é simulada.
+Com `--aula`, o desafio final também entra. No `try-shell`, `^C`, `^Z` e `^D` são teclas, `^W` deixa o programa da frente rodar 5 segundos e `^Q` fecha o `nano` ou o `less` sem salvar. Ele avisa quando uma linha não é simulada.
 
 **Antes de entregar, digite pelo menos três jeitos certos diferentes e dois errados.** Se um jeito certo reprovar, o `check` está olhando o caminho.
 
-Achou uma resposta diferente da do Linux? Não contorne no exercício: anote o comando, a resposta real e a simulada, e relate.
+Achou uma resposta diferente da do Linux? Não contorne no exercício: anote o comando, a resposta real e a simulada, e relate. Quem corrige o motor começa pelo caso que falha: `scripts/shell-cases.json` quando o `bash` e o GNU desta máquina servem de juiz, `src/engines/shell/defects.test.ts` para o resto (`sudo`, `ssh`, `systemctl`, `dpkg`, conferência de objetivo).
 
 ## Onde ele difere do Ubuntu de verdade
 

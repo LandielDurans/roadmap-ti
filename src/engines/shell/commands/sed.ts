@@ -1,6 +1,6 @@
 // sed: endereços, espaço de padrão e de reserva, desvios, arquivos e edição no lugar.
 import { type Cmd, type CommandFn, cq } from "../cmd";
-import { FsError, type Inode } from "../fs";
+import { dirname, FsError, type Inode, join } from "../fs";
 import { type Co, Quit, Runaway } from "../kernel";
 import { RegexError, toJs } from "../regex";
 
@@ -487,20 +487,20 @@ export const sed: CommandFn = function* (c: Cmd): Co {
   let ahead: string | null | undefined;
   let nextFile = 0;
   let owed = false;
+  // O arquivo temporário do `sed -i`, na mesma pasta do original. O nome real é sorteado.
+  const temporary = (path: string) => join(dirname(path), "sedZ1kQxu");
   const closeFile = () => {
     if (where && current) {
       owed = false;
+      const { path } = current;
+      const at = path.lastIndexOf("/") + 1;
+      const base = path.slice(at);
+      const suf = o.get("i");
+      const copy = suf && (suf.includes("*") ? suf.replaceAll("*", base) : base + suf);
       try {
-        const suf = o.get("i");
-        if (suf)
-          c.fs.write(
-            suf.includes("*") ? suf.replace("*", current.path) : current.path + suf,
-            c.fs.content(where),
-          );
-        // Edita no lugar criando um arquivo novo com o mesmo dono e modo, como o GNU sed.
-        c.fs.store(where, out);
+        c.fs.replace(path, out, copy && (copy.includes("/") ? copy : path.slice(0, at) + copy));
       } catch (e) {
-        c.fail(`couldn't open file ${current.path}: ${c.why(e)}`, 4);
+        c.fail(`cannot rename ${temporary(path)}: ${c.why(e)}`, 4);
       }
       out = "";
       where = null;
@@ -533,10 +533,10 @@ export const sed: CommandFn = function* (c: Cmd): Co {
         }
         const text = c.fs.read(path);
         if (inPlace) {
-          const dir = path.includes("/") ? path.slice(0, path.lastIndexOf("/")) || "/" : ".";
-          if (!c.fs.can(dir, 2)) {
-            c.warn(`couldn't open temporary file ${dir}/sedZ1kQxu: Permission denied`);
-            throw new Quit(4);
+          try {
+            c.fs.enterable(dirname(path), path);
+          } catch (e) {
+            c.fail(`couldn't open temporary file ${temporary(path)}: ${c.why(e)}`, 4);
           }
         }
         const lines = text.match(o.has("z") ? /[^\0]*\0|[^\0]+$/g : /[^\n]*\n|[^\n]+$/g) ?? [];

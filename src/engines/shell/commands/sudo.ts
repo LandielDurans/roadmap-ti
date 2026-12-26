@@ -5,7 +5,7 @@ import { basename, dirname, FsError } from "../fs";
 import { passwordHash } from "../image";
 import type { Co, Proc } from "../kernel";
 import { fatal, judge, parseSudoers, rootFiles, rulesFor, setting, showError } from "../sudoers";
-import { edit } from "./screen";
+import { chosenEditor } from "./screen";
 
 const SECURE = "/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/snap/bin";
 const ROOT_PATH = "/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin";
@@ -351,21 +351,35 @@ function* sudoMain(c: Cmd, asEdit: boolean): Co {
     return 1;
   }
   if (listing) {
-    const about = other ? acc.user(other) : me;
+    const about = other ? find(other) : me;
     if (!about) {
       c.warn(`unknown user ${other}`);
       return 1;
     }
+    // Ver a lista dos outros é para o root e para quem roda tudo como root ou como a pessoa.
+    const mayAsk = (user: User) =>
+      judge(rules, acc, me, groups, host, { user, path: "list", args: about.name }).allowed;
+    const chief = acc.user(0);
+    if (
+      about !== me &&
+      about.uid !== me.uid &&
+      c.p.ruid !== 0 &&
+      !mayAsk(about) &&
+      !(chief && mayAsk(chief))
+    ) {
+      c.err(
+        `Sorry, user ${me.name} is not allowed to execute 'list' as ${about.name} on ${host}.\n`,
+      );
+      return 1;
+    }
     if (program) {
-      if (!verdict.allowed) return 1;
+      // Com `-U`, quem é julgado é a outra pessoa.
+      const run = { user: target, group, path: program, args: shown };
+      if (!judge(rules, acc, about, acc.groupsOf(about), host, run).allowed) return 1;
       c.say(`${program}${shown ? ` ${shown}` : ""}`);
       return 0;
     }
     const list = rulesFor(rules, acc, about, acc.groupsOf(about), host);
-    if (other && other !== me.name && c.p.ruid !== 0 && !any.known) {
-      c.err(`Sorry, user ${me.name} is not allowed to execute 'list' as ${other} on ${host}.\n`);
-      return 1;
-    }
     if (list.length === 0) {
       c.say(
         other
@@ -456,6 +470,7 @@ function* sudoMain(c: Cmd, asEdit: boolean): Co {
   return code;
 }
 
+const SUDO_EDITORS = ["SUDO_EDITOR", "VISUAL", "EDITOR"];
 /** Edita uma cópia com o usuário comum e grava como o dono (`sudoedit`). */
 function* sudoEditFiles(c: Cmd, me: User, target: User, paths: string[]): Co {
   if (paths.length === 0) {
@@ -482,7 +497,7 @@ function* sudoEditFiles(c: Cmd, me: User, target: User, paths: string[]): Co {
     const t = files.write(temp, before, 0o600);
     t.uid = me.uid;
     t.gid = me.gid;
-    yield* edit(c, temp);
+    yield* chosenEditor(c, temp, SUDO_EDITORS, (child) => become(c, child, me));
     const after = files.read(temp);
     files.unlink(temp);
     if (after === before) {
@@ -547,7 +562,7 @@ export const visudo: CommandFn = function* (c: Cmd): Co {
   const before = files.look(path) ? files.read(path) : "";
   files.write(temp, before, 0o440);
   for (;;) {
-    yield* edit(c, temp);
+    yield* chosenEditor(c, temp, SUDO_EDITORS);
     const text = files.read(temp);
     if (text === before) {
       files.unlink(temp);
@@ -614,7 +629,9 @@ export const su: CommandFn = function* (c: Cmd): Co {
   }
   const me = acc.user(c.p.ruid);
   const from = me?.name ?? String(c.p.ruid);
-  const service = login ? "su-l" : "su";
+  // O `runuser` do root é o `su` sem conferência de conta.
+  const quiet = c.name === "runuser";
+  const service = `${quiet ? "runuser" : "su"}${login ? "-l" : ""}`;
   if (c.p.uid !== 0) {
     c.warn("must be suid to work properly");
     return 1;
@@ -632,11 +649,12 @@ export const su: CommandFn = function* (c: Cmd): Co {
       c.warn("Authentication failure");
       return 1;
     }
-    const expires = acc.shadows().find((s) => s.name === u.name)?.rest[5];
-    if (expires && Number(expires) * DAY <= c.now) {
-      c.warn("User account has expired");
-      return 1;
-    }
+  }
+  const expires = acc.shadows().find((s) => s.name === u.name)?.rest[5];
+  if (!quiet && expires && Number(expires) * DAY <= c.now) {
+    c.err("Your account has expired; please contact your system administrator.\n");
+    c.warn("User account has expired");
+    return 1;
   }
   const sh = shell ?? ((keep ? c.env("SHELL") : undefined) || u.shell || "/bin/sh");
   const env = new Map<string, string>(login ? [] : c.p.env);
@@ -650,10 +668,10 @@ export const su: CommandFn = function* (c: Cmd): Co {
   if (!keep || login)
     for (const [k, v] of shellEnv(u))
       if (login || u.uid !== 0 || /HOME|SHELL/.test(k)) env.set(k, v);
-  sys.log("su", `(to ${u.name}) ${mine}`, { pid: c.p.pid });
+  if (!quiet) sys.log("su", `(to ${u.name}) ${mine}`, { pid: c.p.pid });
   const session = (what: string) =>
     sys.log(
-      "su",
+      quiet ? "runuser" : "su",
       `pam_unix(${service}:session): session ${what} for user ${u.name}${what === "opened" ? `(uid=${u.uid}) by ${from}(uid=${c.p.ruid})` : ""}`,
       { pid: c.p.pid },
     );

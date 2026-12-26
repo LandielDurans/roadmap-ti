@@ -29,10 +29,15 @@ export function applyMode(
   isDir: boolean,
   umask: number,
 ): number | undefined {
-  if (/^[0-7]{1,4}$/.test(spec)) {
-    const n = Number.parseInt(spec, 8);
-    // Octal curto não tira SUID/SGID de pasta: é a regra do GNU.
-    return isDir && spec.length < 4 ? n | (old & 0o6000) : n;
+  const oct = /^([-+=]?)([0-7]+)$/.exec(spec);
+  if (oct) {
+    const [, op, digits = ""] = oct;
+    const n = Number.parseInt(digits, 8);
+    if (n > 0o7777) return undefined;
+    if (op === "+") return old | n;
+    if (op === "-") return old & ~n;
+    // Regra do GNU: em pasta, até 4 dígitos põem SUID e SGID, mas não tiram. Com 5 ou `=`, tiram.
+    return isDir && op === "" && digits.length < 5 ? n | (old & 0o6000) : n;
   }
   let mode = old;
   for (const clause of spec.split(",")) {
