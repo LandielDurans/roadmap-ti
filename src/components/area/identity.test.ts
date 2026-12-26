@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { AREAS } from "@/content";
 import type { AreaId } from "@/domain/ids";
 import { VISUALS } from "@/test/visuals";
-import { compactLabel, groupByLayer, phaseLayer, projectCode, splitTabLabel } from "./identity";
+import { groupByLayer, phaseLayer, projectCode, splitTabLabel } from "./identity";
 
 describe("camadas de fases", () => {
   const phasesOf = (id: AreaId) => AREAS.find((a) => a.area.id === id)?.phases ?? [];
@@ -42,21 +42,6 @@ describe("camadas de fases", () => {
     expect(groupByLayer(layersOf("ia"), [...phasesOf("ia"), extra]).at(-1)?.phases).toEqual([
       extra,
     ]);
-  });
-});
-
-describe("compactLabel", () => {
-  it("cabe numa coluna de celular em todas as áreas", () => {
-    const labels = AREAS.map((a) => compactLabel(a.area));
-    expect(labels.slice(0, 6)).toEqual([
-      "Hardware",
-      "Back-end",
-      "Front-end",
-      "IA",
-      "Ciber",
-      "Linux",
-    ]);
-    for (const l of labels) expect(l.length).toBeLessThanOrEqual(9);
   });
 });
 

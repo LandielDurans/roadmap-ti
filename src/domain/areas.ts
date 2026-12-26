@@ -2,8 +2,45 @@
 // aqui, só nas pastas dela. Estar no catálogo não é estar no site: a área aparece quando
 // `src/content/areas/<id>/index.ts` deixa de exportar null.
 
-/** Famílias da navegação. */
-export type AreaFamily = "software" | "ia" | "dados" | "maquinas" | "produto";
+/** Famílias da navegação, na ordem em que aparecem. Vão no endereço (`#familia-<id>`). */
+export const AREA_FAMILIES = [
+  {
+    id: "software",
+    label: "Software",
+    short: "Software",
+    icon: "terminalBox",
+    text: "Quem escreve o programa: o servidor, a tela e o caminho entre os dois.",
+  },
+  {
+    id: "ia",
+    label: "Inteligência artificial",
+    short: "IA",
+    icon: "brain",
+    text: "Quem usa, constrói e mantém sistemas com modelos de linguagem.",
+  },
+  {
+    id: "dados",
+    label: "Dados",
+    short: "Dados",
+    icon: "table",
+    text: "Quem guarda, move e explica os dados.",
+  },
+  {
+    id: "maquinas",
+    label: "Máquinas, redes e segurança",
+    short: "Máquinas",
+    icon: "server",
+    text: "Quem projeta, liga, opera e protege o que fica por baixo do programa.",
+  },
+  {
+    id: "produto",
+    label: "Produto e design",
+    short: "Produto",
+    icon: "frame",
+    text: "Quem decide o que fazer, para quem e como a pessoa vai usar.",
+  },
+] as const;
+export type AreaFamily = (typeof AREA_FAMILIES)[number]["id"];
 
 interface CatalogEntry {
   /** Vai no endereço (`#<id>`) e no progresso salvo: nunca muda. */
@@ -45,3 +82,16 @@ export type AreaId = Entry["id"];
 /** Todas menos Hardware, cujo conteúdo é anterior às áreas e não tem blueprint nem prefixo. */
 export type NewAreaId = Exclude<AreaId, "hardware">;
 export type NewAreaPrefix = Exclude<Entry["prefix"], "">;
+
+const FAMILY_OF = new Map<AreaId, AreaFamily>(AREA_CATALOG.map((a) => [a.id, a.family]));
+
+export type FamilyGroup<T> = (typeof AREA_FAMILIES)[number] & { areas: T[] };
+/** Áreas agrupadas por família, na ordem do catálogo. Família sem nenhuma área não aparece. */
+export function byFamily<T extends { area: { id: AreaId } }>(
+  areas: readonly T[],
+): FamilyGroup<T>[] {
+  return AREA_FAMILIES.map((f) => ({
+    ...f,
+    areas: areas.filter((a) => FAMILY_OF.get(a.area.id) === f.id),
+  })).filter((f) => f.areas.length > 0);
+}

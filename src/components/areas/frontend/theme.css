@@ -71,7 +71,6 @@
     :is(.side-tab[aria-current="page"], .view-icon, .iridescent, .hero-h1)::after,
   :root[data-area="frontend"] .card-link:is(:hover, :focus-visible)::after,
   :root[data-area="frontend"] .bottom-nav [aria-current="page"]::after,
-  .area-pill[data-area="frontend"][aria-current="true"]::after,
   .choice-card[data-area="frontend"]::after {
     content: "";
     position: absolute;
@@ -87,10 +86,6 @@
       linear-gradient(var(--handle), var(--handle)) 0 100% / 9px 9px,
       linear-gradient(var(--handle), var(--handle)) 100% 100% / 9px 9px;
     background-repeat: no-repeat;
-  }
-  .area-pill[data-area="frontend"][aria-current="true"] {
-    border-color: var(--color-primary);
-    border-radius: 0;
   }
   .choice-card[data-area="frontend"] {
     border-radius: 0;

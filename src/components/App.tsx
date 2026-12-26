@@ -12,7 +12,13 @@ import {
 } from "react";
 import { ProgressProvider, useProgress, useSite } from "@/application/progress/ProgressProvider";
 import { lastActiveTopic } from "@/application/progress/selectors";
-import { areaHref, formatRoute, type Route, routeLookup } from "@/application/routing/hashRoute";
+import {
+  areaHref,
+  familyHref,
+  formatRoute,
+  type Route,
+  routeLookup,
+} from "@/application/routing/hashRoute";
 import { useHashRoute } from "@/application/routing/useHashRoute";
 import { AreaGate } from "@/components/area/AreaGate";
 import type { OpenArea, Screens } from "@/components/area/openArea";
@@ -41,6 +47,7 @@ function Shell() {
   const { persistence, app, hydrated } = useProgress();
   const [dataOpen, setDataOpen] = useState(false);
   const mainRef = useRef<HTMLElement>(null);
+  const searchRef = useRef<HTMLInputElement>(null);
 
   const lookup = useMemo(() => routeLookup(site), [site]);
   const { route, hash, navigate } = useHashRoute(lookup);
@@ -49,12 +56,15 @@ function Shell() {
   const projectId = "projectId" in route ? route.projectId : undefined;
   const termId = "termId" in route ? route.termId : undefined;
   const questionId = "questionId" in route ? route.questionId : undefined;
+  const family = "family" in route ? route.family : undefined;
   const topic = useMemo(
     () => (topicId ? (site.topics.find((t) => t.id === topicId) ?? null) : null),
     [site, topicId],
   );
-  /** Muda ao trocar de tela, de área ou de tópico: leva a rolagem e o foco para o lugar certo. */
-  const screenKey = topic ? `topico-${topic.id}` : `${areaId ?? "site"}-${route.view}`;
+  /** Muda ao trocar de tela, de área, de família ou de tópico: leva a rolagem e o foco ao lugar certo. */
+  const screenKey = topic
+    ? `topico-${topic.id}`
+    : [areaId ?? "site", route.view, family].filter(Boolean).join("-");
   const [focusMode, setFocusMode] = useState(false);
   const quiet = focusMode && topic !== null;
 
@@ -125,12 +135,18 @@ function Shell() {
     // A aula pode ainda estar chegando: nesse caso o lugar é devolvido em `onReady`.
     pendingPlace.current = topicId ? place : null;
     stopScroll.current();
+    const section = family && !place ? document.getElementById(familyHref(family).slice(1)) : null;
+    if (section) {
+      section.scrollIntoView({ block: "start" });
+      section.querySelector<HTMLElement>("[data-family-title]")?.focus({ preventScroll: true });
+      return;
+    }
     stopScroll.current = holdScroll(topicId ? 0 : (place?.y ?? 0));
     const { el } = place ?? {};
     if (!topicId && el?.isConnected && mainRef.current?.contains(el))
       el.focus({ preventScroll: true });
     else focusTitle();
-  }, [screenKey, topicId, projectId, memory, focusTitle]);
+  }, [screenKey, topicId, projectId, family, memory, focusTitle]);
   const restorePlace = useCallback(() => {
     const place = pendingPlace.current;
     pendingPlace.current = null;
@@ -283,7 +299,7 @@ function Shell() {
               >
                 <Icon name="signpost" size={22} />
               </a>
-              <GlobalSearch site={site} area={areaId} onNavigate={visit} />
+              <GlobalSearch site={site} area={areaId} inputRef={searchRef} onNavigate={visit} />
               <button
                 type="button"
                 className="btn flex-none max-sm:w-11 max-sm:px-0"
@@ -294,7 +310,11 @@ function Shell() {
                 <span className="max-sm:hidden">Dados</span>
               </button>
               {route.view === "escolha" ? null : (
-                <AreaSwitch current={route.view} area={areaId} className="basis-full xl:hidden" />
+                <AreaSwitch
+                  current={route.view}
+                  area={areaId}
+                  className="max-sm:basis-full xl:hidden"
+                />
               )}
             </header>
           )}
@@ -343,7 +363,17 @@ function Shell() {
           </main>
         </div>
       </div>
-      {quiet ? null : <BottomNav current={route.view} area={areaId} />}
+      {quiet ? null : (
+        <BottomNav
+          current={route.view}
+          area={areaId}
+          onData={() => setDataOpen(true)}
+          onSearch={() => {
+            window.scrollTo({ top: 0 });
+            searchRef.current?.focus();
+          }}
+        />
+      )}
       <Dialog open={dataOpen} onClose={() => setDataOpen(false)} title="Dados: exportar e importar">
         <DataPanel />
       </Dialog>

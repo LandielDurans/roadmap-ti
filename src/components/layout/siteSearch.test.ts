@@ -34,15 +34,15 @@ describe("busca do site inteiro", () => {
     expect(r.slice(12).every((x) => x.area !== "ia")).toBe(true);
   });
 
-  it("mostra a área no rótulo", () => {
+  it("mostra a área e a família no rótulo", () => {
     const r = searchTitles(1)("rede", "ciber");
     expect(r.map((x) => x.hint)).toEqual([
-      "Tópico · Ciber",
-      "Tópico · Hardware",
-      "Tópico · Back-end",
-      "Tópico · Front-end",
-      "Tópico · IA & Claude",
-      "Tópico · Linux",
+      "Tópico · Ciber · Máquinas",
+      "Tópico · Hardware · Máquinas",
+      "Tópico · Back-end · Software",
+      "Tópico · Front-end · Software",
+      "Tópico · IA & Claude · IA",
+      "Tópico · Linux · Máquinas",
     ]);
   });
 
