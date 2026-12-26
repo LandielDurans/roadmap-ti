@@ -1,0 +1,519 @@
+### classe-simples
+public class Main {
+  static class Conta {
+    private final String dono; private double saldo; private static int total = 0;
+    Conta(String dono) { this(dono, 0); }
+    Conta(String dono, double saldo) { this.dono = dono; this.saldo = saldo; total++; }
+    void depositar(double v) { if (v <= 0) throw new IllegalArgumentException("valor inválido: " + v); saldo += v; }
+    boolean sacar(double v) { if (v > saldo) return false; saldo -= v; return true; }
+    double getSaldo() { return saldo; }
+    static int getTotal() { return total; }
+    @Override public String toString() { return "Conta[" + dono + ", " + saldo + "]"; }
+  }
+  public static void main(String[] args) {
+    Conta c = new Conta("Ana"); c.depositar(100); System.out.println(c.sacar(30) + " " + c.sacar(100));
+    System.out.println(c + " " + new Conta("Bia", 5).getSaldo() + " " + Conta.getTotal());
+    Conta d = c; d.depositar(1); System.out.println(c.getSaldo() + " " + (c == d));
+    try { c.depositar(-1); } catch (IllegalArgumentException e) { System.out.println(e.getMessage()); }
+  }
+}
+### varias-classes
+class Animal {
+  protected String nome;
+  Animal(String nome) { this.nome = nome; }
+  String som() { return "..."; }
+  String fala() { return nome + " faz " + som(); }
+}
+class Cachorro extends Animal {
+  Cachorro(String n) { super(n); }
+  @Override String som() { return "au"; }
+}
+class Gato extends Animal {
+  Gato() { super("gato"); }
+  @Override String som() { return super.som() + "miau"; }
+  void arranha() { System.out.println("arranhou"); }
+}
+public class Main {
+  public static void main(String[] args) {
+    Animal[] as = { new Cachorro("Rex"), new Gato(), new Animal("bicho") };
+    for (Animal a : as) System.out.println(a.fala());
+    for (Animal a : as) if (a instanceof Gato g) g.arranha();
+    ((Gato) as[1]).arranha();
+    System.out.println(as[0] instanceof Animal);
+    System.out.println(as[0].getClass().getSimpleName() + " " + as[1].getClass().getName());
+    try { Gato x = (Gato) as[0]; } catch (ClassCastException e) { System.out.println("cce"); }
+  }
+}
+### interfaces
+import java.util.*;
+interface Forma { double area(); default String descreve() { return nome() + " de área " + area(); } String nome(); static Forma quadrado(double l) { return new Retangulo(l, l); } }
+record Circulo(double raio) implements Forma { public double area() { return Math.PI * raio * raio; } public String nome() { return "círculo"; } }
+class Retangulo implements Forma, Comparable<Retangulo> {
+  final double a, b;
+  Retangulo(double a, double b) { this.a = a; this.b = b; }
+  public double area() { return a * b; }
+  public String nome() { return "retângulo"; }
+  public int compareTo(Retangulo o) { return Double.compare(area(), o.area()); }
+}
+public class Main {
+  interface A { default String oi() { return "A"; } }
+  interface B { default String oi() { return "B"; } }
+  static class AB implements A, B { public String oi() { return A.super.oi() + B.super.oi(); } }
+  public static void main(String[] args) {
+    List<Forma> fs = List.of(new Circulo(1), new Retangulo(2, 3), Forma.quadrado(2));
+    for (Forma f : fs) System.out.println(f.descreve());
+    System.out.println(new Retangulo(1, 2).compareTo(new Retangulo(2, 2)));
+    System.out.println(new AB().oi());
+    Retangulo[] rs = { new Retangulo(3, 3), new Retangulo(1, 1) }; Arrays.sort(rs); System.out.println(rs[0].area());
+  }
+}
+### abstrata
+abstract class Funcionario {
+  private final String nome; protected double base;
+  Funcionario(String nome, double base) { this.nome = nome; this.base = base; iniciar(); }
+  abstract double salario();
+  void iniciar() { System.out.println("iniciar base"); }
+  public final String getNome() { return nome; }
+  public String toString() { return String.format("%s: %.2f", nome, salario()); }
+}
+class Gerente extends Funcionario {
+  private double bonus = 10;
+  Gerente(String n) { super(n, 1000); }
+  double salario() { return base * 1.5 + bonus; }
+  @Override void iniciar() { System.out.println("bonus ainda vale " + bonus); }
+}
+public class Main {
+  public static void main(String[] args) {
+    Funcionario f = new Gerente("Lia"); System.out.println(f);
+    Funcionario g = new Funcionario("Zé", 100) { double salario() { return base; } };
+    System.out.println(g + " " + g.getNome());
+  }
+}
+### records
+import java.util.*;
+public class Main {
+  record Ponto(int x, int y) {
+    static final Ponto ORIGEM = new Ponto(0, 0);
+    Ponto { if (x < 0) throw new IllegalArgumentException("x negativo"); }
+    Ponto(int v) { this(v, v); }
+    double distancia(Ponto o) { return Math.sqrt(Math.pow(x - o.x, 2) + Math.pow(y - o.y(), 2)); }
+    Ponto comX(int nx) { return new Ponto(nx, y); }
+  }
+  record Par<A, B>(A a, B b) { }
+  record Misto(byte b, double d, String s, int[] v, char c, boolean z, long l, float f) { }
+  record Vazio() { }
+  public static void main(String[] args) {
+    Ponto p = new Ponto(3, 4);
+    System.out.println(p + " " + p.x() + " " + p.equals(new Ponto(3, 4)) + " " + (p == new Ponto(3, 4)) + " " + p.hashCode());
+    System.out.println(Ponto.ORIGEM.distancia(p) + " " + new Ponto(7) + " " + p.comX(9));
+    System.out.println(new Par<>("a", 1) + " " + new Par<>(null, List.of(1)).hashCode() + " " + new Vazio() + new Vazio().hashCode());
+    Misto m = new Misto((byte) 1, 2.5, "s", null, 'c', true, 1L << 33, 1.5f);
+    System.out.println(m + " " + m.hashCode() + " " + m.equals(new Misto((byte) 1, 2.5, "s", null, 'c', true, 1L << 33, 1.5f)));
+    Set<Ponto> s = new HashSet<>(List.of(p)); System.out.println(s.contains(new Ponto(3, 4)));
+    try { new Ponto(-1, 0); } catch (IllegalArgumentException e) { System.out.println(e.getMessage()); }
+  }
+}
+### enums
+import java.util.*;
+public class Main {
+  enum Nivel { BAIXO, MEDIO, ALTO }
+  enum Planeta {
+    TERRA(5.97e24, 6.37e6), MARTE(6.42e23, 3.39e6);
+    private final double massa, raio;
+    Planeta(double m, double r) { massa = m; raio = r; }
+    double gravidade() { return 6.67e-11 * massa / (raio * raio); }
+  }
+  enum Op {
+    SOMA("+") { int aplica(int a, int b) { return a + b; } },
+    VEZES("*") { int aplica(int a, int b) { return a * b; } };
+    final String s; Op(String s) { this.s = s; }
+    abstract int aplica(int a, int b);
+  }
+  public static void main(String[] args) {
+    System.out.println(Nivel.ALTO + " " + Nivel.ALTO.ordinal() + " " + Nivel.valueOf("MEDIO").name() + " " + Nivel.values().length);
+    System.out.println(Nivel.BAIXO.compareTo(Nivel.ALTO) + " " + (Nivel.BAIXO == Nivel.valueOf("BAIXO")));
+    for (Planeta p : Planeta.values()) System.out.printf("%s %.2f%n", p, p.gravidade());
+    for (Op o : Op.values()) System.out.println(o + o.s + o.aplica(3, 4) + o.getClass() + o.getDeclaringClass());
+    try { Nivel.valueOf("X"); } catch (IllegalArgumentException e) { System.out.println(e.getMessage()); }
+    EnumMap<Nivel, Integer> m = new EnumMap<>(Nivel.class); m.put(Nivel.ALTO, 3); m.put(Nivel.BAIXO, 1); System.out.println(m);
+    Set<Nivel> s = EnumSet.of(Nivel.ALTO, Nivel.BAIXO); System.out.println(s + " " + EnumSet.complementOf(EnumSet.of(Nivel.MEDIO)) + EnumSet.allOf(Nivel.class) + EnumSet.noneOf(Nivel.class));
+    Nivel n = Nivel.MEDIO;
+    switch (n) { case BAIXO: System.out.println("b"); break; case MEDIO: System.out.println("m"); break; default: System.out.println("?"); }
+  }
+}
+### selada-e-padroes
+import java.util.*;
+sealed interface Forma permits Circulo, Quadrado, Triangulo { }
+record Circulo(double r) implements Forma { }
+record Quadrado(double lado) implements Forma { }
+record Triangulo(double b, double h) implements Forma { }
+record Linha(Ponto a, Ponto b) { }
+record Ponto(int x, int y) { }
+public class Main {
+  static double area(Forma f) {
+    return switch (f) {
+      case Circulo c -> Math.PI * c.r() * c.r();
+      case Quadrado(double l) -> l * l;
+      case Triangulo(var b, var h) -> b * h / 2;
+    };
+  }
+  static String diz(Object o) {
+    return switch (o) {
+      case null -> "nulo";
+      case Integer i when i > 10 -> "inteiro grande " + i;
+      case Integer i -> "inteiro " + i;
+      case String s when s.isEmpty() -> "texto vazio";
+      case String s -> "texto " + s.length();
+      case int[] v -> "array de " + v.length;
+      case Linha(Ponto(var x, var y), Ponto b) when x == b.x() -> "vertical em " + x + " de " + y;
+      case Linha l -> "linha";
+      case List<?> l -> "lista " + l.size();
+      default -> o.getClass().getSimpleName();
+    };
+  }
+  public static void main(String[] args) {
+    for (Forma f : List.of(new Circulo(1), new Quadrado(2), new Triangulo(3, 4))) System.out.println(area(f));
+    Object[] os = { null, 5, 50, "", "abc", new int[3], new Linha(new Ponto(1, 2), new Ponto(1, 9)), new Linha(new Ponto(1, 2), new Ponto(3, 9)), List.of(1, 2), 2.5, 'c' };
+    for (Object o : os) System.out.println(diz(o));
+    Object o = new Ponto(4, 5);
+    if (o instanceof Ponto(int x, int y) && x < y) System.out.println(x + y);
+    if (!(o instanceof Ponto p)) return;
+    System.out.println(p.x());
+  }
+}
+### genericos
+import java.util.*;
+import java.util.function.*;
+class Caixa<T> {
+  private T valor;
+  Caixa(T v) { valor = v; }
+  T get() { return valor; }
+  void set(T v) { valor = v; }
+  <R> Caixa<R> map(Function<? super T, ? extends R> f) { return new Caixa<>(f.apply(valor)); }
+  @Override public String toString() { return "Caixa(" + valor + ")"; }
+}
+class Pilha<E> implements Iterable<E> {
+  private final ArrayList<E> itens = new ArrayList<>();
+  void empilha(E e) { itens.add(e); }
+  E desempilha() { if (itens.isEmpty()) throw new RuntimeException("vazia"); return itens.remove(itens.size() - 1); }
+  public Iterator<E> iterator() {
+    return new Iterator<E>() {
+      int i = itens.size();
+      public boolean hasNext() { return i > 0; }
+      public E next() { return itens.get(--i); }
+    };
+  }
+}
+public class Main {
+  static <T extends Comparable<T>> T maior(List<T> xs) { T m = xs.get(0); for (T x : xs) if (x.compareTo(m) > 0) m = x; return m; }
+  static double soma(Collection<? extends Number> xs) { double t = 0; for (Number n : xs) t += n.doubleValue(); return t; }
+  static void enche(List<? super Integer> xs) { for (int i = 0; i < 3; i++) xs.add(i); }
+  @SafeVarargs static <T> List<T> lista(T... xs) { return new ArrayList<>(Arrays.asList(xs)); }
+  public static void main(String[] args) {
+    Caixa<Integer> c = new Caixa<>(5); c.set(c.get() + 1);
+    System.out.println(c + " " + c.map(x -> "n" + x).map(String::length));
+    System.out.println(maior(List.of(3, 9, 4)) + maior(Arrays.asList("b", "z", "a")));
+    System.out.println(soma(List.of(1, 2.5, 3L)));
+    List<Number> ns = new ArrayList<>(); enche(ns); ns.add(2.5); System.out.println(ns);
+    Pilha<String> p = new Pilha<>(); p.empilha("a"); p.empilha("b"); for (String s : p) System.out.print(s); System.out.println(p.desempilha());
+    List<String> l = lista("x", "y"); l.add("z"); System.out.println(l);
+    Map<String, List<Integer>> m = new TreeMap<>(); m.computeIfAbsent("k", k -> new ArrayList<>()).add(1); m.computeIfAbsent("k", k -> new ArrayList<>()).add(2); System.out.println(m);
+  }
+}
+### heranca-e-polimorfismo
+public class Main {
+  static class A {
+    String nome = "campo A";
+    static String est() { return "est A"; }
+    String quem() { return "A"; }
+    String f(Object o) { return "A.Object"; }
+    String chama() { return quem() + priv(); }
+    private String priv() { return "privA"; }
+  }
+  static class B extends A {
+    String nome = "campo B";
+    static String est() { return "est B"; }
+    @Override String quem() { return "B"; }
+    String f(String s) { return "B.String"; }
+    private String priv() { return "privB"; }
+    String pai() { return super.nome + super.quem() + ((A) this).nome; }
+  }
+  static class C extends B { C() { System.out.println("C " + quem()); } }
+  public static void main(String[] args) {
+    A a = new B(); B b = new B();
+    System.out.println(a.nome + " " + b.nome + " " + ((A) b).nome + " " + a.quem() + " " + a.chama());
+    System.out.println(a.f("x") + " " + b.f("x") + " " + b.f(1) + " " + A.est() + " " + B.est());
+    System.out.println(b.pai());
+    new C();
+    Object o = a; System.out.println(o instanceof B ? "sim" : "nao");
+  }
+}
+### internas-e-anonimas
+import java.util.function.*;
+public class Main {
+  private int n = 10;
+  class Interna { int n = 20; int soma() { return n + Main.this.n; } void muda() { Main.this.n++; } }
+  static class Estatica { int v = 1; }
+  interface Saudacao { String dizer(String nome); }
+  int usa() { Interna i = new Interna(); i.muda(); return i.soma(); }
+  Runnable contador() { return new Runnable() { int c = 0; public void run() { c++; n += c; System.out.println(c + " " + n); } }; }
+  public static void main(String[] args) {
+    Main m = new Main(); System.out.println(m.usa());
+    Main.Interna i = m.new Interna(); System.out.println(i.soma());
+    Runnable r = m.contador(); r.run(); r.run();
+    String prefixo = "Olá, ";
+    Saudacao s = new Saudacao() { @Override public String dizer(String nome) { return prefixo + nome; } };
+    System.out.println(s.dizer("Ana"));
+    class Local { String x() { return prefixo + "local"; } }
+    System.out.println(new Local().x());
+    Supplier<Local> f = Local::new; System.out.println(f.get().x());
+    Supplier<Supplier<String>> g = () -> () -> new Local().x() + "!"; System.out.println(g.get().get());
+    System.out.println(new Main.Estatica().v);
+    record R(int a) { int d() { return a * 2; } } enum E { P, Q } interface I { int z(); }
+    I z = () -> 3; System.out.println(new R(4).d() + " " + E.Q + z.z());
+    System.out.println(new Object() { public String toString() { return "anon"; } });
+  }
+}
+### igualdade
+import java.util.*;
+public class Main {
+  static class SemEquals { int id; SemEquals(int id) { this.id = id; } }
+  static class SemHash { int id; SemHash(int id) { this.id = id; } @Override public boolean equals(Object o) { return o instanceof SemHash s && s.id == id; } }
+  static class Certo { final int id; Certo(int id) { this.id = id; }
+    @Override public boolean equals(Object o) { if (this == o) return true; if (o == null || getClass() != o.getClass()) return false; return id == ((Certo) o).id; }
+    @Override public int hashCode() { return Objects.hash(id); } }
+  public static void main(String[] args) {
+    String a = "java", b = "java", c = new String("java"), d = "ja" + "va"; String e = "ja"; String f = e + "va"; final String g = "ja"; String h = g + "va";
+    System.out.println((a == b) + " " + (a == c) + " " + a.equals(c) + " " + (a == d) + " " + (a == f) + " " + (a == h) + " " + (a == f.intern()));
+    System.out.println(new SemEquals(1).equals(new SemEquals(1)) + " " + new SemHash(1).equals(new SemHash(1)) + " " + new Certo(1).equals(new Certo(1)));
+    Set<Certo> s = new HashSet<>(); s.add(new Certo(1)); s.add(new Certo(1)); System.out.println(s.size() + " " + s.contains(new Certo(1)));
+    Set<SemEquals> t = new HashSet<>(); t.add(new SemEquals(1)); t.add(new SemEquals(1)); System.out.println(t.size());
+    List<SemHash> l = List.of(new SemHash(3)); System.out.println(l.contains(new SemHash(3)) + " " + l.indexOf(new SemHash(4)));
+    System.out.println(Objects.equals(null, null) + " " + Objects.equals("a", null) + " " + "a".equals(null) + " " + Objects.hash(1, "a", null) + " " + Objects.hashCode(null));
+    System.out.println("Java".equalsIgnoreCase("jAVA") + " " + List.of(1, 2).equals(Arrays.asList(1, 2)) + " " + Map.of("a", 1).equals(new HashMap<>(Map.of("a", 1))));
+  }
+}
+### excecoes
+import java.util.*;
+public class Main {
+  static class SaldoInsuficiente extends Exception { final double falta; SaldoInsuficiente(double f) { super("faltam " + f); falta = f; } }
+  static void saca(double s, double v) throws SaldoInsuficiente { if (v > s) throw new SaldoInsuficiente(v - s); System.out.println("sacou"); }
+  static int retorno() { try { return 1; } finally { System.out.println("finally"); } }
+  @SuppressWarnings("finally") static int engole() { try { throw new RuntimeException(); } finally { return 2; } }
+  static int muda() { int x = 1; try { return x; } finally { x = 5; } }
+  static class Recurso implements AutoCloseable { final String n; Recurso(String n) { this.n = n; System.out.println("abre " + n); } @Override public void close() { System.out.println("fecha " + n); } }
+  static class Ruim implements AutoCloseable { public void close() throws Exception { throw new Exception("ao fechar"); } }
+  public static void main(String[] args) {
+    try { saca(10, 5); saca(10, 15); System.out.println("nao chega"); } catch (SaldoInsuficiente e) { System.out.println(e.getMessage() + " " + e.falta + " " + e); }
+    System.out.println(retorno() + " " + engole() + " " + muda());
+    try (Recurso a = new Recurso("a"); Recurso b = new Recurso("b")) { System.out.println("usa"); throw new IllegalStateException("erro"); } catch (IllegalStateException e) { System.out.println("pegou " + e.getMessage()); } finally { System.out.println("fim"); }
+    try (Ruim r = new Ruim()) { throw new RuntimeException("corpo"); } catch (Exception e) { System.out.println(e.getMessage() + " suprimida " + e.getSuppressed()[0].getMessage()); }
+    try { Object o = "x"; Integer i = (Integer) o; } catch (ClassCastException | NullPointerException e) { System.out.println(e.getClass().getSimpleName() + ": " + e.getMessage()); }
+    try { try { Integer.parseInt("abc"); } catch (NumberFormatException e) { throw new RuntimeException("embrulhada", e); } } catch (RuntimeException e) { System.out.println(e.getMessage() + " <- " + e.getCause().getMessage() + " " + e.getCause().getClass().getName()); }
+    try { new ArrayList<>(List.of(1)).get(3); } catch (IndexOutOfBoundsException e) { System.out.println(e.getMessage()); }
+    try { "abc".charAt(5); } catch (StringIndexOutOfBoundsException e) { System.out.println(e.getMessage()); }
+    try { "abc".substring(2, 1); } catch (StringIndexOutOfBoundsException e) { System.out.println(e.getMessage()); }
+    try { List.of(1).add(2); } catch (UnsupportedOperationException e) { System.out.println(e.getMessage()); }
+    try { new int[-1].clone(); } catch (NegativeArraySizeException e) { System.out.println(e.getMessage()); }
+    try { Object[] os = new String[1]; os[0] = 1; } catch (ArrayStoreException e) { System.out.println(e.getMessage()); }
+    try { Objects.requireNonNull(null, "faltou"); } catch (NullPointerException e) { System.out.println(e.getMessage()); }
+    try { throw new Error("erro"); } catch (Throwable t) { System.out.println(t); }
+    for (int i = 0; i < 3; i++) { try { if (i == 1) continue; System.out.print(i); } finally { System.out.print("f"); } } System.out.println();
+  }
+}
+### excecao-nao-tratada
+public class Main {
+  static class MinhaException extends RuntimeException { MinhaException(String m, Throwable c) { super(m, c); } }
+  static void a(int n) {
+    if (n == 0) {
+      try { b(null); } catch (NullPointerException e) {
+        throw new MinhaException("falhou aqui", e);
+      }
+    }
+    a(n - 1);
+  }
+  static void b(String s) {
+    System.out.println(s.length());
+  }
+  public static void main(String[] args) {
+    System.out.println("inicio");
+    a(2);
+  }
+}
+### npe-mensagens
+import java.util.*;
+public class Main {
+  static class No { No prox; int v; String nome; int[] arr; No p() { return prox; } }
+  static String nada() { return null; }
+  static No raiz;
+  static void t(Runnable r) { try { r.run(); System.out.println("ok"); } catch (NullPointerException e) { System.out.println(e.getMessage()); } }
+  public static void main(String[] args) {
+    No n = new No(); String s = null; int[] v = null; Integer caixa = null; String[] nomes = new String[2]; Map<String, Integer> m = new HashMap<>();
+    t(() -> n.prox.v = 3);
+    t(() -> System.out.println(n.p().nome));
+    t(() -> System.out.println(nada().length()));
+    t(() -> System.out.println(n.nome.trim()));
+    t(() -> System.out.println(n.arr[0]));
+    t(() -> System.out.println(raiz.v));
+    t(() -> System.out.println(n.arr.length));
+    try { s.length(); } catch (NullPointerException e) { System.out.println(e.getMessage()); }
+    try { v[0] = 1; } catch (NullPointerException e) { System.out.println(e.getMessage()); }
+    try { int x = caixa; } catch (NullPointerException e) { System.out.println(e.getMessage()); }
+    try { System.out.println(nomes[1].length()); } catch (NullPointerException e) { System.out.println(e.getMessage()); }
+    try { int q = m.get("x"); } catch (NullPointerException e) { System.out.println(e.getMessage()); }
+    try { for (int x : v) { } } catch (NullPointerException e) { System.out.println(e.getMessage()); }
+    try { throw null; } catch (NullPointerException e) { System.out.println(e.getMessage()); }
+    try { synchronized (s) { } } catch (NullPointerException e) { System.out.println(e.getMessage()); }
+    List<String> l = null; try { for (String x : l) { } } catch (NullPointerException e) { System.out.println(e.getMessage()); }
+    try { switch (s) { case "a": } } catch (NullPointerException e) { System.out.println(e.getMessage()); }
+  }
+}
+### metodos-de-object
+public class Main {
+  static class P implements Cloneable { int x = 1; int[] v = {1}; @Override public P clone() { try { return (P) super.clone(); } catch (CloneNotSupportedException e) { throw new AssertionError(e); } } }
+  static class Q { @Override protected Object clone() throws CloneNotSupportedException { return super.clone(); } }
+  public static void main(String[] args) throws Exception {
+    P p = new P(); P q = p.clone(); q.x = 2; q.v[0] = 9; System.out.println(p.x + " " + p.v[0] + " " + (p != q));
+    try { new Q().clone(); } catch (CloneNotSupportedException e) { System.out.println(e); }
+    Object o = new Object(); System.out.println(o.equals(o) + " " + (o.hashCode() == o.hashCode()) + " " + o.toString().startsWith("java.lang.Object@"));
+    System.out.println(new P().toString().startsWith("Main$P@") + " " + "x".getClass() + " " + new int[0].getClass().getSimpleName() + " " + Integer.valueOf(1).getClass().getName() + " " + P.class.getSimpleName() + " " + int.class + " " + String[].class.getSimpleName());
+    System.out.println((new int[0].toString().startsWith("[I@")) + " " + new String[0].toString().startsWith("[Ljava.lang.String;@"));
+  }
+}
+### lista-ligada
+public class Main {
+  static class Lista<T> {
+    private class No { T valor; No prox; No(T v) { valor = v; } }
+    private No inicio; private int tamanho;
+    void add(T v) { No n = new No(v); if (inicio == null) inicio = n; else { No a = inicio; while (a.prox != null) a = a.prox; a.prox = n; } tamanho++; }
+    boolean remove(T v) { No ant = null; for (No a = inicio; a != null; ant = a, a = a.prox) if (a.valor.equals(v)) { if (ant == null) inicio = a.prox; else ant.prox = a.prox; tamanho--; return true; } return false; }
+    void inverte() { No ant = null, a = inicio; while (a != null) { No p = a.prox; a.prox = ant; ant = a; a = p; } inicio = ant; }
+    @Override public String toString() { StringBuilder sb = new StringBuilder("["); for (No a = inicio; a != null; a = a.prox) { sb.append(a.valor); if (a.prox != null) sb.append(" -> "); } return sb.append("]").toString(); }
+  }
+  public static void main(String[] args) {
+    Lista<Integer> l = new Lista<>(); for (int i = 0; i < 5; i++) l.add(i * i);
+    System.out.println(l + " " + l.remove(4) + l.remove(7) + " " + l.tamanho); l.inverte(); System.out.println(l);
+  }
+}
+### arvore-binaria
+import java.util.*;
+import java.util.function.Consumer;
+public class Main {
+  static class Arvore<K extends Comparable<? super K>> {
+    private static final class No<K> { final K k; No<K> e, d; No(K k) { this.k = k; } }
+    private No<K> raiz; int n;
+    void insere(K k) { raiz = insere(raiz, k); }
+    private No<K> insere(No<K> no, K k) { if (no == null) { n++; return new No<>(k); } int c = k.compareTo(no.k); if (c < 0) no.e = insere(no.e, k); else if (c > 0) no.d = insere(no.d, k); return no; }
+    void emOrdem(Consumer<? super K> f) { emOrdem(raiz, f); }
+    private void emOrdem(No<K> no, Consumer<? super K> f) { if (no == null) return; emOrdem(no.e, f); f.accept(no.k); emOrdem(no.d, f); }
+    int altura() { return altura(raiz); }
+    private int altura(No<K> no) { return no == null ? 0 : 1 + Math.max(altura(no.e), altura(no.d)); }
+    List<K> largura() { List<K> r = new ArrayList<>(); Queue<No<K>> f = new ArrayDeque<>(); if (raiz != null) f.add(raiz); while (!f.isEmpty()) { No<K> x = f.poll(); r.add(x.k); if (x.e != null) f.add(x.e); if (x.d != null) f.add(x.d); } return r; }
+  }
+  public static void main(String[] args) {
+    Arvore<Integer> a = new Arvore<>(); for (int x : new int[] {50, 30, 70, 20, 40, 60, 80, 30}) a.insere(x);
+    StringJoiner sj = new StringJoiner(", ", "<", ">"); a.emOrdem(x -> sj.add(String.valueOf(x))); System.out.println(sj + " " + a.n + " " + a.altura() + " " + a.largura());
+  }
+}
+### modificadores-e-estaticos
+class Contador { private static int prox = 1; final int id; { id = prox++; } static int criados() { return prox - 1; } static void zera() { prox = 1; } }
+class Config { static final Config UNICA = new Config(); private int acessos; private Config() { } static Config get() { UNICA.acessos++; return UNICA; } int acessos() { return acessos; } }
+public class Main {
+  static final double TAXA = 0.1; static int[] cache = new int[50];
+  static int fib(int n) { if (n < 2) return n; if (cache[n] != 0) return cache[n]; return cache[n] = fib(n - 1) + fib(n - 2); }
+  public static void main(String... args) {
+    new Contador(); Contador c = new Contador(); System.out.println(c.id + " " + Contador.criados());
+    Config.get(); Config.get(); System.out.println(Config.get().acessos() + " " + (Config.get() == Config.UNICA));
+    System.out.println(fib(45) + " " + TAXA * 3); Main m = null; System.out.println(m.TAXA);
+  }
+}
+### encadeamento-e-builder
+import java.util.*;
+public class Main {
+  static class Pedido { private final List<String> itens; private final String cliente; private Pedido(Builder b) { itens = List.copyOf(b.itens); cliente = b.cliente; }
+    static Builder para(String c) { return new Builder(c); }
+    static class Builder { private final List<String> itens = new ArrayList<>(); private final String cliente; Builder(String c) { cliente = c; } Builder item(String i) { itens.add(i); return this; } Pedido fecha() { return new Pedido(this); } }
+    public String toString() { return cliente + itens; } }
+  public static void main(String[] args) { System.out.println(Pedido.para("Ana").item("pão").item("leite").fecha()); }
+}
+### comparavel
+import java.util.*;
+class Pessoa implements Comparable<Pessoa> {
+  String nome; int idade; Pessoa(String n, int i) { nome = n; idade = i; }
+  String getNome() { return nome; } int getIdade() { return idade; }
+  @Override public int compareTo(Pessoa o) { return Integer.compare(idade, o.idade); }
+  @Override public String toString() { return nome + idade; }
+}
+public class Main {
+  public static void main(String[] args) {
+    List<Pessoa> p = new ArrayList<>(List.of(new Pessoa("Bia", 30), new Pessoa("Ana", 25), new Pessoa("Caio", 30), new Pessoa("Duda", 20)));
+    Collections.sort(p); System.out.println(p);
+    p.sort(Comparator.comparing(Pessoa::getNome)); System.out.println(p);
+    p.sort(Comparator.comparingInt(Pessoa::getIdade).reversed().thenComparing(Pessoa::getNome, Comparator.reverseOrder())); System.out.println(p);
+    p.sort(null); System.out.println(p + " " + Collections.max(p) + Collections.min(p, Comparator.comparing(x -> x.nome)));
+    p.sort((a, b) -> b.nome.compareTo(a.nome)); System.out.println(p);
+    List<String> s = Arrays.asList("b", null, "a"); s.sort(Comparator.nullsFirst(Comparator.naturalOrder())); System.out.println(s);
+    TreeSet<Pessoa> t = new TreeSet<>(p); System.out.println(t + " " + t.first());
+  }
+}
+### interface-funcional
+import java.util.function.*;
+public class Main {
+  @FunctionalInterface interface Tri<A, B, C, R> { R apply(A a, B b, C c); }
+  static int executa(IntBinaryOperator op, int a, int b) { return op.applyAsInt(a, b); }
+  static Function<Integer, Integer> somador(int n) { return x -> x + n; }
+  static int conta = 0;
+  public static void main(String[] args) {
+    Tri<Integer, Integer, Integer, Integer> t = (a, b, c) -> a * b + c; System.out.println(t.apply(2, 3, 4));
+    System.out.println(executa((a, b) -> a - b, 9, 4) + " " + executa(Math::max, 9, 4) + " " + executa(Integer::sum, 9, 4));
+    Function<Integer, Integer> f = somador(10), g = x -> x * 2; System.out.println(f.andThen(g).apply(1) + " " + f.compose(g).apply(1) + " " + Function.<Integer>identity().apply(7));
+    Predicate<String> vazio = String::isEmpty; System.out.println(vazio.negate().test("a") + " " + vazio.or(s -> s.length() > 3).test("abcd") + " " + vazio.and(s -> true).test("a") + " " + Predicate.not(vazio).test("") + Predicate.isEqual("a").test("a"));
+    Supplier<String> s = () -> "forn"; Consumer<String> c = x -> System.out.print(x + " "); c.andThen(x -> System.out.println(x.length())).accept(s.get());
+    BiFunction<String, Integer, String> rep = String::repeat; System.out.println(rep.apply("ab", 3)); UnaryOperator<String> up = String::toUpperCase; System.out.println(up.apply("x")); BinaryOperator<Integer> mx = BinaryOperator.maxBy((a, b) -> a - b); System.out.println(mx.apply(3, 8));
+    Runnable r = () -> conta++; r.run(); r.run(); System.out.println(conta);
+    IntPredicate par = n -> n % 2 == 0; ToIntFunction<String> tam = String::length; IntFunction<int[]> arr = int[]::new; System.out.println(par.test(4) + " " + tam.applyAsInt("abc") + " " + arr.apply(3).length);
+    Function<String, Integer> parse = Integer::parseInt; Function<Integer, Function<Integer, Integer>> soma = a -> b -> a + b; System.out.println(parse.apply("12") + soma.apply(1).apply(2));
+    int[] cont = {0}; Runnable q = () -> { for (int i = 0; i < 3; i++) cont[0] += i; }; q.run(); System.out.println(cont[0]);
+  }
+}
+### dispatch-super-interface
+import java.util.*;
+public class Main {
+  interface Nomeavel { String nome(); default String ola() { return "Olá, " + nome(); } }
+  interface Educado extends Nomeavel { @Override default String ola() { return Nomeavel.super.ola() + ", tudo bem?"; } }
+  static class Base { public String nome() { return "base"; } }
+  static class Fim extends Base implements Educado { }
+  static class G<T> { String f(T t) { return "G" + t; } } static class H extends G<Integer> { @Override String f(Integer i) { return "H" + (i + 1); } }
+  public static void main(String[] args) { System.out.println(new Fim().ola()); G<Integer> g = new H(); System.out.println(g.f(1)); List<Nomeavel> l = List.of(new Fim(), () -> "lambda"); for (Nomeavel n : l) System.out.println(n.ola()); }
+}
+### lambda-captura
+import java.util.*;
+import java.util.function.*;
+public class Main {
+  int campo = 1;
+  List<Supplier<Integer>> cria() { List<Supplier<Integer>> l = new ArrayList<>(); for (int i = 0; i < 3; i++) { int k = i; l.add(() -> k * 10 + campo); } for (String s : List.of("a", "bb")) l.add(() -> s.length()); return l; }
+  static class Base { final Supplier<String> s; Base(Supplier<String> s) { this.s = s; } }
+  static class Filha extends Base { Filha(String x) { super(() -> x + "!"); } }
+  static int vezes(int n, IntUnaryOperator f, int x) { for (int i = 0; i < n; i++) x = f.applyAsInt(x); return x; }
+  static IntUnaryOperator fat; 
+  public static void main(String[] args) { Main m = new Main(); var l = m.cria(); m.campo = 5; for (var s : l) System.out.print(s.get() + " "); System.out.println(new Filha("oi").s.get()); System.out.println(vezes(5, x -> x * 2, 1)); fat = n -> n <= 1 ? 1 : n * fat.applyAsInt(n - 1); System.out.println(fat.applyAsInt(10)); }
+}
+### instanceof-e-escopo
+public class Main {
+  static String f(Object o) {
+    if (o instanceof String s && s.length() > 2) return "longo " + s;
+    if (!(o instanceof Integer n)) return "outro";
+    int d = n * 2;
+    return "dobro " + d;
+  }
+  static int g(Object o) { while (!(o instanceof Integer i)) { o = 7; } return i + 1; }
+  public static void main(String[] args) { System.out.println(f("abcd") + f("a") + f(4) + g("x")); Object o = 5; boolean b = o instanceof Integer i && i > 3; System.out.println(b + " " + (o instanceof Integer k ? k + 1 : -1)); Number num = 3.5; System.out.println(num instanceof Double d ? d.intValue() : 0); }
+}
+### yield-e-switch-aninhado
+public class Main {
+  enum T { NUM, SOMA, FIM }
+  static int calc(String s, int a, int b) { return switch (s) { case "+" -> a + b; case "-" -> a - b; case "*" -> { int r = 0; for (int i = 0; i < b; i++) r += a; yield r; } case "/" -> { if (b == 0) throw new ArithmeticException("divisão por zero"); yield a / b; } default -> throw new IllegalArgumentException("operador " + s); }; }
+  public static void main(String[] args) { System.out.println(calc("+", 2, 3) + " " + calc("*", 4, 5) + " " + calc("/", 9, 2)); try { calc("/", 1, 0); } catch (ArithmeticException e) { System.out.println(e.getMessage()); } try { calc("%", 1, 1); } catch (IllegalArgumentException e) { System.out.println(e.getMessage()); }
+    T t = T.SOMA; int n = 2; String r = switch (t) { case NUM -> "num"; case SOMA -> switch (n) { case 1 -> "um"; case 2 -> "dois"; default -> "n"; }; case FIM -> "fim"; }; System.out.println(r);
+    long total = 0; for (int i = 0; i < 5; i++) total += switch (i % 3) { case 0 -> 1L; case 1 -> 10; default -> 100; }; System.out.println(total); }
+}
