@@ -202,9 +202,8 @@ export const lesson: Lesson = {
                 hint: "Leia o arquivo com `cat ~/kernel.txt`. Apareceu a palavra `Linux`, ou mais do que a versão? Falta o `-r`, ou sobra outra letra.",
               },
               {
-                name: "`sistema.txt` tem a identificação da distribuição",
-                check:
-                  "grep -qx 'ID=ubuntu' /home/ana/sistema.txt && grep -q '^VERSION_ID=' /home/ana/sistema.txt && grep -q '^ID_LIKE=' /home/ana/sistema.txt",
+                name: "`sistema.txt` tem o conteúdo inteiro de `/etc/os-release`",
+                check: '[ "$(cat /home/ana/sistema.txt)" = "$(cat /etc/os-release)" ]',
                 hint: "O comando que mostra o arquivo na tela é o mesmo. Acrescente `>` e o destino no fim da linha.",
               },
             ],
@@ -375,7 +374,7 @@ export const lesson: Lesson = {
         },
         {
           k: "texto",
-          text: "LTS quer dizer suporte de longo prazo. Versão de ciclo longo muda pouco e dura anos, o que combina com servidor. Ciclo curto e lançamento contínuo trazem programas mais novos, e cobram atualização frequente. Datas mudam, então abra a página oficial de ciclo de vida antes de instalar; os endereços estão nos recursos deste tópico. O Rocky e o AlmaLinux ainda escrevem a data no próprio `/etc/os-release`, na linha `SUPPORT_END`.",
+          text: "LTS quer dizer suporte de longo prazo. Versão de ciclo longo muda pouco e dura anos, o que combina com servidor. Ciclo curto e lançamento contínuo trazem programas mais novos, e cobram atualização frequente. Datas mudam, então abra a página oficial de ciclo de vida antes de instalar; os endereços estão nos recursos deste tópico. O Rocky ainda escreve a data no próprio `/etc/os-release`, na linha `SUPPORT_END`.",
         },
         {
           k: "aviso",
@@ -541,62 +540,47 @@ export const lesson: Lesson = {
     },
   ],
   challenge: {
-    kind: "texto",
+    kind: "lacunas",
     id: "duas-recomendacoes",
     title: "Duas recomendações por escrito",
     level: "desafio",
     prompt:
-      "Duas pessoas pedem a sua indicação. As candidatas são Debian 13, Ubuntu 26.04 LTS, AlmaLinux 9, Rocky Linux 10 e Fedora, com as datas da tabela do capítulo 4.\n- Uma clínica: servidor que entra no ar em julho de 2027 e fica até 30 de junho de 2032, sem trocar de versão e sem contratar suporte extra.\n- Um estudante: notebook pessoal, quer os programas mais recentes e aceita trocar de versão todo ano.\nResponda em seis linhas, cada uma começando pelo nome:\n- `Clínica:` a distribuição e a versão.\n- `Correções até:` a data dela.\n- `Instala com:` o comando que instala programas nela.\n- `Descartada:` uma candidata que não serve à clínica, com a data ou o prazo que a elimina.\n- `Estudante:` a distribuição.\n- `Em troca:` o que o estudante vai ter de fazer por causa dessa escolha.",
-    starter:
-      "Clínica: a que todo mundo usa\nCorreções até:\nInstala com:\nDescartada:\nEstudante:\nEm troca:",
-    rules: [
+      "Duas pessoas pedem a sua indicação. As candidatas são Debian 13, Ubuntu 26.04 LTS, AlmaLinux 9, Rocky Linux 10 e Fedora, com as datas da tabela do capítulo 4.\n- Uma clínica: servidor que entra no ar em julho de 2027 e fica até 30 de junho de 2032, sem trocar de versão e sem contratar suporte extra.\n- Um estudante: notebook pessoal, quer os programas mais recentes e aceita trocar de versão todo ano.\nComplete a resposta que você vai mandar. Copie os nomes da lista, com o número quando houver, e escreva a data só com o ano.",
+    lang: "texto",
+    template:
+      "Para a clínica\nInstale: {{1}}\nAs correções vão até o ano de: {{2}}\nPrograma novo entra com: sudo {{3}} install\nEvite, por um mês de diferença: {{4}}\nDepois me mande a saída de: cat {{5}}\n\nPara o estudante\nInstale: {{6}}\nMeses de correção em cada versão, mais ou menos: {{7}}",
+    blanks: [
       {
-        name: "Clínica: a escolha cobre até 30 de junho de 2032",
-        must: ["^[\\W\\d]{0,8}cl[íi]nica[\\s*]*:\\D*(rocky|alma|rhel|red hat)\\D{0,25}10\\b"],
-        fix: "Compare a data de cada candidata com 30 de junho de 2032. Uma delas perde por um mês. Escreva o nome e o número da versão.",
-      },
-      {
-        name: "Correções até: a data da escolhida",
-        must: ["^[\\W\\d]{0,8}corre[çc][õo]es at[ée][\\s*]*:.*2035"],
-        fix: "Copie da tabela do capítulo 4 a data da versão que você escolheu para a clínica.",
-      },
-      {
-        name: "Instala com: o comando da família da escolhida",
-        must: ["^[\\W\\d]{0,8}instala com[\\s*]*:.*\\bdnf\\b"],
-        mustNot: [
-          "^[\\W\\d]{0,8}instala com[\\s*]*:.*(?<!(?:n[ãa]o|nunca|sem|em vez d[eo]|no lugar d[eo])\\W{1,3}(?:(?:é|com|o|usa|use)\\W{1,3})?)\\bapt\\b",
+        accept: [
+          "Rocky Linux 10",
+          "Rocky 10",
+          "RockyLinux 10",
+          "Rocky Linux versão 10",
+          "Rocky Linux 10.3",
+          "Rocky Linux (10)",
         ],
-        fix: "A que família pertence a distribuição da clínica? O comando está na tabela do capítulo 3.",
+        ignoreCase: true,
       },
+      { accept: ["2035", "maio de 2035", "31 de maio de 2035"], ignoreCase: true },
+      { accept: ["dnf", "yum"], ignoreCase: true },
       {
-        name: "Descartada: uma candidata e o prazo que a elimina",
-        must: [
-          "^[\\W\\d]{0,8}descartada[\\s*]*:(?:(?=.*debian)(?=.*20(?:28|30))|(?=.*ubuntu)(?=.*2031)|(?=.*alma)(?=.*2032)|(?=.*fedora)(?=.*(?:m[eê]s|\\bano|\\b13\\b|treze)))",
-        ],
-        fix: "Na mesma linha entram o nome da candidata e a data, ou o prazo, em que as correções dela acabam.",
+        accept: ["AlmaLinux 9", "Alma Linux 9", "Alma 9", "AlmaLinux", "Alma Linux"],
+        ignoreCase: true,
       },
+      { accept: ["/etc/os-release", "/usr/lib/os-release"] },
       {
-        name: "Estudante: a candidata de ciclo curto",
-        must: ["^[\\W\\d]{0,8}estudante[\\s*]*:.*fedora"],
-        fix: "Qual candidata lança versão nova a cada seis meses?",
+        accept: ["Fedora", "Fedora Linux", "Fedora Workstation", "o Fedora"],
+        ignoreCase: true,
       },
-      {
-        name: "Em troca: o que essa escolha cobra",
-        must: [
-          "^[\\W\\d]{0,8}em troca[\\s*]*:(?=.{25,}).*(vers|atuali|troc|reinstal|suport|corre[çc]|migra|upgrade)",
-        ],
-        fix: "Diga o que ele precisa fazer, e de quanto em quanto tempo, para não ficar sem correção.",
-      },
+      { accept: ["13", "treze", "uns 13", "cerca de 13", "13 meses"], ignoreCase: true },
     ],
-    model:
-      "Clínica: Rocky Linux 10\nCorreções até: 31 de maio de 2035\nInstala com: dnf install\nDescartada: AlmaLinux 9, porque as correções acabam em 31 de maio de 2032, um mês antes do servidor parar\nEstudante: Fedora, na versão mais nova\nEm troca: precisa passar para a versão seguinte cerca de uma vez por ano, senão fica sem correção de segurança",
     hints: [
       "Comece pela clínica e risque toda candidata cuja data vem antes de 30 de junho de 2032.",
-      "O Debian 13 para em 2030, o Ubuntu 26.04 em 2031 e o AlmaLinux 9 em maio de 2032. Sobra uma.",
-      "O estudante aceita trocar todo ano e quer programas novos: é o perfil do ciclo curto. O que acontece se ele esquecer de trocar?",
+      "O Debian 13 para em 2030, o Ubuntu 26.04 em 2031 e o AlmaLinux 9 em maio de 2032. Sobra uma, da família Red Hat.",
+      "O estudante aceita trocar todo ano e quer programas novos: qual candidata lança versão a cada seis meses?",
     ],
     explain:
-      "A plataforma confere a forma e os dados da tabela; o argumento é seu. Num caso real faltaria uma pergunta à clínica: quem vai cuidar da máquina conhece `apt` ou `dnf`? Se a equipe só conhece `apt`, um Debian com a troca de versão marcada no contrato pode ser a escolha melhor. E, antes de entregar, abra a página oficial e confira a data: a tabela desta aula tem mês e ano de conferência por isso.",
+      "A conta com datas é a parte que tem resposta certa. Num caso real faltaria uma pergunta à clínica: quem vai cuidar da máquina conhece `apt` ou `dnf`? Se a equipe só conhece `apt`, um Debian com a troca de versão marcada no contrato pode ser a escolha melhor. Ao estudante, diga também o preço da escolha: se ele esquecer de trocar, a próxima falha fica aberta. E, antes de entregar, abra a página oficial e confira a data: a tabela desta aula tem mês e ano de conferência por isso.",
   },
   recap: [
     "O kernel controla o hardware, e os programas pedem o que precisam por chamadas de sistema. `uname -r` mostra a versão dele.",
