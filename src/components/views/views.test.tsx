@@ -14,6 +14,16 @@ async function go(hash: string) {
   });
 }
 
+/** Página do tópico aberto. A lista de onde a pessoa veio continua montada, escondida. */
+const topicPage = async () => {
+  const title = await waitFor(() => {
+    const h1 = screen.getByRole("heading", { level: 1 });
+    expect(h1.closest("article.aula")).not.toBeNull();
+    return h1;
+  });
+  return { page: title.closest("article") as HTMLElement, title };
+};
+
 beforeEach(() => {
   vi.restoreAllMocks();
   localStorage.clear();
@@ -113,8 +123,8 @@ describe("views", () => {
     if (!topic) return; // conteúdo da área ainda vazio
     render(<App />);
     await go(`#topico-${topic.id}`);
-    const dialog = await screen.findByRole("dialog");
-    await user.click(within(dialog).getAllByRole("checkbox")[0] as HTMLElement);
+    const { page } = await topicPage();
+    await user.click(within(page).getAllByRole("checkbox")[0] as HTMLElement);
     await go("#inicio");
     const heading = await screen.findByText("Continuar de onde parei");
     const section = heading.closest("section") as HTMLElement;
@@ -348,7 +358,7 @@ describe("views", () => {
     expect(errors).not.toHaveBeenCalled();
   });
 
-  it("drawer do tópico mostra <stdint.h> como texto e devolve o foco à parada do mapa", async () => {
+  it("página do tópico mostra <stdint.h> como texto e, na volta, o foco está na parada do mapa", async () => {
     const user = userEvent.setup();
     render(<App />);
     await go("#roadmap");
@@ -359,17 +369,19 @@ describe("views", () => {
     card?.focus();
     await user.keyboard("{Enter}");
     await go("#topico-c-para-embarcados");
-    const dialog = await screen.findByRole("dialog");
-    expect(within(dialog).getAllByText("<stdint.h>").length).toBeGreaterThan(0);
-    expect(dialog.querySelector("h2")).toHaveFocus();
+    const { page, title } = await topicPage();
+    expect(within(page).getAllByText("<stdint.h>").length).toBeGreaterThan(0);
+    expect(title).toHaveFocus();
+    expect(document.title).toContain("C moderna para embarcados");
+    expect(card).not.toBeVisible();
     // marcar um subtópico muda o status para "Em andamento"
-    await user.click(within(dialog).getAllByRole("checkbox")[0] as HTMLElement);
-    expect(within(dialog).getByRole("radio", { name: /Em andamento/ })).toHaveAttribute(
+    await user.click(within(page).getAllByRole("checkbox")[0] as HTMLElement);
+    expect(within(page).getByRole("radio", { name: /Em andamento/ })).toHaveAttribute(
       "aria-checked",
       "true",
     );
-    await user.click(within(dialog).getByRole("button", { name: "Fechar tópico" }));
-    await waitFor(() => expect(window.location.hash).toBe("#hardware-roadmap"));
+    await user.click(within(page).getByRole("link", { name: "Roadmap" }));
+    await waitFor(() => expect(window.location.hash).toMatch(/^#(hardware-)?roadmap$/));
     await waitFor(() =>
       expect(document.activeElement?.getAttribute("href")).toBe("#topico-c-para-embarcados"),
     );
@@ -380,8 +392,8 @@ describe("views", () => {
     render(<App />);
     await waitFor(() => expect(document.documentElement.dataset.hydrated).toBe("true"));
     await go("#topico-c-para-embarcados");
-    const dialog = await screen.findByRole("dialog");
-    await user.type(within(dialog).getByLabelText("Minhas anotações"), "nota rapida");
+    const { page } = await topicPage();
+    await user.type(within(page).getByLabelText("Minhas anotações"), "nota rapida");
     // sem esperar nenhum debounce: a aba é fechada/oculta imediatamente
     act(() => {
       window.dispatchEvent(new Event("pagehide"));
@@ -420,8 +432,8 @@ describe("views", () => {
     });
     render(<App />);
     await go("#topico-c-para-embarcados");
-    const dialog = await screen.findByRole("dialog");
-    await user.click(within(dialog).getByRole("button", { name: "Copiar prompt" }));
+    const { page } = await topicPage();
+    await user.click(within(page).getByRole("button", { name: "Copiar prompt" }));
     const area = await screen.findByLabelText("Texto para copiar");
     expect((area as HTMLTextAreaElement).value.length).toBeGreaterThan(20);
   });
@@ -548,7 +560,8 @@ describe("cursos e certificações em Carreira", () => {
         .map((a) => a.getAttribute("href")),
     ).toEqual(topicIds.map((id) => `#topico-${id}`));
     await go(`#topico-${topicIds[0]}`);
-    expect(await screen.findByRole("dialog")).toBeInTheDocument();
+    const { page: article } = await topicPage();
+    expect(article).toBeVisible();
   });
 
   it("filtra por custo, idioma e nível, diz quantos sobraram e limpa", async () => {
