@@ -1,0 +1,124 @@
+"use client";
+// Voltar do navegador devolve a pessoa ao mesmo ponto da lista (ou da aula), com o foco no link que
+// ela abriu. Um clique em link é navegação nova e começa do topo.
+import { useEffect, useMemo, useRef } from "react";
+
+export interface Place {
+  y: number;
+  el: HTMLElement | null;
+}
+
+const hashNow = () => {
+  try {
+    return window.location.hash;
+  } catch {
+    return "";
+  }
+};
+const focused = () =>
+  document.activeElement instanceof HTMLElement ? document.activeElement : null;
+
+const HOLD_MS = 150;
+const TAKEOVER = ["wheel", "touchstart", "pointerdown", "keydown"] as const;
+
+/**
+ * Leva a rolagem a `y` e a segura por alguns quadros. Ao reaparecer, uma tela escondida refaz os
+ * efeitos de quando abriu (o mapa, por exemplo, rola até o painel da fase) e tiraria a pessoa do
+ * lugar. Qualquer gesto dela encerra na hora. Devolve como desistir.
+ */
+export function holdScroll(y: number): () => void {
+  window.scrollTo({ top: y });
+  if (y <= 0) return () => {};
+  const until = performance.now() + HOLD_MS;
+  let frame = 0;
+  let held = true;
+  const stop = () => {
+    held = false;
+    cancelAnimationFrame(frame);
+    for (const t of TAKEOVER) window.removeEventListener(t, stop, true);
+  };
+  const again = () => {
+    if (Math.abs(window.scrollY - y) > 1) window.scrollTo({ top: y });
+    if (performance.now() > until) stop();
+    else frame = requestAnimationFrame(again);
+  };
+  for (const t of TAKEOVER) window.addEventListener(t, stop, { capture: true, passive: true });
+  // Depois dos efeitos da tela: no mesmo quadro, a nossa rolagem é a última e nada pisca.
+  queueMicrotask(() => {
+    if (held) frame = requestAnimationFrame(again);
+  });
+  return stop;
+}
+
+export interface ScrollMemory {
+  /** Lugar a devolver depois da última troca de tela; consome o valor. */
+  take(): Place | null;
+  /** A próxima ida a este hash é navegação nova (busca, botão). */
+  visit(hash: string): void;
+  /**
+   * A próxima troca é uma volta, mesmo que tenha começado num clique. `to` pode ser outro endereço da
+   * mesma tela (`#roadmap` e `#hardware-roadmap`): o lugar guardado vale para os dois.
+   */
+  goingBack(from: string, to: string): void;
+}
+
+export function useScrollMemory(): ScrollMemory {
+  const saved = useRef(new Map<string, Place>());
+  const pending = useRef<{ hash: string; el: HTMLElement | null } | null>(null);
+  const restore = useRef<Place | null>(null);
+  const sync = useRef<() => void>(() => {});
+
+  useEffect(() => {
+    let here = hashNow();
+    let y = window.scrollY;
+    // Guardada a cada rolagem: na volta, o navegador já mexeu na página quando o evento chega.
+    const onScroll = () => {
+      if (hashNow() === here) y = window.scrollY;
+    };
+    const onClick = (e: MouseEvent) => {
+      const a = e.target instanceof Element ? e.target.closest<HTMLElement>('a[href^="#"]') : null;
+      pending.current = a ? { hash: a.getAttribute("href") ?? "", el: a } : null;
+    };
+    // O roteador lê o hash a cada renderização, então a tela pode trocar antes de `hashchange`:
+    // `take` também chama esta conferência, que só age uma vez por endereço.
+    const onHash = () => {
+      const now = hashNow();
+      if (now === here) return;
+      const nav = pending.current;
+      pending.current = null;
+      saved.current.set(here, { y, el: nav?.el ?? focused() });
+      restore.current = nav?.hash === now ? null : (saved.current.get(now) ?? null);
+      here = now;
+      y = 0;
+    };
+    sync.current = onHash;
+    window.addEventListener("scroll", onScroll, { passive: true });
+    document.addEventListener("click", onClick, true);
+    window.addEventListener("hashchange", onHash, true);
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      document.removeEventListener("click", onClick, true);
+      window.removeEventListener("hashchange", onHash, true);
+    };
+  }, []);
+
+  return useMemo(
+    () => ({
+      take() {
+        sync.current();
+        const place = restore.current;
+        restore.current = null;
+        return place;
+      },
+      visit(hash) {
+        pending.current = { hash: hash.startsWith("#") ? hash : `#${hash}`, el: focused() };
+      },
+      goingBack(from, to) {
+        pending.current = null;
+        const place = saved.current.get(from);
+        if (place) saved.current.set(to, place);
+      },
+    }),
+    [],
+  );
+}
