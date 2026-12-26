@@ -75,7 +75,7 @@ async function solved(card, e) {
 }
 
 /** Digita a solução na linha de comando e espera cada comando terminar. */
-async function useTerminal(page, card, e) {
+async function runTerminal(page, card, e) {
   const line = card.getByRole("textbox", { name: /^(Linha de comando|Continuação do comando)/ });
   await line.waitFor({ timeout: 20_000 });
   if ((await card.getByText("Resolvido").count()) > 0) return "já começa resolvido";
@@ -101,7 +101,7 @@ async function solve(page, e) {
     .filter({ has: page.getByRole("heading", { name: title, exact: true }) })
     .first();
   await card.scrollIntoViewIfNeeded({ timeout: 10_000 });
-  if (e.kind === "terminal") return useTerminal(page, card, e);
+  if (e.kind === "terminal") return runTerminal(page, card, e);
   await card.locator(".cm-content:visible").first().waitFor({ timeout: 20_000 });
   const before = await verify(card);
   if (/^Tudo certo/.test(before)) return "o ponto de partida já passa";

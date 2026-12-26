@@ -56,7 +56,11 @@ for (const f of files) {
     check(files.includes(ref), `${f}: referência a arquivo ausente: ${ref}`);
   }
 }
-check(!files.some((f) => /(^|\/)(404|_not-found)/.test(f)), "páginas 404/_not-found no pacote");
+// O nome de um chunk é sorteado e pode começar com "404": só conta a página inteira.
+check(
+  !files.some((f) => /(^|\/)(404|_not-found)(\.html)?(\/|$)/.test(f)),
+  "páginas 404/_not-found no pacote",
+);
 check(!files.some((f) => f.endsWith(".txt")), "payload RSC .txt no pacote");
 
 // ---------- 2) determinismo e idempotência ----------
