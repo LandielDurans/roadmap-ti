@@ -1,14 +1,16 @@
 import type { Lesson } from "@/domain/lesson";
 
-// Conferido por execução: C e C++ com clang para cortex-m4 (-Os), saída do exemplo de RAII com g++,
-// erros e tamanho do firmware com o rustc oficial para thumbv7em-none-eabihf (cortex-m 0.7,
+// Conferido por execução: C e C++ com clang e com o gcc da Arm (15.2) para cortex-m4 (-Os), saída do
+// exemplo de RAII com g++, `[[nodiscard]]` com g++ e clang++ em C++17, 20 e 23 (na classe só o
+// clang++ avisa; no construtor, os dois), medida de pino.cpp com e sem exceções. Os dois arquivos do desafio compilam sem aviso. Erros e
+// tamanho do firmware com o rustc oficial para thumbv7em-none-eabihf (cortex-m 0.7,
 // cortex-m-rt 0.7, critical-section 1). Ecossistema: Embedded Rust Book, livros do Embassy, do RTIC
 // e do defmt, docs.rs (embedded-hal, critical-section, svd2rust) e documentação do probe-rs.
 export const lesson: Lesson = {
   topicId: "cpp-embarcado-e-rust",
   opening:
     "O aparelho funciona até alguém tentar gastar mais do que tem. A partir daí o LED congela, o relógio para e o botão não responde. A função que recusa o pedido tem um `return false;` no lugar certo e com o valor certo. Só que, três linhas antes, ela tinha desligado as interrupções.",
-  goal: "No fim você resolve esse defeito em C, vê C++ e Rust o tornarem difícil de escrever, mede quanto cada recurso custa em bytes e lê um projeto embarcado nas duas linguagens sabendo onde procurar.",
+  goal: "No fim você conserta esse defeito em C, escreve à mão o que o `virtual` do C++ gera, controla a posse de um bloco de memória como Rust faria e revisa um driver em C++ e em Rust, apontando a linha de cada defeito.",
   chapters: [
     {
       id: "o-return-no-meio",
@@ -27,8 +29,17 @@ export const lesson: Lesson = {
             id: "o-led-que-congela",
             title: "O LED que congela",
             prompt:
-              "O TIM2 inverte o LED em PA5 a cada 10 ms. Aos 50 ms, o `main` pede um valor maior que o saldo, e o LED para. Conserte `saca` para que ela devolva as interrupções ao estado em que as encontrou, em todas as saídas. Ela também é chamada de dentro de outra seção crítica.",
+              "O TIM2 inverte o LED em PA5 a cada 10 ms. Aos 50 ms, o `main` pede um valor maior que o saldo, e o LED para. Conserte `saca` para que ela devolva as interrupções ao estado em que as encontrou, em todas as saídas. O teste do saldo e a subtração continuam protegidos, com as interrupções desligadas. Ela também é chamada de dentro de outra seção crítica.",
             level: "aquecimento",
+            setup: `#include <fsk32.h>
+static uint32_t cortes_;
+static uint32_t corta_(uint32_t v) {
+    cortes_ += v & 1u;
+    return v;
+}
+#define __disable_irq() (corta_(1u), (__disable_irq)())
+#define __set_PRIMASK(v) (__set_PRIMASK)(corta_(v))
+`,
             board: { durationMs: 200 },
             starter: `#include <fsk32.h>
 #include <stdbool.h>
@@ -134,9 +145,32 @@ int main(void) {
                 hint: "`__enable_irq()` liga sempre. Guarde o `PRIMASK` na entrada e restaure na saída.",
               },
               {
+                name: "e continua desligado também quando ela recusa",
+                expr: "({ __disable_irq(); saca(1000); int r = __get_PRIMASK(); __enable_irq(); r; })",
+                expect: "1",
+                hint: "São duas saídas. As duas restauram o que estava antes.",
+              },
+              {
+                name: "fora dela, volta ligado nas duas saídas",
+                expr: "({ saca(1); int a = __get_PRIMASK(); saca(1000); a + __get_PRIMASK(); })",
+                expect: "0",
+              },
+              {
+                name: "a conta é feita com as interrupções desligadas",
+                expr: "({ cortes_ = 0; saca(1); cortes_ > 0; })",
+                expect: "1",
+                hint: "Tirar o `__disable_irq()` acaba com o sintoma e abre uma corrida: a interrupção pode entrar entre o teste e a subtração.",
+              },
+              {
                 name: "a recusa não mexe no saldo",
                 expr: "({ int antes = saldo; bool r = saca(1000); r == false && saldo == antes; })",
                 expect: "1",
+              },
+              {
+                name: "o saldo inteiro pode ser sacado",
+                expr: "({ saldo = 20; bool r = saca(20); r == true && saldo == 0; })",
+                expect: "1",
+                hint: "Só se recusa o que passa do saldo.",
               },
             ],
             hints: [
@@ -148,13 +182,21 @@ int main(void) {
           },
         },
         {
+          k: "aviso",
+          tone: "na-pratica",
+          title: "C++ e Rust rodam na sua máquina, e não aqui",
+          text: "A plataforma só compila C. Nos trechos em C++ e em Rust desta aula você lê, prevê e revisa. Para rodar os que não dependem de placa, salve o trecho como `trava.cpp` e use `g++ -std=c++20 -Wall trava.cpp -o trava`. Em Rust, crie um projeto com `cargo new` e rode `cargo check`: é o suficiente para ver o compilador recusar um erro de posse.",
+        },
+        {
           k: "codigo",
           lang: "texto",
           title: "O mesmo par em C++",
-          code: `class SecaoCritica {
-    uint32_t antes_;
+          code: `#include <cstdint>
+
+class SecaoCritica {
+    std::uint32_t antes_;
 public:
-    SecaoCritica() : antes_(__get_PRIMASK()) { __disable_irq(); }
+    [[nodiscard]] SecaoCritica() : antes_(__get_PRIMASK()) { __disable_irq(); }
     ~SecaoCritica() { __set_PRIMASK(antes_); }
     SecaoCritica(const SecaoCritica &) = delete;
     SecaoCritica &operator=(const SecaoCritica &) = delete;
@@ -167,12 +209,15 @@ bool saca(int valor) {
     return true;
 }`,
           notes: [
-            { from: 4, text: "O construtor roda quando a variável nasce." },
             {
-              from: 5,
+              from: 6,
+              text: "O construtor roda quando a variável nasce. O `[[nodiscard]]` faz o compilador avisar se alguém criar o objeto sem dar nome a ele.",
+            },
+            {
+              from: 7,
               text: "O destrutor roda quando ela sai de escopo, por qualquer `return`.",
             },
-            { from: 6, to: 7, text: "Proíbe a cópia: duas cópias restaurariam duas vezes." },
+            { from: 8, to: 9, text: "Proíbe a cópia: duas cópias restaurariam duas vezes." },
           ],
         },
         {
@@ -192,7 +237,9 @@ bool saca(int valor) {
             prompt: "Escreva o que este programa em C++ imprime, linha por linha.",
             level: "aquecimento",
             lang: "texto",
-            code: `struct Trava {
+            code: `#include <cstdio>
+
+struct Trava {
     Trava()  { puts("desliga"); }
     ~Trava() { puts("religa"); }
 };
@@ -220,7 +267,7 @@ int main() {
               "São seis linhas. O destrutor é a última coisa de cada chamada, com ou sem recusa.",
             ],
             explain:
-              "Uma armadilha comum: escrever `SecaoCritica();` sem dar nome. O objeto nasce e morre na mesma linha, e o resto da função roda sem proteção. Marque a classe com `[[nodiscard]]` e o compilador avisa em C++ recente.",
+              "Uma armadilha comum: escrever `SecaoCritica();` sem dar nome. O objeto nasce e morre na mesma linha, e o resto da função roda sem proteção. É para isso o `[[nodiscard]]` no construtor. Na classe inteira ele não basta: testado de C++17 a C++23, o `g++` ficou calado e só o `clang++` avisou.",
           },
         },
       ],
@@ -260,7 +307,46 @@ int main() {
         },
         {
           k: "texto",
-          text: "O template também cobra: vinte tipos diferentes podem virar vinte cópias da mesma função. Por isso se mede. Compile as duas versões com as mesmas opções, rode `size` em cada uma e abra o assembly no Compiler Explorer. Um número de fórum, com outro compilador e outras opções, não vale para o seu projeto.",
+          text: "O template também cobra: vinte tipos diferentes podem virar vinte cópias da mesma função. Por isso se mede, com o seu compilador e as suas opções. Estes são os dois arquivos da comparação acima, para você repetir em casa:",
+        },
+        {
+          k: "codigo",
+          lang: "texto",
+          title: "pino.cpp e pino.c",
+          code: `// pino.cpp
+#include <cstdint>
+template <std::uintptr_t Base, unsigned Bit>
+struct Pino {
+    static_assert(Bit < 16);
+    static void liga() {
+        *reinterpret_cast<volatile std::uint32_t *>(Base + 0x18) = 1u << Bit;
+    }
+};
+using Led = Pino<0x40020000, 5>;
+extern "C" void liga() { Led::liga(); }
+
+// pino.c
+#include <stdint.h>
+#define GPIOA_BSRR (*(volatile uint32_t *)0x40020018)
+void liga(void) { GPIOA_BSRR = 1u << 5; }`,
+        },
+        {
+          k: "terminal",
+          title: "Na sua máquina, com a toolchain da Arm",
+          lines: [
+            { cmd: 'OP="-mcpu=cortex-m4 -mthumb -Os"' },
+            { cmd: "arm-none-eabi-g++ $OP -c pino.cpp -o cpp.o" },
+            { cmd: "arm-none-eabi-g++ $OP -fno-exceptions -c pino.cpp -o cpp-sem.o" },
+            { cmd: "arm-none-eabi-gcc $OP -c pino.c -o c.o" },
+            { cmd: "arm-none-eabi-size cpp.o cpp-sem.o c.o" },
+            {
+              out: "   text\t   data\t    bss\t    dec\t    hex\tfilename\n     20\t      0\t      0\t     20\t     14\tcpp.o\n     12\t      0\t      0\t     12\t      c\tcpp-sem.o\n     12\t      0\t      0\t     12\t      c\tc.o",
+            },
+          ],
+        },
+        {
+          k: "texto",
+          text: "O template saiu de graça: com `-fno-exceptions`, os 12 bytes do C. Os 8 a mais da primeira medida são a entrada da função na tabela de exceções, a seção `.ARM.exidx`, que o `g++` escreve mesmo sem nenhum `throw` no arquivo. É o tipo de custo que só a medida mostra.",
         },
         {
           k: "tabela",
@@ -291,7 +377,9 @@ int main() {
           k: "codigo",
           lang: "texto",
           title: "Nada aqui aloca memória",
-          code: `constexpr uint32_t divisor(uint32_t clock, uint32_t baud) {
+          code: `#include <array>      // e <cstdint>, <optional>, <span>
+
+constexpr std::uint32_t divisor(std::uint32_t clock, std::uint32_t baud) {
     return (clock + baud / 2) / baud;
 }
 static_assert(divisor(16'000'000, 115'200) == 139, "confira o clock");
@@ -306,12 +394,12 @@ std::optional<int> media(std::span<const int> amostras) {
 std::array<int, 4> leituras{10, 20, 30, 40};
 auto m = media(leituras);`,
           notes: [
-            { from: 4, text: "Conferido pelo compilador. Não gera código." },
+            { from: 6, text: "Conferido pelo compilador. Não gera código." },
             {
-              from: 6,
+              from: 8,
               text: "`span` é ponteiro e tamanho juntos. `optional` obriga quem chama a lembrar que pode não haver resultado.",
             },
-            { from: 13, text: "`array` é o vetor do C que sabe o próprio tamanho." },
+            { from: 15, text: "`array` é o vetor do C que sabe o próprio tamanho." },
           ],
         },
         {
@@ -330,8 +418,18 @@ auto m = media(leituras);`,
             id: "virtual-na-unha",
             title: "Escreva o `virtual` na unha",
             prompt:
-              'Faça à mão o que o C++ gera para uma classe base `Sensor` e duas derivadas. A temperatura vale `adc / 4`, em `"C"`. A vazão vale `pulsos * 2`, em `"mL/s"`. Escreva as funções, uma `Tabela` constante para cada tipo, os dois `cria_` e `leitura`, que chama a função certa sem saber qual é o tipo.',
+              'Faça à mão o que o C++ gera para uma classe base `Sensor` e duas derivadas. A temperatura está pronta. Falta a vazão, que vale `pulsos * 2`, em `"mL/s"`:\n- escreva as duas funções dela e uma `Tabela` constante;\n- corrija `cria_vazao`, que usa a tabela errada;\n- corrija `leitura`, que chama a função certa pela tabela do objeto. Ela não pode conhecer os tipos: um terceiro sensor, criado em outro arquivo, também tem de funcionar.',
             level: "pratica",
+            setup: `typedef struct Sensor Sensor;
+static int umidade_le_(const Sensor *s) {
+    (void)s;
+    return 61;
+}
+static const char *umidade_unidade_(const Sensor *s) {
+    (void)s;
+    return "%";
+}
+`,
             starter: `#include <stddef.h>
 
 typedef struct Sensor Sensor;
@@ -445,6 +543,17 @@ int leitura(const Sensor *s) {
                 name: "a unidade da vazão vem da tabela",
                 expr: "({ Vazao v = cria_vazao(1); v.base.tabela->unidade(&v.base); })",
                 expect: "mL/s",
+              },
+              {
+                name: "a unidade da temperatura continua a mesma",
+                expr: "({ Temperatura t = cria_temperatura(1); t.base.tabela->unidade(&t.base); })",
+                expect: "C",
+              },
+              {
+                name: "um terceiro tipo, que leitura nunca viu",
+                expr: "({ Tabela umidade = {umidade_le_, umidade_unidade_}; Sensor s = {&umidade}; leitura(&s); })",
+                expect: "61",
+                hint: "Um `if` por tipo quebra aqui. Chame o ponteiro que está em `s->tabela`.",
               },
               {
                 name: "uma lista com os dois tipos",
@@ -619,6 +728,196 @@ pub {{4}} fn sensor_le(canal: u8) -> i32 {
               "O compilador responde `cannot assign to buf[_] because it is borrowed` e aponta a chamada de `envia`. Em C a mesma linha compila, e de vez em quando o pacote sai com `0x7F` no lugar de `0x7E`, conforme quem chega primeiro. Aqui a biblioteca descreveu a posse nos tipos, e o erro deixou de ser um teste que alguém precisa lembrar de fazer.",
           },
         },
+        {
+          k: "texto",
+          text: "A plataforma não roda Rust, mas dá para sentir a regra em C. No próximo exercício a posse vira um número de geração, conferido com o programa rodando. É a mesma pergunta do borrow checker, só que feita a cada acesso.",
+        },
+        {
+          k: "exercicio",
+          exercise: {
+            kind: "codigo",
+            runtime: "c",
+            id: "blocos-com-dono",
+            title: "Blocos com dono, em C",
+            prompt:
+              "Um rádio tem 4 blocos de memória para pacotes, sem heap. Quem pega um bloco recebe um `Dono`: o número do bloco e a geração dele. Toda vez que o bloco muda de mão, a geração sobe, e os `Dono` antigos deixam de valer. Geração 0 é dono de nada: nenhum `Dono` válido a usa. Escreva:\n- `pega`: entrega o primeiro bloco livre. Sem bloco livre, devolve `false` e deixa `*d` com geração 0.\n- `dados`: devolve o ponteiro do bloco, ou `NULL` se aquele `Dono` não vale mais.\n- `passa`: transfere o bloco para `*para` e invalida o antigo, inclusive as cópias dele. O conteúdo fica.\n- `devolve`: libera o bloco e invalida o `Dono` e as cópias.\n`passa` e `devolve`, com um `Dono` que não vale, respondem `false` e não mexem em nada.",
+            level: "pratica",
+            starter: `#include <stdbool.h>
+#include <stddef.h>
+#include <stdint.h>
+
+#define N_BLOCOS 4
+#define TAMANHO 32
+
+typedef struct {
+    uint8_t bloco;
+    uint8_t geracao;   // 0: não é dono de nada
+} Dono;
+
+static uint8_t memoria[N_BLOCOS][TAMANHO];
+static uint8_t geracao[N_BLOCOS] = {1, 1, 1, 1};
+static bool ocupado[N_BLOCOS];
+
+bool pega(Dono *d) {
+    // Entrega sempre o bloco 0, mesmo ocupado.
+    d->bloco = 0;
+    d->geracao = geracao[0];
+    ocupado[0] = true;
+    return true;
+}
+
+uint8_t *dados(Dono d) {
+    return memoria[d.bloco];
+}
+
+bool passa(Dono *de, Dono *para) {
+    *para = *de;
+    return true;
+}
+
+bool devolve(Dono *d) {
+    ocupado[d->bloco] = false;
+    return true;
+}
+`,
+            solution: `#include <stdbool.h>
+#include <stddef.h>
+#include <stdint.h>
+
+#define N_BLOCOS 4
+#define TAMANHO 32
+
+typedef struct {
+    uint8_t bloco;
+    uint8_t geracao;   // 0: não é dono de nada
+} Dono;
+
+static uint8_t memoria[N_BLOCOS][TAMANHO];
+static uint8_t geracao[N_BLOCOS] = {1, 1, 1, 1};
+static bool ocupado[N_BLOCOS];
+
+static bool vale(Dono d) {
+    return d.geracao != 0 && d.bloco < N_BLOCOS && ocupado[d.bloco] &&
+           geracao[d.bloco] == d.geracao;
+}
+
+static void nova_geracao(uint8_t bloco) {
+    geracao[bloco]++;
+    if (geracao[bloco] == 0) {
+        geracao[bloco] = 1;   // 0 é reservado
+    }
+}
+
+bool pega(Dono *d) {
+    for (uint8_t b = 0; b < N_BLOCOS; b++) {
+        if (!ocupado[b]) {
+            ocupado[b] = true;
+            d->bloco = b;
+            d->geracao = geracao[b];
+            return true;
+        }
+    }
+    d->bloco = 0;
+    d->geracao = 0;
+    return false;
+}
+
+uint8_t *dados(Dono d) {
+    return vale(d) ? memoria[d.bloco] : NULL;
+}
+
+bool passa(Dono *de, Dono *para) {
+    if (!vale(*de)) {
+        return false;
+    }
+    uint8_t b = de->bloco;
+    nova_geracao(b);
+    de->geracao = 0;
+    para->bloco = b;
+    para->geracao = geracao[b];
+    return true;
+}
+
+bool devolve(Dono *d) {
+    if (!vale(*d)) {
+        return false;
+    }
+    ocupado[d->bloco] = false;
+    nova_geracao(d->bloco);
+    d->geracao = 0;
+    return true;
+}
+`,
+            tests: [
+              {
+                name: "quatro blocos diferentes, e o quinto pedido é recusado",
+                expr: "({ Dono d[5]; int n = 0; for (int i = 0; i < 5; i++) n += pega(&d[i]); int dif = 1; for (int i = 0; i < 4; i++) for (int j = 0; j < i; j++) if (dados(d[i]) == dados(d[j])) dif = 0; for (int i = 0; i < 4; i++) devolve(&d[i]); n * 10 + dif; })",
+                expect: "41",
+                hint: "Procure um bloco com `ocupado` em `false`. Sem nenhum, a resposta é `false`.",
+              },
+              {
+                name: "o pedido recusado deixa um Dono de nada",
+                expr: "({ Dono d[4], x = {2, 7}; for (int i = 0; i < 4; i++) pega(&d[i]); bool r = pega(&x); int ok = r == false && x.geracao == 0 && dados(x) == NULL; for (int i = 0; i < 4; i++) devolve(&d[i]); ok; })",
+                expect: "1",
+                hint: "Quem ignorar o `false` não pode ficar com um `Dono` que parece bom.",
+              },
+              {
+                name: "entrega o primeiro bloco livre",
+                expr: "({ Dono d[3], x; for (int i = 0; i < 3; i++) pega(&d[i]); devolve(&d[1]); pega(&x); int b = x.bloco; devolve(&x); devolve(&d[0]); devolve(&d[2]); b; })",
+                expect: "1",
+                hint: "Percorra do bloco 0 em diante e pare no primeiro livre.",
+              },
+              {
+                name: "depois de devolver, uma cópia antiga não acessa mais",
+                expr: "({ Dono a; pega(&a); Dono copia = a; devolve(&a); dados(copia) == NULL && dados(a) == NULL; })",
+                expect: "1",
+                hint: "`dados` compara a geração do `Dono` com a do bloco.",
+              },
+              {
+                name: "nem quando o bloco já foi entregue a outro",
+                expr: "({ Dono a, b; pega(&a); Dono copia = a; devolve(&a); pega(&b); int ok = dados(copia) == NULL && dados(b) != NULL; devolve(&b); ok; })",
+                expect: "1",
+                hint: "O bloco está ocupado de novo, só que com outra geração.",
+              },
+              {
+                name: "devolver duas vezes não solta o bloco do outro",
+                expr: "({ Dono a, b; pega(&a); Dono copia = a; devolve(&a); pega(&b); bool r = devolve(&copia); int ok = r == false && dados(b) != NULL; devolve(&b); ok; })",
+                expect: "1",
+                hint: "Confira se o `Dono` vale antes de liberar.",
+              },
+              {
+                name: "passar leva o conteúdo e tira o acesso do antigo",
+                expr: "({ Dono a, b = {0, 0}; pega(&a); Dono copia = a; uint8_t *p = dados(a); if (p) p[0] = 0x7E; passa(&a, &b); int ok = dados(a) == NULL && dados(copia) == NULL && dados(b) == p && p[0] == 0x7E; devolve(&b); ok; })",
+                expect: "1",
+                hint: "Suba a geração na passagem, e só o novo `Dono` fica com o valor atual.",
+              },
+              {
+                name: "passar o que não é seu não muda nada",
+                expr: "({ Dono a = {0, 0}, b = {3, 9}; bool r = passa(&a, &b); r == false && b.bloco == 3 && b.geracao == 9; })",
+                expect: "1",
+                hint: "Confira `*de` antes de escrever em `*para`.",
+              },
+              {
+                name: "passar com uma cópia velha é recusado, e o dono atual continua",
+                expr: "({ Dono a, b, c = {3, 9}; pega(&a); Dono copia = a; bool r1 = passa(&a, &b); bool r2 = passa(&copia, &c); int ok = r1 == true && r2 == false && c.geracao == 9 && dados(b) != NULL; bool r3 = devolve(&b); ok && r3 == true; })",
+                expect: "1",
+              },
+              {
+                name: "funciona por 600 pacotes seguidos",
+                expr: "({ int ok = 1; for (int i = 0; i < 600; i++) { Dono d; if (!pega(&d) || d.geracao == 0 || dados(d) == NULL) ok = 0; devolve(&d); } ok; })",
+                expect: "1",
+                hint: "A geração tem 8 bits. Depois de 255 vem 0, que está reservado.",
+              },
+            ],
+            hints: [
+              "Escreva primeiro uma função `vale(Dono d)`: geração diferente de 0, bloco ocupado e gerações iguais. As outras quatro ficam curtas.",
+              "Suba a geração em `passa` e em `devolve`, pulando o 0, e zere a geração do `Dono` que perdeu o bloco.",
+              "Em `passa`, confira `*de` antes de tocar em `*para`.",
+            ],
+            explain:
+              "Você fez com o programa rodando o que Rust faz na compilação. A sua versão custa uma comparação por acesso e aceita um engano a cada 255 trocas do mesmo bloco. Numa interrupção, `pega` e `devolve` ainda precisam de seção crítica. Se quiser comparar, escreva o mesmo pool em Rust no seu computador e veja quais destes testes nem compilam.",
+          },
+        },
       ],
     },
     {
@@ -774,176 +1073,79 @@ fn SysTick() {
     },
   ],
   challenge: {
-    kind: "codigo",
-    runtime: "c",
-    id: "blocos-com-dono",
-    title: "Blocos com dono, em C",
+    kind: "achar-linha",
+    id: "revisao-do-driver",
+    title: "Revise antes de ir para o campo",
     prompt:
-      "Um rádio tem 4 blocos de memória para pacotes, sem heap. Quem pega um bloco recebe um `Dono`: o número do bloco e a geração dele. Toda vez que o bloco muda de mão, a geração sobe, e os `Dono` antigos deixam de valer. Escreva: `pega`, que entrega o primeiro bloco livre ou devolve `false`; `dados`, que devolve o ponteiro, ou `NULL` se aquele `Dono` não vale mais; `passa`, que transfere o bloco e invalida o antigo, inclusive as cópias dele; `devolve`, que libera. Geração 0 significa dono de nada. `passa` e `devolve` recebem um `Dono` que não vale e respondem `false`, sem mexer em nada.",
+      "Este driver compila sem nenhum aviso, com o gcc da Arm e com o rustc. Em campo, ele falha de cinco jeitos, e cada um vem de uma linha de código. Marque as cinco:\n- o rádio liga em alguns builds e em outros não, conforme a ordem dos arquivos na ligação;\n- a interrupção do TIM2 nunca chega à função, e o chip para no laço do startup;\n- depois de dias, o aparelho trava dentro de um pedido de memória;\n- a média sai errada quando a interrupção chega no meio da conta;\n- na parte em Rust, um pulso some de vez em quando.",
     level: "desafio",
-    starter: `#include <stdbool.h>
-#include <stddef.h>
-#include <stdint.h>
+    lang: "texto",
+    code: `// pulsos.cpp
+#include "placa.hpp"   // SecaoCritica, Spi, Radio
+#include <cstdint>
 
-#define N_BLOCOS 4
-#define TAMANHO 32
+extern Spi spi;               // criado em spi.cpp
+static Radio radio(spi);      // o construtor usa o spi
 
-typedef struct {
-    uint8_t bloco;
-    uint8_t geracao;   // 0: não é dono de nada
-} Dono;
+struct Pulso { std::uint32_t largura; Pulso *seguinte; };
+static Pulso *fila = nullptr;
+static std::uint64_t soma = 0;
+static std::uint32_t quantos = 0;
 
-static uint8_t memoria[N_BLOCOS][TAMANHO];
-static uint8_t geracao[N_BLOCOS] = {1, 1, 1, 1};
-static bool ocupado[N_BLOCOS];
-
-bool pega(Dono *d) {
-    // Entrega sempre o bloco 0, mesmo ocupado.
-    d->bloco = 0;
-    d->geracao = geracao[0];
-    ocupado[0] = true;
-    return true;
+void TIM2_IRQHandler() {
+    TIM2->SR = 0;
+    const std::uint32_t largura = TIM2->CCR1;
+    soma += largura;
+    quantos++;
+    fila = new Pulso{largura, fila};
 }
 
-uint8_t *dados(Dono d) {
-    return memoria[d.bloco];
+std::uint32_t media() {
+    SecaoCritica();
+    if (quantos == 0) return 0;
+    return static_cast<std::uint32_t>(soma / quantos);
 }
 
-bool passa(Dono *de, Dono *para) {
-    *para = *de;
-    return true;
-}
-
-bool devolve(Dono *d) {
-    ocupado[d->bloco] = false;
-    return true;
-}
-`,
-    solution: `#include <stdbool.h>
-#include <stddef.h>
-#include <stdint.h>
-
-#define N_BLOCOS 4
-#define TAMANHO 32
-
-typedef struct {
-    uint8_t bloco;
-    uint8_t geracao;   // 0: não é dono de nada
-} Dono;
-
-static uint8_t memoria[N_BLOCOS][TAMANHO];
-static uint8_t geracao[N_BLOCOS] = {1, 1, 1, 1};
-static bool ocupado[N_BLOCOS];
-
-static bool vale(Dono d) {
-    return d.geracao != 0 && d.bloco < N_BLOCOS && ocupado[d.bloco] &&
-           geracao[d.bloco] == d.geracao;
-}
-
-static void nova_geracao(uint8_t bloco) {
-    geracao[bloco]++;
-    if (geracao[bloco] == 0) {
-        geracao[bloco] = 1;   // 0 é reservado
+void envia_um() {
+    Pulso *p;
+    {
+        SecaoCritica trava;
+        p = fila;
+        if (p == nullptr) return;
+        fila = p->seguinte;
     }
+    radio.envia(p->largura);
+    delete p;
 }
 
-bool pega(Dono *d) {
-    for (uint8_t b = 0; b < N_BLOCOS; b++) {
-        if (!ocupado[b]) {
-            ocupado[b] = true;
-            d->bloco = b;
-            d->geracao = geracao[b];
-            return true;
-        }
-    }
-    d->bloco = 0;
-    d->geracao = 0;
-    return false;
+// pulsos.rs
+static mut PULSOS: u32 = 0;
+
+#[unsafe(no_mangle)]
+pub extern "C" fn TIM3_IRQHandler() {
+    // SAFETY: só esta interrupção soma, e nenhuma outra a corta.
+    unsafe { PULSOS += 1 };
 }
 
-uint8_t *dados(Dono d) {
-    return vale(d) ? memoria[d.bloco] : NULL;
-}
-
-bool passa(Dono *de, Dono *para) {
-    if (!vale(*de)) {
-        return false;
-    }
-    uint8_t b = de->bloco;
-    nova_geracao(b);
-    de->geracao = 0;
-    para->bloco = b;
-    para->geracao = geracao[b];
-    return true;
-}
-
-bool devolve(Dono *d) {
-    if (!vale(*d)) {
-        return false;
-    }
-    ocupado[d->bloco] = false;
-    nova_geracao(d->bloco);
-    d->geracao = 0;
-    return true;
-}
-`,
-    tests: [
-      {
-        name: "quatro blocos, e o quinto pedido é recusado",
-        expr: "({ Dono d[5]; int n = 0; for (int i = 0; i < 5; i++) n += pega(&d[i]); int dif = dados(d[0]) != dados(d[3]); for (int i = 0; i < 4; i++) devolve(&d[i]); n * 10 + dif; })",
-        expect: "41",
-        hint: "Procure um bloco com `ocupado` em `false`. Sem nenhum, a resposta é `false`.",
-      },
-      {
-        name: "depois de devolver, uma cópia antiga não acessa mais",
-        expr: "({ Dono a; pega(&a); Dono copia = a; devolve(&a); dados(copia) == NULL && dados(a) == NULL; })",
-        expect: "1",
-        hint: "`dados` compara a geração do `Dono` com a do bloco.",
-      },
-      {
-        name: "nem quando o bloco já foi entregue a outro",
-        expr: "({ Dono a, b; pega(&a); Dono copia = a; devolve(&a); pega(&b); int ok = dados(copia) == NULL && dados(b) != NULL; devolve(&b); ok; })",
-        expect: "1",
-        hint: "O bloco está ocupado de novo, só que com outra geração.",
-      },
-      {
-        name: "devolver duas vezes não solta o bloco do outro",
-        expr: "({ Dono a, b; pega(&a); Dono copia = a; devolve(&a); pega(&b); bool r = devolve(&copia); int ok = r == false && dados(b) != NULL; devolve(&b); ok; })",
-        expect: "1",
-        hint: "Confira se o `Dono` vale antes de liberar.",
-      },
-      {
-        name: "passar leva o conteúdo e tira o acesso do antigo",
-        expr: "({ Dono a, b = {0, 0}; pega(&a); Dono copia = a; uint8_t *p = dados(a); if (p) p[0] = 0x7E; passa(&a, &b); int ok = dados(a) == NULL && dados(copia) == NULL && dados(b) == p && p[0] == 0x7E; devolve(&b); ok; })",
-        expect: "1",
-        hint: "Suba a geração na passagem, e só o novo `Dono` fica com o valor atual.",
-      },
-      {
-        name: "passar o que não é seu não muda nada",
-        expr: "({ Dono a = {0, 0}, b = {3, 9}; bool r = passa(&a, &b); r == false && b.bloco == 3 && b.geracao == 9; })",
-        expect: "1",
-      },
-      {
-        name: "funciona por 600 pacotes seguidos",
-        expr: "({ int ok = 1; for (int i = 0; i < 600; i++) { Dono d; if (!pega(&d) || d.geracao == 0 || dados(d) == NULL) ok = 0; devolve(&d); } ok; })",
-        expect: "1",
-        hint: "A geração tem 8 bits. Depois de 255 vem 0, que está reservado.",
-      },
-    ],
+pub fn le_e_zera() -> u32 {
+    // SAFETY: só o main chama esta função.
+    unsafe { let n = PULSOS; PULSOS = 0; n }
+}`,
+    lines: [6, 13, 18, 22, 50],
     hints: [
-      "Escreva primeiro uma função `vale(Dono d)`: geração diferente de 0, bloco ocupado e gerações iguais. As outras quatro ficam curtas.",
-      "Suba a geração em `passa` e em `devolve`, pulando o 0, e zere a geração do `Dono` que perdeu o bloco.",
-      "Em `passa`, confira `*de` antes de tocar em `*para`.",
+      "Comece pelo que roda antes do `main`, e depois compare o nome dos dois tratadores: um deles sai do objeto com o nome que a tabela de vetores espera.",
+      "Heap dentro de interrupção é uma linha só. E entre `media` e `envia_um` há uma diferença pequena no jeito de abrir a seção crítica.",
+      "Em `le_e_zera`, o que acontece se o TIM3 chegar entre a leitura e o zero?",
     ],
     explain:
-      "Você fez em tempo de execução o que Rust faz na compilação e o que um `unique_ptr` do C++ faz pela metade: ele devolve sozinho, mas deixa você usar o antigo. A sua versão custa uma comparação por acesso e aceita um engano a cada 255 trocas do mesmo bloco. Numa interrupção, `pega` e `devolve` ainda precisam de seção crítica. Se quiser comparar, escreva o mesmo pool em Rust e veja quais testes nem compilam.",
+      'Linha 6: `spi` nasce em outro arquivo, talvez depois; deixe o construtor só guardar a referência e ligue o rádio num `inicia()`. Linha 13: sem `extern "C"` o símbolo é `_Z15TIM2_IRQHandlerv`, e o padrão fraco continua na tabela. Linha 18: use um vetor de tamanho fixo. Linha 22: o objeto sem nome morre ali mesmo; `[[nodiscard]]` no construtor teria avisado. Linha 50: o comentário `SAFETY` esqueceu a interrupção, e a cura é `critical_section::with`. Repare que o `unsafe` levou você direto a duas linhas. No C++, foi preciso ler tudo.',
   },
   recap: [
     "RAII amarra a segunda metade do par à vida de um objeto. Todo `return` passa pelo destrutor.",
     "Abstração de custo zero se confirma com `size` e assembly, nas mesmas opções.",
     "`virtual` custa um ponteiro por objeto, uma tabela por tipo e um salto indireto.",
     "Heap, exceções, RTTI e construtores globais aparecem na lista de símbolos: procure por eles.",
-    'Tratador de interrupção em C++ precisa de `extern "C"`.',
+    'Tratador de interrupção em C++ precisa de `extern "C"`, e objeto de proteção precisa de nome.',
     "Em Rust, posse e tipos fazem a corrida de dados virar erro de compilação; `unsafe` marca onde a garantia é sua.",
   ],
 };

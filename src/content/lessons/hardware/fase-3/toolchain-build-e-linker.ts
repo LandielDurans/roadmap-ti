@@ -2,13 +2,15 @@ import type { Lesson } from "@/domain/lesson";
 
 // Todas as saídas vieram de execução real: firmware de exemplo compilado com clang 23 e lld para
 // cortex-m4, GNU Make 4.4 e CMake 4.5; mensagens de erro do gcc 16 e do GNU ld 2.47 no PC. O linker
-// script e o arquivo de toolchain daqui geram um ELF válido. Opções da Arm conferidas no manual do
-// GCC (ARM Options); endereços do STM32F411 no RM0383.
+// script, o Makefile e o arquivo de toolchain daqui também geram um ELF válido com o gcc da Arm
+// (arm-none-eabi 15.2). Do gcc da Arm vêm o mapa do desafio, o custo do `printf` com `float` e o
+// construtor que some sem `.init_array`. Opções conferidas no manual do GCC (ARM Options); endereços
+// do STM32F411 no RM0383.
 export const lesson: Lesson = {
   topicId: "toolchain-build-e-linker",
   opening:
     "O programa tem 172 bytes. O arquivo `.bin` que saiu do build para gravar no chip tem 402.653.188. Ninguém incluiu biblioteca, e o compilador não deu um aviso. Falta uma expressão de duas palavras em um arquivo que quase ninguém abre, e que decide em que endereço cada byte do seu firmware vai morar.",
-  goal: "No fim você lê um erro de build e sabe qual ferramenta reclamou, escreve o linker script e a partida de um Cortex-M, descobre quem está comendo a flash e a RAM, e monta um projeto que compila igual em qualquer máquina.",
+  goal: "No fim você completa um linker script, escreve a partida de um Cortex-M, descobre no mapa do linker quem está comendo a flash e a RAM, e ensina o CMake a compilar para o chip.",
   chapters: [
     {
       id: "quatro-programas",
@@ -114,7 +116,7 @@ export const lesson: Lesson = {
             },
             {
               from: 3,
-              text: "Usa a FPU e passa `float` pelos registradores dela. Com `soft`, cada conta vira a chamada de uma função.",
+              text: "Usa a FPU e passa `float` pelos registradores dela. Com `soft`, cada conta com `float` vira a chamada de uma função.",
             },
             {
               from: 4,
@@ -160,7 +162,11 @@ $CC -mfpu=fpv4-sp-d16 -mfloat-abi=hard -Os -c serial.c`,
         },
         {
           k: "texto",
-          text: "A biblioteca C também precisa ser do alvo. O pacote da Arm traz a newlib e uma versão enxuta, a newlib-nano, que você escolhe na ligação com `--specs=nano.specs`. O `printf` dela já vem sem `float`: se `%f` imprimir vazio, é isso. `-u _printf_float` na ligação traz o suporte de volta e custa alguns KB de flash.",
+          text: "A FPU do Cortex-M4 só faz `float`. Em C, `0.1` sem o `f` no fim é `double`: a conta inteira sobe para `double`, e o linker traz da biblioteca as funções que a fazem por software. `-Wdouble-promotion` avisa quando isso acontece sem querer.",
+        },
+        {
+          k: "texto",
+          text: "A biblioteca C também precisa ser do alvo. O pacote da Arm traz a newlib e uma versão enxuta, a newlib-nano, que você escolhe na ligação com `--specs=nano.specs`. O `printf` dela já vem sem `float`: se `%f` imprimir vazio, é isso. `-u _printf_float` na ligação traz o suporte de volta. Num programa de uma linha para Cortex-M4, custou 9 KB de flash.",
         },
         {
           k: "aviso",
@@ -257,7 +263,7 @@ $CC -mfpu=fpv4-sp-d16 -mfloat-abi=hard -Os -c serial.c`,
         {
           k: "codigo",
           lang: "texto",
-          title: "stm32f411.ld, completo e funcionando",
+          title: "stm32f411.ld, para um programa em C",
           code: `ENTRY(Reset_Handler)
 
 MEMORY
@@ -313,6 +319,10 @@ SECTIONS
         },
         {
           k: "texto",
+          text: "Este script funciona para C puro. O do fabricante traz mais: `.init_array`, com os construtores dos objetos globais de C++; `.ARM.exidx`, das exceções; e uma reserva mínima de pilha. Compilando C++ com este aqui e `--gc-sections`, o construtor de um objeto global some do firmware, e o build não avisa.",
+        },
+        {
+          k: "texto",
           text: "Agora o arquivo de 402 MB. Sem o `AT > FLASH`, os 4 bytes de `.data` daquele programa ficaram guardados em `0x20000000`, na RAM. O `objcopy` monta o `.bin` do primeiro ao último endereço de carga e preenche o meio com zeros. De `0x08000000` a `0x20000000` são 402.653.184 bytes, mais 4 de dados. O tamanho absurdo foi sorte: se o gravador aceitasse, o defeito seria uma variável com lixo. Para conferir antes, `readelf -l firmware.elf` mostra os dois endereços lado a lado, `VirtAddr` (VMA) e `PhysAddr` (LMA).",
         },
         {
@@ -329,7 +339,7 @@ SECTIONS
             id: "script-do-chip-pequeno",
             title: "Outro chip, outro script",
             prompt:
-              "O projeto vai para um chip com 64 KB de flash em `0x08000000` e 20 KB de SRAM em `0x20000000`. Complete o linker script. A tabela de vetores precisa sobreviver ao `--gc-sections`, e `.data` precisa ficar guardada na flash.",
+              "O projeto, em C, vai para um chip com 64 KB de flash em `0x08000000` e 20 KB de SRAM em `0x20000000`. Complete o linker script. A tabela de vetores precisa sobreviver ao `--gc-sections`, e `.data` precisa ficar guardada na flash.",
             level: "pratica",
             lang: "texto",
             template: `MEMORY
@@ -341,10 +351,10 @@ SECTIONS
 SECTIONS
 {
   .isr_vector : { {{3}}(*(.isr_vector)) } > FLASH
-  .text       : { *(.text*) *(.rodata*) } > FLASH
-  .data       : { _sdata = .; *(.data*) _edata = .; } > RAM AT > {{4}}
+  .text       : { *(.text*) *(.rodata*) . = ALIGN(4); } > FLASH
+  .data       : { _sdata = .; *(.data*) . = ALIGN(4); _edata = .; } > RAM AT > {{4}}
   _sidata = {{5}}(.data);
-  .bss        : { _sbss = .; *(.bss*) *(COMMON) _ebss = .; } > RAM
+  .bss        : { _sbss = .; *(.bss*) *(COMMON) . = ALIGN(4); _ebss = .; } > RAM
 }`,
             blanks: [
               { accept: ["0x08000000", "0x8000000"], ignoreCase: true },
@@ -428,18 +438,19 @@ static void (*const vetores[])(void) = {
             id: "prepara-a-memoria",
             title: "Escreva a partida",
             prompt:
-              "Complete `prepara_memoria`, o miolo do `Reset_Handler`: copie `.data` da flash para a RAM e zere `.bss`. Os símbolos vêm do linker script: `_sidata` (de onde copiar), `_sdata` e `_edata` (início e fim de `.data` na RAM), `_sbss` e `_ebss`. Os de fim marcam a primeira palavra depois da seção. O que vem depois de `.bss` é pilha e não pode ser tocado.",
+              "Complete `prepara_memoria`, o miolo do `Reset_Handler`:\n- copie `.data` da flash, a partir de `_sidata`, para a RAM, de `_sdata` até antes de `_edata`;\n- zere `.bss`, de `_sbss` até antes de `_ebss`.\nOs símbolos vêm do linker script e mudam a cada build: não escreva tamanhos à mão. Os de fim marcam a primeira palavra depois da seção. O que vem depois de `.bss` é pilha e não pode ser tocado.",
             level: "pratica",
             setup: `#include <stdint.h>
 static const uint32_t FLASH_SIM[] = {0xB510B510u, 250u, 1000u, 7u, 0xFFFFFFFFu, 0xFFFFFFFFu};
+static uint32_t fim_data_ = 3, fim_bss_ = 6;
 static uint32_t RAM_SIM[8] = {
     0xDEADBEEFu, 0xDEADBEEFu, 0xDEADBEEFu, 0xDEADBEEFu,
     0xDEADBEEFu, 0xDEADBEEFu, 0xDEADBEEFu, 0xDEADBEEFu};
 #define _sidata FLASH_SIM[1]
 #define _sdata RAM_SIM[0]
-#define _edata RAM_SIM[3]
-#define _sbss RAM_SIM[3]
-#define _ebss RAM_SIM[6]
+#define _edata RAM_SIM[fim_data_]
+#define _sbss RAM_SIM[fim_data_]
+#define _ebss RAM_SIM[fim_bss_]
 `,
             starter: `#include <stdint.h>
 
@@ -486,6 +497,12 @@ void prepara_memoria(void) {
                 expect: "1",
                 hint: "`_ebss` já está fora da seção: compare com `<`, e não com `<=`.",
               },
+              {
+                name: "outro build, com uma variável em cada seção",
+                expr: "({ fim_data_ = 1; fim_bss_ = 2; prepara_memoria(); RAM_SIM[0] == 250 && RAM_SIM[1] == 0 && RAM_SIM[2] == 0xDEADBEEFu; })",
+                expect: "1",
+                hint: "O tamanho sai da comparação com `&_edata` e `&_ebss`, nunca de um número fixo.",
+              },
             ],
             hints: [
               "São dois laços. O primeiro copia enquanto o ponteiro de destino for menor que `&_edata`.",
@@ -512,7 +529,7 @@ void prepara_memoria(void) {
       blocks: [
         {
           k: "texto",
-          text: "O firmware não cabe mais. Antes de cortar no escuro, pergunte ao ELF. `size` dá o total, `nm --size-sort -S` lista cada símbolo com o tamanho, e o `.map`, que você pede com `-Wl,-Map=firmware.map`, diz de qual objeto cada pedaço veio e o que foi descartado.",
+          text: "O firmware não cabe mais. Antes de cortar no escuro, pergunte ao ELF. `size` dá o total e `nm --size-sort -S` lista cada símbolo com o tamanho.",
         },
         {
           k: "tabela",
@@ -558,6 +575,10 @@ void prepara_memoria(void) {
         },
         {
           k: "texto",
+          text: "O mapa, que você pede com `-Wl,-Map=firmware.map`, conta de onde veio cada pedaço. No começo ele diz qual objeto pediu cada módulo de biblioteca, e por causa de qual função. Depois vem o que foi descartado. Por fim, cada seção com endereço, tamanho em hexadecimal e o objeto de origem. Em `.data` aparece também `load address`, que é o LMA.",
+        },
+        {
+          k: "texto",
           text: "Outro desperdício é código que ninguém chama. O linker descarta seções inteiras, nunca metade de uma, e por padrão todas as funções de um `.c` ficam juntas. `-ffunction-sections -fdata-sections` põe cada uma na sua, e `-Wl,--gc-sections` joga fora as que sobram. Com `-flto`, na compilação e na ligação, a otimização enxerga o programa todo e tira ainda mais.",
         },
         {
@@ -576,7 +597,7 @@ void prepara_memoria(void) {
             id: "endereco-vira-funcao",
             title: "Faça o seu addr2line",
             prompt:
-              'Escreva `onde`, que recebe o endereço de uma falha, devolve o nome da função e grava em `*desloc` a distância até o início dela. Endereço de retorno guardado em `lr` vem com o bit 0 em 1: ignore esse bit. Se o endereço não cair dentro de nenhuma função, devolva `"?"` e não mexa em `*desloc`.',
+              'Escreva `onde`, que recebe o endereço de uma falha e procura a função que o contém:\n- devolve o nome dela e grava em `*desloc` a distância até o início;\n- ignora o bit 0, que vem em 1 no endereço de retorno guardado em `lr`;\n- se o endereço não cair dentro de nenhuma função, devolve `"?"` e não mexe em `*desloc`.\nUma função ocupa `tam` bytes a partir de `inicio`.',
             level: "pratica",
             starter: `#include <stdint.h>
 
@@ -657,6 +678,12 @@ const char *onde(uint32_t pc, uint32_t *desloc) {
                 hint: "Limpe o bit 0 antes de calcular a distância.",
               },
               {
+                name: "o primeiro byte já é da função",
+                expr: '({ uint32_t d = 99; const char *f = onde(0x080000A4, &d); d == 0 ? f : "distância errada"; })',
+                expect: "sensor_media",
+                hint: "O endereço igual a `inicio` está dentro.",
+              },
+              {
                 name: "o buraco entre duas funções não é de ninguém",
                 expr: "({ uint32_t d = 99; onde(0x080000CA, &d); })",
                 expect: "?",
@@ -669,8 +696,9 @@ const char *onde(uint32_t pc, uint32_t *desloc) {
               },
               {
                 name: "sem dono, *desloc fica como estava",
-                expr: "({ uint32_t d = 99; onde(0x20000105, &d); d; })",
+                expr: "({ uint32_t d = 99; onde(0x20000105, &d); onde(0x080000CA, &d); d; })",
                 expect: "99",
+                hint: "Só grave em `*desloc` depois de saber que o endereço é da função.",
               },
             ],
             hints: [
@@ -744,10 +772,10 @@ firmware.elf: $(OBJS) stm32f411.ld
                   "Funciona e esconde o problema. Todo build passa a compilar tudo, e quem esquecer uma vez grava um firmware misturado.",
               },
               {
-                text: "Acrescentar `-MMD -MP` às opções e `-include $(OBJS:.o=.d)` no fim do Makefile.",
+                text: "Compilar com `-MMD -MP` e incluir os `.d` no Makefile.",
                 correct: true,
                 feedback:
-                  "O compilador grava, ao lado de cada `.o`, um `.d` com a lista dos cabeçalhos que ele usou. O Make lê esses arquivos e passa a saber.",
+                  "O compilador grava, ao lado de cada `.o`, um `.d` com os cabeçalhos que ele usou. A linha `-include $(OBJS:.o=.d)`, no fim do Makefile, faz o Make ler todos.",
               },
               {
                 text: "Escrever `main.o: sensor.h` e `sensor.o: sensor.h` à mão.",
@@ -846,159 +874,70 @@ cmake --build build`,
     },
   ],
   challenge: {
-    kind: "codigo",
-    runtime: "c",
-    id: "o-miolo-de-um-linker",
-    title: "O miolo de um linker",
+    kind: "lacunas",
+    id: "laudo-do-mapa",
+    title: "O laudo de um firmware que inchou",
     prompt:
-      "Escreva `liga`, que dá endereço às seções na ordem do vetor. Cada região tem `origem`, `tam` e `usado`, que começa em 0. Uma seção entra no primeiro endereço livre da região que seja múltiplo de `alinha`. `NA_FLASH`: um endereço na flash, em `vma` e `lma`. `NA_RAM`: um endereço na RAM, nos dois campos. `COPIADA`: `vma` na RAM e `lma` na flash. Atualize `usado`, contando os bytes pulados no alinhamento. Se uma seção não couber, pare e devolva o nome dela; se tudo couber, devolva `NULL`.",
+      "O firmware de um termômetro com tela, para Cortex-M4 com FPU, cresceu sem ninguém entender por quê. Abaixo estão trechos do mapa que o linker gerou, com o caminho da biblioteca encurtado. Leia o mapa e preencha:\n- o laudo, com os tamanhos em bytes e em decimal;\n- as duas correções, uma em cada arquivo. O código tem de continuar fazendo a mesma coisa.",
     level: "desafio",
-    setup: `#include <stddef.h>
-#include <stdint.h>
-`,
-    starter: `#include <stddef.h>
-#include <stdint.h>
+    lang: "texto",
+    template: `Archive member included ... by file (symbol)
+libgcc.a(_arm_muldf3.o)     filtro.o (__aeabi_dmul)
+libgcc.a(_arm_addsubdf3.o)  filtro.o (__aeabi_dadd)
+libgcc.a(_arm_truncdfsf2.o) filtro.o (__aeabi_d2f)
 
-typedef enum { NA_FLASH, NA_RAM, COPIADA } Lugar;
+.isr_vector      0x08000000   0x40
+.text            0x08000040  0x810
+ main            0x08000040   0x90 main.o
+ filtro_passo    0x080000d0   0x58 filtro.o
+ registro_guarda 0x08000128   0x24 registro.o
+ tela_letra      0x08000160   0x30 tela.o
+ .text           0x080001e4  0x254 _arm_muldf3.o
+ .text           0x08000438  0x378 _arm_addsubdf3.o
+ .text           0x080007b0   0xa0 _arm_truncdfsf2.o
+.data            0x20000000  0x404
+                 load address 0x08000850
+ media           0x20000000    0x4 main.o
+ fonte_8x8       0x20000004  0x400 tela.o
+.bss             0x20000404 0x1408
+ historico       0x2000040c 0x1000 registro.o
+ quadro          0x2000140c  0x400 tela.o
 
-typedef struct {
-    const char *nome;
-    uint32_t tam;
-    uint32_t alinha;   // 1, 2, 4 ou 8
-    Lugar lugar;
-    uint32_t vma;      // onde roda: preencha
-    uint32_t lma;      // onde fica guardada: preencha
-} Secao;
+--- laudo
+flash ocupada:               {{1}} bytes
+RAM ocupada, sem a pilha:    {{2}} bytes
+quem pediu conta em double:  {{3}}.c
+flash gasta com essas contas: {{4}} bytes
+tabela que ocupa flash e RAM: {{5}}
 
-typedef struct {
-    uint32_t origem;
-    uint32_t tam;
-    uint32_t usado;
-} Regiao;
-
-const char *liga(Secao *s, size_t n, Regiao *flash, Regiao *ram) {
-    // Empilha tudo na flash, sem alinhar e sem conferir o tamanho.
-    (void)ram;
-    for (size_t i = 0; i < n; i++) {
-        s[i].vma = flash->origem + flash->usado;
-        s[i].lma = s[i].vma;
-        flash->usado += s[i].tam;
-    }
-    return NULL;
-}
-`,
-    solution: `#include <stdbool.h>
-#include <stddef.h>
-#include <stdint.h>
-
-typedef enum { NA_FLASH, NA_RAM, COPIADA } Lugar;
-
-typedef struct {
-    const char *nome;
-    uint32_t tam;
-    uint32_t alinha;   // 1, 2, 4 ou 8
-    Lugar lugar;
-    uint32_t vma;      // onde roda: preencha
-    uint32_t lma;      // onde fica guardada: preencha
-} Secao;
-
-typedef struct {
-    uint32_t origem;
-    uint32_t tam;
-    uint32_t usado;
-} Regiao;
-
-static bool reserva(Regiao *r, const Secao *s, uint32_t *onde) {
-    uint32_t inicio = r->origem + r->usado;
-    while (inicio % s->alinha != 0) {
-        inicio++;
-    }
-    uint32_t usado = inicio - r->origem + s->tam;
-    if (usado > r->tam) {
-        return false;
-    }
-    r->usado = usado;
-    *onde = inicio;
-    return true;
-}
-
-const char *liga(Secao *s, size_t n, Regiao *flash, Regiao *ram) {
-    for (size_t i = 0; i < n; i++) {
-        bool coube = true;
-        if (s[i].lugar != NA_FLASH) {
-            coube = reserva(ram, &s[i], &s[i].vma);
-            s[i].lma = s[i].vma;
-        }
-        if (coube && s[i].lugar != NA_RAM) {
-            coube = reserva(flash, &s[i], &s[i].lma);
-        }
-        if (s[i].lugar == NA_FLASH) {
-            s[i].vma = s[i].lma;
-        }
-        if (!coube) {
-            return s[i].nome;
-        }
-    }
-    return NULL;
-}
-`,
-    tests: [
-      {
-        name: "código e constantes ficam em sequência na flash",
-        expr: '({ Secao s[] = {{".isr_vector", 16, 4, NA_FLASH}, {".text", 280, 4, NA_FLASH}, {".rodata", 256, 4, NA_FLASH}}; Regiao f = {0x08000000, 524288, 0}, r = {0x20000000, 131072, 0}; liga(s, 3, &f, &r); s[2].vma == 0x08000128 && s[2].lma == 0x08000128; })',
-        expect: "1",
-        hint: "16 + 280 = 296, que é `0x128`.",
-      },
-      {
-        name: ".data roda na RAM e fica guardada na flash",
-        expr: '({ Secao s[] = {{".text", 552, 4, NA_FLASH}, {".data", 260, 4, COPIADA}}; Regiao f = {0x08000000, 524288, 0}, r = {0x20000000, 131072, 0}; liga(s, 2, &f, &r); s[1].vma == 0x20000000 && s[1].lma == 0x08000228; })',
-        expect: "1",
-        hint: "Uma seção `COPIADA` reserva espaço nas duas regiões.",
-      },
-      {
-        name: ".bss vem depois de .data na RAM e não gasta flash",
-        expr: '({ Secao s[] = {{".text", 552, 4, NA_FLASH}, {".data", 260, 4, COPIADA}, {".bss", 1032, 4, NA_RAM}}; Regiao f = {0x08000000, 524288, 0}, r = {0x20000000, 131072, 0}; liga(s, 3, &f, &r); s[2].vma == 0x20000104 && f.usado == 812 && r.usado == 1292; })',
-        expect: "1",
-        hint: "Os totais são os do `size`: text + data na flash, data + bss na RAM.",
-      },
-      {
-        name: "13 bytes de texto empurram a próxima seção para um múltiplo de 8",
-        expr: '({ Secao s[] = {{".rodata", 13, 1, NA_FLASH}, {".text", 4, 8, NA_FLASH}}; Regiao f = {0x08000000, 1024, 0}, r = {0x20000000, 1024, 0}; liga(s, 2, &f, &r); s[1].vma == 0x08000010 && f.usado == 20; })',
-        expect: "1",
-        hint: "Os 3 bytes pulados também contam em `usado`.",
-      },
-      {
-        name: "RAM cheia: devolve .bss",
-        expr: '({ Secao s[] = {{".data", 260, 4, COPIADA}, {".bss", 1032, 4, NA_RAM}}; Regiao f = {0x08000000, 65536, 0}, r = {0x20000000, 1024, 0}; const char *e = liga(s, 2, &f, &r); e ? e : "nada"; })',
-        expect: ".bss",
-        hint: "Compare o novo `usado` com o tamanho da região antes de aceitar.",
-      },
-      {
-        name: "a cópia de .data também pode estourar a flash",
-        expr: '({ Secao s[] = {{".text", 1000, 4, NA_FLASH}, {".data", 100, 4, COPIADA}}; Regiao f = {0x08000000, 1024, 0}, r = {0x20000000, 1024, 0}; const char *e = liga(s, 2, &f, &r); e ? e : "nada"; })',
-        expect: ".data",
-      },
-      {
-        name: "encher até o último byte ainda cabe",
-        expr: '({ Secao s[] = {{".text", 1024, 4, NA_FLASH}}; Regiao f = {0x08000000, 1024, 0}, r = {0x20000000, 1024, 0}; const char *e = liga(s, 1, &f, &r); e ? e : "nada"; })',
-        expect: "nada",
-        hint: "Só é estouro quando passa do tamanho, não quando chega nele.",
-      },
+--- correções
+filtro.c, linha 3 (o número era 0.1):
+  return antigo + (bruto - antigo) * {{6}};
+tela.c, linha 2 (ninguém escreve na tabela):
+  {{7}} uint8_t fonte_8x8[1024] = { ... };`,
+    blanks: [
+      { accept: ["3156", "3.156"] },
+      { accept: ["6156", "6.156"] },
+      { accept: ["filtro", "filtro.c"], ignoreCase: true },
+      { accept: ["1644", "1.644"] },
+      { accept: ["fonte_8x8"] },
+      { accept: ["0.1f", "0.1F", ".1f", ".1F", "(float)0.1"] },
+      { accept: ["const", "static const"] },
     ],
     hints: [
-      "Escreva uma função auxiliar que reserva espaço em uma região: alinha, confere, atualiza `usado` e devolve o endereço.",
-      "Alinhar é avançar o endereço até `endereco % alinha == 0`. O novo `usado` é a distância da origem até o fim da seção.",
-      "`COPIADA` chama a auxiliar duas vezes: na RAM, para `vma`, e na flash, para `lma`. `NA_FLASH` e `NA_RAM` chamam uma vez e repetem o valor no outro campo.",
+      "Flash é tudo o que precisa sobreviver sem energia: `.isr_vector`, `.text` e os valores iniciais de `.data`. RAM é `.data` mais `.bss`.",
+      "A primeira parte do mapa liga cada módulo de `libgcc.a` ao objeto que o pediu. O custo é a soma dos três: `0x254 + 0x378 + 0xa0`.",
+      "Em C, o que transforma `0.1` em `float` é uma letra no fim. E a palavra que tira uma tabela da RAM é a mesma de `tabela_ntc`, no capítulo do `nm`.",
     ],
     explain:
-      "Com as seções do firmware desta aula, o seu código chega aos mesmos endereços que o linker de verdade: `.data` em `0x20000000`, guardada em `0x08000228`, e `.bss` em `0x20000104`. Falta a outra metade do trabalho, que é voltar ao código e escrever esses endereços em cada relocação. Da próxima vez que ler `region 'RAM' overflowed`, você sabe que conta foi feita.",
+      "Este mapa é real, e as correções também foram medidas. Só com o `f`, a flash caiu de 3156 para 1452 bytes: uma letra trouxe mais código que o programa inteiro. Com o `const`, a RAM caiu de 6156 para 5132. Uma conta esquecida em `double` não dá erro nem aviso sem `-Wdouble-promotion`, e só o mapa conta quem a pediu. Compare o mapa a cada versão, e não só quando faltar espaço.",
   },
   recap: [
     "Linha e coluna do seu `.c`: compilador. `undefined reference`, seção ou região: linker.",
     "Flash = text + data. RAM = data + bss, e a pilha fica com o resto.",
     "`.data` é guardada na flash e usada na RAM: `> RAM AT > FLASH`, com a cópia feita antes do `main`.",
     "`KEEP` na tabela de vetores, sempre que houver `--gc-sections`.",
-    "`nm --size-sort -S` mostra os grandes; `D` numa tabela que não muda é um `const` esquecido.",
+    "`nm --size-sort -S` mostra os grandes; o mapa diz quem os pediu. `D` numa tabela que não muda é um `const` esquecido.",
     "Se `make clean` conserta, falta dependência. Se muda de máquina e quebra, falta fixar a toolchain.",
   ],
 };

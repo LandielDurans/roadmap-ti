@@ -2,12 +2,15 @@ import type { Lesson } from "@/domain/lesson";
 
 // Conferido em: ST PM0214 (Cortex-M4: CONTROL, quadro de exceção, EXC_RETURN, CFSR, HFSR, MPU,
 // agrupamento), Arm DDI0403 (Armv7-M), Cortex-M4 TRM (12, 10 e 6 ciclos; 29 com FPU) e core_cm4.h
-// do CMSIS 6 (SysTick_Config, NVIC_SetPriority, DCB). O desvio do HardFault foi montado com clang.
+// do CMSIS 6 (SysTick_Config, NVIC_SetPriority, DCB). Trava do DWT: Armv7-M, apêndice D1, e dwt.h do
+// Zephyr. Regra das funções FromISR e do agrupamento: port.c do FreeRTOS (ARM_CM4F). O desvio do
+// HardFault foi montado com clang. A listagem do desafio é do gcc da Arm (15.2, -Os); os números do
+// relatório foram montados à mão, coerentes com ela.
 export const lesson: Lesson = {
   topicId: "arm-cortex-m-em-profundidade",
   opening:
     "O equipamento trava a cada dois ou três dias, sempre longe de você. Quando alguém consegue ligar o depurador, a CPU está presa num laço vazio chamado `HardFault_Handler`, e a tela não diz mais nada. Só que, na hora da queda, o próprio núcleo guardou oito números na pilha. Um deles é o endereço da instrução que falhou.",
-  goal: "No fim você escolhe prioridades de interrupção sabendo quem corta quem, calcula a pilha do pior caso, protege a memória com a MPU e escreve o analisador que transforma um HardFault em causa e endereço.",
+  goal: "No fim você escolhe prioridades de interrupção sabendo quem corta quem, calcula a pilha do pior caso, protege a memória com a MPU, escreve o analisador que transforma um HardFault em causa e endereço, e acha a instrução culpada num relatório de campo.",
   chapters: [
     {
       id: "o-que-cada-nucleo-tem",
@@ -326,6 +329,12 @@ int main(void) {
           text: "`PRIMASK` bloqueia tudo que tem prioridade ajustável: só NMI e HardFault passam. `FAULTMASK` bloqueia até o HardFault. `BASEPRI` é mais fino: com `0x50`, as prioridades de 5 a 15 esperam e as de 0 a 4 continuam entrando. É assim que um RTOS protege as filas dele sem atrasar a interrupção que controla um motor.",
         },
         {
+          k: "aviso",
+          tone: "erro-comum",
+          title: "A interrupção rápida demais para o RTOS",
+          text: "Quem fica acima desse limite não é bloqueado, e por isso não pode chamar função nenhuma do RTOS, nem as terminadas em `FromISR`: ela mexeria numa fila pela metade. No FreeRTOS o limite é `configMAX_SYSCALL_INTERRUPT_PRIORITY`. Como toda prioridade nasce em 0, a mais urgente, esquecer o `NVIC_SetPriority` já quebra a regra. Com `configASSERT` definido, o FreeRTOS para ali mesmo.",
+        },
+        {
           k: "exercicio",
           exercise: {
             kind: "codigo",
@@ -333,8 +342,17 @@ int main(void) {
             id: "parada-de-emergencia",
             title: "Parada de emergência",
             prompt:
-              "O TIM2 pede uma leitura a cada 20 ms, e o tratamento dela demora uns 6 ms. O botão de emergência está em PB4 e precisa derrubar o motor (PA5) em menos de 1 ms, inclusive no meio de uma leitura. Hoje quem olha o botão é o `main`, e ele fica parado enquanto o tratador roda. O EXTI da linha 4 já está configurado. Escreva `EXTI4_IRQHandler`, habilite-a no NVIC e acerte as prioridades. As leituras continuam: são 9 em 200 ms.",
+              "O TIM2 pede uma leitura a cada 20 ms, e `processa_leitura()` demora uns 6 ms. O botão de emergência está em PB4 e precisa desligar o motor (PA5) em menos de 1 ms, inclusive no meio de uma leitura. Hoje quem olha o botão é o `main`, que fica parado enquanto o tratador roda. O EXTI da linha 4 já está configurado.\n- Escreva `EXTI4_IRQHandler`, que apaga o pedido e desliga o motor, e habilite-a no NVIC.\n- Acerte as prioridades para a emergência cortar o TIM2.\n- As leituras continuam todas: são 9 em 200 ms.",
             level: "pratica",
+            setup: `#include <stdint.h>
+static volatile uint32_t leituras_;
+static void processa_leitura(void) {
+    for (volatile uint32_t i = 0; i < 8000; i++) {
+    }
+    leituras_++;
+}
+#define PRIO_(irq) (*(volatile uint8_t *)(0xE000E400u + (uint32_t)(irq)))
+`,
             board: {
               durationMs: 200,
               inputs: [{ pin: 20, label: "emergência", events: [{ atMs: 101, level: 0 }] }],
@@ -343,14 +361,9 @@ int main(void) {
 
 #define MOTOR (1u << 5)
 
-static volatile uint32_t leituras;
-
 void TIM2_IRQHandler(void) {
     TIM2->SR &= ~TIM_SR_UIF;
-    for (volatile uint32_t i = 0; i < 8000; i++) {
-        // processamento demorado
-    }
-    leituras++;
+    processa_leitura();   // uns 6 ms
 }
 
 int main(void) {
@@ -368,7 +381,7 @@ int main(void) {
     TIM2->PSC = 16000 - 1;
     TIM2->ARR = 20 - 1;
     TIM2->DIER = TIM_DIER_UIE;
-    NVIC_SetPriority(TIM2_IRQn, 2);
+    NVIC_SetPriority(TIM2_IRQn, 0);
     NVIC_EnableIRQ(TIM2_IRQn);
     TIM2->CR1 = TIM_CR1_CEN;
 
@@ -383,14 +396,9 @@ int main(void) {
 
 #define MOTOR (1u << 5)
 
-static volatile uint32_t leituras;
-
 void TIM2_IRQHandler(void) {
     TIM2->SR &= ~TIM_SR_UIF;
-    for (volatile uint32_t i = 0; i < 8000; i++) {
-        // processamento demorado
-    }
-    leituras++;
+    processa_leitura();   // uns 6 ms
 }
 
 void EXTI4_IRQHandler(void) {
@@ -436,18 +444,24 @@ int main(void) {
               },
               {
                 name: "as leituras continuam acontecendo",
-                expr: "leituras",
+                expr: "leituras_",
                 expect: "9",
-                hint: "A emergência só derruba o motor. O TIM2 segue ligado.",
+                hint: "A emergência só desliga o motor. O TIM2 segue ligado, e o pedido do EXTI precisa ser apagado.",
+              },
+              {
+                name: "a emergência tem prioridade para cortar o TIM2",
+                expr: "PRIO_(EXTI4_IRQn) < PRIO_(TIM2_IRQn)",
+                expect: "1",
+                hint: "Com números iguais, ninguém corta ninguém. O TIM2 está em 0, e não existe número menor.",
               },
             ],
             hints: [
               "O tratador tem duas linhas: apagar o pedido com `EXTI->PR = 1u << 4;` e derrubar o pino com `GPIOA->BRR`.",
-              "Para cortar o TIM2, que está em 2, a emergência precisa de um número menor.",
+              "Para cortar o TIM2, a emergência precisa de um número menor que o dele. O TIM2 está em 0: é ele que tem de ceder.",
               "`NVIC_SetPriority(EXTI4_IRQn, 0);` e `NVIC_EnableIRQ(EXTI4_IRQn);`. Dê ao TIM2 um número maior, como 5, para sobrar espaço entre os dois.",
             ],
             explain:
-              "Sem mexer nas prioridades, a sua interrupção fica com 0 e já ganha do TIM2, que está em 2. Deixar isso escrito protege o projeto do dia em que alguém mudar os números. Num produto, a parada de emergência não depende só de firmware: o botão também corta a energia do motor por hardware.",
+              "Tudo nasce em 0, e com números iguais a emergência esperaria a leitura terminar. Por isso o projeto define a prioridade de cada interrupção, sem deixar nenhuma no valor de fábrica. Num produto, a parada de emergência não depende de firmware: o botão corta a energia do motor por hardware e usa contato normalmente fechado, para que um fio rompido também pare a máquina. No circuito deste exercício, um fio solto passaria despercebido.",
           },
         },
       ],
@@ -537,7 +551,7 @@ uint32_t ciclos = DWT->CYCCNT - inicio;`,
           notes: [
             {
               from: 1,
-              text: "Liga o bloco de medição. No CMSIS 5 o nome é `CoreDebug->DEMCR`.",
+              text: "Liga o bloco de medição. No CMSIS 5 o nome é `CoreDebug->DEMCR`. Em alguns M7 o DWT vem travado, e o contador fica em zero: grave `0xC5ACCE55` em `DWT->LAR` antes da linha 2.",
             },
             {
               from: 7,
@@ -553,7 +567,7 @@ uint32_t ciclos = DWT->CYCCNT - inicio;`,
             id: "ciclos-sem-dwt",
             title: "Meça num chip sem DWT",
             prompt:
-              "O M0+ não tem `CYCCNT`, mas o SysTick serve de cronômetro. Ele desce: vai de `load` até 0 e recomeça em `load`, numa volta de `load + 1` ciclos. Escreva `ciclos`, que recebe duas leituras de `SysTick->VAL` e devolve quantos ciclos passaram. O trecho medido é sempre mais curto que uma volta.",
+              "O M0+ não tem `CYCCNT`, mas o SysTick serve de cronômetro. Ele desce: vai de `load` até 0 e recomeça em `load`, numa volta de `load + 1` ciclos. Escreva `ciclos`, que recebe duas leituras de `SysTick->VAL` e devolve quantos ciclos passaram. O trecho medido é sempre mais curto que uma volta, então duas leituras iguais valem 0.",
             level: "pratica",
             starter: `#include <stdint.h>
 
@@ -619,7 +633,7 @@ uint32_t ciclos(uint32_t inicio, uint32_t fim, uint32_t load) {
       blocks: [
         {
           k: "texto",
-          text: "Uma pilha que estoura não avisa. Ela cresce para baixo, entra na variável vizinha, e o defeito aparece horas depois em outro lugar. A MPU, unidade de proteção de memória, transforma isso em falha na hora: você marca regiões e diz quem pode ler, escrever e executar em cada uma. A cerca mais barata é uma faixa de 32 bytes, sem acesso nenhum, logo abaixo da pilha.",
+          text: "Uma pilha que estoura não avisa. Ela cresce para baixo, entra na variável vizinha, e o defeito aparece horas depois em outro lugar. A MPU, unidade de proteção de memória, transforma isso em falha na hora (a sigla é a mesma do microprocessador que roda Linux, e aqui é outra coisa): você marca regiões e diz quem pode ler, escrever e executar em cada uma. A cerca mais barata é uma faixa de 32 bytes, sem acesso nenhum, logo abaixo da pilha.",
         },
         {
           k: "texto",
@@ -753,43 +767,8 @@ uint32_t ciclos(uint32_t inicio, uint32_t fim, uint32_t load) {
           ],
         },
         {
-          k: "exercicio",
-          exercise: {
-            kind: "associar",
-            id: "cfsr-na-pratica",
-            title: "Do número à suspeita",
-            prompt:
-              "Cinco aparelhos voltaram do campo com o `CFSR` gravado. Separe os bits de cada valor e ligue à suspeita certa.",
-            level: "pratica",
-            pairs: [
-              {
-                left: "`0x00008200`",
-                right: "ponteiro ruim: o endereço que ele tentou usar está em BFAR",
-              },
-              {
-                left: "`0x00000400`",
-                right: "escrita ruim feita algumas instruções antes do PC guardado",
-              },
-              {
-                left: "`0x00020000`",
-                right: "ponteiro de função com endereço par",
-              },
-              {
-                left: "`0x00000010`",
-                right: "pilha que cresceu até a região de guarda",
-              },
-              {
-                left: "`0x02000000`",
-                right: "média de uma lista vazia",
-              },
-            ],
-            hints: [
-              "Um dígito hexadecimal são 4 bits. `0x8200` são os bits 15 e 9.",
-              "Bit 10: impreciso. Bit 17: estado inválido. Bit 4: empilhamento. Bit 25: divisão.",
-            ],
-            explain:
-              "O caso impreciso engana mais: a escrita vai para um buffer e o núcleo segue em frente, então o PC aponta para uma linha inocente. Para achar a culpada num M3 ou M4, ligue o bit `DISDEFWBUF` do `ACTLR` e repita. Sem o buffer, a mesma falha vira precisa, e o endereço aparece no `BFAR`.",
-          },
+          k: "texto",
+          text: "O caso impreciso engana mais. No M3 e no M4, a escrita vai para um buffer e o núcleo segue em frente; quando o erro volta, o PC guardado já está numa instrução inocente, um pouco adiante. Leitura não passa pelo buffer: se o endereço dela é ruim, a falha é precisa. Para confirmar na bancada, ligue o bit `DISDEFWBUF` do `ACTLR` e repita: sem o buffer, a mesma falha vira precisa, e o endereço aparece no `BFAR`.",
         },
         {
           k: "texto",
@@ -821,28 +800,23 @@ uint32_t ciclos(uint32_t inicio, uint32_t fim, uint32_t load) {
           ],
         },
         {
-          k: "aviso",
-          tone: "na-pratica",
-          title: "Grave antes de reiniciar",
-          text: "Em produto não há depurador ligado. O `relata_falha` guarda PC, LR, `CFSR` e os dois endereços numa área da RAM que o startup não zera, e chama `NVIC_SystemReset()`. Na partida seguinte o programa encontra o registro, grava na flash e envia. No PC, `addr2line` com o `.elf` daquela versão diz a linha.",
-        },
-      ],
-    },
-  ],
-  challenge: {
-    kind: "codigo",
-    runtime: "c",
-    id: "analisador-de-hardfault",
-    title: "O analisador de HardFault",
-    prompt:
-      'Escreva `analisa`, que recebe o que o tratador capturou e devolve o relatório. (1) Escolha a pilha pelo bit 2 do `exc_return`. (2) `causa` é o nome do primeiro item de `CAUSAS` cujo bit está ligado no `cfsr`, ou `"desconhecida"`. (3) Se a causa for `"pilha"`, o quadro não é confiável: devolva `pc` e `lr` em 0. Nos outros casos, tire os dois do quadro. (4) `tem_endereco` e `endereco` vêm de `mmfar` se o bit 7 do `cfsr` estiver ligado, ou de `bfar` se for o bit 15; sem nenhum dos dois, `false` e 0. Complete também a tabela `CAUSAS`, com os bits do capítulo, na ordem dos comentários.',
-    level: "desafio",
-    setup: `#include <stdbool.h>
+          k: "exercicio",
+          exercise: {
+            kind: "codigo",
+            runtime: "c",
+            id: "analisador-de-hardfault",
+            title: "O analisador de HardFault",
+            prompt:
+              'Escreva `analisa`, que recebe o que o tratador capturou e devolve o relatório. Complete a tabela `CAUSAS` com os bits do capítulo, na ordem dos comentários, e siga estas regras:\n1. `causa` é o nome do primeiro item de `CAUSAS` cujo bit está ligado no `cfsr`, ou `"desconhecida"`.\n2. Com a causa `"pilha"`, o quadro não é confiável: não leia a pilha e devolva `pc` e `lr` em 0.\n3. Nos outros casos, tire `pc` e `lr` do quadro. O bit 2 do `exc_return` diz em qual pilha ele está.\n4. `endereco` é o `mmfar` se o bit 7 do `cfsr` estiver ligado; senão, o `bfar` se for o bit 15. `tem_endereco` conta se um dos dois valeu; sem nenhum, `false` e 0.',
+            level: "pratica",
+            setup: `#include <stdbool.h>
 #include <stdint.h>
 static const uint32_t NA_MSP[8] = {1, 2, 3, 4, 12, 0x08000201, 0x080000B0, 0x61000000};
 static const uint32_t NA_PSP[8] = {9, 8, 7, 6, 12, 0x08000403, 0x08000310, 0x61000000};
+#define CAUSA_(bits) ({ Falha f_ = {0xFFFFFFF9, NA_MSP, NA_PSP, (bits), 0, 0}; analisa(&f_).causa; })
+#define RELATO_(ret, bits) ({ Falha f_ = {(ret), NA_MSP, NA_PSP, (bits), 0x20000FE0, 0x60000000}; analisa(&f_); })
 `,
-    starter: `#include <stdbool.h>
+            starter: `#include <stdbool.h>
 #include <stdint.h>
 
 typedef struct {
@@ -877,7 +851,7 @@ Relato analisa(const Falha *f) {
     return r;
 }
 `,
-    solution: `#include <stdbool.h>
+            solution: `#include <stdbool.h>
 #include <stdint.h>
 
 typedef struct {
@@ -936,73 +910,157 @@ Relato analisa(const Falha *f) {
     return r;
 }
 `,
-    tests: [
-      {
-        name: "programa sem RTOS: o PC vem da MSP",
-        expr: "({ Falha f = {0xFFFFFFF9, NA_MSP, NA_PSP, 0x00008200, 0, 0x60000000}; analisa(&f).pc == 0x080000B0; })",
-        expect: "1",
-        hint: "O PC é a sétima palavra do quadro.",
-      },
-      {
-        name: "tarefa de RTOS: PC e LR vêm da PSP",
-        expr: "({ Falha f = {0xFFFFFFFD, NA_MSP, NA_PSP, 0x00010000, 0, 0}; Relato r = analisa(&f); r.pc == 0x08000310 && r.lr == 0x08000403; })",
-        expect: "1",
-        hint: "Bit 2 do `EXC_RETURN` em 1: o quadro está na PSP.",
-      },
-      {
-        name: "ponteiro ruim: causa e endereço",
-        expr: "({ Falha f = {0xFFFFFFF9, NA_MSP, NA_PSP, 0x00008200, 0, 0x60000000}; Relato r = analisa(&f); r.tem_endereco && r.endereco == 0x60000000; })",
-        expect: "1",
-      },
-      {
-        name: "0x8200 é barramento",
-        expr: "({ Falha f = {0xFFFFFFF9, NA_MSP, NA_PSP, 0x00008200, 0, 0x60000000}; analisa(&f).causa; })",
-        expect: "barramento",
-        hint: "`PRECISERR` é o bit 9.",
-      },
-      {
-        name: "violação da MPU usa MMFAR",
-        expr: "({ Falha f = {0xFFFFFFFD, NA_MSP, NA_PSP, 0x00000082, 0x20000FE0, 0x11111111}; analisa(&f).endereco == 0x20000FE0; })",
-        expect: "1",
-        hint: "O bit 7 valida `MMFAR`; o 15 valida `BFAR`.",
-      },
-      {
-        name: "falha imprecisa não tem endereço",
-        expr: "({ Falha f = {0xFFFFFFF9, NA_MSP, NA_PSP, 0x00000400, 0xAAAAAAAA, 0xBBBBBBBB}; Relato r = analisa(&f); !r.tem_endereco && r.endereco == 0; })",
-        expect: "1",
-        hint: "Sem o bit de validade, o que está em `BFAR` é sobra de outra falha.",
-      },
-      {
-        name: "pilha estourada: não lê o quadro",
-        expr: "({ Falha f = {0xFFFFFFFD, NA_MSP, 0, 0x00000010, 0, 0}; Relato r = analisa(&f); r.pc == 0 && r.lr == 0; })",
-        expect: "1",
-        hint: "Descubra a causa antes de tocar na pilha: aqui o ponteiro nem é válido.",
-      },
-      {
-        name: "divisão por zero",
-        expr: "({ Falha f = {0xFFFFFFF9, NA_MSP, NA_PSP, 0x02000000, 0, 0}; analisa(&f).causa; })",
-        expect: "divisao por zero",
-      },
-      {
-        name: "nenhum bit conhecido",
-        expr: "({ Falha f = {0xFFFFFFF9, NA_MSP, NA_PSP, 0, 0, 0}; analisa(&f).causa; })",
-        expect: "desconhecida",
-      },
-    ],
+            tests: [
+              {
+                name: "bit 9: barramento",
+                expr: "CAUSA_(1u << 9)",
+                expect: "barramento",
+                hint: "`PRECISERR` é o bit 9.",
+              },
+              {
+                name: "bit 10: barramento atrasado",
+                expr: "CAUSA_(1u << 10)",
+                expect: "barramento atrasado",
+                hint: "`IMPRECISERR` é o bit 10.",
+              },
+              { name: "bit 16: instrucao", expr: "CAUSA_(1u << 16)", expect: "instrucao" },
+              { name: "bit 17: estado", expr: "CAUSA_(1u << 17)", expect: "estado" },
+              {
+                name: "bit 25: divisao por zero",
+                expr: "CAUSA_(1u << 25)",
+                expect: "divisao por zero",
+              },
+              { name: "bit 1: MPU", expr: "CAUSA_(1u << 1)", expect: "MPU" },
+              {
+                name: "nenhum bit da tabela: desconhecida",
+                expr: "CAUSA_(1u << 24)",
+                expect: "desconhecida",
+              },
+              {
+                name: "com vários bits ligados, vale o primeiro da tabela",
+                expr: "CAUSA_(0x02030600)",
+                expect: "barramento",
+                hint: "Pare no primeiro item que casar, e mantenha a ordem dos comentários.",
+              },
+              {
+                name: "sem RTOS, PC e LR vêm da MSP",
+                expr: "({ Relato r = RELATO_(0xFFFFFFF9, 0x8200); r.pc == 0x080000B0 && r.lr == 0x08000201; })",
+                expect: "1",
+                hint: "O PC é a sétima palavra do quadro, e o LR, a sexta.",
+              },
+              {
+                name: "em tarefa de RTOS, PC e LR vêm da PSP",
+                expr: "({ Relato r = RELATO_(0xFFFFFFFD, 0x10000); r.pc == 0x08000310 && r.lr == 0x08000403; })",
+                expect: "1",
+                hint: "Bit 2 do `EXC_RETURN` em 1: o quadro está na PSP.",
+              },
+              {
+                name: "bit 4, pilha barrada pela MPU: não lê o quadro",
+                expr: '({ Falha f = {0xFFFFFFFD, 0, 0, 1u << 4, 0, 0}; Relato r = analisa(&f); r.pc == 0 && r.lr == 0 ? r.causa : "leu o quadro"; })',
+                expect: "pilha",
+                hint: "Descubra a causa antes de tocar na pilha: aqui o ponteiro nem é válido.",
+              },
+              {
+                name: "bit 12, pilha fora da memória: não lê o quadro",
+                expr: '({ Falha f = {0xFFFFFFFD, 0, 0, 1u << 12, 0, 0}; Relato r = analisa(&f); r.pc == 0 && r.lr == 0 ? r.causa : "leu o quadro"; })',
+                expect: "pilha",
+                hint: "São dois os bits com o nome `pilha`.",
+              },
+              {
+                name: "bit 15: o endereço vem de BFAR",
+                expr: "({ Relato r = RELATO_(0xFFFFFFF9, 0x8200); r.tem_endereco && r.endereco == 0x60000000; })",
+                expect: "1",
+              },
+              {
+                name: "bit 7: o endereço vem de MMFAR, mesmo com o 15 ligado",
+                expr: "({ Relato r = RELATO_(0xFFFFFFF9, 0x82), s = RELATO_(0xFFFFFFF9, 0x8282); r.tem_endereco && r.endereco == 0x20000FE0 && s.endereco == 0x20000FE0; })",
+                expect: "1",
+                hint: "O bit 7 valida `MMFAR`; o 15 valida `BFAR`. O 7 é testado primeiro.",
+              },
+              {
+                name: "sem bit de validade, não há endereço",
+                expr: "({ Relato r = RELATO_(0xFFFFFFF9, 0x400); !r.tem_endereco && r.endereco == 0; })",
+                expect: "1",
+                hint: "O que está em `BFAR` é sobra de outra falha.",
+              },
+              {
+                name: "pilha estourada com endereço válido ainda entrega o endereço",
+                expr: "({ Relato r = RELATO_(0xFFFFFFF9, 0x90); r.tem_endereco && r.endereco == 0x20000FE0 && r.pc == 0; })",
+                expect: "1",
+                hint: "A regra 4 vale para qualquer causa.",
+              },
+            ],
+            hints: [
+              "Comece pela causa: percorra `CAUSAS` e pare no primeiro bit ligado. Só depois decida se pode ler a pilha.",
+              "No quadro, a posição 5 é o `LR` e a 6 é o `PC`. A pilha certa sai de `exc_return & (1u << 2)`.",
+              "Bits que faltam na tabela: 9, 10, 16, 17 e 25. Para o endereço, teste o bit 7 e, se ele não estiver ligado, o 15.",
+            ],
+            explain:
+              "Com o `desconhecida` e o `tem_endereco`, o relatório admite o que não sabe, e isso evita horas atrás de um endereço que era lixo. No chip, preencha `Falha` com `SCB->CFSR`, `SCB->MMFAR` e `SCB->BFAR` antes de limpar qualquer um deles, e guarde o resultado fora da área que o startup zera.",
+          },
+        },
+        {
+          k: "aviso",
+          tone: "na-pratica",
+          title: "Grave antes de reiniciar",
+          text: "Em produto não há depurador ligado. O `relata_falha` guarda PC, LR, `CFSR` e os dois endereços numa área da RAM que o startup não zera, e chama `NVIC_SystemReset()`. Na partida seguinte o programa encontra o registro, grava na flash e envia. No PC, `addr2line` com o `.elf` daquela versão diz a linha.",
+        },
+      ],
+    },
+  ],
+  challenge: {
+    kind: "achar-linha",
+    id: "relatorio-de-campo",
+    title: "O relatório que voltou do campo",
+    prompt:
+      "Um aparelho com Cortex-M4 e um RTOS caiu no cliente e gravou o relatório abaixo antes de reiniciar. Depois dele está um pedaço do programa, desmontado com `objdump`. Marque a linha da instrução que causou a falha.\n- `ldr` lê 32 bits, `str` grava 32 e `strh` grava 16.\n- `[r3, #0]` é o endereço guardado em `r3`, mais 0.",
+    level: "desafio",
+    lang: "texto",
+    code: `EXC_RETURN 0xFFFFFFFD    HFSR 0x40000000
+CFSR       0x00000400
+MMFAR      0xE000EDF8    BFAR 0xE000EDF8
+quadro     na MSP        na PSP
+R0         0x00000001    0x20000000
+R1         0x20000004    0x00000ACF
+R2         0x20000008    0x2000000C
+R3         0x0004E21F    0x0000012D
+R12        0x00000000    0x00000000
+LR         0x08000085    0x08000077
+PC         0x08000046    0x08000060
+xPSR       0x61000000    0x01000000
+
+08000040 <SysTick_Handler>:
+ 8000040: ldr   r2, [pc, #8]   @ 0x20000008
+ 8000042: ldr   r3, [r2, #0]
+ 8000044: adds  r3, #1
+ 8000046: str   r3, [r2, #0]
+ 8000048: bx    lr
+08000050 <canal_grava>:
+ 8000050: ldr   r3, [r0, #0]
+ 8000052: ldr   r2, [pc, #16]  @ 0x2000000C
+ 8000054: add   r3, r1
+ 8000056: str   r3, [r0, #0]
+ 8000058: ldr   r3, [r0, #4]
+ 800005a: strh  r1, [r3, #0]
+ 800005c: ldr   r3, [r2, #0]
+ 800005e: adds  r3, #1
+ 8000060: str   r3, [r2, #0]
+ 8000062: bx    lr`,
+    lines: [26],
     hints: [
-      "Comece pela causa: percorra `CAUSAS` e pare no primeiro bit ligado. Só depois decida se pode ler a pilha.",
-      "No quadro, a posição 5 é o `LR` e a 6 é o `PC`. A pilha certa sai de `exc_return & (1u << 2)`.",
-      "Bits que faltam na tabela: 9, 10, 16, 17 e 25. Para o endereço, teste o bit 7 e, se ele não estiver ligado, o 15.",
+      "Comece pelo `EXC_RETURN`: o bit 2 diz qual das duas colunas vale. O PC dela cai em `canal_grava`.",
+      "O `CFSR` tem só o bit 10. Se a falha é imprecisa, o PC já andou, a culpada ficou para trás e é uma escrita.",
+      "Antes do PC há duas escritas na função. Uma usa o endereço em `r0`, que está no quadro e é SRAM. De onde veio o endereço da outra?",
     ],
     explain:
-      "Com o `desconhecida` e o `tem_endereco`, o relatório admite o que não sabe, e isso evita horas atrás de um endereço que era lixo. No chip, preencha `Falha` com `SCB->CFSR`, `SCB->MMFAR` e `SCB->BFAR` antes de limpar qualquer um deles, e guarde o resultado fora da área que o startup zera. Quando o PC cair em `0x08000310`, o `addr2line` faz o resto.",
+      "`0xFFFFFFFD` tem o bit 2 em 1: vale a PSP, com PC em `0x08000060`. O `CFSR` diz erro impreciso, e por isso `BFAR` é sobra. A culpada é uma escrita anterior. `str r3, [r0]` grava em `0x20000000`, SRAM válida, e a leitura do mesmo endereço, duas instruções antes, não falhou. Sobra o `strh`, que grava num ponteiro tirado da estrutura: em C, `*c->saida = v;`, com `saida` nunca preenchida. O `addr2line` no PC apontaria a linha seguinte, `amostras++`, que não tem defeito nenhum.",
   },
   recap: [
     "O modo Handler usa sempre a MSP. Tarefa de RTOS usa a PSP, e assim cada pilha tem o seu tamanho.",
     "Na entrada, o núcleo guarda 8 palavras; o PC está na sétima. Com FPU, são 104 bytes reservados.",
-    "Número menor é mais urgente, e só corta quem tem número maior.",
+    "Número menor é mais urgente, e só corta quem tem número maior. Acima do limite do RTOS, nada de `FromISR`.",
     "Seção crítica guarda o estado das interrupções e restaura; não liga às cegas.",
     "Troca de tarefa mora no PendSV, na prioridade mais baixa.",
-    "Num HardFault: `EXC_RETURN` diz a pilha, `CFSR` a causa, e os bits de validade se o endereço presta.",
+    "Num HardFault: `EXC_RETURN` diz a pilha, `CFSR` a causa, e os bits de validade se o endereço presta. Se for impreciso, a culpada é uma escrita antes do PC.",
   ],
 };
