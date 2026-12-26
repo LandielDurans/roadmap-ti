@@ -110,8 +110,6 @@ export const KNOWN: Record<string, [string, string?]> = {
   ausearch: ["Pesquisa nos registros do `auditd`."],
   aureport: ["Resume os registros do `auditd`."],
   "fail2ban-client": ["Controla o Fail2ban, que bloqueia endereços com muitas falhas de login."],
-  "aa-enforce": ["Põe um perfil do AppArmor em modo de bloqueio."],
-  "aa-complain": ["Põe um perfil do AppArmor em modo de aviso."],
   "aa-genprof": ["Cria um perfil do AppArmor observando um programa."],
   apparmor_parser: ["Carrega um perfil do AppArmor no kernel."],
   sar: ["Mostra o histórico de uso de CPU, memória, disco e rede."],
@@ -133,10 +131,6 @@ export const KNOWN: Record<string, [string, string?]> = {
   cryptsetup: ["Cria e abre volumes cifrados com LUKS."],
   btrfs: ["Administra sistemas de arquivos Btrfs."],
   zfs: ["Administra sistemas de arquivos ZFS."],
-  xfs_growfs: [
-    "Aumenta um sistema de arquivos XFS montado.",
-    "Aqui, pratique com ext4 e `resize2fs`.",
-  ],
   "grub-install": ["Instala o carregador GRUB no disco."],
   dracut: [
     "Gera a imagem de partida do kernel na família Red Hat.",
@@ -207,6 +201,128 @@ export const KNOWN: Record<string, [string, string?]> = {
   write: ["Envia uma mensagem a outro usuário."],
   cloudinit: ["Configura uma máquina na nuvem na primeira partida."],
   "cloud-init": ["Configura uma máquina na nuvem na primeira partida."],
+  b2sum: ["Calcula o resumo BLAKE2 de um arquivo.", "Aqui, use `sha256sum`."],
+  sha224sum: ["Calcula o resumo SHA-224 de um arquivo.", "Aqui, use `sha256sum`."],
+  sha384sum: ["Calcula o resumo SHA-384 de um arquivo.", "Aqui, use `sha512sum`."],
+  sum: ["Calcula uma soma de verificação antiga.", "Aqui, use `sha256sum`."],
+  iconv: ["Converte texto entre codificações, como ISO-8859-1 e UTF-8."],
+  pr: ["Prepara texto em páginas para impressão.", "Aqui, use `column` ou `paste`."],
+  csplit: ["Divide um arquivo onde aparece um padrão.", "Aqui, use `split` ou `awk`."],
+  ptx: ["Monta um índice de palavras em contexto."],
+  pinky: ["Mostra quem está conectado, em formato curto.", "Aqui, use `who` ou `w`."],
+  pathchk: ["Confere se um nome de arquivo é válido em outros sistemas."],
+  diff3: ["Compara três versões de um arquivo.", "Aqui, use `diff -u` duas vezes."],
+  sdiff: ["Mostra dois arquivos lado a lado.", "Aqui, use `diff -y`."],
+  vimdiff: ["Compara arquivos dentro do vim.", "Aqui, use `diff -u`."],
+  look: ["Mostra as linhas que começam com um texto.", "Aqui, use `grep '^texto'`."],
+  col: ["Tira os retrocessos da saída de programas antigos."],
+  colcrt: ["Adapta texto com retrocessos para o terminal."],
+  colrm: ["Tira colunas de um texto.", "Aqui, use `cut`."],
+  ul: ["Traduz sublinhados para o terminal."],
+  agetty: ["Mostra a tela de login num terminal."],
+  sulogin: ["Pede a senha do root no modo de manutenção."],
+  login: ["Abre uma sessão pedindo usuário e senha.", "Aqui, use `su - usuario`."],
+  jq: ["Consulta e transforma JSON.", "Aqui, use `grep -o` ou `awk` para tirar um campo simples."],
+  busctl: ["Conversa com o D-Bus, o barramento de mensagens do sistema."],
+  "systemd-cgtop": [
+    "Mostra o uso de recursos por cgroup.",
+    "Aqui, use `systemd-cgls` e `systemctl status`.",
+  ],
+  "systemd-escape": ["Converte caminhos em nomes de unidade."],
+  "systemd-tmpfiles": ["Cria e limpa arquivos temporários conforme `/etc/tmpfiles.d`."],
+  "systemd-resolve": ["Nome antigo do `resolvectl`.", "Aqui, use `resolvectl`."],
+  "systemd-nspawn": ["Sobe um contêiner simples a partir de uma pasta."],
+  bridge: ["Administra pontes de rede."],
+  ab: ["Mede quantos pedidos por segundo um servidor web aguenta."],
+  a2ensite: ["Liga um site do Apache.", "Aqui, pratique com o nginx."],
+  a2dissite: ["Desliga um site do Apache.", "Aqui, pratique com o nginx."],
+  a2enmod: ["Liga um módulo do Apache.", "Aqui, pratique com o nginx."],
+  a2dismod: ["Desliga um módulo do Apache.", "Aqui, pratique com o nginx."],
+  apache2ctl: ["Controla e confere o Apache.", "Aqui, pratique com `nginx -t`."],
+  apachectl: ["Controla e confere o Apache.", "Aqui, pratique com `nginx -t`."],
+  htpasswd: [
+    "Cria usuários e senhas para a autenticação básica.",
+    "Aqui, use `openssl passwd -apr1`.",
+  ],
+  createdb: ["Cria um banco no PostgreSQL."],
+  createuser: ["Cria um usuário no PostgreSQL."],
+  pg_dump: ["Copia um banco do PostgreSQL para um arquivo."],
+  pg_restore: ["Restaura uma cópia feita com `pg_dump`."],
+  mysqldump: ["Copia um banco do MySQL para um arquivo."],
+  atq: ["Lista os comandos agendados com `at`."],
+  atrm: ["Cancela um comando agendado com `at`."],
+  "fail2ban-regex": ["Testa um filtro do Fail2ban contra um log."],
+  ncat: ["Versão do Nmap para o netcat.", "Aqui, use `nc`."],
+  nping: ["Monta pacotes de teste."],
+  sl: ["Uma locomotiva para quem digita `ls` errado."],
+  cowsay: ["Uma vaca que fala."],
+  stress: ["Gera carga de CPU, memória e disco para teste."],
+  "g++": ["Compilador de C++."],
+  delv: ["Consulta DNS com validação DNSSEC.", "Aqui, use `dig`."],
+  nsupdate: ["Atualiza registros de uma zona DNS."],
+  mdig: ["Faz várias consultas DNS de uma vez.", "Aqui, use `dig`."],
+  "iptables-save": ["Mostra as regras de iptables em texto.", "Aqui, use `ufw status`."],
+  "iptables-restore": ["Carrega regras de iptables de um arquivo.", "Aqui, use `ufw`."],
+  capsh: ["Mostra e testa capabilities.", "Aqui, use `getcap` e `grep Cap /proc/self/status`."],
+  setpriv: ["Roda um programa com menos privilégios."],
+  fstrim: ["Avisa o SSD quais blocos estão livres."],
+  fsfreeze: ["Pausa a escrita num sistema de arquivos para uma cópia consistente."],
+  badblocks: ["Procura setores ruins num disco."],
+  pvmove: ["Move os dados de um disco do LVM para outro."],
+  vgcfgbackup: ["Copia a descrição de um grupo do LVM."],
+  zramctl: ["Configura memória comprimida como swap."],
+  lslocks: ["Lista os arquivos travados.", "Aqui, use `lsof`."],
+  lsipc: ["Mostra as áreas de memória compartilhada."],
+  lsfd: ["Lista os arquivos abertos.", "Aqui, use `lsof`."],
+  lslogins: ["Mostra as contas da máquina.", "Aqui, use `getent passwd` e `lastlog`."],
+  vipw: ["Edita o `/etc/passwd` com trava.", "Aqui, use `usermod`."],
+  vigr: ["Edita o `/etc/group` com trava.", "Aqui, use `groupmod` e `gpasswd`."],
+  newusers: ["Cria várias contas a partir de um arquivo.", "Aqui, use `useradd` num laço."],
+  chgpasswd: ["Troca a senha de grupos."],
+  groupmems: ["Administra os membros de um grupo.", "Aqui, use `gpasswd`."],
+  pwconv: ["Passa as senhas do `passwd` para o `shadow`."],
+  expiry: ["Confere se a senha venceu.", "Aqui, use `chage -l usuario`."],
+  faillog: ["Mostra falhas de login no formato antigo.", "Aqui, use `sudo lastb`."],
+  slabtop: ["Mostra a memória que o kernel usa em caches."],
+  tload: ["Desenha a carga da máquina no terminal.", "Aqui, use `uptime`."],
+  skill: ["Forma antiga de mandar sinal a processos.", "Aqui, use `pkill`."],
+  snice: ["Forma antiga de mudar a prioridade.", "Aqui, use `renice`."],
+  prtstat: ["Mostra as estatísticas de um processo.", "Aqui, veja `/proc/PID/status`."],
+  peekfd: ["Espia o que passa num descritor de arquivo."],
+  insmod: ["Carrega um módulo pelo caminho, sem resolver dependências.", "Aqui, use `modprobe`."],
+  kmod: [
+    "Programa por trás de `lsmod` e `modprobe`.",
+    "Aqui, use `lsmod`, `modprobe` e `modinfo`.",
+  ],
+  lsinitramfs: ["Lista o que há dentro do initramfs."],
+  mkinitramfs: ["Monta uma imagem initramfs.", "Aqui, use `update-initramfs -u`."],
+  "grub-editenv": ["Lê e grava o ambiente do GRUB."],
+  "grub-file": ["Confere o tipo de uma imagem de partida."],
+  "grub-set-default": [
+    "Escolhe a entrada padrão do GRUB.",
+    "Aqui, edite `/etc/default/grub` e rode `update-grub`.",
+  ],
+  "invoke-rc.d": ["Chama o serviço do jeito que os pacotes fazem.", "Aqui, use `systemctl`."],
+  "dpkg-deb": ["Abre e monta arquivos `.deb`."],
+  "dpkg-split": ["Divide um `.deb` em partes."],
+  debconf: ["Guarda as respostas dadas na instalação dos pacotes."],
+  "apt-key": [
+    "Forma antiga de confiar numa chave de repositório.",
+    "Hoje a chave vai em `/etc/apt/keyrings`, citada com `Signed-By`.",
+  ],
+  "apt-config": ["Mostra a configuração do apt.", "Aqui, veja `/etc/apt/apt.conf.d`."],
+  "aa-logprof": ["Ajusta um perfil do AppArmor a partir dos registros."],
+  "aa-exec": ["Roda um programa dentro de um perfil do AppArmor."],
+  "aa-unconfined": ["Lista programas com porta aberta e sem perfil do AppArmor."],
+  sudoreplay: ["Reproduz sessões gravadas pelo sudo."],
+  tzselect: ["Ajuda a achar o nome do fuso horário.", "Aqui, use `timedatectl list-timezones`."],
+  zipinfo: ["Lista o conteúdo de um `.zip`.", "Aqui, use `unzip -l`."],
+  chacl: ["Muda ACLs no formato antigo.", "Aqui, use `setfacl`."],
+  mcookie: ["Gera um número aleatório de 128 bits.", "Aqui, use `openssl rand -hex 16`."],
+  "python3.12": ["Interpretador da linguagem Python."],
+  ping6: ["Ping por IPv6.", "Aqui, use `ping`."],
+  pivot_root: ["Troca a raiz do sistema de arquivos; é o passo que isola um contêiner."],
+  wdctl: ["Mostra o estado do watchdog de hardware."],
   "do-release-upgrade": ["Atualiza o Ubuntu para a próxima versão."],
 };
 
@@ -222,12 +338,22 @@ export function notFound(sh: Shell, p: Proc, name: string): number {
     sh.errTo(p, `Command '${name}' not found, but can be installed with:\nsudo apt install ${pkg}`);
   else {
     // O programa existe, mas não está no PATH deste usuário (ou o PATH foi estragado).
-    const real =
-      COMMANDS[name] && ["/usr/sbin", "/usr/bin"].find((d) => p.files.look(`${d}/${name}`));
+    const at = COMMANDS[name]
+      ? ["/usr/sbin", "/usr/bin", "/sbin", "/bin"].filter((d) => p.files.look(`${d}/${name}`))
+      : [];
+    const dirs = at.length > 1 ? at.filter((d) => d.startsWith("/usr")) : at;
     sh.errTo(
       p,
-      real && sh.interactive
-        ? `Command '${name}' is available in '${real}/${name}'\nThe command could not be located because '${real}' is not included in the PATH environment variable.\n${name}: command not found`
+      at.length > 0 && sh.interactive
+        ? `Command '${name}' is available in the following places\n${at
+            .reverse()
+            .map((d) => ` * ${d}/${name}\n`)
+            .join("")}The command could not be located because '${dirs
+            .reverse()
+            .concat(at.filter((d) => !d.startsWith("/usr")))
+            .join(
+              ":",
+            )}' is not included in the PATH environment variable.\n${name}: command not found`
         : `${sh.where()}${name}: command not found`,
     );
   }
