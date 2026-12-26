@@ -2287,6 +2287,8 @@ const python: CommandFn = function* (c: Cmd): Co {
     c.say("Python 3.12.3");
     return 0;
   }
+  if (c.args[0]?.endsWith("/unattended-upgrade-shutdown"))
+    for (;;) yield { t: "sleep", until: c.now + 3600_000 };
   if (c.args[0] === "-m" && c.args[1] === "http.server") {
     const rest = c.args.slice(2);
     let bind = "0.0.0.0";

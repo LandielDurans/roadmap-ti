@@ -266,7 +266,7 @@ const apt: CommandFn = function* (c: Cmd): Co {
     return 100;
   };
   const ask = function* (): Co<boolean> {
-    if (o.has("y")) return true;
+    if (o.has("y") || quiet) return true;
     if (o.has("no")) return false;
     const a = yield* c.ask("Do you want to continue? [Y/n] ");
     const go = a !== null && /^\s*(y.*)?$/i.test(a);
@@ -469,16 +469,19 @@ const apt: CommandFn = function* (c: Cmd): Co {
     const list = closure(c, fresh);
     const extra = list.filter((p) => !fresh.includes(p));
     const orph = orphans(c).filter((n) => !list.some((p) => p.deps.includes(n)));
+    const say = (t: string) => {
+      if (!quiet) c.say(t);
+    };
     if (orph.length > 0)
-      c.say(
+      say(
         `The following package${orph.length > 1 ? "s were" : " was"} automatically installed and ${orph.length > 1 ? "are" : "is"} no longer required:\n${wrap(orph, 80)}\nUse '${c.env("SUDO_USER") ? "sudo " : ""}apt autoremove' to remove ${orph.length > 1 ? "them" : "it"}.`,
       );
     const names2 = (l: Pkg[]) => wrap(l.map((p) => p.name).sort(), 80);
     if (extra.length > 0)
-      c.say(`The following additional packages will be installed:\n${names2(extra)}`);
-    if (list.length > 0) c.say(`The following NEW packages will be installed:\n${names2(list)}`);
-    if (better.length > 0) c.say(`The following packages will be upgraded:\n${names2(better)}`);
-    c.say(
+      say(`The following additional packages will be installed:\n${names2(extra)}`);
+    if (list.length > 0) say(`The following NEW packages will be installed:\n${names2(list)}`);
+    if (better.length > 0) say(`The following packages will be upgraded:\n${names2(better)}`);
+    say(
       `${better.length} upgraded, ${list.length} newly installed, ${again.length > 0 ? `${again.length} reinstalled, ` : ""}${drop.length} to remove and ${notUpgraded([...better, ...list].map((p) => p.name))} not upgraded.`,
     );
     const todo = [...list, ...better, ...again].map((p) => ({ p, v: candidate(c, p) }));
@@ -494,7 +497,7 @@ const apt: CommandFn = function* (c: Cmd): Co {
     }
     const need = todo.reduce((s, x) => s + debSize(x.p), 0);
     const grow = list.reduce((s, p) => s + p.size, 0);
-    c.say(
+    say(
       `Need to get ${kb(need)} of archives.\nAfter this operation, ${grow > 0 ? space(grow) : "0 B"} of additional disk space will be used.`,
     );
     // Como no real: só pergunta quando vai além do que a pessoa pediu.
@@ -1050,7 +1053,9 @@ const dpkg: CommandFn = function* (c: Cmd): Co {
     return code;
   }
   if (o.has("V")) {
-    for (const n of names.length > 0 ? names : [...packages.keys()].sort()) {
+    for (const n of names.length > 0
+      ? names
+      : [...packages].flatMap(([k, v]) => (v.config ? [] : [k])).sort()) {
       const p = pkgByName(n);
       if (!p || !state(c, p.name)) {
         c.err(`dpkg: package '${n}' is not installed\n`);

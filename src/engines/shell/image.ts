@@ -308,6 +308,8 @@ const TEXT: Record<string, string> = {
     "#  This file is part of systemd.\n\n[Manager]\n#LogLevel=info\n#DefaultTimeoutStartSec=90s\n#DefaultTimeoutStopSec=90s\n",
   "/etc/netplan/50-cloud-init.yaml":
     "network:\n    version: 2\n    ethernets:\n        eth0:\n            addresses:\n            - 192.168.56.10/24\n            nameservers:\n                addresses:\n                - 192.168.56.1\n            routes:\n            -   to: default\n                via: 192.168.56.1\n",
+  "/var/lib/logrotate/status": "logrotate state -- version 2\n",
+  "/usr/share/unattended-upgrades/unattended-upgrade-shutdown": "#!/usr/bin/python3\n",
   "/etc/ufw/ufw.conf":
     "# /etc/ufw/ufw.conf\n#\n\n# Set to yes to start on boot. If setting this remotely, be sure to add a rule\n# to allow your remote connection before starting ufw. Eg: 'ufw allow 22/tcp'\nENABLED=no\n\nLOGLEVEL=low\n",
   "/etc/ufw/applications.d/openssh-server":
@@ -390,6 +392,8 @@ const DIRS: [string, number, string?, string?][] = [
   ["/var/lib/apt/lists", 0o755],
   ["/var/lib/dpkg/info", 0o755],
   ["/var/lib/systemd/timers", 0o755],
+  ["/var/lib/logrotate", 0o755],
+  ["/var/cache/man", 0o755],
   ["/var/log/apt", 0o755],
   ["/var/log/unattended-upgrades", 0o750, "root", "adm"],
   ["/var/log/journal", 0o2755, "root", "systemd-journal"],
