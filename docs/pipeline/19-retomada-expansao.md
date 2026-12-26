@@ -22,8 +22,8 @@ As 43 aulas passaram por auditoria: 38 defeitos graves, nenhum publicado.
 
 1. Fechar a rodada (13 aulas), juntar a trilha, conferir tudo, PR para `develop` e versão 2.2.0 em `main`. Publicar antes de abrir a rodada seguinte.
 2. Base para 20 áreas, com auditoria.
-3. As outras 328 aulas dos roadmaps atuais, uma fase por autor, começando pela fase seguinte de cada área.
-4. Os 14 roadmaps novos, uma branch para cada, com merge em `develop` e depois em `main`. Primeiros: Engenharia de IA e Prompts e engenharia de contexto.
+3. Os 14 roadmaps novos, uma branch para cada, com merge em `develop` e depois em `main`. Primeiros: Engenharia de IA e Prompts e engenharia de contexto.
+4. As outras 328 aulas dos roadmaps atuais e as fases seguintes dos novos, em rodadas de 2 ou 3 fases.
 
 ## Medido nesta rodada
 
