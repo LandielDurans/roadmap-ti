@@ -107,7 +107,7 @@ int main(void) {
             id: "decimos-de-grau",
             title: "Conserte o monitor do freezer",
             prompt:
-              "Escreva `int16_t decimos_de_grau(uint8_t msb, uint8_t lsb)`. Os 12 bits altos de `msb` e `lsb` trazem a temperatura em complemento de dois, em passos de 1/16 °C; os 4 bits baixos de `lsb` são lixo. Devolva décimos de grau: 25 °C é 250, e -18 °C é -180. A divisão pode cortar as casas que sobram. Sem `float`.",
+              "Escreva `int16_t decimos_de_grau(uint8_t msb, uint8_t lsb)`, que devolve décimos de grau: 25 °C é 250, e -18 °C é -180.\n- Os 12 bits altos de `msb` e `lsb` juntos trazem a temperatura em complemento de dois, em passos de 1/16 °C.\n- Os 4 bits baixos de `lsb` são lixo e não mudam o resultado.\n- A divisão pode cortar as casas que sobram.\nA conta inteira sai com inteiros: você não precisa de `float`.",
             level: "pratica",
             starter: `#include <stdint.h>
 
@@ -147,9 +147,20 @@ int16_t decimos_de_grau(uint8_t msb, uint8_t lsb) {
                 expect: "250",
               },
               {
+                name: "o lixo também não muda nada abaixo de zero",
+                expr: "decimos_de_grau(0xEE, 0x0F)",
+                expect: "-180",
+                hint: "Tire os 4 bits baixos de `lsb` antes de fazer a conta.",
+              },
+              {
                 name: "o maior valor possível",
                 expr: "decimos_de_grau(0x7F, 0xF0)",
                 expect: "1279",
+              },
+              {
+                name: "o menor valor possível, -128 °C",
+                expr: "decimos_de_grau(0x80, 0x00)",
+                expect: "-1280",
               },
             ],
             hints: [
@@ -215,7 +226,7 @@ int16_t decimos_de_grau(uint8_t msb, uint8_t lsb) {
             id: "grava-campo",
             title: "Grave um campo de qualquer largura",
             prompt:
-              "Escreva `void campo_grava(volatile uint32_t *reg, uint8_t pos, uint8_t largura, uint32_t valor)`. Ela grava `valor` nos `largura` bits que começam em `pos` e não muda nenhum outro. Se `valor` não couber no campo, os bits que sobram são descartados. `largura` vai de 1 a 32, e `pos + largura` nunca passa de 32.",
+              "Escreva `void campo_grava(volatile uint32_t *reg, uint8_t pos, uint8_t largura, uint32_t valor)`.\n- Ela grava `valor` nos `largura` bits que começam em `pos` e não muda nenhum outro.\n- Se `valor` não couber no campo, os bits que sobram são descartados.\n- `largura` vai de 1 a 32, e `pos + largura` nunca passa de 32.",
             level: "pratica",
             setup: `#include <stdint.h>
 #include <stdio.h>
@@ -256,6 +267,12 @@ void campo_grava(volatile uint32_t *reg, uint8_t pos, uint8_t largura, uint32_t 
                 expr: "hex(({ volatile uint32_t r = 0; campo_grava(&r, 4, 3, 0xFF); r; }))",
                 expect: "0x00000070",
                 hint: "Corte o valor com a mesma máscara do campo.",
+              },
+              {
+                name: "o bit 31 sozinho",
+                expr: "hex(({ volatile uint32_t r = 0; campo_grava(&r, 31, 1, 1); r; }))",
+                expect: "0x80000000",
+                hint: "Com sinal, um 1 deslocado 31 casas não cabe no `int`. A máscara precisa ser `uint32_t`, feita com `1u`.",
               },
               {
                 name: "largura de 32 bits troca o registrador inteiro",
@@ -361,7 +378,7 @@ int main(void) {
             id: "valida-quadro",
             title: "Não confie no que chega pela serial",
             prompt:
-              "Um quadro é: `0xAA`, o tamanho N, N bytes de dados e uma soma (a soma dos N bytes, só os 8 bits baixos). Escreva `const uint8_t *quadro_dados(const uint8_t *buf, size_t n, uint8_t *tam)`, em que `n` é quantos bytes chegaram. Quadro completo e soma certa: grave N em `*tam` e devolva o endereço do primeiro dado. Qualquer outro caso: devolva `NULL` e não mexa em `*tam`.",
+              "Um quadro é: `0xAA`, o tamanho N (de 0 a 255), N bytes de dados e um byte com a soma dos dados, só os 8 bits baixos dela. Escreva `const uint8_t *quadro_dados(const uint8_t *buf, size_t n, uint8_t *tam)`, em que `n` é quantos bytes chegaram.\n- Quadro completo e soma certa: grave N em `*tam` e devolva o endereço do primeiro dado.\n- Bytes que chegaram depois da soma são do próximo quadro: ignore-os.\n- Qualquer outro caso: devolva `NULL` e não mexa em `*tam`.\n- Nunca leia além dos `n` bytes.",
             level: "pratica",
             starter: `#include <stddef.h>
 #include <stdint.h>
@@ -420,10 +437,34 @@ const uint8_t *quadro_dados(const uint8_t *buf, size_t n, uint8_t *tam) {
                 expect: "1",
               },
               {
-                name: "tamanho mentiroso devolve NULL sem ler fora do vetor",
-                expr: "({ uint8_t b[] = {0xAA, 200, 1}, t = 0; quadro_dados(b, 3, &t) == NULL; })",
+                name: "soma errada também não muda *tam",
+                expr: "({ uint8_t b[] = {0xAA, 1, 5, 6}, t = 77; quadro_dados(b, 4, &t); t; })",
+                expect: "77",
+                hint: "Grave `*tam` só depois da última conferência.",
+              },
+              {
+                name: "quadro sem dados é um quadro bom",
+                expr: "({ uint8_t b[] = {0xAA, 0, 0}, t = 77; const uint8_t *d = quadro_dados(b, 3, &t); (d ? d - b : -1) * 100 + t; })",
+                expect: "200",
+                hint: "Com N igual a 0, a soma de nenhum dado é 0 e o quadro tem 3 bytes.",
+              },
+              {
+                name: "bytes do próximo quadro não atrapalham",
+                expr: "({ uint8_t b[] = {0xAA, 1, 5, 5, 0xAA, 9}, t = 0; quadro_dados(b, 6, &t); t; })",
                 expect: "1",
-                hint: "Compare N com `n` antes de percorrer os dados.",
+                hint: "Chegar mais que o necessário não é problema. Chegar menos é.",
+              },
+              {
+                name: "tamanho mentiroso devolve NULL sem ler fora do vetor",
+                expr: "({ uint8_t b[] = {0xAA, 255, 1}, t = 0; quadro_dados(b, 3, &t) == NULL; })",
+                expect: "1",
+                hint: "Compare N com `n` antes de percorrer os dados. E cuidado: num `uint8_t`, 255 + 3 dá 2.",
+              },
+              {
+                name: "falta só o byte da soma",
+                expr: "({ uint8_t b[] = {0xAA, 2, 1, 2}, t = 0; quadro_dados(b, 4, &t) == NULL; })",
+                expect: "1",
+                hint: "O quadro inteiro ocupa N + 3 bytes: início, tamanho, dados e soma.",
               },
               {
                 name: "quadro recusado não muda *tam",
@@ -435,6 +476,12 @@ const uint8_t *quadro_dados(const uint8_t *buf, size_t n, uint8_t *tam) {
                 expr: "({ uint8_t b[] = {0}, t = 0; quadro_dados(b, 0, &t) == NULL; })",
                 expect: "1",
                 hint: "Com `n` igual a 0, nem `buf[0]` pode ser lido.",
+              },
+              {
+                name: "só o primeiro byte chegou",
+                expr: "({ uint8_t b[] = {0xAA}, t = 0; quadro_dados(b, 1, &t) == NULL; })",
+                expect: "1",
+                hint: "O tamanho ainda não chegou: `buf[1]` não existe.",
               },
             ],
             hints: [
@@ -586,10 +633,10 @@ int main(void) {
             level: "pratica",
             options: [
               {
-                text: "Copiar `us` com as interrupções desligadas e religar logo depois.",
+                text: "Copiar `us` com as interrupções desligadas.",
                 correct: true,
                 feedback:
-                  "A cópia são duas leituras de 32 bits. Sem interrupção no meio, as duas metades são do mesmo instante.",
+                  "A cópia são duas leituras de 32 bits. Sem interrupção no meio, as duas metades são do mesmo instante. Religue logo depois da cópia.",
               },
               {
                 text: "Trocar a declaração para `volatile const uint64_t`.",
@@ -857,7 +904,7 @@ int main(void) {
           notes: [
             {
               from: 7,
-              text: "Com `i` igual a 4, a leitura cai no que estiver depois do vetor. Sem sanitizer, o programa imprime uma média plausível.",
+              text: "Com `i` igual a 4, a leitura cai no que estiver depois do vetor. Sem sanitizer, o programa imprime uma média errada e termina como se nada tivesse acontecido.",
             },
           ],
           output: "runtime error: index 4 out of bounds for type 'int16_t [4]'",
@@ -869,7 +916,7 @@ int main(void) {
             id: "revisao-de-firmware",
             title: "Revise antes de gravar na placa",
             prompt:
-              "Marque as quatro linhas com comportamento indefinido. Quem chama garante `n` maior que zero, `bit` de 0 a 31, e que `p` aponta para 4 bytes válidos em qualquer endereço.",
+              "Marque as quatro linhas que causam comportamento indefinido. Quem chama garante `n` maior que zero, `bit` de 0 a 31, e que `p` aponta para 4 bytes válidos em qualquer endereço.",
             level: "pratica",
             lang: "c",
             code: `int32_t media(const int16_t *v, int n) {
@@ -893,7 +940,7 @@ uint32_t le_u32(const uint8_t *p) {
               "Nas outras duas, pense no bit 31 e num `p` ímpar.",
             ],
             explain:
-              "Consertos: `int32_t soma = 0;`, `i < n`, `1u << bit` e, em `le_u32`, montar o valor com deslocamentos ou `memcpy`. O `gcc -Wall -Wextra` costuma avisar só da primeira. As outras aparecem nos sanitizers, e somente se um teste passar por elas.",
+              "Consertos: `int32_t soma = 0;`, `i < n`, `1u << bit` e, em `le_u32`, montar o valor com deslocamentos ou `memcpy`. No `gcc` 16, `-Wall -Wextra` com `-O2` avisa só da primeira, e sem otimização não avisa de nenhuma. As outras aparecem nos sanitizers, e somente se um teste passar por elas.",
           },
         },
       ],
@@ -905,10 +952,10 @@ uint32_t le_u32(const uint8_t *p) {
     id: "um-botao-tres-modos",
     title: "Um botão, três modos",
     prompt:
-      "Termine o firmware de uma luminária com um botão só (PC13, para o GND) e um LED (PA5). Um toque liga e desliga. Segurar por 800 ms entra no modo pisca, na hora em que completa o tempo: 100 ms aceso, 100 ms apagado, começando aceso. Soltar depois de segurar não é toque. No modo pisca, um toque desliga. O contato trepida até 8 ms: só aceite uma leitura parada há 20 ms. Escreva `botao_passo`, que devolve o evento, e a `TABELA` de estados.",
+      "Termine o firmware de uma luminária com um botão só (PC13, para o GND) e um LED (PA5). Escreva `botao_passo`, que devolve o evento, e a `TABELA` de estados. O `main` já faz o resto, inclusive piscar.\n- Um toque liga e desliga. No modo pisca, um toque desliga.\n- Segurar por 800 ms entra no modo pisca, na hora em que o tempo se completa, sem esperar soltar. Vale em qualquer estado: quem já está no pisca recomeça nele.\n- Soltar depois de segurar não é toque.\n- O contato trepida e recebe esbarrões: só aceite uma leitura parada há 20 ms.",
     level: "desafio",
     board: {
-      durationMs: 3500,
+      durationMs: 5750,
       inputs: [
         {
           pin: 45,
@@ -925,7 +972,7 @@ uint32_t le_u32(const uint8_t *p) {
             { atMs: 606, level: 0 },
             { atMs: 700, level: 1 },
             { atMs: 850, level: 0 },
-            { atMs: 855, level: 1 },
+            { atMs: 865, level: 1 },
             { atMs: 1000, level: 0 },
             { atMs: 1004, level: 1 },
             { atMs: 1008, level: 0 },
@@ -934,6 +981,11 @@ uint32_t le_u32(const uint8_t *p) {
             { atMs: 2205, level: 1 },
             { atMs: 2870, level: 0 },
             { atMs: 2955, level: 1 },
+            { atMs: 3400, level: 0 },
+            { atMs: 3500, level: 1 },
+            { atMs: 3700, level: 0 },
+            { atMs: 4600, level: 1 },
+            { atMs: 4850, level: 0 },
           ],
         },
       ],
@@ -1083,7 +1135,7 @@ int main(void) {
         hint: "O que a tabela diz para LIGADO com TOQUE?",
       },
       {
-        name: "um ruído de 5 ms não é toque",
+        name: "um esbarrão de 15 ms não é toque",
         pin: { pin: 5, check: "nivel", atMs: 950, level: 0 },
         hint: "Guarde o instante da última mudança e só aceite depois de 20 ms parado.",
       },
@@ -1093,13 +1145,24 @@ int main(void) {
         hint: "Enquanto o botão está apertado ainda não dá para saber se é toque.",
       },
       {
-        name: "acende uma vez no primeiro toque e seis no modo pisca",
-        pin: { pin: 5, check: "bordas", count: 7 },
-        hint: "Compare as subidas com a onda do botão: soltar depois de segurar não pode encerrar o pisca.",
-      },
-      {
         name: "no modo pisca, um toque desliga",
         pin: { pin: 5, check: "nivel", atMs: 3300, level: 0 },
+        hint: "O que a tabela diz para PISCANDO com TOQUE?",
+      },
+      {
+        name: "segurar com a luz acesa também entra no modo pisca",
+        pin: { pin: 5, check: "nivel", atMs: 4670, level: 0 },
+        hint: "A casa de LIGADO com SEGUROU ficou de fora, ou o LED não está piscando.",
+      },
+      {
+        name: "segurar no modo pisca recomeça o pisca",
+        pin: { pin: 5, check: "nivel", atMs: 5700, level: 1 },
+        hint: "Casa esquecida na tabela vale 0, e 0 é DESLIGADO.",
+      },
+      {
+        name: "ao todo, a luz acende 14 vezes: 2 nos toques e 12 piscando",
+        pin: { pin: 5, check: "bordas", count: 14 },
+        hint: "Compare as subidas com a onda do botão: o pisca começa ao completar 800 ms, e soltar depois disso não o encerra.",
       },
     ],
     hints: [
