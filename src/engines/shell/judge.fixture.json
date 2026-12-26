@@ -2582,5 +2582,605 @@
     "code": 0
    }
   ]
+ },
+ {
+  "name": "tarefas do dia a dia",
+  "files": {
+   "app.log": "2026-03-10 09:00:01 INFO  [web] iniciou em 120ms\n2026-03-10 09:00:05 WARN  [db] conexão lenta: 850ms\n2026-03-10 09:01:00 ERROR [db] timeout após 3000ms\n2026-03-10 09:01:02 INFO  [web] GET / 200 12ms\n2026-03-10 10:15:00 ERROR [web] 500 em /pagar: java.lang.NullPointerException\n\tat loja.Pagamento.cobra(Pagamento.java:42)\n\tat loja.Web.post(Web.java:10)\n2026-03-10 10:15:01 INFO  [web] GET /saude 200 3ms\n",
+   "palavras": "maçã\nárvore\nzebra\nÉter\nbanana\nabacaxi\n",
+   "passwd": "root:x:0:0:root:/root:/bin/bash\ndaemon:x:1:1:daemon:/usr/sbin:/usr/sbin/nologin\nwww-data:x:33:33:www-data:/var/www:/usr/sbin/nologin\nana:x:1000:1000:Ana,,,:/home/ana:/bin/bash\nbia:x:1001:1001::/home/bia:/bin/zsh\n",
+   "semfim": "linha com fim\nsem fim",
+   "vendas.csv": "id;produto;qtd;preco;cidade\n1;teclado;10;89.90;São Luís\n2;mouse;25;39.50;Belém\n3;monitor;3;899.00;São Luís\n4;cabo;100;9.90;Teresina\n5;mouse;5;39.50;Teresina\n"
+  },
+  "cases": [
+   {
+    "line": "cut -d';' -f2,4 vendas.csv | tail -n +2 | sort -t';' -k2,2n",
+    "out": "cabo;9.90\nmouse;39.50\nmouse;39.50\nteclado;89.90\nmonitor;899.00\n",
+    "err": "",
+    "code": 0
+   },
+   {
+    "line": "awk -F';' 'NR>1 {t+=$3*$4} END {printf \"%.2f\\n\", t}' vendas.csv",
+    "out": "5771.00\n",
+    "err": "",
+    "code": 0
+   },
+   {
+    "line": "awk -F';' 'NR>1 {t[$5]+=$3*$4} END {for (c in t) printf \"%-10s %10.2f\\n\", c, t[c]}' vendas.csv | sort",
+    "out": "Belém          987.50\nSão Luís      3596.00\nTeresina      1187.50\n",
+    "err": "",
+    "code": 0
+   },
+   {
+    "line": "grep -c mouse vendas.csv; grep -n 'São' vendas.csv | cut -d: -f1",
+    "out": "2\n2\n4\n",
+    "err": "",
+    "code": 0
+   },
+   {
+    "line": "awk -F: '$3 >= 1000 && $7 !~ /nologin/ {print $1, $NF}' passwd",
+    "out": "ana /bin/bash\nbia /bin/zsh\n",
+    "err": "",
+    "code": 0
+   },
+   {
+    "line": "cut -d: -f7 passwd | sort | uniq -c | sort -rn",
+    "out": "      2 /usr/sbin/nologin\n      2 /bin/bash\n      1 /bin/zsh\n",
+    "err": "",
+    "code": 0
+   },
+   {
+    "line": "awk -F: '{print $1 \":\" $6}' OFS=- passwd | column -t -s:",
+    "out": "root      /root\ndaemon    /usr/sbin\nwww-data  /var/www\nana       /home/ana\nbia       /home/bia\n",
+    "err": "",
+    "code": 0
+   },
+   {
+    "line": "grep -v nologin passwd | cut -d: -f1 | paste -sd, -",
+    "out": "root,ana,bia\n",
+    "err": "",
+    "code": 0
+   },
+   {
+    "line": "sort -t: -k3,3nr passwd | head -2 | cut -d: -f1",
+    "out": "bia\nana\n",
+    "err": "",
+    "code": 0
+   },
+   {
+    "line": "getent passwd ana | cut -d: -f6",
+    "out": "/home/ana\n",
+    "err": "",
+    "code": 0
+   },
+   {
+    "line": "grep ERROR app.log | awk '{print $4}' | tr -d '[]' | sort | uniq -c",
+    "out": "      1 db\n      1 web\n",
+    "err": "",
+    "code": 0
+   },
+   {
+    "line": "grep -oE '[0-9]+ms' app.log | tr -d 'a-z' | sort -n | tail -1",
+    "out": "3000\n",
+    "err": "",
+    "code": 0
+   },
+   {
+    "line": "awk '$3==\"ERROR\" {c[substr($2,1,2)]++} END {for (h in c) print h\"h\", c[h]}' app.log | sort",
+    "out": "09h 1\n10h 1\n",
+    "err": "",
+    "code": 0
+   },
+   {
+    "line": "sed -n '/ERROR/,/INFO/p' app.log",
+    "out": "2026-03-10 09:01:00 ERROR [db] timeout após 3000ms\n2026-03-10 09:01:02 INFO  [web] GET / 200 12ms\n2026-03-10 10:15:00 ERROR [web] 500 em /pagar: java.lang.NullPointerException\n\tat loja.Pagamento.cobra(Pagamento.java:42)\n\tat loja.Web.post(Web.java:10)\n2026-03-10 10:15:01 INFO  [web] GET /saude 200 3ms\n",
+    "err": "",
+    "code": 0
+   },
+   {
+    "line": "grep -A2 Exception app.log | sed 's/^\\t/  /'",
+    "out": "2026-03-10 10:15:00 ERROR [web] 500 em /pagar: java.lang.NullPointerException\n  at loja.Pagamento.cobra(Pagamento.java:42)\n  at loja.Web.post(Web.java:10)\n",
+    "err": "",
+    "code": 0
+   },
+   {
+    "line": "grep -B1 -n timeout app.log",
+    "out": "2-2026-03-10 09:00:05 WARN  [db] conexão lenta: 850ms\n3:2026-03-10 09:01:00 ERROR [db] timeout após 3000ms\n",
+    "err": "",
+    "code": 0
+   },
+   {
+    "line": "sed -E 's/^([0-9-]+) ([0-9:]+) +(\\w+) .*/\\3 \\2/' app.log | grep -v '^.at'",
+    "out": "INFO 09:00:01\nWARN 09:00:05\nERROR 09:01:00\nINFO 09:01:02\nERROR 10:15:00\nINFO 10:15:01\n",
+    "err": "",
+    "code": 0
+   },
+   {
+    "line": "awk '/^20/ {split($2, h, \":\"); print h[1]*60+h[2]}' app.log | uniq",
+    "out": "540\n541\n615\n",
+    "err": "",
+    "code": 0
+   },
+   {
+    "line": "tr -s ' ' < app.log | cut -d' ' -f3 | sort | uniq -c",
+    "out": "      2 \n      2 ERROR\n      3 INFO\n      1 WARN\n",
+    "err": "",
+    "code": 0
+   },
+   {
+    "line": "tac app.log | head -1 | rev | cut -d' ' -f1 | rev",
+    "out": "3ms\n",
+    "err": "",
+    "code": 0
+   },
+   {
+    "line": "sort palavras; LC_ALL=C sort palavras",
+    "out": "abacaxi\nbanana\nmaçã\nzebra\nÉter\nárvore\nabacaxi\nbanana\nmaçã\nzebra\nÉter\nárvore\n",
+    "err": "",
+    "code": 0
+   },
+   {
+    "line": "sort -f palavras | head -3; sort -r palavras | head -2",
+    "out": "abacaxi\nbanana\nmaçã\nárvore\nÉter\n",
+    "err": "",
+    "code": 0
+   },
+   {
+    "line": "wc -m palavras; wc -c palavras; wc -w palavras",
+    "out": "38 palavras\n42 palavras\n6 palavras\n",
+    "err": "",
+    "code": 0
+   },
+   {
+    "line": "grep -i é palavras; grep '^.....$' palavras",
+    "out": "Éter\nzebra\n",
+    "err": "",
+    "code": 0
+   },
+   {
+    "line": "wc -l semfim; cat semfim semfim; echo",
+    "out": "1 semfim\nlinha com fim\nsem fimlinha com fim\nsem fim\n",
+    "err": "",
+    "code": 0
+   },
+   {
+    "line": "while read l; do echo \"<$l>\"; done < semfim",
+    "out": "<linha com fim>\n",
+    "err": "",
+    "code": 0
+   },
+   {
+    "line": "sed '$a fim' semfim; sed -n '$p' semfim",
+    "out": "linha com fim\nsem fim\nfim\nsem fim",
+    "err": "",
+    "code": 0
+   },
+   {
+    "line": "tail -c1 semfim | xxd -p; tail -n1 semfim | wc -l",
+    "out": "6d\n0\n",
+    "err": "",
+    "code": 0
+   },
+   {
+    "line": "head -n1 semfim > novo; cat novo >> novo2; echo x >> novo2; cat novo2; rm novo novo2",
+    "out": "linha com fim\nx\n",
+    "err": "",
+    "code": 0
+   },
+   {
+    "line": "diff <(sort palavras) palavras | head -4",
+    "out": "1,2d0\n< abacaxi\n< banana\n3a2\n",
+    "err": "",
+    "code": 0
+   },
+   {
+    "line": "ls -1 | wc -l; ls | sort -r | head -1; ls -l | awk 'NR>1 {s+=$5} END {print s}'",
+    "out": "5\nvendas.csv\n842\n",
+    "err": "",
+    "code": 0
+   },
+   {
+    "line": "find . -type f -size -1k; find . -type f -newer passwd | wc -l > /dev/null; find . -name 'p*' | sort",
+    "out": "./palavras\n./passwd\n",
+    "err": "",
+    "code": 0
+   },
+   {
+    "line": "find . -maxdepth 1 -type f -printf '%s %f\\n' | sort -rn | head -2",
+    "out": "405 app.log\n212 passwd\n",
+    "err": "",
+    "code": 0
+   },
+   {
+    "line": "du -b passwd | cut -f1; stat -c %s passwd; wc -c < passwd",
+    "out": "212\n212\n212\n",
+    "err": "",
+    "code": 0
+   },
+   {
+    "line": "xargs -a palavras -n2 | head -2; cat palavras | xargs -I{} echo '- {}' | tail -1",
+    "out": "maçã árvore\nzebra Éter\n- abacaxi\n",
+    "err": "xargs: echo: terminated by signal 13\n",
+    "code": 0
+   },
+   {
+    "line": "echo {1..3} | tr ' ' '\\n' | xargs -I% sh -c 'echo $((% * %))'",
+    "out": "1\n4\n9\n",
+    "err": "",
+    "code": 0
+   },
+   {
+    "line": "seq 3 | while read n; do echo $((n * 2)); done | paste -sd' '",
+    "out": "2 4 6\n",
+    "err": "",
+    "code": 0
+   },
+   {
+    "line": "for f in *.csv *.log; do printf '%s: %s linhas\\n' \"$f\" \"$(wc -l < \"$f\")\"; done",
+    "out": "vendas.csv: 6 linhas\napp.log: 8 linhas\n",
+    "err": "",
+    "code": 0
+   },
+   {
+    "line": "n=$(grep -c '' passwd); if [ \"$n\" -gt 4 ]; then echo muitas; elif [ \"$n\" -gt 2 ]; then echo algumas; else echo poucas; fi",
+    "out": "muitas\n",
+    "err": "",
+    "code": 0
+   },
+   {
+    "line": "total=0; while IFS=';' read -r id p q v c; do [ \"$id\" = id ] && continue; total=$((total + q)); done < vendas.csv; echo $total",
+    "out": "143\n",
+    "err": "",
+    "code": 0
+   },
+   {
+    "line": "IFS=:; set -- $(head -1 passwd); echo $1 $3 $#; unset IFS",
+    "out": "root 0 7\n",
+    "err": "",
+    "code": 0
+   },
+   {
+    "line": "cp vendas.csv v2; sed -i '/cabo/d; s/mouse/rato/g' v2; diff vendas.csv v2; rm v2",
+    "out": "3c3\n< 2;mouse;25;39.50;Belém\n---\n> 2;rato;25;39.50;Belém\n5,6c5\n< 4;cabo;100;9.90;Teresina\n< 5;mouse;5;39.50;Teresina\n---\n> 5;rato;5;39.50;Teresina\n",
+    "err": "",
+    "code": 0
+   },
+   {
+    "line": "cp -v passwd p.bak && mv -v p.bak p.old && rm -v p.old",
+    "out": "'passwd' -> 'p.bak'\nrenamed 'p.bak' -> 'p.old'\nremoved 'p.old'\n",
+    "err": "",
+    "code": 0
+   },
+   {
+    "line": "mkdir -p a/b/c && touch a/x a/b/y && find a | sort && rm -r a",
+    "out": "a\na/b\na/b/c\na/b/y\na/x\n",
+    "err": "",
+    "code": 0
+   },
+   {
+    "line": "touch 'com espaço' && ls com* && rm com\\ espaço && ls com* 2>&1",
+    "out": "com espaço\nls: cannot access 'com*': No such file or directory\n",
+    "err": "",
+    "code": 2
+   },
+   {
+    "line": "touch -- -r && ls -- -r && rm ./-r && echo ok",
+    "out": "-r\nok\n",
+    "err": "",
+    "code": 0
+   },
+   {
+    "line": "echo 'echo $0 $#' > s.sh; bash s.sh a b; chmod +x s.sh; ./s.sh; . ./s.sh | sed 's/.*run.sh/x/'; rm s.sh",
+    "out": "s.sh 2\n./s.sh 0\nx 7\n",
+    "err": "",
+    "code": 0
+   },
+   {
+    "line": "ls *.nada; echo $?; ls *.csv && echo tem",
+    "out": "2\nvendas.csv\ntem\n",
+    "err": "ls: cannot access '*.nada': No such file or directory\n",
+    "code": 0
+   },
+   {
+    "line": "cat passwd | tee copia | wc -l; cmp passwd copia; echo $?; rm copia",
+    "out": "5\n0\n",
+    "err": "",
+    "code": 0
+   },
+   {
+    "line": "echo a > f; echo b > f; cat f; echo c >> f; cat f; > f; wc -c f; rm f",
+    "out": "b\nb\nc\n0 f\n",
+    "err": "",
+    "code": 0
+   },
+   {
+    "line": "ls nada > saida 2> erro; cat erro; wc -c saida; ls nada &> tudo; cat tudo; rm saida erro tudo",
+    "out": "ls: cannot access 'nada': No such file or directory\n0 saida\nls: cannot access 'nada': No such file or directory\n",
+    "err": "",
+    "code": 0
+   },
+   {
+    "line": "echo erro >&2 2>/dev/null; { echo a; echo b >&2; } 2>/dev/null; echo c 2>&1 >/dev/null",
+    "out": "a\n",
+    "err": "erro\n",
+    "code": 0
+   },
+   {
+    "line": "set -o noclobber; echo a > passwd; echo $?; echo a >| nn; cat nn; rm nn; set +o noclobber",
+    "out": "1\na\n",
+    "err": "bash: passwd: cannot overwrite existing file\n",
+    "code": 0
+   },
+   {
+    "line": "chmod 600 passwd; stat -c %A passwd; chmod g+r,o= passwd; stat -c %a passwd; chmod a=r passwd; ls -l passwd | cut -c1-10; chmod 644 passwd",
+    "out": "-rw-------\n640\n-r--r--r--\n",
+    "err": "",
+    "code": 0
+   },
+   {
+    "line": "umask 077; touch z; mkdir zz; stat -c '%a %n' z zz; umask 022; rm -r z zz",
+    "out": "600 z\n700 zz\n",
+    "err": "",
+    "code": 0
+   },
+   {
+    "line": "chmod u+s,g+s passwd; stat -c '%a %A' passwd; chmod 1777 .; stat -c %A .; chmod 755 . ; chmod ug-s passwd",
+    "out": "6644 -rwSr-Sr--\ndrwxrwxrwt\n",
+    "err": "",
+    "code": 0
+   },
+   {
+    "line": "chmod 999 passwd; chmod x+z passwd; chmod nada; chown nada passwd; echo $?",
+    "out": "1\n",
+    "err": "chmod: invalid mode: ‘999’\nTry 'chmod --help' for more information.\nchmod: invalid mode: ‘x+z’\nTry 'chmod --help' for more information.\nchmod: missing operand after ‘nada’\nTry 'chmod --help' for more information.\nchown: invalid user: ‘nada’\n",
+    "code": 0
+   },
+   {
+    "line": "mkdir d; chmod 000 d; ls d; cd d; touch d/x; chmod 755 d; rmdir d",
+    "out": "",
+    "err": "ls: cannot open directory 'd': Permission denied\nbash: cd: d: Permission denied\ntouch: cannot touch 'd/x': Permission denied\n",
+    "code": 0
+   },
+   {
+    "line": "ln passwd duro; ln -s passwd mole; ls -l mole | grep -o 'mole.*'; stat -c %h passwd; rm passwd2 2>&1; readlink mole; [ duro -ef passwd ] && echo mesmo; rm duro mole",
+    "out": "mole -> passwd\n2\nrm: cannot remove 'passwd2': No such file or directory\npasswd\nmesmo\n",
+    "err": "",
+    "code": 0
+   },
+   {
+    "line": "ln -s nada q; cat q; ls q; file q; [ -e q ] || echo quebrado; rm q",
+    "out": "q\nq: broken symbolic link to nada\nquebrado\n",
+    "err": "cat: q: No such file or directory\n",
+    "code": 0
+   },
+   {
+    "line": "tar czf b.tgz passwd app.log; tar tzf b.tgz; mkdir x; tar xzf b.tgz -C x passwd; ls x; rm -r x b.tgz",
+    "out": "passwd\napp.log\npasswd\n",
+    "err": "",
+    "code": 0
+   },
+   {
+    "line": "tar -cvf b.tar *.csv palavras; tar -xvf b.tar palavras; tar -tf b.tar nada; echo $?; rm b.tar",
+    "out": "vendas.csv\npalavras\npalavras\n2\n",
+    "err": "tar: nada: Not found in archive\ntar: Exiting with failure status due to previous errors\n",
+    "code": 0
+   },
+   {
+    "line": "gzip -k passwd; ls passwd*; gunzip -f passwd.gz; gzip -l nada.gz; echo $?; zcat passwd; echo $?",
+    "out": "passwd\npasswd.gz\n1\n1\n",
+    "err": "gzip: nada.gz: No such file or directory\n\ngzip: passwd: not in gzip format\n",
+    "code": 0
+   },
+   {
+    "line": "echo 'a,b;c' | tr ',;' '\\n\\n'; echo 'ABC' | tr A-Z a-z; echo 'a  b' | tr -s ' '; echo 'x1y2' | tr -d 0-9; echo olá | tr á a",
+    "out": "a\nb\nc\nabc\na b\nxy\nolaa\n",
+    "err": "",
+    "code": 0
+   },
+   {
+    "line": "printf 'c 3\\na 1\\nb 2\\n' | sort -k2 -n; printf '10 a\\n9 b\\n' | sort; printf '10 a\\n9 b\\n' | sort -n",
+    "out": "a 1\nb 2\nc 3\n10 a\n9 b\n9 b\n10 a\n",
+    "err": "",
+    "code": 0
+   },
+   {
+    "line": "date -d '2026-02-28 +1 day' +%F; date -d '2026-03-10 14:00 2 hours ago' +%H:%M; date -d 'nada' ; echo $?",
+    "out": "2026-03-01\n12:00\n1\n",
+    "err": "date: invalid date ‘nada’\n",
+    "code": 0
+   },
+   {
+    "line": "echo $((10/3)) $((10%3)) $((2**8)); echo 'scale=2; 10/3'; expr 10 / 3; echo \"$(( RANDOM >= 0 ))\"",
+    "out": "3 1 256\nscale=2; 10/3\n3\n1\n",
+    "err": "",
+    "code": 0
+   },
+   {
+    "line": "ps -o pid= -p $$ | tr -d ' ' | grep -c .; kill -l 9; kill -l TERM; kill 99999999",
+    "out": "1\nKILL\n15\n",
+    "err": "bash: kill: (99999999) - No such process\n",
+    "code": 1
+   },
+   {
+    "line": "sleep 0.05 & wait %1; echo $?; jobs; sleep 1 & kill %1; wait %1; echo $?",
+    "out": "0\n143\n",
+    "err": "",
+    "code": 0
+   },
+   {
+    "line": "true | false; echo ${PIPESTATUS[0]} ${PIPESTATUS[1]}; (exit 2) && echo a || echo b; false; echo $?",
+    "out": "0 1\nb\n1\n",
+    "err": "",
+    "code": 0
+   },
+   {
+    "line": "type cd; type -t ls; type if; command -v cat; type nada",
+    "out": "cd is a shell builtin\nfile\nif is a shell keyword\n/usr/bin/cat\n",
+    "err": "bash: type: nada: not found\n",
+    "code": 1
+   },
+   {
+    "line": "history | wc -l; echo $HISTFILE; alias x='echo oi'; x; shopt -s expand_aliases; alias x='echo oi'",
+    "out": "0\n\n",
+    "err": "bash: x: command not found\n",
+    "code": 0
+   },
+   {
+    "line": "echo \"$HOME\" '$HOME' \\$HOME ~; echo \"a\\tb\"; echo 'a\\tb'; echo -e 'a\\tb'; printf 'a\\tb\\n'; echo \"it's\" 'a\"b'",
+    "out": "/home/ana $HOME $HOME /home/ana\na\\tb\na\\tb\na\tb\na\tb\nit's a\"b\n",
+    "err": "",
+    "code": 0
+   },
+   {
+    "line": "echo \"${HOME##*/}\" \"${PATH%%:*}\" \"$(basename \"$PWD\")\" \"${NADA:-padrão}\" \"${#PATH}\"",
+    "out": "ana /usr/bin t padrão 8\n",
+    "err": "",
+    "code": 0
+   },
+   {
+    "line": "test -d /tmp && echo d; test -f passwd -a -s passwd && echo f; [ ! -e nada ] && echo n; [ 1 -lt 2 ] && [ 2 -lt 3 ] && echo o",
+    "out": "d\nf\nn\no\n",
+    "err": "",
+    "code": 0
+   },
+   {
+    "line": "nl passwd | head -2; cat -n passwd | tail -1; cat -A semfim; cat -s <(printf 'a\\n\\n\\nb\\n')",
+    "out": "     1\troot:x:0:0:root:/root:/bin/bash\n     2\tdaemon:x:1:1:daemon:/usr/sbin:/usr/sbin/nologin\n     5\tbia:x:1001:1001::/home/bia:/bin/zsh\nlinha com fim$\nsem fima\n\nb\n",
+    "err": "",
+    "code": 0
+   },
+   {
+    "line": "head -3 passwd | tail -1; sed -n 3p passwd; awk 'NR==3' passwd; head -n -4 passwd; tail -n 2 passwd | head -1; head -2 passwd semfim",
+    "out": "www-data:x:33:33:www-data:/var/www:/usr/sbin/nologin\nwww-data:x:33:33:www-data:/var/www:/usr/sbin/nologin\nwww-data:x:33:33:www-data:/var/www:/usr/sbin/nologin\nroot:x:0:0:root:/root:/bin/bash\nana:x:1000:1000:Ana,,,:/home/ana:/bin/bash\n==> passwd <==\nroot:x:0:0:root:/root:/bin/bash\ndaemon:x:1:1:daemon:/usr/sbin:/usr/sbin/nologin\n\n==> semfim <==\nlinha com fim\nsem fim",
+    "err": "",
+    "code": 0
+   },
+   {
+    "line": "grep -E 'ana|bia' passwd | wc -l; grep -w ana passwd; grep -x 'sem fim' semfim; grep -rl ana . | sort; grep -r --include='*.log' INFO . | wc -l; grep -s x nada; echo $?; grep x nada; grep -F '[' app.log | wc -l",
+    "out": "2\nana:x:1000:1000:Ana,,,:/home/ana:/bin/bash\nsem fim\n./palavras\n./passwd\n3\n2\n6\n",
+    "err": "grep: nada: No such file or directory\n",
+    "code": 0
+   },
+   {
+    "line": "grep -P '^\\d{4}(?=-)' app.log | wc -l; grep -oP '\\[\\K[^\\]]+' app.log | sort -u; grep -E '^(root|ana):' passwd; grep -E '(o)\\1' passwd; grep '\\(o\\)\\1' passwd; grep -vE '^$|^#' semfim",
+    "out": "6\ndb\nweb\nroot:x:0:0:root:/root:/bin/bash\nana:x:1000:1000:Ana,,,:/home/ana:/bin/bash\nroot:x:0:0:root:/root:/bin/bash\nroot:x:0:0:root:/root:/bin/bash\nlinha com fim\nsem fim\n",
+    "err": "",
+    "code": 0
+   },
+   {
+    "line": "sed 's/:/ /' passwd | head -1; sed 's/:/ /g; s/x//' passwd | head -1; sed '2,4d' passwd; sed '/ana/!d' passwd; sed 's/^/> /' semfim; sed -n '/www/=' passwd; sed 's/a/A/2' passwd | tail -1; sed '1i topo' semfim | head -1; sed 's/[^:]*$/X/' passwd | head -1",
+    "out": "root x:0:0:root:/root:/bin/bash\nroot  0 0 root /root /bin/bash\nroot:x:0:0:root:/root:/bin/bash\nbia:x:1001:1001::/home/bia:/bin/zsh\nana:x:1000:1000:Ana,,,:/home/ana:/bin/bash\n> linha com fim\n> sem fim3\nbia:x:1001:1001::/home/biA:/bin/zsh\ntopo\nroot:x:0:0:root:/root:X\n",
+    "err": "",
+    "code": 0
+   },
+   {
+    "line": "awk 'length > 40' passwd; awk -F: 'END {print NR, NF}' passwd; awk '{print NF}' semfim; awk -F: '{print length($1)}' passwd | sort -n | tail -1; awk 'BEGIN {print 5/2, int(5/2), 5%2}'; awk -F: '$1 == \"ana\" {$7 = \"/bin/sh\"} 1' OFS=: passwd | tail -2",
+    "out": "daemon:x:1:1:daemon:/usr/sbin:/usr/sbin/nologin\nwww-data:x:33:33:www-data:/var/www:/usr/sbin/nologin\nana:x:1000:1000:Ana,,,:/home/ana:/bin/bash\n5 7\n3\n2\n8\n2.5 2 1\nana:x:1000:1000:Ana,,,:/home/ana:/bin/sh\nbia:x:1001:1001::/home/bia:/bin/zsh\n",
+    "err": "",
+    "code": 0
+   },
+   {
+    "line": "comm -12 <(cut -d: -f1 passwd | sort) <(printf 'ana\\nzeca\\n'); join -t: <(sort passwd) <(printf 'ana:x1\\n') -o 1.1,2.2",
+    "out": "ana\nana:x1\n",
+    "err": "",
+    "code": 0
+   },
+   {
+    "line": "split -n l/2 passwd p_; ls p_*; cat p_* | cmp - passwd && echo ok; rm p_*",
+    "out": "p_aa\np_ab\nok\n",
+    "err": "",
+    "code": 0
+   },
+   {
+    "line": "openssl dgst -sha256 passwd | cut -d' ' -f2 > a; sha256sum passwd | cut -d' ' -f1 | diff - a && echo igual; rm a",
+    "out": "igual\n",
+    "err": "",
+    "code": 0
+   },
+   {
+    "line": "echo oi | sha256sum; echo -n oi | md5sum; sha256sum passwd > s; echo x >> passwd; sha256sum -c s; echo $?; sed -i '$d' passwd; sha256sum -c --quiet s && echo ok; rm s",
+    "out": "03aa3f5e2779b625a455651b54866447f995a2970d164581b4073044435359ed  -\na2e63ee01401aaeca78be023dfbb8c59  -\npasswd: FAILED\n1\nok\n",
+    "err": "sha256sum: WARNING: 1 computed checksum did NOT match\n",
+    "code": 0
+   },
+   {
+    "line": "file passwd vendas.csv app.log semfim /usr/bin/ls /usr | cut -c1-60",
+    "out": "passwd:      ASCII text\nvendas.csv:  Unicode text, UTF-8 text\napp.log:     Unicode text, UTF-8 text\nsemfim:      ASCII text\n/usr/bin/ls: ELF 64-bit LSB pie executable, x86-64, version \n/usr:        directory\n",
+    "err": "",
+    "code": 0
+   },
+   {
+    "line": "readlink -f .; realpath passwd | sed 's/.*\\/t\\///'; dirname /usr/bin/ls; basename /usr/bin/ls; pwd -P | sed 's/.*\\///'",
+    "out": "/home/ana/t\npasswd\n/usr/bin\nls\nt\n",
+    "err": "",
+    "code": 0
+   },
+   {
+    "line": "env | grep -c =; env A=1 printenv A; export Z=9; bash -c 'echo $Z'; unset Z; printenv Z; echo $?",
+    "out": "10\n1\n9\n1\n",
+    "err": "",
+    "code": 0
+   },
+   {
+    "line": "echo a; echo b; echo c | cat - passwd | head -2; echo x | cat; cat -; echo fim",
+    "out": "a\nb\nc\nroot:x:0:0:root:/root:/bin/bash\nx\nfim\n",
+    "err": "",
+    "code": 0
+   },
+   {
+    "line": "timeout 0.05 sleep 1; echo $?; time -p sleep 0 2>/dev/null; nohup true; ls nohup.out 2>&1",
+    "out": "124\nls: cannot access 'nohup.out': No such file or directory\n",
+    "err": "real 0.00\nuser 0.00\nsys 0.00\n",
+    "code": 2
+   },
+   {
+    "line": "yes ok | head -3 | nl; seq 0 5 20 | tr '\\n' ' '; echo; seq -f 'n%02g' 3; seq -w 8 11",
+    "out": "     1\tok\n     2\tok\n     3\tok\n0 5 10 15 20 \nn01\nn02\nn03\n08\n09\n10\n11\n",
+    "err": "",
+    "code": 0
+   },
+   {
+    "line": "printf '%s\\n' * | head -3; echo [av]*; echo ???",
+    "out": "app.log\npalavras\npasswd\napp.log vendas.csv\n???\n",
+    "err": "",
+    "code": 0
+   },
+   {
+    "line": "cd a 2>/dev/null || echo sem; mkdir a; cd a; pwd | sed 's/.*\\/t//'; cd ..; cd - | sed 's/.*\\/t//'; cd ..; rmdir a",
+    "out": "sem\n/a\n/a\n",
+    "err": "rmdir: failed to remove 'a': No such file or directory\n",
+    "code": 1
+   },
+   {
+    "line": "mv nada x; cp nada x; cp passwd; mv; rm; rm nada; rm -f nada; echo $?; rmdir nada; mkdir a; rm a; mkdir a; touch a/b; rmdir a; rm -r a; cat; touch; mkdir; ls -Y; grep; head -n x passwd; tail -Z",
+    "out": "0\n",
+    "err": "mv: cannot stat 'nada': No such file or directory\ncp: cannot stat 'nada': No such file or directory\ncp: missing destination file operand after 'passwd'\nTry 'cp --help' for more information.\nmv: missing file operand\nTry 'mv --help' for more information.\nrm: missing operand\nTry 'rm --help' for more information.\nrm: cannot remove 'nada': No such file or directory\nrmdir: failed to remove 'nada': No such file or directory\nrm: cannot remove 'a': Is a directory\nmkdir: cannot create directory ‘a’: File exists\nrmdir: failed to remove 'a': Directory not empty\ntouch: missing file operand\nTry 'touch --help' for more information.\nmkdir: missing operand\nTry 'mkdir --help' for more information.\nls: invalid option -- 'Y'\nTry 'ls --help' for more information.\nUsage: grep [OPTION]... PATTERNS [FILE]...\nTry 'grep --help' for more information.\nhead: invalid number of lines: ‘x’\ntail: invalid option -- 'Z'\nTry 'tail --help' for more information.\n",
+    "code": 1
+   },
+   {
+    "line": "mkdir -p nova/pasta && cd $_ && pwd | sed 's/.*\\/t//'; cd ../..; rm -r nova; echo $_",
+    "out": "/home/ana/nova/pasta\nnova\n",
+    "err": "",
+    "code": 0
+   },
+   {
+    "line": "printf 'abcdefg' | split -n 3; cat xaa; echo; cat xab; echo; cat xac; rm x*; seq 10 | split -n r/3 - r_; paste r_*; rm r_*; seq 20 | split -n l/4 -d; wc -c x0*; rm x0*",
+    "out": "abc\nde\nfg1\t2\t3\n4\t5\t6\n7\t8\t9\n10\t\t\n14 x00\n13 x01\n12 x02\n12 x03\n51 total\n",
+    "err": "",
+    "code": 0
+   },
+   {
+    "line": "cd /tmp; cd - > /dev/null; env | grep -c OLDPWD; env | grep '^_='",
+    "out": "1\n_=/usr/bin/env\n",
+    "err": "",
+    "code": 0
+   },
+   {
+    "line": "printf 'b' | sed p; echo; printf 'a\\nb' | sed -n '$p' | wc -c; printf 'a\\nb' > s1; printf 'c\\n' | sed '' s1 -; sed 's/b/B/w s2' s1; echo; cat s2; rm s1 s2",
+    "out": "b\nb\n1\na\nb\nc\na\nB\nB",
+    "err": "",
+    "code": 0
+   }
+  ]
  }
 ]
