@@ -3273,6 +3273,12 @@
       white-space: pre;
       word-break: normal;
       scrollbar-width: none;
+      /* Brilho na borda enquanto há texto para o lado; a primeira camada o cobre no fim da linha. */
+      background:
+        linear-gradient(to left, var(--term-bg) 45%, transparent) right / 48px calc(100% + 2px)
+        no-repeat local,
+        linear-gradient(to left, rgb(148 163 184 / 0.42), transparent) right / 22px calc(100% - 2px)
+        no-repeat scroll;
     }
     .term-tool kbd {
       display: none;
