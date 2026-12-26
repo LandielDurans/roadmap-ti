@@ -1,0 +1,214 @@
+/* Front-end: prancheta de design. A página é a tela do editor, cada cartão é um quadro e o que está
+   ativo aparece selecionado, com contorno e alças nos cantos. */
+
+/* Alças e contorno da seleção. */
+[data-area="frontend"] {
+  --handle: #ff4f87;
+}
+[data-scene="frontend"] .piece {
+  --k: 12%;
+  --c: #f3efe6;
+  --s: #ff4f87;
+}
+[data-scene="frontend"] [data-tone="1"] {
+  --c: #ff4f87;
+  --s: #17171a;
+}
+[data-scene="frontend"] [data-tone="2"] {
+  --c: #ffe08a;
+  --s: #cf1d5a;
+}
+[data-scene="frontend"] [data-tone="3"] {
+  --c: #3a3a42;
+  --s: #ffe08a;
+}
+[data-scene="frontend"] .cell {
+  fill: color-mix(in oklab, var(--c) var(--k), var(--under));
+}
+[data-scene="frontend"] .shape {
+  fill: color-mix(in oklab, var(--s) var(--k), var(--under));
+}
+[data-area="frontend"] .rail-base {
+  stroke-width: 14;
+  stroke-dasharray: 1.5 8.5;
+}
+[data-area="frontend"] .aula {
+  --ls-radius: 0;
+  --scene-radius: 0;
+}
+[data-area="frontend"] :is(.stop-dot, .dg-num) {
+  border-radius: 0;
+}
+.map[data-scene="frontend"] {
+  --map-text: #211d2b;
+  --map-accent: #b3124c;
+  --map-focus: #211d2b;
+  --map-on-text: #fff;
+}
+/* O rascunho usa as mesmas formas da arte pronta, só que em lápis. */
+.fe-sketch * {
+  fill: none;
+  stroke: #8d8574;
+  stroke-width: 1.8;
+}
+/* Um recorte cor de papel em volta da arte, para a rota passar por trás. */
+.fe-halo * {
+  fill: #f6f0e4;
+  stroke: #f6f0e4;
+  stroke-width: 10;
+  stroke-linejoin: round;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .fe-handles {
+    animation: c-breathe 3.4s ease-in-out infinite;
+  }
+}
+@layer components {
+  :root[data-area="frontend"] body {
+    background: var(--glow-mesh), var(--color-bg);
+  }
+  :root[data-area="frontend"]
+    :is(.side-tab[aria-current="page"], .view-icon, .iridescent, .hero-h1)::after,
+  :root[data-area="frontend"] .card-link:is(:hover, :focus-visible)::after,
+  :root[data-area="frontend"] .bottom-nav [aria-current="page"]::after,
+  .area-pill[data-area="frontend"][aria-current="true"]::after,
+  .choice-card[data-area="frontend"]::after {
+    content: "";
+    position: absolute;
+    inset: -5px;
+    pointer-events: none;
+    background:
+      linear-gradient(#fff, #fff) left 2px top 2px / 5px 5px,
+      linear-gradient(#fff, #fff) right 2px top 2px / 5px 5px,
+      linear-gradient(#fff, #fff) left 2px bottom 2px / 5px 5px,
+      linear-gradient(#fff, #fff) right 2px bottom 2px / 5px 5px,
+      linear-gradient(var(--handle), var(--handle)) 0 0 / 9px 9px,
+      linear-gradient(var(--handle), var(--handle)) 100% 0 / 9px 9px,
+      linear-gradient(var(--handle), var(--handle)) 0 100% / 9px 9px,
+      linear-gradient(var(--handle), var(--handle)) 100% 100% / 9px 9px;
+    background-repeat: no-repeat;
+  }
+  .area-pill[data-area="frontend"][aria-current="true"] {
+    border-color: var(--color-primary);
+    border-radius: 0;
+  }
+  .choice-card[data-area="frontend"] {
+    border-radius: 0;
+  }
+  :root[data-area="frontend"] .card-link {
+    position: relative;
+  }
+  :root[data-area="frontend"] .card-link:is(:hover, :focus-visible) {
+    border-color: var(--color-primary);
+    border-radius: 0;
+  }
+  :root[data-area="frontend"] .iridescent {
+    border-radius: 0;
+  }
+  :root[data-area="frontend"] .btn-cta {
+    clip-path: none;
+    border-radius: var(--radius-pill);
+  }
+
+  /* Abas: linhas do painel de camadas. */
+  :root[data-area="frontend"] .side-list.is-area {
+    gap: 6px;
+  }
+  :root[data-area="frontend"] .side-tab {
+    border: 1.5px solid transparent;
+    border-radius: 0;
+  }
+  :root[data-area="frontend"] .side-tab[aria-current="page"] {
+    border-color: var(--color-primary);
+    background: rgba(255, 79, 135, 0.14);
+    color: #fff;
+  }
+  :root[data-area="frontend"] .side-tab[aria-current="page"] .side-icon {
+    color: var(--color-primary-text);
+  }
+  :root[data-area="frontend"] .bottom-nav {
+    gap: 4px;
+  }
+  :root[data-area="frontend"] .bottom-nav [aria-current="page"] {
+    border-radius: 0;
+    background: var(--nav-active);
+    box-shadow: inset 0 0 0 1.5px var(--color-primary);
+  }
+
+  /* Herói e cabeçalhos: quadro com régua. */
+  :root[data-area="frontend"] .hero {
+    background: var(--color-surface);
+  }
+  :root[data-area="frontend"] .hero::before,
+  :root[data-area="frontend"] .view-head::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    right: 0;
+    left: 0;
+    height: 14px;
+    border-bottom: 1px solid var(--color-line);
+    background:
+      repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.42) 0 1px, transparent 1px 80px) 0 0 /
+      100% 100%,
+      repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.24) 0 1px, transparent 1px 8px) 0 100%
+      / 100% 5px;
+    background-repeat: no-repeat;
+    pointer-events: none;
+  }
+  :root[data-area="frontend"] .hero::after {
+    content: "";
+    position: absolute;
+    top: 14px;
+    bottom: 0;
+    left: 0;
+    width: 10px;
+    border-right: 1px solid var(--color-line);
+    background:
+      repeating-linear-gradient(rgba(255, 255, 255, 0.42) 0 1px, transparent 1px 80px) 0 0 / 100%
+      100%,
+      repeating-linear-gradient(rgba(255, 255, 255, 0.24) 0 1px, transparent 1px 8px) 100% 0 / 5px
+      100%;
+    background-repeat: no-repeat;
+    pointer-events: none;
+  }
+  /* O título é o elemento selecionado do quadro. */
+  :root[data-area="frontend"] .hero-h1 {
+    position: relative;
+    justify-self: start;
+    margin: 2px 0;
+    padding: 6px 10px 10px;
+    border: 1.5px solid var(--color-primary);
+  }
+  @media (min-width: 640px) {
+    :root[data-area="frontend"] .hero-h1 {
+      margin-inline: -11px -8px;
+    }
+  }
+  :root[data-area="frontend"] .hero-title {
+    background: none;
+    color: var(--color-text);
+  }
+  :root[data-area="frontend"] .view-head {
+    padding: 32px 18px 18px;
+    border: 1px solid var(--color-line-strong);
+    background: var(--color-surface);
+  }
+  :root[data-area="frontend"] .view-icon {
+    position: relative;
+    margin: 4px 0 0 4px;
+    border: 1.5px solid var(--color-primary);
+    border-radius: 0;
+    background: rgba(255, 79, 135, 0.12);
+  }
+  /* Losango vazado: o sinal de componente nos editores de design. */
+  :root[data-area="frontend"] .view-eyebrow::before {
+    content: "";
+    display: inline-block;
+    width: 9px;
+    height: 9px;
+    margin: 0 10px 0 2px;
+    border: 1.5px solid var(--color-primary);
+    transform: rotate(45deg);
+  }
+}

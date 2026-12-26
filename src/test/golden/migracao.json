@@ -2,7 +2,7 @@
   "textos": {
     "hardware": {
       "tracks": "a8e0b0d6fa57a9e1",
-      "phases": "f36a84549db3b43a",
+      "phases": "9e35ee482dd4e94c",
       "topics": "e518ede0c9b741a7",
       "projects": "112d8a389b35c56a",
       "questions": "ca6857ea2e83f74c",
@@ -13,7 +13,7 @@
     },
     "backend": {
       "tracks": "32bfddf0d3d8018b",
-      "phases": "e2648ecbc0bd8361",
+      "phases": "f268418d9cb1f456",
       "topics": "9442156683812d4d",
       "projects": "7506179b6afb0cee",
       "questions": "6639a170ead896f1",
@@ -24,7 +24,7 @@
     },
     "frontend": {
       "tracks": "3b754c9b54ee8142",
-      "phases": "a1d98149f5bd7473",
+      "phases": "caedacd5478d914c",
       "topics": "29aee39e75f84a3c",
       "projects": "93c85dc02b2faa4b",
       "questions": "89494d1ea452db6e",
@@ -35,7 +35,7 @@
     },
     "ia": {
       "tracks": "068e1990a0c0faff",
-      "phases": "11ee2f6525219f19",
+      "phases": "9c00a4288357049f",
       "topics": "bce115c56733e4f8",
       "projects": "f55de94e59caa2d1",
       "questions": "ca86370c4950cd67",
@@ -46,7 +46,7 @@
     },
     "ciber": {
       "tracks": "a0b0e84c1b3311ee",
-      "phases": "a4bef3fef69d0279",
+      "phases": "63a052d8efcb9a87",
       "topics": "832b01f943478d98",
       "projects": "1df4ce230061393e",
       "questions": "f487fc3a1d2b0135",
@@ -57,7 +57,7 @@
     },
     "linux": {
       "tracks": "dc80a4cb14c27051",
-      "phases": "0dd00a517c2a3a3c",
+      "phases": "96d2152ee23ee1e3",
       "topics": "696939127128d2d1",
       "projects": "0ca2f11bf8eff77b",
       "questions": "7ab964261cbe2570",

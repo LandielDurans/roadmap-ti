@@ -1,8 +1,10 @@
 import type { Metadata, Viewport } from "next";
 import { JetBrains_Mono, Manrope } from "next/font/google";
+import { themeCss } from "@/components/areas/themes";
 import { AREAS } from "@/content";
 import { APP_NAME, APP_SUBTITLE } from "@/content/meta";
 import "./globals.css";
+import "./styles/areas.css";
 
 const sans = Manrope({
   subsets: ["latin", "latin-ext"],
@@ -34,6 +36,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html lang="pt-BR" className={`dark ${sans.variable} ${mono.variable}`}>
       <head>
         <title>{TITLE}</title>
+        <style>{themeCss()}</style>
         <meta name="claude:search" content={SEARCH_SUMMARY} />
       </head>
       <body>
