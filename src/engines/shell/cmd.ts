@@ -104,8 +104,7 @@ export class Cmd {
   }
   /** Conteúdo de um arquivo; "-" é a entrada padrão. */
   *input(path: string): Co<string> {
-    const stdin = path === "-" || /^\/(dev\/(stdin|fd\/0)|proc\/self\/fd\/0)$/.test(path);
-    return stdin ? yield* this.stdin() : this.fs.read(path);
+    return path === "-" ? yield* this.stdin() : this.fs.read(path);
   }
   /**
    * Lê cada arquivo (ou a entrada, sem argumento), avisando dos que falham e seguindo em frente.
