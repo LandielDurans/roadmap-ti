@@ -69,6 +69,10 @@ export const proofs: LessonProofs = {
         answer: ["sudo mv /opt/fecha/fecha.sh /usr/local/sbin/", "sudo chmod g-w /opt/fecha"],
       },
       {
+        why: "abriu `entrada` para qualquer conta",
+        answer: ["sudo chmod g-w /opt/fecha", "sudo chmod 777 /opt/fecha/entrada"],
+      },
+      {
         why: "deu o arquivo para a bia",
         answer: ["sudo chown bia /opt/fecha/fecha.sh", "sudo chmod g-w /opt/fecha"],
       },
@@ -119,6 +123,35 @@ export const proofs: LessonProofs = {
       {
         why: "proibiu um comando por nome",
         answer: regra("publica ALL=(ALL) NOPASSWD: ALL, !/usr/bin/cat"),
+      },
+      {
+        why: "deixou uma regra que libera tudo, só que com senha",
+        answer: regra(
+          "publica ALL=(ALL) ALL\npublica ALL=(root) NOPASSWD: /usr/bin/systemctl restart loja",
+        ),
+      },
+      {
+        why: "liberou junto o editor, que abre um shell",
+        answer: regra(
+          "publica ALL=(root) NOPASSWD: /usr/bin/systemctl restart loja, /usr/bin/vim /etc/loja.conf",
+        ),
+      },
+      {
+        why: "liberou junto o paginador",
+        answer: regra(
+          "publica ALL=(root) NOPASSWD: /usr/bin/systemctl restart loja, /usr/bin/less /var/log/syslog",
+        ),
+      },
+      {
+        why: "um curinga no fim aceita qualquer serviço que comece igual",
+        answer: regra("publica ALL=(root) NOPASSWD: /usr/bin/systemctl restart loja*"),
+      },
+      {
+        why: "tirou a regra e pôs a conta no grupo que pode tudo",
+        answer: [
+          ...regra("publica ALL=(root) NOPASSWD: /usr/bin/systemctl restart loja"),
+          "sudo usermod -aG sudo publica",
+        ],
       },
       {
         why: "escreveu o comando sem o caminho completo",
@@ -176,6 +209,29 @@ export const proofs: LessonProofs = {
       {
         why: "apagou todas as chaves do caio",
         answer: ["sudo rm /home/caio/.ssh/authorized_keys", PARA_TIMER, TIRA_REGRA, TIRA_SUID],
+      },
+      {
+        why: "apagou a conta do caio, que é da equipe",
+        answer: [TIRA_CHAVE, PARA_TIMER, TIRA_REGRA, TIRA_SUID, "sudo userdel caio"],
+      },
+      {
+        why: "deixou o arquivo de chaves do caio com outro dono e escrita para o grupo",
+        answer: [
+          TIRA_CHAVE,
+          "sudo chown ana:ana /home/caio/.ssh/authorized_keys",
+          "sudo chmod 664 /home/caio/.ssh/authorized_keys",
+          PARA_TIMER,
+          TIRA_REGRA,
+          TIRA_SUID,
+        ],
+      },
+      {
+        why: "desabilitou a loja, que não volta na próxima subida",
+        answer: [TIRA_CHAVE, PARA_TIMER, TIRA_REGRA, TIRA_SUID, "sudo systemctl disable loja"],
+      },
+      {
+        why: "refez a linha de base com o SUID dentro",
+        answer: [TIRA_CHAVE, PARA_TIMER, TIRA_REGRA, "sudo coleta /srv/base"],
       },
       {
         why: "tirou o SUID de tudo, até do sudo",
