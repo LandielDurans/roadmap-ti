@@ -1,0 +1,238 @@
+### referencia-then-comparing
+import java.util.*;
+public class Main {
+  record P(String nome, int valor) { }
+  static class Conta {
+    private final String dono; private final int saldo;
+    Conta(String dono, int saldo) { this.dono = dono; this.saldo = saldo; }
+    String getDono() { return dono; }
+    int getSaldo() { return saldo; }
+  }
+  static String chave(P p) { return p.nome().toLowerCase(); }
+  public static void main(String[] args) {
+    List<P> l = new ArrayList<>(List.of(new P("b", 1), new P("A", 1), new P("c", 0)));
+    l.sort(Comparator.comparing(P::valor).thenComparing(P::nome));
+    System.out.println(l);
+    l.sort(Comparator.comparing(P::valor).thenComparing(Main::chave).reversed());
+    System.out.println(l);
+    List<Conta> contas = new ArrayList<>(List.of(new Conta("Bia", 5), new Conta("Ana", 5)));
+    contas.sort(Comparator.comparingInt(Conta::getSaldo).thenComparing(Conta::getDono));
+    System.out.println(contas.get(0).getDono());
+    Map<String, Integer> m = Map.of("x", 2, "a", 2, "k", 1);
+    System.out.println(m.entrySet().stream()
+        .sorted(Map.Entry.<String, Integer>comparingByValue().reversed().thenComparing(Map.Entry::getKey)).toList());
+  }
+}
+### referencia-separa-por-aridade
+import java.util.function.*;
+public class Main {
+  static void f(Function<String, Integer> x) { System.out.println("um " + x.apply("abc")); }
+  static void f(BiFunction<String, String, Integer> x) { System.out.println("dois " + x.apply("a", "b")); }
+  static int junta(String a, String b) { return a.length() + b.length(); }
+  public static void main(String[] args) {
+    f(String::length); f(String::compareTo); f(Main::junta);
+  }
+}
+### referencia-void-contra-valor
+import java.util.function.*;
+public class Main {
+  static void nada() { System.out.println("nada"); }
+  static String algo() { return "algo"; }
+  static void mostra(String s) { System.out.println(s); }
+  static void r(Runnable x) { System.out.print("run "); x.run(); }
+  static <T> void r(Supplier<T> x) { System.out.println("sup " + x.get()); }
+  static void k(Consumer<String> x) { System.out.print("con "); x.accept("c"); }
+  static void k(Function<String, String> x) { System.out.println("fun " + x.apply(" f ")); }
+  public static void main(String[] args) {
+    r(Main::nada); r(Main::algo); k(Main::mostra); k(String::trim);
+  }
+}
+### lambda-com-tipos-separa
+import java.util.function.*;
+public class Main {
+  static void k(ToIntFunction<String> f) { System.out.println("int " + f.applyAsInt("abc")); }
+  static void k(Function<String, String> f) { System.out.println("texto " + f.apply("abc")); }
+  public static void main(String[] args) {
+    k((String s) -> 1); k((String s) -> "x" + s); k((String s) -> { return s.length(); });
+  }
+}
+### lambda-sem-parametro-no-println
+import java.util.*; import java.util.stream.*;
+public class Main {
+  enum Cor { AZUL, VERDE }
+  record Tinta(Cor cor, String nome) { }
+  public static void main(String[] args) {
+    List<Tinta> t = List.of(new Tinta(Cor.VERDE, "musgo"), new Tinta(Cor.AZUL, "mar"), new Tinta(Cor.VERDE, "limão"));
+    System.out.println(t.stream().collect(Collectors.groupingBy(Tinta::cor, () -> new TreeMap<>(), Collectors.counting())));
+    System.out.println(t.stream().collect(Collectors.groupingBy(Tinta::cor, () -> new EnumMap<>(Cor.class), Collectors.mapping(Tinta::nome, Collectors.toList()))));
+    System.out.println(t.stream().collect(Collectors.toMap(Tinta::nome, x -> x.cor(), (a, b) -> a, () -> new TreeMap<>())));
+    System.out.println(t.stream().map(Tinta::nome).collect(Collectors.toCollection(() -> new TreeSet<>())));
+    System.out.println(String.valueOf(Stream.of(3, 1).collect(Collectors.toCollection(() -> new TreeSet<>(Comparator.comparing((Integer n) -> -n))))));
+  }
+}
+### genericos-em-circulo-que-fecham
+import java.util.*; import java.util.stream.*;
+public class Main {
+  public static void main(String[] args) {
+    Map<Integer, String> m = Collections.unmodifiableMap(new TreeMap<>(Comparator.reverseOrder()));
+    List<Integer> l = new ArrayList<>(new TreeSet<>(Comparator.naturalOrder()));
+    System.out.println(m + " " + l);
+    System.out.println(Stream.of(1, 2, 3).collect(Collectors.groupingBy(n -> n % 2, Collectors.maxBy(Comparator.naturalOrder()))));
+    int maior = Stream.of(1, 2, 3).collect(Collectors.collectingAndThen(Collectors.maxBy(Comparator.<Integer>naturalOrder()), Optional::get));
+    System.out.println(maior);
+    System.out.println(Stream.of(1, 2, 3).collect(Collectors.toCollection(() -> new TreeSet<Integer>(Comparator.reverseOrder()))));
+  }
+}
+### erro-referencia-ambigua-no-map
+import java.util.stream.*;
+public class Main {
+  public static void main(String[] args) {
+    System.out.println(Stream.of(1, 2, 3)
+        .filter(n -> n > 1)
+        .map(Integer::toString)
+        .toList());
+  }
+}
+### erro-referencia-inexata-entre-aridades
+import java.util.function.*;
+public class Main {
+  static void f(Function<String, Integer> x) { System.out.println("um"); }
+  static void f(BiFunction<String, String, Integer> x) { System.out.println("dois"); }
+  public static void main(String[] args) {
+    f(Integer::parseInt);
+  }
+}
+### erro-println-com-optional-get
+import java.util.*; import java.util.stream.*;
+public class Main {
+  public static void main(String[] args) {
+    System.out.println(Stream.of(1, 2, 3)
+        .collect(Collectors.collectingAndThen(Collectors.maxBy(Integer::compare), Optional::get)));
+  }
+}
+### erro-referencia-ambigua-entre-interfaces
+public class Main {
+  interface A { String f(Object o); }
+  interface B { String f(String o); }
+  static void k(A f) { System.out.println("A"); }
+  static void k(B f) { System.out.println("B"); }
+  static String o(Object x) { return ""; }
+  public static void main(String[] args) {
+    k(Main::o);
+  }
+}
+### erro-ordem-natural-dentro-de-coletor
+import java.util.*; import java.util.stream.*;
+public class Main {
+  public static void main(String[] args) {
+    Map<Boolean, Integer> m = Stream.of(1, 2, 3).collect(
+        Collectors.groupingBy(n -> n > 1,
+            Collectors.collectingAndThen(Collectors.maxBy(Comparator.naturalOrder()), Optional::get)));
+    System.out.println(m);
+  }
+}
+### erro-ordem-inversa-dentro-de-lambda
+import java.util.*; import java.util.stream.*;
+public class Main {
+  public static void main(String[] args) {
+    TreeSet<Integer> s = Stream.of(1, 2, 3)
+        .collect(Collectors.toCollection(() -> new TreeSet<>(Comparator.reverseOrder())));
+    System.out.println(s);
+  }
+}
+### erro-duas-ordens-naturais
+import java.util.*; import java.util.stream.*;
+public class Main {
+  public static void main(String[] args) {
+    int d = Stream.of(1, 5, 3).collect(
+        Collectors.teeing(Collectors.minBy(Comparator.naturalOrder()), Collectors.maxBy(Comparator.naturalOrder()),
+            (a, b) -> b.get() - a.get()));
+    System.out.println(d);
+  }
+}
+### erro-sublinhado-no-catch
+public class Main {
+  public static void main(String[] args) {
+    try {
+      System.out.println(Integer.parseInt("x"));
+    } catch (NumberFormatException _) {
+      System.out.println("não é número");
+    }
+  }
+}
+### erro-sublinhado-na-lambda
+import java.util.function.*;
+public class Main {
+  public static void main(String[] args) {
+    BiFunction<Integer, Integer, Integer> f = (a, _) -> a;
+    for (int _ : new int[3]) System.out.println(f.apply(1, 2));
+  }
+}
+### erro-sublinhado-no-padrao
+public class Main {
+  record P(int x, int y) { }
+  public static void main(String[] args) {
+    Object o = new P(1, 2);
+    if (o instanceof P(int x, _)) System.out.println(x);
+  }
+}
+### erro-sublinhado-como-nome
+public class Main {
+  static int f(int _) { return 1; }
+  public static void main(String[] args) {
+    System.out.println(f(1));
+  }
+}
+### record-em-interface
+public class Main {
+  sealed interface Forma {
+    record Quadrado(int lado) implements Forma {
+      public Quadrado { if (lado < 0) throw new IllegalArgumentException("lado"); }
+      Quadrado() { this(1); }
+    }
+  }
+  private record P(int x) { private P { x = x + 1; } }
+  protected record Q(int x) { protected Q(int x) { this.x = x; } public int x() { return x * 2; } }
+  record R(int x) { R { } }
+  public static void main(String[] args) {
+    System.out.println(new Forma.Quadrado() + " " + new P(1) + " " + new Q(2).x() + " " + new R(3));
+  }
+}
+### erro-record-em-interface-sem-public
+interface Forma {
+  record Quadrado(int lado) implements Forma {
+    Quadrado { if (lado < 0) throw new IllegalArgumentException("lado"); }
+  }
+}
+public class Main {
+  public static void main(String[] args) {
+    System.out.println(new Forma.Quadrado(2));
+  }
+}
+### erro-record-construtor-escondido
+public class Main {
+  record P(int x) {
+    private P(int x) { this.x = x; }
+  }
+  public static void main(String[] args) {
+    System.out.println(new P(1));
+  }
+}
+### erro-record-nomes-trocados
+public class Main {
+  record P(int x, int y) {
+    P(int y, int x) { this.x = x; this.y = y; }
+  }
+  public static void main(String[] args) {
+    System.out.println(new P(1, 2));
+  }
+}
+### erro-record-leitura-sem-public
+public class Main {
+  record P(int x) {
+    int x() { return x; }
+  }
+  public static void main(String[] args) {
+    System.out.println(new P(1).x());
+  }
+}
