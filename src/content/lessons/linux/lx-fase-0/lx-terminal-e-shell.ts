@@ -396,15 +396,16 @@ export const lesson: Lesson = {
               "type -a date",
               "echo /usr/local/bin/date > ~/impostor.txt",
               "sudo rm /usr/local/bin/date",
+              "hash -r",
               "date",
             ],
             hints: [
               "Rode `type -a date` e compare a ordem das respostas com a ordem das pastas do `PATH`.",
               "`/usr/local/bin` vem antes de `/usr/bin`, então o que está lá atende primeiro. `cat /usr/local/bin/date` mostra o que ele faz.",
-              "`sudo rm /usr/local/bin/date`, com o caminho inteiro. Depois rode `date` de novo.",
+              "`sudo rm /usr/local/bin/date`, com o caminho inteiro. Depois rode `hash -r`, para o terminal esquecer onde estava o falso, e `date` de novo.",
             ],
             explain:
-              "Quem deixou o arquivo ali fazia um teste e esqueceu. A mesma técnica serve a um invasor, e por isso `type -a` é a primeira pergunta quando um comando conhecido responde algo estranho. Um detalhe da vida real: o `bash` guarda o caminho dos comandos que já usou. Se ele insistir no arquivo apagado e disser `No such file or directory`, rode `hash -r` para ele esquecer.",
+              "Quem deixou o arquivo ali fazia um teste e esqueceu. A mesma técnica serve a um invasor, e por isso `type -a` é a primeira pergunta quando um comando conhecido responde algo estranho. E o `hash -r`? O `bash` guarda o caminho dos comandos que já usou. Quem rodou o falso `date` antes de apagar recebe `No such file or directory` na mesma sessão, até o `hash -r` limpar essa lista. Terminal novo já começa sem ela.",
           },
         },
       ],
