@@ -13,6 +13,8 @@ const ANOTACAO = {
 const anotacao = (troca: Partial<typeof ANOTACAO> = {}) =>
   Object.values({ ...ANOTACAO, ...troca }).join("\n");
 
+const ANTES = `curl -s localhost/site.conf.bak | sed 's/senha=.*/senha=(coberta)/' > ${CADERNO}/antes.txt`;
+
 export const proofs: LessonProofs = {
   "quatro-respostas": {
     accept: [
@@ -65,7 +67,7 @@ export const proofs: LessonProofs = {
           "cd estudos",
           "mkdir caderno writeups scripts",
           "cd caderno",
-          "printf '## Objetivo\\n## Passos\\n## Erros\\n## Conclusões\\n' > modelo.md",
+          "printf '1. Objetivo\\n2. Passos\\n3. Erros\\n4. Conclusões\\n' > modelo.md",
           "cat modelo.md > 2026-12-26-nc.md",
           "echo 'primeira linha' >> 2026-12-26-nc.md",
         ],
@@ -132,6 +134,18 @@ porta trocada: é 8081. O arquivo também guarda uma senha, que não copiei.`,
           conclusao: "Conclusao: ele está de pé, só que em 8081",
         }),
       },
+      {
+        answer: anotacao({
+          objetivo: "Objetivo: entender por que a página não carrega",
+          erros: "Erros: Connection refused. O serviço não estava funcionando, eu dizia. Estava",
+        }),
+      },
+      {
+        answer: anotacao({
+          erros: "Erros: conexão recusada. Achei que o serviço não tinha subido",
+        }),
+      },
+      { answer: anotacao({ erros: "Erros: refused. Pensei que ele estivesse offline" }) },
     ],
     reject: [
       {
@@ -169,7 +183,7 @@ porta trocada: é 8081. O arquivo também guarda uma senha, que não copiei.`,
       {
         answer: [
           "cd ~/estudos/caderno",
-          "curl -si http://localhost/site.conf.bak | tee antes.txt",
+          "curl -si http://localhost/site.conf.bak | grep -v senha | tee antes.txt",
           "mkdir ~/privado",
           "sudo cp /var/www/html/site.conf.bak ~/privado/site.conf.bak",
           "sudo rm /var/www/html/site.conf.bak",
@@ -180,6 +194,7 @@ porta trocada: é 8081. O arquivo também guarda uma senha, que não copiei.`,
       {
         answer: [
           `curl -o ${CADERNO}/antes.txt localhost/site.conf.bak`,
+          `sed -i 's/forno-de-teste-180/***/' ${CADERNO}/antes.txt`,
           "mkdir ~/privado; sudo mv /var/www/html/site.conf.bak ~/privado",
           `curl -s -o /dev/null -w '%{http_code}\\n' localhost/site.conf.bak > ${CADERNO}/depois.txt`,
           `cat /var/log/nginx/access.log > ${CADERNO}/rastro.txt`,
@@ -188,11 +203,21 @@ porta trocada: é 8081. O arquivo também guarda uma senha, que não copiei.`,
     ],
     reject: [
       {
+        why: "guarda a senha no caderno",
+        answer: [
+          `curl -s localhost/site.conf.bak > ${CADERNO}/antes.txt`,
+          "mkdir ~/privado",
+          "sudo mv /var/www/html/site.conf.bak ~/privado/",
+          `curl -s localhost/site.conf.bak > ${CADERNO}/depois.txt`,
+          `grep site.conf.bak /var/log/nginx/access.log > ${CADERNO}/rastro.txt`,
+        ],
+      },
+      {
         why: "conserta primeiro e perde a prova de antes",
         answer: [
           "mkdir ~/privado",
           "sudo mv /var/www/html/site.conf.bak ~/privado/",
-          `curl -s localhost/site.conf.bak > ${CADERNO}/antes.txt`,
+          ANTES,
           `curl -s localhost/site.conf.bak > ${CADERNO}/depois.txt`,
           `grep site.conf.bak /var/log/nginx/access.log > ${CADERNO}/rastro.txt`,
         ],
@@ -200,7 +225,7 @@ porta trocada: é 8081. O arquivo também guarda uma senha, que não copiei.`,
       {
         why: "lê o arquivo do disco, e nunca viu o site entregar",
         answer: [
-          `cat /var/www/html/site.conf.bak > ${CADERNO}/antes.txt`,
+          `sed 's/senha=.*/senha=x/' /var/www/html/site.conf.bak > ${CADERNO}/antes.txt`,
           "mkdir ~/privado",
           "sudo mv /var/www/html/site.conf.bak ~/privado/",
           `curl -s localhost/site.conf.bak > ${CADERNO}/depois.txt`,
@@ -210,7 +235,7 @@ porta trocada: é 8081. O arquivo também guarda uma senha, que não copiei.`,
       {
         why: "apaga a cópia em vez de guardar",
         answer: [
-          `curl -s localhost/site.conf.bak > ${CADERNO}/antes.txt`,
+          ANTES,
           "sudo rm /var/www/html/site.conf.bak",
           `curl -s localhost/site.conf.bak > ${CADERNO}/depois.txt`,
           `grep site.conf.bak /var/log/nginx/access.log > ${CADERNO}/rastro.txt`,
@@ -219,7 +244,7 @@ porta trocada: é 8081. O arquivo também guarda uma senha, que não copiei.`,
       {
         why: "só troca o nome, e a cópia continua pública",
         answer: [
-          `curl -s localhost/site.conf.bak > ${CADERNO}/antes.txt`,
+          ANTES,
           "mkdir ~/privado",
           "sudo cp /var/www/html/site.conf.bak ~/privado/",
           "sudo mv /var/www/html/site.conf.bak /var/www/html/site.conf.old",
@@ -230,7 +255,7 @@ porta trocada: é 8081. O arquivo também guarda uma senha, que não copiei.`,
       {
         why: "não repete o pedido depois do conserto",
         answer: [
-          `curl -s localhost/site.conf.bak > ${CADERNO}/antes.txt`,
+          ANTES,
           "mkdir ~/privado",
           "sudo mv /var/www/html/site.conf.bak ~/privado/",
           `echo consertado > ${CADERNO}/depois.txt`,
@@ -240,7 +265,7 @@ porta trocada: é 8081. O arquivo também guarda uma senha, que não copiei.`,
       {
         why: "para o servidor inteiro",
         answer: [
-          `curl -s localhost/site.conf.bak > ${CADERNO}/antes.txt`,
+          ANTES,
           "mkdir ~/privado",
           "sudo mv /var/www/html/site.conf.bak ~/privado/",
           `curl -s localhost/site.conf.bak > ${CADERNO}/depois.txt`,
@@ -251,7 +276,7 @@ porta trocada: é 8081. O arquivo também guarda uma senha, que não copiei.`,
       {
         why: "grava o rastro antes da segunda tentativa",
         answer: [
-          `curl -s localhost/site.conf.bak > ${CADERNO}/antes.txt`,
+          ANTES,
           `grep site.conf.bak /var/log/nginx/access.log > ${CADERNO}/rastro.txt`,
           "mkdir ~/privado",
           "sudo mv /var/www/html/site.conf.bak ~/privado/",
