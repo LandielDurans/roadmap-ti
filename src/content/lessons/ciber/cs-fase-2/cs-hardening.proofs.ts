@@ -286,8 +286,8 @@ def comparar(antes, depois, esperado):
   "o-servidor-da-agenda": {
     accept: [
       {
-        // Edita a própria unidade e usa `StateDirectory`; remove a conta de teste. No systemd real o
-        // `chown` é dispensável; o simulador ainda não entrega a pasta à conta.
+        // Edita a própria unidade e usa `StateDirectory`, que entrega a pasta à conta sem `chown`;
+        // remove a conta de teste.
         answer: [
           ANTES,
           "sudo systemctl stop catalogo",
@@ -295,7 +295,6 @@ def comparar(antes, depois, esperado):
           "sudo rm /etc/systemd/system/catalogo.service",
           TESTE,
           "sudo sed -i 's|^\\[Service\\]|[Service]\\nUser=agenda\\nGroup=agenda\\nNoNewPrivileges=true\\nProtectSystem=strict\\nStateDirectory=agenda|' /etc/systemd/system/agenda.service",
-          "sudo chown -R agenda:agenda /var/lib/agenda",
           ...SUBIR,
           DEPOIS,
         ],
