@@ -1,7 +1,7 @@
 "use client";
 // Busca global como combobox ARIA (setas, Enter, Esc). Até 20 resultados de todos os roadmaps,
-// com a área no rótulo e a área ativa primeiro.
-import { useId, useMemo, useRef, useState } from "react";
+// com área e família no rótulo e a área ativa primeiro.
+import { type RefObject, useId, useMemo, useState } from "react";
 import { normalize } from "@/application/search/normalize";
 import { readyTexts } from "@/application/search/searchPack";
 import { useSearchTexts } from "@/application/search/useSearchTexts";
@@ -15,11 +15,14 @@ const keyOf = (r: SiteSearchResult) => `${r.kind}-${r.id}`;
 export function GlobalSearch({
   site,
   area,
+  inputRef,
   onNavigate,
 }: {
   site: SiteIndex;
   /** Área ativa: os resultados dela vêm primeiro. */
   area: AreaId | null;
+  /** Para o "Buscar" da barra inferior trazer o cursor para cá. */
+  inputRef?: RefObject<HTMLInputElement | null>;
   onNavigate: (href: string) => void;
 }) {
   const [query, setQuery] = useState("");
@@ -27,7 +30,6 @@ export function GlobalSearch({
   /** Item destacado pelas setas ou pelo ponteiro. Pelo id: a lista cresce quando um texto chega. */
   const [picked, setPicked] = useState<string | null>(null);
   const listId = useId();
-  const inputRef = useRef<HTMLInputElement>(null);
   const searchSite = useMemo(() => createSiteSearch(site), [site]);
   const texts = useSearchTexts(site, query !== "");
   // biome-ignore lint/correctness/useExhaustiveDependencies: `version` muda quando chega o texto de uma área

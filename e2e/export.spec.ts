@@ -143,7 +143,15 @@ test.describe("subdiretório /x/y/", () => {
     await hydrated(page);
     const colors = new Set<string>();
     for (const id of ["linux", "ciber", "ia", "frontend", "hardware", "backend"]) {
-      await page.locator(`.sidebar .area-switch a[data-area="${id}"]`).click();
+      await page
+        .locator(".sidebar")
+        .getByRole("button", { name: /Trocar de roadmap/ })
+        .click();
+      await page
+        .getByRole("dialog", { name: "Trocar de roadmap" })
+        .locator(`a[data-area="${id}"]`)
+        .last()
+        .click();
       await expect(page).toHaveURL(new RegExp(`#${id}-plano$`));
       await expect(page.locator("html")).toHaveAttribute("data-area", id);
       await page.locator(".sidebar").getByRole("button", { name: /Dados/ }).click();
@@ -156,41 +164,89 @@ test.describe("subdiretório /x/y/", () => {
     expect(colors.size).toBe(AREAS.length);
   });
 
-  test("celular: seis roadmaps na barra inferior e no seletor, cada nome inteiro na sua coluna", async ({
+  test("celular: barra inferior numa linha, com nome inteiro, e o seletor inteiro na tela", async ({
     page,
   }) => {
-    // Linhas esperadas por largura: onde seis nomes não cabem lado a lado, viram três e três.
-    for (const [width, hash, selector, rows] of [
-      [320, "inicio", ".bottom-nav a", 2],
-      [360, "inicio", ".bottom-nav a", 1],
-      [320, "frontend", "header .area-pill", 2],
-      [360, "frontend", "header .area-pill", 2],
-      [390, "frontend", "header .area-pill", 1],
-    ] as const) {
-      const at = `${hash} em ${width}px`;
+    for (const width of [320, 390]) {
       await page.setViewportSize({ width, height: 800 });
-      await page.goto(`${BASE}#${hash}`);
-      await hydrated(page);
-      const items = page.locator(selector);
-      await expect(items).toHaveCount(AREAS.length);
-      const boxes = await items.evaluateAll((els) =>
-        els.map((el) => {
-          const label = Array.from(el.querySelectorAll("span")).find((s) => s.offsetWidth > 0);
-          const { top, left, right, width, height } = el.getBoundingClientRect();
-          const text = label?.getBoundingClientRect();
-          return {
-            top,
-            side: Math.min(width, height),
-            free: Math.min((text?.left ?? 0) - left, right - (text?.right ?? 0)),
-          };
-        }),
-      );
-      expect(new Set(boxes.map((b) => Math.round(b.top))).size, `${at}: linhas`).toBe(rows);
-      for (const b of boxes) {
-        expect(b.free, `${at}: folga lateral`).toBeGreaterThanOrEqual(2);
-        expect(b.side, `${at}: alvo de toque`).toBeGreaterThanOrEqual(44);
+      for (const [hash, count] of [
+        ["inicio", 4],
+        ["sobre", 4],
+        ["frontend", 5],
+      ] as const) {
+        const at = `${hash} em ${width}px`;
+        await page.goto(`${BASE}#${hash}`);
+        await hydrated(page);
+        const items = page.locator(".bottom-nav > *");
+        await expect(items).toHaveCount(count);
+        const boxes = await items.evaluateAll((els) =>
+          els.map((el) => {
+            const { top, left, right, width, height } = el.getBoundingClientRect();
+            const text = el.querySelector("span")?.getBoundingClientRect();
+            return {
+              top,
+              side: Math.min(width, height),
+              free: Math.min((text?.left ?? 0) - left, right - (text?.right ?? 0)),
+            };
+          }),
+        );
+        expect(new Set(boxes.map((b) => Math.round(b.top))).size, `${at}: linhas`).toBe(1);
+        for (const b of boxes) {
+          expect(b.free, `${at}: folga lateral`).toBeGreaterThanOrEqual(2);
+          expect(b.side, `${at}: alvo de toque`).toBeGreaterThanOrEqual(44);
+        }
       }
+      await page
+        .locator("header")
+        .getByRole("button", { name: /Trocar de roadmap/ })
+        .click();
+      const panel = page.getByRole("dialog", { name: "Trocar de roadmap" });
+      await expect(panel.locator("a[data-area]")).toHaveCount(AREAS.length);
+      await expect(panel).toBeInViewport({ ratio: 1 });
+      const { scroll, client } = await noHorizontalOverflow(page);
+      expect(scroll, `${width}px`).toBeLessThanOrEqual(client);
+      await page.keyboard.press("Escape");
     }
+  });
+
+  test("seletor só com o teclado: abre, filtra, Enter entra, e o foco vai para o título", async ({
+    page,
+  }) => {
+    await page.goto(`${BASE}#backend-glossario`);
+    await hydrated(page);
+    await page
+      .locator(".sidebar")
+      .getByRole("button", { name: /Trocar de roadmap/ })
+      .focus();
+    await page.keyboard.press("Enter");
+    const panel = page.getByRole("dialog", { name: "Trocar de roadmap" });
+    await panel.getByRole("searchbox").focus();
+    await page.keyboard.type("ciber");
+    await expect(panel.locator("a[data-area]")).toHaveCount(1);
+    await page.keyboard.press("Enter");
+    await expect(page).toHaveURL(/#ciber-glossario$/);
+    await expect(panel).toHaveCount(0);
+    await expect(page.getByRole("heading", { level: 1 })).toBeFocused();
+  });
+
+  test("família: o link do índice rola até a seção, e Voltar devolve o lugar", async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 640 });
+    await page.goto(`${BASE}#inicio`);
+    await hydrated(page);
+    await page
+      .getByRole("navigation", { name: "Famílias de roadmaps" })
+      .getByRole("link", { name: /^Máquinas/ })
+      .click();
+    const title = page.getByRole("heading", { level: 2, name: /^Máquinas/ });
+    await expect(title).toBeInViewport();
+    await expect(title).toBeFocused();
+    const y = await page.evaluate(() => window.scrollY);
+    expect(y).toBeGreaterThan(100);
+    await page.locator('article[data-area="linux"] a').click();
+    await expect(page.locator("html")).toHaveAttribute("data-area", "linux");
+    await page.goBack();
+    await expect(page.locator('article[data-area="linux"] a')).toBeFocused();
+    await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(100);
   });
 
   test("IA: catorze fases em três camadas, na página inicial e no roadmap", async ({ page }) => {
@@ -609,7 +665,7 @@ async function openScreens(page: Page, area: string, visit: (name: string) => Pr
   await visit(`${area}: lista e filtros`);
 }
 
-for (const width of [360, 700, 1280]) {
+for (const width of [320, 390, 700, 1280]) {
   const measure = (page: Page, bad: string[], small: string[]) => async (name: string) => {
     await page.waitForTimeout(50);
     const { scroll, client } = await noHorizontalOverflow(page);
@@ -662,7 +718,7 @@ test("controle negativo: o detector de overflow acusa conteúdo largo", async ({
 async function smallTargets(page: Page) {
   return page.evaluate(() => {
     const sel =
-      "button, select, input:not([type=checkbox]):not([type=file]):not([type=hidden]), textarea, [role=tab], [role=radio], .btn, .side-tab, .area-pill, .bottom-nav a, .check-row, .card-link, .map-station, .stop, .next-steps a";
+      "button, select, input:not([type=checkbox]):not([type=file]):not([type=hidden]), textarea, [role=tab], [role=radio], .btn, .side-tab, .switch-row, .family-link, .bottom-nav a, .check-row, .card-link, .map-station, .stop, .next-steps a";
     const out: string[] = [];
     for (const el of Array.from(document.querySelectorAll<HTMLElement>(sel))) {
       const r = el.getBoundingClientRect();

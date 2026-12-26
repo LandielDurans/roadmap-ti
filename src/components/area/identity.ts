@@ -1,15 +1,8 @@
 // Contas sobre a identidade das áreas (o que cada uma declara está em `visual.ts`).
 import type { Phase, Project } from "@/domain/content";
-import type { AreaId } from "@/domain/ids";
 import type { PhaseLayer } from "./visual";
 
 type Layers = readonly PhaseLayer[] | undefined;
-
-const COMPACT_LABEL: Partial<Record<AreaId, string>> = { ia: "IA" };
-/** Rótulo para colunas de ~60px (barra inferior e seletor de área no celular). */
-export function compactLabel(area: { id: AreaId; short: string }): string {
-  return COMPACT_LABEL[area.id] ?? area.short;
-}
 
 /** Camada de uma fase, ou null nas áreas que não dividem as fases em camadas. */
 export function phaseLayer(layers: Layers, phase: Pick<Phase, "order">): PhaseLayer | null {
