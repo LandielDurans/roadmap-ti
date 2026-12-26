@@ -12,7 +12,10 @@ import { App } from "./App";
 it("abrir com progresso salvo não refaz a tela, e o progresso aparece em seguida", async () => {
   const index = pack(CONTENT);
   const page = document.createElement("div");
-  page.innerHTML = renderToString(<App index={index} />);
+  // O mesmo caminho do navegador: o HTML do build vira nós antes de o React chegar.
+  page.append(
+    document.createRange().createContextualFragment(renderToString(<App index={index} />)),
+  );
   document.body.append(page);
   expect(page).toHaveTextContent("Escolha seu roadmap");
   expect(page).not.toHaveTextContent("concluído");
@@ -21,7 +24,12 @@ it("abrir com progresso salvo não refaz a tela, e o progresso aparece em seguid
   const saved = createDefaultState("2026-12-26T00:00:00.000Z");
   const [topic] = CONTENT.topics;
   if (!topic) throw new Error("sem tópicos");
-  saved.topics[topic.id] = { status: "doing", updatedAt: saved.updatedAt };
+  saved.topics[topic.id] = {
+    status: "doing",
+    checked: [],
+    notes: "",
+    updatedAt: saved.updatedAt,
+  };
   localStorage.setItem(STORAGE_KEY_V2, JSON.stringify(saved));
 
   const onRecoverableError = vi.fn();
