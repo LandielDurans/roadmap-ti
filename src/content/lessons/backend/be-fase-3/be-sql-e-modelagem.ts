@@ -399,7 +399,7 @@ INSERT INTO pagamento VALUES
               "WITH cobrado AS (\n  SELECT ordem_id, SUM(valor) AS total\n  FROM item\n  GROUP BY ordem_id\n), pago AS (\n  SELECT ordem_id, SUM(valor) AS total\n  FROM pagamento\n  GROUP BY ordem_id\n)\nSELECT c.ordem_id, c.total AS cobrado, COALESCE(p.total, 0) AS pago\nFROM cobrado c\nLEFT JOIN pago p ON p.ordem_id = c.ordem_id\nWHERE c.total <> COALESCE(p.total, 0)\nORDER BY c.ordem_id DESC;\n",
             tests: [
               {
-                name: "só as ordens 13 e 12 aparecem, com 30 e 25, 80 e 0",
+                name: "aparecem só as ordens que não fecham, com o cobrado e o pago certos",
                 hint: "Se a 14 apareceu com 120, um pagamento foi somado uma vez para cada item. Se a 12 sumiu, veja o tipo da junção e o que a comparação faz com `NULL`.",
                 rows: [
                   [13, 30, 25],
