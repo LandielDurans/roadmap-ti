@@ -225,7 +225,9 @@ test.describe("subdiretório /x/y/", () => {
     await page.locator('article[data-area="linux"] a').click();
     await expect(page.locator("html")).toHaveAttribute("data-area", "linux");
     await page.goBack();
-    await expect(page.locator('article[data-area="linux"] a')).toBeFocused();
+    const card = page.locator('article[data-area="linux"] a');
+    await expect(card).toBeFocused();
+    await expect(card).toBeInViewport();
     await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(100);
   });
 
