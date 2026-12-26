@@ -33,13 +33,14 @@ import {
   type Arg,
   type Cand,
   Infer,
+  type LambdaView,
   overrides,
   type Prep,
   plural,
   Resolver,
   sameParams,
 } from "./resolve";
-import { type Log, Unsupported } from "./source";
+import { Log, Unsupported } from "./source";
 import {
   applyInst,
   arrayT,
@@ -114,6 +115,11 @@ export interface CaptureRef {
   sym: VarSym;
   pos: number;
   inner: boolean;
+}
+interface MRefQual {
+  type: Type;
+  isType: boolean;
+  isSuper: boolean;
 }
 type Qual =
   | { t: "expr"; type: Type }
@@ -1207,6 +1213,7 @@ export class Attr {
     c.lib = env.src.isLib;
     env.scope.classes ??= new Map();
     env.scope.classes.set(d.name, c);
+    if (this.quiet) return;
     this.sealedSubs([c]);
     this.locals.push(c);
     if (c.sup) this.usesLocal(c.sup.sym, classEnv(c).scope.fn);
@@ -3210,6 +3217,7 @@ export class Attr {
     return prep;
   }
   anon(e: NewE, env: Env, t: ClassT, args: Arg[]): Arg {
+    if (this.quiet) return this.errArg(e, t);
     const d = e.body as ClassDecl;
     const c = declare(d, env.cls, env.unit, env.cls.pkg, {
       env,
@@ -3266,6 +3274,52 @@ export class Attr {
   readonly superOf = new Map<MethodSym, MethodSym>();
 
   // ---------- Lambda ----------
+  /** Examinando uma lambda só para escolher o método: nada do que acontece ali fica. */
+  private quiet = false;
+  private readonly views = new WeakMap<Lambda, LambdaView>();
+  /**
+   * Lambda com os tipos escritos (ou sem parâmetros) vista antes de existir um tipo esperado. O que
+   * ela devolve separa, por exemplo, `f(Runnable)` de `f(Supplier<T>)`. Erros do corpo são
+   * relatados depois, quando ele é verificado de verdade.
+   */
+  view(e: Lambda, env: Env): LambdaView {
+    const known = this.views.get(e);
+    if (known) return known;
+    const { log, quiet, lastEnv } = this;
+    const { unit } = env;
+    const unitLog = unit.log;
+    const sizes = [this.captures.length, this.locals.length, this.localUses.length] as const;
+    const names = new Map(this.innerCount);
+    const out: LambdaView = { params: [], rets: [] };
+    this.quiet = true;
+    this.log = new Log();
+    unit.log = this.log;
+    try {
+      out.params = this.lambdaParamTypes(e, env);
+      const lenv = this.lambdaEnv(e, env, out.params);
+      if (e.body.k !== "Block") out.rets.push(this.prep(e.body, lenv));
+      else {
+        lenv.ret = {
+          type: ERR,
+          lambda: e,
+          onReturn: (r, renv) => {
+            if (r.e) out.rets.push(this.prep(r.e, renv));
+          },
+        };
+        this.stmts(e.body.body, lenv);
+      }
+    } finally {
+      this.log = log;
+      unit.log = unitLog;
+      this.quiet = quiet;
+      this.lastEnv = lastEnv;
+      [this.captures.length, this.locals.length, this.localUses.length] = sizes;
+      this.innerCount.clear();
+      for (const [k, n] of names) this.innerCount.set(k, n);
+    }
+    this.views.set(e, out);
+    return out;
+  }
   lambdaParamTypes(e: Lambda, env: Env): Type[] {
     return e.params.map((p) => {
       const t = p.tn ? resolveType(p.tn, env) : ERR;
@@ -3273,9 +3327,9 @@ export class Attr {
       return t;
     });
   }
-  lambdaBody(e: Lambda, env: Env, ptypes: readonly Type[], ret: Type, ctx: Infer): void {
+  private lambdaEnv(e: Lambda, env: Env, ptypes: readonly Type[]): Env {
     const fn: Fn = { parent: env.scope.fn, lambda: e };
-    e.caps ??= new Set();
+    e.caps = new Set();
     const lenv: Env = {
       ...env,
       scope: new Scope(env.scope, fn),
@@ -3296,6 +3350,10 @@ export class Attr {
       this.declareVar(v, lenv, p.pos);
       return v;
     });
+    return lenv;
+  }
+  lambdaBody(e: Lambda, env: Env, ptypes: readonly Type[], ret: Type, ctx: Infer): void {
+    const lenv = this.lambdaEnv(e, env, ptypes);
     const isVoid = ret === VOID;
     if (e.body.k !== "Block") {
       if (isVoid) this.expr(e.body, lenv);
@@ -3355,12 +3413,18 @@ export class Attr {
   }
 
   // ---------- Referência a método ----------
-  private readonly quals = new WeakMap<MRef, { type: Type; isType: boolean; isSuper: boolean }>();
-  mrefQualifier(e: MRef, env: Env): { type: Type; isType: boolean; isSuper: boolean } {
-    const known = this.quals.get(e);
+  /** Por ambiente: a mesma referência pode ser vista na escolha do método e depois para valer. */
+  private readonly quals = new WeakMap<MRef, Map<Env, MRefQual>>();
+  mrefQualifier(e: MRef, env: Env): MRefQual {
+    let byEnv = this.quals.get(e);
+    if (!byEnv) {
+      byEnv = new Map();
+      this.quals.set(e, byEnv);
+    }
+    const known = byEnv.get(env);
     if (known) return known;
     e.env = env;
-    let r: { type: Type; isType: boolean; isSuper: boolean };
+    let r: MRefQual;
     if (e.tn) r = { type: resolveType(e.tn, env), isType: true, isSuper: false };
     else {
       const q = this.qual(e.obj as Expr, env);
@@ -3384,7 +3448,7 @@ export class Attr {
       )
         this.needOuter(r.type.sym, env, e.pos);
     }
-    this.quals.set(e, r);
+    byEnv.set(env, r);
     return r;
   }
 }
