@@ -92,6 +92,19 @@ it("diz em quais áreas o texto não chegou e tenta de novo a pedido", async () 
   expect(options().length).toBeGreaterThan(before);
 });
 
+it("falhas uma atrás da outra não geram pedido novo; apagar e buscar de novo, sim", async () => {
+  const { user, box } = setup();
+  await user.type(box, "docker");
+  for (const id of ALL) await fail(id);
+  expect(requests.map(areaOf).sort()).toEqual([...ALL].sort());
+  requests = [];
+  await user.clear(box);
+  await user.type(box, "d");
+  expect(requests.map(areaOf).sort()).toEqual([...ALL].sort());
+  await arrive(...ALL);
+  expect(screen.queryByText(/Busca só por título em/)).toBeNull();
+});
+
 it("com muitas áreas sem texto, diz quantas são em vez de listar todas", async () => {
   const { user, box } = setup();
   await user.type(box, "docker");
