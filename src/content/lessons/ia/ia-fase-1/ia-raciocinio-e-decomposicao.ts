@@ -144,7 +144,7 @@ export const lesson: Lesson = {
         },
         {
           k: "texto",
-          text: "Na prática, peça ao assistente que escreva e execute um script e mostre o código junto com o resultado, se ele tiver essa ferramenta. Se não tiver, leve os dados extraídos para uma planilha. A divisão é boa para os dois lados: o modelo é ótimo para transformar `15 dias úteis` em regra, e o código é ótimo para aplicar a regra 480 vezes sem se cansar.",
+          text: "Na prática, peça ao assistente que escreva e execute um script e mostre o código junto com o resultado, se ele tiver essa ferramenta. Se não tiver, leve os dados extraídos para uma planilha. A divisão é boa para os dois lados: o modelo é ótimo para transformar `15 dias úteis` em regra, e o código é ótimo para aplicar a regra mil vezes sem se cansar.",
         },
         {
           k: "codigo",
@@ -334,16 +334,16 @@ print(somar_uteis(date(2027, 3, 1), 15))
             level: "pratica",
             title: "Convincente e errada",
             prompt:
-              "Esta explicação foi escrita para a aula, sobre outra gráfica, a Ponto a Ponto. O pedido é de 480 peças, feito em 1º de março, uma segunda. Marque o passo em que o raciocínio quebra. Os dados dos passos 1 e 2 estão mesmo na proposta.",
+              "Esta explicação foi escrita para a aula, sobre outra gráfica, a Ponto a Ponto. O pedido é de 480 peças, feito em 1º de março, uma segunda. Marque a linha em que o raciocínio quebra. Os dados das linhas 1 e 2 estão mesmo na proposta.",
             lang: "texto",
-            code: "1. A gráfica começa a produzir 2 dias úteis depois do pedido.\n2. Ela faz 40 peças por dia útil, então 480 peças levam 12 dias úteis.\n3. Somando os dois prazos, são 14 dias úteis.\n4. Uma semana tem 7 dias, então 14 dias úteis são duas semanas.\n5. Duas semanas depois de 1º de março é 15 de março.\n6. A entrega chega com quatro dias de folga para a formatura.",
+            code: "A gráfica começa a produzir 2 dias úteis depois do pedido.\nEla faz 40 peças por dia útil, então 480 peças levam 12 dias úteis.\nSomando os dois prazos, são 14 dias úteis.\nUma semana tem 7 dias, então 14 dias úteis são duas semanas.\nDuas semanas depois de 1º de março é 15 de março.\nA entrega chega com quatro dias de folga para a formatura.",
             lines: [4],
             hints: [
-              "Refaça cada passo usando só o que veio antes dele. Os três primeiros fecham.",
+              "Refaça cada linha usando só o que veio antes dela. As três primeiras fecham.",
               "Quantos dias úteis cabem numa semana?",
             ],
             explain:
-              "Uma semana tem 5 dias úteis, então 14 dias úteis são duas semanas e mais quatro dias: a entrega cai em 19 de março, no dia da festa. Os passos 5 e 6 estão certos a partir do 4, e é isso que torna a explicação bonita. A folga de quatro dias não existe.",
+              "Uma semana tem 5 dias úteis, então 14 dias úteis são duas semanas e mais quatro dias: a entrega cai em 19 de março, no dia da festa. As linhas 5 e 6 estão certas a partir da 4, e é isso que torna a explicação bonita. A folga de quatro dias não existe.",
           },
         },
       ],
@@ -363,7 +363,7 @@ print(somar_uteis(date(2027, 3, 1), 15))
         {
           k: "codigo",
           lang: "texto",
-          title: "O pedido para o revisor, em conversa nova",
+          title: "O pedido para o revisor",
           code: "<propostas>(os três textos originais)</propostas>\n<recomendacao>(o rascunho, sem dizer quem escreveu)</recomendacao>\n\nReprove ou aprove a recomendação por estes critérios:\n- todo prazo citado aparece igual na proposta, com a unidade;\n- a data de entrega bate com o prazo;\n- o risco da opção escolhida está dito.\nPara cada falha, copie o trecho da recomendação e o da proposta.\nNão reescreva o texto. Se não houver falha, diga isso.",
           notes: [
             { from: 1, text: "A fonte vai junto. Sem ela, o revisor só avalia estilo." },
