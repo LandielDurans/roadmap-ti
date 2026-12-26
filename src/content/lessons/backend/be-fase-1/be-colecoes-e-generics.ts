@@ -4,7 +4,7 @@ export const lesson: Lesson = {
   topicId: "be-colecoes-e-generics",
   opening:
     "O fechamento do dia junta cada pedido com o nome do cliente. Nos testes, com 50 pedidos, sai na hora. Na primeira segunda-feira com 20 mil pedidos, alguém mata o processo depois de minutos sem resposta. Nenhuma linha mudou, e o resultado está certo quando sai. O que cresceu foi a lista que o código percorre de novo a cada pedido.",
-  goal: "No fim você escolhe a coleção pelo que faz com os dados, conta e agrupa com `Map`, explica por que uma chave some do `HashMap` e escreve um método genérico que aceita listas de tipos diferentes.",
+  goal: "No fim você escolhe a coleção pelo que faz com os dados, conta e agrupa com `Map`, prevê quando uma chave some do `HashMap` e escreve um método genérico que aceita listas de tipos diferentes.",
   chapters: [
     {
       id: "busca-dentro-do-laco",
@@ -246,7 +246,7 @@ public class Main {
             id: "totais-por-cliente",
             title: "O fechamento por cliente",
             prompt:
-              "Complete os dois métodos. `totalPorCliente` devolve a soma de `centavos` de cada cliente. `pedidosPorCliente` devolve os números dos pedidos de cada cliente, na ordem em que chegaram. O registro já existe: `record Pedido(int numero, String cliente, int centavos)`. Lista vazia devolve mapa vazio. Num projeto seu, estes métodos ficariam dentro de uma classe; aqui o editor cuida dessa parte.",
+              "Complete os dois métodos. O registro já existe: `record Pedido(int numero, String cliente, int centavos)`.\n- `totalPorCliente` devolve a soma de `centavos` de cada cliente.\n- `pedidosPorCliente` devolve os números dos pedidos de cada cliente, na ordem em que chegaram.\n- Lista vazia devolve mapa vazio.\nNum projeto seu, estes métodos ficariam dentro de uma classe; aqui o editor cuida dessa parte.",
             level: "pratica",
             setup: "record Pedido(int numero, String cliente, int centavos) { }",
             starter: `import java.util.*;
@@ -519,7 +519,7 @@ public class Main {
             id: "ranking-de-vendas",
             title: "O ranking do mês",
             prompt:
-              "Complete `ranking`: devolva uma lista nova com as vendas da maior para a menor. Empate no total sai em ordem alfabética de nome. A lista recebida não pode ser alterada. O registro já existe: `record Venda(String nome, int total)`.",
+              "Complete `ranking`: devolva uma lista nova com as vendas da maior para a menor. O registro já existe: `record Venda(String nome, int total)`.\n- Empate no total sai em ordem alfabética de nome.\n- O total pode ser negativo, quando as devoluções passam das vendas.\n- A lista recebida não pode ser alterada.",
             level: "pratica",
             setup: "record Venda(String nome, int total) { }",
             starter: `import java.util.*;
@@ -563,6 +563,12 @@ static List<Venda> ranking(List<Venda> vendas) {
                 expr: 'ranking(List.of(new Venda("Ana", 1), new Venda("Beto", 2))).get(0).nome()',
                 expect: "Beto",
                 hint: "`List.of` não aceita `sort`. A cópia resolve isto também.",
+              },
+              {
+                name: "totais muito distantes continuam na ordem certa",
+                expr: 'ranking(List.of(new Venda("Ana", -2000000000), new Venda("Beto", 2000000000), new Venda("Cida", 5))).stream().map(v -> v.nome()).toList()',
+                expect: "[Beto, Cida, Ana]",
+                hint: "Subtrair um total do outro estoura o `int`. Use `Comparator.comparing` ou `Integer.compare`.",
               },
             ],
             hints: [
@@ -726,7 +732,7 @@ public class Main {
             id: "limpeza-de-sessoes",
             title: "A limpeza que às vezes derruba o servidor",
             prompt:
-              "Este método roda de hora em hora e, em alguns dias, termina com `ConcurrentModificationException`. Marque a linha que precisa mudar.",
+              "Este método roda de hora em hora e, em alguns dias, termina com `ConcurrentModificationException`. Marque a linha que causa o defeito, e não a que aparece na mensagem.",
             level: "pratica",
             lang: "java",
             code: `static int limpaVencidas(Map<String, Long> sessoes, long agora) {
@@ -861,6 +867,70 @@ public class Main {
           output: "9 uva",
         },
         {
+          k: "exercicio",
+          exercise: {
+            kind: "codigo",
+            runtime: "java",
+            id: "sem-repetidos",
+            title: "Um método para qualquer lista",
+            prompt:
+              "Escreva `semRepetidos` com um parâmetro de tipo, no lugar da versão que só serve para texto.\n- Aceita lista de qualquer tipo e devolve uma lista desse mesmo tipo.\n- Cada item aparece uma vez só, na ordem da primeira vez em que apareceu.\n- A lista recebida não muda.\nPara os testes, já existe `record Produto(String codigo)`.",
+            level: "pratica",
+            setup: "record Produto(String codigo) { }",
+            starter: `import java.util.*;
+
+static List<String> semRepetidos(List<String> itens) {
+    // só aceita texto, e os repetidos continuam aqui
+    return new ArrayList<>(itens);
+}
+`,
+            solution: `import java.util.*;
+
+static <T> List<T> semRepetidos(List<T> itens) {
+    Set<T> vistos = new HashSet<>();
+    List<T> resultado = new ArrayList<>();
+    for (T item : itens) {
+        if (vistos.add(item)) resultado.add(item);
+    }
+    return resultado;
+}
+`,
+            tests: [
+              {
+                name: "lista de Integer, na ordem da primeira vez",
+                expr: "{ List<Integer> l = semRepetidos(List.of(30, 1, 30, 2, 1)); return l; }",
+                expect: "[30, 1, 2]",
+                hint: "`add` de um `Set` devolve `false` quando o item já estava lá.",
+              },
+              {
+                name: "lista de String devolve String",
+                expr: 'semRepetidos(List.of("uva", "kiwi", "uva")).get(1).length()',
+                expect: "4",
+                hint: "O tipo do retorno precisa ser o mesmo da lista recebida: `List<T>`.",
+              },
+              {
+                name: "lista de um tipo seu",
+                expr: 'semRepetidos(List.of(new Produto("CN-1"), new Produto("CN-2"), new Produto("CN-1"))).size()',
+                expect: "2",
+                hint: "`<T extends Comparable<T>>` só aceita tipo que tem ordem natural. Aqui basta `<T>`.",
+              },
+              {
+                name: "a lista recebida continua como estava",
+                expr: "{ List<Integer> l = new ArrayList<>(List.of(5, 5)); semRepetidos(l); return l; }",
+                expect: "[5, 5]",
+                hint: "Monte outra lista em vez de remover da que chegou.",
+              },
+            ],
+            hints: [
+              "O parâmetro de tipo vem antes do retorno: `static <T> List<T> semRepetidos(List<T> itens)`.",
+              "Use um `Set<T>` para saber o que já passou e uma `List<T>` para o resultado.",
+              "Dentro do laço, `if (vistos.add(item)) resultado.add(item);`.",
+            ],
+            explain:
+              "O corpo é o mesmo que você escreveria para texto. O que muda é a assinatura: com `<T>`, quem chama com `List<Integer>` recebe `List<Integer>`, sem conversão. O método não pede limite porque só usa `equals` e `hashCode`, que todo objeto tem.",
+          },
+        },
+        {
           k: "texto",
           text: "Agora a surpresa. `Integer` é um `Number`, mas `List<Integer>` não é uma `List<Number>`. Se fosse, um método poderia receber a sua lista de inteiros e incluir um `2.5` nela.",
         },
@@ -950,6 +1020,12 @@ static void inclui(List<? super Integer> destino, int ate) {
                 hint: "Aqui a lista recebe os dados. Qual curinga deixa incluir?",
               },
               {
+                name: "inclui continua aceitando lista de Integer",
+                expr: "{ List<Integer> l = new ArrayList<>(List.of(9)); inclui(l, 1); return l; }",
+                expect: "[9, 1]",
+                hint: "O limite de baixo é `Integer`, e não `Number`.",
+              },
+              {
                 name: "inclui numa lista de Object",
                 expr: "{ List<Object> l = new ArrayList<>(); inclui(l, 3); return l; }",
                 expect: "[1, 2, 3]",
@@ -979,7 +1055,7 @@ static void inclui(List<? super Integer> destino, int ate) {
     id: "indice-de-palavras",
     title: "Índice de palavras",
     prompt:
-      "Escreva a classe `Indice`, o começo de uma busca em texto. `adiciona(int linha, String texto)` registra as palavras de uma linha, separadas por um ou mais espaços. `vezes(String palavra)` devolve quantas vezes ela apareceu, ou 0. `linhas(String palavra)` devolve uma `List<Integer>` com as linhas em ordem crescente e sem repetir, ou uma lista vazia. `maisFrequentes(int n)` devolve até `n` palavras, da mais frequente para a menos, com empate em ordem alfabética. Maiúscula e minúscula contam como a mesma palavra, e as palavras saem em minúsculas.",
+      "Escreva a classe `Indice`, o começo de uma busca em texto.\n- `adiciona(int linha, String texto)` registra as palavras de uma linha, separadas por um ou mais espaços.\n- `vezes(String palavra)` devolve quantas vezes ela apareceu, ou 0.\n- `linhas(String palavra)` devolve uma `List<Integer>` com as linhas em ordem crescente e sem repetir, ou uma lista vazia. Quem recebe essa lista não consegue estragar o índice por ela.\n- `maisFrequentes(int n)` devolve até `n` palavras, da mais frequente para a menos, com empate em ordem alfabética.\nMaiúscula e minúscula contam como a mesma palavra em todos os métodos, e as palavras saem em minúsculas.",
     level: "desafio",
     starter: `import java.util.*;
 
@@ -1053,6 +1129,12 @@ class Indice {
         hint: "Existe um conjunto que se mantém ordenado.",
       },
       {
+        name: "linhas também não separa maiúscula de minúscula",
+        expr: '{ Indice i = new Indice(); i.adiciona(1, "Erro no disco"); i.adiciona(2, "erro"); return i.linhas("ERRO"); }',
+        expect: "[1, 2]",
+        hint: "A palavra guardada e a consultada precisam passar pela mesma padronização.",
+      },
+      {
         name: "espaços a mais não viram palavra",
         expr: '{ Indice i = new Indice(); i.adiciona(1, "  pedido   novo "); return i.maisFrequentes(9) + " " + i.vezes(""); }',
         expect: "[novo, pedido] 0",
@@ -1063,6 +1145,11 @@ class Indice {
         expr: '{ Indice i = new Indice(); i.adiciona(1, "rede disco rede memoria disco cpu"); return i.maisFrequentes(3); }',
         expect: "[disco, rede, cpu]",
         hint: "Ordene as chaves pela contagem, da maior para a menor, e desempate pela própria palavra.",
+      },
+      {
+        name: "as palavras saem em minúsculas",
+        expr: '{ Indice i = new Indice(); i.adiciona(1, "Rede caiu REDE"); return i.maisFrequentes(1); }',
+        expect: "[rede]",
       },
       {
         name: "pedir mais do que existe",
