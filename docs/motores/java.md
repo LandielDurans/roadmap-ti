@@ -114,13 +114,13 @@ O que vai para `System.err` não conta nos testes; em "Executar", aparece junto 
 2. **Nunca dependa da ordem de `Set.of` e `Map.of`.** No JDK ela muda a cada execução. No motor, é a ordem em que você escreveu.
 3. **Lista passada pelo teste:** `List.of(...)` não aceita alteração. Se o método pode ordenar a lista recebida, passe `new ArrayList<>(List.of(...))`. Se não pode, `List.of` já cobra isso.
 4. **`double` em `expect`:** 0.1 + 0.2 é `0.30000000000000004`. Escolha valores exatos em binário (0.5, 1.25), use centavos em `int` ou compare com folga: `Math.abs(media(l) - 7.33) < 0.01`.
-5. **`String.format("%.2f", x)` usa ponto,** porque o motor roda em inglês. Num computador em português sai vírgula. Se a aula mostra formatação, passe o idioma: `String.format(Locale.of("pt", "BR"), "%,.2f", 1234.5)` dá `1.234,50` nos dois.
+5. **`String.format("%.2f", x)` usa ponto,** porque o motor roda em inglês. Num computador em português sai vírgula. Se a aula mostra formatação, passe o idioma: `String.format(Locale.of("pt", "BR"), "%,.2f", 1234.5)` dá `1.234,50` nos dois. A leitura tem o mesmo problema: `Scanner.nextDouble()` aceita `8.5` aqui e lança `InputMismatchException` num computador em português. Use `new Scanner(System.in).useLocale(Locale.US)` ou leia centavos em `int`.
 6. **Data de hoje, hora e `new Random()` sem semente mudam** a cada execução. Receba a data por parâmetro (`LocalDate.of(2026, 3, 1)`) e use `new Random(42)`, que sorteia igual ao JDK.
 7. **O `starter` precisa compilar.** Método que devolve valor começa com um `return` errado e plausível, não vazio. Variável declarada sem valor e lida depois não compila.
 8. **Exercício de corrigir erro de compilação é a exceção:** ali o `starter` não compila de propósito, e isso é válido. A pessoa vê a mensagem do `javac` e a explicação.
 9. **Teste o jeito alternativo de acertar.** Se dá para resolver com laço ou com `Stream`, os dois precisam passar. Não teste o nome de variável local nem o jeito de escrever.
 10. **Rode o `starter` e leia quais testes ele já passa.** Cada um precisa ser verdade para aquele código. Um teste de "não altera a lista recebida" com a lista já em ordem aprova quem a altera: use uma lista que mude de ordem em qualquer ordenação.
-11. **Tamanho:** até uns 20 milhões de voltas de laço simples terminam em cerca de 1 segundo num computador comum, e num celular leva algumas vezes mais. Para mostrar custo, conte operações em vez de medir tempo.
+11. **Tamanho:** até uns 20 milhões de voltas de laço simples terminam em cerca de 1 segundo num computador comum, e num celular leva algumas vezes mais. Para mostrar custo, conte operações em vez de medir tempo. Uma operação única e enorme não cede a vez no meio: ordenar 300 mil itens segura a página por cerca de meio segundo. Fique em até 50 mil.
 
 ## Erros que você pode mostrar na aula
 
