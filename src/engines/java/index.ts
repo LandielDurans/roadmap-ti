@@ -10,7 +10,7 @@ import type { CodeTest } from "@/domain/lesson";
 import { Attr } from "./attr";
 import { checked, findMethod, resetLambdaNames, setAttr, setNatives } from "./codegen";
 import { explain } from "./explain";
-import { flowClass } from "./flow";
+import { flowClass, flowMethod } from "./flow";
 import { NATIVES, userFrames } from "./natives";
 import { Parser } from "./parser";
 import { FatalDiag, Log, Source, toRunError, Unsupported } from "./source";
@@ -155,6 +155,7 @@ function testMethod(p: Program, expr: string): MethodSym {
   p.attr.log = log;
   p.unit.log = log;
   p.unit.auto = true;
+  const from = p.attr.captures.length;
   const stop = (): void => {
     if (log.diags.length > 0) throw new CompileError(toRunError(log.diags));
   };
@@ -165,6 +166,9 @@ function testMethod(p: Program, expr: string): MethodSym {
       checked(m);
       p.attr.attribMethod(m);
     }
+    stop();
+    // As mesmas conferências do código da pessoa: um `switch` que não cobre tudo não compila.
+    for (const m of ms) if (m.decl) flowMethod(m.decl, log, src, p.attr.captures.slice(from));
     stop();
     p.attr.closeCaptures();
     return ms.at(-1) as MethodSym;
