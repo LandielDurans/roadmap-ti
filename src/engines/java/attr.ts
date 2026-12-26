@@ -756,7 +756,13 @@ export class Attr {
     }
   }
   finishArg(a: Arg, formal: Type): void {
-    if (a.k === "t") return;
+    if (a.k === "t") {
+      // `switch` como argumento: cada resultado vira o tipo do parâmetro, sem passar por um comum.
+      const x = strip(a.e);
+      if (x.k === "Switch" && x.isExpr && a.t.tag === "prim" && formal.tag === "class")
+        this.typeParens(a.e, formal);
+      return;
+    }
     this.intoArg(a, a.k === "lam" || a.k === "mref" ? a.env : this.envOfArg(a), formal);
   }
   private envOfArg(a: Arg): Env {

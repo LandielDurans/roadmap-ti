@@ -262,8 +262,8 @@
     "stdout": "[5, 7, 3, 2, 8, 10, 9, 6, 4, 1]\n[10, 9, 8, 7, 6, 5, 4, 3, 2, 1]\n[3, 2, 1, 10, 9, 8, 7, 6, 5, 4]\n2 -3\n36 64 -1077308326 0.00962895673974895 false -1894902459288369262 5 0.08956475003688573\nnull\n77\n[][1]{}true\n[3, 1, 2] [1]{1=a, 2=b}\n[2, 3]\n[2, 3, 4] true\n[1, 5, 2, 1, 8]\n"
   },
   "streams-basico": {
-    "id": "508aa5fe986c",
-    "compile": "Main.java:8: error: incompatible types: inference variable R has incompatible bounds\n    System.out.println(ps.stream().collect(Collectors.groupingBy(P::depto))); System.out.println(ps.stream().collect(Collectors.groupingBy(P::depto, Collectors.counting()))); System.out.println(ps.stream().collect(Collectors.groupingBy(P::depto, TreeMap::new, Collectors.averagingDouble(P::sal))));\n                                                                                                                                                                                                                     ^\n    upper bounds: String,Map<K#1,D>,Object\n    lower bounds: TreeMap<K#2,V>\n  where R,A#1,T#1,K#1,T#2,D,A#2,M,K#2,V are type-variables:\n    R extends Object declared in method <R,A#1>collect(Collector<? super T#1,A#1,R>)\n    A#1 extends Object declared in method <R,A#1>collect(Collector<? super T#1,A#1,R>)\n    T#1 extends Object declared in interface Stream\n    K#1 extends Object declared in method <T#2,K#1,D,A#2,M>groupingBy(Function<? super T#2,? extends K#1>,Supplier<M>,Collector<? super T#2,A#2,D>)\n    T#2 extends Object declared in method <T#2,K#1,D,A#2,M>groupingBy(Function<? super T#2,? extends K#1>,Supplier<M>,Collector<? super T#2,A#2,D>)\n    D extends Object declared in method <T#2,K#1,D,A#2,M>groupingBy(Function<? super T#2,? extends K#1>,Supplier<M>,Collector<? super T#2,A#2,D>)\n    A#2 extends Object declared in method <T#2,K#1,D,A#2,M>groupingBy(Function<? super T#2,? extends K#1>,Supplier<M>,Collector<? super T#2,A#2,D>)\n    M extends Map<K#1,D> declared in method <T#2,K#1,D,A#2,M>groupingBy(Function<? super T#2,? extends K#1>,Supplier<M>,Collector<? super T#2,A#2,D>)\n    K#2 extends Object declared in class TreeMap\n    V extends Object declared in class TreeMap\nMain.java:11: error: incompatible types: inference variable R has incompatible bounds\n    System.out.println(ps.stream().collect(Collectors.summarizingInt(P::idade))); System.out.println(ps.stream().map(P::nome).collect(Collectors.joining(\", \", \"[\", \"]\"))); ps.stream().skip(3).forEach(System.out::println); try { ps.stream().collect(Collectors.toMap(P::depto, P::nome)); } catch (IllegalStateException e) { System.out.println(e.getMessage()); } System.out.println(ps.stream().collect(Collectors.toMap(P::depto, P::nome, (a, b) -> a + \"+\" + b, LinkedHashMap::new)));\n                                                                                                                                                                                                                                                                                                                                                                                                              ^\n    upper bounds: String,Map<K#1,U>,Object\n    lower bounds: LinkedHashMap<K#2,V>\n  where R,A,T#1,K#1,T#2,U,M,K#2,V are type-variables:\n    R extends Object declared in method <R,A>collect(Collector<? super T#1,A,R>)\n    A extends Object declared in method <R,A>collect(Collector<? super T#1,A,R>)\n    T#1 extends Object declared in interface Stream\n    K#1 extends Object declared in method <T#2,K#1,U,M>toMap(Function<? super T#2,? extends K#1>,Function<? super T#2,? extends U>,BinaryOperator<U>,Supplier<M>)\n    T#2 extends Object declared in method <T#2,K#1,U,M>toMap(Function<? super T#2,? extends K#1>,Function<? super T#2,? extends U>,BinaryOperator<U>,Supplier<M>)\n    U extends Object declared in method <T#2,K#1,U,M>toMap(Function<? super T#2,? extends K#1>,Function<? super T#2,? extends U>,BinaryOperator<U>,Supplier<M>)\n    M extends Map<K#1,U> declared in method <T#2,K#1,U,M>toMap(Function<? super T#2,? extends K#1>,Function<? super T#2,? extends U>,BinaryOperator<U>,Supplier<M>)\n    K#2 extends Object declared in class LinkedHashMap\n    V extends Object declared in class LinkedHashMap\nNote: Some messages have been simplified; recompile with -Xdiags:verbose to get full output\n2 errors"
+    "id": "de98e8696510",
+    "stdout": "[Ana, Caio, Duda]\n23500.0 30.6 41\n{TI=[P[nome=Ana, depto=TI, sal=5000.0, idade=30], P[nome=Caio, depto=TI, sal=7000.0, idade=41]], RH=[P[nome=Bia, depto=RH, sal=4000.0, idade=25], P[nome=Duda, depto=RH, sal=4500.0, idade=35]], ADM=[P[nome=Eva, depto=ADM, sal=3000.0, idade=22]]}\n{TI=2, RH=2, ADM=1}\n{ADM=3000.0, RH=4250.0, TI=6000.0}\n{false=Bia/Eva, true=Ana/Caio/Duda}\n{Eva=22, Ana=30, Bia=25, Caio=41, Duda=35}\n[Caio, Ana]\nCaio truefalsetrue 3\n23500.0 AnaBiaCaioDudaEva 153\nIntSummaryStatistics{count=5, sum=153, min=22, average=30.600000, max=41}\n[Ana, Bia, Caio, Duda, Eva]\nP[nome=Duda, depto=RH, sal=4500.0, idade=35]\nP[nome=Eva, depto=ADM, sal=3000.0, idade=22]\nDuplicate key TI (attempted merging values Ana and Caio)\n{TI=Ana+Caio, RH=Bia+Duda, ADM=Eva}\n"
   },
   "streams-primitivos": {
     "id": "cb702c32dfcb",
@@ -746,5 +746,150 @@
   "erro-tipos-genericos": {
     "id": "1714db89f3db",
     "compile": "Main.java:4: error: wrong number of type arguments; required 2\n    Map<String> m = null;\n       ^\nMain.java:5: error: type String does not take parameters\n    String<Integer> s = null;\n          ^\nMain.java:6: error: incompatible types: ArrayList<Integer> cannot be converted to List<String>\n    List<String> l = new ArrayList<Integer>();\n                     ^\nMain.java:7: error: incompatible types: ArrayList<String> cannot be converted to List<Object>\n    List<Object> o = new ArrayList<String>();\n                     ^\nMain.java:10: error: incompatible types: Object cannot be converted to int\n    int y = x.get(0);\n                 ^\n5 errors"
+  },
+  "string-igual-igual": {
+    "id": "792508f36f79",
+    "stdout": "true\nfalse\ntrue\nfalse\ntrue\ntrue\ntrue\ntruetrue\nfalse\n"
+  },
+  "integer-igual-igual": {
+    "id": "9a3c7aad31a9",
+    "stdout": "true false true\nfalse true true\ntrue\ntrue\nfalse\ntrue\n"
+  },
+  "media-com-divisao-inteira": {
+    "id": "92f53e4ee746",
+    "stdout": "7.0\n7.5\n7.0\n7.5\n0 5\n-3 -1 -4 1\n0% 75%\n"
+  },
+  "estouro-de-inteiro": {
+    "id": "22e5ce07fc59",
+    "stdout": "-2147483648\n2147483648\n1932053504 6227020800\n2432902008176640000 -4249290049419214848\n1471228928 31536000000\n-56 200\n-2147483648\ninteger overflow\ninteger overflow\n"
+  },
+  "npe-string-nula": {
+    "id": "3dac20cb0bc3",
+    "stdout": "Nome: null\n",
+    "error": "Exception in thread \"main\" java.lang.NullPointerException: Cannot invoke \"String.length()\" because \"nome\" is null\n\tat Main.main(Main.java:5)"
+  },
+  "npe-array-de-objetos": {
+    "id": "ce6edf90f627",
+    "stdout": "null\nANA\n",
+    "error": "Exception in thread \"main\" java.lang.NullPointerException: Cannot read field \"nome\" because \"ps[1]\" is null\n\tat Main.main(Main.java:9)"
+  },
+  "npe-unboxing": {
+    "id": "da5880e7d144",
+    "stdout": "3\n",
+    "error": "Exception in thread \"main\" java.lang.NullPointerException: Cannot invoke \"java.lang.Integer.intValue()\" because the return value of \"java.util.Map.get(Object)\" is null\n\tat Main.main(Main.java:8)"
+  },
+  "indice-fora-do-laco": {
+    "id": "a84b2404e332",
+    "stdout": "7\n8\n9\n",
+    "error": "Exception in thread \"main\" java.lang.ArrayIndexOutOfBoundsException: Index 3 out of bounds for length 3\n\tat Main.main(Main.java:5)"
+  },
+  "indice-fora-da-string": {
+    "id": "b1da02a90e92",
+    "stdout": "Index 3 out of bounds for length 3\nRange [2, 5) out of bounds for length 3\nRange [4, 3) out of bounds for length 3\njava.lang.StringIndexOutOfBoundsException: Range [2, 1) out of bounds for length 3\nRange [9, 3) out of bounds for length 3\nIndex 3 out of bounds for length 3\nIndex 5 out of bounds for length 3\ntrue\n",
+    "error": "Exception in thread \"main\" java.lang.StringIndexOutOfBoundsException: Index -1 out of bounds for length 3\n\tat Main.main(Main.java:12)"
+  },
+  "lista-get-fora": {
+    "id": "1726e2c0aec7",
+    "stdout": "Index 2 out of bounds for length 2\nIndex: 5, Size: 2\nIndex -1 out of bounds for length 2\nIndex 2 out of bounds for length 2\nIndex: 2 Size: 2\nIndex 5 out of bounds for length 2\nIndex: 9, Size: 2\nnull\n",
+    "error": "Exception in thread \"main\" java.lang.IndexOutOfBoundsException: Index 7 out of bounds for length 2\n\tat Main.main(Main.java:13)"
+  },
+  "remover-no-for-each": {
+    "id": "be9608037042",
+    "stdout": "1\n2\n",
+    "error": "Exception in thread \"main\" java.util.ConcurrentModificationException\n\tat Main.main(Main.java:5)"
+  },
+  "remover-do-jeito-certo": {
+    "id": "68f4b9221d8d",
+    "stdout": "[1, 2, 3, 4]\n[1, 3]\n[1, 3, 10]\n[3]\n[a, c]\nCME null\n"
+  },
+  "switch-sem-break": {
+    "id": "82b8e2292f51",
+    "stdout": "0: ? \n1: seg ter qua \n2: ter qua \n3: qua \n4: ? \n5: ? \n6: fim \n7: fim \n9\n3\n18\n"
+  },
+  "equals-sem-hashcode": {
+    "id": "9061ba130ec7",
+    "stdout": "true 0\n1 true 994\ntrue true\n"
+  },
+  "passagem-por-valor": {
+    "id": "50f5064f54f9",
+    "stdout": "5 [2, 4, 6] original [novo] 12\n"
+  },
+  "string-imutavel": {
+    "id": "e8be779250d1",
+    "stdout": "[  Olá, Mundo  ]\n[OLÁ, MUNDO]\n0LÁ, MUND0!\nOLÁ, MUNDO OLÁ, MUNDO?\n"
+  },
+  "igual-de-double": {
+    "id": "e09149fa33cd",
+    "stdout": "0.30000000000000004\nfalse\ntrue\n0.9999999999999999\nfalse\n0.3\n0.10000000149011612\n1.21 1.2100000000000002\n110.00000000000001 0.30000000000000004 434.99999999999994\n434 435\n"
+  },
+  "ponto-e-virgula-no-laco": {
+    "id": "4c8a4cfd04c2",
+    "stdout": "3\nsempre\n2 1 0 \n"
+  },
+  "precedencia": {
+    "id": "9ce7211cfe64",
+    "stdout": "12\n3345\na1 98 b\ntrue\nactrue\nabctrue\ntrue\n5\n8\n8\n18\ntrue\n-3\n15\n"
+  },
+  "ternario": {
+    "id": "4a58268cb57a",
+    "stdout": "5 criança\n12 adolescente\n17 adolescente\n18 adulto\n59 adulto\n60 idoso\n1.0\nx\n120\nnpe\na\n1\n"
+  },
+  "tabuada": {
+    "id": "dce75a16cc92",
+    "stdout": "1 x  1 =   1\n1 x  2 =   2\n1 x  3 =   3\n1 x  4 =   4\n1 x  5 =   5\n1 x  6 =   6\n1 x  7 =   7\n1 x  8 =   8\n1 x  9 =   9\n1 x 10 =  10\n------------\n2 x  1 =   2\n2 x  2 =   4\n2 x  3 =   6\n2 x  4 =   8\n2 x  5 =  10\n2 x  6 =  12\n2 x  7 =  14\n2 x  8 =  16\n2 x  9 =  18\n2 x 10 =  20\n------------\n3 x  1 =   3\n3 x  2 =   6\n3 x  3 =   9\n3 x  4 =  12\n3 x  5 =  15\n3 x  6 =  18\n3 x  7 =  21\n3 x  8 =  24\n3 x  9 =  27\n3 x 10 =  30\n------------\n"
+  },
+  "fizzbuzz": {
+    "id": "61a905afe797",
+    "stdout": "1\n2\nFizz\n4\nBuzz\nFizz\n7\n8\nFizz\nBuzz\n11\nFizz\n13\n14\nFizzBuzz\n16\n17\nFizz\n19\nBuzz\n"
+  },
+  "desenhos-com-lacos": {
+    "id": "7dbe99cbbbf3",
+    "stdout": "    *\n   ***\n  *****\n *******\n*********\n0\t0\t0\t0\t1\t2\t0\t2\t4\t|\n-2\n"
+  },
+  "primos-e-divisores": {
+    "id": "a337ad3abd97",
+    "stdout": "[2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37, 41, 43, 47, 53, 59]\ntrue 12 144\n2,3,5,7,11,13,17,19,23,29,31,37,41,43,47.\n101010 ff 10 73\n"
+  },
+  "notas-do-stdin": {
+    "id": "82da79cfeef6",
+    "stdout": "Ana: 7.75 aprovado\nBia: 4.75 reprovado\nCaio: 9.5 aprovado\nfalse\n"
+  },
+  "scanner-nextline-depois-de-nextint": {
+    "id": "749d5f8bc9aa",
+    "stdout": "[] 30\n[Ana Maria]\nSÃO LUÍS\n"
+  },
+  "soma-ate-zero": {
+    "id": "a832c26a3e4d",
+    "stdout": "Soma: 12\na|b|c|\ntrue 12 false abc\n"
+  },
+  "converter-texto-em-numero": {
+    "id": "43fa9db0068a",
+    "stdout": "38\nFor input string: \"abc\"\nFor input string: \"\"\nFor input string: \" 5\"\nFor input string: \"2147483648\"\nFor input string: \"1.5\"\nCannot parse null string\n2003.14 NaN\nFor input string: \"1,5\"\nempty String\nFor input string: \"9L\"\ntrue false\n3.0trueok1\n",
+    "error": "Exception in thread \"main\" java.lang.NumberFormatException: For input string: \"dez\"\n\tat Main.main(Main.java:15)"
+  },
+  "vetor-maior-menor": {
+    "id": "b13a9db519ed",
+    "compile": "Main.java:15: error: incompatible types: char[][] cannot be converted to int\n        System.out.println(Arrays.toString(nomes) + new int[0].length + Arrays.toString(new boolean[2]) + Arrays.toString(new double[1]) + (int) new char[1][0]);\n                                                                                                                                                 ^\n1 error"
+  },
+  "busca-e-ordenacao": {
+    "id": "2f8e502bd2ba",
+    "stdout": "[-3, 1, 2, 5, 5, 6, 9]truetrue\n(3) (3) 6 -1 0\n"
+  },
+  "palindromo-e-vogais": {
+    "id": "cd564ecbbbe2",
+    "stdout": "true false\n6 Rod, Pxqgr! Ola, Mundo!\na4 d2 e3 i1 m1 o6 p1 r5 t1 u2 \nroma de rei do roupa a roeu rato o\n"
+  },
+  "conta-bancaria": {
+    "id": "79e9a9ca3495",
+    "stdout": "Conta 1: 70.00 | Conta 2: 80.00\nSaldo insuficiente: faltam R$ 130.0 130.0\nfim\njava.lang.IllegalArgumentException: Valor inválido: -1.0\n",
+    "error": "Exception in thread \"main\" java.lang.IllegalArgumentException: Valor inválido: 0.0\n\tat Main$Conta.depositar(Main.java:12)\n\tat Main.main(Main.java:30)"
+  },
+  "this-e-sombra": {
+    "id": "00131007ad81",
+    "stdout": "sem args\n5 11\n14 2\n9\n"
+  },
+  "metodo-sem-main": {
+    "id": "a5f0a290fc2e",
+    "stdout": "Oi, Ana\n42\n"
   }
 }

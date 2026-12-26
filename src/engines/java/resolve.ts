@@ -230,7 +230,7 @@ export class Resolver {
       }
       case "lam": {
         if (formal.tag === "ivar" || formal.tag === "tvar") return null;
-        const d = descriptor(formal);
+        const d = descriptor(this.explicitTarget(formal, a.e, a.env));
         if (!d) return this.notFunctional(formal, a.e.pos);
         const e = a.e;
         if (d.params.length !== e.params.length)
@@ -846,6 +846,31 @@ export class Resolver {
   }
 
   // ---------- Lambda ----------
+  /**
+   * `(Object o) -> ...` para um `Consumer<? super String>`: os tipos escritos na lambda decidem o
+   * argumento de cada curinga (JLS 18.5.3).
+   */
+  private explicitTarget(formal: Type, e: Lambda, env: Env): Type {
+    const f = deref(formal);
+    if (!e.explicit || e.params.length === 0 || f.tag !== "class") return formal;
+    if (!f.args.some((a) => a.tag === "wild")) return formal;
+    const self = descriptor(f.sym.type);
+    if (!self || self.params.length !== e.params.length) return formal;
+    const ctx = new Infer();
+    const vars = ctx.fresh(f.sym.allT);
+    const ptypes = this.attr.lambdaParamTypes(e, env);
+    for (const [i, t] of ptypes.entries())
+      if (!isSame(subst(self.params[i] as Type, f.sym.allT, vars), t)) return formal;
+    return {
+      tag: "class",
+      sym: f.sym,
+      args: f.args.map((a, i) => {
+        const v = vars[i];
+        const eq = v?.eq.find((x) => deref(x).tag !== "ivar");
+        return a.tag === "wild" && eq ? deref(eq) : a;
+      }),
+    };
+  }
   /** Verifica a lambda contra a interface esperada. Com `ctx`, o retorno gera restrições. */
   lambda(e: Lambda, env: Env, formal0: Type, ctx: Infer | null): Type {
     const formal = deref(formal0);
@@ -863,7 +888,7 @@ export class Resolver {
         ? this.notFunctional(core().Object.type, e.pos)
         : this.compat({ k: "lam", e, env }, formal, 2, ctx);
     if (chk) return bad(chk);
-    const d = descriptor(formal) as Descriptor;
+    const d = descriptor(this.explicitTarget(formal, e, env)) as Descriptor;
     const own = ctx ?? new Infer();
     let ptypes: Type[];
     if (e.explicit) {
