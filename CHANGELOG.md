@@ -5,6 +5,8 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e
 
 ## [Não lançado]
 
+## [2.1.0] - 2026-12-26
+
 O site deixa de ser só de Hardware, passa a ter seis roadmaps e ganha aulas com exercícios corrigidos na
 própria página. Contagens por roadmap no [README](README.md#o-que-tem-dentro); decisões nos ADRs
 [0010](docs/adr/0010-multiplas-areas.md) e [0011](docs/adr/0011-aulas-sob-demanda-e-pratica.md).
@@ -78,4 +80,5 @@ Reescrita completa do roadmap em Next.js, substituindo o HTML único da v1.
 - Cards de tópico acessíveis pelo teclado.
 - Correções técnicas no conteúdo da v1 (por exemplo, `volatile` e taxa de amostragem de vibração).
 
+[2.1.0]: https://github.com/LandielDurans/roadmap-ti/releases/tag/v2.1.0
 [2.0.0]: https://github.com/LandielDurans/roadmap-ti/releases/tag/v2.0.0
