@@ -51,7 +51,7 @@ adduser|3.137ubuntu1|admin|449|add and remove users and groups||addgroup adduser
 login|1:4.13+dfsg1-4ubuntu3|admin|888|system login tools|faillog lastlog login newgrp sg
 sudo|1.9.15p5-3ubuntu5|admin|3492|Provide limited super user privileges to specific users|sudo sudoedit sudoreplay|visudo
 libc-bin|2.39-0ubuntu8|libs|2027|GNU C Library: Binaries|getconf getent iconv ldd locale localedef tzselect|ldconfig
-systemd|255.4-1ubuntu8|admin|11112|system and service manager|busctl hostnamectl journalctl localectl loginctl networkctl systemctl systemd-analyze systemd-cat systemd-cgls systemd-cgtop systemd-escape systemd-resolve systemd-run systemd-tmpfiles timedatectl|halt init poweroff reboot runlevel shutdown telinit
+systemd|255.4-1ubuntu8|admin|11112|system and service manager|busctl hostnamectl journalctl localectl loginctl networkctl systemctl systemd-analyze systemd-cat systemd-notify systemd-cgls systemd-cgtop systemd-escape systemd-resolve systemd-run systemd-tmpfiles timedatectl|halt init poweroff reboot runlevel shutdown telinit
 systemd-resolved|255.4-1ubuntu8|admin|758|systemd DNS resolver|resolvectl
 systemd-timesyncd|255.4-1ubuntu8|admin|205|minimalistic service to synchronize local time with NTP servers|
 udev|255.4-1ubuntu8|admin|11564|/dev/ and hotplug management daemon|udevadm
@@ -123,7 +123,7 @@ apache2|2.4.58-1ubuntu8|web|531|Apache HTTP Server|ab htpasswd|a2dismod a2dissit
 postgresql|16+257build1|database|68|object-relational SQL database (supported version)|createdb createuser pg_dump pg_restore psql
 mysql-server|8.0.39-0ubuntu0.24.04.2|database|79|MySQL database server (metapackage)|mysql mysqldump
 redis-server|5:7.0.15-1build2|universe/database|186|Persistent key-value database with network interface|redis-cli|redis-server
-fail2ban|1.0.2-3ubuntu0.1|universe/net|2263|ban hosts that cause multiple authentication errors|fail2ban-client fail2ban-regex
+fail2ban|1.0.2-3ubuntu0.1|universe/net|2263|ban hosts that cause multiple authentication errors|fail2ban-client fail2ban-regex fail2ban-server
 auditd|1:3.1.2-2.1build1|admin|850|User space tools for security auditing||auditctl aureport ausearch auditd
 lynis|3.0.9-1|universe/utils|1723|security auditing tool for Unix based systems||lynis
 debsums|3.0.2.1|universe/admin|112|tool for verification of installed package files against MD5 checksums|debsums

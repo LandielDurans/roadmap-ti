@@ -2241,6 +2241,8 @@ export const SERVICES: Record<string, CommandFn> = {
   logger,
   "rsyslog-rotate": () => 0,
   "systemd-cat": cat,
+  // `Type=notify` já conta como pronto ao subir: o aviso é aceito e não muda nada.
+  "systemd-notify": () => 0,
   "systemd-cgls": cgls,
   "systemd-analyze": analyze,
   timedatectl,

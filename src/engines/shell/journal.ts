@@ -23,7 +23,17 @@ export function syslogTo(k: Kernel, running: () => boolean) {
     const iso = !files
       .look("/etc/rsyslog.conf")
       ?.data.includes("\n$ActionFileDefaultTemplate RSYSLOG_TraditionalFileFormat");
-    const line = `${shortLine(e, k.sys.hostname, k.sys.timezone, iso ? "%Y-%m-%dT%H:%M:%S.%6N%:z" : "%b %e %H:%M:%S")}\n`;
+    const text = shortLine(
+      e,
+      k.sys.hostname,
+      k.sys.timezone,
+      iso ? "%Y-%m-%dT%H:%M:%S.%6N%:z" : "%b %e %H:%M:%S",
+    );
+    // O relógio da máquina anda em milissegundos; os três dígitos que faltam saem do próprio texto.
+    const tail = String(
+      ([...text].reduce((n, x) => (n * 31 + x.charCodeAt(0)) >>> 0, 7) >>> 3) % 1000,
+    );
+    const line = `${text.replace(/^(\S+\.\d{3})000/, `$1${tail.padStart(3, "0")}`)}\n`;
     for (const path of targets(e)) {
       const old = files.look(path);
       const isNew = !old;

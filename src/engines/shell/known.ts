@@ -250,6 +250,7 @@ export const KNOWN: Record<string, [string, string?]> = {
   mysqldump: ["Copia um banco do MySQL para um arquivo."],
   atq: ["Lista os comandos agendados com `at`."],
   atrm: ["Cancela um comando agendado com `at`."],
+  "fail2ban-server": ["É o próprio Fail2ban em execução. Quem o sobe é o systemd."],
   "fail2ban-regex": ["Testa um filtro do Fail2ban contra um log."],
   ncat: ["Versão do Nmap para o netcat.", "Aqui, use `nc`."],
   nping: ["Monta pacotes de teste."],

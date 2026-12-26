@@ -102,8 +102,18 @@ const bashAs = function* (c: Cmd, posix: boolean): Co {
     }
     if (args.length > 0) sh.name = args.shift() as string;
     sh.args = args;
+    // `bash -ic`: lê o ~/.bashrc e aceita os apelidos, mas roda só o que foi pedido.
+    const then = function* (): Co<void> {
+      if (interactive) {
+        for (const f of "imH") sh.flags.add(f);
+        sh.shopts.add("expand_aliases");
+        sh.interactive = false;
+        sh.where = sh.tag;
+      }
+      yield* sh.source(src, { check });
+    };
     return yield* sh.main(() =>
-      sh.login ? start(sh, c, () => sh.source(src, { check })) : sh.source(src, { check }),
+      sh.login || (interactive && rc) ? start(sh, c, then, interactive) : then(),
     );
   }
   if (args.length > 0 && !stdin) {

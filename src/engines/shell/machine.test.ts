@@ -410,6 +410,76 @@ describe("segurança do próprio simulador", () => {
   });
 });
 
+describe("o que as aulas usam para montar o cenário", () => {
+  const app: ShellSetup = {
+    files: {
+      "/opt/loja/app.py": { content: "print(1)\n", mode: "0600" },
+      "/etc/systemd/system/loja.service":
+        "[Service]\nUser=nobody\nExecStart=/usr/bin/python3 /opt/loja/app.py\n",
+    },
+    services: [{ name: "loja", active: false, enabled: false }],
+    ports: [{ proto: "tcp", port: 8080, process: "loja", pid: 2100 }],
+  };
+  it("serviço em Python falha pelo arquivo que não lê e fica de pé depois do conserto", () => {
+    const m = boot(app);
+    expect(m.exec("curl -s localhost:8080").code).toBe(7);
+    m.exec("sudo systemctl start loja");
+    expect(out(m, "systemctl is-active loja")).toBe("failed");
+    expect(out(m, "journalctl -u loja -o cat")).toContain(
+      "python3: can't open file '/opt/loja/app.py': [Errno 13] Permission denied",
+    );
+    m.exec("sudo chmod 644 /opt/loja/app.py; sudo systemctl start loja");
+    expect(out(m, "curl -s localhost:8080")).toBe("ok");
+    m.exec("sudo systemctl stop loja");
+    expect(m.exec("curl -s localhost:8080").code).toBe(7);
+  });
+  it("serviços de pacote sobem ao serem declarados", () => {
+    for (const name of ["nginx", "apache2", "postgresql", "mysql", "docker", "fail2ban", "auditd"])
+      expect(
+        holds(
+          boot({ services: [{ name, active: true, enabled: true }] }),
+          `systemctl is-active ${name}`,
+        ),
+        name,
+      ).toBe(true);
+  });
+  it("bash -ic lê o ~/.bashrc, para conferir um ajuste pelo efeito", () => {
+    const m = boot();
+    const check = `[ "$(HOME=/home/ana runuser -u ana -- bash -ic 'echo $EDITOR' 2>/dev/null)" = nano ]`;
+    expect(holds(m, check)).toBe(false);
+    m.exec("echo 'export EDITOR=nano' >> ~/.bashrc");
+    expect(holds(m, check)).toBe(true);
+    expect(out(m, "bash -c 'echo $EDITOR'")).toBe("");
+  });
+  it("sudo -l mostra o que os apelidos do sudoers querem dizer", () => {
+    const m = boot({
+      users: [{ name: "bia" }],
+      files: {
+        "/etc/sudoers.d/w":
+          "Cmnd_Alias S = /usr/bin/id, /usr/bin/w\nRunas_Alias R = root, ana\nbia ALL=(R) NOPASSWD: S\n",
+      },
+    });
+    m.exec("sudo -v");
+    m.exec("lab");
+    expect(out(m, "sudo -u bia sudo -l")).toContain(
+      "    (root, ana) NOPASSWD: /usr/bin/id, /usr/bin/w",
+    );
+  });
+  it("auth.log e syslog usam a data do Ubuntu 24.04", () => {
+    const m = boot();
+    m.exec("logger oi");
+    expect(out(m, "tail -1 /var/log/syslog")).toMatch(
+      /^2026-03-10T14:32:0\d\.\d{6}\+00:00 lab ana: oi$/,
+    );
+  });
+  it("leitura sem fim para com aviso, e não com erro de disco", () => {
+    const m = boot();
+    expect(err(m, "cat /dev/zero | wc -c")).toBe(
+      "[simulador] Interrompido: isso não ia terminar sozinho.",
+    );
+  });
+});
+
 describe("manual", () => {
   it("cada página tem resumo e sinopse, sem travessão nem sobra de formato", () => {
     for (const [name, brief] of MANUALS) {
