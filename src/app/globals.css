@@ -2,6 +2,7 @@
 @import "./styles/aula.css";
 @import "./styles/pratica.css";
 @import "./styles/mapa.css";
+@import "./styles/trilha.css";
 
 /* Design system (02 §6, ADR 0003). Tema escuro. Nada abaixo de 13px.
    Cada área (ADR 0010) troca tokens e formas em [data-area="…"]; o padrão é o do site. */
@@ -734,7 +735,8 @@
 
   /* Diálogos (<dialog> nativo). 100dvh, nunca 100vh. */
   dialog.modal,
-  dialog.drawer {
+  dialog.drawer,
+  dialog.sheet {
     padding: 0;
     border: 1px solid var(--color-line-strong);
     background: var(--color-surface);
@@ -775,6 +777,35 @@
   }
   dialog.modal .dialog-body {
     max-height: calc(100dvh - 24px);
+  }
+  /* Painel que deixa ver a página: sobe de baixo no celular e fica ao lado em telas largas. */
+  dialog.sheet {
+    margin: 0;
+    inset: auto 0 0;
+    width: 100vw;
+    border-width: 1px 0 0;
+    border-radius: var(--radius-2xl) var(--radius-2xl) 0 0;
+  }
+  dialog.sheet .dialog-body {
+    max-height: 82dvh;
+  }
+  dialog.sheet::backdrop {
+    background: rgba(4, 3, 8, 0.5);
+  }
+  @media (min-width: 768px) {
+    dialog.sheet {
+      inset: 0 0 0 auto;
+      width: 440px;
+      height: 100dvh;
+      border-width: 0 0 0 1px;
+      border-radius: 0;
+    }
+    dialog.sheet .dialog-body {
+      max-height: 100dvh;
+    }
+    dialog.sheet::backdrop {
+      background: transparent;
+    }
   }
   .dialog-scroll {
     overflow-y: auto;
@@ -1663,6 +1694,20 @@
   }
 }
 @media (prefers-reduced-motion: no-preference) {
+  dialog.sheet[open] {
+    animation: sheet-in 240ms var(--ease-out-soft) both;
+  }
+  @keyframes sheet-in {
+    from {
+      transform: var(--sheet-from, translateY(40%));
+      opacity: 0;
+    }
+  }
+  @media (min-width: 768px) {
+    dialog.sheet {
+      --sheet-from: translateX(40px);
+    }
+  }
   .fade-in {
     animation: fade-in 400ms var(--ease-out-soft) both;
   }
