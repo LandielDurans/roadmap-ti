@@ -29,6 +29,7 @@ export function TracksView() {
   const [chosen, setChosen] = useState<{ kind: "fio" | "topico"; id: string } | null>(null);
   const [open, setOpen] = useState(false);
   const board = useRef<BoardHandle>(null);
+  const putOutButton = useRef<HTMLButtonElement>(null);
 
   const states = trail.stages.map((s) => (s.progress === 1 ? "done" : "todo"));
   const finished = states.every((s) => s === "done");
@@ -47,8 +48,9 @@ export function TracksView() {
   useEffect(() => {
     if (!open || !topicId) return;
     const panel = document.querySelector<HTMLElement>("dialog.sheet[open]");
-    const side = panel && panel.offsetWidth < window.innerWidth ? panel.offsetWidth : 0;
-    board.current?.showBeside(topicId, side);
+    const { offsetWidth: right = 0, offsetHeight: bottom = 0 } = panel ?? {};
+    const beside = right < window.innerWidth;
+    board.current?.showBeside(topicId, beside ? { right, bottom: 0 } : { right: 0, bottom });
   }, [open, topicId]);
 
   // Quem entrou na aula por aqui e volta encontra o foco no cartão de onde saiu.
@@ -57,6 +59,16 @@ export function TracksView() {
     if (left.current) board.current?.card(left.current)?.focus({ preventScroll: true });
     left.current = null;
   }, []);
+
+  /** Apaga. O botão some junto: se o foco estava nele, passa para o que estava aceso. */
+  const putOut = (byKeyboard: boolean) => {
+    if (document.activeElement === putOutButton.current) {
+      if (topicId && byKeyboard) board.current?.focus(topicId);
+      else if (topicId) board.current?.card(topicId)?.focus({ preventScroll: true });
+      else document.querySelector<HTMLElement>(".trilha-pick[aria-pressed='true']")?.focus();
+    }
+    setChosen(null);
+  };
 
   const pickThread = (id: string) => {
     if (thread?.id === id) return setChosen(null);
@@ -75,7 +87,7 @@ export function TracksView() {
         onKeyDown={(e) => {
           if (e.key === "Escape" && chosen) {
             e.preventDefault();
-            setChosen(null);
+            putOut(true);
           }
         }}
       >
@@ -104,7 +116,13 @@ export function TracksView() {
               )}
             </p>
             {lit ? (
-              <button type="button" className="btn" onClick={() => setChosen(null)}>
+              <button
+                ref={putOutButton}
+                type="button"
+                className="btn"
+                // `detail` é 0 quando o clique vem do teclado.
+                onClick={(e) => putOut(e.detail === 0)}
+              >
                 <Icon name="close" size={18} />
                 <span>Mostrar tudo</span>
               </button>

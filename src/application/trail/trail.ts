@@ -13,7 +13,7 @@ export interface TrailNode {
   stage: number;
   thread: TrackId;
   state: TopicStatus;
-  /** Pronto para estudar: a fazer, com os pré-requisitos concluídos. */
+  /** Pronto para estudar: a fazer, com tudo o que vem antes concluído. */
   ready: boolean;
   /** Quantos dos que vêm antes, em cadeia, ainda não foram concluídos. */
   pending: number;
@@ -103,14 +103,15 @@ export function buildTrail(
     const topics = byThread(content.topics.filter((t) => t.phase === phase.id));
     for (const t of topics) {
       const state = topicStatus(t.id, app);
+      const pending = [...chainBefore(before, t.id).keys()].filter((id) => !done(id)).length;
       nodes.set(t.id, {
         id: t.id,
         title: t.title,
         stage,
         thread: t.track,
         state,
-        ready: state === "todo" && (before.get(t.id) ?? []).every(done),
-        pending: [...chainBefore(before, t.id).keys()].filter((id) => !done(id)).length,
+        ready: state === "todo" && pending === 0,
+        pending,
         lesson: hasLesson(t.id),
       });
     }
