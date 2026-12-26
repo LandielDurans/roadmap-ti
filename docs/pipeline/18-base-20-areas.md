@@ -15,7 +15,7 @@ Escrito em 2026-12-26 sobre a 2.1.0.
 
 | Primeira carga, gzip | Hoje | Protótipo |
 |---|---|---|
-| 6 áreas | 1.873.586 B | 489.496 B |
+| 6 áreas | 1.873.587 B | 489.496 B (na execução: **463.957 B**) |
 | 20 áreas (simuladas por cópia) | cerca de 5 MB (projeção) | 658.268 B |
 
 **Custos:**
@@ -54,7 +54,7 @@ Os tipos valem no código; aqui fica só onde cada um mora.
   2. Texto inteiro das áreas já abertas.
   3. Texto das demais, `busca/<área>.<hash>.js`, por `<script>`, pedido quando a pessoa começa a digitar.
 
-  Só títulos não basta: mantém 59% dos resultados de hoje, e "transação" cai de 20 para 0. O arquivo leva o texto normalizado inteiro, não uma lista de palavras (ver "O que mudou na execução"). São 549 KB gzip nas 6 áreas, só para quem usa a busca.
+  Só títulos não basta: mantém 59% dos resultados de hoje, e "transação" cai de 20 para 0. O arquivo leva o texto normalizado inteiro, não uma lista de palavras (ver "O que mudou na execução"). São 551 KB gzip nas 6 áreas, só para quem usa a busca.
 - **Carregando:** cabeçalho, abas e título da área aparecem já; o corpo mostra esqueleto com `aria-busy`.
 - **Falha de rede:** "Tentar de novo" e "Recarregar a página". O segundo cobre aba antiga depois de um deploy. Em modo memória, avisar para exportar antes. No export atual, repetir um `import()` que falhou funcionou.
 - **Link direto:** área e aula são pedidas em paralelo, na primeira renderização do cliente. Pré-carregar no foco ou ponteiro do cartão, e a última área ativa em ociosidade.
@@ -247,9 +247,24 @@ Vai para o repositório na fatia 0, com `golden.mjs` e `load.mjs`.
 - `verify:size` dentro da meta e `npm run check` verde.
 - Duas áreas fictícias em branches separadas, integradas uma após a outra, sem conflito.
 
-## Não verificado
+## O que mudou na execução
+
+Fatias 0, 2 e 4 completas; da 1, a parte de conteúdo; da 3, tudo menos a adaptação da trilha e o cartão compacto. Cada mudança abaixo veio de medição ou de teste que falhou.
+
+- **Texto da busca inteiro, em vez de palavras soltas.** Em 2.366 buscas de várias palavras, a lista de palavras manteve só 7.539 dos 12.243 resultados de hoje, e 685 buscas perderam resultado. O texto inteiro devolve o mesmo por construção. Custa 551 KB gzip em vez de 379 KB, só para quem usa a busca.
+- **As telas de área também descem sob demanda.** Só com o conteúdo fora, a primeira carga ficou em 524.749 B, acima da meta. `src/components/area/screens.ts` junta as telas num arquivo de 63 KB que vem com a primeira área aberta, e a carga caiu para 463.957 B. Tela nova de área entra ali.
+- **`ids:freeze` só grava a lista que mudou.** Antes ele regravava todas, e a branch de uma área levava junto o arquivo de Hardware. O teste com duas áreas fictícias pegou.
+- **Testes não fixam mais a quantidade de áreas.** Seis deles, em quatro arquivos, reprovariam na primeira área nova e obrigariam cada branch a editar o mesmo arquivo.
+- **A ordem é a posição no catálogo**, sem campo `order` repetido.
+- **Vaga reservada não tem `saved-ids.json`**, e despublicar é reverter o merge.
+- **O plano semanal roda só com a área aberta.** Ele precisa de trilha, pré-requisito e ordem, que não estão no índice.
+- **O golden ficou com 142 KB**, no lugar de 2,2 MB: guarda resumos, com equivalência conferida contra a saída completa.
+
+**Falta, para uma área nova passar no `check`:** o tema dela, a cena, o personagem e os títulos curtos do mapa. Hoje isso mora em `globals.css`, `identity.ts` e nas cenas, que são compartilhados. É o resto da fatia 1 e depende da trilha entrar antes.
+
+## Não verificado na escrita do plano
 - Não rodei testes, lint, tipos nem `npm run check`. O protótipo ignora erros de tipo.
 - As 20 áreas são cópias das 6. A navegação por famílias não foi prototipada.
-- O pacote de busca por `<script>` funcionou em subcaminho com CSP, iframe com e sem CORS e `file://`. Falta testar no pacote do Claude e com hash no nome.
+- O pacote de busca por `<script>` funcionou em subcaminho com CSP, iframe com e sem CORS e `file://`. Na execução, passou também no pacote do Claude servido localmente e com hash no nome. Falta a página publicada no Claude.
 - Não testei o merge real no GitHub, a Vercel, celular físico, Safari, Firefox nem leitor de tela.
 - O pacote do Claude do protótipo foi gerado sem `motores/`.
