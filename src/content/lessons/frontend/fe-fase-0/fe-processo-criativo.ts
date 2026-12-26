@@ -568,7 +568,7 @@ export const lesson: Lesson = {
         },
         {
           k: "texto",
-          text: "A IA entra depois da sua primeira leva, com um papel definido: aumentar a distância entre as ideias. Peça descrições em texto, porque uma imagem pronta encanta e encerra a busca. Quando for desenvolver as escolhidas, abra uma conversa nova para cada uma, ou a segunda sai parecida com a primeira. Outro estudo de 2024, com 36 pessoas, mostra mais um motivo para começar pelas suas: com o ChatGPT, pessoas diferentes chegaram a ideias mais parecidas entre si do que com um baralho de cartas criativas.",
+          text: "A IA entra depois da sua primeira leva, com um papel definido: aumentar a distância entre as ideias. Peça descrições em texto, porque uma imagem pronta encanta e encerra a busca. Quando for desenvolver as escolhidas, abra uma conversa nova para cada uma, ou a segunda sai parecida com a primeira. Outro estudo de 2024, que analisou 33 pessoas, mostra mais um motivo para começar pelas suas: com o ChatGPT, pessoas diferentes chegaram a ideias mais parecidas entre si do que com um baralho de cartas criativas.",
         },
         {
           k: "comparacao",
