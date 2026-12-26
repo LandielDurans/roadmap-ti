@@ -201,14 +201,14 @@ export const lesson: Lesson = {
             level: "pratica",
             title: "A conta da Nina",
             prompt:
-              "A Nina Prado começa hoje. Crie a conta `nina` deste jeito:\n- casa em `/home/nina`, com os arquivos de `/etc/skel` e pertencendo a ela;\n- shell `/bin/bash` e o nome `Nina Prado` no comentário;\n- uma senha provisória, à sua escolha;\n- troca de senha obrigatória no primeiro login.\nConfira com `getent passwd nina`, `sudo ls -la /home/nina` e `sudo chage -l nina`.",
+              "A Nina Prado começa hoje. Crie a conta `nina` deste jeito:\n- casa em `/home/nina`, com os arquivos de `/etc/skel` e pertencendo a ela;\n- shell `/bin/bash` e o nome `Nina Prado` no comentário;\n- uma senha provisória, à sua escolha;\n- troca de senha obrigatória no primeiro login;\n- conta comum, sem poder de administrar a máquina.\nConfira com `getent passwd nina`, `sudo ls -la /home/nina` e `sudo chage -l nina`.",
             setup: {},
             goals: [
               {
                 name: "A casa existe, é dela e tem os arquivos do `skel`",
                 check:
-                  '[ "$(getent passwd nina | cut -d: -f6)" = /home/nina ] && [ "$(stat -c %U /home/nina)" = nina ] && [ "$(stat -c %U /home/nina/.bashrc)" = nina ]',
-                hint: "Sem `-m`, a conta nasce sem casa. `sudo userdel nina` apaga a conta para você recomeçar.",
+                  '[ "$(getent passwd nina | cut -d: -f6)" = /home/nina ] && [ "$(stat -c %U /home/nina)" = nina ] && [ "$(stat -c %U /home/nina/.bashrc)" = nina ] && [ -z "$(find /home/nina -maxdepth 0 -perm /022)" ]',
+                hint: "Sem `-m`, a conta nasce sem casa. `sudo userdel nina` apaga a conta para você recomeçar. E só ela grava na própria casa: nada de `777`.",
               },
               {
                 name: "Ela entra no Bash, com o nome por extenso",
@@ -225,6 +225,12 @@ export const lesson: Lesson = {
                 name: "O primeiro login pede uma senha nova",
                 check: '[ "$(getent shadow nina | cut -d: -f3)" = 0 ]',
                 hint: "`sudo chage -d 0 nina`, depois do `passwd`. Definir a senha de novo apaga a obrigação.",
+              },
+              {
+                name: "É uma conta comum",
+                check:
+                  '[ "$(id -u nina)" -ge 1000 ] && ! id -nG nina | grep -Eqw "sudo|root|adm|shadow|docker"',
+                hint: "`id nina` mostra o número e os grupos. Se ela está no `sudo`, tire com `sudo gpasswd -d nina sudo`.",
               },
             ],
             solution: [
@@ -318,7 +324,7 @@ export const lesson: Lesson = {
             level: "pratica",
             title: "Devolva os grupos do caio",
             prompt:
-              "Alguém quis pôr o caio no grupo `projeto`, rodou `usermod -G projeto caio`, e agora ele não consegue administrar nada. O chamado traz o `id -nG caio` de ontem: `caio sudo suporte`.\n- Devolva os grupos que ele perdeu, sem tirar do `projeto`.\n- Aproveite e ponha a bia no `projeto` também, sem tirar dela o que já tem.\nVeja como cada um está com `id caio` e `id bia`.",
+              "Alguém quis pôr o caio no grupo `projeto`, rodou `usermod -G projeto caio`, e agora ele não consegue administrar nada. O chamado traz o `id -nG caio` de ontem: `caio sudo suporte`.\n- Devolva os grupos que ele perdeu, sem tirar do `projeto`.\n- Aproveite e ponha a bia no `projeto` também, sem tirar dela o que já tem.\n- Fora o caio, ninguém ganha nem perde o `sudo`.\nVeja como cada um está com `id caio` e `id bia`.",
             setup: {
               users: [
                 { name: "bia", groups: ["suporte"] },
@@ -341,6 +347,12 @@ export const lesson: Lesson = {
                 check: "id -nG bia | grep -qw projeto && id -nG bia | grep -qw suporte",
                 hint: "Para acrescentar um grupo, as duas letras vão juntas: `-aG`.",
               },
+              {
+                name: "O `sudo` ficou só com a ana e o caio",
+                check:
+                  "id -nG ana | grep -qw sudo && id -nG caio | grep -qw sudo && ! id -nG bia | grep -qw sudo",
+                hint: "`getent group sudo` lista quem administra. `sudo gpasswd -d bia sudo` tira uma pessoa só. O `gpasswd -M` troca a lista inteira, e a ana some dela.",
+              },
             ],
             solution: [
               "sudo usermod -aG sudo,suporte caio",
@@ -353,7 +365,7 @@ export const lesson: Lesson = {
               "`sudo usermod -aG sudo,suporte caio`. Para a bia, a mesma forma com um grupo só.",
             ],
             explain:
-              "Sem o chamado, haveria outra pista: as ferramentas guardam a versão anterior do arquivo em `/etc/group-`, com um traço no fim, e `diff /etc/group- /etc/group` mostra a última mudança. Confira sempre com `id` logo depois do `usermod`, enquanto essa cópia ainda serve.",
+              "Num servidor de verdade, haveria uma pista mesmo sem o chamado: as ferramentas guardam a versão anterior do arquivo em `/etc/group-`, com um traço no fim, e `sudo diff /etc/group- /etc/group` mostra a última mudança. Este laboratório não guarda essa cópia. Confira sempre com `id` logo depois do `usermod`, porque a mudança seguinte apaga a pista.",
           },
         },
         {
@@ -421,8 +433,12 @@ export const lesson: Lesson = {
             ["`-l`", "Os dois", "Mostra tudo em texto claro"],
             ["`-d 0`", "Senha", "Obriga a trocar no próximo login"],
             ["`-M 90` e `-W 7`", "Senha", "Vale 90 dias, com aviso 7 dias antes"],
-            ["`-E 2026-06-30`", "Conta", "Fecha a conta nessa data"],
+            ["`-E 2026-07-01`", "Conta", "Nesse dia, a conta já não entra"],
           ],
+        },
+        {
+          k: "texto",
+          text: "A data do `-E` é o primeiro dia fechado, e não o último aberto. Quem trabalha até 30 de junho pede `-E 2026-07-01`; com `2026-06-30`, a pessoa perde o último dia. E o dia vira à meia-noite do UTC: no horário de Brasília, a porta fecha às 21h da véspera.",
         },
         {
           k: "exercicio",
@@ -432,10 +448,10 @@ export const lesson: Lesson = {
             level: "aquecimento",
             title: "Senha ou conta?",
             prompt:
-              "Escreva a opção curta do `chage` em cada lacuna, com o traço. O contrato do Davi termina no dia 30 de junho.",
+              "Escreva a opção curta do `chage` em cada lacuna, com o traço. O último dia de trabalho do Davi é 30 de junho.",
             lang: "bash",
             template:
-              "# o Davi não entra mais depois do fim do contrato, nem com chave\nsudo chage {{1}} 2026-06-30 davi\n\n# a senha provisória da Nina precisa ser trocada no próximo login\nsudo chage {{2}} 0 nina\n\n# a senha da Bia dura 90 dias, com aviso uma semana antes\nsudo chage {{3}} 90 {{4}} 7 bia",
+              "# a partir de 1º de julho o Davi não entra mais, nem com chave\nsudo chage {{1}} 2026-07-01 davi\n\n# a senha provisória da Nina precisa ser trocada no próximo login\nsudo chage {{2}} 0 nina\n\n# a senha da Bia dura 90 dias, com aviso uma semana antes\nsudo chage {{3}} 90 {{4}} 7 bia",
             blanks: [
               { accept: ["-E", "--expiredate"] },
               { accept: ["-d", "--lastday"] },
@@ -447,7 +463,7 @@ export const lesson: Lesson = {
               "Só uma delas trata da conta inteira. As outras três são prazos da senha.",
             ],
             explain:
-              "Pôr `-M` no lugar de `-E` para o Davi parece funcionar no dia 30. No dia 1º, ele digita uma senha nova e continua dentro.",
+              "Com a opção de vencer a senha no lugar de `-E`, o Davi parece barrado em 1º de julho. Ele digita uma senha nova e continua dentro.",
           },
         },
         {
@@ -468,6 +484,17 @@ export const lesson: Lesson = {
         {
           k: "texto",
           text: "O `L` do `passwd -S` quer dizer travada, e mesmo assim o `id` respondeu. A saída é vencer a conta: `sudo usermod -L -e 1 caio` trava a senha e põe o vencimento em 2 de janeiro de 1970. O próprio manual do `usermod` recomenda os dois juntos. Trocar o shell para `nologin` não basta: a chave ainda autentica e pode abrir um túnel, sem shell nenhum.",
+        },
+        {
+          k: "terminal",
+          title: "Conta vencida, chave recusada",
+          lines: [
+            { cmd: "sudo usermod -L -e 1 caio" },
+            { cmd: "ssh caio@localhost id" },
+            {
+              out: "Your account has expired; please contact your system administrator.\nConnection closed by 127.0.0.1 port 22",
+            },
+          ],
         },
         {
           k: "tabela",
@@ -572,7 +599,7 @@ export const lesson: Lesson = {
     level: "desafio",
     title: "Sexta, 18h, do jeito certo",
     prompt:
-      "Três pedidos chegaram juntos, e nenhum pode criar problema para os outros:\n- O caio saiu hoje. Feche a conta para senha e para chave, e encerre o que ainda roda com ela. O jurídico pediu os arquivos: não remova a conta nem mexa na casa dele.\n- O davi foi contratado até 30 de junho de 2026. A conta dele já existe. Faça ela vencer nessa data e ponha no grupo `projeto`, sem perder o `suporte`.\n- Um programa novo, o coletor, precisa de uma conta de sistema chamada `coletor`, sem senha e sem shell de login.\nInvestigue com `id`, `ps -u caio` e `sudo chage -l` antes de mudar.",
+      "Três pedidos chegaram juntos, e nenhum pode criar problema para os outros:\n- O caio saiu hoje. Feche a conta para senha e para chave, e encerre o que ainda roda com ela. O jurídico pediu os arquivos: não remova a conta nem mexa na casa dele.\n- O davi foi contratado até 30 de junho de 2026, e trabalha nesse dia. A conta dele já existe. Faça ela barrar a entrada a partir do dia seguinte e ponha no grupo `projeto`, sem perder o `suporte`.\n- Um programa novo, o coletor, precisa de uma conta de sistema chamada `coletor`, sem senha e sem shell de login.\nNem o davi nem o coletor recebem poder de administrar a máquina. Investigue com `id`, `ps -u caio` e `sudo chage -l` antes de mudar.",
     setup: {
       users: [
         { name: "caio", groups: ["suporte", "sudo"] },
@@ -609,31 +636,32 @@ export const lesson: Lesson = {
       {
         name: "Os arquivos do caio estão intactos",
         check:
-          'id caio > /dev/null && [ -s /home/caio/.ssh/authorized_keys ] && grep -q assinado /home/caio/contratos.txt && [ "$(stat -c %U /home/caio/contratos.txt)" = caio ]',
-        hint: "O pedido do jurídico é a casa inteira, chave incluída. Reinicie o exercício se algo foi apagado.",
+          'id caio > /dev/null && [ -s /home/caio/.ssh/authorized_keys ] && grep -q assinado /home/caio/contratos.txt && [ "$(stat -c %U /home/caio/contratos.txt)" = caio ] && [ -z "$(find /home/caio /home/caio/.ssh/authorized_keys -maxdepth 0 -perm /027)" ]',
+        hint: "O pedido do jurídico é a casa inteira, chave incluída, do jeito que está: sem apagar e sem abrir para outras contas. Reinicie o exercício se algo mudou.",
       },
       {
-        name: "A conta do davi vence em 30 de junho de 2026",
+        name: "O davi entra em 30 de junho de 2026, e não entra em 1º de julho",
         check:
-          '[ "$(getent shadow davi | cut -d: -f8)" = $(( $(date -ud 2026-06-30 +%s) / 86400 )) ]',
-        hint: "Vencer a senha e vencer a conta são opções diferentes do `chage`. A data vai no formato ano-mês-dia.",
+          '[ "$(getent shadow davi | cut -d: -f8)" = $(( $(date -ud 2026-07-01 +%s) / 86400 )) ]',
+        hint: "Vencer a senha e vencer a conta são opções diferentes do `chage`. A data, no formato ano-mês-dia, é o primeiro dia em que a conta já não entra.",
       },
       {
-        name: "O davi está em `projeto` e em `suporte`",
-        check: "id -nG davi | grep -qw projeto && id -nG davi | grep -qw suporte",
-        hint: "`id davi` mostra os dois? O `-a` acrescenta em vez de substituir.",
+        name: "O davi está em `projeto` e em `suporte`, e fora do `sudo`",
+        check:
+          "id -nG davi | grep -qw projeto && id -nG davi | grep -qw suporte && ! id -nG davi | grep -qw sudo",
+        hint: "`id davi` mostra os dois? O `-a` acrescenta em vez de substituir. O `sudo` não estava no pedido.",
       },
       {
         name: "A conta `coletor` é de sistema, sem senha e sem shell",
         check:
-          '[ "$(id -u coletor)" -gt 0 ] && [ "$(id -u coletor)" -lt 1000 ] && getent passwd coletor | grep -Eq ":(/usr)?(/sbin/nologin|/bin/false)$" && getent shadow coletor | cut -d: -f2 | grep -q "^[!*]"',
-        hint: "`-r` põe o número na faixa do sistema, e `-s /usr/sbin/nologin` tira o shell.",
+          '[ "$(id -u coletor)" -gt 0 ] && [ "$(id -u coletor)" -lt 1000 ] && getent passwd coletor | grep -Eq ":(/usr)?(/sbin/nologin|/bin/false)$" && getent shadow coletor | cut -d: -f2 | grep -q "^[!*]" && ! id -nG coletor | grep -Eqw "sudo|root|adm|shadow|projeto|suporte"',
+        hint: "`-r` põe o número na faixa do sistema, e `-s /usr/sbin/nologin` tira o shell. A conta não precisa de grupo nenhum além do dela.",
       },
     ],
     solution: [
       "sudo usermod -L -e 1 caio",
       "sudo pkill -u caio",
-      "sudo chage -E 2026-06-30 davi",
+      "sudo chage -E 2026-07-01 davi",
       "sudo usermod -aG projeto davi",
       "sudo useradd -r -s /usr/sbin/nologin coletor",
       "sudo chage -l caio",
@@ -645,13 +673,13 @@ export const lesson: Lesson = {
       "Para o davi são dois comandos, `chage -E` e `usermod -aG`. Para o coletor, um `useradd` com `-r` e `-s`.",
     ],
     explain:
-      "Repare na ordem do caio: primeiro a porta, depois os processos, senão ele poderia voltar entre um comando e outro. O grupo `sudo` continua no cadastro dele e não vale nada com a conta vencida; num procedimento escrito, tire também. E o prazo do davi agora trabalha sozinho: ninguém precisa lembrar dele em 30 de junho.",
+      "Repare na ordem do caio: primeiro a porta, depois os processos, senão ele poderia voltar entre um comando e outro. O grupo `sudo` continua no cadastro dele e não vale nada com a conta vencida; num procedimento escrito, tire também. E o prazo do davi agora trabalha sozinho: ninguém precisa lembrar dele em 1º de julho.",
   },
   recap: [
     "O kernel vê números. UID 0 é poder total, qualquer que seja o nome da conta.",
     "`useradd` pede `-m`, `-s` e `-c`; depois vêm `passwd` e `chage -d 0`, nesta ordem.",
     "`usermod -aG` acrescenta grupo, e sem o `-a` a lista inteira é trocada. Vale a partir do próximo login.",
-    "`-M` vence a senha, `-E` vence a conta. Contrato com data usa `-E`.",
+    "`-M` vence a senha, `-E` vence a conta. A data do `-E` é o primeiro dia em que ela já não entra.",
     "Travar a senha deixa a chave SSH entrar. Para fechar, `usermod -L -e 1` e depois `pkill -u`.",
     "Serviço tem conta própria: `useradd -r -s /usr/sbin/nologin`, uma para cada programa.",
   ],
