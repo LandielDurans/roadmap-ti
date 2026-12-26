@@ -157,7 +157,9 @@ console.log("constructor" in {});`,
             title: "Fechar o pedido",
             level: "pratica",
             prompt:
-              "Reescreva `fecharPedido(texto, catalogo)`. O `texto` é o corpo cru da requisição, e `catalogo` guarda o preço em centavos de cada item, como `{ notebook: 350000 }`. Ela devolve `{ status, total }`:\n- 200 e o total em centavos, calculado com o preço do catálogo, mesmo que o corpo traga outro;\n- 400 e total 0 se o texto não é um JSON válido, se o item não está no catálogo ou se a quantidade não é um número inteiro de 1 a 10.",
+              "Reescreva `fecharPedido(texto, catalogo)`. O `texto` é o corpo cru da requisição, e `catalogo` guarda o preço em centavos de cada item, como `{ notebook: 350000 }`. Ela devolve `{ status, total }`:\n- 200 e o total em centavos, calculado com o preço do catálogo, mesmo que o corpo traga outro;\n- 400 e total 0 se o texto não é um JSON com um pedido dentro, se o item não está no catálogo ou se a quantidade não é um número inteiro de 1 a 10.",
+            setup: `const _r = (r) => [r?.status, r?.total];
+`,
             starter: `function fecharPedido(texto, catalogo) {
   const pedido = JSON.parse(texto);
   return { status: 200, total: pedido.preco * pedido.quantidade };
@@ -187,14 +189,14 @@ console.log(fecharPedido('{"item":"notebook","quantidade":1,"preco":1}', catalog
               {
                 name: "o preço vem do catálogo",
                 hint: "Ignore `pedido.preco`. O servidor já tem esse valor.",
-                expr: `fecharPedido('{"item":"notebook","quantidade":2,"preco":1}', { notebook: 350000 })`,
-                expect: '{"status":200,"total":700000}',
+                expr: `_r(fecharPedido('{"item":"notebook","quantidade":2,"preco":1}', { notebook: 350000 }))`,
+                expect: "[200,700000]",
               },
               {
-                name: "quantidade fora de 1 a 10 é recusada",
+                name: "quantidade fora de 1 a 10 é recusada, com total 0",
                 hint: "Teste os dois lados: zero, negativo e maior que dez.",
-                expr: `[0, -3, 11].map((q) => fecharPedido(JSON.stringify({ item: "mouse", quantidade: q }), { mouse: 4500 }).status)`,
-                expect: "[400,400,400]",
+                expr: `[0, -3, 11].map((q) => _r(fecharPedido(JSON.stringify({ item: "mouse", quantidade: q }), { mouse: 4500 })))`,
+                expect: "[[400,0],[400,0],[400,0]]",
               },
               {
                 name: "as pontas 1 e 10 são aceitas",
@@ -204,21 +206,26 @@ console.log(fecharPedido('{"item":"notebook","quantidade":1,"preco":1}', catalog
               {
                 name: "quantidade quebrada ou em texto é recusada",
                 hint: '`Number.isInteger` recusa `1.5` e também `"2"`.',
-                expr: `[1.5, "2", null, [3]].map((q) => fecharPedido(JSON.stringify({ item: "mouse", quantidade: q }), { mouse: 4500 }).status)`,
-                expect: "[400,400,400,400]",
+                expr: `[1.5, "2", null, [3]].map((q) => _r(fecharPedido(JSON.stringify({ item: "mouse", quantidade: q }), { mouse: 4500 })))`,
+                expect: "[[400,0],[400,0],[400,0],[400,0]]",
               },
               {
                 name: "item que não está no catálogo é recusado",
                 hint: '`catalogo["constructor"]` existe em todo objeto. `Object.hasOwn(catalogo, item)` pergunta só pelo que você pôs lá.',
-                expr: `["tablet", "constructor", undefined].map((i) => fecharPedido(JSON.stringify({ item: i, quantidade: 1 }), { mouse: 4500 }).status)`,
-                expect: "[400,400,400]",
+                expr: `["tablet", "constructor", undefined].map((i) => _r(fecharPedido(JSON.stringify({ item: i, quantidade: 1 }), { mouse: 4500 })))`,
+                expect: "[[400,0],[400,0],[400,0]]",
               },
               {
                 name: "texto que não é JSON é recusado, sem derrubar o servidor",
                 hint: "`JSON.parse` lança erro. Cerque com `try` e `catch`.",
-                expr: `["", "item=mouse", "{"].map((t) => fecharPedido(t, { mouse: 4500 }))`,
-                expect:
-                  '[{"status":400,"total":0},{"status":400,"total":0},{"status":400,"total":0}]',
+                expr: `["", "item=mouse", "{"].map((t) => _r(fecharPedido(t, { mouse: 4500 })))`,
+                expect: "[[400,0],[400,0],[400,0]]",
+              },
+              {
+                name: "JSON válido que não é um objeto também é recusado",
+                hint: "O corpo `null` é JSON válido, e ler `null.item` derruba a função. `pedido ?? {}` ou `pedido?.item` resolvem.",
+                expr: `["null", "5", "[]"].map((t) => _r(fecharPedido(t, { mouse: 4500 })))`,
+                expect: "[[400,0],[400,0],[400,0]]",
               },
             ],
             hints: [
@@ -557,6 +564,8 @@ console.log(atob(dados));`,
             level: "pratica",
             prompt:
               "Conserte `verPedido(conta, id, pedidos)`, que atende `GET /pedidos/:id`. `conta` é quem está logado, ou `null`, e `pedidos` é a lista do banco. Devolva `{ status, corpo }`:\n- 401 e corpo `null` para quem não entrou;\n- 404 e corpo `null` quando o pedido não existe e também quando é de outra pessoa;\n- 200 e um corpo com só três campos, `id`, `item` e `total`, quando o pedido é dela.\nO `id` vem do endereço, então chega como texto. No banco ele é número.",
+            setup: `const _r = (r) => [r?.status, r?.corpo];
+`,
             starter: `const banco = [
   { id: 102, conta: "bia", item: "mouse", total: 4500, custo: 2100, cartao: "final 4417" },
   { id: 103, conta: "caio", item: "notebook", total: 350000, custo: 290000, cartao: "final 9020" },
@@ -589,14 +598,14 @@ console.log(verPedido("bia", "103", banco));
               {
                 name: "quem não entrou recebe 401",
                 hint: 'O corpo diz "não autorizado" e o código diz sucesso. Quem vigia lê o código.',
-                expr: `[verPedido(null, "102", banco), verPedido(null, "999", banco)]`,
-                expect: '[{"status":401,"corpo":null},{"status":401,"corpo":null}]',
+                expr: `[_r(verPedido(null, "102", banco)), _r(verPedido(null, "999", banco))]`,
+                expect: "[[401,null],[401,null]]",
               },
               {
                 name: "pedido de outra pessoa parece não existir",
                 hint: "Compare o dono do pedido com `conta`. Pedido alheio e pedido inexistente dão a mesma resposta.",
-                expr: `[verPedido("bia", "103", banco), verPedido("bia", "999", banco)]`,
-                expect: '[{"status":404,"corpo":null},{"status":404,"corpo":null}]',
+                expr: `[_r(verPedido("bia", "103", banco)), _r(verPedido("bia", "999", banco))]`,
+                expect: "[[404,null],[404,null]]",
               },
               {
                 name: "o dono vê o pedido dele",
@@ -609,6 +618,12 @@ console.log(verPedido("bia", "103", banco));
                 hint: "Monte um objeto novo com os três campos, em vez de devolver o registro.",
                 expr: `Object.keys(verPedido("bia", "102", banco).corpo ?? {}).sort()`,
                 expect: '["id","item","total"]',
+              },
+              {
+                name: "ver o pedido não estraga o registro do banco",
+                hint: "`delete pedido.cartao` apaga do banco, e a próxima consulta já não acha o dono. Monte um objeto novo.",
+                expr: `(() => { const b = banco.map((p) => ({ ...p })); verPedido("bia", "102", b); return [verPedido("bia", "102", b).status, Object.keys(b[0]).length]; })()`,
+                expect: "[200,6]",
               },
             ],
             hints: [
@@ -636,7 +651,7 @@ const _contas = new Map([["bia", "girafa"], ["caio", "navio"]]);
 const senhaConfere = (conta, senha) => _contas.has(conta) && _contas.get(conta) === senha;
 
 const _cookie = (r) => String(r?.cabecalhos?.["Set-Cookie"] ?? "");
-const _sid = (r) => /(?:^|;\\s*)(?:__Host-)?sid=([^;]*)/.exec(_cookie(r))?.[1] ?? null;
+const _sid = (r) => /(?:^|;\\s*)(?:__[A-Za-z-]+-)?sid=([^;]*)/.exec(_cookie(r))?.[1] ?? null;
 const _attrs = (r) => _cookie(r).split(";").slice(1).map((a) => a.trim().toLowerCase());
 const _seguro = (r) =>
   _attrs(r).includes("httponly") &&
@@ -752,7 +767,7 @@ console.log(login.status, login.cabecalhos["Set-Cookie"]);
       {
         name: "senha errada e conta inexistente dão o mesmo 401",
         hint: "Resposta diferente para cada caso conta ao curioso quais contas existem.",
-        expr: `(() => { const s = criarServidor(); const a = _entrar(s, "bia", "x"); const b = _entrar(s, "zeca", "x"); return [a.status, b.status, a.corpo === b.corpo, String(b.corpo).includes("zeca")]; })()`,
+        expr: `(() => { const s = criarServidor(); const a = _entrar(s, "bia", "x"); const b = _entrar(s, "zeca", "x"); const t = (r) => JSON.stringify(r.corpo); return [a.status, b.status, t(a) === t(b), String(t(b)).includes("zeca")]; })()`,
         expect: "[401,401,true,false]",
       },
       {
@@ -771,6 +786,12 @@ console.log(login.status, login.cabecalhos["Set-Cookie"]);
         hint: "Quem conhecia o número antigo não pode herdar a conta. Apague a sessão de visitante.",
         expr: `(() => { const s = criarServidor(); const v = _sid(s({ metodo: "GET", caminho: "/" })); _entrar(s, "bia", "girafa", v); return _conta(s, v).status; })()`,
         expect: "401",
+      },
+      {
+        name: "entrar de novo encerra a sessão que estava aberta",
+        hint: "Antes de sortear o novo, apague a sessão do `sid` que chegou, tenha ela dono ou não.",
+        expr: `(() => { const s = criarServidor(); const a = _sid(_entrar(s, "bia", "girafa")); const b = _sid(_entrar(s, "caio", "navio", a)); return [_conta(s, a).status, _conta(s, b).corpo]; })()`,
+        expect: '[401,"caio"]',
       },
       {
         name: "identificador inventado pelo cliente nunca é aceito",
@@ -803,7 +824,7 @@ console.log(login.status, login.cabecalhos["Set-Cookie"]);
       "Em `/minha-conta`, um visitante tem sessão com `conta: null`. Ter sessão e estar logado são coisas diferentes.",
     ],
     explain:
-      "Cada teste é um ataque pequeno: ler o cookie, descobrir contas, fixar um número, reusar um cookie depois do sair. Num servidor de verdade, `novoId` usa o sorteio criptográfico, `senhaConfere` compara com um hash lento, e a sessão tem prazo. A estrutura é esta. Leve estes nove testes para o servidor que você escrever no laboratório.",
+      "Cada teste é um ataque pequeno: ler o cookie, descobrir contas, fixar um número, reusar um cookie depois do sair. Num servidor de verdade, `novoId` usa o sorteio criptográfico, `senhaConfere` compara com um hash lento, e a sessão tem prazo. A estrutura é esta. Leve estes dez testes para o servidor que você escrever no laboratório.",
   },
   recap: [
     "Tudo o que vem na requisição é controlado por quem a enviou, inclusive cabeçalho e cookie.",
