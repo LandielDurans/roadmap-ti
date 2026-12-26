@@ -6,6 +6,7 @@ import { dirname, Files, type Fs, type Inode } from "./fs";
 import { makeKey, publicLine } from "./keys";
 import { PACKAGES, type Pkg } from "./packages";
 import type { System } from "./system";
+import { ZONES } from "./time";
 import { unitFiles } from "./units";
 
 /** Terça-feira, 10 de março de 2026, 14:32:05 UTC. */
@@ -342,10 +343,10 @@ const TEXT: Record<string, string> = {
   "/boot/grub/grub.cfg": GRUB_CFG,
   "/usr/share/common-licenses/GPL-3":
     "                    GNU GENERAL PUBLIC LICENSE\n                       Version 3, 29 June 2007\n",
-  "/usr/share/zoneinfo/Etc/UTC": "TZif2",
-  "/usr/share/zoneinfo/America/Sao_Paulo": "TZif2",
-  "/usr/share/zoneinfo/America/New_York": "TZif2",
-  "/usr/share/zoneinfo/Europe/Lisbon": "TZif2",
+  // O arquivo guarda o nome do fuso: copiado para o /etc/localtime, ele continua valendo.
+  ...Object.fromEntries(
+    ZONES.map((z) => [`/usr/share/zoneinfo/${z}`, `TZif2${"\0".repeat(15)}${z}\n`]),
+  ),
 };
 const DIRS: [string, number, string?, string?][] = [
   ["/boot/grub", 0o755],
@@ -420,7 +421,8 @@ const SPECIAL: Record<string, [number, string]> = {
   "/usr/bin/crontab": [0o2755, "crontab"],
   "/usr/bin/ssh-agent": [0o2755, "_ssh"],
 };
-const EXTRA_BINS: [string, number, string][] = [
+/** Fora do PATH ou sem comando no simulador. O pacote de cada um está em `EXTRA_PATHS`. */
+export const EXTRA_BINS: [string, number, string][] = [
   ["/usr/lib/openssh/ssh-keysign", 0o4755, "root"],
   ["/usr/lib/dbus-1.0/dbus-daemon-launch-helper", 0o4754, "messagebus"],
   ["/usr/lib/openssh/sftp-server", 0o755, "root"],
@@ -526,6 +528,9 @@ export function builder(fs: Fs): Builder {
   return b;
 }
 
+/** Programas que são link para outro do mesmo pacote e mudam de papel pelo nome. */
+const ALIASES: Record<string, string> = { sudoedit: "sudo" };
+
 /** Programas de um pacote: cada arquivo guarda o nome do comando que ele executa. */
 export function installFiles(b: Builder, p: Pkg, at: number) {
   for (const [dir, list] of [
@@ -534,6 +539,12 @@ export function installFiles(b: Builder, p: Pkg, at: number) {
   ] as const)
     for (const name of list) {
       const path = `${dir}/${name}`;
+      const real = ALIASES[name];
+      if (real) {
+        const n = b.link(path, real);
+        n.mtime = n.ctime = n.atime = at;
+        continue;
+      }
       const [mode, group] = SPECIAL[path] ?? [0o755, "root"];
       const n = b.put(path, elf(name), mode, "root", group, at);
       n.size = 14_000 + Math.floor(rng(seedOf(name))() * 220_000);
