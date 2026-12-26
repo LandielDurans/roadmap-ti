@@ -488,7 +488,7 @@ def _quebradas(p):
             regras.add("produto")
         elif i.get("preco") != _CAT[produto]:
             regras.add("preco")
-        if type(q) not in (int, float) or q != int(q) or not 1 <= q <= 10:
+        if type(q) not in (int, float) or not 1 <= q <= 10 or q != int(q):
             regras.add("quantidade")
     c = list(p.get("cupons", []))
     if any(x not in _CUP for x in c):
@@ -840,7 +840,7 @@ rever em:
       {
         name: "A troca do número no endereço está entre elas",
         must: [
-          "troc|mud(?:a|ar|ando|ou) o n|adivinh|sequ[êe]nci|sequencial|enumer|percorr|varr|chut|incrementa|som(?:a|ar|ando) um|pr[óo]ximo n|digit(?:a|ar|ando|ou)\\b|\\b(?!1043|20\\d\\d)\\d{4}\\b|(?:outr[oa]s?|qualquer|v[áa]rios|todos os) (?:n[úu]mero|pedido|entrega|c[óo]digo)",
+          "troc|(?:mud|alter|modific|substitu|mex)\\w*[^\\n]{0,20}(?:n[úu]mero|d[íi]gito|1043)|adivinh|sequ[êe]nci|sequencial|enumer|percorr|varr|chut|incrementa|som(?:a|ar|ando) um|pr[óo]ximo n|digit(?:a|ar|ando|ou)\\b|\\b(?!1043|20\\d\\d)\\d{4}\\b|(?:outr[oa]s?|qualquer|v[áa]rios|todos os) (?:n[úu]mero|pedido|entrega|c[óo]digo)",
         ],
         fix: "Quem abre `/entrega/1043` consegue tentar 1044. Escreva o que essa pessoa vê.",
       },

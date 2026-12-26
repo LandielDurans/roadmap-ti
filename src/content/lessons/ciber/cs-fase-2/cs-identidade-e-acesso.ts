@@ -24,7 +24,7 @@ const chavesDe = (conta: string) =>
   `grep -v '^ *#' /home/${conta}/.ssh/authorized_keys 2>/dev/null`;
 /** Os comandos marcados para as 2h em nome de `copia`, onde o cron lê. Nome com ponto em `cron.d` é ignorado. */
 const AS_DUAS = '!/^ *#/ && $1 ~ /^0+$/ && $2 ~ /^0?2$/ && $3 $4 $5 == "***"';
-const AGENDA_DE_COPIA = `{ crontab -l -u copia 2>/dev/null | awk '${AS_DUAS} { $1 = $2 = $3 = $4 = $5 = ""; print }'; awk '${AS_DUAS} && $6 == "copia" { $1 = $2 = $3 = $4 = $5 = $6 = ""; print }' /etc/crontab $(find /etc/cron.d -type f | grep -E '/[A-Za-z0-9_-]+$'); }`;
+const AGENDA_DE_COPIA = `{ find /var/spool/cron/crontabs/copia -user copia -exec cat {} + 2>/dev/null | awk '${AS_DUAS} { $1 = $2 = $3 = $4 = $5 = ""; print }'; awk '${AS_DUAS} && $6 == "copia" { $1 = $2 = $3 = $4 = $5 = $6 = ""; print }' /etc/crontab $(find /etc/cron.d -type f -user root ! -perm /022 | grep -E '/[A-Za-z0-9_-]+$'); }`;
 const [, BLOCO_CAIO = ""] = CHAVE_CAIO.split(" ");
 const [, BLOCO_BIA = ""] = CHAVE_BIA.split(" ");
 
@@ -737,7 +737,7 @@ estagio2,pessoa,recepcao,desligado,bia,2025-12-19`,
       },
       {
         name: "A cópia das 2h saiu da agenda do Caio e roda pela conta `copia`",
-        check: `! crontab -l -u caio 2>/dev/null | grep -v '^ *#' | grep -q copiar && ${AGENDA_DE_COPIA} > /tmp/agenda && rm -f /srv/copias/agenda.csv; runuser -u copia -- sh /tmp/agenda; [ -s /srv/copias/agenda.csv ]`,
+        check: `! crontab -l -u caio 2>/dev/null | grep -v '^ *#' | grep -q copiar && { rm -f /tmp/agenda /srv/copias/agenda.csv; ${AGENDA_DE_COPIA} > /tmp/agenda; runuser -u copia -- sh /tmp/agenda; [ -s /srv/copias/agenda.csv ]; }`,
         hint: "`sudo crontab -l -u caio` mostra a linha. `sudo crontab -u copia -` grava na agenda da outra conta o que receber pela entrada. Em `/etc/cron.d`, a linha leva o nome da conta depois do horário, e arquivo com ponto no nome é ignorado.",
       },
     ],
