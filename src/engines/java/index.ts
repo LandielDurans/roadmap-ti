@@ -8,7 +8,7 @@ import type {
 } from "@/application/practice/runner";
 import type { CodeTest } from "@/domain/lesson";
 import { Attr } from "./attr";
-import { findMethod, resetLambdaNames, setAttr, setNatives } from "./codegen";
+import { checked, findMethod, resetLambdaNames, setAttr, setNatives } from "./codegen";
 import { explain } from "./explain";
 import { flowClass } from "./flow";
 import { NATIVES, userFrames } from "./natives";
@@ -158,7 +158,10 @@ function testMethod(p: Program, expr: string): MethodSym {
   try {
     const ms = addMethods(p.host, src, log);
     stop();
-    for (const m of ms) p.attr.attribMethod(m);
+    for (const m of ms) {
+      checked(m);
+      p.attr.attribMethod(m);
+    }
     stop();
     p.attr.closeCaptures();
     return ms.at(-1) as MethodSym;
@@ -294,6 +297,7 @@ function launcher(p: Program): { m: MethodSym; args: Value[] } | null {
   p.attr.log = log;
   const [m] = addMethods(main.owner, src, log);
   if (!m) return null;
+  checked(m);
   p.attr.attribMethod(m);
   p.attr.log = old;
   return { m, args: [] };
