@@ -63,9 +63,13 @@ export class Preprocessor {
     return this.run(lex(text, from));
   }
 
-  /** Declarações de um cabeçalho do motor, com as macros dele. */
+  /** Declarações de um cabeçalho do motor. As macros da pessoa vêm depois do `#include`. */
   system(toks: Tok[]): Tok[] {
-    return this.run(toks);
+    const { macros } = this;
+    this.macros = new Map();
+    const out = this.run(toks);
+    this.macros = macros;
+    return out;
   }
 
   private run(toks: Tok[]): Tok[] {
