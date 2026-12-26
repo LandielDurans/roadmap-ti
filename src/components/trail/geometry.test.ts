@@ -36,7 +36,25 @@ const cases = AREAS.flatMap((area) => {
 
 /** Pontos por onde o fio passa, com a chegada de cada trecho. */
 const knots = (p: Path) => [p.from, ...p.steps.map((s) => s.to)];
-const boxesOf = (layout: TrailLayout) => [...layout.cards.entries()];
+/** Cartões que a linha atravessa. */
+const crossed = (layout: TrailLayout, path: Path) => {
+  // `samplePath` só dá as pontas dos trechos retos, e é no meio deles que a linha cruzaria um cartão.
+  const points = samplePath(path, 24).flatMap((p, i, all) => {
+    const q = all[i + 1] ?? p;
+    return [p, { x: (p.x + q.x) / 2, y: (p.y + q.y) / 2 }];
+  });
+  return [...layout.cards]
+    .filter(([, box]) =>
+      points.some(
+        (p) =>
+          p.x > box.x + 1 &&
+          p.x < box.x + layout.card - 1 &&
+          p.y > box.top + 1 &&
+          p.y < box.top + box.height - 1,
+      ),
+    )
+    .map(([topic]) => topic);
+};
 
 describe.each(cases)("trilha de $name", ({ trail, layout }) => {
   it("cartões da mesma etapa não se cobrem, e os vãos somam a posição", () => {
@@ -72,17 +90,17 @@ describe.each(cases)("trilha de $name", ({ trail, layout }) => {
 
   it("nenhum fio passa por cima de um cartão: ele corre nos vãos ou na marca", () => {
     const over = layout.threads.flatMap(({ id, path }) =>
-      samplePath(path, 24).flatMap((p) =>
-        boxesOf(layout)
-          .filter(
-            ([, box]) =>
-              p.x > box.x + 1 &&
-              p.x < box.x + layout.card - 1 &&
-              p.y > box.top + 1 &&
-              p.y < box.top + box.height - 1,
-          )
-          .map(([topic]) => `${id} sobre ${topic}`),
-      ),
+      crossed(layout, path).map((topic) => `${id} sobre ${topic}`),
+    );
+    expect(over).toEqual([]);
+  });
+
+  it("nenhuma ligação risca um cartão, por mais etapas que ela atravesse", () => {
+    const over = [...trail.nodes.keys()].flatMap((to) =>
+      (trail.before.get(to) ?? []).flatMap((from) => {
+        const path = linkPath(layout, { from, to });
+        return path ? crossed(layout, path).map((c) => `${from} até ${to} sobre ${c}`) : [from];
+      }),
     );
     expect(over).toEqual([]);
   });
