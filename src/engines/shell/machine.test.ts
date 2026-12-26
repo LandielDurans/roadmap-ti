@@ -311,3 +311,33 @@ describe("manual", () => {
     expect([...new Set(names)].filter((n) => !known(n))).toEqual([]);
   });
 });
+
+// Não há dash nesta máquina para comparar: o esperado vem do comportamento documentado do pacote do Ubuntu.
+describe("sh é o dash, como no Debian e no Ubuntu", () => {
+  const sh = (src: string) => {
+    const r = createMachine({}).exec(`sh -c '${src}'`);
+    return `${r.stdout}${r.stderr}`;
+  };
+  it("não tem as extensões do bash", () => {
+    expect(sh("[[ a == a ]]")).toBe("sh: 1: [[: not found\n");
+    expect(sh("source /etc/profile")).toBe("sh: 1: source: not found\n");
+    expect(sh("a=(1 2)")).toBe('sh: 1: Syntax error: "(" unexpected\n');
+    expect(sh('echo {1..3} "$UID$RANDOM"')).toBe("{1..3} \n");
+    expect(sh("[ a == a ]")).toBe("sh: 1: [: a: unexpected operator\n");
+    expect(sh("cat <<< oi")).toBe("sh: 1: Syntax error: redirection unexpected\n");
+  });
+  it("tem as próprias mensagens", () => {
+    expect(sh("naotem")).toBe("sh: 1: naotem: not found\n");
+    expect(sh("echo x > /root/a")).toBe("sh: 1: cannot create /root/a: Permission denied\n");
+    expect(sh("cat < naotem")).toBe("sh: 1: cannot open naotem: No such file\n");
+    expect(sh("cd /naotem")).toBe("sh: 1: cd: can\x27t cd to /naotem\n");
+    expect(sh("if true; echo a; fi")).toBe(
+      'sh: 1: Syntax error: "fi" unexpected (expecting "then")\n',
+    );
+  });
+  it("roda o que é POSIX igual", () => {
+    expect(sh('i=0; while [ $i -lt 2 ]; do i=$((i+1)); done; f() { echo "$1"; }; f $i')).toBe(
+      "2\n",
+    );
+  });
+});

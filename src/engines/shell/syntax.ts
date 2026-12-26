@@ -88,6 +88,8 @@ export class Incomplete extends Error {
     readonly line: number,
     /** Aspas ou parêntese que ficou aberto. */
     readonly open?: string,
+    /** Palavra que fecharia o comando. */
+    readonly want?: string,
   ) {
     super("incomplete");
   }
@@ -96,6 +98,9 @@ export class SyntaxFail extends Error {
   constructor(
     message: string,
     readonly line: number,
+    /** O símbolo que sobrou e o que era esperado no lugar, para a mensagem do dash. */
+    readonly token?: string,
+    readonly want?: string,
   ) {
     super(message);
   }
@@ -106,6 +111,8 @@ export class NotHere extends Error {}
 const NAME = /[A-Za-z_][A-Za-z0-9_]*/y;
 const SPECIAL = "@*#?-$!0123456789";
 const RESERVED = new Set(["then", "do", "done", "fi", "elif", "else", "esac", "}", "in"]);
+/** Palavras reservadas do bash que, no `sh` do Debian e do Ubuntu (dash), são comandos comuns. */
+const BASH_ONLY = new Set(["[[", "function", "select", "coproc", "time"]);
 const DECL = new Set(["declare", "typeset", "local", "export", "readonly"]);
 const REDIR = /(\d*)(<<<|<<-|<<|<&|<>|<|>>|>&|>\||>|&>>|&>)/y;
 const UNARY = /^-[abcdefghknoprstuvwxzGLNORS]$/;
@@ -136,8 +143,11 @@ export class Parser {
     readonly firstLine = 1,
     readonly aliases?: (name: string) => string | undefined,
     private readonly extglob: () => boolean = () => true,
+    /** Só o que o POSIX tem: é assim que o `sh` lê. */
+    private readonly dash = false,
   ) {}
   private inCond = false;
+  private want?: string;
 
   get line(): number {
     return this.lineAt(this.pos);
@@ -194,7 +204,18 @@ export class Parser {
       h.redir.body = h.quoted
         ? { parts: [{ t: "sq", s: text }], raw: text }
         : {
-            parts: [{ t: "dq", parts: new Parser(text, this.firstLine).heredocParts() }],
+            parts: [
+              {
+                t: "dq",
+                parts: new Parser(
+                  text,
+                  this.firstLine,
+                  undefined,
+                  undefined,
+                  this.dash,
+                ).heredocParts(),
+              },
+            ],
             raw: text,
           };
     }
@@ -226,17 +247,19 @@ export class Parser {
   private token(): string {
     this.blank();
     if (this.pos >= this.src.length) return "";
-    const m = /^(\n|;;&|;;|;&|&&|\|\||\|&|&>>|&>|<<<|<<|>>|[;&|()<>])/.exec(
-      this.src.slice(this.pos),
-    );
+    const m = (
+      this.dash
+        ? /^(\n|;;|&&|\|\||<<|>>|[;&|()<>])/
+        : /^(\n|;;&|;;|;&|&&|\|\||\|&|&>>|&>|<<<|<<|>>|[;&|()<>])/
+    ).exec(this.src.slice(this.pos));
     if (m) return m[0] === "\n" ? "newline" : m[0];
     return /^[^\s;&|()<>]+/.exec(this.src.slice(this.pos))?.[0] ?? "";
   }
   private unexpected(): never {
     const t = this.token();
     if (t === "" || (t === "newline" && this.pos >= this.src.length))
-      throw new Incomplete(this.line);
-    throw new SyntaxFail(`syntax error near unexpected token \`${t}'`, this.line);
+      throw new Incomplete(this.line, undefined, this.want);
+    throw new SyntaxFail(`syntax error near unexpected token \`${t}'`, this.line, t, this.want);
   }
 
   /** Palavra reservada na posição atual, sem consumir. */
@@ -245,26 +268,32 @@ export class Parser {
     const m = /^(?:[a-z]+|[{}!]|\[\[)(?=[\s;&|()<>]|$)/.exec(
       this.src.slice(this.pos, this.pos + 12),
     );
-    return m?.[0] ?? "";
+    return m && !(this.dash && BASH_ONLY.has(m[0])) ? m[0] : "";
   }
   private expect(word: string) {
     this.newlines();
+    this.want = word;
     if (this.reserved() !== word) this.unexpected();
+    this.want = undefined;
     this.pos += word.length;
   }
   /** Lista de comandos até uma destas palavras (que não é consumida) ou símbolos. */
   private body(ends: readonly string[], allowEmpty = false): List {
     const list: List = [];
+    const want = ends.includes("esac") ? ";;" : ends[ends.length - 1];
     for (;;) {
       this.newlines();
-      if (this.pos >= this.src.length) throw new Incomplete(this.line);
+      this.want = want;
+      if (this.pos >= this.src.length) throw new Incomplete(this.line, undefined, want);
       const r = this.reserved();
       if (ends.includes(r) || ends.some((e) => /^\W/.test(e) && e !== "}" && this.at(e))) {
         if (list.length === 0 && !allowEmpty) this.unexpected();
         return list;
       }
       if (RESERVED.has(r) && r !== "in") this.unexpected();
+      this.want = undefined;
       list.push(this.andOr());
+      this.want = want;
       this.blank();
       if (this.at(";;") || this.at(";&")) {
         if (ends.includes(";;")) continue;
@@ -292,7 +321,12 @@ export class Parser {
       rest.push({ op, pipe: this.pipeline() });
     }
     const src = this.src.slice(start, this.pos).trim();
-    return { first, rest, bg: this.ch === "&" && !this.at("&&") && !this.at("&>"), src };
+    return {
+      first,
+      rest,
+      bg: this.ch === "&" && !this.at("&&") && (this.dash || !this.at("&>")),
+      src,
+    };
   }
 
   private pipeline(): Pipeline {
@@ -316,8 +350,9 @@ export class Parser {
     for (;;) {
       this.blank();
       if (this.ch !== "|" || this.at("||")) break;
-      both.push(this.at("|&"));
-      this.pos += this.at("|&") ? 2 : 1;
+      const err = !this.dash && this.at("|&");
+      both.push(err);
+      this.pos += err ? 2 : 1;
       this.newlines();
       if (this.pos >= this.src.length) throw new Incomplete(this.line);
       cmds.push(this.command());
@@ -338,7 +373,7 @@ export class Parser {
         n.redirs.push(d);
       }
     };
-    if (this.at("((")) {
+    if (!this.dash && this.at("((")) {
       const save = this.pos;
       this.pos += 2;
       const expr = this.arithUntil("))");
@@ -390,6 +425,8 @@ export class Parser {
         case "select": {
           this.pos += r.length;
           this.blank();
+          if (this.dash && !/[A-Za-z_]/.test(this.ch))
+            throw new SyntaxFail("Bad for loop variable", this.line);
           if (r === "for" && this.at("((")) {
             this.pos += 2;
             const init = this.arithUntil(";");
@@ -567,7 +604,7 @@ export class Parser {
 
   private assign(): Assign | undefined {
     const m = /^([A-Za-z_][A-Za-z0-9_]*)(\[|\+?=)/.exec(this.src.slice(this.pos, this.pos + 200));
-    if (!m?.[1]) return undefined;
+    if (!m?.[1] || (this.dash && m[2] !== "=")) return undefined;
     const save = this.pos;
     this.pos += m[1].length;
     let index: Word | undefined;
@@ -582,6 +619,7 @@ export class Parser {
       return undefined;
     }
     this.pos += append ? 2 : 1;
+    if (this.ch === "(" && this.dash) this.unexpected();
     if (this.ch === "(" && !index) {
       this.pos++;
       const array: { index?: Word; value: Word }[] = [];
@@ -616,6 +654,9 @@ export class Parser {
     const m = REDIR.exec(this.src);
     if (!m) return undefined;
     const op = m[2] as string;
+    if (this.dash && op.startsWith("&")) return undefined;
+    if (this.dash && op === "<<<")
+      throw new SyntaxFail("syntax error near unexpected token `<'", this.line, "redirection");
     // `<(` e `>(` são substituição de processo.
     if (m[1] === "" && (op === "<" || op === ">") && this.src[this.pos + 1] === "(")
       return undefined;
@@ -741,6 +782,10 @@ export class Parser {
       if (/[\s;&|]/.test(c)) break;
       if (c === "<" || c === ">") {
         if (this.src[this.pos + 1] !== "(") break;
+        if (this.dash) {
+          this.pos++;
+          this.unexpected();
+        }
         this.pos += 2;
         const body = this.body([")"]);
         this.pos++;
@@ -830,7 +875,7 @@ export class Parser {
     while (end < this.src.length && this.src[end] !== "`") end += this.src[end] === "\\" ? 2 : 1;
     if (end >= this.src.length) throw new Incomplete(this.line, "`");
     const inner = this.src.slice(this.pos + 1, end).replace(/\\([$`\\])/g, "$1");
-    parts.push({ t: "cmd", body: parseAll(inner, this.line) });
+    parts.push({ t: "cmd", body: parseAll(inner, this.line, this.dash) });
     this.pos = end + 1;
   }
 
@@ -858,6 +903,9 @@ export class Parser {
       }
       this.pos++;
       parts.push({ t: "cmd", body });
+    } else if (this.dash && /["'[]/.test(n)) {
+      push(parts, "$");
+      this.pos++;
     } else if (n === "[") {
       this.pos += 2;
       const expr = this.until("]");
@@ -889,6 +937,7 @@ export class Parser {
     this.pos += 2;
     const p: ParamPart = { t: "param", name: "" };
     const bad = (): never => {
+      if (this.dash) throw new SyntaxFail("Bad substitution", this.line);
       const end = this.src.indexOf("}", start);
       throw new SyntaxFail(
         `${this.src.slice(start, end < 0 ? undefined : end + 1)}: bad substitution`,
@@ -909,6 +958,11 @@ export class Parser {
     }
     p.name = m[0];
     this.pos += m[0].length;
+    if (
+      this.dash &&
+      (p.pre === "indirect" || /^(\[|:(?![-=?+])|[/^,@])/.test(this.src.slice(this.pos)))
+    )
+      return bad();
     if (this.ch === "[") {
       this.pos++;
       p.index = this.until("]");
@@ -1007,8 +1061,8 @@ function push(parts: Part[], s: string) {
   else parts.push({ t: "lit", s });
 }
 
-export function parseAll(src: string, line = 1): List {
-  const p = new Parser(src, line);
+export function parseAll(src: string, line = 1, dash = false): List {
+  const p = new Parser(src, line, undefined, undefined, dash);
   const out: List = [];
   for (let l = p.next(); l; l = p.next()) out.push(...l);
   return out;
