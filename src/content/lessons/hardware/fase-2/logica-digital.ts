@@ -533,10 +533,10 @@ print(soma8(127, 1))
             title: "Um toque, uma troca",
             level: "pratica",
             prompt:
-              "Um botão deve trocar o LED uma vez por toque, por mais tempo que fique apertado. A entrada, já sem trepidação, vale 1 com o botão apertado, e a máquina a lê em cada pulso de clock. Complete a saída e as transições. Os estados são:\n- `A`: apagado, botão solto.\n- `B`: acabou de acender, botão ainda apertado.\n- `C`: aceso, botão solto.\n- `D`: acabou de apagar, botão ainda apertado.",
+              "Um botão deve trocar o LED uma vez por toque, por mais tempo que fique apertado. A entrada, já sem trepidação, vale 1 com o botão apertado, e a máquina a lê em cada pulso de clock. Complete a tabela: a saída e o próximo estado para cada valor da entrada. Os estados são:\n- `A`: apagado, botão solto.\n- `B`: acabou de acender, botão ainda apertado.\n- `C`: aceso, botão solto.\n- `D`: acabou de apagar, botão ainda apertado.",
             lang: "texto",
             template:
-              "        LED  solto  apertado\nestado        (0)      (1)\n  A      0     A       {{1}}\n  B      {{2}}     {{3}}       {{4}}\n  C      1     {{5}}       {{6}}\n  D      0     {{7}}       {{8}}",
+              "estado A, LED 0\n  solto    -> A\n  apertado -> {{1}}\n\nestado B, LED {{2}}\n  solto    -> {{3}}\n  apertado -> {{4}}\n\nestado C, LED 1\n  solto    -> {{5}}\n  apertado -> {{6}}\n\nestado D, LED 0\n  solto    -> {{7}}\n  apertado -> {{8}}",
             blanks: [
               { accept: ["B"], ignoreCase: true },
               { accept: ["1"] },
