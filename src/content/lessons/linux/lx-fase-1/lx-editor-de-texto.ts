@@ -537,7 +537,7 @@ export const lesson: Lesson = {
         },
         {
           k: "texto",
-          text: "Muitas vezes quem abre o editor é outro programa. `crontab -e`, `git commit` e `sudoedit` olham duas variáveis de ambiente, nesta ordem: `VISUAL` e depois `EDITOR`. A primeira que existir decide. O `git` ainda olha antes o próprio ajuste, `core.editor`, e o `sudoedit`, a variável `SUDO_EDITOR`. Você define as duas no `~/.bashrc`, que o Bash lê a cada terminal novo: `export EDITOR=nano`.",
+          text: "Muitas vezes quem abre o editor é outro programa. `crontab -e`, `git commit` e `sudoedit` olham duas variáveis de ambiente, nesta ordem: `VISUAL` e depois `EDITOR`. A primeira que existir decide. O `git` ainda olha antes o próprio ajuste, `core.editor`, e o `sudoedit`, a variável `SUDO_EDITOR`. `VISUAL` e `EDITOR` se definem no `~/.bashrc`, que o Bash lê a cada terminal novo: `export EDITOR=nano`.",
         },
         {
           k: "texto",
