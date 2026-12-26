@@ -641,8 +641,9 @@ const man: CommandFn = function* (c: Cmd): Co {
   }
   if (o.has("k") || o.has("f")) return yield* c.exec([o.has("k") ? "apropos" : "whatis", ...names]);
   let code = 0;
+  const section = o.rest.find((a) => /^[1-8]$/.test(a));
   for (const n of names) {
-    const text = manual(n);
+    const text = manual(n, section);
     if (!text) {
       c.err(`No manual entry for ${n}\n`);
       code = 16;
@@ -667,7 +668,7 @@ const whatis: CommandFn = (c: Cmd) => {
       c.err(`${w}: nothing appropriate.\n`);
       code = 16;
     }
-    for (const [n, d] of hits) c.say(`${pad(`${n} (1)`, 20)} - ${d}`);
+    for (const [n, d, s] of hits) c.say(`${pad(`${n} (${s})`, 20)} - ${d}`);
   }
   return code;
 };

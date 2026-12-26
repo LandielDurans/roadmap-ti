@@ -844,7 +844,15 @@ export function serve(
             ["Location", `http://${r.host}${r.port === 80 ? "" : `:${r.port}`}${u}/`],
           ]);
         for (const i of get("index")?.args ?? ["index.html"])
-          if (files.exists(`${path}/${i}`)) return run(`${u}${i}`, hops + 1, code);
+          try {
+            files.stat(`${path}${i}`);
+            return run(`${u}${i}`, hops + 1, code);
+          } catch (e) {
+            if (!(e instanceof FsError)) throw e;
+            if (e.errno !== "EACCES") continue;
+            err(`"${path}${i}" is forbidden (13: Permission denied)`);
+            return fail(403);
+          }
         if (get("autoindex")?.args[0] === "on")
           return {
             ...page(200, extra()),
