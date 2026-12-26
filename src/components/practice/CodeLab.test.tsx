@@ -61,6 +61,28 @@ const good = (r: RunRequest): RunResult => ({
 });
 
 describe("CodeLab", () => {
+  it.each([
+    ["só a linguagem", "int dobro(int n);", undefined, "C"],
+    ["inclui a placa", '#include "fsk32.h"\nint main(void);', undefined, "C, placa simulada"],
+    ["placa no exercício", "int main(void);", { durationMs: 10 }, "C, placa simulada"],
+  ])("C: %s", (_, starter, board, label) => {
+    const e: CodeExercise = { ...exercise, runtime: "c", starter, board };
+    const { container } = render(
+      <CodeLab
+        exercise={e}
+        solved={false}
+        onSolved={vi.fn()}
+        draft={null}
+        onDraft={vi.fn()}
+        load={async () => ({ run: async (r) => good(r) })}
+      />,
+    );
+    expect(container.querySelector("[aria-label^='Código em']")).toHaveAttribute(
+      "aria-label",
+      `Código em ${label}`,
+    );
+  });
+
   it("mostra os avisos do compilador sem reprovar por causa deles", async () => {
     const user = userEvent.setup();
     const { onSolved } = setup((r) => ({

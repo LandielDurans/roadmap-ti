@@ -85,6 +85,8 @@ export class LimitSignal extends Error {
 export interface Trace {
   codes: Code[];
   pcs: number[];
+  /** Criada com `new` no código da pessoa, e não por uma classe do Java nem pela máquina virtual. */
+  own?: boolean;
 }
 const MAX_DEPTH = 20_000;
 const MAX_OBJECTS = 6_000_000;
