@@ -29,11 +29,10 @@ export function PinScope({
   const to = from + span;
   const x = (ms: number) => ((ms - from) / span) * W;
 
-  const inputs: PinTrace[] = board?.inputs ?? [];
-  const channels = [
-    ...inputs.map((t) => ({ t, input: true })),
-    ...pins.map((t) => ({ t, input: false })),
-  ];
+  // O motor já traz as entradas, com o nível real do pino (um pull-up começa em alto). O enunciado
+  // só diz quais são; o traço dele não serve, porque não conhece o nível de repouso.
+  const inputPins = new Set(board?.inputs?.map((i) => i.pin));
+  const channels = pins.map((t) => ({ t, input: inputPins.has(t.pin) }));
   const edge = (dir: 1 | -1) => () => {
     const ms = nextEdge(
       channels.map((c) => c.t),

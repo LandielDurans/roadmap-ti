@@ -31,7 +31,8 @@ import { type CType, isCharLike, MCU, PC, unqual } from "./types";
 const LIMIT = 240_000_000;
 /** Na placa o que corta é o fim da simulação. Isto só pega 12 s seguidos de conta sem pausa. */
 const BOARD_LIMIT = 200_000_000;
-const SLICE = 2_000_000;
+/** Ciclos entre uma olhada no relógio e outra. Maior que isto, um laço de `printf` segura a página. */
+const SLICE = 50_000;
 /** Pilha da placa: generosa para um microcontrolador, curta para recursão sem fim. */
 const BOARD_STACK = 64 << 10;
 const DEFAULT_BOARD: BoardSpec = { durationMs: 2000 };
