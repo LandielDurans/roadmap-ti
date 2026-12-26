@@ -22,7 +22,7 @@ O terminal simula um servidor Ubuntu inteiro dentro do navegador: arquivos com d
 
 ## O que ele garante
 
-- **Resposta igual à do Linux.** O `bash` e os utilitários GNU desta máquina são o juiz: 511 linhas (2.124 comandos) dão a mesma saída, a mesma mensagem de erro e o mesmo código de saída nos dois. O que não dá para comparar aqui (o que exige root, `systemctl`, `apt`, `ufw`, `sudo`) segue o formato do Ubuntu 24.04.
+- **Resposta igual à do Linux.** O `bash` e os utilitários GNU desta máquina são o juiz: 524 linhas (2.186 comandos) dão a mesma saída, a mesma mensagem de erro e o mesmo código de saída nos dois. O que não dá para comparar aqui (o que exige root, `systemctl`, `apt`, `ufw`, `sudo`) segue o formato do Ubuntu 24.04.
 - **Comando certo nunca é "errado".** O que existe no Linux e não foi simulado responde que não foi simulado, com uma sugestão, e isso não conta contra a pessoa.
 - **Conferir não muda nada.** Cada objetivo roda numa cópia da máquina.
 - **Sempre o mesmo resultado.** Relógio, PIDs, UUIDs e "aleatórios" partem do mesmo ponto toda vez.
@@ -168,7 +168,8 @@ ana@lab:~$ sudo -l -U bia /usr/bin/systemctl stop ssh; echo $?
 ```
 
 - **`sudo -l -U CONTA COMANDO` responde sobre a conta pedida,** e serve de objetivo: escreve o comando e sai com 0, ou não escreve nada e sai com 1. Só o root, ou quem pode tudo, pergunta por outra conta.
-- **`sudoedit` e `sudo -e` são o mesmo programa.** Os dois abrem o editor de `SUDO_EDITOR`, `VISUAL` ou `EDITOR`, nessa ordem. `crontab -e`, `visudo` e `systemctl edit` também seguem essas variáveis, e um script da aula serve de editor.
+- **`sudo ./script.sh` roda o arquivo da pasta atual.** Uma regra do `sudoers` traz sempre o caminho inteiro.
+- **`sudoedit` e `sudo -e` são o mesmo programa.** O editor roda com a conta de quem chamou, e o arquivo guarda o dono e o modo. Os dois abrem o editor de `SUDO_EDITOR`, `VISUAL` ou `EDITOR`, nessa ordem. `crontab -e`, `visudo` e `systemctl edit` também seguem essas variáveis, e um script da aula serve de editor.
 - **Conta vencida não entra.** Depois de `usermod -e 1 caio` ou `chage -E 0 caio`, o `ssh` recusa até a chave certa, e o `su` recusa até vindo do root. A conta que vence hoje já está vencida, em UTC. Trancar só a senha (`passwd -l`, `usermod -L`) não fecha a entrada por chave. O `runuser` não confere o vencimento, como no real.
 
 ## `ShellSetup`, campo a campo
@@ -184,7 +185,7 @@ Tudo é opcional: `setup: {}` é a máquina acima. Um setup inválido (caminho r
 | `users` | contas a mais: `name`, `uid`, `groups`, `shell` | os grupos que faltam são criados |
 | `processes` | programas já rodando: `pid`, `user`, `command`, `cpu`, `mem` | `cpu` e `mem` em %. O uso de CPU soma no `load average` |
 | `services` | serviços: `name`, `active`, `enabled`, `log` | veja abaixo |
-| `ports` | portas abertas: `proto`, `port`, `address`, `process`, `pid` | padrão de `address`: `0.0.0.0` |
+| `ports` | portas abertas: `proto`, `port`, `address`, `process`, `pid` | padrão de `address`: `0.0.0.0`. Sem `pid`, a porta é do processo ou do serviço com o nome de `process`; se não há nenhum, nasce um |
 
 **Dono e permissão padrão.** Dentro de `/home/NOME`, o dono é a conta; fora, `root`. Arquivos nascem 0644; em `/etc/sudoers*`, 0440; em `/etc/shadow`, 0640; em `/var/spool/cron/crontabs/`, 0600 e do dono da agenda. Script precisa de `mode: "0755"` para rodar com `./`.
 
@@ -208,7 +209,7 @@ Tudo é opcional: `setup: {}` é a máquina acima. Um setup inválido (caminho r
 
 Se um processo de `processes` tem o nome do serviço, ele vira o processo principal. As portas em que `process` é o nome do serviço abrem e fecham com ele.
 
-**Portas.** Uma porta declarada responde no `ss`, no `nc` e no `curl`. O corpo da resposta HTTP é `ok`, ou o arquivo `/srv/http/PORTA/index.html` se você criar. O processo do `pid` nasce sozinho se não estiver em `processes`.
+**Portas.** Uma porta declarada responde no `ss`, no `nc` e no `curl`. O corpo da resposta HTTP é `ok`, ou o arquivo `/srv/http/PORTA/index.html` se você criar. O processo do `pid` nasce sozinho se não estiver em `processes`. Dê o `pid` só quando ele importa para a aula.
 
 **Firewall já configurado.** `/etc/ufw/ufw.conf` com `ENABLED=yes` e `LOGLEVEL=low`, e as regras em `/etc/ufw/user.rules`, uma por linha: `### tuple ### allow tcp 22 0.0.0.0/0 any 0.0.0.0/0 in`.
 
@@ -291,7 +292,7 @@ São mais de 350 comandos, fora os internos do `bash`. As opções aceitas estã
 |---|---|
 | `ls dir tree stat file touch mkdir rmdir cp mv rm ln install mktemp truncate shred split dd` | `cp` e `mv` não fazem `--backup`. `tree -J` não |
 | `cat tac nl head tail less more cut paste sort uniq tr wc tee rev fold fmt column expand comm join shuf tsort seq numfmt` | `column` sem `--json` |
-| `grep egrep fgrep sed awk diff cmp patch xargs` | expressões básicas, estendidas e `-P`. O `awk` é o GNU `awk` |
+| `grep egrep fgrep sed awk diff cmp patch xargs` | expressões básicas, estendidas e `-P`. O `awk` é o GNU `awk`. `\t`, `\r` e `\x0d` valem no `sed` e no `awk`; no `grep` comum, `\t` é só um "t", com aviso: use `grep -P` ou `$'\t'` |
 | `find` | testes: `-name -iname -path -regex -type -size -empty -mtime -mmin -newer -perm -user -group -nouser -nogroup -links -inum -readable -writable -executable -maxdepth -mindepth -prune -xdev`. Ações: `-print -print0 -printf -ls -delete -exec -execdir -ok -quit` |
 | `tar gzip gunzip zcat bzip2 xz zip unzip` | os arquivos compactados abrem em qualquer Linux e os tamanhos são parecidos. `zip -e` não |
 | `md5sum sha1sum sha256sum sha512sum cksum base64 xxd od hexdump strings` | os resumos são reais |

@@ -15,6 +15,8 @@ interface Step {
   out?: Text;
   err?: Text;
   code?: number;
+  /** O comando abre o editor: grava este texto e sai. */
+  save?: string;
   /** O simulador deve dizer que não faz (o `vim`, por exemplo). */
   unsupported?: boolean;
 }
@@ -36,7 +38,14 @@ function play(c: Case) {
   };
   for (const s of c.steps ?? []) {
     const step = typeof s === "string" ? { run: s } : s;
-    const r = m.exec(step.run);
+    let r = m.exec(step.run);
+    if (step.save !== undefined) {
+      expect(m.mode(), `tela de: ${step.run}`).toBe("screen");
+      r = m.answer({ save: step.save });
+      // Se a gravação falha, o editor fica aberto com o erro.
+      expect(m.screen()?.note, `editor de: ${step.run}`).toBeUndefined();
+      expect(m.mode(), `depois do editor: ${step.run}`).toBe("prompt");
+    }
     expect(r.unsupported ?? false, `não simulado: ${step.run}`).toBe(step.unsupported ?? false);
     if (step.out !== undefined) same(step.run, "saída", r.stdout, step.out);
     if (step.err !== undefined) same(step.run, "erros", r.stderr, step.err);
@@ -73,6 +82,7 @@ suite("conferência de objetivo", [
     yes: [
       `${RESTART} | grep -q agenda`,
       "systemctl stop agenda; systemctl start agenda; curl -fs localhost:8080",
+      "systemctl restart agenda; sleep 2; systemctl is-active -q agenda && curl -fs localhost:8080",
       "for i in 1 2 3; do systemctl restart agenda; done; curl -fs localhost:8080",
     ],
     no: ["systemctl stop agenda; curl -fs localhost:8080"],
@@ -95,6 +105,44 @@ const NETPLAN = {
     "network:\n  version: 2\n  ethernets:\n    eth0:\n      addresses:\n        - 192.168.56.10/24\n      routes:\n        - to: default\n          via: 192.168.56.1\n      nameservers:\n        addresses: [192.168.56.1]\n",
   mode: "0600",
 };
+suite("preparação da aula", [
+  {
+    name: "porta sem `pid` ganha um processo, e não trava a máquina",
+    setup: {
+      ports: [
+        { proto: "tcp", port: 8400, process: "agente" },
+        { proto: "tcp", port: 8401, process: "agente" },
+        { proto: "udp", port: 514, process: "coletor" },
+      ],
+    },
+    steps: [
+      {
+        run: "sudo ss -Hltnp | grep -c 'agente\",pid=2000,'",
+        out: "2",
+      },
+      { run: "sudo ss -Hlunp 'sport = :514' | grep -c coletor", out: "1" },
+      { run: "sudo pkill agente; ss -Hltn | grep -c 840", out: "0" },
+    ],
+  },
+  {
+    name: "porta sem `pid` fica com o processo ou o serviço que tem o nome dela",
+    setup: {
+      processes: [{ pid: 2300, user: "nobody", command: "/usr/bin/agente --quieto" }],
+      services: [{ name: "loja", active: true, enabled: true }],
+      ports: [
+        { proto: "tcp", port: 8400, process: "agente" },
+        { proto: "tcp", port: 8080, process: "loja" },
+      ],
+    },
+    steps: [
+      { run: "sudo ss -Hltnp 'sport = :8400' | grep -o 'pid=[0-9]*'", out: "pid=2300" },
+      { run: "sudo systemctl stop loja; ss -Hltn 'sport = :8080'", out: "" },
+      { run: "ss -Hltn 'sport = :8400' | wc -l", out: "1" },
+    ],
+    yes: ["systemctl restart loja; sleep 1; ss -Hltn 'sport = :8080' | grep -q ."],
+  },
+]);
+
 suite("tarefas do cron na conferência", [
   {
     name: "sleep no check espera a tarefa do minuto terminar antes de seguir",
@@ -326,6 +374,64 @@ suite("sudo", [
         code: 1,
       },
       { run: "readlink /usr/bin/sudoedit", out: "sudo" },
+    ],
+  },
+  {
+    name: "sudoedit e sudo -e gravam o que foi escrito no nano, com o dono e o modo de antes",
+    setup: {
+      files: { "/etc/loja/site.conf": { content: "porta=80\n", mode: "0640", group: "adm" } },
+    },
+    steps: [
+      { run: "sudoedit /etc/loja/site.conf", save: "porta=81\n", err: "", code: 0 },
+      { run: "sudo cat /etc/loja/site.conf", out: "porta=81" },
+      { run: "stat -c '%U %G %a' /etc/loja/site.conf", out: "root adm 640" },
+      { run: "EDITOR=nano sudo -e /etc/loja/site.conf", save: "porta=82\n", err: "", code: 0 },
+      { run: "sudo cat /etc/loja/site.conf", out: "porta=82" },
+      { run: "sudoedit /etc/loja/nova.conf", save: "x=1\n", code: 0 },
+      { run: "stat -c '%U %G %a' /etc/loja/nova.conf; ls -A /var/tmp", out: "root root 644" },
+    ],
+  },
+  {
+    name: "crontab -e, visudo e systemctl edit gravam o que foi escrito no nano",
+    steps: [
+      { run: "crontab -e", save: "0 3 * * * /bin/true\n", code: 0 },
+      { run: "crontab -e", save: "0 4 * * * /bin/true\n", code: 0 },
+      { run: "crontab -l", out: "0 4 * * * /bin/true" },
+      { run: "sudo visudo -f /etc/sudoers.d/bia", save: "bia ALL=(ALL) ALL\n", code: 0 },
+      { run: "sudo cat /etc/sudoers.d/bia", out: "bia ALL=(ALL) ALL" },
+      { run: "sudo systemctl edit ssh", save: "[Service]\nNice=5\n", code: 0 },
+      { run: "systemctl cat ssh | tail -n 1", out: "Nice=5" },
+    ],
+  },
+  {
+    name: "sudo roda ./script e pasta/script a partir da pasta atual",
+    setup: {
+      users: [{ name: "bia", uid: 1001 }],
+      files: {
+        "/etc/sudoers.d/ana": FREE,
+        "/etc/sudoers.d/bia": {
+          content: "bia ALL=(root) NOPASSWD: /srv/x/s.sh\n",
+          mode: "0440",
+        },
+        "/srv/x/s.sh": { content: '#!/bin/sh\necho "$0 $(id -un) $PWD $*"\n', mode: "0755" },
+        "/srv/x/n.sh": "echo nunca\n",
+      },
+      cwd: "/srv/x",
+    },
+    steps: [
+      { run: "sudo ./s.sh a b", out: "./s.sh root /srv/x a b", err: "" },
+      { run: "sudo -u bia ./s.sh", out: "./s.sh bia /srv/x" },
+      { run: "cd ..; sudo x/s.sh; cd x", out: "x/s.sh root /srv" },
+      { run: "sudo -l ./s.sh", out: "./s.sh", code: 0 },
+      { run: "sudo ./n.sh", err: "sudo: ./n.sh: command not found", code: 1 },
+      { run: "sudo ./nada", err: "sudo: ./nada: command not found", code: 1 },
+      // Com a regra pelo caminho, vale o caminho da regra.
+      { run: "sudo -u bia sudo ./s.sh", out: "/srv/x/s.sh root /srv/x" },
+      { run: "sudo -u bia sudo -n -l ./n.sh", out: "", code: 1 },
+      {
+        run: "sudo journalctl -q -t sudo -o cat | grep -c 'USER=root ; COMMAND=./s.sh a b'",
+        out: "1",
+      },
     ],
   },
   {

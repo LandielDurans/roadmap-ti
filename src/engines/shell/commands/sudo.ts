@@ -230,6 +230,7 @@ function* sudoMain(c: Cmd, asEdit: boolean): Co {
   let argv = r.argv;
   let program = "";
   let shown = "";
+  let relative: string | undefined;
   if (has("e")) {
     program = "sudoedit";
     shown = argv.join(" ");
@@ -241,17 +242,20 @@ function* sudoMain(c: Cmd, asEdit: boolean): Co {
     shown = argv.slice(1).join(" ");
   } else if (!bare) {
     const name = argv[0] as string;
-    const at = name.includes("/")
-      ? files.look(name) && !files.isDir(name) && files.can(name, 1)
-        ? name.startsWith("/")
-          ? name
-          : files.find(name.startsWith("/") ? name : `${c.p.cwd}/${name}`).path
+    // Caminho relativo parte da pasta atual de quem chamou.
+    const from = `${c.p.cwd}/${dirname(name)}`;
+    const full = name.startsWith("/")
+      ? name
+      : name.includes("/")
+        ? `${files.isDir(from) ? files.real(from) : from}/${basename(name)}`.replace(/^\/+/, "/")
+        : undefined;
+    const at = full
+      ? files.look(full) && !files.isDir(full) && files.can(full, 1)
+        ? full
         : undefined
       : searchPath(files, path, name)[0];
     if (!at) {
-      const node = name.includes("/")
-        ? files.look(`${name.startsWith("/") ? "" : `${c.p.cwd}/`}${name}`)
-        : undefined;
+      const node = full ? files.look(full) : undefined;
       c.warn(`${name}: command not found`);
       if (node) return 1;
       if (/^(cd|alias|bg|export|fg|history|jobs|read|set|source|ulimit|umask|unset)$/.test(name)) {
@@ -263,12 +267,15 @@ function* sudoMain(c: Cmd, asEdit: boolean): Co {
     }
     program = at;
     shown = argv.slice(1).join(" ");
+    if (full && !name.startsWith("/")) relative = name;
   }
 
+  // `./x` aparece como foi digitado, a não ser que a regra que o libera traga o caminho inteiro.
+  const typed = () => (relative && !(verdict.allowed && verdict.byPath) ? relative : program);
   const log = (what: string) =>
     sys.log(
       "sudo",
-      `${me.name.padStart(8)} : ${what}TTY=${ttyName(c)} ; PWD=${c.p.cwd} ; USER=${target.name}${group ? ` ; GROUP=${group}` : ""} ; COMMAND=${has("l") && !program ? "list" : `${program}${shown ? ` ${shown}` : ""}`}`,
+      `${me.name.padStart(8)} : ${what}TTY=${ttyName(c)} ; PWD=${c.p.cwd} ; USER=${target.name}${group ? ` ; GROUP=${group}` : ""} ; COMMAND=${has("l") && !program ? "list" : `${typed()}${shown ? ` ${shown}` : ""}`}`,
       { uid: me.uid },
     );
   const verdict = judge(
@@ -312,17 +319,17 @@ function* sudoMain(c: Cmd, asEdit: boolean): Co {
     let ok = false;
     let wrong = 0;
     for (let i = 0; i < tries && !ok; i++) {
-      let typed: string | null;
+      let answer: string | null;
       if (has("S")) {
         c.err(prompt);
-        typed = (yield* c.line())?.replace(/\n$/, "") ?? null;
-      } else typed = yield* askTty(c, prompt);
-      if (typed === null) {
+        answer = (yield* c.line())?.replace(/\n$/, "") ?? null;
+      } else answer = yield* askTty(c, prompt);
+      if (answer === null) {
         if (i === 0) c.warn("no password was provided");
         c.warn("a password is required");
         return 1;
       }
-      ok = checkPassword(c, me, typed);
+      ok = checkPassword(c, me, answer);
       if (ok) break;
       wrong++;
       sys.log(
@@ -376,7 +383,7 @@ function* sudoMain(c: Cmd, asEdit: boolean): Co {
       // Com `-U`, quem é julgado é a outra pessoa.
       const run = { user: target, group, path: program, args: shown };
       if (!judge(rules, acc, about, acc.groupsOf(about), host, run).allowed) return 1;
-      c.say(`${program}${shown ? ` ${shown}` : ""}`);
+      c.say(`${relative ?? program}${shown ? ` ${shown}` : ""}`);
       return 0;
     }
     const list = rulesFor(rules, acc, about, acc.groupsOf(about), host);
@@ -404,7 +411,7 @@ function* sudoMain(c: Cmd, asEdit: boolean): Co {
   }
   if (!verdict.allowed) {
     c.err(
-      `Sorry, user ${me.name} is not allowed to execute '${program}${shown ? ` ${shown}` : ""}' as ${target.name}${group ? `:${group}` : ""} on ${host}.\n`,
+      `Sorry, user ${me.name} is not allowed to execute '${typed()}${shown ? ` ${shown}` : ""}' as ${target.name}${group ? `:${group}` : ""} on ${host}.\n`,
     );
     log("command not allowed ; ");
     return 1;
@@ -436,7 +443,7 @@ function* sudoMain(c: Cmd, asEdit: boolean): Co {
   if (has("i") && target.uid !== 0) env.set("PATH", USER_PATH);
   else env.set("PATH", path);
   env.set("MAIL", `/var/mail/${target.name}`);
-  env.set("SUDO_COMMAND", `${program}${shown ? ` ${shown}` : ""}`);
+  env.set("SUDO_COMMAND", `${typed()}${shown ? ` ${shown}` : ""}`);
   env.set("SUDO_USER", me.name);
   env.set("SUDO_UID", String(me.uid));
   env.set("SUDO_GID", String(me.gid));
@@ -456,8 +463,9 @@ function* sudoMain(c: Cmd, asEdit: boolean): Co {
     );
   session("opened");
   const code = yield* runAs(c, {
-    path: program,
-    argv,
+    // O script vê em `$0` o caminho com que foi chamado.
+    path: dir === undefined ? typed() : program,
+    argv: relative ? [typed(), ...argv.slice(1)] : argv,
     env,
     setup: (p) => {
       become(c, p, target, gid);
