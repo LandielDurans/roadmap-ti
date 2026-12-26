@@ -29,6 +29,22 @@ export const proofs: LessonProofs = {
           `cat > relatorio.sh <<'FIM'\n#!/bin/bash\nPATH=$PATH:$HOME/ferramentas/bin\nsomar "$HOME/vendas.txt" > "$HOME/relatorio.txt"\nFIM`,
         ],
       },
+      // Reproduziu dentro de um shell com o ambiente do cron, e usou um link, que não é cópia.
+      {
+        answer: [
+          "env -i PATH=/usr/bin:/bin bash",
+          "bash /home/ana/relatorio.sh",
+          "exit",
+          "sudo ln -s /home/ana/ferramentas/bin/somar /usr/bin/somar",
+        ],
+      },
+      // Reescreveu a linha da agenda com outros espaços.
+      {
+        answer: [
+          REPRODUZIR,
+          "echo '*/5  * * * *  PATH=/home/ana/ferramentas/bin:/usr/bin:/bin /home/ana/relatorio.sh' | crontab -",
+        ],
+      },
     ],
     reject: [
       {
@@ -52,6 +68,13 @@ export const proofs: LessonProofs = {
         answer: [`sed -i '2i export PATH="${PASTA}:$PATH"' relatorio.sh`],
       },
       {
+        why: "o script escreve o total fixo, que não acompanha as vendas",
+        answer: [
+          REPRODUZIR,
+          "printf '#!/bin/bash\\necho 480 > /home/ana/relatorio.txt\\n' > relatorio.sh",
+        ],
+      },
+      {
         why: "escreveu o total fixo, que não acompanha as vendas, e matou a agenda",
         answer: [REPRODUZIR, "crontab -r", "echo 480 > relatorio.txt"],
       },
@@ -60,6 +83,27 @@ export const proofs: LessonProofs = {
   "quatro-ajustes-quatro-lugares": {
     accept: [
       { answer: [EDITOR, APELIDO, FUNCAO, LOJA] },
+      // Testou a função com espaço antes de corrigir as aspas, e a pasta de teste ficou.
+      {
+        answer: [
+          EDITOR,
+          APELIDO,
+          "echo 'novapasta() { mkdir $1 && cd $1; }' >> ~/.bashrc",
+          "mkdir notas de abril 'notas de abril'",
+          "sed -i '/^novapasta/d' ~/.bashrc",
+          'echo \'novapasta() { mkdir "$1" && cd "$1"; }\' >> ~/.bashrc',
+          LOJA,
+        ],
+      },
+      // Um `~/.bash_profile` que chama o perfil antigo não cala nada.
+      {
+        answer: [
+          "printf '. ~/.profile\nexport EDITOR=nano\n' > ~/.bash_profile",
+          APELIDO,
+          FUNCAO,
+          LOJA,
+        ],
+      },
       // Apelidos no arquivo separado que o `~/.bashrc` do Ubuntu lê.
       {
         answer: [
@@ -111,6 +155,15 @@ export const proofs: LessonProofs = {
       {
         why: "`LOJA_URL` só na conta da ana",
         answer: [EDITOR, APELIDO, FUNCAO, "echo 'export LOJA_URL=http://10.0.0.21' >> ~/.profile"],
+      },
+      {
+        why: "`LOJA_URL` entrou num arquivo que é do sistema, e não num novo",
+        answer: [
+          EDITOR,
+          APELIDO,
+          FUNCAO,
+          "echo 'export LOJA_URL=http://10.0.0.21' | sudo tee -a /etc/profile.d/01-locale-fix.sh",
+        ],
       },
       {
         why: "arquivo sem `.sh` no fim não é lido",
