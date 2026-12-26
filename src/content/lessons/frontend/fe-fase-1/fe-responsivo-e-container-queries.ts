@@ -753,7 +753,7 @@ th:first-child {
     level: "desafio",
     title: "Um cartão, quatro lugares",
     prompt:
-      "O mesmo cartão aparece no destaque, na grade e na barra lateral, sempre dentro de uma `.vaga`. Só com CSS: quando a vaga tem mais de 30rem, a foto fica à esquerda do texto; quando tem menos, fica em cima. O título desliza com a largura da vaga, de 1,25rem até no máximo 2,25rem. Na página, a `.lateral` vai para a direita do `.conteudo`, com 16rem, a partir de 60rem de janela, e fica embaixo antes disso. Em 320 px nada vaza e nada some. Puxe a prévia de estreita a larga para ver tudo mudar.",
+      "O mesmo cartão aparece no destaque, na grade e na barra lateral, sempre dentro de uma `.vaga`. Só com CSS: quando a vaga tem mais de 30rem, a foto fica à esquerda do texto; quando tem menos, fica em cima. O título desliza com a largura da vaga, de 1,25rem até no máximo 2,25rem. Na página, a `.lateral` vai para a direita do `.conteudo`, com 16rem, a partir de 60rem de janela, e fica embaixo antes disso. Em 320 px nada vaza e nada some. Alterne a prévia entre `Celular`, `Tablet` e `Computador` para ver tudo mudar.",
     editable: ["css"],
     starter: {
       html: LUGARES_HTML,
