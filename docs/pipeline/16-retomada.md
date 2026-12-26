@@ -4,7 +4,8 @@ situacao: rascunho
 
 # Retomada: aulas interativas e Linux
 
-Pausado em 2026-12-25. Tudo está em commits locais; nada foi enviado ao GitHub.
+Pausado em 2026-12-25. `feature/aulas-interativas` está no GitHub, sem PR. `feature/motor-java` e
+`feature/motor-terminal` ficam só locais até serem terminadas.
 
 ## Pronto e integrado em `feature/aulas-interativas`
 
@@ -61,4 +62,4 @@ Aulas completas: 6 de 410 tópicos (`fe-como-usar-este-roadmap`, `fe-layout-flex
 
 ## Depende de decisão
 
-Enviar ao GitHub, abrir PR para `develop` e `main`, e fechar a versão 2.1.0.
+Abrir PR para `develop` e `main`, e fechar a versão 2.1.0.
