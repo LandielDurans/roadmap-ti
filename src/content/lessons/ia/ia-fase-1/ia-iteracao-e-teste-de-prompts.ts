@@ -401,7 +401,7 @@ print(separar({
         {
           k: "codigo",
           lang: "texto",
-          title: "historico.txt, com números de exemplo",
+          title: "historico.txt (exemplo)",
           code: "v4, 8 de março, modelo: o nome do que você usou\nmudou: a data de hoje entrou na segunda linha\nmotivo: amanhã caía no dia errado em 2 de 12 casos\najuste: 11 firmes, 1 oscila (antes: 9 firmes, 3 falham)\nquebrou: nada\nreservados: não rodei ainda",
           notes: [
             { from: 1, text: "Sem o nome do modelo, o resultado não se compara com nada." },
@@ -492,19 +492,19 @@ print(avaliar(v2, v3, {"sábado 9h": [True, True]}))
       {
         name: "reservado que oscila segura a troca",
         hint: "Cada reservado também precisa passar em todas as rodadas dele.",
-        expr: 'avaliar({"a": [False]}, {"a": [True]}, {"r": [True, False], "s": [True, True]})["adotar"]',
+        expr: 'bool(avaliar({"a": [False]}, {"a": [True]}, {"r": [True, False], "s": [True, True]})["adotar"])',
         expect: "False",
       },
       {
         name: "sem reservados não há prova, então não entra",
         hint: "`all` de uma lista vazia dá `True`. Confira antes se existe algum reservado.",
-        expr: 'avaliar({"a": [False]}, {"a": [True]}, {})["adotar"]',
+        expr: 'bool(avaliar({"a": [False]}, {"a": [True]}, {})["adotar"])',
         expect: "False",
       },
       {
         name: "tirar uma regra sem piorar nada também pode entrar",
         hint: "A lista `consertou` vazia não impede a troca.",
-        expr: 'avaliar({"a": [True]}, {"a": [True]}, {"r": [True]})["adotar"]',
+        expr: 'bool(avaliar({"a": [True]}, {"a": [True]}, {"r": [True]})["adotar"])',
         expect: "True",
       },
     ],
