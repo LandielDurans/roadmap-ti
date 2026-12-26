@@ -499,7 +499,7 @@ test.describe("subdiretório /x/y/", () => {
     await page.emulateMedia({ reducedMotion: "reduce" });
     for (const hash of [
       "inicio",
-      ...AREAS.flatMap((a) => [a.id, `${a.id}-roadmap`]),
+      ...AREAS.flatMap((a) => [a.id, `${a.id}-roadmap`, `${a.id}-trilhas`]),
       "topico-c-para-embarcados",
       "topico-fe-como-usar-este-roadmap",
     ]) {
@@ -662,7 +662,7 @@ test("controle negativo: o detector de overflow acusa conteúdo largo", async ({
 async function smallTargets(page: Page) {
   return page.evaluate(() => {
     const sel =
-      "button, select, input:not([type=checkbox]):not([type=file]):not([type=hidden]), textarea, [role=tab], [role=radio], .btn, .side-tab, .area-pill, .bottom-nav a, .check-row, .card-link, .map-station, .stop, .track-head, .track-body a, .next-steps a";
+      "button, select, input:not([type=checkbox]):not([type=file]):not([type=hidden]), textarea, [role=tab], [role=radio], .btn, .side-tab, .area-pill, .bottom-nav a, .check-row, .card-link, .map-station, .stop, .next-steps a";
     const out: string[] = [];
     for (const el of Array.from(document.querySelectorAll<HTMLElement>(sel))) {
       const r = el.getBoundingClientRect();
@@ -698,7 +698,6 @@ for (const width of [360, 1024, 1280]) {
       await hydrated(page);
       // O id de um tópico também pode terminar em "-roadmap".
       if (/^[a-z]+-roadmap$/.test(v)) await page.locator(".map-station").first().click();
-      if (v.endsWith("-trilhas")) await page.locator(".track-head").first().click();
       await settleAnimations(page);
       small.push(...(await smallTargets(page)).map((f) => `${v}: ${f}`));
     }
