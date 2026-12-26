@@ -5,11 +5,35 @@
 //   node scripts/run-java.mjs Main.java -t 'soma(2, 3)=>5'   testa por expressão (pode repetir)
 //
 // A entrada padrão do programa é a deste comando: printf '3\\n4\\n' | node scripts/run-java.mjs …
-import { readFileSync } from "node:fs";
+import { fstatSync, readFileSync } from "node:fs";
 import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { compare, jdk, loadEngine } from "./compare-java.mjs";
+
+/** Quanto esperar pelo primeiro byte quando a entrada é um socket que talvez nunca feche. */
+const SOCKET_WAIT_MS = 1000;
+/**
+ * Lê a entrada como fluxo até o fim. Quando quem chama é outro programa (um editor, um agente), a
+ * entrada costuma ser um socket aberto em que ninguém escreve: aí a espera tem prazo.
+ */
+async function readInput() {
+  if (process.stdin.isTTY) return "";
+  process.stdin.setEncoding("utf8");
+  let text = "";
+  await new Promise((done, fail) => {
+    const timer = fstatSync(0).isSocket() ? setTimeout(done, SOCKET_WAIT_MS) : undefined;
+    process.stdin.on("data", (chunk) => {
+      clearTimeout(timer);
+      text += chunk;
+    });
+    process.stdin.once("end", done);
+    process.stdin.once("error", fail);
+  });
+  // Um socket ainda aberto seguraria o processo no fim.
+  process.stdin.destroy();
+  return text;
+}
 
 const args = process.argv.slice(2);
 const tests = [];
@@ -27,7 +51,7 @@ if (!file) {
   process.exit(2);
 }
 const code = readFileSync(file, "utf8");
-const stdin = process.stdin.isTTY ? "" : readFileSync(0, "utf8");
+const stdin = await readInput();
 const dir = await mkdtemp(join(process.env.COMPARE_TMP ?? tmpdir(), "roda-java-"));
 try {
   const runner = await loadEngine(dir);
