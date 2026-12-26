@@ -26,7 +26,7 @@ export const lesson: Lesson = {
         },
         {
           k: "texto",
-          text: "Em série, a ponta vermelha muda de furo. Entre o borne de corrente e o comum há quase um fio. Esqueça a ponta ali, vá medir a tensão de uma bateria, e você terá feito um curto. No borne de `mA` há um fusível interno para esse dia. No de 10 A, muito multímetro barato não tem nenhum, e avisa só com um `UNFUSED` impresso ao lado: ali o curto pode derreter a ponta na sua mão. Crie o hábito: terminou de medir corrente, a ponta volta para o borne `V`.",
+          text: "Em série, a ponta vermelha muda de furo. Entre o borne de corrente e o comum há quase um fio. Esqueça a ponta ali, vá medir a tensão de uma bateria, e você terá feito um curto. No borne de `mA` costuma haver um fusível interno para esse dia, mas confira no manual, porque há aparelho barato sem ele. No de 10 A, muito multímetro barato não tem nenhum, e avisa só com um `UNFUSED` impresso ao lado: ali o curto pode derreter a ponta na sua mão. Crie o hábito: terminou de medir corrente, a ponta volta para o borne `V`.",
         },
         {
           k: "exercicio",
