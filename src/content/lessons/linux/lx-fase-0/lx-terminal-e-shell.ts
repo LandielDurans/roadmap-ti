@@ -409,7 +409,7 @@ export const lesson: Lesson = {
       blocks: [
         {
           k: "texto",
-          text: "Todo comando termina com um número, o status de saída. Zero é sucesso. Qualquer outro é algum tipo de falha, e o manual de cada programa diz qual. O número não aparece na tela: fica guardado em `$?` até o próximo comando.",
+          text: "Todo comando termina com um número, o status de saída. Zero é sucesso. Qualquer outro pede atenção, e o manual de cada programa diz o que significa: o `grep` devolve 1 quando só não encontrou o texto, e 2 quando algo deu errado. O número não aparece na tela: fica guardado em `$?` até o próximo comando.",
         },
         {
           k: "terminal",
@@ -431,7 +431,7 @@ export const lesson: Lesson = {
         },
         {
           k: "texto",
-          text: "Com esse número o shell encadeia comandos numa linha só. `a && b` roda o `b` só se o `a` deu certo. `a || b` roda o `b` só se o `a` falhou. `a ; b` roda os dois, aconteça o que acontecer. A diferença entre `&&` e `;` parece detalhe até o segundo comando apagar arquivos.",
+          text: "Com esse número o shell encadeia comandos numa linha só. `a && b` roda o `b` só se o `a` deu certo. `a || b` roda o `b` só se o `a` falhou. `a ; b` roda os dois, aconteça o que acontecer. Dá para emendar: em `cd fotos && ls && ./envia.sh`, o primeiro que falhar interrompe o resto. A diferença entre `&&` e `;` parece detalhe até o segundo comando apagar arquivos.",
         },
         {
           k: "comparacao",
