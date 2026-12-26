@@ -257,7 +257,7 @@ export const lesson: Lesson = {
         },
         {
           k: "texto",
-          text: "O registro tem dois limites. Ele só guarda o que alguém mandou guardar: a leitura de um arquivo, por exemplo, não aparece. Para isso existe o `auditd`, que vigia caminhos. A regra `-a always,exit -F arch=b64 -F path=/etc/shadow -F perm=wa -F key=senhas` anota toda escrita e troca de atributo no `/etc/shadow`, e `ausearch -k senhas` procura depois. O outro limite é o lugar. Quem vira root apaga o que está no disco, então mande uma cópia para outra máquina na hora em que a linha nasce.",
+          text: "O registro tem dois limites. Ele só guarda o que alguém mandou guardar: a leitura de um arquivo, por exemplo, não aparece. Para isso existe o `auditd`, que vigia caminhos. A regra `-a always,exit -F arch=b64 -F path=/etc/shadow -F perm=rwa -F key=senhas` anota quem lê, escreve ou troca atributo do `/etc/shadow`, e `ausearch -k senhas` procura depois. O próprio login lê esse arquivo, então espere linhas legítimas no meio. O outro limite é o lugar. Quem vira root apaga o que está no disco, então mande uma cópia para outra máquina na hora em que a linha nasce.",
         },
       ],
     },
@@ -308,7 +308,7 @@ export const lesson: Lesson = {
             title: "O roteiro que o root roda",
             level: "pratica",
             prompt:
-              "Conserte o caso do `/opt/fecha`. O `cron` roda `fecha.sh` como root, às 23h, para juntar os arquivos de `/opt/fecha/entrada`. A bia é do grupo `caixa`. No fim:\n- ela não consegue trocar, apagar nem alterar o `fecha.sh`;\n- ela continua conseguindo deixar arquivos em `entrada`;\n- o `fecha.sh` continua executável pelo root e no mesmo lugar.\nPara experimentar como ela, use `sudo runuser -u bia -- COMANDO`.",
+              "Conserte o caso do `/opt/fecha`. O `cron` roda `fecha.sh` como root, às 23h, para juntar os arquivos de `/opt/fecha/entrada`. A bia é do grupo `caixa`. No fim:\n- ela não consegue trocar, apagar nem alterar o `fecha.sh`;\n- ela continua conseguindo deixar arquivos em `entrada`, e quem é de fora do grupo `caixa` continua sem conseguir;\n- o `fecha.sh` continua executável pelo root e no mesmo lugar.\nPara experimentar como ela, use `sudo runuser -u bia -- COMANDO`.",
             setup: {
               users: [{ name: "bia", groups: ["caixa"] }],
               dirs: [
@@ -347,6 +347,12 @@ export const lesson: Lesson = {
                 check:
                   "runuser -u bia -- touch /opt/fecha/entrada/loja9.csv && [ -f /opt/fecha/entrada/loja9.csv ]",
                 hint: "Para gravar em `entrada`, ela precisa atravessar `/opt/fecha`, e isso é o `x`. Só a escrita na pasta de cima sobra.",
+              },
+              {
+                name: "Quem é de fora do grupo não grava em `entrada`",
+                check:
+                  "[ -d /opt/fecha/entrada ] && ! runuser -u nobody -- test -w /opt/fecha/entrada",
+                hint: "As três últimas letras de `ls -ld /opt/fecha/entrada` valem para todo mundo. O root lê o que estiver ali.",
               },
               {
                 name: "O root ainda roda o `fecha.sh`",
@@ -534,10 +540,10 @@ export const lesson: Lesson = {
                 hint: "Só `/usr/bin/systemctl` libera o programa com qualquer argumento. Escreva os argumentos na regra.",
               },
               {
-                name: "`publica` não lê arquivo do root nem abre um shell",
+                name: "Nada além disso aparece na lista de `publica`",
                 check:
-                  "[ -s /etc/shadow ] && ! runuser -u publica -- sudo -n cat /etc/shadow && ! runuser -u publica -- sudo -n bash -c true && ! runuser -u publica -- sudo -n -u ana true",
-                hint: "Ainda existe uma regra que combina com `ALL`. Rode `sudo -l -U publica`.",
+                  "l=$(sudo -l -U publica | sed '1,/may run/d' | sed 's/([^)]*)//; s/NOPASSWD://g' | tr ',' '\\n' | sed 's/^ *//; s/ *$//' | grep .); [ -n \"$l\" ] && ! echo \"$l\" | grep -Evq '^(/usr)?/bin/systemctl restart loja(\\.service)?$'",
+                hint: "Rode `sudo -l -U publica`. Todo caminho listado é um poder, inclusive o que pede senha.",
               },
               {
                 name: "A sintaxe passa e a ana continua com `sudo`",
@@ -682,7 +688,7 @@ export const lesson: Lesson = {
               "`.bashrc` é lido pelo shell. Quem abre o shell?",
             ],
             explain:
-              "Apagar a `suporte2` fechou uma dessas cinco portas. Os lugares de `cron` entram na mesma busca: `/etc/crontab`, `/etc/cron.d`, as pastas `cron.daily` e a agenda de cada conta, em `sudo crontab -l -u NOME`.",
+              "Apagar a `suporte2` não mexeu em nenhuma dessas cinco portas. Os lugares de `cron` entram na mesma busca: `/etc/crontab`, `/etc/cron.d`, as pastas `cron.daily` e a agenda de cada conta, em `sudo crontab -l -u NOME`.",
           },
         },
         {
@@ -717,10 +723,10 @@ export const lesson: Lesson = {
   challenge: {
     kind: "terminal",
     id: "a-foto-de-sexta",
-    title: "A foto de sexta e a de hoje",
+    title: "A foto de antes e a de hoje",
     level: "desafio",
     prompt:
-      "Este é o `portal`, depois que a `suporte2` foi apagada. A linha de base está em `/srv/base`, e `/srv/base/aprovadas.txt` lista o que foi autorizado desde então.\n1. Rode `sudo coleta ~/hoje` e compare com `diff -r /srv/base ~/hoje`.\n2. Desfaça toda mudança que não está na lista de aprovadas.\n3. Deixe de pé o que foi aprovado e o que já existia: as chaves da equipe, o serviço `loja` e o `sudo` da ana.\nOs comandos que você deve precisar: `nano` ou `sed -i` com `sudo`, `systemctl disable --now`, `chmod u-s` e `rm`.",
+      "Este é o `portal`, depois que a `suporte2` foi apagada. A linha de base está em `/srv/base`, e `/srv/base/aprovadas.txt` lista o que foi autorizado desde então.\n1. Rode `sudo coleta ~/hoje` e compare com `diff -r /srv/base ~/hoje`.\n2. Desfaça toda mudança que não está na lista de aprovadas.\n3. Deixe de pé o que foi aprovado e o que já existia: as contas e as chaves da equipe, o serviço `loja` e o `sudo` da ana.\nOs comandos que você deve precisar: `nano` ou `sed -i` com `sudo`, `systemctl disable --now`, `chmod u-s` e `rm`.",
     setup: {
       users: [{ name: "bia" }, { name: "caio" }],
       files: {
@@ -775,6 +781,16 @@ export const lesson: Lesson = {
         hint: "Compare `chaves.txt` das duas pastas. Uma linha nova está nas aprovadas, a outra não.",
       },
       {
+        name: "O caio, a bia e a ana ainda entram com a chave deles",
+        check: ["ana", "bia", "caio"]
+          .map(
+            (u) =>
+              `id -u ${u} && runuser -u ${u} -- test -r /home/${u}/.ssh/authorized_keys && [ -z "$(find /home/${u}/.ssh/authorized_keys ! -user ${u} ! -user root)" ] && [ -z "$(find /home/${u}/.ssh/authorized_keys -perm /022)" ]`,
+          )
+          .join(" && "),
+        hint: "O `sshd` ignora um `authorized_keys` que é de outra conta ou em que o grupo escreve. Veja dono e modo com `ls -l`.",
+      },
+      {
         name: "Nada do invasor roda pelo relógio",
         check:
           "[ -s /srv/base/sobe-sozinho.txt ] && ! systemctl is-enabled -q cache-local.timer && ! systemctl is-active -q cache-local.timer",
@@ -782,19 +798,22 @@ export const lesson: Lesson = {
       },
       {
         name: "O caio não vira root pelo editor",
-        check: "[ -s /etc/passwd ] && visudo -c && ! sudo -l -U caio | grep -q '(root)\\|(ALL'",
+        check: "visudo -c && sudo -l -U caio | grep -q 'not allowed'",
         hint: "A regra nova está num arquivo de `/etc/sudoers.d`. `sudo grep -r caio /etc/sudoers.d` diz qual.",
       },
       {
         name: "Nenhum SUID além dos da linha de base",
-        check:
-          '[ -u /usr/bin/passwd ] && [ -z "$(find / -xdev -perm /6000 -type f | sort | comm -13 /srv/base/suid.txt -)" ]',
+        check: `[ -u /usr/bin/passwd ] && [ -z "$(find / -xdev -perm /6000 -type f ${BASE.suid
+          .trim()
+          .split("\n")
+          .map((p) => `! -path ${p}`)
+          .join(" ")})" ]`,
         hint: "`suid.txt` ganhou um caminho em `/usr/local`. Tire o bit ou, depois de anotar, o arquivo.",
       },
       {
         name: "O que é da equipe continua de pé",
         check:
-          "grep -q 'Ana01 ' /home/ana/.ssh/authorized_keys && grep -q 'Bia01 ' /home/bia/.ssh/authorized_keys && grep -q 'Bia02 ' /home/bia/.ssh/authorized_keys && systemctl is-enabled -q loja-relatorio.timer && systemctl is-active -q loja-relatorio.timer && systemctl is-active -q loja && [ -u /usr/bin/sudo ] && runuser -u ana -- sudo -n true",
+          "grep -q 'Ana01 ' /home/ana/.ssh/authorized_keys && grep -q 'Bia01 ' /home/bia/.ssh/authorized_keys && grep -q 'Bia02 ' /home/bia/.ssh/authorized_keys && systemctl is-enabled -q loja-relatorio.timer && systemctl is-active -q loja-relatorio.timer && systemctl is-active -q loja && systemctl is-enabled -q loja && [ -u /usr/bin/sudo ] && runuser -u ana -- sudo -n true",
         hint: "Alguma coisa aprovada ou antiga foi embora junto. Refaça a coleta e veja que linhas do `diff` começam com `<`.",
       },
     ],
