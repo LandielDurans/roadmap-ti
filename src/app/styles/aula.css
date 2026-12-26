@@ -1338,6 +1338,25 @@
   align-items: center;
   min-height: 44px;
 }
+.bridge {
+  display: grid;
+  justify-items: start;
+  padding-block: 0.6rem;
+}
+.bridge + .bridge {
+  border-top: 1px solid var(--color-line);
+}
+.bridge-from {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  color: var(--color-text-subtle);
+  font-size: var(--text-sm);
+}
+.bridge-why {
+  max-width: var(--read);
+  color: var(--color-text-muted);
+}
 
 /* Carregando e erro */
 .load-lines {
