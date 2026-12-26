@@ -1,6 +1,9 @@
 import type { LessonProofs } from "../../proofs";
 
 const RUIM = "rm ~/isos/debian-edu-13.8.0-amd64-netinst.iso";
+const NOME = "sudo hostnamectl set-hostname debian01";
+const HOSTS = "sudo sed -i 's/lab/debian01/' /etc/hosts";
+const FUSO = "sudo timedatectl set-timezone America/Sao_Paulo";
 
 export const proofs: LessonProofs = {
   "uma-das-duas-nao-presta": {
@@ -73,16 +76,18 @@ export const proofs: LessonProofs = {
       {
         answer: [
           "sudo hostnamectl hostname debian01",
+          HOSTS,
           "sudo timedatectl set-timezone America/Sao_Paulo",
           "sudo systemctl start ssh",
           "sudo systemctl enable ssh",
         ],
       },
-      // Pelos arquivos, sem as ferramentas do systemd.
+      // Pelos arquivos, sem as ferramentas do systemd, com o nome longo junto.
       {
         answer: [
           "echo debian01 | sudo tee /etc/hostname",
           "sudo hostname debian01",
+          "sudo sed -i 's/^127.0.1.1.*/127.0.1.1 debian01.lab debian01/' /etc/hosts",
           "sudo ln -sf /usr/share/zoneinfo/America/Sao_Paulo /etc/localtime",
           "sudo systemctl enable --now ssh.service",
         ],
@@ -91,40 +96,34 @@ export const proofs: LessonProofs = {
     reject: [
       {
         why: "o nome muda só até reiniciar",
-        answer: [
-          "sudo hostname debian01",
-          "sudo timedatectl set-timezone America/Sao_Paulo",
-          "sudo systemctl enable --now ssh",
-        ],
+        answer: ["sudo hostname debian01", HOSTS, FUSO, "sudo systemctl enable --now ssh"],
+      },
+      {
+        why: "a máquina não conhece o próprio nome novo",
+        answer: [NOME, FUSO, "sudo systemctl enable --now ssh"],
       },
       {
         why: "o fuso tem a mesma hora e não é o do plano",
         answer: [
-          "sudo hostnamectl set-hostname debian01",
+          NOME,
+          HOSTS,
           "sudo timedatectl set-timezone America/Recife",
           "sudo systemctl enable --now ssh",
         ],
       },
       {
         why: "o SSH não sobe na próxima partida",
-        answer: [
-          "sudo hostnamectl set-hostname debian01",
-          "sudo timedatectl set-timezone America/Sao_Paulo",
-          "sudo systemctl start ssh",
-        ],
+        answer: [NOME, HOSTS, FUSO, "sudo systemctl start ssh"],
       },
       {
         why: "o SSH só sobe na próxima partida",
-        answer: [
-          "sudo hostnamectl set-hostname debian01",
-          "sudo timedatectl set-timezone America/Sao_Paulo",
-          "sudo systemctl enable ssh",
-        ],
+        answer: [NOME, HOSTS, FUSO, "sudo systemctl enable ssh"],
       },
       {
         why: "sem sudo, nada mudou",
         answer: [
           "hostnamectl set-hostname debian01",
+          "sed -i 's/lab/debian01/' /etc/hosts",
           "timedatectl set-timezone America/Sao_Paulo",
           "systemctl enable --now ssh",
         ],
@@ -135,89 +134,54 @@ export const proofs: LessonProofs = {
     accept: [
       {
         answer:
-          '- debian01: memória 2048 MB, disco 25 GB\n- rocky01: memória 2048 MB, disco 30 GB\n- Sobra: 4096 MB\n- Firmware: UEFI, que cria a partição EFI\n- Rede: uma placa NAT para atualizar o sistema; outra em rede interna, em que só as duas VMs se enxergam\n- Ponto salvo: chamado "limpo", máquina desligada\n- Prova da volta: apago /etc/hosts, desligo, volto ao ponto e confiro com cat que o arquivo está lá\n- Cópia: HD externo',
+          '- Máquinas:\n  - debian01: 1.024 MB de memória e 25 GB de disco\n  - rocky01: 3072 MB de memória e 30 GB de disco\n- Rede: uma placa NAT para atualizar o sistema. Outra em rede interna, que liga debian01 e rocky01\n- Ponto salvo: chamado "limpo", com a máquina desligada\n- Prova da volta: deleto o arquivo /etc/hostname, restauro o ponto e vejo se ele voltou\n- Cópia: HD USB',
       },
-      // Em outra ordem, com meio GB e nomes entre crases.
+      // Computador maior, conta escrita e tudo numa linha só por parte.
       {
         answer:
-          "`rocky01`: 2,5 GB de memória e 20 GB de disco\n`debian01`: 1,5 GB de memória e 20 GB de disco\nFirmware: UEFI (precisa da ESP, a partição de partida)\nSobra: ficam 4 GB para o Windows\nRede: rede interna para as máquinas conversarem, NAT para a internet\nPonto salvo: salvo com o nome limpo depois de desligar\nProva da volta: mudo o nome da máquina para quebrou, restauro e vejo se o hostname voltou a ser debian01\nCópia: envio as anotações para outro computador",
+          "**Máquinas:** computador com 16 GB, 16 - 4 = 12 GB livres. debian01 e rocky01 iguais, 2 gigas de RAM e HD de 20 gigas\n**Rede:** interna para testar firewall e servidor sem expor nada; NAT para baixar pacotes\n**Ponto salvo:** limpo, criado depois de desligar\n**Prova da volta:** paro o ssh, recupero o ponto e ele tem que aceitar conexão\n**Cópia:** repositório no GitHub",
       },
       {
         answer:
-          "debian01: 1GB, 30GB\nrocky01: 3GB, 25GB\nSobra: 4GB\nFirmware: uefi + partição efi\nRede: placa nat = baixar pacotes; placa interna = ping entre debian01 e rocky01\nPonto salvo: limpo (desligada)\nProva da volta: desinstalo o nano, restauro o limpo e o comando nano tem que funcionar de novo\nCópia: pen drive",
+          "Maquinas: debian01 1GB/20GB, rocky01 2GB/20GB (memória/disco)\nRede: NAT = internet, interna = ping entre as duas\nPonto salvo: limpo, máquina parada\nProva da volta: rm /etc/hosts, volto ao limpo e o cat tem que mostrar o arquivo\nCopia: Dropbox e um e-mail para mim",
+      },
+      { swap: [["ficam num pendrive e na nuvem", "ficam no celular"]] },
+      {
+        swap: [["removo o servidor SSH, vejo a conexão falhar", "excluo o servidor SSH"]],
       },
     ],
     reject: [
       {
-        why: "as duas máquinas passam de 4 GB",
+        why: "só diz a memória, sem o disco",
         swap: [
-          ["debian01: 1 GB", "debian01: 2 GB"],
-          ["rocky01: 2 GB", "rocky01: 3 GB"],
-          ["Sobra: 5 GB", "Sobra: 3 GB"],
+          ["1 GB de memória e 20 GB de disco", "1 GB de memória"],
+          ["2 GB de memória e 20 GB de disco", "2 GB de memória"],
         ],
-      },
-      {
-        why: "o Rocky ficou abaixo do mínimo",
-        swap: [
-          ["rocky01: 2 GB", "rocky01: 1 GB"],
-          ["Sobra: 5 GB", "Sobra: 6 GB"],
-        ],
-      },
-      {
-        why: "o Debian ficou abaixo do pedido",
-        swap: [
-          ["debian01: 1 GB", "debian01: 0,5 GB"],
-          ["Sobra: 5 GB", "Sobra: 5,5 GB"],
-        ],
-      },
-      { why: "a conta da sobra não fecha", swap: [["Sobra: 5 GB", "Sobra: 4 GB"]] },
-      {
-        why: "disco abaixo de 20 GB",
-        swap: [["2 GB de memória, 20 GB de disco", "2 GB de memória, 19 GB de disco"]],
-      },
-      {
-        why: "disco acima de 30 GB",
-        swap: [["1 GB de memória, 20 GB de disco", "1 GB de memória, 31 GB de disco"]],
-      },
-      {
-        why: "não diz a partição que o UEFI exige",
-        swap: [["UEFI nas duas, com partição EFI no disco", "UEFI nas duas"]],
-      },
-      {
-        why: "escolheu o firmware antigo",
-        swap: [["UEFI nas duas, com partição EFI no disco", "BIOS, sem partição EFI"]],
       },
       {
         why: "falta a rede interna",
-        swap: [[", placa 2 em rede interna para uma máquina falar com a outra", ""]],
+        swap: [[". Placa 2 em rede interna, para uma máquina falar com a outra", ""]],
       },
       {
-        why: "as placas não têm função",
+        why: "não diz como a máquina está ao criar o ponto",
+        swap: [["limpo, criado com a máquina desligada, depois da conferência", "limpo"]],
+      },
+      {
+        why: "a prova da volta ficou no ar",
         swap: [
           [
-            "placa 1 em NAT para baixar pacotes da internet, placa 2 em rede interna para uma máquina falar com a outra",
-            "placa 1 em NAT, placa 2 interna",
-          ],
-        ],
-      },
-      {
-        why: "o ponto é salvo com a máquina ligada",
-        swap: [["limpo, com a máquina desligada", "limpo, com a máquina ligada"]],
-      },
-      {
-        why: "a prova não quebra nada",
-        swap: [
-          [
-            "removo o servidor SSH, vejo a conexão falhar, restauro e confirmo que ela volta a ser aceita",
-            "restauro o ponto salvo e pronto, está tudo certo com a máquina",
+            "removo o servidor SSH, vejo a conexão falhar, restauro o ponto e confirmo que ela volta a ser aceita",
+            "restauro o ponto",
           ],
         ],
       },
       {
         why: "a cópia fica no mesmo disco",
-        swap: [
-          ["as anotações ficam num pendrive e na nuvem", "o próprio ponto salvo, no mesmo disco"],
-        ],
+        swap: [["ficam num pendrive e na nuvem", "ficam em outra pasta do mesmo disco"]],
+      },
+      {
+        why: "a cópia fica dentro do laboratório",
+        swap: [["ficam num pendrive e na nuvem", "ficam no servidor rocky01, no laboratório"]],
       },
     ],
   },
