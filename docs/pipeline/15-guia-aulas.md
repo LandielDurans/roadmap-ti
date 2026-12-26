@@ -41,13 +41,20 @@ Depois `npm run lessons:index`. Não edite `index.ts` nem `loaders.ts` à mão.
 - **Só peça o que já foi ensinado.** Confira no `blueprint.ts` o que vem antes. Se a linguagem só aparece em fase posterior, o exercício entrega o código e pede uma decisão nele, ou usa outro tipo. Desafio final nunca exige linguagem que a pessoa ainda não viu.
 - **Cada verbo do `goal` tem um exercício em que a pessoa faz aquilo.** Reconhecer e ligar pares não contam como fazer. Se o `goal` diz "escreve", ela escreve; "mede", ela mede. Sem exercício, corte o verbo.
 - **Cada exigência do enunciado tem um teste, e cada teste derruba uma solução errada que você escreveu e rodou.** Inclua empate, limite exato, repetido e ordem dos passos. Em acesso e exclusão, teste a revogação. Nome do teste em português diz o comportamento ("lista vazia devolve 0") e o `hint` aponta onde olhar. Dica ou explicação que descreve uma saída vem da execução.
-- **`texto` se testa com gente teimosa.** Rode contra as regras três respostas boas com vocabulário diferente e duas ruins que tentam passar. Toda palavra que a aula, o enunciado ou o `fix` recomendam precisa passar; `mustNot` não pode pegar a frase negada ("não escolha as melhores"); regra sobre um dado exige as duas partes na mesma linha. Na dúvida, aceite: reprovar quem acertou é pior.
+- **Prove em `<id>.proofs.ts`.** Ao lado da aula, escreva respostas certas diferentes do gabarito (`accept`) e, para **cada frase do enunciado**, a resposta que a desobedece (`reject`, com `why`). O portão roda todas; modelo em `fe-layout-flex-e-grid.proofs.ts`, formato em `proofs.ts`. Inclua a solução preguiçosa: o menor esforço que passa em tudo. Se ela fica feia, ilegível ou igual à partida, falta teste. Se um `reject` passa, conserte o teste ou tire a exigência do enunciado, nunca a prova.
+- **Todo número, palavra ou igualdade que o teste cobra está no enunciado.** "Use o que quiser" proíbe comparar valores. Limite numérico se testa dos dois lados (29 e 31, não só 20 e 40).
+- **`texto` se testa com gente teimosa.** Em `accept`, três respostas boas com vocabulário diferente; em `reject`, duas ruins que tentam passar. Toda palavra que a aula, o enunciado ou o `fix` recomendam precisa passar; `mustNot` não pode pegar a frase negada ("não escolha as melhores"); regra sobre um dado exige as duas partes na mesma linha. Na dúvida, aceite: reprovar quem acertou é pior.
 - **A resposta não se entrega pela forma.** No `quiz`, a certa não é a mais longa: ressalva vai no `feedback`. No `associar`, os dois lados não repetem palavra, e pelo menos dois pares se confundem.
 - `starter` roda ou compila, mas não passa. Traz a assinatura e um comentário curto do que falta.
 - `hints`: de "o que olhar" até quase a resposta. `explain`: por que funciona, e o que muda no trabalho real.
 - Opção errada de `quiz` é um erro que gente de verdade comete, e o `feedback` corrige a ideia, não só diz "incorreto".
 - **Honestidade:** se o que se ensina não roda aqui (Spring, Kubernetes, GPU, chamada a modelo), não finja. Exercite a parte que dá para conferir (a lógica, a configuração em `lacunas`, a revisão em `achar-linha`) e diga na aula o que fazer na máquina da pessoa.
 - Cibersegurança: prática só em alvo simulado ou próprio. Ataque aparece para ensinar defesa e detecção. Nada de malware, persistência ou evasão em receita.
+
+- **Número de fabricante, norma ou medição leva a condição em que vale**, e a conta usa a mesma condição. A legenda só credita à fonte o que está nela.
+- **Procedimento é completo ou diz o que deixou de fora**, na ordem do manual, inclusive o que o simulador esconde.
+- **Perigo vai na mesma frase do insumo:** o álcool é inflamável, o forno não volta a servir comida, aquele borne não tem fusível.
+- **O gabarito obedece ao que a aula prega:** contraste, foco, hierarquia, tratamento de erro. É ele que a pessoa vai copiar.
 
 ## Texto
 - Português do Brasil, segunda pessoa, frase curta, verbo no lugar de substantivo. Sem emoji, sem travessão, sem HTML ou markdown. Código entre `crases`.
@@ -58,7 +65,7 @@ Depois `npm run lessons:index`. Não edite `index.ts` nem `loaders.ts` à mão.
 
 ## Verificação
 - `TOPIC=<id> npx vitest run src/content/lessons/<área>.test.ts`: roda a estrutura **e** as soluções nos motores.
-- Aula com `web`: `npm run verify:web -- <id>`.
+- Aula com `web`: `npm run verify:web -- <id>`, que também roda as provas dela no navegador.
 - `npx biome check --write <seus arquivos>` e `npx tsc --noEmit`.
 - Saída de exemplo (`output`) e resposta de `prever` vêm da execução real, nunca de cabeça. O que o motor não roda, confira na ferramenta de verdade se ela existir nesta máquina (`java`, `gcc`, `python3`, `node`, `bash`) ou na documentação.
 - Releia como quem não sabe: em que frase você se perderia?

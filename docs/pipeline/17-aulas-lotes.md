@@ -20,7 +20,7 @@ tópicos já têm a deles.
 - Leia antes: `15-guia-aulas.md`, `src/domain/lesson.ts`, o manual do motor em `docs/motores/` e duas
   aulas prontas, uma delas da sua área. A primeira régua é a pessoa terminar sabendo fazer o que está
   em `goal`.
-- Edite **só** `src/content/lessons/<área>/<id exato da fase>/<id do tópico>.ts`. Achou erro no tópico,
+- Edite **só** `src/content/lessons/<área>/<id exato da fase>/<id do tópico>.ts` e o `.proofs.ts` ao lado. Achou erro no tópico,
   no motor ou no site? Relate; não conserte.
 - `index.ts` das fases, `loaders.ts` e `saved-ids.json` são gerados. Rode `npm run lessons:index` para
   testar, mas **não commite** esses arquivos: a integração refaz.

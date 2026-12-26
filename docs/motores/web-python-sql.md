@@ -541,10 +541,16 @@ Cada teste abre **uma página nova**, com 1280 por 800 px, e executa `check` dep
 | `await key(el, tecla)` | Tecla com o efeito esperado: `Enter`, espaço, `Tab`, `Escape` |
 | `await width(px)` | Muda a largura da página e espera o layout |
 | `await wait(ms)` | Espera em tempo real. Abaixo de 200 ms, senão a verificação fica lenta |
+| `textOf(el)` | Texto que se vê, como foi escrito. Não muda com `text-transform`; o escondido não conta |
+| `linesOf(el)` | Lista com o texto de cada linha na tela: `linesOf("p")[0].length` são os caracteres da primeira |
+| `nameOf(el)` | Nome que o leitor de tela anuncia: `aria-label`, rótulo, texto, `alt` ou `title` do SVG de dentro |
+| `await settle()` | Conclui animações e transições, com qualquer duração. Use no lugar de `wait()` depois de um clique |
 
 Os ajudantes aceitam elemento ou seletor. Se o elemento não existe, o teste falha com essa explicação.
 
 - Compare medidas com folga: `Math.abs(a - b) < 1`. Com igualdade exata, um arredondamento reprova quem acertou.
+- Confira texto com `textOf`, nunca com `innerText`: `text-transform: uppercase` mudaria o texto e reprovaria quem acertou.
+- `ch` é a largura do zero, não a de uma letra: em Georgia, `60ch` dá quase 80 caracteres. Para medir linha, conte com `linesOf`. Medida que depende de fonte precisa de folga, porque cada computador tem as suas; exercício que cita Georgia também é conferido com as medidas dela.
 - `localStorage` funciona, em memória, e some quando a página recarrega. `alert`, `confirm` e `prompt` viram linha no console.
 - Imagem, fonte e script de fora são bloqueados. Use cor de fundo, SVG escrito no HTML ou `data:`.
 - O envio de formulário dispara `submit`, mas nunca sai da página. `method="dialog"` fecha o `<dialog>`.
