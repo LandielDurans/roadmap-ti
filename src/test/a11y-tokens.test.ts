@@ -4,8 +4,8 @@ import fs from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
 import { AREAS } from "@/content";
-import { AREA_IDS } from "@/domain/ids";
 
+const PUBLISHED = AREAS.map((a) => a.area.id);
 const ROOT = path.resolve(__dirname, "../..");
 const CSS = fs.readFileSync(path.join(ROOT, "src/app/globals.css"), "utf8");
 
@@ -62,11 +62,11 @@ it("calcula contraste conhecido (controle)", () => {
 });
 
 it("cada área tem tema próprio (controle: as cores não caem todas no padrão)", () => {
-  expect(new Set(AREA_IDS.map((a) => hexVar(a, "--color-primary"))).size).toBe(AREA_IDS.length);
-  expect(new Set(AREA_IDS.map((a) => hexVar(a, "--color-bg"))).size).toBe(AREA_IDS.length);
+  expect(new Set(PUBLISHED.map((a) => hexVar(a, "--color-primary"))).size).toBe(PUBLISHED.length);
+  expect(new Set(PUBLISHED.map((a) => hexVar(a, "--color-bg"))).size).toBe(PUBLISHED.length);
 });
 
-describe.each(["site", ...AREA_IDS])("contraste do tema %s", (theme) => {
+describe.each(["site", ...PUBLISHED])("contraste do tema %s", (theme) => {
   const token = (name: string) => hexVar(theme, `--color-${name}`);
   const backgrounds = ["bg", "bg-2", "surface", "surface-2", "surface-3"].map(token);
   const texts = ["text", "text-muted", "primary-text", "blue-text", "success", "warning", "danger"];

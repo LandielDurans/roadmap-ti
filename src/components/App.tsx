@@ -16,12 +16,7 @@ import {
   useProgress,
   useSite,
 } from "@/application/progress/ProgressProvider";
-import {
-  areaHref,
-  formatRoute,
-  type Route,
-  type RouteLookup,
-} from "@/application/routing/hashRoute";
+import { areaHref, formatRoute, type Route, routeLookup } from "@/application/routing/hashRoute";
 import { useHashRoute } from "@/application/routing/useHashRoute";
 import { AreaSwitch } from "@/components/layout/AreaSwitch";
 import { DataPanel } from "@/components/layout/DataPanel";
@@ -48,23 +43,7 @@ import { TracksView } from "@/components/views/TracksView";
 import { CONTENT } from "@/content";
 import { APP_NAME } from "@/content/meta";
 import type { SiteContent } from "@/domain/content";
-import { type AreaId, DEFAULT_AREA } from "@/domain/ids";
-
-/** Área dona de cada id (os ids são únicos no site inteiro). */
-function buildLookup(site: SiteContent): RouteLookup {
-  const owners = (pick: (a: SiteContent["areas"][number]) => { id: string }[]) => {
-    const map = new Map<string, AreaId>(
-      site.areas.flatMap((a) => pick(a).map((x): [string, AreaId] => [x.id, a.area.id])),
-    );
-    return (id: string) => map.get(id) ?? null;
-  };
-  return {
-    topic: owners((a) => a.topics),
-    project: owners((a) => a.projects),
-    term: owners((a) => a.glossary),
-    question: owners((a) => a.questions),
-  };
-}
+import { DEFAULT_AREA } from "@/domain/ids";
 
 function Shell() {
   const site = useSite();
@@ -72,7 +51,7 @@ function Shell() {
   const [dataOpen, setDataOpen] = useState(false);
   const mainRef = useRef<HTMLElement>(null);
 
-  const lookup = useMemo(() => buildLookup(site), [site]);
+  const lookup = useMemo(() => routeLookup(site), [site]);
   const { route, hash, navigate } = useHashRoute(lookup);
   const areaId = "area" in route ? route.area : null;
   const topicId = "topicId" in route ? route.topicId : undefined;

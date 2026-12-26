@@ -4,16 +4,7 @@
 // Proibidos: blogs, Medium, YouTube de terceiros, lojas, encurtadores.
 // Ampliar a lista exige justificativa de uma linha (comentário ao lado do domínio).
 
-import { COURSE_DOMAINS as BACKEND_COURSES } from "./areas/backend/courses";
-import { DOMAINS as BACKEND_DOMAINS } from "./areas/backend/domains";
-import { COURSE_DOMAINS as CIBER_COURSES } from "./areas/ciber/courses";
-import { DOMAINS as CIBER_DOMAINS } from "./areas/ciber/domains";
-import { COURSE_DOMAINS as FRONTEND_COURSES } from "./areas/frontend/courses";
-import { DOMAINS as FRONTEND_DOMAINS } from "./areas/frontend/domains";
-import { COURSE_DOMAINS as IA_COURSES } from "./areas/ia/courses";
-import { DOMAINS as IA_DOMAINS } from "./areas/ia/domains";
-import { COURSE_DOMAINS as LINUX_COURSES } from "./areas/linux/courses";
-import { DOMAINS as LINUX_DOMAINS } from "./areas/linux/domains";
+import { SPECS } from "./areas/specs";
 
 const BASE_DOMAINS: readonly string[] = [
   // --- Anthropic (usada por mais de uma área) ---
@@ -179,27 +170,16 @@ const BASE_DOMAINS: readonly string[] = [
   "elinux.org", // Wiki do Embedded Linux (Linux Foundation CE Working Group).
 ];
 
+const PUBLISHED = Object.values(SPECS).filter((s) => s !== null);
+
 /** Base + o que cada área acrescenta (ADR 0010), sem repetição. */
 export const ALLOWED_DOMAINS: readonly string[] = [
-  ...new Set([
-    ...BASE_DOMAINS,
-    ...BACKEND_DOMAINS,
-    ...FRONTEND_DOMAINS,
-    ...IA_DOMAINS,
-    ...CIBER_DOMAINS,
-    ...LINUX_DOMAINS,
-  ]),
+  ...new Set([...BASE_DOMAINS, ...PUBLISHED.flatMap((s) => s.domains)]),
 ];
 
 /** Sites de quem oferece os cursos recomendados: valem só na lista de cursos. */
 export const COURSE_ONLY_DOMAINS: readonly string[] = [
-  ...new Set([
-    ...BACKEND_COURSES,
-    ...FRONTEND_COURSES,
-    ...IA_COURSES,
-    ...CIBER_COURSES,
-    ...LINUX_COURSES,
-  ]),
+  ...new Set(PUBLISHED.flatMap((s) => s.courseDomains)),
 ];
 
 /** Verdadeiro se a URL é https e o host está na lista (ou é subdomínio de um item). */

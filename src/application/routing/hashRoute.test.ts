@@ -1,9 +1,12 @@
 import { describe, expect, it } from "vitest";
+import { AREAS } from "@/content";
 import { AREA_VIEW_IDS } from "@/domain/content";
 import { AREA_IDS } from "@/domain/ids";
 import { areaHref, formatRoute, parseHash, type RouteLookup } from "./hashRoute";
 
+const PUBLISHED = AREAS.map((a) => a.area.id);
 const lookup: RouteLookup = {
+  area: (id) => PUBLISHED.find((a) => a === id) ?? null,
   topic: (id) => (id === "c-para-embarcados" ? "hardware" : id === "be-ci-cd" ? "backend" : null),
   project: (id) => (id === "p01" ? "hardware" : null),
   term: (id) => (id === "uart" ? "hardware" : id === "cs-apt" ? "ciber" : null),
@@ -15,8 +18,8 @@ describe("hashRoute", () => {
     for (const h of ["", "#", "#inicio"]) expect(parseHash(h, lookup)).toEqual({ view: "escolha" });
   });
 
-  it("toda área tem todas as telas, e o hash volta igual", () => {
-    for (const area of AREA_IDS)
+  it("toda área publicada tem todas as telas, e o hash volta igual", () => {
+    for (const area of PUBLISHED)
       for (const view of AREA_VIEW_IDS) {
         const hash = areaHref(area, view);
         expect(parseHash(hash, lookup)).toEqual({ view, area });
@@ -25,6 +28,15 @@ describe("hashRoute", () => {
     expect(parseHash("#ciber-inicio", lookup)).toEqual({ view: "inicio", area: "ciber" });
     expect(areaHref("backend")).toBe("#backend");
     expect(areaHref("ciber", "plano")).toBe("#ciber-plano");
+  });
+
+  it("endereço de área reservada cai na escolha", () => {
+    const none: RouteLookup = { ...lookup, area: () => null };
+    for (const area of AREA_IDS)
+      for (const hash of [`#${area}-inicio`, ...AREA_VIEW_IDS.map((v) => areaHref(area, v))])
+        expect(parseHash(hash, none), hash).toEqual({ view: "escolha" });
+    for (const id of AREA_IDS.filter((a) => !PUBLISHED.includes(a)))
+      expect(parseHash(`#${id}-plano`, lookup), id).toEqual({ view: "escolha" });
   });
 
   it("links anteriores às áreas continuam valendo e abrem Hardware", () => {

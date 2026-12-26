@@ -26,6 +26,19 @@ export interface ProjectSpec {
   hours: number;
 }
 
+/** O que os testes e a política de links cobram de uma área (`areas/<id>/spec.ts`). */
+export interface AreaSpec {
+  /** Acrescentar ou tirar tópico é decisão registrada aqui, não acidente. */
+  totals: { topics: number; hours: number };
+  topics: TopicSpec[];
+  projects: readonly ProjectSpec[];
+  /** Tópicos por arquivo de fase. */
+  files: Record<string, Topic[]>;
+  /** O que a área acrescenta à política de links (ADR 0007). */
+  domains: readonly string[];
+  courseDomains: readonly string[];
+}
+
 const PRIORITY: Record<"E" | "D" | "A", Priority> = {
   E: "essencial",
   D: "diferencial",

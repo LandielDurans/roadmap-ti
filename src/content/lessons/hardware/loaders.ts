@@ -1,0 +1,26 @@
+// Gerado por `npm run lessons:index`. Não edite.
+import type { LessonLoaders } from "@/domain/lesson";
+
+/** Aulas de cada fase, baixadas juntas. */
+export const LOADERS: LessonLoaders = {
+  "fase-2": () => import("./fase-2"),
+  "fase-3": () => import("./fase-3"),
+  "fase-4": () => import("./fase-4"),
+};
+/** Tópicos que já têm aula. */
+export const TOPICS: readonly string[] = [
+  "amplificadores-operacionais-e-condicionamento",
+  "analise-de-circuitos",
+  "eletronica-essencial-para-firmware",
+  "fontes-de-alimentacao-e-potencia",
+  "instrumentacao-e-diagnostico",
+  "logica-digital",
+  "soldagem-e-montagem",
+  "arm-cortex-m-em-profundidade",
+  "arquitetura-de-computadores-e-mcus",
+  "c-para-embarcados",
+  "cpp-embarcado-e-rust",
+  "risc-v-e-outras-arquiteturas",
+  "toolchain-build-e-linker",
+  "protocolos-de-comunicacao-embarcada",
+];

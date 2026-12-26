@@ -1,4 +1,5 @@
 // Contratos do conteúdo (02 §4). O conteúdo é estático e tipado em src/content/**.
+import type { NewAreaPrefix } from "./areas";
 import type {
   AreaId,
   ChecklistItemId,
@@ -157,13 +158,7 @@ export type HardwareQuestionCategory =
   | "ia-edge"
   | "comportamental";
 /** As outras áreas usam categorias com o prefixo da área (ADR 0010). */
-export type QuestionCategory =
-  | HardwareQuestionCategory
-  | `be-${string}`
-  | `fe-${string}`
-  | `ia-${string}`
-  | `cs-${string}`
-  | `lx-${string}`;
+export type QuestionCategory = HardwareQuestionCategory | `${NewAreaPrefix}${string}`;
 
 export interface InterviewQuestion {
   id: QuestionId;
