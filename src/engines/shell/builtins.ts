@@ -531,10 +531,8 @@ function describe(sh: Shell, c: Cmd, name: string, all: boolean): string[] {
   if (isKeyword(name)) out.push(`${name} is a shell keyword`);
   if (sh.funcs.has(name)) out.push(`${name} is a function\n${functionText(sh, name)}`);
   if (BUILTINS[name]) out.push(`${name} is a shell builtin`);
-  if (out.length === 0 && sh.hashed.has(name) && !all) {
-    const p = sh.findProgram(name);
-    if (p) return [`${name} is hashed (${p})`];
-  }
+  if (out.length === 0 && sh.hashed.has(name) && !all)
+    return [`${name} is hashed (${sh.findProgram(name)})`];
   if (out.length === 0 || all) for (const p of c.which(name, all)) out.push(`${name} is ${p}`);
   return all ? out : out.slice(0, 1);
 }
@@ -1035,7 +1033,7 @@ export const BUILTINS: Record<string, Builtin> = {
             ? `alias ${n}='${alias}'`
             : isKeyword(n) || sh.funcs.has(n) || sh.hasBuiltin(n)
               ? n
-              : c.which(n)[0];
+              : (sh.hashed.get(n)?.path ?? c.which(n)[0]);
         if (s) {
           c.say(s);
           code = 0;
@@ -1408,16 +1406,58 @@ export const BUILTINS: Record<string, Builtin> = {
     c.p.umask = ~keep & 0o777;
   },
   hash(sh, c) {
-    if (c.args[0] === "-r") {
-      sh.hashed.clear();
+    const flags = new Set<string>();
+    const names: string[] = [];
+    let path: string | undefined;
+    for (let i = 0; i < c.args.length; i++) {
+      const a = c.args[i] as string;
+      if (names.length > 0 || !/^-./.test(a) || a === "--") {
+        if (a !== "--") names.push(a);
+        continue;
+      }
+      for (const f of a.slice(1)) {
+        if (!"lrpdt".includes(f)) {
+          c.err(
+            `${sh.where()}hash: -${f}: invalid option\nhash: usage: hash [-lr] [-p pathname] [-dt] [name ...]\n`,
+          );
+          return 2;
+        }
+        flags.add(f);
+        if (f === "p") path = c.args[++i];
+      }
+    }
+    let code = 0;
+    const lost = (n: string) => {
+      c.err(`${sh.where()}hash: ${n}: not found\n`);
+      code = 1;
+    };
+    if (flags.has("r")) sh.hashed.clear();
+    if (names.length === 0) {
+      if (flags.has("r")) return 0;
+      if (sh.hashed.size === 0) c.say("hash: hash table empty");
+      else if (flags.has("l"))
+        for (const [n, h] of sh.hashed) c.say(`builtin hash -p ${h.path} ${n}`);
+      else {
+        c.say("hits\tcommand");
+        for (const h of sh.hashed.values()) c.say(`${String(h.hits).padStart(4)}\t${h.path}`);
+      }
       return 0;
     }
-    if (sh.hashed.size === 0) {
-      c.err("hash: hash table empty\n");
-      return 0;
+    for (const n of names) {
+      const known = sh.hashed.get(n);
+      if (flags.has("t")) {
+        if (known) c.say(`${names.length > 1 ? `${n}\t` : ""}${known.path}`);
+        else lost(n);
+      } else if (flags.has("d")) {
+        if (!sh.hashed.delete(n)) lost(n);
+      } else if (path !== undefined) sh.hashed.set(n, { path, hits: 0 });
+      else if (!n.includes("/") && !BUILTINS[n] && !sh.funcs.has(n)) {
+        const at = c.which(n)[0];
+        if (at) sh.hashed.set(n, { path: at, hits: 0 });
+        else lost(n);
+      }
     }
-    c.say("hits\tcommand");
-    for (const n of sh.hashed) c.say(`   1\t${sh.findProgram(n)}`);
+    return code;
   },
   ulimit(sh, c) {
     const rows: [string, string, string][] = [

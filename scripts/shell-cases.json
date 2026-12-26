@@ -700,5 +700,41 @@
       "cd /tmp; cd - > /dev/null; env | grep -c OLDPWD; env | grep '^_='",
       "printf 'b' | sed p; echo; printf 'a\\nb' | sed -n '$p' | wc -c; printf 'a\\nb' > s1; printf 'c\\n' | sed '' s1 -; sed 's/b/B/w s2' s1; echo; cat s2; rm s1 s2"
     ]
+  },
+  {
+    "name": "permissão numérica, links e barra no fim",
+    "files": {
+      "a": "um\n",
+      "b": "dois\n",
+      "c1": "x",
+      "v2/app.txt": "app\n"
+    },
+    "lines": [
+      "umask 022; mkdir p; chmod 2775 p; stat -c %a p; for m in 0755 755 02755 g-s 2775 =755 6777 0777 00755; do chmod $m p; echo $m $(stat -c %a p); done",
+      "touch s; chmod 6755 s; chmod 0755 s; stat -c %a s; chmod 08 s; echo $?; chmod 77777 s; echo $?",
+      "mkdir -m 0755 q; stat -c %a q; chmod g+s q; install -d -m 755 q; stat -c %a q",
+      "cp a nova/; echo $?; mv a nova/; echo $?; cp a a/; echo $?; ln a nova/; echo $?; ln -s a nova/; echo $?; touch nova/; echo $?; cp a b nova/; echo $?; ls",
+      "echo x > zz/; echo $?",
+      "touch ./-x; rm -x; echo $?; rm -rascunho; echo $?; rm ./-x; ls",
+      "ln -s v2 atual; du -sh atual; ls -l atual | cut -c1-10; rmdir atual; echo $?; rmdir atual/; echo $?; rm atual/; echo $?",
+      "rm -r atual/; echo $?; ls -A v2; rm -rf atual/; echo $?; rm atual; ls -d v2",
+      "file a c1; file -i c1; file -b c1",
+      "ln a dura; ln -s a mole; chmod 640 a; sed -i 's/um/UM/' a; cat a dura mole; stat -c '%h %a' a dura; sed -i 's/UM/tres/' mole; cat mole a; stat -c %F mole",
+      "sed -i.bak 's/dois/2/' b; cat b b.bak; chmod 500 v2; mkdir -p r; echo z > r/f; chmod 500 r; sed -i s/z/y/ r/f; echo $?; cat r/f; chmod 700 r",
+      "cp --remove-destination b mole; cat mole a; stat -c %F mole"
+    ]
+  },
+  {
+    "name": "programa que mudou de lugar",
+    "files": {
+      "um/prog": "#!/bin/bash\necho um\n",
+      "dois/prog": "#!/bin/bash\necho dois\n"
+    },
+    "lines": [
+      "hash; chmod +x um/prog dois/prog; PATH=$PWD/um:$PWD/dois:$PATH; hash; prog; prog; hash",
+      "hash -t prog; type prog; mv um/prog um/outro; type prog; prog; echo $?; command -v prog",
+      "hash -r; prog; hash -t prog; hash -l; hash -d prog; hash -t prog; echo $?; hash naotem; echo $?",
+      "hash -p /usr/bin/true prog; prog; echo $?; hash -t prog; PATH=$PATH; prog"
+    ]
   }
 ]

@@ -1,7 +1,8 @@
 // Telas cheias: o editor (nano) e o paginador (less, man). A interface desenha; aqui só o conteúdo.
 import { type Cmd, cq, q } from "../cmd";
 import { dirname, FsError } from "../fs";
-import type { Co } from "../kernel";
+import { elfName } from "../image";
+import type { Co, Proc } from "../kernel";
 
 /** Mostra um texto longo. Fora do terminal, só imprime. */
 export function* page(c: Cmd, title: string, text: string): Co<void> {
@@ -72,4 +73,27 @@ export function* edit(c: Cmd, path: string, o: { readOnly?: boolean } = {}): Co<
   }
   tty.screen = undefined;
   return saved;
+}
+
+const SCREEN_EDITORS = new Set(["nano", "editor", "pico", "rnano"]);
+/**
+ * Abre no editor da pessoa: a primeira destas variáveis que tiver valor, ou o `editor` do sistema.
+ * O nano é a tela do simulador; qualquer outro programa roda de verdade, então um script serve de
+ * editor e o `vim` explica por que não abre aqui.
+ */
+export function* chosenEditor(
+  c: Cmd,
+  path: string,
+  vars: readonly string[],
+  setup?: (p: Proc) => void,
+): Co {
+  const typed = vars.map((v) => c.env(v)?.trim()).find((v) => v);
+  const argv = typed?.split(/\s+/) ?? ["editor"];
+  const at = c.which(argv[0] as string)[0];
+  const prog = at && elfName(c.fs.content(c.fs.stat(at)));
+  if (!typed || (prog && SCREEN_EDITORS.has(prog))) {
+    yield* edit(c, path);
+    return 0;
+  }
+  return yield* c.exec([...argv, path], setup);
 }
