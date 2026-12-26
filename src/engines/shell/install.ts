@@ -9,7 +9,7 @@ import { DAEMONS, serviceFile } from "./units";
 
 /** Arquivos de cada pacote além dos programas. Os de /etc são configuração: só somem com purge. */
 export const EXTRA_FILES: Record<string, Record<string, string>> = {
-  nginx: NGINX_FILES,
+  "nginx-common": NGINX_FILES,
   apache2: {
     "/etc/apache2/apache2.conf": `ServerRoot "/etc/apache2"\nPidFile \${APACHE_PID_FILE}\nTimeout 300\nKeepAlive On\nUser www-data\nGroup www-data\nErrorLog \${APACHE_LOG_DIR}/error.log\nIncludeOptional sites-enabled/*.conf\n`,
     "/etc/apache2/ports.conf": "Listen 80\n",
@@ -55,6 +55,11 @@ export function dpkgLog(k: Kernel, b: Builder, line: string) {
 }
 export function installPackage(k: Kernel, b: Builder, p: Pkg, auto = false) {
   const now = k.now;
+  for (const d of p.deps) {
+    const x = pkgByName(d);
+    const s = k.sys.packages.get(d);
+    if (x && (!s || s.config)) installPackage(k, b, x, true);
+  }
   installFiles(b, p, now);
   const acc = ACCOUNTS[p.name];
   if (acc && !k.accounts.user(acc[0])) {
@@ -72,7 +77,7 @@ export function installPackage(k: Kernel, b: Builder, p: Pkg, auto = false) {
   for (const [path, text] of Object.entries(EXTRA_FILES[p.name] ?? {}))
     if (!b.files.look(path) || !path.startsWith("/etc/"))
       b.put(path, text, 0o644, "root", "root", now);
-  if (p.name === "nginx") {
+  if (p.name === "nginx-common") {
     if (!b.files.look("/etc/nginx/sites-enabled/default", false))
       b.link("/etc/nginx/sites-enabled/default", "/etc/nginx/sites-available/default");
     b.dir("/var/log/nginx", 0o755, "root", "adm", now);
@@ -143,7 +148,7 @@ export function removePackage(k: Kernel, b: Builder, name: string, purge: boolea
     k.sys.units.delete(`${p.service}.service`);
     k.sys.loaded.delete(`${p.service}.service`);
   }
-  if (purge && p.name === "nginx") wipe(b, "/etc/nginx");
+  if (purge && p.name === "nginx-common") wipe(b, "/etc/nginx");
   if (purge) k.sys.packages.delete(name);
   else k.sys.packages.set(name, { version: p.version, config: true });
 }
