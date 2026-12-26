@@ -29,8 +29,40 @@ const LINHAS = [
 ];
 
 export const proofs: LessonProofs = {
+  "portas-sem-motivo": {
+    accept: [{ answer: ["8", "5", "6"] }],
+    reject: [
+      {
+        why: "marca o banco do site, que só atende a própria máquina",
+        answer: ["4", "5", "6", "8"],
+      },
+      { why: "deixa passar o Java que ninguém reconhece", answer: ["5", "6"] },
+    ],
+  },
+  "atualize-sem-mim": {
+    accept: [{ answer: ["1", "1", "true", "04:30"] }, { answer: ["1", " 1", "True", "4:30"] }],
+    reject: [
+      { why: "busca a lista e não instala", answer: ["1", "0", "true", "04:30"] },
+      {
+        why: "não reinicia, e o kernel velho continua rodando",
+        answer: ["1", "1", "false", "04:30"],
+      },
+      { why: "reinicia às 16h30", answer: ["1", "1", "true", "16:30"] },
+    ],
+  },
   "so-com-chave": {
     accept: [
+      {
+        // A lista pode ser um grupo: quem não está nele não entra.
+        answer: [
+          ...CHAVE,
+          "sudo groupadd administram",
+          "sudo usermod -aG administram ana",
+          "sudo usermod -aG administram davi",
+          escrever(SEGURO, ...SEM_SENHA, "PermitRootLogin no", "AllowGroups administram"),
+          RECARREGAR,
+        ],
+      },
       {
         // Conserta o arquivo da nuvem em vez de passar na frente dele.
         answer: [
@@ -51,6 +83,46 @@ export const proofs: LessonProofs = {
       },
     ],
     reject: [
+      {
+        why: "barra só a `teste`: a próxima conta criada entra",
+        answer: [
+          ...CHAVE,
+          escrever(SEGURO, ...SEM_SENHA, "PermitRootLogin no", "DenyUsers teste"),
+          RECARREGAR,
+        ],
+      },
+      {
+        why: "põe mais alguém na lista",
+        answer: [
+          ...CHAVE,
+          escrever(SEGURO, ...SEM_SENHA, "PermitRootLogin no", "AllowUsers ana davi fornecedor"),
+          RECARREGAR,
+        ],
+      },
+      {
+        why: "desliga a senha no geral e religa para a própria conta",
+        answer: [
+          ...CHAVE,
+          escrever(
+            SEGURO,
+            ...SEM_SENHA,
+            "PermitRootLogin no",
+            "AllowUsers ana davi",
+            "Match User ana",
+            "PasswordAuthentication yes",
+          ),
+          RECARREGAR,
+        ],
+      },
+      {
+        why: "comentou a chave do Davi",
+        answer: [
+          ...CHAVE,
+          "sudo sed -i 's/^ssh/# ssh/' /home/davi/.ssh/authorized_keys",
+          escrever(SEGURO, ...SEM_SENHA, "PermitRootLogin no", "AllowUsers ana davi"),
+          RECARREGAR,
+        ],
+      },
       {
         why: "o arquivo 99 chega depois do 50 e a senha continua valendo",
         answer: [
@@ -214,7 +286,8 @@ def comparar(antes, depois, esperado):
   "o-servidor-da-agenda": {
     accept: [
       {
-        // Edita a própria unidade e usa `StateDirectory`; remove a conta de teste.
+        // Edita a própria unidade e usa `StateDirectory`; remove a conta de teste. No systemd real o
+        // `chown` é dispensável; o simulador ainda não entrega a pasta à conta.
         answer: [
           ANTES,
           "sudo systemctl stop catalogo",
@@ -231,7 +304,7 @@ def comparar(antes, depois, esperado):
         answer: [
           "ss -tln > ~/antes.txt",
           "sudo systemctl mask --now catalogo 2>/dev/null; sudo systemctl disable --now catalogo",
-          "sudo usermod -s /usr/sbin/nologin teste",
+          "sudo usermod -L -e 1 teste",
           ...unidade(...LINHAS, "ProtectHome=yes", "PrivateTmp=yes", "CapabilityBoundingSet="),
           PASTA,
           ...SUBIR,
@@ -316,6 +389,18 @@ def comparar(antes, depois, esperado):
           TESTE,
           ...unidade(...LINHAS),
           "sudo chmod -R 777 /var/lib/agenda",
+          ...SUBIR,
+          DEPOIS,
+        ],
+      },
+      {
+        why: "troca só o shell da `teste`: a senha óbvia continua valendo",
+        answer: [
+          ANTES,
+          CATALOGO,
+          "sudo usermod -s /usr/sbin/nologin teste",
+          ...unidade(...LINHAS),
+          PASTA,
           ...SUBIR,
           DEPOIS,
         ],
