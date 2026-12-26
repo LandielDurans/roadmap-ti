@@ -125,6 +125,15 @@ export const proofs: LessonProofs = {
       },
     ],
   },
+  "o-plano-de-limpeza": {
+    accept: [{ answer: ["8", "6", "5", "3"] }],
+    reject: [
+      { why: "marca o log que já tem cópia no backup", answer: ["3", "4", "5", "6", "8"] },
+      { why: "marca a imagem que se baixa de novo", answer: ["3", "5", "6", "7", "8"] },
+      { why: "acredita que /lib é uma cópia repetida", answer: ["3", "5", "8"] },
+      { why: "deixa apagar as fotos da loja", answer: ["3", "5", "6"] },
+    ],
+  },
   "ficha-do-servidor": {
     accept: [
       { answer: [...FATOS].reverse() },

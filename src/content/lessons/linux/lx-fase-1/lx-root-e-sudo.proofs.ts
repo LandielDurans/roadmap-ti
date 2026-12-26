@@ -100,6 +100,19 @@ export const proofs: LessonProofs = {
       },
     ],
   },
+  "passa-ou-nao-passa": {
+    accept: [
+      { answer: "sim\nnão\nsim\nsim" },
+      // O teclado do celular põe maiúscula sozinho.
+      { answer: "Sim\nNão\nSim\nSim" },
+      { answer: "Sim\nnao\nsim\nsim" },
+    ],
+    reject: [
+      { why: "acha que a regra conhece o serviço pelos dois nomes", answer: "sim\nnao\nnao\nsim" },
+      { why: "acha que o segundo serviço na linha também é barrado", answer: "sim\nnao\nsim\nnao" },
+      { why: "acha que o ! não barra nem a forma escrita", answer: "sim\nsim\nsim\nsim" },
+    ],
+  },
   "a-regra-da-bia": {
     accept: [
       // Duas linhas, com o nome da máquina e outro arquivo.

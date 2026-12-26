@@ -12,7 +12,47 @@ const LOG = [
   `cat ~/log.txt >> ${C}`,
 ];
 
+/** Respostas do gabarito com uma lacuna trocada; `at` conta a partir de 1, como na tela. */
+const lacuna = (base: readonly string[], at: number, keys: string) => ({
+  answer: base.map((k, i) => (i === at - 1 ? keys : k)),
+});
+const TECLAS = ["118G", "G", "gg", "$", "2w"];
+const PASSOS = ["dd", "u", "yyp", "c$"];
+
 export const proofs: LessonProofs = {
+  "teclas-para-chegar": {
+    accept: [
+      ...[":118", "118gg"].map((k) => lacuna(TECLAS, 1, k)),
+      // O enunciado diz que o arquivo tem 300 linhas.
+      ...[":$", "300G", ":300", "300gg"].map((k) => lacuna(TECLAS, 2, k)),
+      ...["1G", ":1", "1gg", ":0"].map((k) => lacuna(TECLAS, 3, k)),
+      lacuna(TECLAS, 4, "g_"),
+      ...["ww", "WW", "wW", "Ww", "f8", "$b", "$h", "/80"].map((k) => lacuna(TECLAS, 5, k)),
+    ],
+    reject: [
+      { why: "sem o G, 118 é só uma contagem", ...lacuna(TECLAS, 1, "118") },
+      { why: "g minúsculo não leva ao fim", ...lacuna(TECLAS, 2, "g") },
+      { why: "gg vai ao começo do arquivo", ...lacuna(TECLAS, 2, "gg") },
+      { why: "um w só para no sinal de igual", ...lacuna(TECLAS, 5, "w") },
+      { why: "$ para no 0, e o pedido é o começo do 80", ...lacuna(TECLAS, 5, "$") },
+    ],
+  },
+  "apague-desfaca-troque": {
+    accept: [
+      lacuna(PASSOS, 1, ":d"),
+      lacuna(PASSOS, 2, ":u"),
+      ...["Yp", "yyP", ":t."].map((k) => lacuna(PASSOS, 3, k)),
+      lacuna(PASSOS, 4, "C"),
+    ],
+    reject: [
+      { why: "d sozinho ainda espera o alvo", ...lacuna(PASSOS, 1, "d") },
+      { why: "x apaga um caractere, e não a linha", ...lacuna(PASSOS, 1, "x") },
+      { why: "o U maiúsculo não traz a linha apagada de volta", ...lacuna(PASSOS, 2, "U") },
+      { why: "copia e não cola", ...lacuna(PASSOS, 3, "yy") },
+      { why: "d$ apaga e fica no modo normal", ...lacuna(PASSOS, 4, "d$") },
+      { why: "cc troca a linha toda, e não do cursor em diante", ...lacuna(PASSOS, 4, "cc") },
+    ],
+  },
   "conserte-no-nano": {
     accept: [
       { answer: [PORTA, CACHE, UMA, NAO, ...LOG] },
