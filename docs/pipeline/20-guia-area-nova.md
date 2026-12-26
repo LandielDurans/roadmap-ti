@@ -62,6 +62,6 @@ Antes do merge, `npm run check` inteiro. O que costuma reprovar:
 
 ## Integrar
 1. `git fetch` e junte a `develop` atual na branch. Conflito fora das suas pastas é sinal de que algo saiu do lugar.
-2. Linha no CHANGELOG, contagens no README e no RUNBOOK, próxima versão livre.
+2. `npm run readme:contagens` refaz a tabela do README a partir do conteúdo (conflito nela se resolve rodando de novo). Linha no CHANGELOG, próxima versão livre.
 3. Auditoria por quem não escreveu; correção; `npm run check` outra vez.
 4. PR para `develop`, depois `main` com tag. **Tirar do ar** é reverter o merge: o progresso das pessoas fica guardado e volta sozinho.
