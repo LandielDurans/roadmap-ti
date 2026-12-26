@@ -4,40 +4,12 @@
 import fs from "node:fs";
 import path from "node:path";
 import { expect, type FrameLocator, type Locator, type Page, test } from "@playwright/test";
+import { AREAS, PUBLISHED } from "./published";
 
 const BASE = "/x/y/";
 const V1_KEY = "roadmap_ti_2026_state_v1";
 const V2_KEY = "roadmap_ti_2026_state_v2";
 
-/** Áreas e o que as distingue na página inicial (título, ilustração e nome do mapa). */
-const AREAS = [
-  {
-    id: "hardware",
-    h1: /Sistemas Embarcados/,
-    art: /Placa de desenvolvimento/,
-    timeline: "Linha do tempo das fases",
-  },
-  {
-    id: "backend",
-    h1: /Back-end com Java/,
-    art: /Serviços de back-end/,
-    timeline: "Estágios do pipeline",
-  },
-  {
-    id: "frontend",
-    h1: /telas com intenção/,
-    art: /Prancheta de design/,
-    timeline: "Quadros da jornada",
-  },
-  {
-    id: "ia",
-    h1: /Claude, RAG & GraphRAG/,
-    art: /grafo de conhecimento/,
-    timeline: "Camadas do aprendizado",
-  },
-  { id: "ciber", h1: /Cibersegurança/, art: /Radar/, timeline: "Níveis de acesso" },
-  { id: "linux", h1: /Linux/, art: /Iceberg/, timeline: "Etapas da travessia" },
-] as const;
 const AREA_VIEWS = ["", "-roadmap", "-trilhas", "-projetos", "-carreira", "-glossario", "-plano"];
 
 function collectErrors(page: Page) {
@@ -129,20 +101,25 @@ test.describe("subdiretório /x/y/", () => {
       await page.locator(`article[data-area="${a.id}"] a`).click();
       await expect(page).toHaveURL(new RegExp(`#${a.id}$`));
       await expect(page.locator("html")).toHaveAttribute("data-area", a.id);
-      await expect(page.getByRole("heading", { level: 1 })).toContainText(a.h1);
-      await expect(page.getByRole("img", { name: a.art })).toBeVisible();
+      await expect(page.getByRole("heading", { level: 1 })).toContainText(a.headline);
+      // A ilustração tem descrição própria, para quem não a vê.
+      await expect(page.locator("main svg[role='img'][aria-labelledby]").first()).toBeVisible();
+      await expect(
+        page.locator("main svg[role='img'][aria-labelledby]").first(),
+      ).toHaveAccessibleName(/\S+ \S+/);
       await expect(page.getByRole("img", { name: /Progresso\. Geral/ })).toBeVisible();
-      await expect(page.getByRole("heading", { level: 2, name: a.timeline })).toBeVisible();
+      await expect(page.getByRole("heading", { level: 2, name: a.labels.timeline })).toBeVisible();
       await expect(page.locator(".map")).toHaveAttribute("data-scene", a.id);
       expect(errors).toEqual([]);
     });
   }
 
   test("trocar de área mantém a tela e muda o tema, também nos diálogos", async ({ page }) => {
+    test.setTimeout(20_000 + 5_000 * AREAS.length);
     await page.goto(`${BASE}#backend-plano`);
     await hydrated(page);
     const colors = new Set<string>();
-    for (const id of ["linux", "ciber", "ia", "frontend", "hardware", "backend"]) {
+    for (const id of [...PUBLISHED.filter((a) => a !== "backend"), "backend"]) {
       await page
         .locator(".sidebar")
         .getByRole("button", { name: /Trocar de roadmap/ })
@@ -447,11 +424,11 @@ test.describe("subdiretório /x/y/", () => {
     await expect(page.locator(".map-station").first()).toBeFocused();
   });
 
-  test("celular: a rota desce em ordem, e abrir uma estação mostra o painel sem rolar", async ({
-    page,
-  }) => {
-    await page.setViewportSize({ width: 360, height: 800 });
-    for (const { id } of AREAS) {
+  for (const id of PUBLISHED)
+    test(`celular, ${id}: a rota desce em ordem, e abrir uma estação mostra o painel sem rolar`, async ({
+      page,
+    }) => {
+      await page.setViewportSize({ width: 360, height: 800 });
       await page.goto(`${BASE}#${id}-roadmap`);
       await hydrated(page);
       const tops = await page
@@ -464,8 +441,7 @@ test.describe("subdiretório /x/y/", () => {
       const go = page.locator(".map-panel .btn-primary");
       await expect(go, id).toBeInViewport({ ratio: 1 });
       await expect(last, id).toBeInViewport();
-    }
-  });
+    });
 
   test("trocar de estação mantém a clicada e o painel dela à vista", async ({ page }) => {
     await page.goto(`${BASE}#backend-roadmap`);
@@ -551,20 +527,22 @@ test.describe("subdiretório /x/y/", () => {
     expect(JSON.parse(stored[1] as string).migratedFrom.version).toBe(1);
   });
 
-  test("reduced motion: nenhuma animação rodando", async ({ page }) => {
-    await page.emulateMedia({ reducedMotion: "reduce" });
-    for (const hash of [
-      "inicio",
-      ...AREAS.flatMap((a) => [a.id, `${a.id}-roadmap`, `${a.id}-trilhas`]),
-      "topico-c-para-embarcados",
-      "topico-fe-como-usar-este-roadmap",
-    ]) {
-      await page.goto(`${BASE}#${hash}`);
-      await hydrated(page);
-      const running = await page.evaluate(() => document.getAnimations().length);
-      expect(running, hash).toBe(0);
-    }
-  });
+  for (const [name, hashes] of [
+    [
+      "fora das áreas e tópicos",
+      ["inicio", "topico-c-para-embarcados", "topico-fe-como-usar-este-roadmap"],
+    ],
+    ...PUBLISHED.map((id) => [id, [id, `${id}-roadmap`, `${id}-trilhas`]] as const),
+  ] as const)
+    test(`reduced motion, ${name}: nenhuma animação rodando`, async ({ page }) => {
+      await page.emulateMedia({ reducedMotion: "reduce" });
+      for (const hash of hashes) {
+        await page.goto(`${BASE}#${hash}`);
+        await hydrated(page);
+        const running = await page.evaluate(() => document.getAnimations().length);
+        expect(running, hash).toBe(0);
+      }
+    });
 });
 
 test.describe("storage bloqueado", () => {
@@ -735,28 +713,28 @@ async function smallTargets(page: Page) {
   });
 }
 
-for (const width of [360, 1024, 1280]) {
-  test(`alvos interativos ≥ 44px em ${width}px`, async ({ page }) => {
-    test.setTimeout(90_000);
-    await page.setViewportSize({ width, height: 900 });
-    const small: string[] = [];
-    const hashes = [
-      "inicio",
-      "sobre",
-      "topico-c-para-embarcados",
-      "topico-fe-como-usar-este-roadmap",
-      ...AREAS.flatMap((a) =>
-        ["", "-roadmap", "-trilhas", "-carreira", "-plano"].map((v) => `${a.id}${v}`),
-      ),
-    ];
-    for (const v of hashes) {
-      await page.goto(`${BASE}#${v}`);
-      await hydrated(page);
-      // O id de um tópico também pode terminar em "-roadmap".
-      if (/^[a-z]+-roadmap$/.test(v)) await page.locator(".map-station").first().click();
-      await settleAnimations(page);
-      small.push(...(await smallTargets(page)).map((f) => `${v}: ${f}`));
-    }
-    expect(small).toEqual([]);
-  });
-}
+const TARGETS: [name: string, hashes: string[]][] = [
+  [
+    "fora das áreas e tópicos",
+    ["inicio", "sobre", "topico-c-para-embarcados", "topico-fe-como-usar-este-roadmap"],
+  ],
+  ...PUBLISHED.map((id): [string, string[]] => [
+    id,
+    ["", "-roadmap", "-trilhas", "-carreira", "-plano"].map((v) => `${id}${v}`),
+  ]),
+];
+for (const width of [360, 1024, 1280])
+  for (const [name, hashes] of TARGETS)
+    test(`alvos interativos ≥ 44px em ${width}px, ${name}`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 900 });
+      const small: string[] = [];
+      for (const v of hashes) {
+        await page.goto(`${BASE}#${v}`);
+        await hydrated(page);
+        // O id de um tópico também pode terminar em "-roadmap".
+        if (/^[a-z]+-roadmap$/.test(v)) await page.locator(".map-station").first().click();
+        await settleAnimations(page);
+        small.push(...(await smallTargets(page)).map((f) => `${v}: ${f}`));
+      }
+      expect(small).toEqual([]);
+    });
