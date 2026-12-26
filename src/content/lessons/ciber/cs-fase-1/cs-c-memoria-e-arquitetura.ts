@@ -291,7 +291,7 @@ int main(void) {
             title: "A cópia que recusa",
             level: "pratica",
             prompt:
-              "Conserte `login` de verdade. Escreva `guarda_senha(s, digitada)`, que copia o texto para `s->senha` e devolve 0. Se ele não cabe com o zero do fim, ela devolve -1 e não muda nada em `s`. Depois faça `tenta(s, digitada)` negar quando a cópia é recusada.\n- `sizeof(s->senha)` vale aqui, porque `senha` é um vetor dentro da struct.\n- `tenta` devolve 1 para a senha certa e 0 para qualquer outra.",
+              "Conserte `login` de verdade. Escreva `guarda_senha(s, digitada)`, que copia o texto para `s->senha` e devolve 0. Se ele não cabe com o zero do fim, ela devolve -1 e não muda nada em `s`. Depois faça `tenta(s, digitada)` negar quando a cópia é recusada.\n- `sizeof(s->senha)` vale aqui, porque `senha` é um vetor dentro da struct.\n- `tenta` devolve 1 para a senha certa e 0 para qualquer outra, mesmo que a tentativa anterior tenha dado certo. `s->liberado` termina com esse mesmo valor.",
             starter: `#include <stdio.h>
 #include <string.h>
 
@@ -335,11 +335,11 @@ int guarda_senha(struct sessao *s, const char *digitada) {
 }
 
 int tenta(struct sessao *s, const char *digitada) {
+    s->liberado = 0;
     if (guarda_senha(s, digitada) != 0)
         return 0;
-    if (strcmp(s->senha, "girafa") == 0)
-        s->liberado = 1;
-    return s->liberado != 0;
+    s->liberado = strcmp(s->senha, "girafa") == 0;
+    return s->liberado;
 }
 
 int main(void) {
@@ -380,13 +380,19 @@ int main(void) {
               {
                 name: "`tenta` nega quando a cópia é recusada",
                 hint: "`tenta` ignora o que `guarda_senha` devolve. Trate o -1 antes de comparar.",
-                expr: '({ struct sessao s = {"girafa", 0}; tenta(&s, "girafa com sobra"); })',
+                expr: '({ struct sessao s = {"girafa", 0}; int r = tenta(&s, "girafa com sobra"); r * 10 + s.liberado; })',
                 expect: "0",
+              },
+              {
+                name: "errar depois de acertar fecha a sessão",
+                hint: "`liberado` ficou em 1 da tentativa anterior. Cada tentativa precisa escrever o valor dela.",
+                expr: '({ struct sessao s = {0}; int a = tenta(&s, "girafa"); int b = tenta(&s, "errada"); int c = s.liberado; tenta(&s, "girafa"); int d = tenta(&s, "comprida demais"); a * 10000 + b * 1000 + c * 100 + d * 10 + s.liberado; })',
+                expect: "10000",
               },
             ],
             hints: [
               "O capítulo mostrou as quatro linhas da cópia. Troque `cabe` por `sizeof(s->senha)`.",
-              "Em `tenta`: `if (guarda_senha(s, digitada) != 0) return 0;`",
+              "Em `tenta`, comece com `s->liberado = 0;` e siga com `if (guarda_senha(s, digitada) != 0) return 0;`.",
             ],
             explain:
               "Reparou no teste das oito letras? No começo da aula ele respondeu `negado` e já estava errado: o zero do fim caía em `liberado`, que por sorte já era zero. Programa que parece certo com um byte fora do lugar é o caso mais comum. E em sistema real a senha nunca é comparada assim: compara-se um hash.",
@@ -528,6 +534,12 @@ int main(void) {
                 expect: "bia",
               },
               {
+                name: "reserva o tamanho exato, seja qual for o nome",
+                hint: "Um tamanho fixo sobra para `bia` e falta para um nome comprido. A conta sai do `strlen`.",
+                expr: '({ struct usuario *u = usuario_cria("bia"); int a = (int)(heap_em_uso() - sizeof *u); struct usuario *v = usuario_cria("0123456789012345678901234567890123456789012345678901234567890123456789"); int b = (int)(heap_em_uso() - 2 * sizeof *u) - a; int c = (int)strlen(v->nome); a * 10000 + b * 100 + c; })',
+                expect: "47170",
+              },
+              {
                 name: "criar e apagar não deixa nada para trás",
                 hint: "Depois de `free(u)`, `u->nome` já não pode ser lido. Que ordem resolve?",
                 expr: '({ struct usuario *u = usuario_cria("bia"); usuario_apaga(u); (int)heap_em_uso(); })',
@@ -594,7 +606,7 @@ int main(void) {
         },
         {
           k: "texto",
-          text: 'A outra é a string de formato. `printf(texto)`, com um texto que veio de fora, entrega a ele o papel de instruções. Quem digita `%x %x` faz o programa imprimir valores que estavam por ali, e existe um formato que escreve na memória. O certo é `printf("%s", texto)`. O aviso `-Wformat-security` do gcc pega esse caso na hora.',
+          text: 'A outra é a string de formato. `printf(texto)`, com um texto que veio de fora, entrega a ele o papel de instruções. Quem digita `%x %x` faz o programa imprimir valores que estavam por ali, e existe um formato que escreve na memória. O certo é `printf("%s", texto)`. O gcc avisa disso na hora, se você compilar com `-Wall -Wformat-security`.',
         },
         {
           k: "tabela",
@@ -905,16 +917,22 @@ int main(void) {
         expect: "-1",
       },
       {
+        name: "campo de 200 letras",
+        hint: "Um `char` com sinal vai até 127, e o byte 200 vira -56. O tamanho fica em `uint8_t` ou `size_t` do começo ao fim.",
+        expr: "({ uint8_t m[201]; memset(m, 'a', sizeof m); m[0] = 200; size_t p = 0; char s[256]; int a = ler_campo(m, sizeof m, &p, s, sizeof s); a * 1000 + (int)strlen(s) + ((int)p == 201); })",
+        expect: "200201",
+      },
+      {
         name: "campo que não cabe em `saida`, contando o zero",
         hint: "Três letras precisam de quatro bytes.",
         expr: "({ const uint8_t m[] = {3, 'b', 'i', 'a'}; size_t p = 0; char s[4]; int a = ler_campo(m, 4, &p, s, 3); int b = ler_campo(m, 4, &p, s, 4); a * 10 + b; })",
         expect: "-7",
       },
       {
-        name: "a recusa não muda `*pos` nem `saida`",
-        hint: "Todas as conferências vêm antes da primeira escrita.",
-        expr: "({ const uint8_t m[] = {1, 'x', 9, 'b', 'i'}; size_t p = 2; char s[16] = \"antes\"; ler_campo(m, 5, &p, s, 16); (int)p * 10 + (strcmp(s, \"antes\") == 0); })",
-        expect: "21",
+        name: "nenhuma das três recusas muda `*pos` nem `saida`",
+        hint: "Todas as conferências vêm antes da primeira escrita, inclusive a que esvazia `saida`.",
+        expr: "({ const uint8_t m[] = {1, 'x', 9, 'b', 'i'}; char s[16] = \"antes\"; size_t p = 2, q = 5, z = 0; int r = ler_campo(m, 5, &p, s, 16) + ler_campo(m, 5, &q, s, 16) + ler_campo(m, 5, &z, s, 1); r == -3 && p == 2 && q == 5 && z == 0 && strcmp(s, \"antes\") == 0; })",
+        expect: "1",
       },
       {
         name: "mensagem que acabou, ou posição além do fim",
