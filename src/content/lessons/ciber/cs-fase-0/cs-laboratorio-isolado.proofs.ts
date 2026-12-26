@@ -112,7 +112,7 @@ VBoxManage unregistervm alvo --delete-all, com disco e tudo`,
       {
         answer: leiame({
           provar:
-            "Provar: ping do trabalho para o alvo tem que dar certo. Do alvo para o roteador, tem que dar erro",
+            "Provar: ping do trabalho para o alvo tem que dar certo. Do alvo para o roteador, não passa",
           destruir: "Destruir: as máquinas e os discos são apagados",
         }),
       },
