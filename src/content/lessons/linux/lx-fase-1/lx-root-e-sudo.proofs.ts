@@ -27,6 +27,16 @@ export const proofs: LessonProofs = {
           "sudo chown root:root /usr/local/bin/limpa-cache",
         ],
       },
+      // Link para uma cópia que mora em pasta do root.
+      {
+        answer: [
+          HOSTS,
+          "sudo mkdir /opt/equipe",
+          "sudo cp ~/bin/limpa-cache /opt/equipe/",
+          "sudo ln -s /opt/equipe/limpa-cache /usr/local/bin/limpa-cache",
+        ],
+      },
+      { answer: [HOSTS, "sudo install -m 700 ~/bin/limpa-cache /usr/local/sbin/"] },
     ],
     reject: [
       {
@@ -40,6 +50,41 @@ export const proofs: LessonProofs = {
       {
         why: "o link leva ao arquivo da ana, que ela altera",
         answer: [HOSTS, "sudo ln -s /home/ana/bin/limpa-cache /usr/local/bin/limpa-cache"],
+      },
+      {
+        why: "o arquivo é do root, mas a pasta é da ana, que põe outro no lugar",
+        answer: [
+          HOSTS,
+          "sudo chown root:root ~/bin/limpa-cache",
+          "sudo ln -s /home/ana/bin/limpa-cache /usr/local/bin/limpa-cache",
+        ],
+      },
+      {
+        why: "arquivo e pasta do root, dentro da casa que a ana controla",
+        answer: [
+          HOSTS,
+          "sudo chown -R root:root ~/bin",
+          "sudo ln -s /home/ana/bin/limpa-cache /usr/local/bin/limpa-cache",
+        ],
+      },
+      {
+        why: "o atalho do meio fica na casa da ana, que aponta para onde quiser",
+        answer: [
+          HOSTS,
+          "sudo mkdir /opt/equipe",
+          "sudo mv ~/bin/limpa-cache /opt/equipe/",
+          "sudo chown root:root /opt/equipe/limpa-cache",
+          "ln -s /opt/equipe/limpa-cache ~/bin/limpa-cache",
+          "sudo ln -s /home/ana/bin/limpa-cache /usr/local/bin/limpa-cache",
+        ],
+      },
+      {
+        why: "o programa do root só chama o script da ana",
+        answer: [
+          HOSTS,
+          "printf '#!/bin/bash\\n/home/ana/bin/limpa-cache\\n' | sudo tee /usr/local/bin/limpa-cache",
+          "sudo chmod 755 /usr/local/bin/limpa-cache",
+        ],
       },
       {
         why: "a cópia fica aberta para qualquer conta gravar",
@@ -71,6 +116,30 @@ export const proofs: LessonProofs = {
           "sudo chmod 0440 /etc/sudoers.d/bia",
         ],
       },
+      { answer: regra(`${RESTART}.service, ${EDITA}`) },
+      { answer: regra(`PASSWD: ${RESTART}, ${EDITA}`) },
+      { answer: regra(`/bin/systemctl restart loja, ${EDITA}`) },
+      {
+        answer: [
+          `echo 'bia ALL=(ALL:ALL) ${RESTART}, ${EDITA}' | sudo tee /etc/sudoers.d/bia`,
+          "sudo chmod 440 /etc/sudoers.d/bia",
+        ],
+      },
+      // Pelo grupo, sem citar o nome da bia no arquivo.
+      {
+        answer: [
+          "sudo groupadd web",
+          "sudo usermod -aG web bia",
+          `echo '%web ALL=(root) ${RESTART}, ${EDITA}' | sudo tee /etc/sudoers.d/web`,
+          "sudo chmod 440 /etc/sudoers.d/web",
+        ],
+      },
+      {
+        answer: [
+          `printf 'Cmnd_Alias SITE = ${RESTART}, ${EDITA}\\nbia ALL=(root) SITE\\n' | sudo tee /etc/sudoers.d/bia`,
+          "sudo chmod 440 /etc/sudoers.d/bia",
+        ],
+      },
     ],
     reject: [
       {
@@ -85,6 +154,33 @@ export const proofs: LessonProofs = {
       },
       { why: "libera editar qualquer arquivo", answer: regra(`${RESTART}, sudoedit`) },
       { why: "dispensa a senha", answer: regra(`NOPASSWD: ${RESTART}, ${EDITA}`) },
+      {
+        why: "dispensa a senha só na edição",
+        answer: regra(`${RESTART}, NOPASSWD: ${EDITA}`),
+      },
+      {
+        why: "sobra o vim, que abre um terminal de root",
+        answer: regra(`${RESTART}, ${EDITA}, /usr/bin/vim /etc/loja/site.conf`),
+      },
+      {
+        why: "sobra o less, que abre um terminal de root",
+        answer: regra(`${RESTART}, ${EDITA}, /usr/bin/less /etc/loja/site.conf`),
+      },
+      { why: "sobra o su", answer: regra(`${RESTART}, ${EDITA}, /usr/bin/su`) },
+      { why: "sobra o sh", answer: regra(`${RESTART}, ${EDITA}, /bin/sh`) },
+      { why: "sobra o cp", answer: regra(`${RESTART}, ${EDITA}, /usr/bin/cp`) },
+      {
+        why: "edita qualquer arquivo da pasta",
+        answer: regra(`${RESTART}, ${EDITA}, sudoedit /etc/loja/*`),
+      },
+      {
+        why: "o curinga na ação aceita outras, como revert",
+        answer: regra(`/usr/bin/systemctl re* loja, ${EDITA}`),
+      },
+      {
+        why: "a permissão do arquivo não é 0440, e o visudo -c reclama",
+        answer: [`echo 'bia ALL=(root) ${RESTART}, ${EDITA}' | sudo tee /etc/sudoers.d/bia`],
+      },
       { why: "libera tudo e tenta proibir", answer: regra(`ALL, !/usr/bin/bash, ${EDITA}`) },
       {
         why: "sem o caminho completo, a regra é inválida",
