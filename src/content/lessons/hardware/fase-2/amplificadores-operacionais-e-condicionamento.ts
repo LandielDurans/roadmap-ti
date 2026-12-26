@@ -6,7 +6,7 @@ export const lesson: Lesson = {
   topicId: "amplificadores-operacionais-e-condicionamento",
   opening:
     "O sensor de vibração entrega ±1 V, e o ADC só aceita de 0 a 3,3 V. No simulador, com o amplificador ideal, a senoide subia para o meio da faixa e cabia inteira. Na placa, com um LM358 alimentado em 3,3 V, toda crista sai cortada em uma linha reta perto de 1,9 V. O esquema é o mesmo. O que o simulador não contou?",
-  goal: "No fim você calcula ganho e referência para levar qualquer sensor à faixa de um ADC, escolhe o amplificador pela tabela certa do datasheet, filtra antes de amostrar e reconhece, com o multímetro, um estágio saturado.",
+  goal: "No fim você calcula ganho e referência para levar qualquer sensor à faixa de um ADC, descobre qual limite do amplificador chega primeiro, dimensiona o filtro que vem antes da amostragem e reconhece, com o multímetro, um estágio saturado.",
   chapters: [
     {
       id: "a-saida-persegue-a-igualdade",
@@ -52,10 +52,10 @@ export const lesson: Lesson = {
               "Um amplificador não inversor tem `Rf` de 47 kΩ e `Rg` de 10 kΩ, com um MCP6001 em 3,3 V. Você mede 0,70 V em `V+`, 0,58 V em `V-` e 3,29 V na saída. O que está acontecendo?",
             options: [
               {
-                text: "A saída bateu no teto: o ganho pede 4 V e a alimentação só tem 3,3",
+                text: "A saída bateu no teto da alimentação",
                 correct: true,
                 feedback:
-                  "0,70 × 5,7 dá 3,99 V. A saída parou em 3,29 V, e os resistores devolvem 0,58 V a `V-`. As entradas discordam porque a saída não consegue mais corrigir.",
+                  "0,70 × 5,7 dá 3,99 V, e a alimentação só tem 3,3 V. A saída parou em 3,29 V, e os resistores devolvem 0,58 V a `V-`. As entradas discordam porque a saída não consegue mais corrigir.",
               },
               {
                 text: "O amplificador queimou, porque as entradas deveriam ser iguais",
@@ -267,6 +267,31 @@ export const lesson: Lesson = {
           k: "texto",
           text: "Depois do filtro vem a entrada do ADC, que carrega um capacitor de poucos picofarads em cada leitura. No STM32F411, com clock de 21 MHz e 15 ciclos de amostragem, a fonte pode ter uns 4 kΩ. Um divisor de 100 kΩ ligado direto lê errado, e o erro muda conforme o canal lido antes. As saídas são aumentar os ciclos, pôr um capacitor de alguns nanofarads no pino, que entrega a carga na hora, ou usar um seguidor. E a leitura nunca é melhor que a referência: 1% de erro nela é 1% em tudo.",
         },
+        {
+          k: "exercicio",
+          exercise: {
+            kind: "circuito",
+            id: "filtro-antes-do-adc",
+            title: "O filtro que some com o pico falso",
+            level: "pratica",
+            prompt:
+              "Um sensor de vibração lento interessa até 100 Hz. O STM32F411 passou a amostrar a 10 kHz, com 15 ciclos por leitura. A primeira frequência que cairia sobre o sinal é 10 kHz - 100 Hz = 9,9 kHz, e nela há 200 mV de ruído. Escolha R e C de um RC ligado direto ao pino:\n- O corte fica em pelo menos 200 Hz, para os 100 Hz passarem quase inteiros.\n- O ruído de 9,9 kHz cai 30 dB ou mais.\n- O ADC enxerga no máximo 4 kΩ.",
+            circuit: { model: "rc-passa-baixa", vin: 0.2, probeHz: 9900 },
+            goals: [
+              { name: "Deixa passar a banda útil", measure: "fc", min: 200, unit: "Hz" },
+              { name: "Derruba o que viraria aliasing", measure: "gain", max: -30, unit: "dB" },
+              { name: "Fonte que o ADC aceita", measure: "rout", max: 4, unit: "kΩ" },
+            ],
+            solution: { r: 3000, c: 2.2e-7 },
+            hints: [
+              "30 dB são cerca de 32 vezes. Em um RC de primeira ordem, o corte fica 32 vezes abaixo da frequência do ruído.",
+              "Isso põe o corte entre 200 e 313 Hz. Com `fc = 1/(2πRC)`, o produto R × C fica entre 0,51 e 0,80 ms.",
+              "Escolha R abaixo de 4 kΩ e calcule C. Com 3 kΩ, C fica entre 170 e 265 nF.",
+            ],
+            explain:
+              "Com 3 kΩ e 220 nF o corte fica em 241 Hz e sobram 5 mV do ruído. Com a amostragem antiga, de 1 kHz, a frequência perigosa seria 900 Hz, e o mesmo filtro só a derrubaria uns 12 dB. Subir a taxa de amostragem foi o que deixou um resistor e um capacitor darem conta. Se nem assim coubesse, viria o Sallen-Key.",
+          },
+        },
       ],
     },
     {
@@ -326,7 +351,7 @@ export const lesson: Lesson = {
             title: "Temperatura, ou sensor com defeito",
             level: "pratica",
             prompt:
-              "Um resistor de 10 kΩ liga 3,3 V ao pino do ADC de 12 bits, e o NTC liga o pino ao GND. Escreva `temperatura(leitura)`, em °C com uma casa. O NTC tem 10 kΩ a 25 °C (298,15 K) e B de 3977: `1/T = 1/298,15 + ln(R/10000)/B`, com T em kelvin. Leitura abaixo de 20 ou acima de 4075 é defeito na fiação: devolva `None`.",
+              "Um resistor de 10 kΩ liga 3,3 V ao pino do ADC de 12 bits, e o NTC liga o pino ao GND. Escreva `temperatura(leitura)`, que recebe um inteiro de 0 a 4095:\n- Devolva a temperatura em °C, com uma casa.\n- O NTC tem 10 kΩ a 25 °C (298,15 K) e B de 3977: `1/T = 1/298,15 + ln(R/10000)/B`, com T em kelvin.\n- Leitura abaixo de 20 ou acima de 4075 é defeito na fiação: devolva `None`.",
             starter: `from math import log
 
 def temperatura(leitura):
@@ -367,15 +392,27 @@ print(temperatura(2048))
                 expect: "-13.6",
               },
               {
-                name: "fio rompido lê o topo da escala",
-                expr: "temperatura(4096)",
+                name: "fio rompido lê 4095, o topo da escala",
+                expr: "temperatura(4095)",
                 expect: "None",
-                hint: "Teste os limites antes da divisão: com 4096 o denominador é zero.",
               },
               {
-                name: "curto no cabo lê quase zero",
-                expr: "temperatura(3)",
+                name: "curto no cabo lê 0",
+                expr: "temperatura(0)",
                 expect: "None",
+                hint: "Teste os limites antes da conta: com 0 a resistência é zero, e zero não tem logaritmo.",
+              },
+              {
+                name: "4076 já é defeito, e 4075 ainda é temperatura",
+                expr: "[temperatura(4076), temperatura(4075)]",
+                expect: "[None, -59.4]",
+                hint: "Defeito é acima de 4075. O próprio 4075 ainda vale.",
+              },
+              {
+                name: "19 já é defeito, e 20 ainda é temperatura",
+                expr: "[temperatura(19), temperatura(20)]",
+                expect: "[None, 222.6]",
+                hint: "Defeito é abaixo de 20. O próprio 20 ainda vale.",
               },
             ],
             hints: [
@@ -447,7 +484,7 @@ print(temperatura(2048))
     title: "Uma calculadora para qualquer sensor",
     level: "desafio",
     prompt:
-      "O circuito é o amplificador diferencial da aula, em 3,3 V: `saída = VIN × R2/10000 + VREF`. Escreva `condiciona(vmin, vmax)` para um sensor que vai de `vmin` a `vmax`. Escolha o maior R2 da lista `VALORES` que cumpra duas condições: a saída varia no máximo 3,0 V, e a referência que põe o centro do sinal em 1,65 V fica entre 0,1 e 3,2 V, para o seguidor alcançá-la. Devolva `(R2, VREF)`, com a referência em duas casas.",
+      "O circuito é o amplificador diferencial da aula, em 3,3 V: `saída = VIN × R2/10000 + VREF`. Escreva `condiciona(vmin, vmax)` para um sensor que vai de `vmin` a `vmax`. Escolha o maior R2 da lista `VALORES` que cumpra as duas condições:\n- A saída varia no máximo 3,0 V.\n- A referência que põe o centro do sinal em 1,65 V fica de 0,1 a 3,2 V, para o seguidor alcançá-la.\nDevolva `(R2, VREF)`, com a referência arredondada em duas casas.",
     starter: `E24 = [10, 11, 12, 13, 15, 16, 18, 20, 22, 24, 27, 30,
        33, 36, 39, 43, 47, 51, 56, 62, 68, 75, 82, 91]
 VALORES = [n * 10 ** d for d in range(1, 5) for n in E24]  # 100 ohms a 910 k
@@ -516,8 +553,9 @@ print(condiciona(-1, 1))
       },
       {
         name: "um sinal todo negativo também cabe",
-        expr: "condiciona(-5, -1)",
-        expect: "(5100, 3.18)",
+        expr: "condiciona(-5, -0.8)",
+        expect: "(5100, 3.13)",
+        hint: "Com 5,6 kΩ a referência seria 3,27 V, acima do que o seguidor alcança.",
       },
     ],
     hints: [
