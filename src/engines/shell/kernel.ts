@@ -273,6 +273,11 @@ export class Kernel {
   private flood = false;
   /** Um processo foi interrompido por não terminar sozinho. */
   runaway = false;
+  /**
+   * Cópia usada na conferência: só tem o que a própria conferência iniciou. Um serviço que ela
+   * reinicia é filho do PID 1, e não dela, e mesmo assim precisa andar.
+   */
+  whole = false;
 
   constructor(readonly fs: Fs) {}
 
@@ -656,13 +661,17 @@ export class Kernel {
     // O que roda em segundo plano divide uma cota: não pode deixar o terminal lento.
     let spare = 12_000;
     for (const p of this.procs.values()) p.quota = QUOTA;
+    const { root } = o;
+    const front = (p: Proc) => (root === undefined ? p.pgid === this.tty.fg : this.under(p, root));
+    // Numa espera dentro de outra (a tarefa do cron, um `$(...)`), quem está por fora fica parado.
+    const waits = root !== undefined && !(this.whole && this.depth === 1);
     for (;;) {
       if (o.done?.()) return "done";
       let ran = false;
       for (const p of [...this.procs.values()]) {
-        if (!p.task || (o.root !== undefined && !this.under(p, o.root)) || !this.ready(p)) continue;
-        const bg = o.root === undefined && p.pgid !== this.tty.fg;
-        if (bg && (p.quota <= 0 || spare <= 0)) continue;
+        if (!this.ready(p)) continue;
+        const bg = !front(p);
+        if (bg && (waits || p.quota <= 0 || spare <= 0)) continue;
         const before = this.work;
         const n = this.burst(p, bg ? Math.min(500, p.quota) : 2000) + this.work - before;
         if (bg) {
@@ -680,10 +689,11 @@ export class Kernel {
       let next = Number.POSITIVE_INFINITY;
       for (const p of this.procs.values()) {
         if (!p.task || p.state === "T") continue;
-        if (o.root !== undefined && !this.under(p, o.root)) continue;
+        if (waits && !front(p)) continue;
         if (p.wait?.t === "screen") return "screen";
         if (p.wait?.t === "tty" && p.pgid === this.tty.fg) return "input";
-        if (p.wait?.t === "sleep") next = Math.min(next, p.wait.until);
+        // Quem já passou da hora e não andou gastou a cota: não segura o relógio.
+        if (p.wait?.t === "sleep" && p.wait.until > this.now) next = Math.min(next, p.wait.until);
         if (p.wait?.t === "child" && p.wait.until !== undefined)
           next = Math.min(next, p.wait.until);
       }
