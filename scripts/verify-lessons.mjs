@@ -6,6 +6,7 @@
 //   npm run build && npm run verify:lessons            todas as aulas
 //   npm run build && npm run verify:lessons -- <id>…   só estas
 //   … -- --capturas <pasta>                            grava um PNG por exercício resolvido
+//   … -- --url <endereço>                              usa um site já no ar (container, publicação)
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -17,10 +18,12 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const args = process.argv.slice(2);
 const at = args.indexOf("--capturas");
 const shots = at >= 0 ? path.resolve(args.splice(at, 2)[1] ?? "capturas") : null;
+const urlAt = args.indexOf("--url");
+const live = urlAt >= 0 ? new URL(args.splice(urlAt, 2)[1] ?? "") : null;
 const TABS = 4;
 const BASE = "/x/y/";
 
-if (!fs.existsSync(path.join(root, "out/index.html"))) {
+if (!live && !fs.existsSync(path.join(root, "out/index.html"))) {
   console.error("verify:lessons: não há out/. Rode npm run build antes.");
   process.exit(2);
 }
@@ -51,9 +54,9 @@ const jobs = lessons
   .filter((j) => j.todo.length > 0);
 const total = jobs.reduce((n, j) => n + j.todo.length, 0);
 
-const server = createServer({ root: path.join(root, "out"), base: BASE, csp: true });
-await new Promise((ok) => server.listen(0, "127.0.0.1", ok));
-const origin = `http://127.0.0.1:${server.address().port}`;
+const server = live ? null : createServer({ root: path.join(root, "out"), base: BASE, csp: true });
+if (server) await new Promise((ok) => server.listen(0, "127.0.0.1", ok));
+const site = live?.href ?? `http://127.0.0.1:${server.address().port}${BASE}`;
 const browser = await chromium.launch();
 if (shots) fs.mkdirSync(shots, { recursive: true });
 
@@ -76,7 +79,10 @@ async function solved(card, e) {
 
 /** Digita a solução na linha de comando e espera cada comando terminar. */
 async function runTerminal(page, card, e) {
-  const line = card.getByRole("textbox", { name: /^(Linha de comando|Continuação do comando)/ });
+  // Programa que pergunta (senha, confirmação) troca o nome do campo enquanto espera a resposta.
+  const line = card.getByRole("textbox", {
+    name: /^(Linha de comando|Continuação do comando|Senha|Resposta para o programa)/,
+  });
   await line.waitFor({ timeout: 20_000 });
   if ((await card.getByText("Resolvido").count()) > 0) return "já começa resolvido";
   for (const typed of e.solution.flatMap((cmd) => cmd.split("\n"))) {
@@ -128,7 +134,7 @@ async function run({ lesson, todo }) {
     if (err.stack?.includes("about:srcdoc")) return;
     problems.push(`${lesson.topicId}: erro na página: ${err.message}`);
   });
-  await page.goto(`${origin}${BASE}#topico-${lesson.topicId}`);
+  await page.goto(`${site}#topico-${lesson.topicId}`);
   await page.locator("html[data-hydrated='true']").waitFor();
   for (const e of todo) {
     const why = await solve(page, e).catch((err) => String(err.message).split("\n")[0]);
@@ -145,7 +151,7 @@ await Promise.all(
   }),
 );
 await browser.close();
-server.close();
+server?.close();
 for (const p of problems) console.log(`  ✘ ${p}`);
 console.log(
   `verify:lessons: ${jobs.length} aula(s) · ${done} de ${total} exercício(s) conferido(s) · problemas ${problems.length}`,
