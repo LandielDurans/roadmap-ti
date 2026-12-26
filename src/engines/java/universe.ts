@@ -23,6 +23,7 @@ import {
   show,
   TVar,
   type Type,
+  tvName,
   type VarSym,
   VOID,
 } from "./types";
@@ -365,14 +366,18 @@ function header(c: ClassSym): void {
     if (seen.has(x) || x.lib) return false;
     seen.add(x);
     if (x.stage < 1) x.header();
-    return [x.sup, ...x.ifs].some((s) => s !== null && cyc(s.sym));
+    const back = [x.sup, ...x.ifs].some((s) => s !== null && cyc(s.sym));
+    if (back) loop.push(x);
+    return back;
   };
+  const loop: ClassSym[] = [];
   if (!c.lib && cyc(c)) {
+    const first = loop.reduce((a, b) => ((b.decl?.pos ?? 0) < (a.decl?.pos ?? 0) ? b : a), c);
     err(
       env,
-      d.pos,
-      `cyclic inheritance involving ${c.name}`,
-      `\`${c.name}\` acaba herdando de si mesma.`,
+      first.decl?.pos ?? d.pos,
+      `cyclic inheritance involving ${first.name}`,
+      `\`${first.name}\` acaba herdando de si mesma.`,
     );
     c.sup = d.kind === "interface" ? null : core().Object.type;
     c.ifs = [];
@@ -483,13 +488,6 @@ function members(c: ClassSym): void {
         init: m.init !== undefined,
       };
       if (t === VOID) err(env, m.tn.pos, "illegal start of type", "`void` não é tipo de variável.");
-      if (d.kind === "record" && !(flags & F.STATIC))
-        err(
-          env,
-          m.pos,
-          "field declaration must be static\n    (consider replacing field with record component)",
-          "record não tem campos extras: os dados dele são os componentes entre parênteses.",
-        );
       m.sym = f;
       addField(f, m.pos);
     } else if (m.k === "MethodDecl") addMethod(c, m, env);
@@ -538,9 +536,8 @@ function addMethod(c: ClassSym, d: MethodDecl, env: Env): void {
   }
   m.ret = d.ret ? resolveType(d.ret, menv) : VOID;
   m.throws = d.throws.map((t) => resolveType(t, menv));
-  for (const v of m.tparams)
-    v.owner = `method <${d.tparams.map((p) => p.name).join(",")}>${sigText(m)}`;
-  if (!c.lib) checkMethodShape(c, m, d, env);
+  for (const v of m.tparams) v.owner = `method <${m.tparams.map(tvName).join(",")}>${sigText(m)}`;
+  if (!c.lib) checkModifiers(d, env);
   if (isCtor) {
     if (c.ctors.some((o) => sameErasedParams(o, m))) {
       err(
@@ -577,7 +574,7 @@ const sameErasedParams = (a: MethodSym, b: MethodSym): boolean =>
   a.params.length === b.params.length &&
   a.params.every((p, i) => eqT(erasure(p), erasure(b.params[i] as Type)));
 
-function checkMethodShape(c: ClassSym, m: MethodSym, d: MethodDecl, env: Env): void {
+function checkModifiers(d: MethodDecl, env: Env): void {
   const f = d.mods.flags;
   const combo = (a: string, b: string) =>
     err(
@@ -591,30 +588,6 @@ function checkMethodShape(c: ClassSym, m: MethodSym, d: MethodDecl, env: Env): v
   else if (f & F.ABSTRACT && f & F.STATIC) combo("abstract", "static");
   else if (f & F.PUBLIC && f & F.PRIVATE) combo("public", "private");
   if (f & F.NATIVE) throw new Unsupported("método `native`", env.src, d.pos);
-  if (d.ret) {
-    const abs = m.isAbstract;
-    if (d.body && abs && !c.isInterface)
-      err(
-        env,
-        d.pos,
-        "abstract methods cannot have a body",
-        `método abstrato não tem corpo: troque as chaves de \`${d.name}\` por \`;\`, ou tire o \`abstract\`.`,
-      );
-    else if (d.body && c.isInterface && !(f & (F.DEFAULT | F.STATIC | F.PRIVATE)))
-      err(
-        env,
-        d.body.pos,
-        "interface abstract methods cannot have body",
-        `método de interface com corpo precisa de \`default\` (ou \`static\`) na frente.`,
-      );
-    else if (!d.body && !abs)
-      err(
-        env,
-        d.pos,
-        "missing method body, or declare abstract",
-        `o método \`${d.name}\` não tem corpo. Abra chaves com o código dele, ou marque como \`abstract\`.`,
-      );
-  }
 }
 
 const autoSrc = (text: string): Source => new Source(text, "auto.java", 0, true);
@@ -1145,7 +1118,7 @@ function applyArgs(
   if (n === 0) {
     err(
       env,
-      part.pos,
+      part.pos + part.name.length,
       `type ${sym.name} does not take parameters`,
       `\`${sym.name}\` não é uma classe genérica, então não recebe \`<...>\`.`,
     );

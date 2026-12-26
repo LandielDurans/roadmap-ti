@@ -249,9 +249,9 @@ export class Resolver {
           };
         if (!isVoid && !shape.valueOk)
           return {
-            en: "bad return type in lambda expression\n      missing return value",
+            en: "bad return type in lambda expression\n    missing return value",
             pt: "a lambda precisa devolver um valor.",
-            pos: e.body.pos,
+            pos: e.pos,
           };
         return null;
       }
@@ -309,25 +309,23 @@ export class Resolver {
     return null;
   }
 
-  boundsText(f: InferFail, pos: number): Detail {
-    const p = new Printer();
+  boundsText(f: InferFail, pos: number, p = new Printer()): Detail {
     const l = (ts: Type[]) =>
       ts
         .map((t) => p.str(applyInst(t)))
         .filter((x, i, all) => all.indexOf(x) === i)
         .join(",");
-    const T = f.v.tv.name;
+    const T = p.str(f.v.tv);
     let en: string;
     if (f.a === "eq" && f.b === "eq")
       en = `inference variable ${T} has incompatible equality constraints ${l(f.eq)}`;
     else {
       const parts: string[] = [];
-      if (f.a === "eq" || f.b === "eq") parts.push(`      equality constraints: ${l(f.eq)}`);
+      if (f.a === "eq" || f.b === "eq") parts.push(`    equality constraints: ${l(f.eq)}`);
       if (f.a === "up" || f.b === "up") {
-        if (f.a === "eq" || f.b === "eq") parts.push(`      upper bounds: ${l(f.up)}`);
-        else parts.push(`      upper bounds: ${l(f.up)}`);
+        parts.push(`    upper bounds: ${l(f.up)}`);
       }
-      if (f.a === "lo" || f.b === "lo") parts.push(`      lower bounds: ${l(f.lo)}`);
+      if (f.a === "lo" || f.b === "lo") parts.push(`    lower bounds: ${l(f.lo)}`);
       en = `inference variable ${T} has incompatible bounds\n${parts.join("\n")}`;
     }
     const got = l([...f.eq, ...f.lo]);
@@ -355,7 +353,8 @@ export class Resolver {
       const ok = cands.filter((c) => c.params.length === args.length || c.m.varargs);
       for (const a of args) this.orphan(a);
       const only = ok[0];
-      if (ok.length > 0 && only) this.errRet = ok.length === 1 ? only.ret : ERR;
+      if (ok.length > 0 && only)
+        this.errRet = ok.length === 1 && only.tparams.length === 0 ? only.ret : ERR;
       else this.errRet = ERR;
       return null;
     }
@@ -378,6 +377,13 @@ export class Resolver {
       const best = this.mostSpecific(ok, args, phase);
       if (best.length === 1) return { ...(best[0] as Cand), e, env, args, phase };
       const [a, b] = best as [Cand, Cand];
+      // Mesmo método em duas interfaces: a classe que junta as duas já foi avisada.
+      if (
+        a.m.owner.isInterface &&
+        b.m.owner.isInterface &&
+        a.params.every((x, i) => eqT(x, b.params[i] as Type))
+      )
+        return { ...a, e, env, args, phase };
       const p = new Printer();
       const t1 = `${a.m.isCtor ? "constructor" : "method"} ${this.sigOf(a, p)} in ${a.m.owner.name}`;
       const t2 = `${b.m.isCtor ? "constructor" : "method"} ${this.sigOf(b, p)} in ${b.m.owner.name}`;
@@ -501,12 +507,13 @@ export class Resolver {
     }));
     const p = new Printer();
     const found = this.argTypes(args, p);
-    const near = reasons.filter((r) => !r.d.arity);
+    // Mesma regra do `javac`: só o erro de quantidade de método sem genéricos some da lista.
+    const near = reasons.filter((r) => !r.d.arity || r.c.tparams.length > 0);
     const list = near.length > 0 ? near : reasons;
     const word = what.isNew ? "constructor" : "method";
     if (list.length === 1) {
       const { c, d } = list[0] as (typeof reasons)[number];
-      if (!d.arity && !d.infer) {
+      if (!d.arity && !d.infer && !c.m.varargs) {
         // O `javac` resume: aponta direto para o argumento errado.
         this.attr.log.simplified = true;
         this.attr.err(
@@ -517,14 +524,15 @@ export class Resolver {
         );
         return;
       }
-      const req = c.m.params.length === 0 ? "no arguments" : p.sig(c.m);
+      const req = c.m.params.length === 0 ? "no arguments" : p.list(c.m.params);
       const owner = c.m.owner;
       const nm = what.isNew ? owner.name : what.name;
+      const why = c.m.varargs && !d.arity ? `varargs mismatch; ${d.en}` : d.en;
       const reason = d.infer
         ? d.en
         : c.tparams.length > 0
-          ? `cannot infer type-variable(s) ${c.tparams.map((t) => t.name).join(",")}\n      (${d.en})`
-          : d.en;
+          ? `cannot infer type-variable(s) ${p.list(c.tparams)}\n      (${why})`
+          : why;
       const ownerT = p.str(owner.type);
       this.attr.err(
         env,
@@ -532,20 +540,22 @@ export class Resolver {
         `${word} ${nm} in ${kindName(owner)} ${ownerT} cannot be applied to given types;\n  required: ${req}\n  found:    ${found}\n  reason: ${reason}${p.where()}`,
         d.arity
           ? this.arityPt(c, args, nm, what.isNew, p)
-          : `\`${nm}\` não aceita estes argumentos: ${d.pt}`,
+          : `argumento do tipo errado em \`${nm}\`: ${d.pt}`,
       );
       return;
     }
-    const lines = list.map(({ c, d }) => {
+    const deeper = (d: Detail): Detail => ({ ...d, en: d.en.replace(/\n/g, "\n    ") });
+    const lines = list.map(({ c, d: d0 }) => {
+      const d = deeper(d0);
       const head = `    ${word} ${c.m.owner.name}.${this.sigOf(c, p)} is not applicable`;
       const why = d.arity
         ? c.tparams.length > 0
-          ? `(cannot infer type-variable(s) ${c.tparams.map((t) => t.name).join(",")}\n        (${d.en}))`
+          ? `(cannot infer type-variable(s) ${p.list(c.tparams)}\n        (${d.en}))`
           : `(${d.en})`
         : d.infer
           ? `(${d.en})`
           : c.tparams.length > 0
-            ? `(cannot infer type-variable(s) ${c.tparams.map((t) => t.name).join(",")}\n        (${c.m.varargs ? "varargs" : "argument"} mismatch; ${d.en}))`
+            ? `(cannot infer type-variable(s) ${p.list(c.tparams)}\n        (${c.m.varargs ? "varargs" : "argument"} mismatch; ${d.en}))`
             : `(${c.m.varargs ? "varargs" : "argument"} mismatch; ${d.en})`;
       return `${head}\n      ${why}`;
     });
@@ -727,8 +737,12 @@ export class Resolver {
         e.sym = m;
         e.va = prep.phase === 3;
       }
+      const { log } = this.attr;
+      const n = log.diags.length;
       for (const [i, a] of prep.args.entries())
         this.attr.finishArg(a, this.formalAt(prep.params, i, prep.phase));
+      if (log.diags.slice(n).some((x) => x.original.startsWith("incompatible types: bad return")))
+        log.simplified = true;
       const t = capture(prep.ret);
       e.type = t;
       this.attr.afterCall(prep, []);
@@ -736,11 +750,13 @@ export class Resolver {
     }
     const ctx = new Infer();
     const ret = this.instantiate(prep, ctx, true);
+    let why: { en: string; pt: string } | null = null;
     if (target && target.tag !== "err" && target !== VOID) {
       const restore = ctx.save();
       const pend = [...ctx.pending];
       const fin = [...ctx.fin];
       if (!this.compatRet(ret, target, ctx)) {
+        why = this.badReturn(prep, ctx, target);
         restore();
         ctx.pending = pend;
         ctx.fin = fin;
@@ -749,15 +765,42 @@ export class Resolver {
     const ok = this.solve(ctx);
     const t = applyInst(ret);
     if (!ok && ctx.fail) {
-      const d = this.boundsText(ctx.fail, e.pos);
       const p = new Printer();
-      p.str(ctx.fail.v.tv);
+      const d = this.boundsText(ctx.fail, e.pos, p);
       this.attr.err(env, e.pos, `incompatible types: ${d.en}${p.where()}`, d.pt);
+      e.type = ERR;
+      return ERR;
+    }
+    if (why && target && !isConvertible(t, target)) {
+      this.attr.err(env, e.pos, `incompatible types: ${why.en}`, why.pt);
       e.type = ERR;
       return ERR;
     }
     e.type = t;
     return t;
+  }
+  /** O que a chamada genérica devolve não serve para o tipo esperado. */
+  private badReturn(prep: Prep, ctx: Infer, target: Type): { en: string; pt: string } {
+    const p = new Printer();
+    let d: { en: string; pt: string };
+    if (ctx.fail) {
+      d = this.boundsText(ctx.fail, prep.e.pos, p);
+    } else {
+      const names = prep.tparams.map((t) => p.str(t)).join(",");
+      const r = p.str(prep.ret);
+      const t = p.str(target);
+      d = {
+        en: `no instance(s) of type variable(s) ${names} exist so that ${r} conforms to ${t}`,
+        pt: `esta chamada devolve \`${r}\`, e aqui é preciso \`${t}\`.`,
+      };
+    }
+    const e = prep.e;
+    if (e.k === "New")
+      d = {
+        en: `cannot infer type arguments for ${prep.m.owner.name}<>\n    reason: ${d.en.replace(/\n/g, "\n  ")}`,
+        pt: d.pt,
+      };
+    return { en: d.en + p.where(), pt: d.pt };
   }
   private compatRet(ret0: Type, target: Type, ctx: Infer): boolean {
     const ret = deref(ret0);
@@ -768,7 +811,6 @@ export class Resolver {
       }
       return isSubtype(ret, boxed(target));
     }
-    if (target.tag === "prim") return true;
     return isConvertible(ret, target, ctx) && !ctx.fail;
   }
   solve(ctx: Infer): boolean {
