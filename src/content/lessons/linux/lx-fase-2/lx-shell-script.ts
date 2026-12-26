@@ -507,8 +507,8 @@ export const lesson: Lesson = {
               {
                 name: "O script funciona em outra pasta, de nome com espaço",
                 check:
-                  'p=\'/tmp/viagem ao sul\'; mkdir "$p"; echo 1 > "$p/a b.JPG"; echo 2 > "$p/c.JPG"; echo 3 > "$p/c.jpg"; echo 4 > "$p/d.png"; chown -R ana "$p"; cd /; e=$(runuser -u ana -- /home/ana/minusculas.sh "$p" 2>&1 >/dev/null); cd "$p" && [ "$(cat \'a b.jpg\')" = 1 ] && [ ! -e \'a b.JPG\' ] && [ "$(cat c.jpg)" = 3 ] && grep -qx 2 * && [ -e d.png ] && [ -n "$e" ]',
-                hint: 'Use a pasta recebida em `"$1"`, entre aspas, e avise com `>&2` quando o destino já existe.',
+                  'p=\'/tmp/viagem ao sul\'; mkdir "$p"; echo 1 > "$p/a b.JPG"; echo 2 > "$p/c.JPG"; echo 3 > "$p/c.jpg"; echo 4 > "$p/d.png"; chown -R ana "$p"; cd /; e=$(runuser -u ana -- /home/ana/minusculas.sh "$p" 2>&1 >/dev/null); cd "$p" && [ "$(cat \'a b.jpg\')" = 1 ] && [ ! -e \'a b.JPG\' ] && [ "$(cat c.jpg)" = 3 ] && [ "$(cat c.JPG)" = 2 ] && [ -e d.png ] && [ -n "$e" ]',
+                hint: 'Use a pasta recebida em `"$1"`, entre aspas, e avise com `>&2` quando o destino já existe. Nesse caso, a original fica com o nome que tinha.',
               },
               {
                 name: "Pasta sem `.JPG` não dá erro nem cria arquivo",
@@ -639,7 +639,7 @@ export const lesson: Lesson = {
               {
                 name: "Mostra só a contagem, e certa",
                 check:
-                  "mkdir /tmp/r; chown ana /tmp/r; cd /tmp/r; [ \"$(runuser -u ana -- /home/ana/criar-pastas.sh /home/ana/setores.txt 2>/dev/null | tr -d ' ')\" = 4 ]",
+                  'mkdir /tmp/r; chown ana /tmp/r; cd /tmp/r; printf \'a\\n# x\\n\\nb c\\n\' > /tmp/l4; chmod 644 /tmp/l4; conta() { [ "$(runuser -u ana -- /home/ana/criar-pastas.sh "$1" 2>/dev/null | tr -d \' \')" = "$2" ]; }; conta /home/ana/setores.txt 4 && conta /tmp/l4 2',
                 hint: "Deu zero? O laço está depois de um pipe, e o contador morreu lá dentro.",
               },
               {
@@ -778,8 +778,8 @@ export const lesson: Lesson = {
       {
         name: "Conta por extensão, com os sem extensão à parte",
         check:
-          "cd /; s=$(runuser -u ana -- /home/ana/resumo-pasta.sh /home/ana/acervo | tr -s ' '); for l in '3 jpg' '2 txt' '1 csv' '1 sem extensão'; do echo \"$s\" | grep -Eqx \" ?$l\" || exit 1; done",
-        hint: "Escreva a extensão de cada arquivo em uma linha e leve para `sort | uniq -c`. Num `case`, `*.*)` separa quem tem ponto.",
+          "cd /; mkdir /tmp/ext; touch /tmp/ext/copia.tar.gz /tmp/ext/fotos.abril.gz /tmp/ext/nada; chmod -R a+rX /tmp/ext; confere() { s=$(runuser -u ana -- /home/ana/resumo-pasta.sh \"$1\" | tr -s ' '); shift; for l; do echo \"$s\" | grep -Eqx \" ?$l\" || exit 1; done; }; confere /home/ana/acervo '3 jpg' '2 txt' '1 csv' '1 sem extensão'; confere /tmp/ext '2 gz' '1 sem extensão'",
+        hint: "Escreva a extensão de cada arquivo em uma linha e leve para `sort | uniq -c`. Num `case`, `*.*)` separa quem tem ponto. `copia.tar.gz` conta como `gz`.",
       },
       {
         name: "Pasta vazia dá zeros, status 0 e nenhum erro",

@@ -209,6 +209,17 @@ export const proofs: LessonProofs = {
         ),
       },
       {
+        why: "o destino existe, e a original ganha outro nome em vez de ficar como está",
+        answer: [
+          ...script(
+            "minusculas.sh",
+            // biome-ignore lint/suspicious/noTemplateCurlyInString: é expansão do shell, não template do JavaScript
+            '#!/bin/bash\nfor f in "$1"/*.JPG; do\n  [[ -e $f ]] || continue\n  n="${f%.JPG}.jpg"\n  if [[ -e $n ]]; then echo "ocupado $n" >&2; n="${f%.JPG}-2.jpg"; fi\n  mv "$f" "$n"\ndone',
+          ),
+          "./minusculas.sh fotos",
+        ],
+      },
+      {
         why: "`mv -n` protege, mas não avisa que uma foto ficou para trás",
         answer: [
           ...script(
@@ -311,6 +322,13 @@ export const proofs: LessonProofs = {
         ),
       },
       {
+        why: "a contagem está escrita no script, e só serve para uma lista",
+        answer: script(
+          "criar-pastas.sh",
+          "#!/bin/bash\ngrep -v '^#' \"$1\" | grep . | tr '\\n' '\\0' | xargs -0 mkdir -p --\necho 4",
+        ),
+      },
+      {
         why: "a saída tem mais do que o número",
         answer: script(
           "criar-pastas.sh",
@@ -342,6 +360,10 @@ export const proofs: LessonProofs = {
       {
         why: "pasta vazia mostra a soma em branco",
         answer: resumo("t + 0", "t"),
+      },
+      {
+        why: "corta no primeiro ponto, e `tar.gz` vira uma extensão",
+        answer: resumo("? $NF :", '? substr($0, index($0, ".") + 1) :'),
       },
       {
         why: "quem não tem ponto conta como extensão própria",
