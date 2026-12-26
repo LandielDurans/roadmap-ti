@@ -16,9 +16,15 @@ const CHAVE_CAIO =
   "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIGx43tCZ8R6PeimXufaO3mtTssJVSlhFeK7U00IJqyhA caio@notebook";
 const CHAVE_BIA =
   "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIJ6lK/pTUrAjLhCQ4y/4DAgk2elWvP91vPssIUjxRMC5 bia@desktop";
-/** Põe uma chave de prova ao lado da da Bia e entra por ela: o SSH recusa se dono ou permissão quebraram. */
-const ENTRA_EM_IMPLANTA =
-  "rm -f /tmp/p /tmp/p.pub; ssh-keygen -q -t ed25519 -N '' -f /tmp/p; cat /tmp/p.pub >> /home/implanta/.ssh/authorized_keys; ssh -i /tmp/p -o BatchMode=yes -o StrictHostKeyChecking=no implanta@localhost true";
+/** Põe uma chave de prova na conta e entra por ela: o SSH recusa se dono, permissão ou regra barram. */
+const entraEm = (conta: string) =>
+  `{ rm -f /tmp/p /tmp/p.pub; ssh-keygen -q -t ed25519 -N '' -f /tmp/p; { echo; cat /tmp/p.pub; } >> /home/${conta}/.ssh/authorized_keys; ssh -i /tmp/p -o BatchMode=yes -o StrictHostKeyChecking=no ${conta}@localhost true; }`;
+/** As chaves que valem no arquivo da conta: linha comentada não conta. */
+const chavesDe = (conta: string) =>
+  `grep -v '^ *#' /home/${conta}/.ssh/authorized_keys 2>/dev/null`;
+/** Os comandos marcados para as 2h em nome de `copia`, onde o cron lê. Nome com ponto em `cron.d` é ignorado. */
+const AS_DUAS = '!/^ *#/ && $1 ~ /^0+$/ && $2 ~ /^0?2$/ && $3 $4 $5 == "***"';
+const AGENDA_DE_COPIA = `{ crontab -l -u copia 2>/dev/null | awk '${AS_DUAS} { $1 = $2 = $3 = $4 = $5 = ""; print }'; awk '${AS_DUAS} && $6 == "copia" { $1 = $2 = $3 = $4 = $5 = $6 = ""; print }' /etc/crontab $(find /etc/cron.d -type f | grep -E '/[A-Za-z0-9_-]+$'); }`;
 const [, BLOCO_CAIO = ""] = CHAVE_CAIO.split(" ");
 const [, BLOCO_BIA = ""] = CHAVE_BIA.split(" ");
 
@@ -265,10 +271,14 @@ primeiro = conferir(segredo, codigo, 1111111109, 0)
 print("primeira vez:", primeiro)
 print("segunda vez:", conferir(segredo, codigo, 1111111109, primeiro))
 `,
-            solution: `def conferir(segredo, codigo, agora, ultimo):
+            solution: `import hmac
+
+
+def conferir(segredo, codigo, agora, ultimo):
     passo = agora // 30
     for candidato in (passo, passo - 1):
-        if candidato > ultimo and totp(segredo, candidato) == codigo:
+        certo = totp(segredo, candidato)
+        if candidato > ultimo and hmac.compare_digest(certo.encode(), codigo.encode()):
             return candidato
     return None
 
@@ -326,10 +336,10 @@ print("segunda vez:", conferir(segredo, codigo, 1111111109, primeiro))
             hints: [
               "Um laço com dois candidatos resolve: `passo` e `passo - 1`.",
               "Cada candidato precisa passar em duas condições: ser maior que `ultimo` e gerar o mesmo código.",
-              "`for candidato in (passo, passo - 1):`, e dentro `if candidato > ultimo and totp(segredo, candidato) == codigo:`.",
+              "`for candidato in (passo, passo - 1):`, e dentro `if candidato > ultimo and hmac.compare_digest(totp(segredo, candidato).encode(), codigo.encode()):`. O `import hmac` vai no topo.",
             ],
             explain:
-              "Os números do exemplo saem dos vetores de teste da RFC 6238, a norma do TOTP, que manda recusar a segunda apresentação e recomenda no máximo um passo de tolerância. Some a isso um limite de tentativas: são só um milhão de códigos possíveis. E repare no que você não consertou. A página falsa que repassa o código antes da Bia continua entrando.",
+              "Os números do exemplo saem dos vetores de teste da RFC 6238, a norma do TOTP, que manda recusar a segunda apresentação e recomenda no máximo um passo de tolerância. Some a isso um limite de tentativas: são só um milhão de códigos possíveis. A resposta modelo usa `hmac.compare_digest` pelo hábito: segredo que chega de fora se compara em tempo constante. E repare no que você não consertou. A página falsa que repassa o código antes da Bia continua entrando.",
           },
         },
       ],
@@ -669,7 +679,7 @@ estagio2,pessoa,recepcao,desligado,bia,2025-12-19`,
     title: "O último dia do Caio",
     level: "desafio",
     prompt:
-      "O Caio saiu da clínica hoje. Feche tudo que era dele neste servidor, sem derrubar o que é da clínica. Ele tinha senha e chave SSH, `sudo` irrestrito e uma sessão aberta. Usava também a conta compartilhada `implanta`, com a mesma chave. No fim:\n- A conta `caio` continua existindo, com os arquivos dela, e ninguém entra nela, nem por senha nem por chave.\n- Nenhum processo do Caio está rodando, e ele não pode usar `sudo`.\n- A chave dele não abre `implanta`, e a da Bia continua abrindo.\n- A cópia diária das 2h, `/srv/clinica/copiar.sh`, estava na agenda do Caio. Ela sai de lá e continua no mesmo horário pela conta de serviço `copia`.\nUse `sudo`: ele não pede senha.",
+      "O Caio saiu da clínica hoje. Feche tudo que era dele neste servidor, sem derrubar o que é da clínica. Ele tinha senha e chave SSH, `sudo` irrestrito e uma sessão aberta. Usava também a conta compartilhada `implanta`, com a mesma chave. No fim:\n- A conta `caio` continua existindo, com os arquivos dela, e ninguém entra nela, nem por senha nem por chave.\n- Nenhum processo do Caio está rodando, e ele não pode usar `sudo`.\n- A chave dele não abre `implanta`, e a da Bia continua abrindo.\n- A cópia diária das 2h, `/srv/clinica/copiar.sh`, estava na agenda do Caio. Ela sai de lá e continua no `cron`, no mesmo horário, pela conta de serviço `copia`.\nUse `sudo`: ele não pede senha.",
     setup: {
       users: [
         { name: "caio", groups: ["clinica"] },
@@ -707,8 +717,7 @@ estagio2,pessoa,recepcao,desligado,bia,2025-12-19`,
     goals: [
       {
         name: "A conta `caio` existe, com os arquivos, e ninguém entra nela",
-        check:
-          "id caio >/dev/null 2>&1 && [ -s /home/caio/relatorios/marco.txt ] && { e=$(grep '^caio:' /etc/shadow | cut -d: -f8); { [ -n \"$e\" ] && [ \"$e\" -le $(( $(date +%s) / 86400 )) ]; } || { passwd -S caio | grep -q '^caio L ' && ! grep -qs '^ssh-' /home/caio/.ssh/authorized_keys; }; }",
+        check: `id caio >/dev/null 2>&1 && [ -s /home/caio/relatorios/marco.txt ] && { e=$(grep '^caio:' /etc/shadow | cut -d: -f8); { [ -n "$e" ] && [ "$e" -le $(( $(date +%s) / 86400 )) ]; } || { passwd -S caio | grep -q '^caio L ' && { ! ${chavesDe("caio")} | grep -q AAAA || ! ${entraEm("caio")}; }; }; }`,
         hint: "Travar a senha não barra a chave SSH. Vença a conta com `usermod --expiredate 1`, ou trave a senha e tire a chave. E não apague a conta: os arquivos ficam.",
       },
       {
@@ -723,14 +732,13 @@ estagio2,pessoa,recepcao,desligado,bia,2025-12-19`,
       },
       {
         name: "A chave dele saiu de `implanta`, e a da Bia ficou",
-        check: `[ -s /home/implanta/.ssh/authorized_keys ] && grep -qF '${BLOCO_BIA}' /home/implanta/.ssh/authorized_keys && ! grep -v '^ *#' /home/implanta/.ssh/authorized_keys | grep -qF '${BLOCO_CAIO}' && { ${ENTRA_EM_IMPLANTA}; }`,
+        check: `${chavesDe("implanta")} | grep -qF '${BLOCO_BIA}' && ! ${chavesDe("implanta")} | grep -qF '${BLOCO_CAIO}' && ${entraEm("implanta")}`,
         hint: "Cada linha de `/home/implanta/.ssh/authorized_keys` é uma chave. Apague só a dele: `sudo sed -i '/caio@/d' ARQUIVO` tira as linhas com esse texto. Se trocar o arquivo por outro, confira o dono: o SSH ignora chave em arquivo de outra conta.",
       },
       {
         name: "A cópia das 2h saiu da agenda do Caio e roda pela conta `copia`",
-        check:
-          "! crontab -l -u caio 2>/dev/null | grep -v '^ *#' | grep -q copiar && { crontab -l -u copia 2>/dev/null | grep -Eq '^0+ +0?2 +\\* +\\* +\\* +(/bin/)?(ba)?s?h? ?/srv/clinica/copiar\\.sh' || grep -rEqs '^0+ +0?2 +\\* +\\* +\\* +copia +(/bin/)?(ba)?s?h? ?/srv/clinica/copiar\\.sh' /etc/crontab /etc/cron.d; } && runuser -u copia -- /srv/clinica/copiar.sh",
-        hint: "`sudo crontab -l -u caio` mostra a linha. `sudo crontab -u copia -` grava na agenda da outra conta o que receber pela entrada.",
+        check: `! crontab -l -u caio 2>/dev/null | grep -v '^ *#' | grep -q copiar && ${AGENDA_DE_COPIA} > /tmp/agenda && rm -f /srv/copias/agenda.csv; runuser -u copia -- sh /tmp/agenda; [ -s /srv/copias/agenda.csv ]`,
+        hint: "`sudo crontab -l -u caio` mostra a linha. `sudo crontab -u copia -` grava na agenda da outra conta o que receber pela entrada. Em `/etc/cron.d`, a linha leva o nome da conta depois do horário, e arquivo com ponto no nome é ignorado.",
       },
     ],
     solution: [
