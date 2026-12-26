@@ -98,6 +98,12 @@ As coleções, `Collectors`, `BigDecimal` e o resto da biblioteca já estão imp
 
 Se a expressão não combina com o código (método com outro nome, parâmetro de outro tipo), só aquele teste falha, com a explicação "o teste não encaixou no seu código". Isso é útil para cobrar assinatura.
 
+A expressão passa por todas as conferências do compilador, como o código da pessoa: variável sem valor, `return` faltando, `catch` de exceção verificada que ninguém lança. Use isso para cobrar o que só o compilador vê. Este teste só passa se `Forma` for `sealed` com essas duas formas, porque o `switch` não tem `default`:
+
+```java
+{ Forma f = new Circulo(1); return switch (f) { case Circulo c -> "circulo"; case Quadrado q -> "quadrado"; }; }
+```
+
 ### `stdout` e `stdin`
 
 `stdout` roda o `main` e compara a saída inteira, sem contar espaço no fim da linha nem linha vazia no fim. `stdin` do teste alimenta `Scanner`, `BufferedReader` ou `System.in`.
@@ -106,7 +112,7 @@ Se a expressão não combina com o código (método com outro nome, parâmetro d
 { name: "duas notas", stdin: "7\n8.5\n", stdout: "Média: 7.75" }
 ```
 
-O que vai para `System.err` não conta nos testes; em "Executar", aparece junto da saída. `System.exit(0)` termina bem. Outro código é erro de execução.
+O que vai para `System.err` não conta nos testes. É o caso de `e.printStackTrace()`. Em "Executar" ele aparece no mesmo quadro da saída, na ordem em que o programa escreveu; no terminal, os dois canais também saem na mesma tela, mas `java Main > saida.txt` só grava a saída. `System.exit(0)` termina bem. Outro código é erro de execução.
 
 ## Armadilhas de quem escreve exercício
 
@@ -121,6 +127,9 @@ O que vai para `System.err` não conta nos testes; em "Executar", aparece junto 
 9. **Teste o jeito alternativo de acertar.** Se dá para resolver com laço ou com `Stream`, os dois precisam passar. Não teste o nome de variável local nem o jeito de escrever.
 10. **Rode o `starter` e leia quais testes ele já passa.** Cada um precisa ser verdade para aquele código. Um teste de "não altera a lista recebida" com a lista já em ordem aprova quem a altera: use uma lista que mude de ordem em qualquer ordenação.
 11. **Tamanho:** até uns 20 milhões de voltas de laço simples terminam em cerca de 1 segundo num computador comum, e num celular leva algumas vezes mais. Para mostrar custo, conte operações em vez de medir tempo. Uma operação única e enorme não cede a vez no meio: ordenar 300 mil itens segura a página por cerca de meio segundo. Fique em até 50 mil.
+
+12. **`Comparator.naturalOrder()` e `reverseOrder()` dentro de outra chamada genérica** muitas vezes não compilam, e o motor recusa igual ao `javac` 21. Exemplos: `collectingAndThen(maxBy(naturalOrder()), Optional::get)`, `toCollection(() -> new TreeSet<>(reverseOrder()))`, `teeing(minBy(naturalOrder()), maxBy(naturalOrder()), ...)`. Escreva o tipo (`Comparator.<Integer>naturalOrder()`, `new TreeSet<Integer>(...)`) ou use `Integer::compare`.
+13. **`_` no lugar de um nome** (`catch (NumberFormatException _)`, `(a, _) -> a`, `case Ponto(int x, _)`) é do Java 22 em diante. O motor recusa, como o `javac` 21, e só aceita no arquivo compacto, que segue o Java 25.
 
 ## Erros que você pode mostrar na aula
 
@@ -407,7 +416,9 @@ Quase todo método público dessas classes existe. Os que faltam estão listados
 - **`HashMap` com chave sem `hashCode` próprio,** o que inclui `enum`: no JDK a ordem muda a cada execução. No motor é fixa. Para `enum`, ensine `EnumMap`.
 - **Pilha:** o motor aguenta 20 mil chamadas encadeadas. Na JVM o número varia. Recursão de até uns 5 mil níveis é segura nos dois; não peça mais que isso.
 - **`assert` fica desligado,** como na JVM sem `-ea`.
-- **Arquivo compacto** segue o Java 25, como dito acima.
+- **Arquivo compacto** segue o Java 25, como dito acima. Isso inclui o `_` no lugar de um nome.
+- **`mapping` com lambda por cima de `maxBy(naturalOrder())`:** o `javac` 21 recusa `mapping(p -> p.idade(), maxBy(Comparator.naturalOrder()))` dentro de `collect` ou `groupingBy`, e o mesmo vale para `flatMapping`. O motor aceita, porque a recusa depende da ordem interna em que o `javac` resolve os tipos. Com `mapping(Pessoa::idade, ...)` os dois aceitam.
+- **`printStackTrace()`** sai no quadro da saída, em "Executar". O motor já separa `System.err` por dentro, mas a tela tem um quadro só.
 - **Uma classe `public` com qualquer nome** é aceita, porque o arquivo não tem nome. Duas `public` no mesmo arquivo são erro.
 - **Regex** muito pesada para no limite de passos, com aviso, em vez de rodar por minutos.
 
@@ -417,11 +428,12 @@ Quase todo método público dessas classes existe. Os que faltam estão listados
 # um programa seu: saída, erro e avisos do motor, e se o JDK 21 concorda
 node scripts/run-java.mjs Main.java --jdk
 node scripts/run-java.mjs Main.java -t 'soma(2, 3)=>5'
+printf '3\n4\n' | node scripts/run-java.mjs Main.java
 
 # sua aula
 TOPIC=<id> npx vitest run src/content/lessons/backend.test.ts
 
-# o motor inteiro contra o JDK 21 (301 programas; alguns minutos)
+# o motor inteiro contra o JDK 21 (323 programas; alguns minutos)
 node scripts/compare-java.mjs
 node scripts/java-jdk-index.mjs
 
