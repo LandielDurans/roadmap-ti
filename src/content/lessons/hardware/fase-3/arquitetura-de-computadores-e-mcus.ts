@@ -1,13 +1,14 @@
 import type { Lesson } from "@/domain/lesson";
 
-// Conferido em: ST RM0383 (STM32F411: endereços, wait states, PLL, DMA, baixo consumo e boot),
-// Arm DDI0403 e Cortex-M4 TRM (pipeline, ciclos, latência, bit 0 do vetor), datasheet do RP2040 e
+// Conferido em: ST RM0383 (STM32F411: endereços, wait states, escala de tensão, PLL, DMA, baixo
+// consumo e boot), cabeçalho CMSIS do STM32F411 (nomes dos bits; o trecho do clock compila com o gcc
+// da Arm), core_cm7.h e cachel1_armv7.h (cache do M7), Arm DDI0403 e Cortex-M4 TRM (pipeline, ciclos, latência, bit 0 do vetor), datasheet do RP2040 e
 // "Modbus over Serial Line" (ordem dos bytes). O assembly é saída real do clang para cortex-m4 -O1.
 export const lesson: Lesson = {
   topicId: "arquitetura-de-computadores-e-mcus",
   opening:
     "Um programa grava `0x20` no endereço `0x40020014` de um STM32F411 e um LED acende. Não há driver nem biblioteca no caminho: aquele endereço está ligado a um fio. Alguém copia o código para outro projeto e deixa uma linha para trás. Compila, grava, não trava, e o LED fica apagado. A linha que faltou não falava de LED nenhum.",
-  goal: "No fim você acende um LED só com endereços tirados do manual, monta mensagens na ordem certa de bytes, escolhe entre laço, interrupção, DMA e sono, e escreve a checagem que um bootloader faz antes de entregar o chip ao firmware.",
+  goal: "No fim você acende um LED só com endereços tirados do manual, monta mensagens na ordem certa de bytes, conta pulsos com interrupção, lê o que o DMA recebeu e escreve a checagem que um bootloader faz antes de entregar o chip ao firmware.",
   chapters: [
     {
       id: "o-mapa-de-memoria",
@@ -16,7 +17,7 @@ export const lesson: Lesson = {
       blocks: [
         {
           k: "texto",
-          text: "Para a CPU, o chip inteiro é uma lista de endereços de 32 bits. Ela lê um, escreve em outro, e não sabe o que existe do outro lado. Quem decide é o fabricante: uma faixa chega na flash, outra na SRAM, outra em registradores de periféricos. Esse desenho se chama mapa de memória.",
+          text: "Para a CPU, o chip inteiro é uma lista de endereços de 32 bits. Ela não sabe o que existe do outro lado. Quem decide é o fabricante: uma faixa chega na flash, outra na SRAM, outra nos periféricos. Esse desenho é o mapa de memória.",
         },
         {
           k: "diagrama",
@@ -44,27 +45,8 @@ export const lesson: Lesson = {
           },
         },
         {
-          k: "tabela",
-          caption: "Onde cada pedaço do seu C vai morar",
-          head: ["No código", "Fica em", "Por quê"],
-          rows: [
-            ["`const` global e o corpo das funções", "flash", "nunca muda, não gasta SRAM"],
-            [
-              "global com valor inicial",
-              "SRAM, com uma cópia na flash",
-              "alguém precisa repor o valor a cada partida",
-            ],
-            ["global sem valor inicial", "SRAM", "é zerada antes do `main`"],
-            [
-              "variável local",
-              "pilha, na SRAM, ou só num registrador da CPU",
-              "existe enquanto a função roda",
-            ],
-          ],
-        },
-        {
           k: "texto",
-          text: "Escrever na faixa dos periféricos aciona hardware. Isso é MMIO, periférico mapeado em memória. O manual de referência dá o endereço base de cada periférico e a distância (offset) de cada registrador até a base. Você soma os dois. O RCC do STM32F411 começa em `0x40023800` e o registrador que liga o clock das portas está em `0x30`: `0x40023830`.",
+          text: "Escrever na faixa dos periféricos aciona hardware. Isso é MMIO, periférico mapeado em memória. O manual de referência dá o endereço base de cada periférico e a distância (offset) de cada registrador até ela. Você soma os dois. O RCC do STM32F411 começa em `0x40023800` e o registrador que liga o clock das portas está em `0x30`: `0x40023830`.",
         },
         {
           k: "codigo",
@@ -96,7 +78,7 @@ int main(void) {
         },
         {
           k: "texto",
-          text: "O `volatile` avisa o compilador que aquela leitura e aquela escrita precisam acontecer mesmo, na ordem escrita. E o clock explica o LED apagado: para poupar energia, o chip liga com quase todos os periféricos parados. Periférico sem clock ignora a escrita e devolve 0, sem erro nenhum. Quando um registrador se recusar a guardar o que você grava, desconfie primeiro do clock.",
+          text: "O clock explica o LED apagado: para poupar energia, o chip liga com quase todos os periféricos parados. Periférico sem clock ignora a escrita e devolve 0, sem erro nenhum. Quando um registrador se recusar a guardar o que você grava, desconfie primeiro do clock.",
         },
         {
           k: "tabela",
@@ -117,7 +99,7 @@ int main(void) {
             id: "led-por-endereco",
             title: "Mude o LED de porta",
             prompt:
-              "O código abaixo acende um LED em PA5 na FSK32. Nesta placa o LED está em PB3. Adapte as três linhas usando a tabela de endereços do capítulo. Deixe a porta A como estava: desligada.",
+              "O código abaixo acende um LED em PA5 na FSK32. Nesta placa o LED está em PB3 e acende em nível alto. Adapte as três linhas usando a tabela de endereços do capítulo. Deixe a porta A desligada e os outros pinos da porta B como estavam.",
             level: "pratica",
             board: { durationMs: 100 },
             starter: `#include <stdint.h>
@@ -180,7 +162,7 @@ int main(void) {
       blocks: [
         {
           k: "texto",
-          text: "A CPU não conhece C. Ela conhece um conjunto pequeno de instruções, a ISA, e repete três passos: busca a instrução no endereço do contador de programa, decodifica, executa. Aqui está o que um compilador produz para um laço que soma `n` leituras de 16 bits num Cortex-M4.",
+          text: "A CPU não conhece C. Ela conhece um conjunto pequeno de instruções, a ISA, e repete três passos: busca a instrução no endereço do contador de programa, decodifica, executa. Isto é o que um compilador produz para um laço que soma `n` leituras de 16 bits num Cortex-M4.",
         },
         {
           k: "codigo",
@@ -205,15 +187,15 @@ int main(void) {
         },
         {
           k: "texto",
-          text: "Repare que nenhuma conta lê a memória direto. Primeiro um load traz o valor, depois a conta acontece entre registradores, depois um store devolve. É a arquitetura load/store, típica das CPUs RISC, como Arm e RISC-V. Numa CISC, como o x86 do seu PC, uma instrução só pode ler a memória e somar.",
+          text: "Nenhuma conta lê a memória direto. Um load traz o valor, a conta acontece entre registradores e um store devolve. É a arquitetura load/store, típica das CPUs RISC, como Arm e RISC-V. Numa CISC, como o x86, uma instrução só pode ler a memória e somar.",
         },
         {
           k: "texto",
-          text: "Registrador da CPU é uma gaveta de 32 bits dentro do núcleo, sem endereço. O Cortex-M tem `r0` a `r12` para dados, `sp` (topo da pilha), `lr` (endereço de retorno) e `pc` (próxima instrução). RISC-V tem 32, de `x0` a `x31`, e `x0` vale sempre zero.",
+          text: "Registrador da CPU é uma gaveta de 32 bits dentro do núcleo, sem endereço. O Cortex-M tem `r0` a `r12` para dados, `sp` (topo da pilha), `lr` (endereço de retorno) e `pc` (próxima instrução).",
         },
         {
           k: "texto",
-          text: "Para não ficar parada, a CPU sobrepõe os passos: enquanto executa uma instrução, já decodifica a seguinte e busca a próxima. Isso é o pipeline, de três estágios no Cortex-M4. Um desvio joga fora o que já foi buscado. No M4, um desvio tomado custa 1 ciclo mais 1 a 3 para encher o pipeline de novo; um desvio não tomado custa só 1.",
+          text: "A CPU sobrepõe os passos: enquanto executa uma instrução, já decodifica a seguinte e busca a próxima. Isso é o pipeline, de três estágios no Cortex-M4. Um desvio tomado joga fora o que já foi buscado e custa, no M4, de 1 a 3 ciclos a mais.",
         },
         {
           k: "comparacao",
@@ -225,7 +207,7 @@ int main(void) {
           right: {
             title: "Barramentos separados (Harvard modificada)",
             verdict: "neutro",
-            text: "Cortex-M3, M4 e M7. Uma instrução vem da flash enquanto um dado vai para a SRAM. O mapa de endereços continua único, então uma constante pode ficar na flash e uma função pode rodar da SRAM.",
+            text: "Cortex-M3, M4 e M7. Uma instrução vem da flash enquanto um dado vai para a SRAM. O mapa de endereços continua único.",
           },
         },
         {
@@ -236,7 +218,7 @@ int main(void) {
             id: "cpu-de-16-bits",
             title: "Escreva a CPU",
             prompt:
-              "Complete `passo`, que executa uma instrução de uma CPU de brinquedo e devolve `false` em `PARA`. Cada instrução tem 16 bits: operação (15 a 12), `d` (11 a 8), `a` (7 a 4) e `b` (3 a 0). `LDR`: `r[d] = ram[r[a]]`. `STR`: `ram[r[a]] = r[d]`. `SOMA`: `r[d] = r[a] + r[b]`. `DESVIA`: se `r[d]` não é zero, `pc` recebe `imm`, e o desvio tomado custa 2 ciclos a mais.",
+              "Complete `passo`, que executa uma instrução de uma CPU de brinquedo. Cada instrução tem 16 bits: operação (15 a 12), `d` (11 a 8), `a` (7 a 4) e `b` (3 a 0). Toda instrução gasta 1 ciclo e devolve `true`, menos `PARA`, que devolve `false`.\n- `LDR`: `r[d] = ram[r[a]]`.\n- `STR`: `ram[r[a]] = r[d]`.\n- `SOMA`: `r[d] = r[a] + r[b]`.\n- `DESVIA`: se `r[d]` não é zero, `pc` recebe `imm` e o desvio custa mais 2 ciclos.",
             level: "pratica",
             starter: `#include <stdbool.h>
 #include <stdint.h>
@@ -362,7 +344,7 @@ bool passo(Cpu *c, const uint16_t *flash) {
       blocks: [
         {
           k: "texto",
-          text: "Você sobe o clock de 16 para 100 MHz e o firmware trava na linha seguinte. A CPU aguenta 100 MHz; a flash não responde nesse ritmo. A CPU precisa esperar alguns ciclos por leitura, os wait states, e quem configura essa espera é você.",
+          text: "Você sobe o clock de 16 para 100 MHz e o firmware trava na linha seguinte. A CPU aguenta; a flash não responde nesse ritmo. É preciso esperar alguns ciclos por leitura, os wait states, e quem configura essa espera é você.",
         },
         {
           k: "tabela",
@@ -377,39 +359,58 @@ bool passo(Cpu *c, const uint16_t *flash) {
         },
         {
           k: "texto",
-          text: "A espera não multiplica o tempo do programa por quatro. Cada leitura traz 128 bits de uma vez, ou seja, até oito instruções de 2 bytes, e um pequeno cache de instruções guarda os trechos repetidos. Código em linha reta quase não sente. Quem sofre é o código que salta muito, e a rotina que precisa de tempo exato: essa você manda rodar da SRAM, que não tem espera.",
+          text: "Cada leitura traz 128 bits de uma vez, até oito instruções de 2 bytes. O chip também tem uma busca antecipada e dois caches pequenos, de instruções e de dados, que escondem quase toda a espera. Os três nascem desligados: quem liga são os bits `PRFTEN`, `ICEN` e `DCEN` do `FLASH_ACR`. Rotina de tempo exato vai para a SRAM, que não tem espera.",
+        },
+        {
+          k: "texto",
+          text: "Os periféricos também têm limite. Flash, SRAM, DMA e GPIO ficam no barramento rápido, o AHB. Timers, seriais e I2C ficam no APB2, até 100 MHz, ou no APB1, que só aguenta 50. O procedimento inteiro para levar o STM32F411 a 100 MHz:",
+        },
+        {
+          k: "lista",
+          ordered: true,
+          items: [
+            "Com a PLL desligada, dê clock ao `PWR` e escolha em `VOS` a escala de tensão 1, obrigatória acima de 84 MHz. Com a PLL ligada, o chip não aceita essa troca.",
+            "Ligue a PLL e espere `PLLRDY`.",
+            "Escreva 3 em `LATENCY`, no `FLASH_ACR`, e leia de volta até o 3 aparecer.",
+            "Divida o APB1 por 2, no campo `PPRE1` do `RCC_CFGR`.",
+            "Escolha a PLL em `SW` e espere `SWS` confirmar.",
+            "Recalcule o que depende do clock: SysTick, timers e divisor da serial.",
+          ],
         },
         {
           k: "exercicio",
           exercise: {
-            kind: "ordenar",
+            kind: "achar-linha",
             id: "subir-o-clock",
-            title: "De 16 para 100 MHz sem travar",
+            title: "Funciona na bancada, trava no verão",
             prompt:
-              "A PLL do STM32F411 já está gerando 100 MHz, estável, e a CPU ainda roda nos 16 MHz da partida. Ordene os passos para trocar o clock.",
+              "Este código leva um STM32F411 de 16 para 100 MHz. A PLL já está configurada e ainda desligada. Os nomes e os valores estão certos, mas duas linhas estão no lugar errado: o que elas fazem precisava ter acontecido antes. Marque as duas.",
             level: "pratica",
-            items: [
-              "Escrever 3 no campo `LATENCY` do `FLASH_ACR`",
-              "Ler o `FLASH_ACR` de volta até aparecer o 3",
-              "Escrever em `SW`, no `RCC_CFGR`, que o clock agora é a PLL",
-              "Ler `SWS` até ele confirmar que a PLL assumiu",
-              "Recalcular o que depende do clock: SysTick e divisor da serial",
-            ],
+            lang: "c",
+            code: `void clock_100mhz(void) {
+    RCC->APB1ENR |= RCC_APB1ENR_PWREN;
+    RCC->CR |= RCC_CR_PLLON;
+    while (!(RCC->CR & RCC_CR_PLLRDY)) { }
+    PWR->CR |= PWR_CR_VOS;
+    FLASH->ACR |= FLASH_ACR_LATENCY_3WS;
+    while ((FLASH->ACR & FLASH_ACR_LATENCY) != 3) { }
+    RCC->CFGR |= RCC_CFGR_SW_PLL;
+    while ((RCC->CFGR & RCC_CFGR_SWS) != RCC_CFGR_SWS_PLL) { }
+    RCC->CFGR |= RCC_CFGR_PPRE1_DIV2;
+    SystemCoreClockUpdate();
+}`,
+            lines: [5, 10],
             hints: [
-              "Em que momento a flash seria lida depressa demais?",
-              "A espera precisa estar valendo antes de a CPU acelerar. Escrever não basta: o manual manda conferir.",
+              "Compare o código com a lista, passo a passo. Qual passo só vale com a PLL desligada?",
+              "Entre a linha que troca o clock e a linha que divide o APB1, a que velocidade ele roda?",
             ],
             explain:
-              "Esperar demais só deixa lento; esperar de menos lê instrução errada. Por isso, ao subir, a flash vem primeiro. Ao descer o clock a ordem se inverte: primeiro a CPU desacelera, depois você tira os wait states.",
+              "Na linha 5 a PLL já está ligada, o chip ignora a escala nova e fica na 2, garantida só até 84 MHz. Entre as linhas 8 e 10, o APB1 roda a 100 MHz, o dobro do limite. Fora da faixa o chip pode até funcionar na sua mesa e falhar com calor ou em outra unidade do lote. Ao descer o clock a ordem se inverte: primeiro a CPU desacelera, depois saem os wait states.",
           },
         },
         {
           k: "texto",
-          text: "Entre a CPU e os periféricos há estradas de velocidades diferentes. No STM32F411, flash, SRAM, DMA e GPIO ficam no barramento rápido, o AHB, que vai a 100 MHz. Timers, seriais e I2C ficam em dois barramentos mais simples: o APB2, até 100 MHz, e o APB1, até 50 MHz. O manual diz em qual estrada cada periférico está, e disso saem o bit de clock e a velocidade dele.",
-        },
-        {
-          k: "texto",
-          text: "Núcleos maiores escondem ainda mais a memória lenta. O Cortex-M7 pode ter cache de instruções e de dados, cópias rápidas do que foi usado há pouco, e TCM, uma memória colada ao núcleo com tempo fixo, boa para tratador de interrupção e laço de controle. O cache traz um problema novo, que aparece no capítulo do DMA.",
+          text: "O Cortex-M7 pode ter caches dentro do núcleo e também TCM, uma memória colada a ele com tempo fixo, boa para tratador de interrupção. O cache de dados traz um problema novo, que aparece no capítulo do DMA.",
         },
       ],
     },
@@ -420,7 +421,7 @@ bool passo(Cpu *c, const uint16_t *flash) {
       blocks: [
         {
           k: "texto",
-          text: "Um inteiro de 32 bits ocupa quatro endereços. Em praticamente todo Cortex-M à venda, no ESP32 e no PC, o byte menos significativo fica no endereço menor: little-endian. Protocolos de rede fazem o contrário, com o mais significativo na frente: big-endian, também chamado de ordem de rede. Dentro do chip você nem nota. O problema começa quando os bytes saem dele.",
+          text: "Um inteiro de 32 bits ocupa quatro endereços. Em praticamente todo Cortex-M à venda, no ESP32 e no PC, o byte menos significativo fica no endereço menor: little-endian. Protocolos de rede fazem o contrário, com o mais significativo na frente: big-endian, a ordem de rede. Dentro do chip você nem nota. O problema começa quando os bytes saem dele.",
         },
         {
           k: "exercicio",
@@ -471,7 +472,7 @@ int main(void) {
             id: "pedido-modbus",
             title: "Duas ordens no mesmo quadro",
             prompt:
-              "Um medidor de energia fala Modbus RTU. O pedido de leitura tem 8 bytes: endereço do medidor, função `0x03`, registrador inicial (2 bytes), quantidade (2 bytes) e CRC (2 bytes). Registrador e quantidade vão com o byte alto primeiro; o CRC, com o byte baixo primeiro. Complete `monta_pedido`. A função `uint16_t crc16(const uint8_t *dados, size_t n)` já existe e deve receber os 6 primeiros bytes.",
+              "Um medidor de energia fala Modbus RTU. Complete `monta_pedido`, que preenche os 8 bytes do pedido de leitura:\n- 1 byte com o endereço do medidor e 1 byte com a função `0x03`;\n- registrador inicial, 2 bytes, o alto primeiro;\n- quantidade, 2 bytes, o alto primeiro;\n- CRC dos 6 bytes anteriores, 2 bytes, o baixo primeiro.\nA função `uint16_t crc16(const uint8_t *dados, size_t n)` já existe.",
             level: "pratica",
             setup: `#include <stddef.h>
 #include <stdint.h>
@@ -541,6 +542,12 @@ void monta_pedido(uint8_t q[8], uint8_t medidor, uint16_t inicio, uint16_t quant
                 expr: "({ uint8_t q[8] = {0}; monta_pedido(q, 7, 300, 2); hex(q); })",
                 expect: "07 03 01 2C 00 02 04 58",
               },
+              {
+                name: "quantidade maior que 255 não perde o byte alto",
+                expr: "({ uint8_t q[8] = {0}; monta_pedido(q, 7, 1, 258); q[4] == 1 && q[5] == 2; })",
+                expect: "1",
+                hint: "A quantidade também tem 16 bits.",
+              },
             ],
             hints: [
               "Troque cada `memcpy` por duas atribuições: `>> 8` para o byte alto, conversão para `uint8_t` para o baixo.",
@@ -563,32 +570,24 @@ void monta_pedido(uint8_t q[8], uint8_t medidor, uint16_t inicio, uint16_t quant
       blocks: [
         {
           k: "texto",
-          text: "Periférico é um circuito que trabalha ao lado da CPU. Você conversa com ele por três tipos de registrador: os de configuração dizem como ele deve agir, os de status contam o que aconteceu, e os de dados trazem ou levam o valor. Reconheceu os três no manual, você já sabe por onde começar com um periférico que nunca viu.",
+          text: "Periférico é um circuito que trabalha ao lado da CPU. Você conversa com ele por três tipos de registrador: configuração, status e dados. Reconheceu os três no manual, você já sabe por onde começar com um periférico que nunca viu.",
         },
         {
           k: "tabela",
           caption: "Os periféricos que quase todo microcontrolador tem",
-          head: ["Periférico", "Para que serve", "Status que você consulta"],
+          head: ["Periférico", "Para que serve"],
           rows: [
-            ["GPIO", "ler e comandar pinos", "nível do pino"],
-            [
-              "Timer",
-              "contar tempo; medir um pulso (captura de entrada); agir num instante marcado (comparação); gerar PWM",
-              "chegou ao fim, capturou",
-            ],
-            ["UART, SPI, I2C", "falar com outros chips", "chegou byte, pode enviar"],
-            ["ADC", "transformar tensão em número", "conversão pronta"],
-            [
-              "Watchdog",
-              "reiniciar o chip se o programa parar de responder",
-              "o último reset foi dele",
-            ],
-            ["RTC", "manter data e hora com o resto dormindo", "hora do alarme"],
+            ["GPIO", "ler e comandar pinos"],
+            ["Timer", "contar tempo, medir um pulso, agir num instante marcado, gerar PWM"],
+            ["UART, SPI, I2C", "falar com outros chips"],
+            ["ADC", "transformar tensão em número"],
+            ["Watchdog", "reiniciar o chip se o programa parar de responder"],
+            ["RTC", "manter data e hora com o resto dormindo"],
           ],
         },
         {
           k: "texto",
-          text: "Ler o status num laço funciona enquanto o laço é rápido. Se ele demora 40 ms desenhando uma tela, um pulso de 2 ms passa sem ninguém ver. A saída é a interrupção: o periférico avisa, a CPU larga o que está fazendo, roda uma função sua e volta ao ponto em que parou.",
+          text: "Ler o status num laço funciona enquanto o laço é rápido. Se ele demora 40 ms desenhando uma tela, um pulso de 2 ms passa sem ninguém ver. Com a interrupção, o periférico avisa, a CPU roda uma função sua e volta ao ponto em que parou.",
         },
         {
           k: "diagrama",
@@ -613,13 +612,13 @@ void monta_pedido(uint8_t q[8], uint8_t medidor, uint16_t inicio, uint16_t quant
         },
         {
           k: "texto",
-          text: "O NVIC é o controlador de interrupções do núcleo. Ele decide se o pedido passa e quem ganha quando há dois. A tabela de vetores é uma lista de endereços, uma posição por interrupção: o número do pedido escolhe a função. A latência é o tempo do evento até a primeira instrução dela. O Cortex-M4 garante no máximo 12 ciclos com memória sem espera, ou 120 ns a 100 MHz. Somam a isso os wait states, um trecho com interrupções desligadas e outra interrupção de prioridade maior.",
+          text: "O NVIC, o controlador de interrupções do núcleo, decide se o pedido passa e quem ganha quando há dois. A tabela de vetores é uma lista de endereços, um por interrupção. Do evento à primeira instrução da função, o Cortex-M4 leva no máximo 12 ciclos com memória sem espera. Somam a isso os wait states, um trecho com interrupções desligadas e outra interrupção de prioridade maior.",
         },
         {
           k: "aviso",
           tone: "erro-comum",
           title: "Quatro chaves, e basta uma desligada",
-          text: "Para uma interrupção acontecer, o periférico precisa de clock, a condição precisa estar configurada, o próprio periférico precisa ter licença para pedir e o NVIC precisa aceitar aquele número. Faltou uma, nada acontece e nada avisa. E se a função não apagar o pedido, ela é chamada de novo assim que termina, para sempre.",
+          text: "O periférico precisa de clock, a condição precisa estar configurada, o periférico precisa de licença para pedir e o NVIC precisa aceitar aquele número. Faltou uma, nada acontece e nada avisa. E se a função não apagar o pedido, ela é chamada de novo assim que termina, para sempre.",
         },
         {
           k: "tabela",
@@ -633,6 +632,10 @@ void monta_pedido(uint8_t q[8], uint8_t medidor, uint16_t inicio, uint16_t quant
           ],
         },
         {
+          k: "texto",
+          text: "A placa simulada esconde uma chave. No STM32F411 o `EXTICR` fica em outro periférico, o `SYSCFG`, que também precisa de clock (bit `SYSCFGEN` do `RCC_APB2ENR`). Sem ele, a escolha da porta B é ignorada e a linha 4 continua ligada em PA4.",
+        },
+        {
           k: "exercicio",
           exercise: {
             kind: "codigo",
@@ -640,21 +643,23 @@ void monta_pedido(uint8_t q[8], uint8_t medidor, uint16_t inicio, uint16_t quant
             id: "medidor-de-vazao",
             title: "Quinze litros, zero contados",
             prompt:
-              "Um medidor de vazão derruba o pino PB4 por 2 ms a cada litro. O laço principal passa 40 ms desenhando a tela e perde os pulsos. Conte com interrupção: configure o EXTI na linha 4 para a descida de PB4, libere no NVIC com `NVIC_EnableIRQ(EXTI4_IRQn)` e escreva `void EXTI4_IRQHandler(void)`. No fim da simulação, `litros` deve valer 15.",
+              "Um medidor de vazão derruba o pino PB4 por 2 ms a cada litro. O laço principal passa 40 ms desenhando a tela e perde os pulsos. Conte com interrupção, em `litros`:\n- configure o EXTI na linha 4 para a descida de PB4;\n- libere no NVIC com `NVIC_EnableIRQ(EXTI4_IRQn)`;\n- escreva `void EXTI4_IRQHandler(void)`;\n- deixe o laço só com `desenha_tela()`, que continua rodando sem parar.\nNo fim `litros` deve valer 15. O último pulso ainda está em nível baixo quando a simulação acaba.",
             level: "pratica",
             setup: `#include <Arduino.h>
+static uint32_t telas_;
 static void desenha_tela(void) {
     delay(40);
+    telas_++;
 }
 `,
             board: {
-              durationMs: 500,
+              durationMs: 382,
               inputs: [
                 {
                   pin: 20,
                   label: "medidor",
                   events: [
-                    100, 118, 131, 164, 172, 190, 233, 241, 260, 297, 305, 318, 342, 366, 381,
+                    100, 118, 131, 164, 172, 190, 233, 239, 260, 297, 305, 318, 342, 366, 381,
                   ].flatMap((t) => [
                     { atMs: t, level: 0 as const },
                     { atMs: t + 2, level: 1 as const },
@@ -710,7 +715,13 @@ int main(void) {
                 name: "nenhum pulso perdido",
                 expr: "litros",
                 expect: "15",
-                hint: "Zero pulsos: alguma das quatro chaves está desligada. Mais de 15: o laço ainda está contando também.",
+                hint: "Zero: alguma das chaves está desligada. 14: a interrupção está na subida, e não na descida. Mais de 15: o laço também está contando.",
+              },
+              {
+                name: "a tela continua sendo desenhada",
+                expr: "telas_ >= 9",
+                expect: "1",
+                hint: "O laço só chama `desenha_tela()`. Quem conta é a interrupção.",
               },
             ],
             hints: [
@@ -731,11 +742,11 @@ int main(void) {
       blocks: [
         {
           k: "texto",
-          text: "Interrupção tem preço. Um ADC a 48 mil amostras por segundo pediria uma a cada 20,8 µs só para mover um número de um lugar para outro. O DMA é um periférico que sabe fazer essa cópia: você diz de onde, para onde e quantos itens, e ele move cada um quando o ADC avisa que terminou. Esse aviso é a requisição. Em muitos chips cada canal só aceita algumas delas, e a lista está no manual.",
+          text: "Interrupção tem preço. Um ADC a 48 mil amostras por segundo pediria uma a cada 20,8 µs só para mover um número. O DMA é um periférico que faz essa cópia: você diz de onde, para onde e quantos itens, e ele move cada um quando o ADC avisa que terminou. Esse aviso é a requisição. Em muitos chips cada canal só aceita algumas, e a lista está no manual.",
         },
         {
           k: "texto",
-          text: "No modo circular, ao chegar ao fim do buffer o DMA volta ao começo e continua. Ele avisa duas vezes por volta: na metade e no fim. Com 256 posições a 48 kHz, cada aviso vem a cada 2,67 ms. Enquanto o DMA enche uma metade, você processa a outra. Alguns chips fazem o mesmo com dois buffers separados, o buffer duplo ou ping-pong.",
+          text: "No modo circular, ao chegar ao fim do buffer o DMA volta ao começo e continua. Ele avisa na metade e no fim. Enquanto o DMA enche uma metade, você processa a outra. Alguns chips fazem o mesmo com dois buffers separados, o buffer duplo ou ping-pong.",
         },
         {
           k: "diagrama",
@@ -755,7 +766,7 @@ int main(void) {
         },
         {
           k: "texto",
-          text: "Na serial, a mensagem termina sem avisar, e esperar a metade pode demorar. Aí você pergunta ao DMA onde ele está. Nos STM32, o registrador `NDTR` conta quantos itens faltam até o fim do buffer: começa no tamanho, cai a cada byte e recarrega sozinho. A posição de escrita é `tamanho - NDTR`.",
+          text: "Na serial, a mensagem pode acabar no meio do buffer. Aí você pergunta ao DMA onde ele está. No STM32F411, o registrador `NDTR` conta quantos itens faltam até o fim: começa no tamanho, cai a cada byte e recarrega sozinho. A posição de escrita é `tamanho - NDTR`.",
         },
         {
           k: "exercicio",
@@ -765,7 +776,7 @@ int main(void) {
             id: "serial-por-dma",
             title: "O que chegou desde a última vez?",
             prompt:
-              "O DMA enche `buf` em modo circular com os bytes da serial. Complete `leitor_puxa`: ela copia para `saida` só os bytes novos, na ordem de chegada, atualiza `lido` e devolve quantos copiou. `ndtr` é quantos itens faltam até o fim do buffer, de `tam` até 1, e por um instante pode ser lido como 0. O laço chama a função com folga: o DMA nunca dá uma volta inteira entre duas chamadas.",
+              "O DMA enche `buf` em modo circular com os bytes da serial. Complete `leitor_puxa`:\n- copia para `saida` só os bytes que chegaram desde a última chamada, na ordem de chegada;\n- atualiza `lido` e devolve quantos copiou.\n`ndtr` é quantos itens faltam até o fim do buffer, de `tam` até 1, e por um instante pode ser lido como 0. O DMA nunca dá uma volta inteira entre duas chamadas.",
             level: "pratica",
             setup: `#include <stdint.h>
 #include <string.h>
@@ -854,7 +865,7 @@ uint32_t leitor_puxa(Leitor *l, uint32_t ndtr, uint8_t *saida) {
           question:
             "Num Cortex-M7 com cache de dados, o DMA gravou leituras novas na SRAM e a CPU continua vendo as antigas. O DMA está certo. O que aconteceu?",
           answer:
-            "A CPU leu a cópia que já estava no cache, e o DMA escreve direto na SRAM sem avisar o cache. Antes de ler, invalide aquela faixa do cache, com `SCB_InvalidateDCache_by_Addr`; antes de o DMA enviar um buffer que você preencheu, faça o contrário e descarregue o cache na memória. Outra saída é marcar a região do buffer como fora do cache. Num M4 sem cache de dados o problema não existe, e por isso código que funcionava falha ao mudar de chip.",
+            "A CPU leu a cópia do cache, e o DMA escreve na SRAM sem avisar. Antes de ler, invalide aquela faixa com `SCB_InvalidateDCache_by_Addr`; antes de o DMA enviar um buffer seu, use `SCB_CleanDCache_by_Addr`. O cache trabalha em linhas de 32 bytes: alinhe o buffer a 32 e dê a ele um tamanho múltiplo de 32. Senão, invalidar joga fora também a variável vizinha que ainda não tinha descido para a SRAM.",
         },
       ],
     },
@@ -865,20 +876,19 @@ uint32_t leitor_puxa(Leitor *l, uint32_t ndtr, uint8_t *saida) {
       blocks: [
         {
           k: "texto",
-          text: "Todo clock do chip nasce em um oscilador e vai sendo multiplicado e dividido: é a árvore de clock. O interno já vem no chip e parte rápido, mas erra: o de 16 MHz do STM32F411 sai de fábrica ajustado para 1% a 25 °C e se desloca com a temperatura. Cristal externo é bem mais preciso, e USB e rádio costumam exigir. A PLL multiplica uma dessas fontes para chegar à velocidade máxima, e os prescalers dividem para cada barramento.",
+          text: "Todo clock do chip nasce em um oscilador e vai sendo multiplicado e dividido: é a árvore de clock. O oscilador interno do STM32F411, de 16 MHz, sai de fábrica ajustado para 1% a 25 °C e se desloca com a temperatura. Cristal externo é bem mais preciso, e USB e rádio costumam exigir. A PLL multiplica uma dessas fontes, e os prescalers dividem para cada barramento.",
         },
         {
           k: "lista",
           items: [
-            "Cristal de 25 MHz dividido por 25 dá 1 MHz na entrada da PLL.",
-            "Vezes 192 são 192 MHz lá dentro; dividido por 2, a CPU recebe 96 MHz.",
+            "Cristal de 25 MHz dividido por 25 dá 1 MHz na entrada da PLL. Vezes 192 e dividido por 2, a CPU recebe 96 MHz.",
             "O APB1 aceita até 50 MHz, então o prescaler dele fica em 2: 48 MHz.",
             "Os timers do APB1 recebem o dobro quando o prescaler não é 1: voltam a 96 MHz. Quem calcula com 48 vê o LED piscar no dobro da velocidade.",
           ],
         },
         {
           k: "texto",
-          text: "Um circuito digital gasta energia quando muda de estado, e o clock faz tudo mudar. Daí as duas alavancas do consumo: desligar o clock de quem não está em uso e dormir. Os modos têm nomes diferentes em cada fabricante (Sleep, Stop e Standby na ST; Light-sleep e Deep-sleep na Espressif), e a troca é sempre parecida: quanto mais fundo, menos corrente, menos coisa continua viva e mais tempo para acordar.",
+          text: "Um circuito digital gasta energia quando muda de estado, e o clock faz tudo mudar. Por isso você desliga o clock de quem não está em uso e põe o chip para dormir. Quanto mais fundo o sono, menos corrente, menos coisa continua viva e mais tempo para acordar.",
         },
         {
           k: "tabela",
@@ -904,21 +914,20 @@ uint32_t leitor_puxa(Leitor *l, uint32_t ndtr, uint8_t *saida) {
           k: "exercicio",
           exercise: {
             kind: "numero",
-            id: "bateria-do-sensor",
-            title: "Quantos dias esse sensor dura?",
+            id: "serial-depois-do-stop",
+            title: "Depois do primeiro sono, só lixo na serial",
             prompt:
-              "Um sensor acorda a cada 10 s, trabalha 20 ms gastando 12 mA e dorme o resto do tempo gastando 5 µA. A bateria tem 1000 mAh. Calcule a corrente média e estime a duração em dias, sem contar o envelhecimento da bateria.",
+              "Um aparelho com STM32F411 roda a 96 MHz e fala a 115200 baud por uma serial do APB2, com esse barramento sem divisão. O divisor da serial foi calculado uma vez, na partida. Ao acordar do Stop, o firmware volta a transmitir na hora, sem refazer nada, e o terminal mostra lixo. A quantos baud a serial está transmitindo de verdade?",
             level: "pratica",
-            answer: 1437,
-            tolerance: 30,
-            unit: "dias",
+            answer: 19200,
+            tolerance: 50,
+            unit: "baud",
             hints: [
-              "Corrente média: some corrente vezes tempo de cada fase e divida pelos 10 s.",
-              "(12 mA × 0,02 s + 0,005 mA × 9,98 s) / 10 s dá cerca de 0,029 mA.",
-              "1000 mAh / 0,029 mA são horas. Divida por 24.",
+              "Olhe a linha do Stop na tabela: em que oscilador a CPU acorda? A velocidade dele está no primeiro parágrafo do capítulo.",
+              "O divisor é o mesmo e o clock caiu de 96 para 16 MHz. A velocidade cai na mesma proporção.",
             ],
             explain:
-              "São quase quatro anos. Sem dormir, com 12 mA direto, a mesma bateria acaba em três dias e meio. E se a placa tiver um regulador que gasta 500 µA parado, a duração cai para uns 80 dias: em projeto a bateria, meça a corrente do sono da placa inteira, não só a do chip.",
+              "96 dividido por 16 é 6, e 115200 / 6 = 19200. O terminal, que espera 115200, lê cada bit várias vezes e monta outros caracteres. A cura é refazer a PLL ao acordar, na ordem do capítulo da flash, antes de tocar na serial. O mesmo descuido faz o relógio do SysTick atrasar seis vezes.",
           },
         },
       ],
@@ -930,7 +939,7 @@ uint32_t leitor_puxa(Leitor *l, uint32_t ndtr, uint8_t *saida) {
       blocks: [
         {
           k: "texto",
-          text: "Quando a energia sobe, a CPU ainda não tem pilha nem sabe onde está o programa. O Cortex-M resolve com duas leituras de 32 bits no começo da memória de boot. A primeira palavra vai para o `sp`: é o topo da pilha. A segunda vai para o `pc`: é o endereço da primeira função, o vetor de reset. Ela prepara as variáveis e chama `main`.",
+          text: "Quando a energia sobe, a CPU ainda não tem pilha nem sabe onde está o programa. O Cortex-M resolve com duas leituras de 32 bits no começo da memória de boot. A primeira vai para o `sp`: é o topo da pilha. A segunda vai para o `pc`: é o vetor de reset, o endereço da função que prepara as variáveis e chama `main`.",
         },
         {
           k: "diagrama",
@@ -946,31 +955,27 @@ uint32_t leitor_puxa(Leitor *l, uint32_t ndtr, uint8_t *saida) {
         },
         {
           k: "texto",
-          text: "Lidos na ordem certa, são `0x20020000` e `0x08000199`. O segundo é ímpar, e nenhuma instrução mora em endereço ímpar. O bit 0 é um recado: ele diz que o código é Thumb, o único tipo que um Cortex-M executa. Se o bit 0 do vetor for 0, a primeira instrução já provoca uma falha.",
+          text: "Lidos na ordem certa, são `0x20020000` e `0x08000199`. O segundo é ímpar, e nenhuma instrução mora em endereço ímpar. O bit 0 diz que o código é Thumb, o único tipo que um Cortex-M executa. Se ele for 0, a primeira instrução já provoca uma falha.",
         },
         {
           k: "texto",
-          text: "De onde vem a memória de boot, os pinos decidem. No STM32F411, com `BOOT0` em 0 o chip parte da sua flash. Com `BOOT0` em 1 e `BOOT1` em 0, parte de um bootloader gravado pela ST numa memória que você não apaga, que recebe firmware por serial ou USB. É a saída quando o seu programa impede o gravador de entrar. No RP2040, quem roda primeiro é sempre um programa em ROM, que depois procura o seu na flash externa.",
+          text: "Os pinos escolhem a memória de boot. No STM32F411, com `BOOT0` em 0 o chip parte da sua flash. Com `BOOT0` em 1 e `BOOT1` em 0, parte de um bootloader gravado pela ST, que recebe firmware por serial ou USB. É a saída quando o seu programa impede o gravador de entrar.",
         },
         {
           k: "tabela",
           caption: "Três nomes que aparecem no datasheet",
           head: ["Nome", "O que traz", "Quando pedir"],
           rows: [
-            [
-              "MCU",
-              "CPU, flash, SRAM e periféricos num chip só; parte em milissegundos",
-              "sensor, controle de motor, bateria",
-            ],
+            ["MCU", "CPU, flash, SRAM e periféricos num chip só", "sensor, motor, bateria"],
             [
               "MPU",
-              "CPU com MMU, que dá a cada processo o seu espaço de endereços; memória fora do chip",
+              "CPU com MMU, que separa os processos, e memória fora do chip",
               "Linux, tela grande, vídeo",
             ],
             [
               "SoC",
-              "a CPU junto com blocos grandes no mesmo chip: rádio, GPU, processador de sinal",
-              "quando o bloco extra é o motivo da escolha",
+              "a CPU junto com rádio, GPU ou processador de sinal",
+              "o bloco extra é o motivo da escolha",
             ],
           ],
         },
@@ -985,10 +990,10 @@ uint32_t leitor_puxa(Leitor *l, uint32_t ndtr, uint8_t *saida) {
             level: "pratica",
             options: [
               {
-                text: "Um chip com MCU e rádio Bluetooth integrados, que dorme entre os toques no teclado.",
+                text: "Um chip com MCU e rádio Bluetooth integrados.",
                 correct: true,
                 feedback:
-                  "O rádio já vem no chip, o sono fica em microampères e o tempo até responder ao toque é de milissegundos.",
+                  "Ele dorme entre os toques no teclado, com o sono em microampères, e responde em milissegundos. O rádio já vem no chip.",
               },
               {
                 text: "Um MPU com Linux, desligado por completo entre os usos.",
@@ -1023,7 +1028,7 @@ uint32_t leitor_puxa(Leitor *l, uint32_t ndtr, uint8_t *saida) {
     id: "bootloader-confere-imagem",
     title: "O bootloader que não confia em ninguém",
     prompt:
-      "Seu bootloader recebeu um firmware novo pela rede e precisa decidir se pode saltar para ele. O pacote tem 4 bytes com o tamanho da imagem, em ordem de rede, e depois a imagem, que vai ser gravada em `0x08008000`. A SRAM vai de `0x20000000` até antes de `0x20020000`. Escreva `confere_pacote`, que devolve o primeiro problema, nesta ordem. `IMG_CURTA`: menos de 12 bytes no pacote. `IMG_TAMANHO`: o tamanho anunciado não é o que chegou. `IMG_PILHA`: o topo da pilha não está na SRAM ou não é múltiplo de 8 (o fim da SRAM, `0x20020000`, vale). `IMG_RESET`: o vetor de reset é par, ou aponta para fora da imagem ou para os 8 primeiros bytes dela. Senão, `IMG_OK`.",
+      "Seu bootloader recebeu um firmware pela rede e decide se pode saltar para ele. O pacote tem 4 bytes com o tamanho da imagem, em ordem de rede, e depois a imagem, que vai ser gravada em `0x08008000`. A SRAM vai de `0x20000000` até antes de `0x20020000`. Escreva `confere_pacote`, que devolve o primeiro problema, nesta ordem:\n1. `IMG_CURTA`: o pacote tem menos de 12 bytes.\n2. `IMG_TAMANHO`: o tamanho anunciado, de 32 bits, não é o da imagem que chegou.\n3. `IMG_PILHA`: o topo da pilha não é múltiplo de 8, não é maior que `0x20000000` ou passa de `0x20020000`, que ainda vale.\n4. `IMG_RESET`: o vetor de reset é par, aponta para fora da imagem ou para os 8 primeiros bytes dela.\nSem problema, devolve `IMG_OK`.",
     level: "desafio",
     setup: `#include <stdint.h>
 #include <string.h>
@@ -1101,16 +1106,22 @@ Veredito confere_pacote(const uint8_t *p, uint32_t n) {
         hint: "A pilha cresce para baixo: o topo inicial é o primeiro endereço depois da SRAM.",
       },
       {
-        name: "pacote com 11 bytes é curto",
-        expr: "confere_pacote(pacote(7, 0x20020000, 0x08008009), 11) == IMG_CURTA",
+        name: "11 bytes é curto; 12 bytes já se analisa",
+        expr: "confere_pacote(pacote(7, 0x20020000, 0x08008009), 11) == IMG_CURTA && confere_pacote(pacote(9, 0x20020000, 0x08008009), 12) == IMG_TAMANHO",
         expect: "1",
-        hint: "Teste `n` antes de ler qualquer byte.",
+        hint: "Teste `n < 12` antes de ler qualquer byte.",
       },
       {
         name: "o tamanho anunciado precisa bater com o que chegou",
-        expr: "confere_pacote(pacote(400, 0x20020000, 0x08008009), 28) == IMG_TAMANHO",
+        expr: "confere_pacote(pacote(400, 0x20020000, 0x08008009), 28) == IMG_TAMANHO && confere_pacote(pacote(28, 0x20020000, 0x08008009), 28) == IMG_TAMANHO",
         expect: "1",
         hint: "O campo de tamanho vem com o byte alto na frente, e não conta os próprios 4 bytes.",
+      },
+      {
+        name: "tamanho 0x00010018: os 32 bits contam",
+        expr: "confere_pacote(pacote(0x00010018, 0x20020000, 0x08008009), 28) == IMG_TAMANHO",
+        expect: "1",
+        hint: "Os dois primeiros bytes também fazem parte do número.",
       },
       {
         name: "flash apagada (tudo FF) não passa",
@@ -1124,10 +1135,34 @@ Veredito confere_pacote(const uint8_t *p, uint32_t n) {
         hint: "Múltiplo de 8: os três bits baixos são zero.",
       },
       {
+        name: "pilha abaixo da SRAM ou depois do fim não passa",
+        expr: "confere_pacote(pacote(24, 0x10000000, 0x08008009), 28) == IMG_PILHA && confere_pacote(pacote(24, 0x20020008, 0x08008009), 28) == IMG_PILHA",
+        expect: "1",
+        hint: "São dois limites: compare com os dois.",
+      },
+      {
+        name: "pilha no primeiro endereço da SRAM não passa; 8 bytes acima passa",
+        expr: "confere_pacote(pacote(24, 0x20000000, 0x08008009), 28) == IMG_PILHA && confere_pacote(pacote(24, 0x20000008, 0x08008009), 28) == IMG_OK",
+        expect: "1",
+        hint: "O topo precisa ser maior que `RAM_INICIO`: o primeiro valor empilhado vai abaixo dele.",
+      },
+      {
+        name: "com pilha e reset ruins, o problema devolvido é o da pilha",
+        expr: "confere_pacote(pacote(24, 0x2001FFFC, 0x08008008), 28) == IMG_PILHA",
+        expect: "1",
+        hint: "Siga a ordem do enunciado.",
+      },
+      {
         name: "vetor de reset par não é Thumb",
         expr: "confere_pacote(pacote(24, 0x20020000, 0x08008008), 28) == IMG_RESET",
         expect: "1",
         hint: "Olhe o bit 0 antes de compará-lo com a faixa.",
+      },
+      {
+        name: "reset dentro da própria tabela não passa",
+        expr: "confere_pacote(pacote(24, 0x20020000, 0x08008001), 28) == IMG_RESET && confere_pacote(pacote(24, 0x20020000, 0x08008007), 28) == IMG_RESET",
+        expect: "1",
+        hint: "Os 8 primeiros bytes são a pilha e o próprio vetor. O código começa depois deles.",
       },
       {
         name: "firmware compilado para o começo da flash não passa",
@@ -1136,8 +1171,8 @@ Veredito confere_pacote(const uint8_t *p, uint32_t n) {
         hint: "O alvo precisa cair dentro da imagem gravada em `BASE`.",
       },
       {
-        name: "reset logo depois do último byte da imagem não passa",
-        expr: "confere_pacote(pacote(24, 0x20020000, 0x08008019), 28) == IMG_RESET",
+        name: "a última instrução da imagem vale; o endereço seguinte não",
+        expr: "confere_pacote(pacote(24, 0x20020000, 0x08008017), 28) == IMG_OK && confere_pacote(pacote(24, 0x20020000, 0x08008019), 28) == IMG_RESET",
         expect: "1",
         hint: "A imagem ocupa de `BASE` até antes de `BASE + tamanho`.",
       },
@@ -1153,7 +1188,7 @@ Veredito confere_pacote(const uint8_t *p, uint32_t n) {
   recap: [
     "Endereço do registrador é base mais offset, e os dois estão no manual do seu chip exato.",
     "Periférico que ignora o que você grava está, quase sempre, sem clock.",
-    "Ao subir o clock, primeiro os wait states da flash, depois a CPU.",
+    "Antes de subir o clock: escala de tensão, wait states da flash e prescaler do APB1. Só depois a CPU.",
     "Para mandar um número para fora do chip, desloque byte a byte na ordem que o protocolo define.",
     "Evento curto pede interrupção; muito dado pede DMA; espera longa pede sono.",
     "Um Cortex-M parte de duas palavras: topo da pilha e vetor de reset, este com o bit 0 em 1.",
