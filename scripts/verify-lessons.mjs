@@ -54,9 +54,7 @@ const jobs = lessons
   .filter((j) => j.todo.length > 0);
 const total = jobs.reduce((n, j) => n + j.todo.length, 0);
 
-const server = live
-  ? null
-  : createServer({ root: path.join(root, "out"), base: BASE, csp: true });
+const server = live ? null : createServer({ root: path.join(root, "out"), base: BASE, csp: true });
 if (server) await new Promise((ok) => server.listen(0, "127.0.0.1", ok));
 const site = live?.href ?? `http://127.0.0.1:${server.address().port}${BASE}`;
 const browser = await chromium.launch();
