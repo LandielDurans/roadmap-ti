@@ -200,6 +200,7 @@ def largas(regras, publicas):
       {
         // Apaga pelos números, de baixo para cima, e isola por porta.
         answer: [
+          "sudo ufw --force delete 4",
           "sudo ufw --force delete 3",
           "sudo ufw --force delete 1",
           "sudo ufw limit from 10.20.0.0/24 to 10.30.0.20 port 22 proto tcp",
@@ -217,6 +218,10 @@ def largas(regras, publicas):
       },
       { why: "a rede de estações continua entrando", answer: sem(TIRA_ESTACOES) },
       { why: "o SSH continua aberto para todos", answer: sem(TIRA_SSH) },
+      {
+        why: "apagou o SSH aberto pelo número, e a linha do IPv6 ficou",
+        answer: troca(TIRA_SSH, "sudo ufw --force delete 1"),
+      },
       { why: "a saída continua livre", answer: sem(FECHA_SAIDA) },
       {
         why: "fechou a saída e liberou a 443 para o mundo",

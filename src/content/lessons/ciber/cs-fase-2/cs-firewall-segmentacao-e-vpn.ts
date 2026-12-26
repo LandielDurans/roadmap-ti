@@ -23,6 +23,9 @@ const conexao = (dir: "IN" | "OUT", proto: string, porta: number, de: string, pa
 /** Entradas em TCP no servidor de cópias, de várias origens, com a mesma resposta. */
 const entra = (resposta: "passa" | "barra", porta: number, ...origens: string[]) =>
   origens.map((de) => `[ ${conexao("IN", "tcp", porta, de, COPIAS)} = ${resposta} ]`).join(" && ");
+/** Nenhuma regra IPv6 aberta para esta porta: `ufw allow 22/tcp` cria uma, e apagar pelo número a deixa. */
+const semV6 = (dir: "IN" | "OUT", porta = "[^ ]+") =>
+  `! ufw status verbose | grep -Eq '^(${porta}|Anywhere) [(]v6[)] +(ALLOW|LIMIT) ${dir}'`;
 const LIGADO = "ufw status | grep -q '^Status: active'";
 
 export const lesson: Lesson = {
@@ -661,7 +664,7 @@ print("largas:", largas(REGRAS, {443}))
     title: "O servidor de cópias, desta vez com paredes",
     level: "desafio",
     prompt:
-      "Este é o servidor de cópias da abertura, `10.30.0.20`, já reinstalado. As regras do `ufw` vieram do antigo: veja com `sudo ufw status numbered`. Deixe o firewall ligado, negando por padrão na entrada e na saída, com estas exceções:\n- SSH (22/tcp) só a partir da administração, `10.20.0.0/24`.\n- Agente de cópia (8400/tcp) só a partir dos servidores, `10.30.0.0/24`.\n- O servidor `10.30.0.66` está sob investigação: nada dele entra, nem na 8400.\n- Saída só para o DNS interno, `10.30.0.10` na 53/udp, e para o espelho de atualizações, `10.30.0.15` na 443/tcp.\nNenhuma outra origem ou destino passa.",
+      "Este é o servidor de cópias da abertura, `10.30.0.20`, já reinstalado. As regras do `ufw` vieram do antigo: veja com `sudo ufw status numbered`. Deixe o firewall ligado, negando por padrão na entrada e na saída, com estas exceções:\n- SSH (22/tcp) só a partir da administração, `10.20.0.0/24`.\n- Agente de cópia (8400/tcp) só a partir dos servidores, `10.30.0.0/24`.\n- O servidor `10.30.0.66` está sob investigação: nada dele entra, nem na 8400.\n- Saída só para o DNS interno, `10.30.0.10` na 53/udp, e para o espelho de atualizações, `10.30.0.15` na 443/tcp.\nNenhuma outra origem ou destino passa, nem pelas regras marcadas com `(v6)`.",
     setup: {
       files: {
         "/etc/ufw/ufw.conf": "ENABLED=yes\nLOGLEVEL=low\n",
@@ -669,6 +672,7 @@ print("largas:", largas(REGRAS, {443}))
 ### tuple ### allow tcp 8400 0.0.0.0/0 any 10.30.0.0/24 in
 ### tuple ### allow any any 0.0.0.0/0 any 10.10.0.0/16 in
 `,
+        "/etc/ufw/user6.rules": "### tuple ### allow tcp 22 ::/0 any ::/0 in\n",
       },
       ports: [{ proto: "tcp", port: 8400, process: "agente-copia", pid: 2300 }],
     },
@@ -680,12 +684,12 @@ print("largas:", largas(REGRAS, {443}))
       },
       {
         name: "O SSH entra só pela rede de administração",
-        check: `${LIGADO} && ${entra("passa", 22, "10.20.0.7", "10.20.0.250")} && ${entra("barra", 22, "10.10.4.9", "10.30.0.30", "10.21.0.7", "203.0.113.5")}`,
-        hint: "Crie a regra estreita com `sudo ufw allow from REDE to any port 22 proto tcp` e apague a que vale para todos.",
+        check: `${LIGADO} && ${entra("passa", 22, "10.20.0.7", "10.20.0.250")} && ${entra("barra", 22, "10.10.4.9", "10.30.0.30", "10.21.0.7", "203.0.113.5")} && ${semV6("IN", "22(/tcp)?|OpenSSH")}`,
+        hint: "Crie a regra estreita com `sudo ufw allow from REDE to any port 22 proto tcp` e apague a que vale para todos. Ela aparece duas vezes: a linha `(v6)` também conta.",
       },
       {
         name: "O agente de cópia atende só os servidores",
-        check: `${LIGADO} && ${entra("passa", 8400, "10.30.0.30", "10.30.0.201")} && ${entra("barra", 8400, "10.10.4.9", "10.20.0.7", "203.0.113.5")}`,
+        check: `${LIGADO} && ${entra("passa", 8400, "10.30.0.30", "10.30.0.201")} && ${entra("barra", 8400, "10.10.4.9", "10.20.0.7", "203.0.113.5")} && ${semV6("IN", "8400(/tcp)?")}`,
         hint: "Uma das regras antigas deixa a rede de estações, `10.10.0.0/16`, entrar em qualquer porta.",
       },
       {
@@ -695,7 +699,7 @@ print("largas:", largas(REGRAS, {443}))
       },
       {
         name: "A saída alcança só o DNS e o espelho",
-        check: `${LIGADO} && [ ${conexao("OUT", "udp", 53, COPIAS, "10.30.0.10")} = passa ] && [ ${conexao("OUT", "tcp", 443, COPIAS, "10.30.0.15")} = passa ] && [ ${conexao("OUT", "tcp", 443, COPIAS, "203.0.113.80")} = barra ] && [ ${conexao("OUT", "udp", 53, COPIAS, "198.51.100.8")} = barra ] && [ ${conexao("OUT", "tcp", 445, COPIAS, "10.10.4.31")} = barra ] && [ ${conexao("OUT", "tcp", 22, COPIAS, "10.30.0.15")} = barra ]`,
+        check: `${LIGADO} && [ ${conexao("OUT", "udp", 53, COPIAS, "10.30.0.10")} = passa ] && [ ${conexao("OUT", "tcp", 443, COPIAS, "10.30.0.15")} = passa ] && [ ${conexao("OUT", "tcp", 443, COPIAS, "203.0.113.80")} = barra ] && [ ${conexao("OUT", "udp", 53, COPIAS, "198.51.100.8")} = barra ] && [ ${conexao("OUT", "tcp", 445, COPIAS, "10.10.4.31")} = barra ] && [ ${conexao("OUT", "tcp", 22, COPIAS, "10.30.0.15")} = barra ] && ${semV6("OUT")}`,
         hint: "Regra de saída leva `out`: `sudo ufw allow out to 10.30.0.10 port 53 proto udp`.",
       },
     ],
@@ -711,12 +715,12 @@ print("largas:", largas(REGRAS, {443}))
       "sudo ufw status verbose",
     ],
     hints: [
-      "Leia as três regras antigas e decida: qual fica, qual aperta, qual some.",
-      "Para apagar, use o número (`sudo ufw delete 3`) ou repita a regra: `sudo ufw delete allow 22/tcp`. Os números mudam depois de cada exclusão.",
+      "Leia as regras antigas e decida: qual fica, qual aperta, qual some.",
+      "Para apagar, use o número (`sudo ufw delete 3`) ou repita a regra: `sudo ufw delete allow 22/tcp`. Pelo número sai só aquela linha, e os números mudam depois de cada exclusão.",
       "Crie as regras de saída antes de fechar a saída. E use `insert 1` para o endereço sob investigação.",
     ],
     explain:
-      "A regra de `10.10.0.0/16` era a porta por onde a recepção chegou às cópias. Ninguém a usava para trabalhar. Confira num servidor de verdade pelos dois lados: de uma estação, `nc -vz 10.30.0.20 8400` precisa falhar, e de um servidor, funcionar. Guarde a saída de `sudo ufw show added` no Git: são os comandos que refazem tudo. E lembre que a cópia mais segura é a que esta rede nem alcança, guardada desligada ou em outro lugar.",
+      "A regra de `10.10.0.0/16` era a porta por onde a recepção chegou às cópias. Ninguém a usava para trabalhar. Um `ufw allow 22/tcp` cria uma regra para IPv4 e outra para IPv6, e quem apaga pelo número esquece a segunda. Confira num servidor de verdade pelos dois lados: de uma estação, `nc -vz 10.30.0.20 8400` precisa falhar, e de um servidor, funcionar. Guarde a saída de `sudo ufw show added` no Git: são os comandos que refazem tudo. E lembre que a cópia mais segura é a que esta rede nem alcança, guardada desligada ou em outro lugar.",
   },
   recap: [
     "Negue por padrão. A primeira regra que casa decide, e a ordem muda a resposta.",
