@@ -60,7 +60,9 @@ export function GlobalSearch({
   };
 
   return (
-    <search
+    // biome-ignore lint/a11y/useSemanticElements: o React ainda avisa que não conhece <search> no jsdom
+    <div
+      role="search"
       className="relative min-w-0 flex-1 lg:max-w-md"
       onBlur={(e) => {
         // Tab do campo para o botão da própria lista não a fecha.
@@ -171,6 +173,6 @@ export function GlobalSearch({
       <p className="sr-only" aria-live="polite">
         {show ? `${results.length} resultado(s)` : ""}
       </p>
-    </search>
+    </div>
   );
 }
