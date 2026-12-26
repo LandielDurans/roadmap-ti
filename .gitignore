@@ -10,3 +10,6 @@ coverage/
 .env*
 .DS_Store
 dist-claude/
+
+# Motores copiados de node_modules por scripts/copy-engines.mjs
+/public/motores/
