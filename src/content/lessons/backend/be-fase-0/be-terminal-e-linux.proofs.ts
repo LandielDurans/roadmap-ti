@@ -124,6 +124,10 @@ export const proofs: LessonProofs = {
       },
       { why: "a API rodou como root", answer: ["sudo BANCO_SENHA=azul-42 ./iniciar.sh"] },
       {
+        why: "a senha é outra, e o banco recusa",
+        answer: ["export BANCO_SENHA=qualquer", "sudo chown ana /var/log/pedidos", "./iniciar.sh"],
+      },
+      {
         why: "sem `export`, o script não recebe a variável",
         answer: ["BANCO_SENHA=azul-42", "sudo chown ana /var/log/pedidos", "./iniciar.sh"],
       },
@@ -189,6 +193,10 @@ export const proofs: LessonProofs = {
       {
         why: "mostra 10 linhas, o padrão do `tail`",
         answer: script(ARGUMENTOS, ARQUIVO, PORTA, 'tail "$2"'),
+      },
+      {
+        why: "o log sai antes da linha da porta",
+        answer: script(ARGUMENTOS, ARQUIVO, FIM, PORTA),
       },
       {
         why: "os argumentos não são conferidos",

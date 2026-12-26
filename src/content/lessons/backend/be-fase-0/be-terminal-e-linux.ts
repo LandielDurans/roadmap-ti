@@ -18,9 +18,19 @@ const INICIAR = `#!/bin/bash
 set -euo pipefail
 : "\${BANCO_SENHA:?defina antes de iniciar}"
 log=/var/log/pedidos/app.log
-echo "$(date +%T) INFO entrando no banco" >> "$log"
+/opt/banco/entrar >> "$log"
 echo "$(date +%T) INFO API de pedidos no ar" >> "$log"
 echo "API de pedidos no ar"
+`;
+
+/** O banco de mentira: confere a senha que veio no ambiente sem trazê-la escrita. */
+const BANCO = `#!/bin/bash
+resumo=$(printf %s "$BANCO_SENHA" | sha256sum | cut -c 1-16)
+if [ "$resumo" != 24eca23408938e32 ]; then
+  echo "banco: senha recusada para a conta pedidos" >&2
+  exit 1
+fi
+echo "$(date +%T) INFO conectado ao banco"
 `;
 
 export const lesson: Lesson = {
@@ -428,13 +438,16 @@ export const lesson: Lesson = {
             setup: {
               cwd: "/home/ana/pedidos",
               dirs: [{ path: "/var/log/pedidos", mode: "0755", owner: "root", group: "root" }],
-              files: { "/home/ana/pedidos/iniciar.sh": { mode: "0755", content: INICIAR } },
+              files: {
+                "/home/ana/pedidos/iniciar.sh": { mode: "0755", content: INICIAR },
+                "/opt/banco/entrar": { mode: "0755", content: BANCO },
+              },
             },
             goals: [
               {
                 name: "A API subiu e escreveu no log",
                 check: "grep -q 'API de pedidos no ar' /var/log/pedidos/app.log",
-                hint: "Rode `./iniciar.sh` e leia a mensagem inteira. Ela cita um nome ou um caminho?",
+                hint: "Rode `./iniciar.sh` e leia a mensagem inteira. Ela cita um nome ou um caminho? Se o banco recusar a senha, confira o que você digitou.",
               },
               {
                 name: "Ela rodou com a sua conta, e não como root",
@@ -575,7 +588,28 @@ export const lesson: Lesson = {
             },
             {
               from: 13,
-              text: "As aspas mantêm o nome inteiro. Sem elas, `meu log.txt` viraria dois arquivos, `meu` e `log.txt`.",
+              text: "As aspas mantêm o nome inteiro. Sem elas, `meu log.txt` viraria dois arquivos, `meu` e `log.txt`. E `$(date +%F)` é trocado pelo que o `date` escreve, a data de hoje.",
+            },
+          ],
+        },
+        {
+          k: "texto",
+          text: "Esse `$(…)` serve para qualquer comando, e dá para guardar o resultado numa variável. Aí o script pode perguntar se saiu alguma coisa e escolher entre dois caminhos:",
+        },
+        {
+          k: "codigo",
+          lang: "bash",
+          title: "ultimo-erro.sh",
+          code: '#!/bin/bash\nlog=$1\nultimo=$(grep \' ERROR \' "$log" | tail -n 1)\nif [ -n "$ultimo" ]; then\n  echo "último erro: $ultimo"\nelse\n  echo "nenhum erro em $log"\nfi',
+          notes: [
+            {
+              from: 3,
+              text: "O `grep` que não acha nada termina com código 1. Com `set -euo pipefail`, o script pararia aqui: nesse caso, escreva `tail -n 1 || true` dentro dos parênteses.",
+            },
+            {
+              from: 4,
+              to: 8,
+              text: "`-n` pergunta se o texto entre aspas tem alguma coisa. `else` é o outro caminho, e `fi` fecha o `if`.",
             },
           ],
         },
@@ -658,10 +692,10 @@ export const lesson: Lesson = {
         hint: "Um `grep 80` acha também a linha da 8080. O filtro do próprio `ss` compara a porta inteira.",
       },
       {
-        name: "Mostra só as 5 últimas linhas do log",
+        name: "Depois da linha da porta, mostra só as 5 últimas linhas do log",
         check:
-          "s=$(bash /home/ana/diagnostico.sh 9999 /home/ana/pedidos/log/app.log 2>/dev/null); echo \"$s\" | grep -q 'Pedido 302 gravado' && echo \"$s\" | grep -q 'TERROR NA SERRA' && ! echo \"$s\" | grep -qE '14:07:21|14:06:01|13:58:02'",
-        hint: "`tail -n 5` mostra as cinco últimas. Rode com o `app.log` e compare com `tail`.",
+          's=$(bash /home/ana/diagnostico.sh 9999 /home/ana/pedidos/log/app.log 2>/dev/null); n=$(echo "$s" | grep -ni \'^porta 9999:\' | head -n 1 | cut -d: -f1); [ -n "$n" ] || exit 1; f=$(echo "$s" | tail -n +$((n + 1))); echo "$f" | grep -q \'Pedido 302 gravado\' && echo "$f" | grep -q \'TERROR NA SERRA\' && ! echo "$s" | grep -qE \'14:07:21|14:06:01|13:58:02\'',
+        hint: "`tail -n 5` mostra as cinco últimas, e vem depois da resposta sobre a porta. Rode com o `app.log` e compare.",
       },
       {
         name: "Aceita um log com espaço no nome",
