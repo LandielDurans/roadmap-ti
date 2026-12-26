@@ -140,16 +140,25 @@ describe("área ainda não baixada", () => {
   });
 
   it("parar o ponteiro num roadmap já pede o conteúdo dele; passar por cima ou rolar com o dedo, não", async () => {
-    const user = userEvent.setup();
     await open("#inicio");
-    const link = (id: AreaId) => screen.getByRole("link", { name: area(id).area.label });
-    await user.hover(link("linux"));
-    await user.hover(link("ciber"));
-    await waitFor(() => expect(loader("ciber")).toHaveBeenCalledOnce());
-    const touch = new Event("pointerover", { bubbles: true });
-    link("backend").dispatchEvent(Object.assign(touch, { pointerType: "touch" }));
-    await act(() => new Promise((r) => setTimeout(r, 250)));
-    expect(loader("backend")).not.toHaveBeenCalled();
+    const over = (id: AreaId, pointerType: string) => {
+      const event = new Event("pointerover", { bubbles: true });
+      const link = screen.getByRole("link", { name: area(id).area.label });
+      link.dispatchEvent(Object.assign(event, { pointerType }));
+    };
+    vi.useFakeTimers();
+    try {
+      over("backend", "touch");
+      await vi.advanceTimersByTimeAsync(1000);
+      over("linux", "mouse");
+      await vi.advanceTimersByTimeAsync(100);
+      over("ciber", "mouse");
+      await vi.advanceTimersByTimeAsync(1000);
+    } finally {
+      vi.useRealTimers();
+    }
+    expect(loader("ciber")).toHaveBeenCalledOnce();
     expect(loader("linux")).not.toHaveBeenCalled();
+    expect(loader("backend")).not.toHaveBeenCalled();
   });
 });
