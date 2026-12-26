@@ -648,6 +648,10 @@ const COM_DEFEITO = "#!/bin/bash\nvalor=$1\necho $((valor / 10))\n";
 const COMO_RODAR = `${LEIAME}Rode: bash desconto.sh 100\n`;
 const LISTA = "#!/bin/bash\nsort vendas.txt\n";
 
+/** Título que é só palavra genérica, com ou sem o tipo na frente. O resto passa. */
+const GENERICO =
+  "^([a-z]+(\\([^)]*\\))?: *)?((fiz|mudei|arrumei|ajustei|corrigi) )?((os|as|uns|umas|alguns|algumas|v.ri[ao]s|pequen[ao]s) )*(ajustes?|coisas?|mudan.as?|altera..es|corre..es|commit|update|wip)[ .!]*$";
+
 export const lesson: Lesson = {
   topicId: "be-git-e-fluxo-de-trabalho",
   opening:
@@ -800,6 +804,23 @@ export const lesson: Lesson = {
           text: "Os terminais desta aula usam um Git de treino, com os comandos da aula e as mensagens em inglês do original. Ele não abre editor, então escreva a mensagem com `-m`, e não faz `rebase`, `push` nem `add -p`. Rode `git help` para ver a lista.",
         },
         {
+          k: "codigo",
+          lang: "bash",
+          title: "Na sua máquina, antes do primeiro commit",
+          code: 'git config --global user.name "Seu Nome"\ngit config --global user.email "voce@exemplo.example"\ngit config --global core.editor nano',
+          notes: [
+            {
+              from: 1,
+              to: 2,
+              text: "Sem os dois, o primeiro `git commit` para com `Author identity unknown`. Eles ficam escritos em cada commit, e quem recebe a cópia os lê.",
+            },
+            {
+              from: 3,
+              text: "Sem `-m`, o Git abre um editor para a mensagem. Ele também abre no `git revert` e no commit que fecha um merge. Salve e saia, ou acrescente `--no-edit` para aceitar a mensagem pronta.",
+            },
+          ],
+        },
+        {
           k: "exercicio",
           exercise: {
             kind: "terminal",
@@ -807,7 +828,7 @@ export const lesson: Lesson = {
             title: "Dois assuntos, dois commits",
             level: "pratica",
             prompt:
-              "Em `~/loja` há duas mudanças soltas e um arquivo com senha. Veja com `git status` e `git diff`, e deixe a `main` assim:\n- um commit só com a correção de `frete.sh`;\n- um commit só com o ramal novo em `LEIAME.txt`;\n- o `.env` ignorado por um `.gitignore` que também foi commitado, e fora de todos os commits.\nCada título diz o que mudou.",
+              "Em `~/loja` há duas mudanças soltas e um arquivo com senha. Veja com `git status` e `git diff`, e deixe a `main` assim:\n- um commit só com a correção de `frete.sh`;\n- um commit só com o ramal novo em `LEIAME.txt`;\n- o `.env` ignorado por um `.gitignore` que também foi commitado, e fora de todos os commits.\nCada título diz o que mudou. Um título só com palavra genérica, como `ajustes`, não vale.",
             setup: {
               cwd: LOJA,
               files: repositorio({
@@ -861,8 +882,8 @@ export const lesson: Lesson = {
               },
               {
                 name: "Os títulos dizem o que mudou",
-                check: `${alcanca("main")}; n=0; for c in $v; do t=$(head -n 1 $c/msg); [ \${#t} -ge 14 ] || exit 1; echo "$t" | grep -qiE '^(ajustes?|mudan[cç]as?|commit|altera..es|update|wip)( |$)' && exit 1; n=$((n + 1)); done; [ $n -ge 4 ]`,
-                hint: 'Um título como `ajustes` não ajuda ninguém. `git commit --amend -m "…"` troca o do último commit.',
+                check: `${alcanca("main")}; n=0; for c in $v; do t=$(head -n 1 $c/msg); echo "$t" | grep -qiE '${GENERICO}' && exit 1; n=$((n + 1)); done; [ $n -ge 4 ]`,
+                hint: 'Um título como `ajustes` ou `umas coisas` não ajuda ninguém. `git commit --amend -m "…"` troca o do último commit.',
               },
             ],
             solution: [
@@ -956,6 +977,23 @@ export const lesson: Lesson = {
         {
           k: "texto",
           text: "Como saber o que os outros já têm? O nome `origin/main` guarda onde estava a `main` do servidor na última vez em que vocês conversaram. `git fetch` atualiza esse nome sem tocar nos seus arquivos, `git pull` faz o `fetch` e já junta, e `git push` envia os seus commits. O que está acima de `origin/main` no log ainda é só seu.",
+        },
+        {
+          k: "codigo",
+          lang: "bash",
+          title: "Um servidor de treino e dois clones, na sua máquina",
+          code: "git init --bare -b main loja.git\ngit clone loja.git ana\ngit clone loja.git bruno",
+          notes: [
+            {
+              from: 1,
+              text: "`git init` cria um repositório. Com `--bare` ele não tem pasta de trabalho e faz o papel do servidor. Para um projeto só seu, basta `git init -b main loja`.",
+            },
+            {
+              from: 2,
+              to: 3,
+              text: "`git clone` copia o histórico inteiro e chama a fonte de `origin`. O aviso de repositório vazio é esperado. Faça um commit em `ana`, envie com `git push` e receba em `bruno` com `git pull`.",
+            },
+          ],
         },
         {
           k: "exercicio",
@@ -1462,7 +1500,7 @@ echo "$total"
       "Acidente 2: ache no `git reflog` a linha `soma o total do dia` e use o número dela em `git branch -f relatorio b90e2d7`. Acidente 3: na `main`, `git revert 8e40b16`.",
     ],
     explain:
-      "Nenhum dos três perdeu trabalho, porque os commits estavam todos no disco. Mudou só quem apontava para eles. Agora faça na sua máquina o desafio deste tópico: dois clones, um conflito de verdade e os mesmos três acidentes, com um `RECUPERACAO.md` que explique cada comando. Provocar o acidente de propósito é o que tira o medo do dia em que ele for real.",
+      "Nenhum dos três perdeu trabalho, porque os commits estavam todos no disco. Mudou só quem apontava para eles. Agora faça na sua máquina o desafio deste tópico: os dois clones do capítulo 3, um conflito de verdade e os mesmos três acidentes, com um `RECUPERACAO.md` que explique cada comando. Provocar o acidente de propósito é o que tira o medo do dia em que ele for real.",
   },
   recap: [
     "`git add` copia para o stage, e o commit fotografa o stage. O que você editou depois fica de fora.",
