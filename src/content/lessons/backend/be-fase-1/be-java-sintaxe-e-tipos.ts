@@ -466,7 +466,7 @@ public class Main {
         },
         {
           k: "texto",
-          text: "A mesma conta em `double`, arredondada para duas casas, dá 16.27. O valor exato é 16.275, e o `double` guardou um pouco menos. `HALF_UP` manda o meio para cima, como se aprende na escola: 10.605 vira 10.61. `HALF_EVEN` manda para o vizinho par, e o mesmo número vira 10.60. Quem decide é a regra do negócio; o seu papel é perguntar e escrever no código.",
+          text: "A mesma conta em `double`, arredondada com `Math.round`, dá 16.27. O valor exato é 16.275, e o `double` guardou um pouco menos. `HALF_UP` manda o meio para cima, como se aprende na escola: 10.605 vira 10.61. `HALF_EVEN` manda para o vizinho par, e o mesmo número vira 10.60. Quem decide é a regra do negócio; o seu papel é perguntar e escrever no código.",
         },
         {
           k: "exercicio",
@@ -511,6 +511,12 @@ static BigDecimal total(String valor, String taxaDiaria, int dias) {
                 name: "sem atraso, o valor não muda",
                 expr: 'total("80.00", "0.01", 0)',
                 expect: "80.00",
+              },
+              {
+                name: "valor zero é permitido",
+                expr: 'total("0", "0.01", 5)',
+                expect: "0.00",
+                hint: "Só o negativo é recusado. Compare com menor que zero.",
               },
               {
                 name: "meio centavo sobe",

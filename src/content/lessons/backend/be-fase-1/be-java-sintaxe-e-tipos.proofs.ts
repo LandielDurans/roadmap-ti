@@ -172,6 +172,7 @@ static BigDecimal total(String valor, String taxaDiaria, int dias) {
       { why: "aceita valor negativo", swap: [["v.signum() < 0 || ", ""]] },
       { why: "aceita taxa negativa", swap: [["taxa.signum() < 0 || ", ""]] },
       { why: "recusa atraso zero", swap: [["dias < 0", "dias <= 0"]] },
+      { why: "recusa valor zero", swap: [["v.signum() < 0", "v.signum() <= 0"]] },
       { why: "recusa taxa zero", swap: [["taxa.signum() < 0", "taxa.signum() <= 0"]] },
       { why: "devolve só o juro", swap: [["v.add(juro)", "juro"]] },
     ],
