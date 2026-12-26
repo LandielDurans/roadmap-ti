@@ -85,6 +85,15 @@ export const proofs: LessonProofs = {
       {
         answer: ["sudo chmod 0 /usr/local/bin/limpa-disco", "sudo chmod a=,ug-s /var/tmp/.visor"],
       },
+      // Decide pelo pacote, como a aula ensina: só perde o bit o que o dpkg não conhece.
+      {
+        answer: [
+          "sudo find / -xdev -type f -perm /6000 | sort > hoje.txt",
+          "for f in $(comm -13 suid-limpo.txt hoje.txt); do dpkg -S $f > /dev/null 2>&1 || sudo chmod ug-s $f; done",
+        ],
+      },
+      // Os cinco dígitos dizem ao chmod que o bit especial sai de propósito.
+      { answer: ["sudo chmod 00755 /usr/local/bin/limpa-disco /var/tmp/.visor"] },
       // Tira o bit e guarda os dois numa quarentena, como a aula manda.
       {
         answer: [
