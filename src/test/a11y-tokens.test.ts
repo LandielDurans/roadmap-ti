@@ -123,6 +123,12 @@ describe("destaques próprios de cada área", () => {
     for (const bg of surfaces("frontend")) expect(contrast(handle, bg)).toBeGreaterThanOrEqual(3);
     expect(hexVar("frontend", "--focus-ring")).not.toBe(handle);
   });
+
+  it("Linux: o texto escuro se lê no amarelo cheio, normal e com o ponteiro em cima", () => {
+    const on = hexVar("linux", "--on-primary");
+    expect(contrast(on, hexVar("linux", "--color-primary"))).toBeGreaterThanOrEqual(4.5);
+    expect(contrast(on, hexVar("linux", "--color-primary-text"))).toBeGreaterThanOrEqual(4.5);
+  });
 });
 
 describe("cores das trilhas legíveis como texto de chip", () => {
@@ -222,8 +228,10 @@ describe("regras proibidas (02 §7.1)", () => {
   });
 
   it("sem alert/confirm/prompt nativos", () => {
-    const bad = code.filter((f) => /(?<![\w.])(alert|confirm|prompt)\(/.test(read(f)));
-    expect(bad).toEqual([]);
+    // `prompt(): string` e `prompt() {` são declarações de método (o terminal simulado tem uma).
+    const native = /(?<![\w.])(alert|confirm|prompt)\((?!\)\s*[:{])/;
+    expect(native.test('if (confirm("Apagar?")) return;')).toBe(true);
+    expect(code.filter((f) => native.test(read(f)))).toEqual([]);
   });
 
   it("animações só dentro de prefers-reduced-motion: no-preference e sem scale", () => {
