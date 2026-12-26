@@ -52,6 +52,13 @@ describe("claude-page-lib", () => {
     ]);
   });
 
+  it("collectRefs acha os motores de código baixados por fetch", () => {
+    const js = '[{path:"motores/sqljs-1.0.0/sql-wasm.wasm",bytes:1}];let a="motores/";';
+    expect(collectRefs(js, "assets/static/chunks/a.js")).toEqual([
+      "motores/sqljs-1.0.0/sql-wasm.wasm",
+    ]);
+  });
+
   it("controle negativo: underscoreRefs acusa caminhos com _", () => {
     expect(underscoreRefs('"./_next/x.js"').length).toBeGreaterThan(0);
     expect(underscoreRefs('"./assets/_priv/x.js"').length).toBeGreaterThan(0);
