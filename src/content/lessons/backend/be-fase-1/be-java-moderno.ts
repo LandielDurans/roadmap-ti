@@ -244,7 +244,7 @@ record Cupom(String codigo, int porcento, List<String> categorias) {
             id: "tire-o-default",
             title: "Tire o `default` e escute",
             prompt:
-              "`Pagamento` é selado e tem quatro formas: `Aprovado(String codigo)`, `Recusado(String motivo)`, `EmAnalise(int horas)` e `Estornado(String codigo)`. Os dois métodos abaixo foram escritos quando só havia duas. Apague os dois `default`, verifique, leia o que o compilador diz e complete:\n- `podeEnviar` só é verdadeiro para `Aprovado`;\n- `mensagem` devolve `Pago`, `Recusado: ` com o motivo, `Em análise por até 24 h` com as horas do próprio pagamento, ou `Valor devolvido`.",
+              "`Pagamento` é selado e tem quatro formas: `Aprovado(String codigo)`, `Recusado(String motivo)`, `EmAnalise(int horas)` e `Estornado(String codigo)`. Os dois métodos abaixo foram escritos quando só havia duas. Apague os dois `default`, verifique, leia o que o compilador diz e complete:\n- `podeEnviar` só é verdadeiro para `Aprovado`;\n- `mensagem` devolve `Pago`, `Recusado: ` com o motivo, `Em análise por até 24 h` com as horas do próprio pagamento, ou `Valor devolvido`.\nOs testes olham só as respostas: se um `default` ficar, eles não avisam.",
             level: "pratica",
             setup: `sealed interface Pagamento permits Aprovado, Recusado, EmAnalise, Estornado {}
 record Aprovado(String codigo) implements Pagamento {}
@@ -319,7 +319,7 @@ static String mensagem(Pagamento pagamento) {
               '`case EmAnalise e -> "Em análise por até " + e.horas() + " h";`',
             ],
             explain:
-              "Escrever três linhas que devolvem `false` parece repetição, e é o que compra o aviso. Quando surgir uma quinta forma, os dois métodos param de compilar, e alguém vai decidir o que fazer com ela antes de publicar. Com o `default`, quem decide é o acaso.",
+              "Escrever três linhas que devolvem `false` parece repetição, e é o que compra o aviso. Quando surgir uma quinta forma, os dois métodos param de compilar, e alguém vai decidir o que fazer com ela antes de publicar. Com o `default`, quem decide é o acaso. Se um dos seus passou nos testes e ainda está aí, apague agora.",
           },
         },
       ],
@@ -796,7 +796,7 @@ public class Main {
         },
         {
           k: "terminal",
-          title: "Um recurso em prévia no Java 21",
+          title: "Um recurso em prévia no Java 21 (só o começo de cada mensagem)",
           lines: [
             { cmd: "javac Previa.java" },
             {
@@ -880,14 +880,14 @@ public class Main {
     id: "a-resposta-do-cartao",
     title: "A resposta do cartão, sem `else`",
     prompt:
-      "Reescreva o trecho que despachou os 40 pedidos.\n1. Crie `Resultado`, fechado em três records: `Aprovado(String codigo, int centavos)`, `Recusado(String motivo)` e `Pendente(int horas)`.\n2. Código `null` ou em branco, `centavos` menor que 1 e `horas` menor que 1 lançam `IllegalArgumentException`. Motivo `null` ou em branco vira `não informado`.\n3. `interpreta(String situacao, String detalhe, int centavos)` devolve um `Resultado`: `aprovado` usa o detalhe como código, `recusado` como motivo, `em_analise` como número de horas. Qualquer outra situação lança `IllegalStateException` com a mensagem `situação desconhecida: ` e o que veio.\n4. `mensagem(Resultado resultado)` devolve `Aprovado, código AB12`, `Recusado: ` com o motivo ou, para pendente, `Em análise: até 24 h`. Acima de 24 horas, em dias arredondados para cima: 49 horas dão `Em análise: até 3 dias`.\n5. `codigoDe(Resultado resultado)` devolve um `Optional<String>`, preenchido só quando foi aprovado.",
+      "Reescreva o trecho que despachou os 40 pedidos.\n1. Crie `Resultado`, uma interface selada que só aceita três records: `Aprovado(String codigo, int centavos)`, `Recusado(String motivo)` e `Pendente(int horas)`. Escreva os três fora dela, no mesmo nível.\n2. Código `null` ou em branco, `centavos` menor que 1 e `horas` menor que 1 lançam `IllegalArgumentException`. Motivo `null` ou em branco vira `não informado`.\n3. `interpreta(String situacao, String detalhe, int centavos)` devolve um `Resultado`: `aprovado` usa o detalhe como código, `recusado` como motivo, `em_analise` como número de horas. Qualquer outra situação lança `IllegalStateException` com a mensagem `situação desconhecida: ` e o que veio.\n4. `mensagem(Resultado resultado)` devolve `Aprovado, código AB12`, `Recusado: ` com o motivo ou, para pendente, `Em análise: até 24 h`. Acima de 24 horas, em dias arredondados para cima: 49 horas dão `Em análise: até 3 dias`.\n5. `codigoDe(Resultado resultado)` devolve um `Optional<String>`, preenchido só quando foi aprovado.",
     level: "desafio",
     starter: `import java.util.*;
 
 interface Resultado {}
 
 static Resultado interpreta(String situacao, String detalhe, int centavos) {
-    throw new UnsupportedOperationException("escreva aqui");
+    throw new RuntimeException("escreva aqui");
 }
 
 static String mensagem(Resultado resultado) {
@@ -963,6 +963,12 @@ static Optional<String> codigoDe(Resultado resultado) {
         hint: "Três records que implementam `Resultado`, com os componentes na ordem do enunciado.",
       },
       {
+        name: "o compilador sabe que são só três",
+        expr: '{ Resultado r = interpreta("recusado", "limite", 10); return switch (r) { case Aprovado a -> "aprovado"; case Recusado x -> "recusado"; case Pendente p -> "pendente"; }; }',
+        expect: "recusado",
+        hint: "Este teste é um `switch` sem `default`. Ele só compila se `Resultado` for `sealed` e se os três records estiverem fora dela.",
+      },
+      {
         name: "situação nova não vira aprovado",
         expr: '{ try { return "" + interpreta("contestado", "x", 10); } catch (IllegalStateException e) { return e.getMessage(); } }',
         expect: "situação desconhecida: contestado",
@@ -1013,7 +1019,7 @@ static Optional<String> codigoDe(Resultado resultado) {
       "Para os dias, ponha antes o caso mais específico: `case Pendente p when p.horas() > 24`. A conta é `(p.horas() + 23) / 24`.",
     ],
     explain:
-      "Os dois `switch` são diferentes de propósito. O que lê texto de fora precisa de `default`, e ele recusa. O que olha o tipo selado não deve ter, para o compilador cobrar. A plataforma não consegue conferir se você deixou o `default` de fora, então faça a prova: acrescente um quarto record, `Estornado`, e conte quantos erros de compilação aparecem. Cada um é um lugar que teria falhado calado.",
+      "Os dois `switch` são diferentes de propósito. O que lê texto de fora precisa de `default`, e ele recusa. O que olha o tipo selado não deve ter, para o compilador cobrar. Os testes conferem que `Resultado` é selado, e não enxergam um `default` que tenha sobrado no seu `switch`. Faça a prova: acrescente um quarto record, `Estornado`, e conte quantos erros de compilação aparecem. Cada um é um lugar que teria falhado calado.",
   },
   recap: [
     "`record` para dado que não muda. Valide, limpe e copie coleções no construtor compacto.",

@@ -80,6 +80,17 @@ static String mensagem(Pagamento pagamento) {
 }
 `,
       },
+      // O `default` que sobrou passa: os testes não enxergam essa linha, e o enunciado avisa.
+      {
+        swap: [
+          ["        case Estornado e -> false;\n", "        default -> false;\n"],
+          ['        case Aprovado a -> "Pago";\n', ""],
+          [
+            '        case Estornado e -> "Valor devolvido";\n',
+            '        case Estornado e -> "Valor devolvido";\n        default -> "Pago";\n',
+          ],
+        ],
+      },
     ],
     reject: [
       {
@@ -221,6 +232,47 @@ static Optional<String> codigoDe(Resultado resultado) {
       },
     ],
     reject: [
+      {
+        why: "a interface fica aberta, e o compilador não sabe que são só três",
+        swap: [
+          [
+            "sealed interface Resultado permits Aprovado, Recusado, Pendente {}",
+            "interface Resultado {}",
+          ],
+          [
+            '        case Pendente p -> "Em análise: até " + p.horas() + " h";\n',
+            '        case Pendente p -> "Em análise: até " + p.horas() + " h";\n        default -> throw new IllegalStateException("tipo desconhecido");\n',
+          ],
+          [
+            "        case Pendente p -> Optional.empty();\n",
+            "        default -> Optional.empty();\n",
+          ],
+        ],
+      },
+      {
+        why: "os records ficam dentro da interface, e o enunciado pede no mesmo nível",
+        swap: [
+          [
+            "sealed interface Resultado permits Aprovado, Recusado, Pendente {}\n",
+            "sealed interface Resultado {\n",
+          ],
+          ["static Resultado interpreta(", "}\n\nstatic Resultado interpreta("],
+          // Dentro de interface todo record é público, e o construtor dele também precisa ser.
+          ["    Aprovado {", "    public Aprovado {"],
+          ["    Recusado {", "    public Recusado {"],
+          ["    Pendente {", "    public Pendente {"],
+          ["new Aprovado(detalhe", "new Resultado.Aprovado(detalhe"],
+          ["new Recusado(detalhe", "new Resultado.Recusado(detalhe"],
+          ["new Pendente(Integer", "new Resultado.Pendente(Integer"],
+          ['case Aprovado a -> "Aprovado', 'case Resultado.Aprovado a -> "Aprovado'],
+          ['case Recusado r -> "Recusado', 'case Resultado.Recusado r -> "Recusado'],
+          ["case Pendente p when", "case Resultado.Pendente p when"],
+          ['case Pendente p -> "Em', 'case Resultado.Pendente p -> "Em'],
+          ["case Aprovado a -> Optional", "case Resultado.Aprovado a -> Optional"],
+          ["case Recusado r -> Optional", "case Resultado.Recusado r -> Optional"],
+          ["case Pendente p -> Optional", "case Resultado.Pendente p -> Optional"],
+        ],
+      },
       {
         why: "situação desconhecida vira aprovado",
         swap: [
