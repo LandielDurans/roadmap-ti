@@ -1080,6 +1080,7 @@ export const BUILTINS: Record<string, Builtin> = {
       if ((f.includes("r") && st !== "Running") || (f.includes("s") && st !== "Stopped")) continue;
       if (f.includes("p")) c.say(String(j.pgid));
       else c.say(sh.jobLine(j, f.includes("l")));
+      if (sh.guest) continue;
       j.told = st;
       if (st !== "Running" && st !== "Stopped") sh.dropJob(j);
     }

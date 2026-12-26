@@ -1,9 +1,11 @@
 // O bash: executa a árvore de comandos, com subshells, trabalhos, armadilhas e modos (`set -e`…).
 import { BUILTINS } from "./builtins";
 import { Cmd, searchPath } from "./cmd";
+import { describeJob } from "./deparse";
 import { calc, evalArith, one, pattern, words } from "./expand";
 import { FsError, type Inode } from "./fs";
 import { globMatch } from "./glob";
+import { expandHistory } from "./history";
 import {
   BadFd,
   type Co,
@@ -114,6 +116,8 @@ export class Shell {
   status = 0;
   lastBg = 0;
   jobs: Job[] = [];
+  /** A lista de trabalhos veio do shell de cima, só para consulta. */
+  guest = false;
   traps = new Map<string, string>();
   interactive = false;
   login = false;
@@ -517,6 +521,7 @@ export class Shell {
   private *nextCommand(): Co<List | null> {
     const { tty } = this.k;
     let text = "";
+    let open: string | undefined;
     for (;;) {
       if (text === "") {
         const pc = this.vars.get("PROMPT_COMMAND");
@@ -536,11 +541,20 @@ export class Shell {
       }
       line = line.replace(/\n$/, "");
       this.warnedExit = false;
-      if (this.flag("H") && /[!^]/.test(line)) {
-        const h = this.expandHistory(line);
-        if (h === null) return [];
-        if (h !== line) this.errTo(this.proc, h);
-        line = h;
+      // Dentro de um `<<FIM` não há histórico: `#!/bin/bash` é só texto.
+      if (this.flag("H") && /[!^]/.test(line) && open !== "heredoc") {
+        const h = expandHistory(line, this.history, open);
+        if ("error" in h) {
+          this.err(h.error);
+          if (text === "") return [];
+          continue;
+        }
+        if (h.text !== line) this.errTo(this.proc, h.text);
+        line = h.text;
+        if (h.printOnly) {
+          this.remember(line);
+          return [];
+        }
       }
       text = text === "" ? line : `${text}\n${line}`;
       if (text.trim() === "") return [];
@@ -551,7 +565,10 @@ export class Shell {
         this.remember(text);
         return out;
       } catch (e) {
-        if (e instanceof Incomplete) continue;
+        if (e instanceof Incomplete) {
+          open = e.open;
+          continue;
+        }
         this.remember(text);
         if (e instanceof SyntaxFail) {
           this.syntax(e);
@@ -577,74 +594,6 @@ export class Shell {
       // Pasta sem permissão: o bash também desiste calado.
     }
   }
-  /** `!!`, `!$`, `!n`, `!texto` e `^a^b`. null se o evento não existe. */
-  private expandHistory(line: string): string | null {
-    const prev = this.history[this.history.length - 1];
-    const quick = /^\^([^^]*)\^([^^]*)\^?$/.exec(line);
-    if (quick) {
-      if (prev?.includes(quick[1] as string))
-        return prev.replace(quick[1] as string, quick[2] as string);
-      this.err(":s^: substitution failed".replace(":s^", line));
-      return null;
-    }
-    let out = "";
-    let single = false;
-    let double = false;
-    for (let i = 0; i < line.length; i++) {
-      const c = line[i] as string;
-      if (c === "\\") {
-        out += c + (line[++i] ?? "");
-        continue;
-      }
-      if (c === "'" && !double) single = !single;
-      if (c === '"' && !single) double = !double;
-      const next = line[i + 1] ?? "";
-      // `$!` é o PID do último em segundo plano, e não histórico.
-      if (c === "!" && i > 1 && line[i - 1] === "$") {
-        out += c;
-        continue;
-      }
-      if (c !== "!" || single || next === "" || /[\s=(]/.test(next) || (double && next === '"')) {
-        out += c;
-        continue;
-      }
-      const m = /^!(?:(!)|(-?\d+)|([$^*])|\?([^?]+)\??|([^\s:;&|<>()$'"]+))(:[$^*]|:\d+)?/.exec(
-        line.slice(i),
-      );
-      if (!m) {
-        out += c;
-        continue;
-      }
-      let event = prev;
-      if (m[2])
-        event =
-          Number(m[2]) < 0
-            ? this.history[this.history.length + Number(m[2])]
-            : this.history[Number(m[2]) - 1];
-      else if (m[4]) event = this.history.findLast((h) => h.includes(m[4] as string));
-      else if (m[5]) event = this.history.findLast((h) => h.startsWith(m[5] as string));
-      if (event === undefined) {
-        this.err(`${m[0]}: event not found`);
-        return null;
-      }
-      const which = m[3] ?? m[6]?.slice(1);
-      if (which) {
-        const parts = event.split(/\s+/);
-        event =
-          which === "$"
-            ? (parts[parts.length - 1] ?? "")
-            : which === "^"
-              ? (parts[1] ?? "")
-              : which === "*"
-                ? parts.slice(1).join(" ")
-                : (parts[Number(which)] ?? "");
-      }
-      out += event;
-      i += m[0].length - 1;
-    }
-    return out;
-  }
-
   /** PS1 e companhia. */
   promptText(ps: string): string {
     const user = this.k.accounts.userName(this.proc.uid);
@@ -817,6 +766,7 @@ export class Shell {
     for (const [i, node] of p.cmds.entries()) {
       const s = this.fork({ pgid: group ? (kids[0]?.pid ?? this.k.nextPid) : undefined });
       s.interactiveMessages(this);
+      s.lendJobs(this);
       if (input) this.k.put(s.proc, 0, { r: true, w: false, pipe: input });
       if (i < p.cmds.length - 1) {
         input = new Pipe();
@@ -893,6 +843,11 @@ export class Shell {
     this.jobs.push(job);
     return job;
   }
+  /** `kill $(jobs -p)` e `jobs | wc -l`: o filho enxerga os trabalhos, mas não é dono deles. */
+  private lendJobs(from: Shell) {
+    this.jobs = [...from.jobs];
+    this.guest = true;
+  }
   stateOf(j: Job): string {
     if (j.procs.some((p) => p.state === "T")) return "Stopped";
     if (j.procs.some((p) => p.state !== "Z" && this.k.procs.has(p.pid))) return "Running";
@@ -967,7 +922,7 @@ export class Shell {
         ? ao.first.cmds[0]
         : undefined;
     s.proc.task = s.main(() => (only ? s.command(only, ao.src, true) : s.andOr(ao)));
-    const job = this.addJob([s.proc], ao.src);
+    const job = this.addJob([s.proc], describeJob(ao));
     this.lastBg = s.proc.pid;
     if (this.interactive) this.errTo(this.proc, `[${job.id}] ${s.proc.pid}`);
     this.status = 0;
@@ -1001,6 +956,7 @@ export class Shell {
     const s = this.fork();
     s.interactiveMessages(this);
     if (!this.flag("E")) s.cond = 0;
+    s.lendJobs(this);
     this.k.put(s.proc, 1, { r: false, w: true, sink });
     s.proc.task = s.main(() => s.list(body));
     yield* this.waitChild(s.proc);
