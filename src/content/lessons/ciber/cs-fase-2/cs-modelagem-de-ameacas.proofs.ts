@@ -279,6 +279,42 @@ def normais():
           ),
         ),
       },
+      {
+        // Vocabulário de quem já trabalha com isso: a troca aparece só no exemplo de endereço.
+        answer: [
+          tratada(
+            "rota /entrega/{id}",
+            "IDOR: um cliente abre /entrega/1044 e lê o pedido alheio",
+            "corrigir",
+            "usar UUID v4 e conferir a posse",
+            "GET no endereço antigo devolve 404",
+            "Paulo",
+          ),
+          tratada(
+            "JSON da API",
+            "a resposta traz CPF, sobrenome e itens que a tela nem exibe",
+            "reduzir",
+            "a API devolve o mínimo: status e previsão",
+            "comparar o JSON com a lista de campos permitidos",
+            "Paulo",
+          ),
+          tratada(
+            "mapa",
+            "rastreiam o motoboy até em casa",
+            "reduzir",
+            "posição arredondada em 500 m e desligada após a entrega",
+            "entregar e recarregar: sem coordenadas",
+            "Bruna",
+          ),
+          aceita(
+            "página",
+            "print da tela circula no grupo da família",
+            "não há controle técnico que impeça",
+            "Bruna",
+            "2026-09-10",
+          ),
+        ].join("\n"),
+      },
       { answer: soEste("distância em minutos em vez da posição exata") },
       { answer: soEste("os itens ficam restritos ao aplicativo com login") },
       { answer: soEste("omitir a localização e arredondar o horário") },
