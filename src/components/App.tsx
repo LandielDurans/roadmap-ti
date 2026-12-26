@@ -29,7 +29,12 @@ import { GlobalSearch } from "@/components/layout/GlobalSearch";
 import { BottomNav, Sidebar } from "@/components/layout/Navigation";
 import { LoadNotices } from "@/components/layout/Notices";
 import { SITE_TITLES } from "@/components/layout/nav";
-import { holdScroll, type Place, useScrollMemory } from "@/components/lesson/useScrollMemory";
+import {
+  holdScroll,
+  linkAgain,
+  type Place,
+  useScrollMemory,
+} from "@/components/lesson/useScrollMemory";
 import { Banner } from "@/components/ui/Controls";
 import { Dialog } from "@/components/ui/Dialog";
 import { Icon } from "@/components/ui/icons";
@@ -142,9 +147,8 @@ function Shell() {
       return;
     }
     stopScroll.current = holdScroll(topicId ? 0 : (place?.y ?? 0));
-    const { el } = place ?? {};
-    if (!topicId && el?.isConnected && mainRef.current?.contains(el))
-      el.focus({ preventScroll: true });
+    const link = topicId ? null : linkAgain(mainRef.current, place?.el ?? null);
+    if (link) link.focus({ preventScroll: true });
     else focusTitle();
   }, [screenKey, topicId, projectId, family, memory, focusTitle]);
   const restorePlace = useCallback(() => {
