@@ -6,6 +6,7 @@ type Loader = () => Promise<{ LESSONS: readonly Lesson[] }>;
 export const LESSON_LOADERS: Readonly<Record<string, Loader>> = {
   "be-fase-1": () => import("./backend/be-fase-1"),
   "be-fase-3": () => import("./backend/be-fase-3"),
+  "cs-fase-1": () => import("./ciber/cs-fase-1"),
   "fe-fase-0": () => import("./frontend/fe-fase-0"),
   "fe-fase-1": () => import("./frontend/fe-fase-1"),
   "fase-2": () => import("./hardware/fase-2"),
@@ -19,6 +20,12 @@ export const LESSON_LOADERS: Readonly<Record<string, Loader>> = {
 export const LESSON_TOPICS: ReadonlySet<string> = new Set([
   "be-colecoes-e-generics",
   "be-sql-e-modelagem",
+  "cs-c-memoria-e-arquitetura",
+  "cs-como-a-web-funciona",
+  "cs-linux-para-seguranca",
+  "cs-python-e-bash",
+  "cs-redes-tcp-ip",
+  "cs-windows-para-seguranca",
   "fe-como-o-navegador-monta-a-tela",
   "fe-como-usar-este-roadmap",
   "fe-pensamento-critico",
