@@ -240,7 +240,7 @@ export const LX_FASE_06: Topic[] = [
     subtopics: [
       {
         id: "lx-banco-de-dados--instalar-e-localizar",
-        text: "Onde cada coisa fica: no Debian o pacote já cria o banco e a configuração vai para `/etc/postgresql/<versão>/main` (veja com `pg_lsclusters`); no RHEL você roda `postgresql-setup --initdb` e tudo fica em `/var/lib/pgsql/data`. No MariaDB, `mariadb-secure-installation` fecha as portas abertas da instalação",
+        text: "Onde cada coisa fica: no Debian o pacote já cria o banco e a configuração vai para `/etc/postgresql/<versão>/main` (veja com `pg_lsclusters`); no RHEL você roda `postgresql-setup --initdb` e tudo fica em `/var/lib/pgsql/data`. No MariaDB, `mariadb-secure-installation` remove a conta anônima e o banco de teste",
       },
       {
         id: "lx-banco-de-dados--usuario-e-permissao-minima",
