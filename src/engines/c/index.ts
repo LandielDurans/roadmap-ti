@@ -239,6 +239,8 @@ class Runner {
         }
         if (e instanceof SimEnd || e instanceof Exit) {
           bd.freeze();
+          for (const message of [...bd.gateNotes(), ...(bd.silent ? [bd.silent] : [])])
+            m.warnings.push({ message });
           m.limits(LIMIT);
           return bd;
         }
@@ -414,7 +416,9 @@ export async function runC(req: RunRequest): Promise<CRunResult> {
         const pass = trimOut(out) === trimOut(expected);
         if (!shown || (!pass && tests.every((x) => x.pass))) stdout = out;
         shown = true;
-        tests.push({ ...base, pass, expected, got: out });
+        // Serial muda: em vez de um texto vazio, a razão.
+        const quiet = !out && sim ? sim.bd.silent || sim.bd.gateNotes()[0] : "";
+        tests.push({ ...base, pass, expected, got: quiet ? `Nada saiu. ${quiet}` : out });
       }
     } catch (e) {
       const f = failure(e, m);
