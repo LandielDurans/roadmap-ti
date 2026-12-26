@@ -323,7 +323,7 @@ export const lesson: Lesson = {
             level: "pratica",
             title: "O título que desliza",
             prompt:
-              "Troque o `5vw` por um `clamp()`. Com a letra padrão, o título tem 32 px numa janela de 320, chega a 64 px em 1200 e fica no meio do caminho em 640. Se a pessoa aumentar a letra do navegador ou o zoom, ele acompanha.",
+              "Troque o `5vw` por um `clamp()`:\n- com a letra padrão, o título tem 32 px numa janela de 320 px e 64 px numa de 1200 px\n- em 640 px ele fica entre 34 e 62 px\n- se a pessoa aumentar a letra do navegador, ele cresce junto\n- com o zoom do navegador, ele consegue chegar ao dobro do tamanho",
             editable: ["css"],
             starter: {
               html: TITULO_HTML,
@@ -544,7 +544,7 @@ h1 {
             level: "pratica",
             title: "O cartão que escuta",
             prompt:
-              "Três ajustes. Para quem pediu menos movimento, a nuvem fica parada, e para os outros ela continua passando. Para quem pediu tema escuro, o cartão tem fundo escuro e texto com contraste de pelo menos 4,5. E o aviso da água aparece para todo mundo, sem depender do mouse. O teste liga cada preferência por conta própria.",
+              "O cartão ignora três pedidos. Atenda a cada um:\n- quem pediu menos movimento vê a nuvem parada, e para os outros ela continua passando\n- quem pediu tema escuro recebe um cartão de fundo escuro e letra clara, com contraste de pelo menos 4,5 em todo o texto\n- o aviso da água aparece para todo mundo, sem depender do mouse e com a letra no tamanho dos outros parágrafos\n\nO teste liga cada preferência por conta própria.",
             editable: ["css"],
             starter: {
               html: AVISO_HTML,
@@ -583,12 +583,12 @@ h1 {
                 name: "o aviso da água está visível sem o mouse",
                 hint: "Ele começa com `opacity: 0`. Quem está no celular nunca vê o contrário.",
                 check:
-                  "return Number(css('.dica', 'opacity')) > 0.9 && css('.dica', 'visibility') === 'visible' && box('.dica').height > 10",
+                  "const letra = (s) => parseFloat(css(s, 'font-size')); return Number(css('.dica', 'opacity')) > 0.9 && css('.dica', 'visibility') === 'visible' && box('.dica').height > 10 && letra('.dica') >= letra('h1 + p') && contrast('.dica') >= 4.5",
               },
               {
                 name: "com menos movimento, a nuvem para",
                 hint: "Dentro de `@media (prefers-reduced-motion: reduce)`, tire a animação da `.nuvem`.",
-                check: `${PEDE}pede('prefers-reduced-motion', 'reduce'); await wait(30); return $('.nuvem').getAnimations().every((a) => a.playState !== 'running' || a.effect.getComputedTiming().activeDuration < 100)`,
+                check: `${PEDE}pede('prefers-reduced-motion', 'reduce'); await wait(30); return box('.nuvem').width > 50 && $('.nuvem').getAnimations().every((a) => a.playState !== 'running' || a.effect.getComputedTiming().activeDuration < 100)`,
               },
               {
                 name: "sem o pedido, ela continua passando",
@@ -597,7 +597,7 @@ h1 {
               {
                 name: "no tema escuro, fundo escuro e texto legível",
                 hint: "Mude as duas cores juntas. Texto claro sobre fundo claro reprova, e escuro sobre escuro também.",
-                check: `${PEDE}pede('prefers-color-scheme', 'dark'); if (css(document.documentElement, 'color-scheme').includes('dark')) document.documentElement.style.colorScheme = 'dark'; const giz = document.createElement('span'); giz.style.color = 'white'; $('.cartao').append(giz); return contrast(giz) >= 7 && contrast('.dica') >= 4.5 && contrast('h1') >= 4.5`,
+                check: `${PEDE}pede('prefers-color-scheme', 'dark'); if (css(document.documentElement, 'color-scheme').includes('dark')) document.documentElement.style.colorScheme = 'dark'; const giz = document.createElement('span'); giz.style.color = 'white'; $('.cartao').append(giz); return contrast(giz) >= 4.5 && $$('h1, p').every((e) => contrast(e) >= 4.5)`,
               },
             ],
             hints: [
@@ -625,7 +625,7 @@ h1 {
         },
         {
           k: "texto",
-          text: "Para uma capa que precisa caber inteira, `min-height: 100svh` é a escolha calma. Duas proibições vêm junto: não tire o zoom com `user-scalable=no` na `meta` de `viewport`, e não obrigue ninguém a virar o aparelho. Há quem use o celular preso no braço de uma cadeira de rodas, sempre na mesma posição.",
+          text: "Para uma capa que precisa caber inteira, `min-height: 100svh` é a escolha calma. Duas proibições vêm junto. Não peça para travar o zoom com `user-scalable=no` na `meta` de `viewport`: o Safari do iPhone ignora esse pedido desde o iOS 10, mas ele ainda atrapalha quem usa um navegador que obedece. E não obrigue ninguém a virar o aparelho. Há quem use o celular preso no braço de uma cadeira de rodas, sempre na mesma posição.",
         },
         {
           k: "texto",
@@ -639,7 +639,7 @@ h1 {
             level: "pratica",
             title: "Só quebra no celular",
             prompt:
-              "No computador esta capa está certa. No celular, o botão `Começar` nasce atrás da barra do navegador, e ninguém consegue ampliar a página com dois dedos. Marque as duas linhas responsáveis.",
+              "No computador esta capa está certa. No celular, o botão `Começar` nasce atrás da barra do navegador, e em alguns aparelhos a página não amplia com dois dedos. Marque as duas linhas responsáveis.",
             lang: "html",
             code: `<meta name="viewport" content="width=device-width, user-scalable=no">
 <style>
@@ -687,7 +687,7 @@ h1 {
             level: "pratica",
             title: "A tabela que rola sozinha",
             prompt:
-              'Em 320 px esta tabela arrasta a página inteira. Ponha a tabela dentro de uma caixa que role só na horizontal. A caixa recebe foco com Tab e é uma região com nome: use `role="region"` (ou uma `section`) e `aria-labelledby` com o `id` do `caption`. Enquanto a tabela rola, o nome da trilha continua à vista. Nenhuma coluna some.',
+              'Em 320 px esta tabela arrasta a página inteira. Ponha a tabela numa caixa que role sozinha:\n- a página não rola para o lado, e a caixa sim\n- a caixa recebe foco com Tab\n- ela é uma região com nome: `role="region"` ou uma `section`, e o nome vem do `caption`\n- enquanto a tabela rola, o nome da trilha continua à vista\n- nenhuma coluna some',
             editable: ["html", "css"],
             starter: { html: TABELA, css: TABELA_CSS, js: "" },
             solution: {
@@ -721,7 +721,7 @@ th:first-child {
                 name: "a caixa é uma região com nome",
                 hint: "O nome já está escrito no `caption`. Aponte para o `id` dele.",
                 check:
-                  "await width(320); let r = $('table'); while (r && !/auto|scroll/.test(css(r, 'overflow-x'))) r = r.parentElement; if (!r) return false; const id = r.getAttribute('aria-labelledby'); const nome = (id ? document.getElementById(id)?.textContent : r.getAttribute('aria-label')) ?? ''; return (r.getAttribute('role') === 'region' || r.tagName === 'SECTION') && nome.trim() !== ''",
+                  "await width(320); let r = $('table'); while (r && !/auto|scroll/.test(css(r, 'overflow-x'))) r = r.parentElement; if (!r) return false; return (r.getAttribute('role') === 'region' || r.tagName === 'SECTION') && (r.hasAttribute('aria-labelledby') || r.hasAttribute('aria-label')) && nameOf(r).trim() === 'Trilhas abertas'",
               },
               {
                 name: "rolando até o fim, o nome da trilha continua à vista",
@@ -753,7 +753,7 @@ th:first-child {
     level: "desafio",
     title: "Um cartão, quatro lugares",
     prompt:
-      "O mesmo cartão aparece no destaque, na grade e na barra lateral, sempre dentro de uma `.vaga`. Só com CSS: quando a vaga tem mais de 30rem, a foto fica à esquerda do texto; quando tem menos, fica em cima. O título desliza com a largura da vaga, de 1,25rem até no máximo 2,25rem. Na página, a `.lateral` vai para a direita do `.conteudo`, com 16rem, a partir de 60rem de janela, e fica embaixo antes disso. Em 320 px nada vaza e nada some. Alterne a prévia entre `Celular`, `Tablet` e `Computador` para ver tudo mudar.",
+      "O mesmo cartão aparece no destaque, na grade e na barra lateral, sempre dentro de uma `.vaga`. Só com CSS:\n- vaga com mais de 30rem, foto à esquerda do texto; com menos, foto em cima\n- o título desliza com a largura da vaga, de 1,25rem a no máximo 2,25rem, e cresce com a letra da pessoa\n- a partir de 60rem de janela, a `.lateral` fica à direita do `.conteudo`, com 16rem; antes disso, embaixo dele\n- em 320 px, mesmo com a letra em 200%, nada vaza e nada some\n\nAlterne a prévia entre `Celular`, `Tablet` e `Computador` para ver tudo mudar.",
     editable: ["css"],
     starter: {
       html: LUGARES_HTML,
@@ -807,27 +807,40 @@ th:first-child {
           "const aoLado = (s) => box(s + ' .foto').right <= box(s + ' .texto').left + 1; const emCima = (s) => box(s + ' .foto').bottom <= box(s + ' .texto').top + 1; return aoLado('.destaque') && emCima('.lateral')",
       },
       {
-        name: "em 1280 px a lateral fica à direita, com 16rem",
+        name: "a foto troca de lugar quando a vaga passa de 30rem",
+        hint: "O teste mede uma vaga de 29rem e outra de 31rem. O número da consulta é da vaga, não da janela.",
+        check:
+          "for (const px of [496, 528]) { await width(px); const larga = box('.destaque').width > 480; const f = box('.destaque .foto'); const t = box('.destaque .texto'); if (larga ? f.right > t.left + 1 : f.bottom > t.top + 1) return false; } return true",
+      },
+      {
+        name: "em 61rem de janela a lateral fica à direita, com 16rem",
         hint: "Isto é da página: `@media (width >= 60rem)` mudando as colunas de `.pagina`.",
         check:
-          "const c = box('.conteudo'); const l = box('.lateral'); return l.left >= c.right && Math.abs(l.top - c.top) < 2 && Math.abs(l.width - 256) < 2",
+          "for (const px of [976, 1280]) { await width(px); const c = box('.conteudo'); const l = box('.lateral'); if (!(l.left >= c.right && Math.abs(l.top - c.top) < 2 && Math.abs(l.width - 256) < 2)) return false; } return true",
       },
       {
-        name: "em 700 px a lateral desce, e o cartão dela ganha a forma larga",
+        name: "em 59rem ela ainda está embaixo, e o cartão dela tem a forma larga",
         hint: "Embaixo do conteúdo, a vaga da lateral tem a largura da página. Quem decide é ela, não a janela.",
         check:
-          "await width(700); return box('.lateral').top >= box('.conteudo').bottom && box('.lateral .foto').right <= box('.lateral .texto').left + 1",
+          "for (const px of [700, 944]) { await width(px); if (box('.lateral').top < box('.conteudo').bottom || box('.lateral .foto').right > box('.lateral .texto').left + 1) return false; } return true",
       },
       {
-        name: "o título segue a vaga: maior no destaque, menor na lateral",
-        hint: "Use `cqi` somado a uma parte em `rem`, dentro de `clamp()`.",
+        name: "o título desliza com a vaga, entre 1,25rem e 2,25rem",
+        hint: "Use `cqi` somado a uma parte em `rem`, dentro de `clamp()`. Um tamanho por consulta anda em degraus, e não desliza.",
         check:
-          "const t = (s) => parseFloat(css(s + ' h2', 'font-size')); const [d, l] = [t('.destaque'), t('.lateral')]; const limites = l >= 19.5 && d <= 36.5; document.documentElement.style.fontSize = '150%'; return limites && d > l + 4 && t('.destaque') > d + 1 && t('.lateral') > l + 1",
+          "const t = (s) => parseFloat(css(s + ' h2', 'font-size')); const d = t('.destaque'); const l = t('.lateral'); await width(528); const menor = t('.destaque'); await width(700); const maior = t('.destaque'); await width(320); const piso = t('.destaque'); return l >= 19.5 && piso >= 19.5 && d <= 36.5 && maior <= 36.5 && d > l + 1 && maior > menor + 1",
       },
       {
-        name: "em 320 px a foto fica em cima e nada vaza",
+        name: "o título cresce quando a pessoa aumenta a letra",
+        hint: "`cqi` sozinho só olha para a vaga. A parte em `rem` é a que ouve a pessoa.",
         check:
-          "await width(320); return $$('.trilha').every((c) => { const f = box(c.querySelector('.foto')); const t = box(c.querySelector('.texto')); return f.bottom <= t.top + 1 && t.right <= innerWidth; }) && document.documentElement.scrollWidth <= innerWidth",
+          "const t = (s) => parseFloat(css(s + ' h2', 'font-size')); const antes = [t('.destaque'), t('.lateral')]; document.documentElement.style.fontSize = '150%'; return t('.destaque') > antes[0] + 1 && t('.lateral') > antes[1] + 1",
+      },
+      {
+        name: "em 320 px a foto fica em cima e nada vaza, nem com a letra em 200%",
+        hint: "O cartão corta o que passa da borda. Título que não quebra linha some por ali.",
+        check:
+          "await width(320); for (const letra of ['100%', '200%']) { document.documentElement.style.fontSize = letra; if (document.documentElement.scrollWidth > innerWidth || !$$('.trilha').every((c) => { const f = box(c.querySelector('.foto')); const t = box(c.querySelector('.texto')); return f.bottom <= t.top + 1 && t.right <= innerWidth && [...c.querySelectorAll('h2, p')].every((e) => box(e).right <= box(c).right + 1 && e.scrollWidth <= e.clientWidth + 1); })) return false; } return true",
       },
       {
         name: "os quatro cartões mostram tudo em qualquer largura",
