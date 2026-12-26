@@ -45,7 +45,30 @@ const ACEITA = aceita(
   "15/08/2026",
 );
 
+/** Só um requisito diminui o dado, e é este. As outras partes ficam como estão. */
+const soEste = (requisito: string, troca = NUMERO) =>
+  [
+    troca,
+    DADOS.replace(/requisito: .*/, "requisito: registrar cada acesso e avisar o plantão"),
+    MAPA.replace(/requisito: .*/, `requisito: ${requisito}`),
+    ACEITA,
+  ].join("\n");
+
 export const proofs: LessonProofs = {
+  "em-quem-o-servidor-acredita": {
+    accept: [{ answer: ["10", "9", "7", "6", "5"] }],
+    reject: [
+      { why: "vê só o dinheiro", answer: ["5", "6", "7"] },
+      { why: "marca o cupom, que só a cliente sabe", answer: ["4", "5", "6", "7", "9", "10"] },
+    ],
+  },
+  "o-campo-que-sobra": {
+    accept: [{ answer: ["10", "5", "6", "8"] }],
+    reject: [
+      { why: "deixa a foto para sempre", answer: ["5", "6", "8"] },
+      { why: "corta a posição do entregador, que some no fim", answer: ["5", "6", "7", "8", "10"] },
+    ],
+  },
   "onde-a-confianca-muda": {
     accept: [
       {
@@ -166,6 +189,15 @@ def normais():
           ],
         ],
       },
+      {
+        why: "um dos pedidos quebra três regras, escondido no meio dos certos",
+        swap: [
+          [
+            "pedido(quantidade=0)",
+            'pedido(quantidade=0), pedido(quantidade=-5, preco=1, cupons=["GRATIS"])',
+          ],
+        ],
+      },
       { why: "esquece o preço", swap: [["        pedido(preco=699),\n", ""]] },
       { why: "esquece o produto inventado", swap: [['        pedido(produto="ouro"),\n', ""]] },
       { why: "testa o negativo e esquece o zero", swap: [["        pedido(quantidade=0),\n", ""]] },
@@ -238,6 +270,18 @@ def normais():
   "o-link-de-acompanhar": {
     accept: [
       { answer: [NUMERO, DADOS, MAPA, ACEITA].join("\n") },
+      {
+        answer: soEste(
+          "posição desligada após a entrega",
+          NUMERO.replace(
+            /o que acontece: .*/,
+            "o que acontece: alguém digita 1050 e lê a casa de outra família",
+          ),
+        ),
+      },
+      { answer: soEste("distância em minutos em vez da posição exata") },
+      { answer: soEste("os itens ficam restritos ao aplicativo com login") },
+      { answer: soEste("omitir a localização e arredondar o horário") },
       {
         // Outra ordem, com lista e maiúsculas, e a transferência no lugar de uma redução.
         answer: `Ameaça 1: o mapa entrega a rotina do entregador
@@ -415,6 +459,22 @@ julho
             /requisito: .*/,
             "requisito: limitar cada código a uma consulta por segundo",
           ),
+          ACEITA,
+        ].join("\n"),
+      },
+      {
+        why: "ninguém trocou o número: 2026 é o ano, e 1043 é o pedido da própria cliente",
+        answer: [
+          tratada(
+            "API que responde ao link",
+            "em março de 2026 um vizinho leu /entrega/1043 no celular da cliente",
+            "eliminar",
+            "usar um código aleatório longo",
+            "abrir /entrega/1043 devolve 404",
+            "Marina",
+          ),
+          DADOS,
+          MAPA,
           ACEITA,
         ].join("\n"),
       },
