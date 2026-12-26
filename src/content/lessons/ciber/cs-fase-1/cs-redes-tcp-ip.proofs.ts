@@ -30,6 +30,8 @@ export const proofs: LessonProofs = {
           "FIM",
         ],
       },
+      // Separado por TAB, como sai de planilha.
+      { answer: [`printf '${PORTAS.join("\\n").replaceAll(" ", "\\t")}\\n' > ~/portas.txt`] },
       // Errou uma linha e consertou com o sed.
       {
         answer: [
@@ -115,6 +117,11 @@ export const proofs: LessonProofs = {
       {
         answer:
           "Colega, os pacotes contam outra história.\n\n02:14:03 | pacotes 1 a 2 | A porta 21 está fechada: volta um reset.\n02:14:03 | pacotes 3 a 8 | As portas 22 e 80 estão abertas, e a origem desliga logo depois.\n02:14:03 | pacotes 9 a 10 | A porta 3306 fica em silêncio, o SYN se repete.\n02:16:20 | pacotes 11 a 15 | Conexão completa na 80, pedido de /backup.zip e resposta 200.\n\nHipótese: reconhecimento automático de portas; o arquivo pode ter sido um chute.\nNão dá para afirmar: que a queda das 2h40 tem relação com isto. Falta o log do servidor.",
+      },
+      // Em tabela, com `pkt` e "não temos como".
+      {
+        answer:
+          "| 02:14:03 | pkts 1-2 | porta 21 rejeitou a conexão |\n| 02:14:03 | pkts 3-5 | porta 22 aberta |\n| 02:14:03 | pkts 6-8 | porta 80 aberta |\n| 02:14:04 | pkts 9-10 | porta 3306 sem nenhuma resposta |\n| 02:16:20 | pkts 11-15 | baixou /backup.zip |\n\nHipótese: reconhecimento seguido de coleta de um arquivo exposto.\nNão temos como afirmar: se o arquivo tinha dados de clientes.",
       },
       // Nome do serviço no lugar do número, frase negada e resposta na linha de baixo.
       {
