@@ -107,15 +107,17 @@ export const lesson: Lesson = {
           text: "O mapa de Karnaugh é a mesma tabela dobrada para que casas vizinhas mudem um bit só. Grupos de 1, 2, 4 ou 8 casas com valor 1 viram um termo, e o bit que muda dentro do grupo desaparece. As bordas se tocam. Veja o segmento inferior esquerdo de um display, que acende em 0, 2, 6 e 8, com o dígito nos bits A (8), B (4), C (2) e D (1). De 10 a 15 não há dígito, e o X pode valer o que ajudar.",
         },
         {
-          k: "tabela",
-          caption:
-            "Segmento `e`. A coluna 10 inteira vira C e não D. Os quatro cantos viram não B e não D.",
-          head: ["AB \\ CD", "00", "01", "11", "10"],
-          rows: [
-            ["00", "1", "0", "0", "1"],
-            ["01", "0", "0", "0", "1"],
-            ["11", "X", "X", "X", "X"],
-            ["10", "1", "0", "X", "X"],
+          k: "codigo",
+          lang: "texto",
+          title: "Mapa do segmento e",
+          code: `        CD=00   CD=01   CD=11   CD=10
+AB=00     1       0       0       1
+AB=01     0       0       0       1
+AB=11     X       X       X       X
+AB=10     1       0       X       X`,
+          notes: [
+            { from: 2, to: 5, text: "A coluna 10 inteira pode ser 1: vira C e não D." },
+            { from: 5, text: "Com a linha AB=00, os quatro cantos se tocam: viram não B e não D." },
           ],
         },
         {
@@ -280,11 +282,11 @@ uint8_t soma8(uint8_t a, uint8_t b, int *c, int *v) {
             title: "Quatro sensores, um pino de interrupção",
             level: "pratica",
             prompt:
-              "Quatro sensores a bateria dividem a linha `INT`, open-drain, em 3,3 V. As trilhas e pinos somam 150 pF. O firmware atende um sensor e, 1 µs depois, confere se a linha voltou a 1. Um sensor pode segurar a linha por minutos, então ela pode gastar até 0,5 mA. Escolha o pull-up.",
+              "Quatro sensores a bateria dividem a linha `INT`, open-drain, em 3,3 V. As trilhas e pinos somam 150 pF. O firmware atende um sensor e confere a linha 1,5 µs depois. Para ela já ser lida como 1, a subida de 30% a 70% da alimentação tem de levar no máximo 1 µs. Um sensor pode segurar a linha por minutos, então ela pode gastar até 0,5 mA. Escolha o pull-up.",
             circuit: { model: "pull-up", vdd: 3.3, busPf: 150 },
             goals: [
               {
-                name: "Voltou a 1 antes de o firmware olhar",
+                name: "Subida rápida o bastante",
                 measure: "riseTime",
                 max: 1,
                 unit: "µs",
@@ -297,7 +299,7 @@ uint8_t soma8(uint8_t a, uint8_t b, int *c, int *v) {
               "Piso: (3,3 V - 0,4 V) / 0,5 mA. Teto: 1 µs / (0,8473 × 150 pF).",
             ],
             explain:
-              "A faixa vai de 5,8 a 7,9 kΩ, e 6,8 kΩ cabe com tolerância. Com 100 kΩ a economia seria enorme e o defeito, curioso: a linha ainda estaria subindo quando o firmware olha, ele acharia que há outro sensor chamando e entraria na interrupção de novo, à toa.",
+              "A faixa vai de 5,8 a 7,9 kΩ, e 6,8 kΩ cabe com tolerância. Do zero até 70% a linha leva 1,4 vez a subida medida, uns 1,2 µs, e por isso o firmware espera 1,5. Com 100 kΩ a economia seria enorme e o defeito, curioso: a linha ainda estaria subindo quando o firmware olha, ele acharia que há outro sensor chamando e entraria na interrupção de novo, à toa.",
           },
         },
       ],
@@ -430,7 +432,7 @@ uint8_t soma8(uint8_t a, uint8_t b, int *c, int *v) {
         {
           k: "diagrama",
           caption:
-            "Semáforo com botão de pedestre. O pedido feito no verde fica guardado e só é consultado no fim do vermelho.",
+            "Semáforo com botão de pedestre. O pedido feito no verde fica guardado e só é consultado no fim do vermelho. Depois da travessia, sempre verde.",
           diagram: {
             type: "fluxo",
             direction: "horizontal",
