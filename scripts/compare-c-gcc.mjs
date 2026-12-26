@@ -69,8 +69,8 @@ async function judge(file, name, cc = "gcc") {
       msg: /error: (.*)/.exec(c.stderr)?.[1] ?? "undefined reference",
     };
   }
-  // Uso sem ordem definida (`i = i++`): só o aviso do gcc conta, e o resultado não vale.
-  const seq = new RegExp(`${at}:\\d+: warning: (.*)\\[-Wsequence-point\\]`).exec(c.stderr);
+  // Uso sem ordem definida (`i = i++`): só o aviso do compilador conta, e o resultado não vale.
+  const seq = new RegExp(`${at}:\\d+: warning: (.*)\\[-W(?:sequence-point|unsequenced)\\]`).exec(c.stderr);
   if (seq) return { stdin, stdout: "", tipo: "ub", line: Number(seq[1]), msg: seq[2] };
   const r = await run(exe, [], stdin);
   const base = { stdin, stdout: r.stdout };
@@ -278,7 +278,7 @@ ${vars.map((v) => `    P(${v.n});`).join("\n")}
 async function random(count, seed) {
   const { runC, close } = await engine();
   let bad = 0;
-  /** O gcc simplificou a conta antes do sanitizer ver o estouro; o clang, que não faz isso, viu. */
+  /** O gcc simplificou a conta antes do sanitizer, ou não avisou da falta de ordem; o clang viu. */
   let stricter = 0;
   const seen = { ok: 0, ub: 0, "nao-compila": 0 };
   await pool(
@@ -311,7 +311,7 @@ async function random(count, seed) {
   );
   await close();
   console.log(
-    `${count} programas sorteados (${JSON.stringify(seen)}): ${count - bad - stricter} iguais ao gcc, ${stricter} com estouro que só o clang acusa, ${bad} diferentes`,
+    `${count} programas sorteados (${JSON.stringify(seen)}): ${count - bad - stricter} iguais ao gcc, ${stricter} que só o clang acusa, ${bad} diferentes`,
   );
   return bad;
 }
