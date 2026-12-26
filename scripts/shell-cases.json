@@ -770,5 +770,48 @@
       "awk '{sub(/\\r$/,\"\")}1' w.txt | od -c; awk '{gsub(/[\\t\\r]/,\"<>\")}1' w.txt; awk '/\\r/{n++}END{print n}' w.txt; awk '{gsub(/\\015/,\"#\")}1' w.txt; awk -F'\\r' '{print NF}' w.txt",
       "grep -c '\\t' w.txt; grep -cE '\\r$' w.txt; grep -cP '\\r$' w.txt; [[ t =~ \\t ]]; echo $?; expr atb : '.*\\t'"
     ]
+  },
+  {
+    "name": "aspas dentro de ${x+…} e ${x:-…}",
+    "files": {
+      "a.txt": "",
+      "b.txt": ""
+    },
+    "lines": [
+      "n() { printf '%d:' $#; [ $# -gt 0 ] && printf '<%s>' \"$@\"; echo; }; l=(\"a b\" c \"d  e\" \"\"); v=(); x=\"p q\"; unset z",
+      "set -- \"um dois\" tres; n ${l[@]+\"${l[@]}\"}; n ${v[@]+\"${v[@]}\"}; n ${1+\"$@\"}; n ${9+\"$@\"}; n ${9-\"$@\"}; n pre${1+\"$@\"}pos \"pre${1+\"$@\"}pos\"",
+      "n \"${l[@]+\"${l[@]}\"}\"; n \"${1+\"$@\"}\"; n \"${1+$@}\"; n ${1+$@}; n ${l[*]+\"${l[*]}\"}; n ${z:-\"${l[@]}\"}",
+      "n ${v[@]:-\"x y\" z}; n ${v[@]:-x y}; n \"${v[@]:-x y}\"; n \"${v[@]:-\"x y\" z}\"; n \"${v[@]+x}\"; n \"${v[@]-}\"; n \"${v[*]+x}\"; n \"a${v[@]+x}\"",
+      "n ${x+a \"b c\" d}; n ${x+\"$x\"}; n ${x+$x}; n \"${x+$x}\"; n ${x+'s t' \"u  $x\"w}; n pre${x+\"a b\" c}pos",
+      "n ${x:+*.txt}; n ${x:+\"*.txt\"}; n \"${x:+*.txt}\"; n ${z:-*.txt}; n ${z:-'*.txt'}",
+      "n ${z:-'a  b'}; n ${z:-a\\ b c}; n ${z:-\"$x\"}; n ${z:-$x}; n ${z:-${y:-\"f g\" h}}; n \"${z:-${y:-\"f g\" h}}\"; n ${z:-\"\"}; n ${z:-}; n \"${z:-}\"",
+      "n ${z:-$(printf 'a b\\nc')}; n ${z:-\"$(printf 'a b\\nc')\"}; n ${z:-a `echo 'b c'` \"$(echo 'd  e')\"}; IFS=,; n ${z:-a,b c}; n ${z:-\"a,b\" c}; n ${1+\"$*\"}; unset IFS",
+      "n \"${z:-~}\" ${z:-~}; n \"${z:-\\$HOME \\\"x\\\" \\a}\"; n ${z:-\\$HOME \\\"x\\\" \\a}; n \"${z:-a\\}b}\" ${z:-a\\}b}",
+      "echo \"${z:-'c d'}\" ${z:-'c d'} \"${x+\"it's\"}\" \"${z:-'a}b'}\" \"${z:-\"a}b\"}\" \"${z-\"'a'\"}\" \"${z-'\"a\"'}\"",
+      "n ${z:=\"a b\"}; n \"$z\"; unset z; n \"${z:=\"a  b\"}\"; unset z; n \"${z:='a b'}\"; unset z; ( : \"${z:?falta 'isso' \"aqui\"}\" ) 2>&1 | sed 's/.*z:/z:/'",
+      "case \"*\" in ${z:-\"*\"}) echo sim;; esac; case abc in ${z:-\"*\"}) echo sim;; *) echo literal;; esac; case abc in ${z:-a*}) echo curinga;; esac; [[ abc == ${z:-\"a*\"} ]] || echo literal",
+      "cat <<E\n${z:-'c' \"d\"} ${x+\"$x\"} ${z:-\\$x} \"${l[@]}\"\nE",
+      "y=${l[@]+\"${l[@]}\"}; n \"$y\"; y=${z:-\"q  r\"}; n \"$y\"; r=(${l[@]+\"${l[@]}\"} fim); n \"${#r[@]}\" \"${r[@]}\"; for i in ${l[@]+\"${l[@]}\"}; do echo \"[$i]\"; done",
+      "set --; n \"${@+\"$@\"}\"; n ${@+\"$@\"}; n ${1+\"$@\"}; n \"${1+\"$@\"}\"; n \"x${@+\"$@\"}\"; f() { n ${1+\"$@\"}; }; f 'a  b' '' c; f",
+      "bash -uc 'a=(); printf \"<%s>\" fixo ${a[@]+\"${a[@]}\"}; a=(-e \"b c\"); printf \"<%s>\" ${a[@]+\"${a[@]}\"}; echo'",
+      "sh -c 'printf \"<%s>\" ${1+\"$@\"} \"${2:-\"x y\"}\" ${9:-\"x y\"}; echo' _ 'a b' 'c d'"
+    ]
+  },
+  {
+    "name": "shell de login em script",
+    "files": {
+      "a.sh": "#!/bin/bash -l\necho \"$DE_PERFIL|$DE_RC|$0|$#|$1|$PS1|$HISTFILE\"\nshopt -q login_shell && echo login\nfalse; exit 3\n",
+      "b.sh": "#!/bin/bash\necho \"$DE_PERFIL|$DE_RC|$0|$#|$1\"\nshopt -q login_shell && echo login\n",
+      "c.sh": "echo st=$? $DE_PERFIL\n"
+    },
+    "lines": [
+      "printf 'export DE_PERFIL=sim\\nPATH=\"$HOME/bin:$PATH\"\\necho \"perfil $0 $# $-\"\\nreturn 0\\necho nunca\\n' > ~/.profile; echo 'export DE_RC=sim' > ~/.bashrc; chmod +x *.sh",
+      "./a.sh x y; ./b.sh x",
+      "bash -l b.sh x; bash --login b.sh x; bash --noprofile -l b.sh; bash --norc -l b.sh; bash -l < c.sh; bash -lc 'echo \"$0 $# $DE_PERFIL\"' a b",
+      "echo 'echo bp; return; echo nunca' > ~/.bash_profile; ./a.sh; rm ~/.bash_profile",
+      "mkdir ~/bin; printf '#!/bin/sh\\necho achei\\n' > ~/bin/meu; chmod +x ~/bin/meu; echo meu > d.sh; bash d.sh; bash -l d.sh; rm -r ~/bin",
+      "printf 'nada-disso\\nfalse\\n' > ~/.profile; bash -l c.sh",
+      "echo 'exit 9' > ~/.profile; ./a.sh; echo $?; printf 'set -e\\nfalse\\n' > ~/.profile; ./a.sh; echo $?; rm ~/.profile; bash -l c.sh; rm ~/.bashrc"
+    ]
   }
 ]

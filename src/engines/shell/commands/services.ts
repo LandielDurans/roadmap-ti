@@ -405,6 +405,12 @@ const PROPS: Record<string, Prop> = {
   ProtectSystem: flag("ProtectSystem"),
   NoNewPrivileges: flag("NoNewPrivileges"),
   LockPersonality: flag("LockPersonality"),
+  ...Object.fromEntries(
+    ["Runtime", "State", "Cache", "Logs", "Configuration"].flatMap((x) => [
+      [`${x}DirectoryMode`, own(`${x}DirectoryMode`, "0755")],
+      [`${x}Directory`, lines("Service", `${x}Directory`)],
+    ]),
+  ),
   MemoryDenyWriteExecute: flag("MemoryDenyWriteExecute"),
   RestrictRealtime: flag("RestrictRealtime"),
   RestrictSUIDSGID: flag("RestrictSUIDSGID"),
@@ -1476,7 +1482,7 @@ const SECTIONS: Record<string, string[]> = {
   ),
   Install: "WantedBy RequiredBy UpheldBy Alias Also DefaultInstance".split(" "),
   Service:
-    "Type ExecStart ExecStartPre ExecStartPost ExecReload ExecStop ExecStopPost ExecCondition Restart RestartSec RestartSteps RestartMaxDelaySec RestartPreventExitStatus RestartForceExitStatus SuccessExitStatus RemainAfterExit PIDFile BusName TimeoutSec TimeoutStartSec TimeoutStopSec WatchdogSec User Group DynamicUser SupplementaryGroups WorkingDirectory RootDirectory Environment EnvironmentFile PassEnvironment UnsetEnvironment StandardInput StandardOutput StandardError SyslogIdentifier SyslogLevel KillMode KillSignal SendSIGKILL UMask Nice CPUQuota CPUWeight CPUAccounting MemoryMax MemoryHigh MemoryLow MemoryAccounting TasksMax TasksAccounting IOWeight Slice Delegate LimitNOFILE LimitNPROC LimitCORE LimitMEMLOCK OOMScoreAdjust OOMPolicy ProtectSystem ProtectHome ProtectKernelTunables ProtectKernelModules ProtectKernelLogs ProtectControlGroups ProtectClock ProtectHostname ProtectProc ProcSubset PrivateTmp PrivateDevices PrivateNetwork PrivateUsers PrivateMounts NoNewPrivileges ReadWritePaths ReadOnlyPaths InaccessiblePaths ExecPaths NoExecPaths TemporaryFileSystem BindPaths BindReadOnlyPaths CapabilityBoundingSet AmbientCapabilities SecureBits AppArmorProfile RestrictAddressFamilies RestrictNamespaces RestrictRealtime RestrictSUIDSGID LockPersonality MemoryDenyWriteExecute RemoveIPC SystemCallFilter SystemCallArchitectures SystemCallErrorNumber IPAddressAllow IPAddressDeny DevicePolicy DeviceAllow KeyringMode StateDirectory CacheDirectory LogsDirectory RuntimeDirectory ConfigurationDirectory RuntimeDirectoryMode StateDirectoryMode NotifyAccess TTYPath TTYReset TTYVHangup GuessMainPID NonBlocking Sockets FileDescriptorStoreMax LoadCredential SetCredential".split(
+    "Type ExecStart ExecStartPre ExecStartPost ExecReload ExecStop ExecStopPost ExecCondition Restart RestartSec RestartSteps RestartMaxDelaySec RestartPreventExitStatus RestartForceExitStatus SuccessExitStatus RemainAfterExit PIDFile BusName TimeoutSec TimeoutStartSec TimeoutStopSec WatchdogSec User Group DynamicUser SupplementaryGroups WorkingDirectory RootDirectory Environment EnvironmentFile PassEnvironment UnsetEnvironment StandardInput StandardOutput StandardError SyslogIdentifier SyslogLevel KillMode KillSignal SendSIGKILL UMask Nice CPUQuota CPUWeight CPUAccounting MemoryMax MemoryHigh MemoryLow MemoryAccounting TasksMax TasksAccounting IOWeight Slice Delegate LimitNOFILE LimitNPROC LimitCORE LimitMEMLOCK OOMScoreAdjust OOMPolicy ProtectSystem ProtectHome ProtectKernelTunables ProtectKernelModules ProtectKernelLogs ProtectControlGroups ProtectClock ProtectHostname ProtectProc ProcSubset PrivateTmp PrivateDevices PrivateNetwork PrivateUsers PrivateMounts NoNewPrivileges ReadWritePaths ReadOnlyPaths InaccessiblePaths ExecPaths NoExecPaths TemporaryFileSystem BindPaths BindReadOnlyPaths CapabilityBoundingSet AmbientCapabilities SecureBits AppArmorProfile RestrictAddressFamilies RestrictNamespaces RestrictRealtime RestrictSUIDSGID LockPersonality MemoryDenyWriteExecute RemoveIPC SystemCallFilter SystemCallArchitectures SystemCallErrorNumber IPAddressAllow IPAddressDeny DevicePolicy DeviceAllow KeyringMode StateDirectory CacheDirectory LogsDirectory RuntimeDirectory ConfigurationDirectory RuntimeDirectoryMode StateDirectoryMode CacheDirectoryMode LogsDirectoryMode ConfigurationDirectoryMode RuntimeDirectoryPreserve NotifyAccess TTYPath TTYReset TTYVHangup GuessMainPID NonBlocking Sockets FileDescriptorStoreMax LoadCredential SetCredential".split(
       " ",
     ),
   Timer:
