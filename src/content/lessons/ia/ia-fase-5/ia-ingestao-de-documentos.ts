@@ -80,7 +80,7 @@ for numero, pagina in enumerate(leitor.pages, start=1):
             level: "pratica",
             title: "Tire o cabeçalho, cole a palavra",
             prompt:
-              "Complete `limpar(paginas)`, que recebe o texto de cada página e devolve um texto só, com as linhas separadas por `\\n`. Tire os espaços das pontas de cada linha e as linhas vazias. Depois, remova a primeira ou a última linha da página quando o molde dela estiver na ponta de mais da metade das páginas, e em pelo menos duas. `molde(linha)`, já pronta, troca os números por `#`, para `Página 1 de 9` e `Página 2 de 9` ficarem iguais. Por fim, junte a palavra partida: hífen no fim da linha seguido de letra minúscula na próxima.",
+              "Complete `limpar(paginas)`, que recebe o texto de cada página e devolve um texto só, com as linhas separadas por `\\n`. Siga esta ordem:\n1. Tire os espaços das pontas de cada linha e as linhas vazias.\n2. Remova a primeira ou a última linha da página quando o molde dela estiver na ponta de mais da metade das páginas, e em pelo menos duas. Metade exata não basta.\n3. Junte a palavra partida: hífen no fim da linha seguido de letra minúscula na próxima, com ou sem acento.\n`molde(linha)`, já pronta, troca os números por `#`, para `Página 1 de 9` e `Página 2 de 9` ficarem iguais.",
             setup: `import re
 
 
@@ -149,16 +149,23 @@ print(limpar([
                 expect: "'Vale a NR-\\n12 e a antiderrapante.'",
               },
               {
+                name: "a segunda metade da palavra pode começar com acento",
+                hint: "`[a-z]` não inclui `í` nem `ç`. Acrescente a faixa `à-ÿ`.",
+                expr: 'limpar(["Guarde a nota de sa-\\nída e as li-\\nções."])',
+                expect: "'Guarde a nota de saída e as lições.'",
+              },
+              {
                 name: "documento de uma página não perde nada",
                 hint: "Numa página só, toda ponta está em todas as páginas. Exija pelo menos duas, e conte cada página uma vez, mesmo que ela tenha uma linha só.",
                 expr: '[limpar(["Portaria 12\\nFica aprovado."]), limpar(["Aviso único"])]',
                 expect: "['Portaria 12\\nFica aprovado.', 'Aviso único']",
               },
               {
-                name: "ponta repetida em poucas páginas fica",
-                hint: "Duas de cinco não é mais da metade.",
-                expr: 'limpar(["Atenção\\na", "Atenção\\nb", "c", "d", "e"])',
-                expect: "'Atenção\\na\\nAtenção\\nb\\nc\\nd\\ne'",
+                name: "ponta repetida em metade das páginas, ou menos, fica",
+                hint: "Duas de quatro é a metade exata, e a regra pede mais que isso.",
+                expr: '[limpar(["Atenção\\na", "Atenção\\nb", "c", "d", "e"][:n]) for n in (5, 4)]',
+                expect:
+                  "['Atenção\\na\\nAtenção\\nb\\nc\\nd\\ne', 'Atenção\\na\\nAtenção\\nb\\nc\\nd']",
               },
               {
                 name: "página vazia não quebra, e linha igual no meio da página fica",
@@ -224,15 +231,15 @@ print(limpar([
             pairs: [
               {
                 left: "CPF com um algarismo trocado",
-                right: "Recalcular os dígitos verificadores",
+                right: "Refazer a conta dos dois últimos dígitos",
               },
               {
                 left: "Total da nota lido como 1.480, e era 1.180",
-                right: "Somar os itens e comparar",
+                right: "Refazer a conta a partir dos itens",
               },
               {
                 left: "Data de emissão 31/09/2026",
-                right: "Tentar converter para uma data do calendário",
+                right: "Tentar converter para um dia do calendário",
               },
               {
                 left: "Sobrenome lido com confiança 48",
@@ -292,7 +299,7 @@ print(limpar([
             level: "pratica",
             title: "A linha que se explica",
             prompt:
-              "Complete `descrever(titulo, cabecalho, linhas)`, que devolve um texto por linha, no formato `Prazos | Pedido: Reembolso | Prazo: 30 dias`. Tire os espaços das pontas de cada célula. Se a primeira coluna vier vazia, é célula mesclada: repita o valor da linha de cima. Qualquer outra célula vazia vira `não informado`, e a primeira coluna também, quando não há valor acima. Linha com todas as células vazias é ignorada.",
+              "Complete `descrever(titulo, cabecalho, linhas)`, que devolve um texto por linha, no formato `Prazos | Pedido: Reembolso | Prazo: 30 dias`.\n- Tire os espaços das pontas de cada célula.\n- Primeira coluna vazia é célula mesclada: repita o valor da linha de cima.\n- Qualquer outra célula vazia vira `não informado`. A primeira coluna também, quando não há valor acima.\n- Linha com todas as células vazias é ignorada.",
             starter: `def descrever(titulo, cabecalho, linhas):
     textos = []
     for linha in linhas:
@@ -434,7 +441,7 @@ for texto in descrever("Prazos", ["Pedido", "Tipo", "Prazo"], tabela):
         },
         {
           k: "texto",
-          text: "Isso é injeção de instrução. Não há filtro de palavras que pegue todos os casos, então a defesa é em camadas. Grave que a origem é externa e deixe as etapas seguintes tratarem o trecho como dado, nunca como ordem. Compare o texto extraído com o OCR da página: o que só aparece em um deles merece revisão. Rode os extratores num contêiner sem rede e sem credencial, porque um arquivo malicioso ataca primeiro quem o abre.",
+          text: "Isso é injeção de instrução. Não há filtro de palavras que pegue todos os casos, então a defesa é em camadas. Grave que a origem é externa e deixe as etapas seguintes tratarem o trecho como dado, nunca como ordem. Compare o texto extraído com o OCR da página: o que só aparece em um deles merece revisão. Rode os extratores num contêiner, um ambiente isolado do resto da máquina, sem rede e sem credencial, porque um arquivo malicioso ataca primeiro quem o abre.",
         },
         {
           k: "codigo",
@@ -468,7 +475,7 @@ print("prazo" in limpo, len(limpo))`,
       blocks: [
         {
           k: "texto",
-          text: "A ingestão vai rodar toda noite, e vai cair no meio de alguma. Ela precisa poder recomeçar sem duplicar nada. Isso pede um id que não muda, tirado da origem e não do nome do arquivo, e um registro por documento com o hash do texto, a versão do extrator e os leitores. Comparando esse registro com o que chegou, a decisão é uma tabela.",
+          text: "A ingestão vai rodar toda noite, e vai cair no meio de alguma. Ela precisa poder recomeçar sem duplicar nada. Isso pede um id que não muda, tirado da origem e não do nome do arquivo, e um registro por documento com a versão do extrator, os leitores e o hash do texto, um código curto que muda quando qualquer letra muda. Comparando esse registro com o que chegou, a decisão é uma tabela.",
         },
         {
           k: "tabela",
@@ -479,12 +486,16 @@ print("prazo" in limpo, len(limpo))`,
             ["Nada", "Nada, nem recalcular vetor", "`igual`"],
             ["Só os leitores", "Atualizar os leitores de cada trecho", "`permissao`"],
             ["O texto ou o extrator", "Trocar todos os trechos pelos novos", "`atualizado`"],
-            ["Veio sem leitores", "Não gravar", "`recusado`"],
+            ["Veio sem leitores", "Não gravar, e apagar o que já estava lá", "`recusado`"],
           ],
         },
         {
           k: "texto",
-          text: "Trocar tudo é mais seguro que sobrescrever. A versão antiga tinha doze trechos e a nova tem nove: gravando por cima, os três últimos continuam lá, respondendo com texto revogado. E a troca precisa ser atômica, para quem pesquisa ver a versão antiga ou a nova, nunca metade de cada.",
+          text: "Trocar tudo é mais seguro que sobrescrever. A versão antiga tinha doze trechos e a nova tem nove: gravando por cima, os três últimos continuam lá, respondendo com texto revogado. E a troca precisa ser atômica, para quem pesquisa ver a versão antiga ou a nova, nunca metade de cada. Se o sistema guarda respostas prontas para perguntas repetidas, o chamado cache, as que citavam o documento também saem.",
+        },
+        {
+          k: "texto",
+          text: "A última linha da tabela é a mais fácil de errar. Um documento que ontem tinha leitores chega hoje sem nenhum. Recusar a gravação e parar aí deixa os trechos de ontem abertos para quem perdeu o acesso. Sem leitores, ele sai do índice.",
         },
         {
           k: "exercicio",
@@ -527,10 +538,10 @@ print("prazo" in limpo, len(limpo))`,
               "Uma ex-cliente pediu a eliminação dos dados dela, e o pedido foi aceito. O programador rodou `DELETE FROM documento WHERE id = 88`. Marque tudo o que ainda pode mostrar o conteúdo a alguém.",
             options: [
               {
-                text: "Os trechos e vetores, que ficam em outra tabela sem exclusão em cascata",
+                text: "Os trechos e vetores, em outra tabela sem cascata",
                 correct: true,
                 feedback:
-                  "A busca lê os trechos, não o documento. Uma chave estrangeira com `ON DELETE CASCADE` resolve enquanto tudo mora no mesmo banco.",
+                  "A busca lê os trechos, não o documento. A cascata, `ON DELETE CASCADE` na chave estrangeira, apaga os dois juntos enquanto tudo mora no mesmo banco.",
               },
               {
                 text: "As respostas guardadas em cache que citaram o documento",
@@ -575,7 +586,7 @@ print("prazo" in limpo, len(limpo))`,
     level: "desafio",
     title: "A ingestão que pode rodar toda noite",
     prompt:
-      "Escreva `ingerir(indice, doc, extrator)` e `excluir(indice, id)`. O índice tem três dicionários: `documentos` (id para registro), `trechos` (chave para trecho) e `cache` (pergunta para resposta, com a lista `fontes`). `doc` tem `id`, `texto` e `leitores`. `ingerir` segue a tabela do último capítulo e devolve a situação. Cada trecho é gravado com a chave `id#1`, `id#2`, e assim por diante, e tem `documento`, `texto`, `vetor` e `leitores`. A ordem dos leitores não importa. Toda mudança num documento descarta do cache as respostas que o citam. Se `vetor` lançar um erro, deixe o erro subir e o índice como estava. `excluir` apaga registro, trechos e respostas do cache, e devolve quantos trechos apagou. Já existem `cortar(texto)`, `vetor(texto)` e `resumo(texto)`, que dá o hash.",
+      "Escreva `ingerir(indice, doc, extrator)` e `excluir(indice, id)`. `doc` tem `id`, `texto` e `leitores`. O índice tem três dicionários: `documentos` (id para registro), `trechos` (chave para trecho) e `cache` (pergunta para resposta, com a lista `fontes`).\n- `ingerir` segue a tabela do último capítulo e devolve a situação. A ordem dos leitores não importa.\n- Documento sem leitores não entra. Se já estava no índice, sai de lá por inteiro.\n- Cada trecho é gravado com a chave `id#1`, `id#2`, e assim por diante, e tem `documento`, `texto`, `vetor` e `leitores`.\n- Toda mudança num documento descarta do cache as respostas que o citam.\n- Se `vetor` lançar um erro, deixe o erro subir e o índice como estava.\n- `excluir` apaga registro, trechos e respostas do cache, e devolve quantos trechos apagou.\nJá existem `cortar(texto)`, `vetor(texto)` e `resumo(texto)`, que dá o hash.",
     setup: `from hashlib import sha256
 
 CHAMADAS = []
@@ -672,6 +683,7 @@ def excluir(indice, id):
 def ingerir(indice, doc, extrator):
     id = doc["id"]
     if not doc.get("leitores"):
+        excluir(indice, id)
         return "recusado"
     leitores = sorted(doc["leitores"])
     registro = {"hash": resumo(doc["texto"]), "extrator": extrator, "leitores": leitores}
@@ -732,6 +744,18 @@ print(excluir(indice, "n1"), len(indice["trechos"]))
         expect: "('recusado', 'recusado', 0, 0)",
       },
       {
+        name: "perdeu todos os leitores: trechos, registro e cache saem",
+        hint: "Recusar só a gravação deixa os trechos antigos abertos a quem perdeu o acesso. `excluir` já faz o que falta.",
+        expr: '[(lambda i: (ingerir(i, novo, "v1"), textos(i), sorted(i["documentos"]), sorted(i["cache"])))(com_cache(rodar(doc("n1", "a\\n\\nb", "rh"), doc("n10", "c", "rh"))[0])) for novo in (doc("n1", "a\\n\\nb"), {"id": "n1", "texto": "a\\n\\nb"})]',
+        expect:
+          "[('recusado', [('n10#1', 'c')], ['n10'], ['quem aprova?']), ('recusado', [('n10#1', 'c')], ['n10'], ['quem aprova?'])]",
+      },
+      {
+        name: "o trecho guarda documento, texto, vetor e leitores",
+        expr: 'sorted(rodar(doc("n1", "aba", "rh"))[0]["trechos"]["n1#1"].items())',
+        expect: "[('documento', 'n1'), ('leitores', ['rh']), ('texto', 'aba'), ('vetor', [3, 2])]",
+      },
+      {
         name: "excluir `n1` não leva junto o `n10`",
         hint: "Compare o campo `documento` do trecho. O começo da chave engana: `n10#1` também começa com `n1`.",
         expr: '(lambda i: (excluir(i, "n1"), textos(i), sorted(i["documentos"])))(rodar(doc("n1", "a\\n\\nb", "rh"), doc("n10", "c", "rh"))[0])',
@@ -761,19 +785,19 @@ print(excluir(indice, "n1"), len(indice["trechos"]))
       },
     ],
     hints: [
-      "Faça `excluir` primeiro: `ingerir` vai chamá-la na hora de trocar. Separe os ids numa lista antes de apagar, porque não dá para remover de um dicionário enquanto você o percorre.",
+      "Faça `excluir` primeiro: `ingerir` vai chamá-la para trocar e para recusar. Separe os ids numa lista antes de apagar, porque não dá para remover de um dicionário enquanto você o percorre.",
       "Em `ingerir`, monte o registro novo com os leitores ordenados e compare com o antigo. Trate nesta ordem: sem leitores, igual, só permissão, e o resto.",
       'No caso final: monte `novos` inteiro, com todos os vetores, e só depois chame `excluir(indice, id)`, `indice["trechos"].update(novos)` e grave o registro.',
     ],
     explain:
-      "Montar tudo antes de apagar é a troca atômica em miniatura. Num banco, a parte final fica dentro de uma transação. Falta aqui o documento idêntico com outro id: o hash acha a repetição na hora, e a decisão é sua. Se os leitores forem os mesmos, pule. Se forem diferentes, guarde os dois: cada cópia tem a própria origem, e apagar uma não pode tirar o texto de quem lê a outra. Para chegar ao projeto do tópico, troque `cortar` pela extração de arquivos reais e escreva testes com a saída esperada de cada um.",
+      "Montar tudo antes de apagar é a troca atômica em miniatura. Num banco, a parte final fica dentro de uma transação. Tirar do índice quem ficou sem leitores tem um preço: uma falha na origem pode esvaziar a busca. Avise alguém quando muitos documentos forem recusados na mesma noite. Falta aqui o documento idêntico com outro id, que o hash acha na hora. Com os mesmos leitores, pule. Com leitores diferentes, guarde os dois, porque apagar uma cópia não pode tirar o texto de quem lê a outra. Para chegar ao projeto do tópico, troque `cortar` pela extração de arquivos reais e escreva testes com a saída esperada de cada um.",
   },
   recap: [
     "Antes de culpar o modelo, abra o texto que entrou no índice.",
     "Conte caracteres por página para achar as escaneadas. A média do arquivo esconde.",
     "Confiança do OCR diz onde olhar. Número, data e nome com consequência pedem regra de conferência e revisão.",
     "Linha de tabela leva título e cabeçalho junto. Célula vazia vira `não informado`.",
-    "Leitores, vigência e origem vêm da fonte. Sem permissão, o documento fica de fora.",
+    "Leitores, vigência e origem vêm da fonte. Sem leitores, o documento não entra, e o que já estava no índice sai.",
     "Ingestão boa roda duas vezes sem mudar nada, troca a versão inteira e apaga trechos, vetores e cache.",
   ],
 };

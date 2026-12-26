@@ -274,7 +274,8 @@ export interface WebExercise extends ExerciseBase {
     /**
      * Corpo de função assíncrona executado dentro da página, com `return` de verdadeiro ou falso.
      * Ajudantes: `$(sel)`, `$$(sel)`, `css(el, prop)`, `box(el)`, `contrast(el)`, `click(el)`,
-     * `type(el, texto)`, `key(el, tecla)`, `width(px)` (muda a largura) e `wait(ms)`.
+     * `type(el, texto)`, `key(el, tecla)`, `width(px)` (muda a largura), `wait(ms)`, `textOf(el)`,
+     * `linesOf(el)`, `nameOf(el)` e `settle()`. Detalhes em `docs/motores/web-python-sql.md`.
      */
     check: string;
   }[];

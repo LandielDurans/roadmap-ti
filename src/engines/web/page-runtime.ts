@@ -27,6 +27,10 @@ export const HELPERS = [
   "key",
   "width",
   "wait",
+  "textOf",
+  "linesOf",
+  "nameOf",
+  "settle",
 ] as const;
 
 export function pageRuntime(inspector: Inspector, opts: { hasJs: boolean; loopMs: number }) {
@@ -320,6 +324,80 @@ export function pageRuntime(inspector: Inspector, opts: { hasJs: boolean; loopMs
     await wait(30);
   };
 
+  const visible = (e: Element) =>
+    e.checkVisibility({ opacityProperty: true, visibilityProperty: true });
+  const squeeze = (s: string) => s.replace(/\s+/g, " ").trim();
+  /** Texto que se vê, como foi escrito: `text-transform` não o muda, e o escondido não conta. */
+  const textOf = (el: unknown) => {
+    const walk = document.createTreeWalker(need(el), NodeFilter.SHOW_TEXT);
+    let out = "";
+    for (let n = walk.nextNode(); n; n = walk.nextNode())
+      if (n.parentElement && visible(n.parentElement)) out += ` ${n.nodeValue}`;
+    return squeeze(out);
+  };
+  /** O texto dividido nas linhas em que aparece. */
+  const linesOf = (el: unknown) => {
+    const walk = document.createTreeWalker(need(el), NodeFilter.SHOW_TEXT);
+    const range = document.createRange();
+    const out: { bottom: number; text: string }[] = [];
+    for (let n = walk.nextNode(); n; n = walk.nextNode())
+      for (let i = 0; i < (n.nodeValue ?? "").length; i++) {
+        range.setStart(n, i);
+        range.setEnd(n, i + 1);
+        const r = range.getBoundingClientRect();
+        if (r.width === 0) continue;
+        const last = out.at(-1);
+        // Letra que começa abaixo do meio da linha atual abre outra linha.
+        if (last && r.top < last.bottom - r.height / 2) {
+          last.text += n.nodeValue?.[i];
+          last.bottom = Math.max(last.bottom, r.bottom);
+        } else out.push({ bottom: r.bottom, text: n.nodeValue?.[i] ?? "" });
+      }
+    return out.map((l) => l.text.trim());
+  };
+  /** Nome que o leitor de tela anuncia, nos casos que as aulas usam. */
+  const nameOf = (el: unknown): string => {
+    const node = need(el);
+    const own = (e: Element, inside: boolean): string => {
+      const label = squeeze(e.getAttribute("aria-label") ?? "");
+      if (label) return label;
+      if (e instanceof HTMLImageElement) return squeeze(e.alt);
+      if (inside && (e.getAttribute("aria-hidden") === "true" || !e.checkVisibility())) return "";
+      if (e instanceof SVGElement) return squeeze(e.querySelector("title")?.textContent ?? "");
+      return squeeze(
+        [...e.childNodes]
+          .map((c) => (c instanceof Element ? own(c, true) : c.nodeType === 3 ? c.nodeValue : ""))
+          .join(" "),
+      );
+    };
+    const byId = (node.getAttribute("aria-labelledby") ?? "")
+      .split(/\s+/)
+      .map((id) => (id ? document.getElementById(id) : null))
+      .filter((e) => e !== null);
+    if (byId.length) return squeeze(byId.map((e) => own(e, false)).join(" "));
+    const labels = "labels" in node ? (node.labels as NodeListOf<HTMLLabelElement> | null) : null;
+    const field = node.matches("input,select,textarea");
+    const text = field ? squeeze(node.getAttribute("aria-label") ?? "") : own(node, false);
+    return (
+      text ||
+      squeeze([...(labels ?? [])].map((l) => own(l, false)).join(" ")) ||
+      squeeze(node.getAttribute("title") ?? "") ||
+      (field ? squeeze(node.getAttribute("placeholder") ?? "") : "")
+    );
+  };
+  /** Leva animações e transições ao fim, qualquer que seja a duração. As infinitas ficam. */
+  const settle = async () => {
+    for (let round = 0; round < 3; round++) {
+      document.documentElement.getBoundingClientRect();
+      const running = document
+        .getAnimations()
+        .filter((a) => Number.isFinite(Number(a.effect?.getComputedTiming().endTime)));
+      if (running.length === 0) break;
+      for (const a of running) a.finish();
+      await wait(20);
+    }
+  };
+
   let check: PageCheck | null = null;
   w.__prova = (fn: PageCheck) => {
     check = fn;
@@ -333,7 +411,9 @@ export function pageRuntime(inspector: Inspector, opts: { hasJs: boolean; loopMs
     await wait(20);
     try {
       if (!check) throw new Error("o teste tem erro de sintaxe");
-      const ok = await check($, $$, css, box, contrast, click, type, key, width, wait);
+      await document.fonts.ready;
+      const helpers = [$, $$, css, box, contrast, click, type, key, width, wait];
+      const ok = await check(...helpers, textOf, linesOf, nameOf, settle);
       send({ type: "result", ok: Boolean(ok) });
     } catch (error) {
       send({
