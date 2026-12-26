@@ -5,7 +5,16 @@ import { LESSONS } from "@/content/lessons/frontend/fe-fase-0";
 import { AREA_IDS } from "@/domain/ids";
 import type { CodeLang } from "@/domain/lesson";
 import { notesFitBeside } from "./CodeView";
-import { type Box, edgePath, type Flow, laneOf, nearestGap, rankNodes } from "./diagrams/flow";
+import {
+  type Box,
+  edgePath,
+  type Flow,
+  flowFits,
+  laneOf,
+  mergingEdges,
+  nearestGap,
+  rankNodes,
+} from "./diagrams/flow";
 import { chunkSignal, waveLayout, wavePath } from "./diagrams/wave";
 import { highlight } from "./highlight";
 import { frameOn, LessonArt } from "./LessonArt";
@@ -116,6 +125,30 @@ describe("diagrama de fluxo", () => {
     expect(p.label.x).toBeGreaterThan(118);
     expect(p.label.x).toBeLessThan(240);
     expect(p.tip).toEqual({ x: 237, y: 20, angle: 0 });
+  });
+
+  it("setas com nome que chegam juntas dobram perto do destino, com um nome em cada saída", () => {
+    const f = flow("abcd", "ab ac bd cd");
+    expect(mergingEdges(f, ["direta", "direta", "direta", "direta"])).toEqual([
+      false,
+      false,
+      true,
+      true,
+    ]);
+    const size = { w: 340, h: 200 };
+    const to: Box = { x: 240, y: 80, w: 100, h: 40 };
+    const label = (y: number) =>
+      edgePath({ x: 0, y, w: 100, h: 40 }, to, true, "direta", size, { elbow: true, merge: true })
+        .label;
+    expect([label(0).y, label(160).y]).toEqual([20, 180]);
+  });
+
+  it("fileira que não cabe na tela vira lista", () => {
+    const wide = [[1, 2, 3, 4], [5]];
+    expect(flowFits(wide, ["direta"], 300)).toBe(false);
+    expect(flowFits(wide, ["direta"], 420)).toBe(true);
+    expect(flowFits(wide, ["direta", "depois"], 420)).toBe(false);
+    expect(flowFits([[1, 2, 3], [4]], ["direta"], 300)).toBe(true);
   });
 
   it("na vertical, o nome da volta vai para o vão mais próximo", () => {
