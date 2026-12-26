@@ -52,7 +52,7 @@ export default function TerminalLab(props: LabProps<TerminalExercise>) {
   }, [exercise]);
   if (session) return <Terminal {...props} session={session} />;
   return (
-    <div className="term">
+    <div className="term-lab">
       <Goals goals={exercise.goals.map((g) => ({ name: g.name, pass: false }))} />
       <div className="term-win">
         <div className="term-bar" />
@@ -93,6 +93,9 @@ function Terminal({
   /** A pessoa rolou para ler: a saída nova não puxa a tela de volta. */
   const stick = useRef(true);
   const { mode, screen, goals, entries } = view;
+  // Com um programa na frente não há prompt: vale a última conta e máquina que apareceram.
+  const host = useRef("terminal");
+  host.current = /[\w-]+@[\w-]+/.exec(view.prompt)?.[0] ?? host.current;
   const done = goals.filter((g) => g.pass).length;
   const ok = done === goals.length;
 
@@ -173,13 +176,13 @@ function Terminal({
   };
 
   return (
-    <div className="term" data-ok={ok || undefined}>
+    <div className="term-lab" data-ok={ok || undefined}>
       <Goals goals={goals} />
       <div className="term-win">
         <div className="term-bar">
           <p className="term-host">
             <Icon name="terminal" size={16} />
-            {/^\S+@\S+?(?=:)/.exec(view.prompt.replace(/^\([^)]*\) /, ""))?.[0] ?? "terminal"}
+            {host.current}
           </p>
           <span className="term-score" data-ok={ok || undefined}>
             <span aria-hidden="true">

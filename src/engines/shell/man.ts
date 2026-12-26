@@ -939,13 +939,16 @@ const wrap = (text: string, pad: string, width = columns - 2): string => {
   }
   return out.concat(l.trimEnd()).join("\n");
 };
-const IN = "       ";
 function render(name: string, p: Page): string {
+  // No celular o recuo de sempre comeria metade da linha.
+  const slim = columns < 56;
+  const IN = slim ? "  " : "       ";
+  const deep = slim ? 4 : 14;
   const id = `${(name.split(".")[0] as string).toUpperCase()}(${p.section})`;
   const mid = "Resumo em português";
   const side = Math.max(2, Math.floor((columns - id.length * 2 - mid.length) / 2));
   const out = [
-    `${id}${" ".repeat(side)}${mid}${" ".repeat(side)}${id}`,
+    slim ? `${id}  ${mid}` : `${id}${" ".repeat(side)}${mid}${" ".repeat(side)}${id}`,
     "",
     "NOME",
     wrap(`${p.names.map((n) => n.replace(/\.\d$/, "")).join(", ")} - ${p.brief}`, IN),
@@ -960,16 +963,17 @@ function render(name: string, p: Page): string {
     out.push("", "OPÇÕES");
     for (const l of opts) {
       const [flag = "", text = ""] = l.split("\t");
-      if (flag.length <= 12)
-        out.push(`${IN}${flag.padEnd(14)}${wrap(text, `${IN}${" ".repeat(14)}`).trimStart()}`);
-      else out.push(`${IN}${flag}`, wrap(text, `${IN}${" ".repeat(14)}`));
+      const pad = `${IN}${" ".repeat(deep)}`;
+      if (flag.length <= deep - 2)
+        out.push(`${IN}${flag.padEnd(deep)}${wrap(text, pad).trimStart()}`);
+      else out.push(`${IN}${flag}`, wrap(text, pad));
     }
   }
   if (samples.length > 0) {
     out.push("", "EXEMPLOS");
     for (const l of samples) {
       const [cmd = "", text = ""] = l.slice(2).split("\t");
-      out.push(`${IN}${cmd}`, wrap(text, `${IN}       `));
+      out.push(`${IN}${cmd}`, wrap(text, `${IN}${slim ? "  " : "       "}`));
     }
   }
   if (notes.length > 0) out.push("", "ATENÇÃO", ...notes.map((n) => wrap(n, IN)));
@@ -987,6 +991,6 @@ export const MANUALS: [string, string, string][] = [...pages]
 export function manual(topic: string, section?: string, width = 78): string | undefined {
   const name = section && pages.has(`${topic}.${section}`) ? `${topic}.${section}` : topic;
   const p = pages.get(name);
-  columns = Math.min(78, Math.max(40, width));
+  columns = Math.min(78, Math.max(30, width));
   return p && render(name, p);
 }
