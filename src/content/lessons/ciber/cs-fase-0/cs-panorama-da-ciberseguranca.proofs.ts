@@ -159,6 +159,7 @@ export const proofs: LessonProofs = {
           r1: "Risco 1: Alguém que acha o notebook perdido no ônibus aproveita que ele não pede senha e provoca o vazamento dos endereços dos clientes",
           p1: "Previne 1: deixar a planilha na nuvem, e nada no notebook",
           d1: "Detecta 1: e-mail automático a cada acesso de aparelho desconhecido, com alerta",
+          d2: "Detecta 2: câmera virada para o balcão, e o dono confere quem ficou perto do caixa",
           primeiro: "Primeiro: o risco 2, já que qualquer pessoa na calçada alcança o caixa",
           vazia: "Função vazia: governar e responder. Ninguém decide nem sabe o que fazer",
         }),
@@ -192,6 +193,10 @@ export const proofs: LessonProofs = {
       {
         why: "a detecção repete a prevenção",
         answer: padaria({ d1: "Detecta 1: senha de tela com troca a cada saída de turno" }),
+      },
+      {
+        why: "a detecção é outra prevenção",
+        answer: padaria({ d2: "Detecta 2: senha mais forte no roteador" }),
       },
       { why: "falta a detecção do risco 2", answer: padaria({ d2: "Detecta 2:" }) },
       { why: "não previne o risco 2", answer: padaria({ p2: "Previne 2:" }) },

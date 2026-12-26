@@ -22,7 +22,7 @@ const naPadaria = procura(
 const FRASE_DE_RISCO =
   "\\p{L}[^\\n]{3,160}?\\b(?:explor|aproveit|abus)\\p{L}*[^\\n]{8,240}?\\b(?:caus|provoc|resulta)\\p{L}*[^\\n]{6}";
 const VIGIA =
-  "alert|avis|registr|\\blogs?\\b|confer|conferir|revis|verific|\\blista|monitor|notific|hist[óo]rico|relat[óo]rio|compar|checa|olhar|\\btest|acompanh|sess[ãõo]|conectad|contag|contar|audit|perceb|localiz|rastre|vigi|inspe|procurar";
+  "alert|avis|registr|\\blogs?\\b|confer|conferir|revis|verific|\\blista|monitor|notific|hist[óo]rico|relat[óo]rio|compar|checa|olhar|\\btest|acompanh|sess[ãõo]|conectad|contag|contar|audit|perceb|localiz|rastre|vigi|inspe|procurar|c[âa]mera|alarme|pergunt|confirm|reclam|foto|extrato|contagem";
 
 export const lesson: Lesson = {
   topicId: "cs-panorama-da-ciberseguranca",
