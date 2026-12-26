@@ -56,14 +56,13 @@ import {
 } from "./values";
 
 /** Exceção Java lançada por código nativo. */
-export class JavaThrow extends Error {
+export class JavaThrow {
+  // Não herda de Error: guardar a pilha do JavaScript a cada exceção custaria caro num laço.
   constructor(
     readonly cls: string,
     readonly msg: string | null = null,
     readonly obj: Obj | null = null,
-  ) {
-    super(cls);
-  }
+  ) {}
 }
 /** Exceção que ninguém tratou. */
 export class Uncaught extends Error {
@@ -391,10 +390,13 @@ export class VM {
       } catch (e) {
         if (e === REENTER) continue;
         // Uma exceção também gasta passos: `while (true) { try { … } catch … }` precisa acabar.
-        this.fuel -= 20;
+        this.fuel -= 200;
         let t = e;
         if (e instanceof RangeError)
           t = new JavaThrow("java.lang.OutOfMemoryError", "Java heap space");
+        // Método nativo que recebeu `null` onde o JDK também não aceita.
+        else if (e instanceof TypeError && /\bnull\b/.test(e.message))
+          t = new JavaThrow("java.lang.NullPointerException");
         if (!(t instanceof JavaThrow)) throw e;
         this.raise(t.obj ?? this.throwable(t.cls, t.msg));
       }
@@ -421,324 +423,330 @@ export class VM {
         let callee: Code;
         let ab: number;
         let dst: number;
+        // Números escritos por extenso de propósito: com `case OP.MOV` o navegador compara um caso
+        // por vez, e o motor fica duas vezes mais lento. `vm.test.ts` confere número e nome.
         switch (C[pc] as Op) {
-          case OP.MOV:
+          case 0 /* MOV */:
             S[b + (C[pc + 1] as number)] = S[b + (C[pc + 2] as number)] as Value;
             pc += 3;
             continue;
-          case OP.LDK: {
-            let v = K[C[pc + 2] as number];
-            if (v instanceof ClassRef) v = this.classObj(v.t);
-            S[b + (C[pc + 1] as number)] = v as Value;
-            pc += 3;
-            continue;
-          }
-          case OP.LDI:
+          case 1 /* LDK */:
+            {
+              let v = K[C[pc + 2] as number];
+              if (v instanceof ClassRef) v = this.classObj(v.t);
+              S[b + (C[pc + 1] as number)] = v as Value;
+              pc += 3;
+              continue;
+            }
+          case 2 /* LDI */:
             S[b + (C[pc + 1] as number)] = C[pc + 2] as number;
             pc += 3;
             continue;
-          case OP.IADD:
+          case 3 /* IADD */:
             S[b + (C[pc + 1] as number)] =
               ((S[b + (C[pc + 2] as number)] as number) +
                 (S[b + (C[pc + 3] as number)] as number)) |
               0;
             pc += 4;
             continue;
-          case OP.ISUB:
+          case 4 /* ISUB */:
             S[b + (C[pc + 1] as number)] =
               ((S[b + (C[pc + 2] as number)] as number) -
                 (S[b + (C[pc + 3] as number)] as number)) |
               0;
             pc += 4;
             continue;
-          case OP.IMUL:
+          case 5 /* IMUL */:
             S[b + (C[pc + 1] as number)] = Math.imul(
               S[b + (C[pc + 2] as number)] as number,
               S[b + (C[pc + 3] as number)] as number,
             );
             pc += 4;
             continue;
-          case OP.IDIV:
-          case OP.IREM: {
-            const y = S[b + (C[pc + 3] as number)] as number;
-            if (y === 0) {
-              fat[sp] = at;
-              this.sp = sp;
-              throw new JavaThrow("java.lang.ArithmeticException", "/ by zero");
+          case 6 /* IDIV */:
+          case 7 /* IREM */:
+            {
+              const y = S[b + (C[pc + 3] as number)] as number;
+              if (y === 0) {
+                fat[sp] = at;
+                this.sp = sp;
+                throw new JavaThrow("java.lang.ArithmeticException", "/ by zero");
+              }
+              const x = S[b + (C[pc + 2] as number)] as number;
+              S[b + (C[pc + 1] as number)] = C[pc] === OP.IDIV ? (x / y) | 0 : (x % y) | 0;
+              pc += 4;
+              continue;
             }
-            const x = S[b + (C[pc + 2] as number)] as number;
-            S[b + (C[pc + 1] as number)] = C[pc] === OP.IDIV ? (x / y) | 0 : (x % y) | 0;
-            pc += 4;
-            continue;
-          }
-          case OP.IAND:
+          case 8 /* IAND */:
             S[b + (C[pc + 1] as number)] =
               (S[b + (C[pc + 2] as number)] as number) & (S[b + (C[pc + 3] as number)] as number);
             pc += 4;
             continue;
-          case OP.IOR:
+          case 9 /* IOR */:
             S[b + (C[pc + 1] as number)] =
               (S[b + (C[pc + 2] as number)] as number) | (S[b + (C[pc + 3] as number)] as number);
             pc += 4;
             continue;
-          case OP.IXOR:
+          case 10 /* IXOR */:
             S[b + (C[pc + 1] as number)] =
               (S[b + (C[pc + 2] as number)] as number) ^ (S[b + (C[pc + 3] as number)] as number);
             pc += 4;
             continue;
-          case OP.ISHL:
+          case 11 /* ISHL */:
             S[b + (C[pc + 1] as number)] =
               (S[b + (C[pc + 2] as number)] as number) << (S[b + (C[pc + 3] as number)] as number);
             pc += 4;
             continue;
-          case OP.ISHR:
+          case 12 /* ISHR */:
             S[b + (C[pc + 1] as number)] =
               (S[b + (C[pc + 2] as number)] as number) >> (S[b + (C[pc + 3] as number)] as number);
             pc += 4;
             continue;
-          case OP.IUSHR:
+          case 13 /* IUSHR */:
             S[b + (C[pc + 1] as number)] =
               ((S[b + (C[pc + 2] as number)] as number) >>>
                 (S[b + (C[pc + 3] as number)] as number)) |
               0;
             pc += 4;
             continue;
-          case OP.INEG:
+          case 14 /* INEG */:
             S[b + (C[pc + 1] as number)] = -(S[b + (C[pc + 2] as number)] as number) | 0;
             pc += 3;
             continue;
-          case OP.INOT:
+          case 15 /* INOT */:
             S[b + (C[pc + 1] as number)] = ~(S[b + (C[pc + 2] as number)] as number);
             pc += 3;
             continue;
-          case OP.IADDI:
+          case 16 /* IADDI */:
             S[b + (C[pc + 1] as number)] =
               ((S[b + (C[pc + 2] as number)] as number) + (C[pc + 3] as number)) | 0;
             pc += 4;
             continue;
-          case OP.LADD:
+          case 17 /* LADD */:
             S[b + (C[pc + 1] as number)] = ladd(
               S[b + (C[pc + 2] as number)] as Long,
               S[b + (C[pc + 3] as number)] as Long,
             );
             pc += 4;
             continue;
-          case OP.LSUB:
+          case 18 /* LSUB */:
             S[b + (C[pc + 1] as number)] = lsub(
               S[b + (C[pc + 2] as number)] as Long,
               S[b + (C[pc + 3] as number)] as Long,
             );
             pc += 4;
             continue;
-          case OP.LMUL:
+          case 19 /* LMUL */:
             S[b + (C[pc + 1] as number)] = lmul(
               S[b + (C[pc + 2] as number)] as Long,
               S[b + (C[pc + 3] as number)] as Long,
             );
             pc += 4;
             continue;
-          case OP.LDIV:
-          case OP.LREM: {
-            const y = S[b + (C[pc + 3] as number)] as Long;
-            if (y === 0) {
-              fat[sp] = at;
-              this.sp = sp;
-              throw new JavaThrow("java.lang.ArithmeticException", "/ by zero");
+          case 20 /* LDIV */:
+          case 21 /* LREM */:
+            {
+              const y = S[b + (C[pc + 3] as number)] as Long;
+              if (y === 0) {
+                fat[sp] = at;
+                this.sp = sp;
+                throw new JavaThrow("java.lang.ArithmeticException", "/ by zero");
+              }
+              const x = S[b + (C[pc + 2] as number)] as Long;
+              S[b + (C[pc + 1] as number)] = C[pc] === OP.LDIV ? ldiv(x, y) : lrem(x, y);
+              pc += 4;
+              continue;
             }
-            const x = S[b + (C[pc + 2] as number)] as Long;
-            S[b + (C[pc + 1] as number)] = C[pc] === OP.LDIV ? ldiv(x, y) : lrem(x, y);
-            pc += 4;
-            continue;
-          }
-          case OP.LAND:
-          case OP.LOR:
-          case OP.LXOR: {
-            const o = C[pc];
-            S[b + (C[pc + 1] as number)] = lbit(
-              o === OP.LAND ? "&" : o === OP.LOR ? "|" : "^",
-              S[b + (C[pc + 2] as number)] as Long,
-              S[b + (C[pc + 3] as number)] as Long,
-            );
-            pc += 4;
-            continue;
-          }
-          case OP.LSHL:
+          case 22 /* LAND */:
+          case 23 /* LOR */:
+          case 24 /* LXOR */:
+            {
+              const o = C[pc];
+              S[b + (C[pc + 1] as number)] = lbit(
+                o === OP.LAND ? "&" : o === OP.LOR ? "|" : "^",
+                S[b + (C[pc + 2] as number)] as Long,
+                S[b + (C[pc + 3] as number)] as Long,
+              );
+              pc += 4;
+              continue;
+            }
+          case 25 /* LSHL */:
             S[b + (C[pc + 1] as number)] = lshl(
               S[b + (C[pc + 2] as number)] as Long,
               S[b + (C[pc + 3] as number)] as number,
             );
             pc += 4;
             continue;
-          case OP.LSHR:
+          case 26 /* LSHR */:
             S[b + (C[pc + 1] as number)] = lshr(
               S[b + (C[pc + 2] as number)] as Long,
               S[b + (C[pc + 3] as number)] as number,
             );
             pc += 4;
             continue;
-          case OP.LUSHR:
+          case 27 /* LUSHR */:
             S[b + (C[pc + 1] as number)] = lushr(
               S[b + (C[pc + 2] as number)] as Long,
               S[b + (C[pc + 3] as number)] as number,
             );
             pc += 4;
             continue;
-          case OP.LNEG:
+          case 28 /* LNEG */:
             S[b + (C[pc + 1] as number)] = lsub(0, S[b + (C[pc + 2] as number)] as Long);
             pc += 3;
             continue;
-          case OP.LNOT:
+          case 29 /* LNOT */:
             S[b + (C[pc + 1] as number)] = lsub(-1, S[b + (C[pc + 2] as number)] as Long);
             pc += 3;
             continue;
-          case OP.DADD:
+          case 30 /* DADD */:
             S[b + (C[pc + 1] as number)] =
               (S[b + (C[pc + 2] as number)] as number) + (S[b + (C[pc + 3] as number)] as number);
             pc += 4;
             continue;
-          case OP.DSUB:
+          case 31 /* DSUB */:
             S[b + (C[pc + 1] as number)] =
               (S[b + (C[pc + 2] as number)] as number) - (S[b + (C[pc + 3] as number)] as number);
             pc += 4;
             continue;
-          case OP.DMUL:
+          case 32 /* DMUL */:
             S[b + (C[pc + 1] as number)] =
               (S[b + (C[pc + 2] as number)] as number) * (S[b + (C[pc + 3] as number)] as number);
             pc += 4;
             continue;
-          case OP.DDIV:
+          case 33 /* DDIV */:
             S[b + (C[pc + 1] as number)] =
               (S[b + (C[pc + 2] as number)] as number) / (S[b + (C[pc + 3] as number)] as number);
             pc += 4;
             continue;
-          case OP.DREM:
+          case 34 /* DREM */:
             S[b + (C[pc + 1] as number)] =
               (S[b + (C[pc + 2] as number)] as number) % (S[b + (C[pc + 3] as number)] as number);
             pc += 4;
             continue;
-          case OP.DNEG:
+          case 35 /* DNEG */:
             S[b + (C[pc + 1] as number)] = -(S[b + (C[pc + 2] as number)] as number);
             pc += 3;
             continue;
-          case OP.FADD:
+          case 36 /* FADD */:
             S[b + (C[pc + 1] as number)] = Math.fround(
               (S[b + (C[pc + 2] as number)] as number) + (S[b + (C[pc + 3] as number)] as number),
             );
             pc += 4;
             continue;
-          case OP.FSUB:
+          case 37 /* FSUB */:
             S[b + (C[pc + 1] as number)] = Math.fround(
               (S[b + (C[pc + 2] as number)] as number) - (S[b + (C[pc + 3] as number)] as number),
             );
             pc += 4;
             continue;
-          case OP.FMUL:
+          case 38 /* FMUL */:
             S[b + (C[pc + 1] as number)] = Math.fround(
               (S[b + (C[pc + 2] as number)] as number) * (S[b + (C[pc + 3] as number)] as number),
             );
             pc += 4;
             continue;
-          case OP.FDIV:
+          case 39 /* FDIV */:
             S[b + (C[pc + 1] as number)] = Math.fround(
               (S[b + (C[pc + 2] as number)] as number) / (S[b + (C[pc + 3] as number)] as number),
             );
             pc += 4;
             continue;
-          case OP.FREM:
+          case 40 /* FREM */:
             S[b + (C[pc + 1] as number)] = Math.fround(
               (S[b + (C[pc + 2] as number)] as number) % (S[b + (C[pc + 3] as number)] as number),
             );
             pc += 4;
             continue;
-          case OP.BAND:
+          case 41 /* BAND */:
             S[b + (C[pc + 1] as number)] =
               S[b + (C[pc + 2] as number)] === true && S[b + (C[pc + 3] as number)] === true;
             pc += 4;
             continue;
-          case OP.BOR:
+          case 42 /* BOR */:
             S[b + (C[pc + 1] as number)] =
               S[b + (C[pc + 2] as number)] === true || S[b + (C[pc + 3] as number)] === true;
             pc += 4;
             continue;
-          case OP.BXOR:
+          case 43 /* BXOR */:
             S[b + (C[pc + 1] as number)] =
               S[b + (C[pc + 2] as number)] !== S[b + (C[pc + 3] as number)];
             pc += 4;
             continue;
-          case OP.BNOT:
+          case 44 /* BNOT */:
             S[b + (C[pc + 1] as number)] = S[b + (C[pc + 2] as number)] !== true;
             pc += 3;
             continue;
-          case OP.I2B:
+          case 45 /* I2B */:
             S[b + (C[pc + 1] as number)] = ((S[b + (C[pc + 2] as number)] as number) << 24) >> 24;
             pc += 3;
             continue;
-          case OP.I2S:
+          case 46 /* I2S */:
             S[b + (C[pc + 1] as number)] = ((S[b + (C[pc + 2] as number)] as number) << 16) >> 16;
             pc += 3;
             continue;
-          case OP.I2C:
+          case 47 /* I2C */:
             S[b + (C[pc + 1] as number)] = (S[b + (C[pc + 2] as number)] as number) & 0xffff;
             pc += 3;
             continue;
-          case OP.L2I:
+          case 48 /* L2I */:
             S[b + (C[pc + 1] as number)] = l2i(S[b + (C[pc + 2] as number)] as Long);
             pc += 3;
             continue;
-          case OP.D2I:
+          case 49 /* D2I */:
             S[b + (C[pc + 1] as number)] = d2i(S[b + (C[pc + 2] as number)] as number);
             pc += 3;
             continue;
-          case OP.D2L:
+          case 50 /* D2L */:
             S[b + (C[pc + 1] as number)] = d2l(S[b + (C[pc + 2] as number)] as number);
             pc += 3;
             continue;
-          case OP.L2D:
+          case 51 /* L2D */:
             S[b + (C[pc + 1] as number)] = Number(S[b + (C[pc + 2] as number)]);
             pc += 3;
             continue;
-          case OP.D2F:
+          case 52 /* D2F */:
             S[b + (C[pc + 1] as number)] = Math.fround(S[b + (C[pc + 2] as number)] as number);
             pc += 3;
             continue;
-          case OP.L2F:
+          case 53 /* L2F */:
             S[b + (C[pc + 1] as number)] = l2f(S[b + (C[pc + 2] as number)] as Long);
             pc += 3;
             continue;
-          case OP.LT:
+          case 54 /* LT */:
             S[b + (C[pc + 1] as number)] =
               (S[b + (C[pc + 2] as number)] as number) < (S[b + (C[pc + 3] as number)] as number);
             pc += 4;
             continue;
-          case OP.LE:
+          case 55 /* LE */:
             S[b + (C[pc + 1] as number)] =
               (S[b + (C[pc + 2] as number)] as number) <= (S[b + (C[pc + 3] as number)] as number);
             pc += 4;
             continue;
-          case OP.GT:
+          case 56 /* GT */:
             S[b + (C[pc + 1] as number)] =
               (S[b + (C[pc + 2] as number)] as number) > (S[b + (C[pc + 3] as number)] as number);
             pc += 4;
             continue;
-          case OP.GE:
+          case 57 /* GE */:
             S[b + (C[pc + 1] as number)] =
               (S[b + (C[pc + 2] as number)] as number) >= (S[b + (C[pc + 3] as number)] as number);
             pc += 4;
             continue;
-          case OP.EQ:
+          case 58 /* EQ */:
             S[b + (C[pc + 1] as number)] =
               S[b + (C[pc + 2] as number)] === S[b + (C[pc + 3] as number)];
             pc += 4;
             continue;
-          case OP.NE:
+          case 59 /* NE */:
             S[b + (C[pc + 1] as number)] =
               S[b + (C[pc + 2] as number)] !== S[b + (C[pc + 3] as number)];
             pc += 4;
             continue;
-          case OP.JMP:
+          case 60 /* JMP */:
             pc = C[pc + 1] as number;
             continue;
-          case OP.LOOP:
+          case 61 /* LOOP */:
             pc = C[pc + 1] as number;
             if (--fuel <= 0) {
               fnext[sp] = pc;
@@ -748,254 +756,264 @@ export class VM {
               return false;
             }
             continue;
-          case OP.JT:
+          case 62 /* JT */:
             pc = S[b + (C[pc + 1] as number)] === true ? (C[pc + 2] as number) : pc + 3;
             continue;
-          case OP.JF:
+          case 63 /* JF */:
             pc = S[b + (C[pc + 1] as number)] === true ? pc + 3 : (C[pc + 2] as number);
             continue;
-          case OP.JNULL:
+          case 64 /* JNULL */:
             pc = S[b + (C[pc + 1] as number)] === null ? (C[pc + 2] as number) : pc + 3;
             continue;
-          case OP.JNNULL:
+          case 65 /* JNNULL */:
             pc = S[b + (C[pc + 1] as number)] === null ? pc + 3 : (C[pc + 2] as number);
             continue;
-          case OP.JLT:
+          case 66 /* JLT */:
             pc =
               (S[b + (C[pc + 1] as number)] as number) < (S[b + (C[pc + 2] as number)] as number)
                 ? (C[pc + 3] as number)
                 : pc + 4;
             continue;
-          case OP.JLE:
+          case 67 /* JLE */:
             pc =
               (S[b + (C[pc + 1] as number)] as number) <= (S[b + (C[pc + 2] as number)] as number)
                 ? (C[pc + 3] as number)
                 : pc + 4;
             continue;
-          case OP.JGT:
+          case 68 /* JGT */:
             pc =
               (S[b + (C[pc + 1] as number)] as number) > (S[b + (C[pc + 2] as number)] as number)
                 ? (C[pc + 3] as number)
                 : pc + 4;
             continue;
-          case OP.JGE:
+          case 69 /* JGE */:
             pc =
               (S[b + (C[pc + 1] as number)] as number) >= (S[b + (C[pc + 2] as number)] as number)
                 ? (C[pc + 3] as number)
                 : pc + 4;
             continue;
-          case OP.JEQ:
+          case 70 /* JEQ */:
             pc =
               S[b + (C[pc + 1] as number)] === S[b + (C[pc + 2] as number)]
                 ? (C[pc + 3] as number)
                 : pc + 4;
             continue;
-          case OP.JNE:
+          case 71 /* JNE */:
             pc =
               S[b + (C[pc + 1] as number)] !== S[b + (C[pc + 2] as number)]
                 ? (C[pc + 3] as number)
                 : pc + 4;
             continue;
-          case OP.JNLT:
+          case 72 /* JNLT */:
             pc =
               (S[b + (C[pc + 1] as number)] as number) < (S[b + (C[pc + 2] as number)] as number)
                 ? pc + 4
                 : (C[pc + 3] as number);
             continue;
-          case OP.JNLE:
+          case 73 /* JNLE */:
             pc =
               (S[b + (C[pc + 1] as number)] as number) <= (S[b + (C[pc + 2] as number)] as number)
                 ? pc + 4
                 : (C[pc + 3] as number);
             continue;
-          case OP.JNGT:
+          case 74 /* JNGT */:
             pc =
               (S[b + (C[pc + 1] as number)] as number) > (S[b + (C[pc + 2] as number)] as number)
                 ? pc + 4
                 : (C[pc + 3] as number);
             continue;
-          case OP.JNGE:
+          case 75 /* JNGE */:
             pc =
               (S[b + (C[pc + 1] as number)] as number) >= (S[b + (C[pc + 2] as number)] as number)
                 ? pc + 4
                 : (C[pc + 3] as number);
             continue;
-          case OP.JLTI:
+          case 76 /* JLTI */:
             pc =
               (S[b + (C[pc + 1] as number)] as number) < (C[pc + 2] as number)
                 ? (C[pc + 3] as number)
                 : pc + 4;
             continue;
-          case OP.JLEI:
+          case 77 /* JLEI */:
             pc =
               (S[b + (C[pc + 1] as number)] as number) <= (C[pc + 2] as number)
                 ? (C[pc + 3] as number)
                 : pc + 4;
             continue;
-          case OP.JGTI:
+          case 78 /* JGTI */:
             pc =
               (S[b + (C[pc + 1] as number)] as number) > (C[pc + 2] as number)
                 ? (C[pc + 3] as number)
                 : pc + 4;
             continue;
-          case OP.JGEI:
+          case 79 /* JGEI */:
             pc =
               (S[b + (C[pc + 1] as number)] as number) >= (C[pc + 2] as number)
                 ? (C[pc + 3] as number)
                 : pc + 4;
             continue;
-          case OP.JEQI:
+          case 80 /* JEQI */:
             pc = S[b + (C[pc + 1] as number)] === C[pc + 2] ? (C[pc + 3] as number) : pc + 4;
             continue;
-          case OP.JNEI:
+          case 81 /* JNEI */:
             pc = S[b + (C[pc + 1] as number)] !== C[pc + 2] ? (C[pc + 3] as number) : pc + 4;
             continue;
-          case OP.GETF: {
-            const o = S[b + (C[pc + 2] as number)] as Obj | null;
-            if (o === null) {
-              fat[sp] = at;
-              this.sp = sp;
-              throw this.npe(code, at);
-            }
-            S[b + (C[pc + 1] as number)] = o.f[C[pc + 3] as number] as Value;
-            pc += 4;
-            continue;
-          }
-          case OP.PUTF: {
-            const o = S[b + (C[pc + 1] as number)] as Obj | null;
-            if (o === null) {
-              fat[sp] = at;
-              this.sp = sp;
-              throw this.npe(code, at);
-            }
-            o.f[C[pc + 2] as number] = S[b + (C[pc + 3] as number)] as Value;
-            pc += 4;
-            continue;
-          }
-          case OP.GETS: {
-            const r = K[C[pc + 2] as number] as StaticRef;
-            const k = r.cls.layout as Rt;
-            if (k.epoch !== epoch) {
-              fat[sp] = at;
-              fnext[sp] = at;
-              this.sp = sp;
-              this.initClass(r.cls);
-              if (this.sp !== sp) {
-                throw REENTER;
+          case 82 /* GETF */:
+            {
+              const o = S[b + (C[pc + 2] as number)] as Obj | null;
+              if (o === null) {
+                fat[sp] = at;
+                this.sp = sp;
+                throw this.npe(code, at);
               }
+              S[b + (C[pc + 1] as number)] = o.f[C[pc + 3] as number] as Value;
+              pc += 4;
+              continue;
             }
-            S[b + (C[pc + 1] as number)] = k.statics[r.idx] as Value;
-            pc += 3;
-            continue;
-          }
-          case OP.PUTS: {
-            const r = K[C[pc + 1] as number] as StaticRef;
-            const k = r.cls.layout as Rt;
-            if (k.epoch !== epoch) {
-              fat[sp] = at;
-              fnext[sp] = at;
-              this.sp = sp;
-              this.initClass(r.cls);
-              if (this.sp !== sp) {
-                throw REENTER;
+          case 83 /* PUTF */:
+            {
+              const o = S[b + (C[pc + 1] as number)] as Obj | null;
+              if (o === null) {
+                fat[sp] = at;
+                this.sp = sp;
+                throw this.npe(code, at);
               }
+              o.f[C[pc + 2] as number] = S[b + (C[pc + 3] as number)] as Value;
+              pc += 4;
+              continue;
             }
-            k.statics[r.idx] = S[b + (C[pc + 2] as number)] as Value;
-            pc += 3;
-            continue;
-          }
-          case OP.ALOAD: {
-            const o = S[b + (C[pc + 2] as number)] as Arr | null;
-            const i = S[b + (C[pc + 3] as number)] as number;
-            if (o === null) {
-              fat[sp] = at;
-              this.sp = sp;
-              throw this.npe(code, at);
-            }
-            const a = o.a;
-            if (i < 0 || i >= a.length) {
-              fat[sp] = at;
-              this.sp = sp;
-              throw outOfBounds(i, a.length);
-            }
-            S[b + (C[pc + 1] as number)] = a[i] as Value;
-            pc += 4;
-            continue;
-          }
-          case OP.ASTORE:
-          case OP.ASTORER: {
-            const o = S[b + (C[pc + 1] as number)] as Arr | null;
-            const i = S[b + (C[pc + 2] as number)] as number;
-            const v = S[b + (C[pc + 3] as number)] as Value;
-            if (o === null) {
-              fat[sp] = at;
-              this.sp = sp;
-              throw this.npe(code, at);
-            }
-            const a = o.a as Value[];
-            if (i < 0 || i >= a.length) {
-              fat[sp] = at;
-              this.sp = sp;
-              throw outOfBounds(i, a.length);
-            }
-            if (C[pc] === OP.ASTORER && v !== null && !instOf(v, o.t)) {
-              fat[sp] = at;
-              this.sp = sp;
-              throw new JavaThrow("java.lang.ArrayStoreException", typeName(typeOf(v as Ref)));
-            }
-            a[i] = v;
-            pc += 4;
-            continue;
-          }
-          case OP.ALEN: {
-            const o = S[b + (C[pc + 2] as number)] as Arr | null;
-            if (o === null) {
-              fat[sp] = at;
-              this.sp = sp;
-              throw this.npe(code, at);
-            }
-            S[b + (C[pc + 1] as number)] = o.a.length;
-            pc += 3;
-            continue;
-          }
-          case OP.NEW: {
-            const c = K[C[pc + 2] as number] as ClassSym;
-            const k = rt(c);
-            if (k.epoch !== epoch) {
-              fat[sp] = at;
-              fnext[sp] = at;
-              this.sp = sp;
-              this.initClass(c);
-              if (this.sp !== sp) {
-                throw REENTER;
+          case 84 /* GETS */:
+            {
+              const r = K[C[pc + 2] as number] as StaticRef;
+              const k = r.cls.layout as Rt;
+              if (k.epoch !== epoch) {
+                fat[sp] = at;
+                fnext[sp] = at;
+                this.sp = sp;
+                this.initClass(r.cls);
+                if (this.sp !== sp) {
+                  throw REENTER;
+                }
               }
+              S[b + (C[pc + 1] as number)] = k.statics[r.idx] as Value;
+              pc += 3;
+              continue;
             }
-            if (++this.objects > MAX_OBJECTS) throw new LimitSignal("memoria");
-            S[b + (C[pc + 1] as number)] = new Obj(c, k.defaults.slice());
-            pc += 3;
-            continue;
-          }
-          case OP.NEWARR: {
-            const n = S[b + (C[pc + 2] as number)] as number;
-            fat[sp] = at;
-            this.sp = sp;
-            S[b + (C[pc + 1] as number)] = this.newArray(K[C[pc + 3] as number] as Type, n);
-            pc += 4;
-            continue;
-          }
-          case OP.MULTI: {
-            const n = C[pc + 3] as number;
-            const dims: number[] = [];
-            for (let i = 0; i < n; i++) dims.push(S[b + (C[pc + 2] as number) + i] as number);
-            fat[sp] = at;
-            this.sp = sp;
-            for (const d of dims)
-              if (d < 0) throw new JavaThrow("java.lang.NegativeArraySizeException", String(d));
-            S[b + (C[pc + 1] as number)] = this.multi(K[C[pc + 4] as number] as Type, dims, 0);
-            pc += 5;
-            continue;
-          }
-          case OP.RETV:
+          case 85 /* PUTS */:
+            {
+              const r = K[C[pc + 1] as number] as StaticRef;
+              const k = r.cls.layout as Rt;
+              if (k.epoch !== epoch) {
+                fat[sp] = at;
+                fnext[sp] = at;
+                this.sp = sp;
+                this.initClass(r.cls);
+                if (this.sp !== sp) {
+                  throw REENTER;
+                }
+              }
+              k.statics[r.idx] = S[b + (C[pc + 2] as number)] as Value;
+              pc += 3;
+              continue;
+            }
+          case 86 /* ALOAD */:
+            {
+              const o = S[b + (C[pc + 2] as number)] as Arr | null;
+              const i = S[b + (C[pc + 3] as number)] as number;
+              if (o === null) {
+                fat[sp] = at;
+                this.sp = sp;
+                throw this.npe(code, at);
+              }
+              const a = o.a;
+              if (i < 0 || i >= a.length) {
+                fat[sp] = at;
+                this.sp = sp;
+                throw outOfBounds(i, a.length);
+              }
+              S[b + (C[pc + 1] as number)] = a[i] as Value;
+              pc += 4;
+              continue;
+            }
+          case 87 /* ASTORE */:
+          case 109 /* ASTORER */:
+            {
+              const o = S[b + (C[pc + 1] as number)] as Arr | null;
+              const i = S[b + (C[pc + 2] as number)] as number;
+              const v = S[b + (C[pc + 3] as number)] as Value;
+              if (o === null) {
+                fat[sp] = at;
+                this.sp = sp;
+                throw this.npe(code, at);
+              }
+              const a = o.a as Value[];
+              if (i < 0 || i >= a.length) {
+                fat[sp] = at;
+                this.sp = sp;
+                throw outOfBounds(i, a.length);
+              }
+              if (C[pc] === OP.ASTORER && v !== null && !instOf(v, o.t)) {
+                fat[sp] = at;
+                this.sp = sp;
+                throw new JavaThrow("java.lang.ArrayStoreException", typeName(typeOf(v as Ref)));
+              }
+              a[i] = v;
+              pc += 4;
+              continue;
+            }
+          case 88 /* ALEN */:
+            {
+              const o = S[b + (C[pc + 2] as number)] as Arr | null;
+              if (o === null) {
+                fat[sp] = at;
+                this.sp = sp;
+                throw this.npe(code, at);
+              }
+              S[b + (C[pc + 1] as number)] = o.a.length;
+              pc += 3;
+              continue;
+            }
+          case 89 /* NEW */:
+            {
+              const c = K[C[pc + 2] as number] as ClassSym;
+              const k = rt(c);
+              if (k.epoch !== epoch) {
+                fat[sp] = at;
+                fnext[sp] = at;
+                this.sp = sp;
+                this.initClass(c);
+                if (this.sp !== sp) {
+                  throw REENTER;
+                }
+              }
+              if (++this.objects > MAX_OBJECTS) throw new LimitSignal("memoria");
+              S[b + (C[pc + 1] as number)] = new Obj(c, k.defaults.slice());
+              pc += 3;
+              continue;
+            }
+          case 90 /* NEWARR */:
+            {
+              const n = S[b + (C[pc + 2] as number)] as number;
+              fat[sp] = at;
+              this.sp = sp;
+              S[b + (C[pc + 1] as number)] = this.newArray(K[C[pc + 3] as number] as Type, n);
+              pc += 4;
+              continue;
+            }
+          case 91 /* MULTI */:
+            {
+              const n = C[pc + 3] as number;
+              const dims: number[] = [];
+              for (let i = 0; i < n; i++) dims.push(S[b + (C[pc + 2] as number) + i] as number);
+              fat[sp] = at;
+              this.sp = sp;
+              for (const d of dims)
+                if (d < 0) throw new JavaThrow("java.lang.NegativeArraySizeException", String(d));
+              S[b + (C[pc + 1] as number)] = this.multi(K[C[pc + 4] as number] as Type, dims, 0);
+              pc += 5;
+              continue;
+            }
+          case 96 /* RETV */:
             sp--;
             if (sp < 0) {
               this.sp = sp;
@@ -1008,128 +1026,139 @@ export class VM {
             b = fbase[sp] as number;
             pc = fnext[sp] as number;
             continue;
-          case OP.RET: {
-            const v = S[b + (C[pc + 1] as number)] as Value;
-            dst = fdst[sp] as number;
-            sp--;
-            if (sp < 0) {
-              this.result = v;
-              this.sp = sp;
-              this.fuel = fuel;
-              return true;
+          case 95 /* RET */:
+            {
+              const v = S[b + (C[pc + 1] as number)] as Value;
+              dst = fdst[sp] as number;
+              sp--;
+              if (sp < 0) {
+                this.result = v;
+                this.sp = sp;
+                this.fuel = fuel;
+                return true;
+              }
+              code = fcode[sp] as Code;
+              C = code.code;
+              K = code.k;
+              b = fbase[sp] as number;
+              pc = fnext[sp] as number;
+              S[b + dst] = v;
+              continue;
             }
-            code = fcode[sp] as Code;
-            C = code.code;
-            K = code.k;
-            b = fbase[sp] as number;
-            pc = fnext[sp] as number;
-            S[b + dst] = v;
-            continue;
-          }
-          case OP.THROW: {
-            const v = S[b + (C[pc + 1] as number)] as Obj | null;
-            fat[sp] = at;
-            this.sp = sp;
-            if (v === null) throw this.npe(code, at);
-            throw new JavaThrow("", null, v);
-          }
-          case OP.CAST: {
-            const v = S[b + (C[pc + 2] as number)] as Value;
-            const t = K[C[pc + 3] as number] as Type;
-            if (
-              v !== null &&
-              (t.tag !== "class" || (v as Ref).c !== t.sym || v instanceof Arr) &&
-              !instOf(v, t)
-            ) {
+          case 97 /* THROW */:
+            {
+              const v = S[b + (C[pc + 1] as number)] as Obj | null;
               fat[sp] = at;
               this.sp = sp;
-              throw new JavaThrow("java.lang.ClassCastException", castMessage(typeOf(v as Ref), t));
+              if (v === null) throw this.npe(code, at);
+              throw new JavaThrow("", null, v);
             }
-            S[b + (C[pc + 1] as number)] = v;
-            pc += 4;
-            continue;
-          }
-          case OP.INSTOF:
+          case 98 /* CAST */:
+            {
+              const v = S[b + (C[pc + 2] as number)] as Value;
+              const t = K[C[pc + 3] as number] as Type;
+              if (
+                v !== null &&
+                (t.tag !== "class" || (v as Ref).c !== t.sym || v instanceof Arr) &&
+                !instOf(v, t)
+              ) {
+                fat[sp] = at;
+                this.sp = sp;
+                throw new JavaThrow(
+                  "java.lang.ClassCastException",
+                  castMessage(typeOf(v as Ref), t),
+                );
+              }
+              S[b + (C[pc + 1] as number)] = v;
+              pc += 4;
+              continue;
+            }
+          case 99 /* INSTOF */:
             S[b + (C[pc + 1] as number)] = instOf(
               S[b + (C[pc + 2] as number)] as Value,
               K[C[pc + 3] as number] as Type,
             );
             pc += 4;
             continue;
-          case OP.BOX:
+          case 100 /* BOX */:
             S[b + (C[pc + 1] as number)] = box(
               K[C[pc + 3] as number] as ClassSym,
               S[b + (C[pc + 2] as number)] as number,
             );
             pc += 4;
             continue;
-          case OP.UNBOX: {
-            const v = S[b + (C[pc + 2] as number)] as Box | null;
-            if (v === null) {
-              fat[sp] = at;
-              this.sp = sp;
-              throw this.npe(code, at);
-            }
-            S[b + (C[pc + 1] as number)] = v.v;
-            pc += 3;
-            continue;
-          }
-          case OP.CONCAT: {
-            const spec = K[C[pc + 3] as number] as (string | number)[];
-            let r = b + (C[pc + 2] as number);
-            let s = "";
-            for (const p of spec) {
-              if (typeof p === "string") s += p;
-              else {
-                const v = S[r++] as Value;
-                if (p === 0) s += v === null ? "null" : (v as JStr).s;
-                else if (p === 1) s += String(v);
-                else if (p === 2) s += String.fromCharCode(v as number);
-                else if (p === 3) s += doubleText(v as number);
-                else s += floatText(v as number);
+          case 101 /* UNBOX */:
+            {
+              const v = S[b + (C[pc + 2] as number)] as Box | null;
+              if (v === null) {
+                fat[sp] = at;
+                this.sp = sp;
+                throw this.npe(code, at);
               }
-            }
-            fat[sp] = at;
-            this.sp = sp;
-            if (s.length > 100_000_000) throw new LimitSignal("memoria");
-            S[b + (C[pc + 1] as number)] = new JStr(s);
-            pc += 4;
-            continue;
-          }
-          case OP.STR: {
-            const v = S[b + (C[pc + 2] as number)] as Value;
-            dst = C[pc + 1] as number;
-            if (v === null || v instanceof JStr) {
-              S[b + dst] = v;
+              S[b + (C[pc + 1] as number)] = v.v;
               pc += 3;
               continue;
             }
-            callee = this.virtual((v as Ref).c, strObj);
-            ab = b + (C[pc + 2] as number);
-            pc += 3;
-            break;
-          }
-          case OP.LAMBDA: {
-            const p = K[C[pc + 2] as number] as LambdaProto;
-            const from = b + (C[pc + 3] as number);
-            if (++this.objects > MAX_OBJECTS) throw new LimitSignal("memoria");
-            S[b + (C[pc + 1] as number)] = new Obj(p.cls, S.slice(from, from + p.ncaps));
-            pc += 4;
-            continue;
-          }
-          case OP.SWITCH: {
-            const v = S[b + (C[pc + 1] as number)] as Value;
-            const t = K[C[pc + 2] as number] as SwitchTable;
-            const key =
-              t.kind === "int"
-                ? (v as number)
-                : t.kind === "string"
-                  ? (v as JStr).s
-                  : ((v as Obj).f[enumNameIdx()] as JStr).s;
-            pc = t.map.get(key) ?? t.def;
-            continue;
-          }
-          case OP.NPE:
+          case 102 /* CONCAT */:
+            {
+              const spec = K[C[pc + 3] as number] as (string | number)[];
+              let r = b + (C[pc + 2] as number);
+              let s = "";
+              for (const p of spec) {
+                if (typeof p === "string") s += p;
+                else {
+                  const v = S[r++] as Value;
+                  if (p === 0) s += v === null ? "null" : (v as JStr).s;
+                  else if (p === 1) s += String(v);
+                  else if (p === 2) s += String.fromCharCode(v as number);
+                  else if (p === 3) s += doubleText(v as number);
+                  else s += floatText(v as number);
+                }
+              }
+              fat[sp] = at;
+              this.sp = sp;
+              if (s.length > 100_000_000) throw new LimitSignal("memoria");
+              S[b + (C[pc + 1] as number)] = new JStr(s);
+              pc += 4;
+              continue;
+            }
+          case 103 /* STR */:
+            {
+              const v = S[b + (C[pc + 2] as number)] as Value;
+              dst = C[pc + 1] as number;
+              if (v === null || v instanceof JStr) {
+                S[b + dst] = v;
+                pc += 3;
+                continue;
+              }
+              callee = this.virtual((v as Ref).c, strObj);
+              ab = b + (C[pc + 2] as number);
+              pc += 3;
+              break;
+            }
+          case 104 /* LAMBDA */:
+            {
+              const p = K[C[pc + 2] as number] as LambdaProto;
+              const from = b + (C[pc + 3] as number);
+              if (++this.objects > MAX_OBJECTS) throw new LimitSignal("memoria");
+              S[b + (C[pc + 1] as number)] = new Obj(p.cls, S.slice(from, from + p.ncaps));
+              pc += 4;
+              continue;
+            }
+          case 105 /* SWITCH */:
+            {
+              const v = S[b + (C[pc + 1] as number)] as Value;
+              const t = K[C[pc + 2] as number] as SwitchTable;
+              const key =
+                t.kind === "int"
+                  ? (v as number)
+                  : t.kind === "string"
+                    ? (v as JStr).s
+                    : ((v as Obj).f[enumNameIdx()] as JStr).s;
+              pc = t.map.get(key) ?? t.def;
+              continue;
+            }
+          case 106 /* NPE */:
             if (S[b + (C[pc + 1] as number)] === null) {
               fat[sp] = at;
               this.sp = sp;
@@ -1137,75 +1166,79 @@ export class VM {
             }
             pc += 2;
             continue;
-          case OP.CLONE: {
-            const v = S[b + (C[pc + 2] as number)] as Arr | null;
-            if (v === null) {
-              fat[sp] = at;
-              this.sp = sp;
-              throw this.npe(code, at);
+          case 107 /* CLONE */:
+            {
+              const v = S[b + (C[pc + 2] as number)] as Arr | null;
+              if (v === null) {
+                fat[sp] = at;
+                this.sp = sp;
+                throw this.npe(code, at);
+              }
+              this.alloc(v.a.length);
+              S[b + (C[pc + 1] as number)] = new Arr(v.t, v.a.slice());
+              pc += 3;
+              continue;
             }
-            this.alloc(v.a.length);
-            S[b + (C[pc + 1] as number)] = new Arr(v.t, v.a.slice());
-            pc += 3;
-            continue;
-          }
-          case OP.FAIL:
+          case 108 /* FAIL */:
             fat[sp] = at;
             this.sp = sp;
             throw new JavaThrow(K[C[pc + 1] as number] as string);
-          case OP.CALLS: {
-            const m = K[C[pc + 2] as number] as MethodSym;
-            const k = m.owner.layout as Rt | undefined;
-            if (k === undefined || k.epoch !== epoch) {
-              fat[sp] = at;
-              fnext[sp] = at;
-              this.sp = sp;
-              this.initClass(m.owner);
-              if (this.sp !== sp) {
-                throw REENTER;
-              }
-            }
-            callee = (m.code as Code | undefined) ?? codeOf(m);
-            dst = C[pc + 1] as number;
-            ab = b + (C[pc + 3] as number);
-            pc += 4;
-            break;
-          }
-          case OP.CALLD: {
-            const m = K[C[pc + 2] as number] as MethodSym;
-            dst = C[pc + 1] as number;
-            ab = b + (C[pc + 3] as number);
-            if (S[ab] === null) {
-              fat[sp] = at;
-              this.sp = sp;
-              throw this.npe(code, at);
-            }
-            callee = (m.code as Code | undefined) ?? codeOf(m);
-            pc += 4;
-            break;
-          }
-          case OP.CALLV: {
-            dst = C[pc + 1] as number;
-            ab = b + (C[pc + 3] as number);
-            const o = S[ab] as Ref | null;
-            if (o === null) {
-              fat[sp] = at;
-              this.sp = sp;
-              throw this.npe(code, at);
-            }
-            const ic = C[pc + 4] as number;
-            if (code.ic[ic] === o.c) callee = (code.icm[ic] as MethodSym).code as Code;
-            else {
+          case 92 /* CALLS */:
+            {
               const m = K[C[pc + 2] as number] as MethodSym;
-              fat[sp] = at;
-              this.sp = sp;
-              callee = this.virtual(o.c, m);
-              code.ic[ic] = o.c;
-              code.icm[ic] = callee.m;
+              const k = m.owner.layout as Rt | undefined;
+              if (k === undefined || k.epoch !== epoch) {
+                fat[sp] = at;
+                fnext[sp] = at;
+                this.sp = sp;
+                this.initClass(m.owner);
+                if (this.sp !== sp) {
+                  throw REENTER;
+                }
+              }
+              callee = (m.code as Code | undefined) ?? codeOf(m);
+              dst = C[pc + 1] as number;
+              ab = b + (C[pc + 3] as number);
+              pc += 4;
+              break;
             }
-            pc += 5;
-            break;
-          }
+          case 94 /* CALLD */:
+            {
+              const m = K[C[pc + 2] as number] as MethodSym;
+              dst = C[pc + 1] as number;
+              ab = b + (C[pc + 3] as number);
+              if (S[ab] === null) {
+                fat[sp] = at;
+                this.sp = sp;
+                throw this.npe(code, at);
+              }
+              callee = (m.code as Code | undefined) ?? codeOf(m);
+              pc += 4;
+              break;
+            }
+          case 93 /* CALLV */:
+            {
+              dst = C[pc + 1] as number;
+              ab = b + (C[pc + 3] as number);
+              const o = S[ab] as Ref | null;
+              if (o === null) {
+                fat[sp] = at;
+                this.sp = sp;
+                throw this.npe(code, at);
+              }
+              const ic = C[pc + 4] as number;
+              if (code.ic[ic] === o.c) callee = (code.icm[ic] as MethodSym).code as Code;
+              else {
+                const m = K[C[pc + 2] as number] as MethodSym;
+                fat[sp] = at;
+                this.sp = sp;
+                callee = this.virtual(o.c, m);
+                code.ic[ic] = o.c;
+                code.icm[ic] = callee.m;
+              }
+              pc += 5;
+              break;
+            }
           default:
             throw new Error(`instrução ${C[pc]} em ${code.name}`);
         }

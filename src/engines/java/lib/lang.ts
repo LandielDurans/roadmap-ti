@@ -626,6 +626,8 @@ export const LANG: Record<string, string> = {
     private PrintStream(boolean e) { $err = e; }
     static PrintStream $make(boolean e) { return new PrintStream(e); }
     private native void $w(boolean e, String s);
+    public PrintStream append(CharSequence csq, int start, int end) { return append((csq == null ? "null" : csq).subSequence(start, end)); }
+    public PrintStream append(char c) { print(c); return this; }
     public void flush() { }
     public void close() { }
     public void print(boolean b) { $w($err, String.valueOf(b)); }
@@ -634,7 +636,7 @@ export const LANG: Record<string, string> = {
     public void print(long l) { $w($err, "" + l); }
     public void print(float f) { $w($err, "" + f); }
     public void print(double d) { $w($err, "" + d); }
-    public void print(char[] s) { $w($err, String.valueOf(s)); }
+    public void print(char[] cbuf) { int n = cbuf.length; $w($err, String.valueOf(cbuf)); }
     public void print(String s) { $w($err, "" + s); }
     public void print(Object obj) { $w($err, String.valueOf(obj)); }
     public void println() { $w($err, "\n"); }
@@ -644,7 +646,7 @@ export const LANG: Record<string, string> = {
     public void println(long x) { $w($err, x + "\n"); }
     public void println(float x) { $w($err, x + "\n"); }
     public void println(double x) { $w($err, x + "\n"); }
-    public void println(char[] x) { $w($err, String.valueOf(x) + "\n"); }
+    public void println(char[] x) { print(x); println(); }
     public void println(String x) { $w($err, x + "\n"); }
     public void println(Object x) { $w($err, String.valueOf(x) + "\n"); }
     public PrintStream printf(String format, Object... args) { return format(format, args); }

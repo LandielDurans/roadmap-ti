@@ -747,6 +747,74 @@
     "id": "1714db89f3db",
     "compile": "Main.java:4: error: wrong number of type arguments; required 2\n    Map<String> m = null;\n       ^\nMain.java:5: error: type String does not take parameters\n    String<Integer> s = null;\n          ^\nMain.java:6: error: incompatible types: ArrayList<Integer> cannot be converted to List<String>\n    List<String> l = new ArrayList<Integer>();\n                     ^\nMain.java:7: error: incompatible types: ArrayList<String> cannot be converted to List<Object>\n    List<Object> o = new ArrayList<String>();\n                     ^\nMain.java:10: error: incompatible types: Object cannot be converted to int\n    int y = x.get(0);\n                 ^\n5 errors"
   },
+  "erro-clas": {
+    "id": "cd122ef391a6",
+    "compile": "Main.java:1: error: class, interface, enum, or record expected\npublic clas Main {\n       ^\nMain.java:3: error: class, interface, enum, or record expected\n}\n^\n2 errors"
+  },
+  "erro-chamada-com-tipos": {
+    "id": "446c4d95fea1",
+    "compile": "Main.java:4: error: '.class' expected\n        System.out.println(soma(int 1, int 2));\n                                    ^\nMain.java:4: error: not a statement\n        System.out.println(soma(int 1, int 2));\n                                       ^\nMain.java:4: error: ';' expected\n        System.out.println(soma(int 1, int 2));\n                                          ^\n3 errors"
+  },
+  "erro-var-fora-do-lugar": {
+    "id": "915d64b6e1bd",
+    "compile": "Main.java:2: error: 'var' is not allowed here\n    var x = 1;\n    ^\nMain.java:3: error: 'var' is not allowed here\n    static var f() { return 1; }\n           ^\nMain.java:4: error: 'var' is not allowed here\n    static void g(var a) { }\n                  ^\nMain.java:5: error: 'var' is not allowed here\n    static void h(var[] a) { }\n                     ^\nMain.java:6: error: 'var' is not allowed as an element type of an array\n    public static void main(String[] args) { var v; var n = null; var a = {1}; var[] b = new int[1]; var x = 1, y = 2; }\n                                                                               ^\nMain.java:6: error: 'var' is not allowed in a compound declaration\n    public static void main(String[] args) { var v; var n = null; var a = {1}; var[] b = new int[1]; var x = 1, y = 2; }\n                                                                                                     ^\n6 errors"
+  },
+  "erro-ponto-duplo": {
+    "id": "21c46e9e7267",
+    "compile": "Main.java:3: error: illegal '.'\n        System..out.println(\"a\");\n               ^\nMain.java:3: error: not a statement\n        System..out.println(\"a\");\n        ^\n2 errors"
+  },
+  "erro-void-sem-parenteses": {
+    "id": "33ed8181ae55",
+    "compile": "Main.java:2: error: '(' expected\n    static void soma { }\n                     ^\n1 error"
+  },
+  "erro-anotacao-errada": {
+    "id": "45265b91ce12",
+    "compile": "Main.java:2: error: cannot find symbol\nclass B extends A { @Overide void f() { } }\n                     ^\n  symbol:   class Overide\n  location: class B\n1 error"
+  },
+  "erro-case-double": {
+    "id": "86700c63a1b4",
+    "compile": "Main.java:4: error: incompatible types: possible lossy conversion from double to int\n        switch (x) { case 1.5: break; }\n                          ^\nMain.java:6: error: duplicate case label\n        switch (x) { case 1 -> { } case 1 -> { } }\n                                   ^\n2 errors"
+  },
+  "erro-throws-esquecido": {
+    "id": "79f5a23f952a",
+    "compile": "Main.java:2: error: ';' expected\n    static void f() Exception { }\n                   ^\n1 error"
+  },
+  "erro-ternario-sem-dois-pontos": {
+    "id": "3446a60f1115",
+    "compile": "Main.java:4: error: : expected\n        String s = x > 0 ? \"a\";\n                              ^\n1 error"
+  },
+  "erro-type-void": {
+    "id": "ee5c3f325cbf",
+    "compile": "Main.java:4: error: illegal start of type\n        List<void> l = null;\n             ^\n1 error"
+  },
+  "erro-duas-publicas": {
+    "id": "33f34b076b68",
+    "compile": "Main.java:2: error: class Outra is public, should be declared in a file named Outra.java\npublic class Outra { }\n       ^\n1 error"
+  },
+  "erro-object-igual-int": {
+    "id": "1bc18767ceb4",
+    "compile": "Main.java:4: error: bad operand types for binary operator '=='\n        System.out.println(o == 1);\n                             ^\n  first type:  Object\n  second type: int\n1 error"
+  },
+  "erro-heranca-de-interface": {
+    "id": "f1a749750c1a",
+    "compile": "Main.java:3: error: nome() in Base cannot implement nome() in Nomeavel\nclass Fim extends Base implements Nomeavel { }\n^\n  attempting to assign weaker access privileges; was public\nMain.java:4: error: nome() in <anonymous Main$1> cannot implement nome() in Nomeavel\npublic class Main { public static void main(String[] args) { new Nomeavel() { String nome() { return \"\"; } }; } }\n                                                                                     ^\n  attempting to assign weaker access privileges; was public\n2 errors"
+  },
+  "erro-static-de-interface": {
+    "id": "d59817fabc98",
+    "compile": "Main.java:2: error: cannot find symbol\nclass B implements A { void g() { f(); this.f(); } }\n                                  ^\n  symbol:   method f()\n  location: class B\nMain.java:2: error: cannot find symbol\nclass B implements A { void g() { f(); this.f(); } }\n                                           ^\n  symbol: method f()\nMain.java:3: error: illegal static interface method call\npublic class Main { public static void main(String[] args) { A a = new B(); a.f(); B.f(); } }\n                                                                               ^\n  the receiver expression should be replaced with the type qualifier 'A'\nMain.java:3: error: cannot find symbol\npublic class Main { public static void main(String[] args) { A a = new B(); a.f(); B.f(); } }\n                                                                                    ^\n  symbol:   method f()\n  location: class B\n4 errors"
+  },
+  "erro-modificador-invalido": {
+    "id": "28ec38a8b3a4",
+    "compile": "Main.java:6: error: modifier static not allowed here\n    static void m(static int x) { }\n                         ^\nMain.java:7: error: illegal start of expression\n    public static void main(String[] args) { public int z = 1; }\n                                             ^\nMain.java:8: error: class, interface, enum, or record expected\n}\n^\n3 errors"
+  },
+  "erro-lambda-tipo-errado": {
+    "id": "f96983571df5",
+    "compile": "Main.java:6: error: incompatible types: Consumer<Integer> cannot be converted to Consumer<? super String>\n        assina((Integer o) -> { });\n               ^\nNote: Some messages have been simplified; recompile with -Xdiags:verbose to get full output\n1 error"
+  },
+  "erro-switch-default-sobrando": {
+    "id": "5668411889ae",
+    "compile": "Main.java:7: error: switch has both an unconditional pattern and a default label\n            default -> \"nunca\";\n            ^\n1 error"
+  },
   "string-igual-igual": {
     "id": "792508f36f79",
     "stdout": "true\nfalse\ntrue\nfalse\ntrue\ntrue\ntrue\ntruetrue\nfalse\n"
@@ -859,7 +927,7 @@
     "stdout": "[] 30\n[Ana Maria]\nSÃO LUÍS\n"
   },
   "soma-ate-zero": {
-    "id": "a832c26a3e4d",
+    "id": "05aa35db3009",
     "stdout": "Soma: 12\na|b|c|\ntrue 12 false abc\n"
   },
   "converter-texto-em-numero": {
@@ -868,8 +936,8 @@
     "error": "Exception in thread \"main\" java.lang.NumberFormatException: For input string: \"dez\"\n\tat Main.main(Main.java:15)"
   },
   "vetor-maior-menor": {
-    "id": "b13a9db519ed",
-    "compile": "Main.java:15: error: incompatible types: char[][] cannot be converted to int\n        System.out.println(Arrays.toString(nomes) + new int[0].length + Arrays.toString(new boolean[2]) + Arrays.toString(new double[1]) + (int) new char[1][0]);\n                                                                                                                                                 ^\n1 error"
+    "id": "bd48bb8a7cf6",
+    "stdout": "9 5.25 0.0 1.5 [7, 1, 9, 4]\n100 true true\n[1, 7, 9, 100]2 117\n[null, null, null]0[false, false][0.0]0\n"
   },
   "busca-e-ordenacao": {
     "id": "2f8e502bd2ba",
@@ -891,5 +959,307 @@
   "metodo-sem-main": {
     "id": "a5f0a290fc2e",
     "stdout": "Oi, Ana\n42\n"
+  },
+  "formas-polimorficas": {
+    "id": "391fe2a7484c",
+    "stdout": "Circulo de área 3.14\nRetângulo: Retangulo de área 7.00\nQuadrado: Retangulo de área 16.00\n[Circulo[raio=1.0], Retangulo[l=2.0, a=3.5], Retangulo[l=4.0, a=4.0]]\ntrue true\n",
+    "error": "Exception in thread \"main\" java.lang.IllegalArgumentException: lado negativo\n\tat Retangulo.<init>(Main.java:5)\n\tat Main.main(Main.java:16)"
+  },
+  "funcionarios": {
+    "id": "6e26ce90aa54",
+    "stdout": "[Ana=3500.0, V:Bia=1150.0, V:Caio=1000.0]\n5650.0\nAna 3000.0\n"
+  },
+  "pilha-generica": {
+    "id": "10c32c2c9f23",
+    "stdout": "edcba ed\ntrue false false\n",
+    "error": "Exception in thread \"main\" java.util.NoSuchElementException: pilha vazia\n\tat Pilha.desempilha(Main.java:6)\n\tat Main.main(Main.java:36)"
+  },
+  "contagem-de-palavras": {
+    "id": "f84c95bb8e18",
+    "stdout": "{perguntou=1, tempo=4, tem=1, ao=1, quanto=1, o=2}\n{ao=1, o=2, perguntou=1, quanto=1, tem=1, tempo=4}\ntempo -> 4\no -> 2\nao -> 1\nperguntou -> 1\nquanto -> 1\ntem -> 1\n{a=[ao], o=[o, o], p=[perguntou], q=[quanto], t=[tempo, tempo, tempo, tempo, tem]}\n[tempo, o] [4, 2] false\n"
+  },
+  "agenda": {
+    "id": "22ea83c75572",
+    "stdout": "true false true\n98888-0001\nnão achei\nachei Contato[nome=Bia, fone=98888-0002]\nContato[nome=Bia, fone=98888-0002] null\n",
+    "error": "Exception in thread \"main\" java.lang.IllegalStateException: contato removido\n\tat Main.lambda$main$2(Main.java:17)\n\tat Main.main(Main.java:17)"
+  },
+  "maquina-de-estados": {
+    "id": "7487a7aaa315",
+    "stdout": "CRIADO > PAGO > ENVIADO 2 class Main$Pedido$3 class Main$Pedido\n10 -1\n{BAIXA=[café], ALTA=[backup]} [BAIXA, MEDIA][BAIXA, MEDIA, ALTA][]\nm\ncaiu\n",
+    "error": "Exception in thread \"main\" java.lang.IllegalArgumentException: No enum constant Main.Prioridade.URGENTE\n\tat Main$Prioridade.valueOf(Main.java:10)\n\tat Main.main(Main.java:27)"
+  },
+  "avaliador-selado": {
+    "id": "2b81a77b3292",
+    "stdout": "14 (2 + 3*?) Soma[a=Num[v=2], b=Mult[a=Num[v=3], b=Neg[e=Neg[e=Num[v=4]]]]]\nnulo\ninteiro 7\ninteiro grande\ntexto vazio\ntexto 3\narray 3\nexpressão 14\njava.lang.Double\njava.lang.Character\n"
+  },
+  "fila-de-atendimento": {
+    "id": "3e19fd46acfd",
+    "stdout": "5 Paciente[nome=Bia, urgencia=5, chegada=1]\nBia Duda Ana Caio Eva null\n[1, 2, 4, 5, 3]\n[0, 1, 3, 5, 2] true\n",
+    "error": "Exception in thread \"main\" java.util.NoSuchElementException\n\tat Main.main(Main.java:19)"
+  },
+  "recurso-que-fecha": {
+    "id": "4cfa981a9515",
+    "stdout": "abre a\nabre b\nusa a\nusa b\nfecha b\nfecha a\npegou erro no uso\nfinally\nabre teimosa\nusa teimosa\nfecha teimosa\nerro no uso + não fecha\nabre x\nabre ruim\nfecha x\njava.lang.IllegalStateException: não abriu\nfinally roda antes de devolver\n1 2 1\n"
+  },
+  "causa-encadeada": {
+    "id": "7ffd29ab375a",
+    "stdout": "não salvou <- disco cheio java.io.IOException\nclass java.lang.String cannot be cast to class java.lang.Integer (java.lang.String and java.lang.Integer are in module java.base of loader 'bootstrap')\njava.lang.ArrayStoreException: java.lang.Integer\njava.lang.NegativeArraySizeException: -1\nthrow null\n",
+    "error": "Exception in thread \"main\" Main$ServicoException: não salvou\n\tat Main.servico(Main.java:6)\n\tat Main.main(Main.java:18)\nCaused by: java.io.IOException: disco cheio\n\tat Main.banco(Main.java:3)\n\tat Main.servico(Main.java:5)"
+  },
+  "jogo-da-velha": {
+    "id": "bd1259cb9620",
+    "stdout": "ocupado 2,0\nO . X\nX X O\nO X .\nvencedor: [ ]\n"
+  },
+  "hanoi-fibonacci-potencia": {
+    "id": "73aa8fc965e3",
+    "stdout": "A->C\nC->B\nB->A\nA->C\n31 2880067194370816120 6765 976371285\n[abc, acb, bac, bca, cab, cba]\n9\n"
+  },
+  "biblioteca": {
+    "id": "9580e5bf082a",
+    "stdout": "Código Limpo; Java Efetivo\n{código=2, java=1, prática=2}\n[B, F, M]\n{Martin=2008, Fowler=1999, Bloch=2018}\nLivro[titulo=Refatoração, autor=Fowler, ano=1999, temas=[código]]\n",
+    "error": "Exception in thread \"main\" java.lang.UnsupportedOperationException\n\tat Main.main(Main.java:22)"
+  },
+  "imutaveis": {
+    "id": "2c1e81f6b8ca",
+    "stdout": "[1, 2, 3, 4] [1, 2, 3]\nUnsupportedOperationException null\nUnsupportedOperationException null\nUnsupportedOperationException null\nUnsupportedOperationException null\nUnsupportedOperationException null\nUnsupportedOperationException null\nUnsupportedOperationException null\nNullPointerException null\nUnsupportedOperationException null\nIllegalArgumentException duplicate key: a\nIllegalArgumentException duplicate element: 1\nNullPointerException null\n[7, 2, 3]\n"
+  },
+  "comparadores": {
+    "id": "a24fe7e34f69",
+    "stdout": "<Duda,ana,Bia,Caio>\n<Bia,Caio,Duda,ana>\n<ana,Bia,Caio,Duda>\n<ana,Caio,Bia,Duda>\n<ana,Caio,Bia>\n<ana,Caio,Bia>\n<Caio,ana,Bia>\nCaioBia\n[b, a, null]\n",
+    "error": "Exception in thread \"main\" java.lang.NullPointerException: Cannot invoke \"java.lang.Comparable.compareTo(Object)\" because \"a[runHi]\" is null\n\tat Main.main(Main.java:26)"
+  },
+  "inversao-de-dependencia": {
+    "id": "97f2aa34a492",
+    "stdout": "true false [ana@x.com:bem-vindo]\n[console] abc bem-vindo\ntrue false false\n",
+    "error": "Exception in thread \"main\" java.lang.NullPointerException: notificador\n\tat Cadastro.<init>(Main.java:7)\n\tat Main.main(Main.java:17)"
+  },
+  "estatico-e-instancia": {
+    "id": "47a78e595136",
+    "stdout": "static da Main\nmain 3\nstatic do Contador\nbloco\nconstrutor 1\nbloco\nconstrutor 2\nbloco\nconstrutor 3\ncampo\nbloco do filho 7\nfilho\n3 12\n5\nstatic do Preg\n6\n"
+  },
+  "despacho-dinamico": {
+    "id": "067d6efd5580",
+    "stdout": "B.quem B/A/A.quem A A B\nA.s B.s\nobj str obj int obj\nlong 5\nlong 5\nlong 99\ndouble 5.0\nlong 3\nobject 9\nvarargs 2\nvarargs 0\n"
+  },
+  "matrizes": {
+    "id": "eeb91473cfb8",
+    "stdout": "[[14, 32], [32, 77]]\n[[0], [1, 1], [2, 2, 2]] 3\n   1\n   1   1\n   1   2   1\n   1   3   3   1\n   1   4   6   4   1\n   1   5  10  10   5   1\n100 3 false\n[[null, x], [null, null]]null\n2\n",
+    "error": "Exception in thread \"main\" java.lang.NullPointerException: Cannot read the array length because \"nula[0]\" is null\n\tat Main.main(Main.java:26)"
+  },
+  "carrinho-de-compras": {
+    "id": "4fe819a8a869",
+    "stdout": "Livro 119.80\nCaneta 5.97\n125.77 - 12.58 = 113.19\ntrue\nfalse 0\n0.1000000000000000055511151231257827021181583404541015625\n3.3333 2.5 1E+2 100\n35 1267650600228229401496703205376\n",
+    "error": "Exception in thread \"main\" java.lang.ArithmeticException: Non-terminating decimal expansion; no exact representable decimal result.\n\tat Main.main(Main.java:19)"
+  },
+  "laco-com-iterador-proprio": {
+    "id": "24ff2cd8ec67",
+    "stdout": "10\n0;1;2;\nremove\n",
+    "error": "Exception in thread \"main\" java.util.NoSuchElementException\n\tat Main$Faixa$It.next(Main.java:7)\n\tat Main$Faixa$It.next(Main.java:7)\n\tat Main.main(Main.java:18)"
+  },
+  "observador-e-callbacks": {
+    "id": "1fe3988bf386",
+    "stdout": "1a2a2b\n16\n42\n11\ndentro\n9X4[]3\n",
+    "error": "Exception in thread \"main\" java.lang.IllegalArgumentException: operador /\n\tat Main.op(Main.java:6)\n\tat Main.main(Main.java:20)"
+  },
+  "rpn-calculadora": {
+    "id": "69495bbb1438",
+    "stdout": "3 4 + 2 * = 14\n5 1 2 + 4 * + 3 - = 14\n1 0 / -> java.lang.ArithmeticException: / by zero\n+ -> java.util.NoSuchElementException\n"
+  },
+  "lru-com-linkedhashmap": {
+    "id": "03479a56a8b9",
+    "stdout": "{c=3, a=1, d=4} false -1\n{c=3, a=11}\n{c=0}\n"
+  },
+  "labirinto-bfs": {
+    "id": "744e1af323a0",
+    "stdout": "saída em 15 passos\n  0  1  #  7  8  9 10 11\n  1  2  #  6  #  #  # 12\n  2  3  4  5  # 15 14 13\n  3  #  #  6  #  #  # 14\n  4  5  6  #  #  #  # 15\n"
+  },
+  "dijkstra": {
+    "id": "1bc99bae080c",
+    "stdout": "{A=0, B=3, C=1, D=8, E=11}\nA > C > B > D > E\n"
+  },
+  "texto-tabela": {
+    "id": "1fc51a521a91",
+    "stdout": "|Produto      |  Qtd|\n|Café         |   12|\n|Pão de queijo|    7|\n3 nome|idade|cidade\n3 Ana|30|\"São Luís\"\n3 Bia||Recife\n[Ana, Bia]\n2 4 2 1 3\n  3.1|ab      |00000042|+5|ff|z|true|1.234568e+04|1,234,567|%\n"
+  },
+  "ordem-de-hashset": {
+    "id": "806e7890c548",
+    "stdout": "[banana, uva, kiwi, maçã, figo, jaca, caju, goiaba, pera, abacaxi, amora, manga, limão]\n[16, -1, 17, 33, 1, 100, 5]\n[-1, 0, 33, 1, 100, 5, 168, 105, 42, 16, 17, 147, 84, 21, 189, 126, 63]\n[p, a, r, c, g, m, o]\n[2, 3] [1, 2, 3, 4] [1] true\n{-2.0=true, 0.1=false, 1.5=true, 100.0=null}\n{-1=y, 3=z, 5000000000=x}\n[false, true] 2112 2112 [BB, Aa, C#]\n"
+  },
+  "stream-map-filter-reduce": {
+    "id": "21b26f1c728e",
+    "stdout": "[25, 9, 1, 81]\n28 9 4.666666666666667\n<1-2-3>\n[2, 1] 6\ntrue true true Optional.empty\n[a, b, c] x\np5 5\n[5, 3, 8][1, 9, 2]\n10\n[1, 2, 4, 8, 16, 32, 64, 128] [1, 3, 9, 27]\n",
+    "error": "Exception in thread \"main\" java.lang.IllegalStateException: stream has already been operated upon or closed\n\tat Main.main(Main.java:18)"
+  },
+  "stream-agrupar": {
+    "id": "915acf34b9e1",
+    "stdout": "{FRUTA=[maçã, uva, caqui], LEGUME=[cenoura, batata]}\n{FRUTA=41.0, LEGUME=26.0}\n{false=3, true=2} 2\nFRUTA: uva\nLEGUME: batata\n8.0 [uva, batata, maçã, cenoura, caqui]\n4.6 23\n3=[uva]\n1.25 8.0 3.75 18.75 5\nDoubleSummaryStatistics{count=5, sum=18.750000, min=1.250000, average=3.750000, max=8.000000}\n5 23\n5/3.75\n[FRUTA, LEGUME]\n{LEGUME=cenoura+batata, FRUTA=maçã}\n",
+    "error": "Exception in thread \"main\" java.lang.IllegalStateException: Duplicate key FRUTA (attempted merging values maçã and uva)\n\tat Main.main(Main.java:28)"
+  },
+  "stream-numerico": {
+    "id": "db3baf159ca7",
+    "stdout": "15 [0, 1, 2, 3, 4] 120\nn1,n2,n3 [1, 3, 5, 7, 9]\n4.0 2432902008176640000 OptionalDouble.empty\n3 bcd\n36 [a, b] IntSummaryStatistics{count=4, sum=18, min=0, average=4.500000, max=9}\n[1.0, 2.0, 3.0]\n3[1, 2, 3] [1, 2]\n10 [1, 2]|[3, 4]\n1\n1 2\n1 2 3\n[x, x, x] [30, 63, 48] [0.0, 0.5, 1.0]\n",
+    "error": "Exception in thread \"main\" java.util.NoSuchElementException: No value present\n\tat Main.main(Main.java:17)"
+  },
+  "optional-uso": {
+    "id": "e35f9e1d39bb",
+    "stdout": "65000-000, sem cep, sem cep, sem cep\nOptional.empty Optional[a] falsetruetrue true\nbca1\na\nNo value present\nof(null)\nOptionalInt[3] 1.5\n",
+    "error": "Exception in thread \"main\" java.util.NoSuchElementException: No value present\n\tat Main.main(Main.java:15)"
+  },
+  "string-completo": {
+    "id": "08e7dc0373f3",
+    "stdout": "15 3 14 6 -1 J 65\ntrue true true true false true\nJava|Apre|Aprendendo SQL|AprEndendo Java|Apr*nd*nd* J*v*\n1 -1 -2 -32 0 true\nx y|x|x|ababab|a, b|1-z\nÇÃOção STRASSE 110244 0 6AA\n[um][dois][tres] b-c-d 3 3\noibc true xy532\naajv4null\n4 true false 2\nx=1.0c2nulltrue1.0E101.0E-5100.01234567.01.23456789E70.0013\ntrue 1    indent\nfim\n",
+    "error": "Exception in thread \"main\" java.lang.IllegalArgumentException: count is negative: -1\n\tat Main.main(Main.java:17)"
+  },
+  "stringbuilder-uso": {
+    "id": "be830d9929ce",
+    "stdout": "0,1,2,3,4 9 6 1\n]4,3,2,1,0[\n!2,1,0[ false false false -1\nabc12.5ctruenullxyel31.5o true 12.5ctruenullxyel31.5o ab 7\ntrue\n1b\n65A6565\n"
+  },
+  "formatacao-detalhada": {
+    "id": "0811ff6f9691",
+    "stdout": "3.14|     2.718|1.1       |-000003.50|+2.0|1,234,567.89|(4.3)\n   42|42   |00042|ff|FF|10|1,000,000|-7\njava|      java|java      |jav|JAVA|j|true|\nb a a1.234568e+04 3 0.000123450\nnull [1, 2] 0false false%0003.142\n0.3 0.4 0.5 100.5 1 2 3| 45.68%|\nIllegalFormatConversionException: d != java.lang.String\nMissingFormatArgumentException: Format specifier '%s'\nIllegalFormatPrecisionException: 2\nUnknownFormatConversionException: Conversion = 'q'\nMissingFormatWidthException: %-d\nIllegalFormatConversionException: c != java.lang.String\n",
+    "error": "Exception in thread \"main\" java.util.IllegalFormatConversionException: d != java.lang.Double\n\tat Main.main(Main.java:14)"
+  },
+  "math-completo": {
+    "id": "c5c5bd6549de",
+    "stdout": "7 -1.5 3.2 1024.0 1.4142135623730951 3.0 5.0\n3 -2 2 3.0 -3.0 2.0 4.0 -0.0\n3.141592653589793 2.718281828459045 0.49999999999999994 1.0 0.7853981633974483 180.0 3.141592653589793 1.0 3.0 2.718281828459045\nNaN Infinity -Infinity NaN true 1 false true 0 2147483647 -9223372036854775808\n3 -3 a 122 4464 0.33333334 0.3333333333333333 3.0 -1\n2147483647 -2147483648 9223372036854775807 -128 1.7976931348623157E308 1.4E-45 65535\n10 -1.0 4 12 4 -1 -1 8 -2147483648 64\n0.3 0.30000000149011613 1.0E16 1.23456789E9 1.0E-4 1.0E-5 1.6777216E7 2.8E-45 9007199254740993 9.007199254740992E15\ntrue\nInfinity NaN\n",
+    "error": "Exception in thread \"main\" java.lang.ArithmeticException: / by zero\n\tat Main.main(Main.java:13)"
+  },
+  "random-com-semente": {
+    "id": "a5cb38a479f5",
+    "stdout": "-1156638823 4 10 0.00962895673974895 false -1894902459288369262 0.70817715 0.08956475003688573\n[5, 3, 1, 2, 6, 4]\n[99, 100, 101, 100, 100, 100]\n",
+    "error": "Exception in thread \"main\" java.lang.IllegalArgumentException: bound must be positive\n\tat Main.main(Main.java:12)"
+  },
+  "listas-operacoes": {
+    "id": "e1985a2719a7",
+    "stdout": "[a, x, y, b, c, d] 6 4 -1 true false aA\ntrue false A [y, b, c, d] [b, c] true 4625579\n[c, d]\n[C, D] [D, C]CDD[C]\n3q\n[9, 1, 2, 3, 4] 91431\n3,21,20,1\n[[0], [0, 1], [0, 2, 4]]\ntrue [][z, z, z]2true\n[30]\n[[0, 2, 4], [0], [0, 1]]\n[30, 1, 2, 3] 301\n",
+    "error": "Exception in thread \"main\" java.util.NoSuchElementException\n\tat Main.main(Main.java:17)"
+  },
+  "mapas-operacoes": {
+    "id": "cfe01011408f",
+    "stdout": "null 1 2 null 0 1true\n{null=0, a=2, b=13, d=1} 2null false13null\nnull;b;d;0;7;1;null=1;b=8;d=2;\nnull1 b8 d2 true 209 true\n10 40=quarenta 2030nullnull {10=dez}{10=dez, 20=vinte}{30=trinta, 40=quarenta}{10=dez, 20=vinte}{40=quarenta, 30=trinta, 20=vinte, 10=dez}10=dez{20=vinte, 30=trinta, 40=quarenta}\nTreeMap não aceita null\n{z=3, a=2} z=3a=2\n{a=2, B=3}\nok{2=2, 1=1}\n[null=1, d=2, b=8]\n",
+    "error": "Exception in thread \"main\" java.lang.UnsupportedOperationException\n\tat Main.main(Main.java:17)"
+  },
+  "conjuntos-e-filas": {
+    "id": "e8e642d72adc",
+    "stdout": "false true [c, a, b, d]true[a, b, d]true\n[1, 3, 5, 9] 19 35nullnull [1, 3][5, 9][1, 3, 5][9, 5, 3, 1]1[3, 5, 9]\n[0, 1, 2, 3] 03032[1, 2]\n21\nxxynullnull[]\n[1, 2] 221false1\nArrayDeque não aceita null\nnull\nsem Comparable\njava.util.NoSuchElementException\n",
+    "error": "Exception in thread \"main\" java.util.EmptyStackException\n\tat Main.main(Main.java:13)"
+  },
+  "datas-uso": {
+    "id": "647dfdd893d5",
+    "stdout": "2024-02-28 2024-03-01 2025-02-28 2023-02-28 true WEDNESDAY FEBRUARY 2 29 59\n2024-02-29 2024-02-01 true true 27\n308 P33Y9M11D 33 43\n28/02/2024 2023-11-05 2024-02-28\n2024-12-31T23:59:30 2025-01-01T00:00:15 2024-12-31 23:59:30 2024-12-31 23:59:30\n11:10 PT2H15M 9 1 TUESDAY\nInvalid date 'February 29' as '2023' is not a leap year\nInvalid value for MonthOfYear (valid values 1 - 12): 13\n",
+    "error": "Exception in thread \"main\" java.time.format.DateTimeParseException: Text '2024-2-1' could not be parsed at index 5\n\tat Main.main(Main.java:16)"
+  },
+  "regex-uso": {
+    "id": "9a8712d79a3f",
+    "stdout": "ana@site.com ana site 0-12\nbia@loja.com bia loja 14-26\ntrue 15/01/2024 a#b##\n07092\n2 [a, b, c] true\nOla Mundo Java \\Qa.b\\E b\nNo match found\n",
+    "error": "Exception in thread \"main\" java.util.regex.PatternSyntaxException: Unclosed group near index 4\n(abc\n\tat Main.main(Main.java:13)"
+  },
+  "objects-e-wrappers": {
+    "id": "ba3b17932ebf",
+    "stdout": "true false 33759 0 null padrão 3 truetrue\n65 1231 1073217536 97 2 994 994 96 7\ntrue false true 9 É c 99 a true A\n22.0 true -1truefalse 5.02\n11111111 10 -255 12 101 3 2 1.0 4.9E-324 ffffffff 12 327671.25\n10.5 2\n",
+    "error": "Exception in thread \"main\" java.lang.NullPointerException: o nome é obrigatório\n\tat Main.main(Main.java:10)"
+  },
+  "colecoes-genericas-funcionais": {
+    "id": "e4611141abbc",
+    "stdout": "[3, 8, 4] [bernardo, caio] 15 cba\nb=7 6.5 z [1, 2, 3]\n[0, 1, 2, fim]\n[2, 4][1, 3]\n{k=[1]}\n6\n[a, cc, bb, aaa]\n[0, 1, 4]\n"
+  },
+  "iteracao-simultanea": {
+    "id": "d0ba0ac1e0d5",
+    "stdout": "Ana30Bia\nBia25Ana\n1a 2b 3c 3\n10\n{Ana=30, Bia=25}\nabcde 0.0 0.25 0.5 0.75 1 1024 1048576 1073741824\nk1\nBiaAna\n3\n"
+  },
+  "saida-variada": {
+    "id": "87ecb89576c6",
+    "stdout": "sem quebra\n\nc\n1\n1.5\ntrue\nnull\noi\naspas \" barra \\ tab\t| unicode é ' ' 1\nOi,\n  \"mundo\" na mesma linha\nfim\tcom tab\n\nx\napp\nnull\nnull1\nnull\n98bc1\nbb\n195\n",
+    "error": "Exception in thread \"main\" java.lang.NullPointerException: Cannot read the array length because \"cbuf\" is null\n\tat Main.main(Main.java:10)"
+  },
+  "compacto-com-campos": {
+    "id": "6aabb3c9ed81",
+    "stdout": "acumulador 15 45\n"
+  },
+  "varias-classes-de-topo": {
+    "id": "5a64f6685e54",
+    "stdout": "2 Ana Beatriz\nnome vazio\n",
+    "error": "Exception in thread \"main\" NaoEncontrado: usuário 9 não encontrado\n\tat RepositorioEmMemoria.busca(Main.java:6)\n\tat RepositorioEmMemoria.busca(Main.java:3)\n\tat ServicoDeUsuario.renomeia(Main.java:14)\n\tat Main.main(Main.java:22)"
+  },
+  "main-em-outra-ordem": {
+    "id": "71586fbc12f4",
+    "stdout": "ajuda 0\n"
+  },
+  "interna-acessa-externa": {
+    "id": "2371a6a30450",
+    "stdout": "332111 1 pn51\na23 3\n8\n1b\nzz\n"
+  },
+  "genericos-avancados": {
+    "id": "e3cd8055d35b",
+    "stdout": "10 20 30 40 50 60 70 80 h=4\nPar[a=1, b=x] true 2\nmiau1 miau2 \nOk[v=3] Erro[m=ruim]\ncba20\n2\n",
+    "error": "Exception in thread \"main\" java.lang.ClassCastException: class java.lang.String cannot be cast to class java.lang.Integer (java.lang.String and java.lang.Integer are in module java.base of loader 'bootstrap')\n\tat Main.main(Main.java:17)"
+  },
+  "interface-com-tudo": {
+    "id": "f25263072f1a",
+    "stdout": "[log] INFO: oi\n[log] direto\n...ALTO6\nantes passo depois\nextra\n...ALTO\nroda\ntrue\n"
+  },
+  "records-avancados": {
+    "id": "589d15aaa30b",
+    "stdout": "Ponto[x=3, y=4] 40 4 5.0 Ponto[x=1, y=4] true 97 [Ponto[x=0, y=0], Ponto[x=1, y=1], Ponto[x=3, y=4]]\nTurma[nome=A, alunos=[a]] 2Vazio[]true\nArr[v=null, d=1.0, f=2.0, c=c, l=5, s=null] true false\ndesmontado 3,40\nimutável null\n",
+    "error": "Exception in thread \"main\" java.lang.IllegalArgumentException: x negativo: -1\n\tat Main$Ponto.<init>(Main.java:3)\n\tat Main.main(Main.java:12)"
+  },
+  "excecoes-personalizadas": {
+    "id": "03806dbce5be",
+    "stdout": "ok1 [1] ErroDeNegocio#422: negativo | negativo\n[-1] fatal 500\n[10] java.lang.IllegalStateException\n[5] \nlimpa\nvalida 5 true\njava.lang.Error: grave\njava.lang.RuntimeException: raiz\nnull java.lang.Exception java.lang.Exception: dentro\n1\n",
+    "error": "Exception in thread \"main\" ErroDeNegocio#500: fatal\n\tat Main.valida(Main.java:5)\n\tat Main.main(Main.java:18)"
+  },
+  "switch-moderno": {
+    "id": "4a9dbb83758f",
+    "stdout": "6 7 5 6 6 8 6 \nA B C+ C D 98\ntchau mesmo\nswitch com null\n48\ntrês\n",
+    "error": "Exception in thread \"main\" java.lang.IllegalArgumentException: nota -5\n\tat Main.nota(Main.java:4)\n\tat Main.main(Main.java:12)"
+  },
+  "lambdas-e-escopo": {
+    "id": "9ff77848644c",
+    "stdout": "221 7\n[a, b] 1\n4\n30\n+=7.0 *=12.0 max=4.0 \n012xy\n13 16\n1\ncb z\npq\n10\n",
+    "error": "Exception in thread \"main\" java.lang.ArithmeticException: / by zero\n\tat Main.lambda$main$11(Main.java:17)\n\tat Main.main(Main.java:17)"
+  },
+  "conversoes-implicitas": {
+    "id": "45f83e2ea2ea",
+    "stdout": "60.0\nd97.0\nd9.007199254740992E15\n97\n32 4 8 245\nc 100 dc\n198\n194 -2147483648 0.0 0.5\nIntegerFloat-1\n100.0\n44 127 -25536 2147483647 A 65535 9223372036854775807 -1 -2 1015 1000 48 -8 3 15\n0.30000000000000004 0.1 0.10000000149011612 0.33333334 33.333333333333336 1.0E7 0.001 1.2345679E8 0.3 2.0 1.0E23 4.9E-324 0.002\n2 16\nfalse 0false\n8b0.3333333333333333\n12\n"
+  },
+  "simulador-de-elevador": {
+    "id": "57259a0cab71",
+    "stdout": "[para em 3, para em 5, para em 7, para em 1] 17 passos PARADO 1\n",
+    "error": "Exception in thread \"main\" java.lang.IllegalArgumentException: andar inexistente: 11\n\tat Main$Elevador.chama(Main.java:4)\n\tat Main.main(Main.java:5)"
+  },
+  "texto-em-matriz": {
+    "id": "96a451cb4e05",
+    "stdout": "parede em 1,4\nparede em 3,3\n#####\n#...#\n#..@#\n#####\n20\n"
+  },
+  "vida": {
+    "id": "e88f26b6e742",
+    "stdout": "........\n........\n........\n....#...\n.....#..\n...###..\n........\n........\n"
+  },
+  "inventario-stdin": {
+    "id": "32151a66d69f",
+    "stdout": "só há 5 de lapis\ncaneta    7\nlapis     5\ncomando desconhecido: foo\nnúmero inválido: x\n{caneta=7, lapis=5}\n"
+  },
+  "pilha-de-chamadas": {
+    "id": "7dd31125756e",
+    "stdout": "b:5\na:2\nb:7\na:2\nb:7\na:2\nmain:12\n3 <init>\n",
+    "error": "Exception in thread \"main\" java.lang.ArithmeticException: / by zero\n\tat Main.calcula(Main.java:10)\n\tat Main.<init>(Main.java:9)\n\tat Main.lambda$main$0(Main.java:14)\n\tat Main.main(Main.java:14)"
+  },
+  "erro-em-static": {
+    "id": "50e0096e6559",
+    "stdout": "java.lang.NumberFormatException: For input string: \"abc\"\nCould not initialize class Main$Config\n",
+    "error": "Exception in thread \"main\" java.lang.ClassCastException: class java.lang.String cannot be cast to class java.lang.Number (java.lang.String and java.lang.Number are in module java.base of loader 'bootstrap')\n\tat Main.main(Main.java:6)"
+  },
+  "hashcode-e-equals-em-mapa": {
+    "id": "6a87c175addd",
+    "stdout": "Ana {123.***=Ana} false\nfalse false 1 2\n2\n",
+    "error": "Exception in thread \"main\" java.lang.IllegalArgumentException: CPF com 3 dígitos\n\tat Main$Cpf.<init>(Main.java:3)\n\tat Main.main(Main.java:8)"
+  },
+  "bits-e-mascaras": {
+    "id": "5f1935e40e33",
+    "stdout": "r-xrwx--x-wx\n     101|1111|fffffffc\n255,136,0 1099511627776 256 2147483647 9223372036854775807 64 -64\n3 5 -1 7 1 6\n9 3\n"
+  },
+  "classe-com-main-e-testes-manuais": {
+    "id": "1bd0d17f0763",
+    "stdout": "ok   inverte\nok   vazio\nok   divide\nERRO divide double: esperado <2.5> mas veio <2>\nok   zero\nok   npe\nERRO nada: esperado <RuntimeException> mas veio <nada>\n5 ok, 2 falhas\n"
   }
 }

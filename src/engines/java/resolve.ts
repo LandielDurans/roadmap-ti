@@ -120,6 +120,8 @@ export class Resolver {
     const seen: MethodSym[] = [];
     const visit = (c: ClassSym): void => {
       for (const m of c.members().methods.get(name) ?? []) {
+        // Método `static` de interface não é herdado: só vale pelo nome dela.
+        if (m.isStatic && c.isInterface && !roots.includes(c)) continue;
         if (c.lib && !env.src.isLib && !(m.flags & (F.PUBLIC | F.PROTECTED))) continue;
         if (onlyItf && c === core().Object && m.flags & F.PROTECTED) continue;
         if (seen.some((s) => s === m || overrides(s, m))) continue;
@@ -396,7 +398,14 @@ export class Resolver {
       this.errRet = eqT(a.ret, b.ret) ? a.ret : ERR;
       return null;
     }
-    this.checkMissing(cands, what.name, args.length, what.site, env, what.pos);
+    this.checkMissing(
+      cands,
+      what.isNew ? "<init>" : what.name,
+      args.length,
+      what.site,
+      env,
+      what.pos,
+    );
     this.report(cands, args, env, what);
     for (const a of args) this.orphan(a);
     this.errRet = cands.length === 1 ? (cands[0] as Cand).ret : ERR;
@@ -888,8 +897,17 @@ export class Resolver {
         ? this.notFunctional(core().Object.type, e.pos)
         : this.compat({ k: "lam", e, env }, formal, 2, ctx);
     if (chk) return bad(chk);
-    const d = descriptor(this.explicitTarget(formal, e, env)) as Descriptor;
     const own = ctx ?? new Infer();
+    const target = this.explicitTarget(formal, e, env);
+    // `(String s) -> ...` para `Function<? super A, B>`: A precisa caber em String.
+    if (target !== formal && !isSubtype(target, formal) && !ctx) {
+      const m = this.mismatch(target, formal, e.pos);
+      return bad({
+        ...m,
+        pt: "o tipo escrito no parâmetro da lambda não aceita os valores que ela vai receber.",
+      });
+    }
+    const d = descriptor(target) as Descriptor;
     let ptypes: Type[];
     if (e.explicit) {
       ptypes = this.attr.lambdaParamTypes(e, env);

@@ -32,10 +32,10 @@ import {
   VOID,
 } from "./types";
 
-type Node = Expr | Stmt | ClassDecl;
+export type Node = Expr | Stmt | ClassDecl;
 
 /** Filhos executáveis, na ordem de avaliação. */
-function kids(n: Node): (Node | undefined)[] {
+export function kids(n: Node): (Node | undefined)[] {
   switch (n.k) {
     case "Lit":
     case "Name":

@@ -1,0 +1,337 @@
+### stream-map-filter-reduce
+import java.util.*;
+import java.util.stream.*;
+public class Main {
+    public static void main(String[] args) {
+        List<Integer> n = List.of(5, 3, 8, 1, 9, 2);
+        System.out.println(n.stream().filter(x -> x % 2 == 1).map(x -> x * x).toList());
+        System.out.println(n.stream().reduce(0, Integer::sum) + " " + n.stream().reduce(Integer::max).get() + " " + n.stream().mapToInt(Integer::intValue).average().getAsDouble());
+        System.out.println(n.stream().sorted().limit(3).map(String::valueOf).collect(Collectors.joining("-", "<", ">")));
+        System.out.println(n.stream().sorted(Comparator.reverseOrder()).skip(4).toList() + " " + n.stream().count());
+        System.out.println(n.stream().anyMatch(x -> x > 8) + " " + n.stream().allMatch(x -> x > 0) + " " + n.stream().noneMatch(x -> x > 9) + " " + n.stream().filter(x -> x > 100).findFirst());
+        System.out.println(Stream.of("b", "a", "c", "a").distinct().sorted().toList() + " " + Stream.of("x").findAny().get());
+        System.out.println(n.stream().peek(x -> System.out.print("p" + x + " ")).filter(x -> x > 4).findFirst().get());
+        System.out.println(n.stream().takeWhile(x -> x > 2).toList() + "" + n.stream().dropWhile(x -> x > 2).toList());
+        System.out.println(n.stream().min(Comparator.naturalOrder()).get() + n.stream().max(Integer::compare).get());
+        System.out.println(Stream.iterate(1, x -> x * 2).limit(8).toList() + " " + Stream.iterate(1, x -> x < 50, x -> x * 3).toList());
+        Stream<Integer> s = n.stream();
+        s.forEach(x -> { });
+        s.forEach(x -> { });
+    }
+}
+### stream-agrupar
+import java.util.*;
+import java.util.function.Function;
+import java.util.stream.*;
+public class Main {
+    enum Tipo { FRUTA, LEGUME }
+    record Item(String nome, Tipo tipo, double preco, int qtd) { }
+    public static void main(String[] args) {
+        List<Item> l = List.of(new Item("maçã", Tipo.FRUTA, 2.5, 10), new Item("cenoura", Tipo.LEGUME, 1.25, 4), new Item("uva", Tipo.FRUTA, 8, 2), new Item("batata", Tipo.LEGUME, 3, 7), new Item("caqui", Tipo.FRUTA, 4, 0));
+        Map<Tipo, List<String>> nomes = l.stream().collect(Collectors.groupingBy(Item::tipo, TreeMap::new, Collectors.mapping(Item::nome, Collectors.toList())));
+        System.out.println(nomes);
+        Map<Tipo, Double> total = l.stream().collect(Collectors.groupingBy(Item::tipo, () -> new EnumMap<>(Tipo.class), Collectors.summingDouble(i -> i.preco() * i.qtd())));
+        System.out.println(total);
+        Map<Boolean, Long> caros = l.stream().collect(Collectors.partitioningBy(i -> i.preco() > 3, Collectors.counting()));
+        System.out.println(caros + " " + caros.get(true));
+        Map<Tipo, Optional<Item>> maior = l.stream().collect(Collectors.groupingBy(Item::tipo, TreeMap::new, Collectors.maxBy(Comparator.comparingDouble(Item::preco))));
+        maior.forEach((t, i) -> System.out.println(t + ": " + i.map(Item::nome).orElse("-")));
+        Map<String, Item> idx = l.stream().collect(Collectors.toMap(Item::nome, Function.identity()));
+        System.out.println(idx.get("uva").preco() + " " + idx.keySet());
+        System.out.println(l.stream().collect(Collectors.averagingInt(Item::qtd)) + " " + l.stream().collect(Collectors.summingInt(Item::qtd)));
+        System.out.println(l.stream().map(Item::nome).collect(Collectors.groupingBy(String::length, TreeMap::new, Collectors.toSet())).firstEntry());
+        DoubleSummaryStatistics st = l.stream().mapToDouble(Item::preco).summaryStatistics();
+        System.out.println(st.getMin() + " " + st.getMax() + " " + st.getAverage() + " " + st.getSum() + " " + st.getCount());
+        System.out.println(st);
+        System.out.println(l.stream().collect(Collectors.collectingAndThen(Collectors.toList(), List::size)) + " " + l.stream().collect(Collectors.reducing(0, Item::qtd, Integer::sum)));
+        String resumo = l.stream().collect(Collectors.teeing(Collectors.counting(), Collectors.averagingDouble(Item::preco), (c, m) -> c + "/" + m)); System.out.println(resumo);
+        TreeSet<Tipo> tipos = l.stream().map(Item::tipo).collect(Collectors.toCollection(TreeSet::new)); System.out.println(tipos);
+        System.out.println(l.stream().collect(Collectors.groupingBy(i -> i.tipo().name(), Collectors.filtering(i -> i.qtd() > 3, Collectors.mapping(Item::nome, Collectors.joining("+"))))));
+        l.stream().collect(Collectors.toMap(Item::tipo, Item::nome));
+    }
+}
+### stream-numerico
+import java.util.*;
+import java.util.stream.*;
+public class Main {
+    public static void main(String[] args) {
+        System.out.println(IntStream.rangeClosed(1, 5).sum() + " " + IntStream.range(0, 5).boxed().toList() + " " + IntStream.rangeClosed(1, 5).reduce(1, (a, b) -> a * b));
+        System.out.println(IntStream.of(3, 1, 2).sorted().mapToObj(i -> "n" + i).collect(Collectors.joining(",")) + " " + Arrays.toString(IntStream.iterate(1, i -> i + 2).limit(5).toArray()));
+        System.out.println(DoubleStream.of(1.5, 2.5).sum() + " " + LongStream.rangeClosed(1, 20).reduce(1L, (a, b) -> a * b) + " " + IntStream.empty().average());
+        System.out.println("banana".chars().filter(c -> c == 'a').count() + " " + "abc".chars().mapToObj(c -> (char) c).map(c -> (char) (c + 1)).map(String::valueOf).collect(Collectors.joining()));
+        System.out.println(Arrays.stream(new int[]{4, 5, 6}).map(x -> x * x).max().getAsInt() + " " + Arrays.stream(new String[]{"a", "b"}).toList() + " " + IntStream.range(0, 10).filter(i -> i % 3 == 0).summaryStatistics());
+        System.out.println(Stream.of(List.of(1, 2), List.of(3), List.<Integer>of()).flatMap(List::stream).mapToInt(x -> x).asDoubleStream().boxed().toList());
+        Integer[] arr = Stream.of(3, 1, 2).sorted().toArray(Integer[]::new);
+        System.out.println(arr.length + Arrays.toString(arr) + " " + Stream.concat(Stream.of(1), Stream.of(2)).toList());
+        int[][] m = {{1, 2}, {3, 4}};
+        System.out.println(Arrays.stream(m).flatMapToInt(Arrays::stream).sum() + " " + Arrays.stream(m).map(Arrays::toString).collect(Collectors.joining("|")));
+        System.out.println(IntStream.rangeClosed(1, 3).mapToObj(i -> IntStream.rangeClosed(1, i).mapToObj(Integer::toString).collect(Collectors.joining(" "))).collect(Collectors.joining("\n")));
+        System.out.println(Stream.generate(() -> "x").limit(3).collect(Collectors.toList()) + " " + new Random(42).ints(3, 0, 100).boxed().toList() + " " + IntStream.range(0, 3).mapToDouble(i -> i / 2.0).boxed().toList());
+        IntStream.empty().max().getAsInt();
+    }
+}
+### optional-uso
+import java.util.*;
+public class Main {
+    record End(String rua, String cep) { }
+    record Pessoa(String nome, End end) { Optional<End> endereco() { return Optional.ofNullable(end); } }
+    static String cep(Pessoa p) { return Optional.ofNullable(p).flatMap(Pessoa::endereco).map(End::cep).filter(c -> c.length() == 9).orElse("sem cep"); }
+    public static void main(String[] args) {
+        System.out.println(cep(new Pessoa("Ana", new End("Rua A", "65000-000"))) + ", " + cep(new Pessoa("Bia", null)) + ", " + cep(null) + ", " + cep(new Pessoa("Caio", new End("x", "1"))));
+        Optional<String> v = Optional.empty(), a = Optional.of("a");
+        System.out.println(v + " " + a + " " + v.isPresent() + a.isPresent() + v.isEmpty() + " " + a.equals(Optional.of("a")));
+        System.out.println(v.or(() -> Optional.of("b")).get() + v.orElseGet(() -> "c") + a.orElseThrow() + a.stream().count());
+        a.ifPresent(System.out::println);
+        try { v.get(); } catch (NoSuchElementException e) { System.out.println(e.getMessage()); }
+        try { Optional.of(null); } catch (NullPointerException e) { System.out.println("of(null)"); }
+        System.out.println(OptionalInt.of(3) + " " + OptionalDouble.empty().orElse(1.5));
+        v.orElseThrow();
+    }
+}
+### string-completo
+public class Main {
+    public static void main(String[] args) {
+        String s = "Aprendendo Java";
+        System.out.println(s.length() + " " + s.indexOf("e") + " " + s.lastIndexOf('a') + " " + s.indexOf("e", 5) + " " + s.indexOf("z") + " " + s.charAt(11) + " " + s.codePointAt(0));
+        System.out.println(s.contains("Java") + " " + s.startsWith("Apr") + " " + s.endsWith("va") + " " + s.startsWith("Java", 11) + " " + s.isEmpty() + " " + " \t".isBlank());
+        System.out.println(s.substring(11) + "|" + s.substring(0, 4) + "|" + s.replace("Java", "SQL") + "|" + s.replaceFirst("e", "E") + "|" + s.replaceAll("[aeiou]", "*"));
+        System.out.println("b".compareTo("a") + " " + "abc".compareTo("abd") + " " + "ab".compareTo("abcd") + " " + "A".compareTo("a") + " " + "A".compareToIgnoreCase("a") + " " + "JAVA".equalsIgnoreCase("java"));
+        System.out.println("  x y ".strip() + "|" + "  x".stripLeading() + "|" + "x  ".stripTrailing() + "|" + "ab".repeat(3) + "|" + String.join(", ", "a", "b") + "|" + "%d-%s".formatted(1, "z"));
+        System.out.println("çÃo".toUpperCase() + "ÇÃO".toLowerCase() + " " + "straße".toUpperCase() + " " + "olá".hashCode() + " " + "".hashCode() + " " + "a\tb\"c\\".length() + "\u0041\101");
+        for (String p : "um, dois ,tres".split("\\s*,\\s*")) System.out.print("[" + p + "]");
+        System.out.println(" " + "a-b-c-d".split("-", 2)[1] + " " + "1.2.3".split("\\.").length + " " + "a|b".split("|").length);
+        System.out.println(new String(new char[]{'o', 'i'}) + String.valueOf(new char[]{'a', 'b', 'c'}, 1, 2) + " " + "abc".contentEquals(new StringBuilder("abc")) + " " + "x".concat("y") + "hello".chars().sum());
+        char[] cs = "java".toCharArray(); java.util.Arrays.sort(cs); System.out.println(new String(cs) + cs.length + String.valueOf((Object) null));
+        System.out.println("Linha1\nLinha2\r\n\nLinha4".lines().count() + " " + "abc".matches("[a-c]+") + " " + "abc".matches("a") + " " + "AbC".chars().filter(Character::isUpperCase).count());
+        System.out.println("x=" + 1.0f + 'c' + 2L + null + true + 1e10 + 1e-5 + 100.0 + 1234567.0 + 12345678.9 + 0.001 + (byte) 3);
+        System.out.println("tacocat".contentEquals(new StringBuilder("tacocat").reverse()) + " " + "a,b".indexOf(',') + "  indent".indent(2) + "fim");
+        "abc".repeat(-1);
+    }
+}
+### stringbuilder-uso
+public class Main {
+    public static void main(String[] args) {
+        StringBuilder sb = new StringBuilder();
+        for (int i = 0; i < 5; i++) sb.append(i).append(',');
+        sb.setLength(sb.length() - 1);
+        System.out.println(sb + " " + sb.length() + " " + sb.indexOf("3") + " " + sb.charAt(2));
+        sb.insert(0, "[").append(']').reverse();
+        System.out.println(sb);
+        sb.replace(0, 3, "##").delete(1, 3).deleteCharAt(0).setCharAt(0, '!');
+        System.out.println(sb + " " + sb.toString().equals("x") + " " + sb.isEmpty() + " " + new StringBuilder("a").equals(new StringBuilder("a")) + " " + new StringBuilder("a").compareTo(new StringBuilder("b")));
+        StringBuilder x = new StringBuilder("abc"), y = x;
+        y.append(1).append(2.5).append('c').append(true).append((String) null).append(new char[]{'x', 'y'}).append("hello", 1, 3).append(3L).append(1.5f).append((Object) "o");
+        System.out.println(x + " " + (x == y) + " " + x.substring(3) + " " + x.substring(0, 2) + " " + x.lastIndexOf("c"));
+        System.out.println(new StringBuilder("çé").reverse().append(new StringBuilder("z")).capacity() > 0);
+        StringBuffer b = new StringBuffer("b"); b.append(1); System.out.println(b.reverse());
+        System.out.println(new StringBuilder().append(65).append((char) 65).append('A' + 0).append((int) 'A'));
+    }
+}
+### formatacao-detalhada
+import java.util.*;
+public class Main {
+    public static void main(String[] args) {
+        Locale.setDefault(Locale.US);
+        System.out.println(String.format("%.2f|%10.3f|%-10.1f|%010.2f|%+.1f|%,.2f|%(.1f", 3.14159, 2.71828, 1.05, -3.5, 2.0, 1234567.891, -4.25));
+        System.out.println(String.format("%5d|%-5d|%05d|%x|%X|%o|%,d|%d", 42, 42, 42, 255, 255, 8, 1000000, -7L));
+        System.out.println(String.format("%s|%10s|%-10s|%.3s|%S|%c|%b|%n", "java", "java", "java", "java", "java", 'j', "x").trim());
+        System.out.println(String.format("%2$s %1$s %1$s", "a", "b") + String.format("%e %.0f %g", 12345.6789, 2.5, 0.00012345));
+        System.out.println(String.format("%s %s %s", null, List.of(1, 2), new int[0].length) + String.format("%b %b", null, false) + String.format("%%") + String.format("%08.3f", 3.14159));
+        System.out.println(String.format("%.1f %.1f %.1f %.1f %.0f %.0f %.0f", 0.25, 0.35, 0.45, 1.005 * 100, 0.5, 1.5, 2.5) + String.format("|%6.2f%%|", 45.678));
+        String[] erros = {"%d", "%s %s", "%.2d", "%q", "%-d", "%c"};
+        Object[] vals = {"texto", "a", 1, 2, 3, "texto"};
+        for (int i = 0; i < erros.length; i++) try { System.out.println(String.format(erros[i], vals[i])); } catch (IllegalFormatException e) { System.out.println(e.getClass().getSimpleName() + ": " + e.getMessage()); }
+        System.out.printf("%d itens%n", 3.5);
+    }
+}
+### math-completo
+public class Main {
+    public static void main(String[] args) {
+        System.out.println(Math.max(3, 7) + " " + Math.min(-1.5, 2) + " " + Math.abs(-3.2) + " " + Math.pow(2, 10) + " " + Math.sqrt(2) + " " + Math.cbrt(27) + " " + Math.hypot(3, 4));
+        System.out.println(Math.round(2.5) + " " + Math.round(-2.5) + " " + Math.round(2.4f) + " " + Math.ceil(2.1) + " " + Math.floor(-2.1) + " " + Math.rint(2.5) + " " + Math.rint(3.5) + " " + Math.ceil(-0.5));
+        System.out.println(Math.PI + " " + Math.E + " " + Math.sin(Math.PI / 6) + " " + Math.cos(0) + " " + Math.atan2(1, 1) + " " + Math.toDegrees(Math.PI) + " " + Math.toRadians(180) + " " + Math.log(Math.E) + " " + Math.log10(1000) + " " + Math.exp(1));
+        System.out.println(Math.sqrt(-1) + " " + 1.0 / 0 + " " + -1.0 / 0 + " " + 0.0 / 0 + " " + (0.0 == -0.0) + " " + Double.compare(0.0, -0.0) + " " + (Double.NaN == Double.NaN) + " " + Double.isNaN(0.0 / 0) + " " + (int) Double.NaN + " " + (int) 1e20 + " " + (long) -1e30);
+        System.out.println((int) 3.99 + " " + (int) -3.99 + " " + (char) 97 + " " + (int) 'z' + " " + (short) 70000 + " " + (float) 1 / 3 + " " + 1.0 / 3 + " " + 10 % 3.5 + " " + -10 % 3);
+        System.out.println(Integer.MAX_VALUE + " " + Integer.MIN_VALUE + " " + Long.MAX_VALUE + " " + Byte.MIN_VALUE + " " + Double.MAX_VALUE + " " + Float.MIN_VALUE + " " + (int) Character.MAX_VALUE);
+        System.out.println(Math.clamp(15, 0, 10) + " " + Math.signum(-3.0) + " " + Math.floorMod(-1, 5) + " " + Math.multiplyExact(3, 4) + " " + Math.ceilDiv(7, 2) + " " + Integer.compare(3, 5) + " " + Integer.signum(-9) + " " + Integer.bitCount(255) + " " + Integer.reverse(1) + " " + Integer.highestOneBit(100));
+        System.out.println(0.1f + 0.2f + " " + (0.1f + 0.2) + " " + 1e16 + " " + 123456789.0 * 10 + " " + 1.0E-4 + " " + 0.00001f + " " + 1.0f * 16777217 + " " + 3.0e-45f + " " + 9007199254740993L + " " + (double) 9007199254740993L);
+        double r = Math.random(); System.out.println(r >= 0 && r < 1);
+        System.out.println(5 / 0.0 + " " + 5 % 0.0);
+        System.out.println(5 % 0);
+    }
+}
+### random-com-semente
+import java.util.*;
+public class Main {
+    public static void main(String[] args) {
+        Random r = new Random(7);
+        System.out.println(r.nextInt() + " " + r.nextInt(10) + " " + r.nextInt(5, 15) + " " + r.nextDouble() + " " + r.nextBoolean() + " " + r.nextLong() + " " + r.nextFloat() + " " + r.nextGaussian());
+        List<Integer> l = new ArrayList<>(List.of(1, 2, 3, 4, 5, 6));
+        Collections.shuffle(l, new Random(1));
+        System.out.println(l);
+        int[] dados = new int[6];
+        for (int i = 0; i < 600; i++) dados[new Random(i).nextInt(6)]++;
+        System.out.println(Arrays.toString(dados));
+        r.nextInt(0);
+    }
+}
+### listas-operacoes
+import java.util.*;
+public class Main {
+    public static void main(String[] args) {
+        List<String> l = new ArrayList<>();
+        l.add("b"); l.add(0, "a"); l.addAll(List.of("c", "d")); l.addAll(1, List.of("x", "y"));
+        System.out.println(l + " " + l.size() + " " + l.indexOf("c") + " " + l.lastIndexOf("z") + " " + l.contains("x") + " " + l.isEmpty() + " " + l.set(0, "A") + l.get(0));
+        System.out.println(l.remove("x") + " " + l.remove("nada") + " " + l.remove(0) + " " + l + " " + l.subList(1, 3) + " " + l.equals(List.of("y", "b", "c", "d")) + " " + l.hashCode());
+        List<String> sub = l.subList(0, 2); sub.clear(); System.out.println(l);
+        l.replaceAll(String::toUpperCase); System.out.println(l + " " + l.reversed() + l.getFirst() + l.getLast() + l.removeLast() + l);
+        String[] arr = List.of("p", "q").toArray(new String[0]); Object[] objs = l.toArray(); System.out.println(arr.length + objs.length + arr[1]);
+        LinkedList<Integer> k = new LinkedList<>(List.of(1, 2, 3)); k.addFirst(0); k.addLast(4); k.removeFirst(); k.push(9); System.out.println(k + " " + k.pop() + k.peekFirst() + k.pollLast() + k.getLast() + k.indexOf(2));
+        ListIterator<Integer> it = k.listIterator(); while (it.hasNext()) { int v = it.next(); if (v == 2) { it.set(20); it.add(21); } } while (it.hasPrevious()) System.out.print(it.previous() + (it.hasPrevious() ? "," : "\n"));
+        List<List<Integer>> m = new ArrayList<>(); for (int i = 0; i < 3; i++) { m.add(new ArrayList<>()); for (int j = 0; j <= i; j++) m.get(i).add(i * j); } System.out.println(m);
+        System.out.println(l.retainAll(Set.of("Z")) + " " + l + new ArrayList<>(Collections.nCopies(3, "z")) + Collections.frequency(List.of(1, 2, 1), 1) + Collections.disjoint(List.of(1), List.of(2)));
+        List<Integer> ints = new ArrayList<>(List.of(10, 20, 30)); ints.remove(1); ints.remove((Integer) 10); System.out.println(ints);
+        Collections.swap(m, 0, 2); Collections.reverse(m); Collections.rotate(m, 1); System.out.println(m); Collections.addAll(ints, 1, 2, 3); System.out.println(ints + " " + Collections.max(ints) + Collections.min(ints));
+        l.iterator().next();
+    }
+}
+### mapas-operacoes
+import java.util.*;
+public class Main {
+    public static void main(String[] args) {
+        Map<String, Integer> m = new HashMap<>();
+        System.out.println(m.put("a", 1) + " " + m.put("a", 2) + " " + m.get("a") + " " + m.get("z") + " " + m.getOrDefault("z", 0) + " " + m.size() + m.containsValue(2));
+        m.put("b", 3); m.put(null, 0); m.putAll(Map.of("c", 5)); m.putIfAbsent("b", 9); m.merge("b", 10, Integer::sum); m.merge("d", 1, Integer::sum); m.merge("c", 0, (x, y) -> null);
+        System.out.println(m + " " + m.remove("a") + m.remove("a") + " " + m.remove("b", 1) + m.replace("b", 7) + m.replace("zz", 1));
+        for (String k : m.keySet()) System.out.print(k + ";"); for (int v : m.values()) System.out.print(v + ";"); for (var e : m.entrySet()) { e.setValue(e.getValue() + 1); System.out.print(e + ";"); }
+        System.out.println(); m.forEach((k, v) -> System.out.print(k + v + " ")); System.out.println(m.equals(new HashMap<>(m)) + " " + m.hashCode() + " " + new TreeMap<>(Map.of("x", 1)).equals(Map.of("x", 1)));
+        TreeMap<Integer, String> t = new TreeMap<>(Map.of(10, "dez", 20, "vinte", 30, "trinta", 40, "quarenta"));
+        System.out.println(t.firstKey() + " " + t.lastEntry() + " " + t.floorKey(25) + t.ceilingKey(25) + t.lowerKey(10) + t.higherKey(40) + " " + t.headMap(20) + t.headMap(20, true) + t.tailMap(30) + t.subMap(10, 30) + t.descendingMap() + t.pollFirstEntry() + t);
+        try { t.put(null, "x"); } catch (NullPointerException e) { System.out.println("TreeMap não aceita null"); }
+        LinkedHashMap<String, Integer> l = new LinkedHashMap<>(); l.put("z", 1); l.put("a", 2); l.put("z", 3); System.out.println(l + " " + l.firstEntry() + l.lastEntry());
+        Map<String, Integer> tm = new TreeMap<>(String.CASE_INSENSITIVE_ORDER); tm.put("B", 1); tm.put("a", 2); tm.put("b", 3); System.out.println(tm);
+        Map<List<Integer>, String> porLista = new HashMap<>(); porLista.put(List.of(1, 2), "ok"); System.out.println(porLista.get(Arrays.asList(1, 2)) + new TreeMap<Integer, Integer>(Comparator.reverseOrder()) {{ put(1, 1); put(2, 2); }});
+        System.out.println(m.entrySet().stream().sorted(Map.Entry.comparingByValue()).toList());
+        t.firstEntry().setValue("x");
+    }
+}
+### conjuntos-e-filas
+import java.util.*;
+public class Main {
+    public static void main(String[] args) {
+        Set<String> s = new LinkedHashSet<>(List.of("c", "a", "b")); System.out.println(s.add("a") + " " + s.add("d") + " " + s + s.remove("c") + s + s.contains("d"));
+        TreeSet<Integer> t = new TreeSet<>(List.of(5, 1, 9, 3)); System.out.println(t + " " + t.first() + t.last() + " " + t.floor(4) + t.ceiling(4) + t.higher(9) + t.lower(1) + " " + t.headSet(5) + t.tailSet(5) + t.subSet(1, true, 5, true) + t.descendingSet() + t.pollFirst() + t);
+        Deque<Integer> d = new ArrayDeque<>(); d.offerFirst(1); d.offerLast(2); d.push(0); d.addLast(3); System.out.println(d + " " + d.peek() + d.peekLast() + d.pop() + d.pollLast() + d.size() + d); for (Iterator<Integer> i = d.descendingIterator(); i.hasNext(); ) System.out.print(i.next()); System.out.println();
+        Queue<String> q = new LinkedList<>(); q.offer("x"); q.add("y"); System.out.println(q.peek() + q.poll() + q.poll() + q.poll() + q.peek() + q);
+        Stack<Integer> p = new Stack<>(); p.push(1); p.push(2); System.out.println(p + " " + p.peek() + p.pop() + p.search(1) + p.empty() + p.size());
+        try { new ArrayDeque<String>().add(null); } catch (NullPointerException e) { System.out.println("ArrayDeque não aceita null"); }
+        try { new ArrayDeque<String>().pop(); } catch (NoSuchElementException e) { System.out.println(e.getMessage()); }
+        try { new TreeSet<Object>().add(new Object()); } catch (ClassCastException e) { System.out.println("sem Comparable"); }
+        try { q.element(); } catch (NoSuchElementException e) { System.out.println(e); }
+        p.pop(); p.pop();
+    }
+}
+### datas-uso
+import java.time.*;
+import java.time.format.*;
+import java.time.temporal.ChronoUnit;
+public class Main {
+    public static void main(String[] args) {
+        LocalDate d = LocalDate.of(2024, 2, 28);
+        System.out.println(d + " " + d.plusDays(2) + " " + d.plusMonths(12) + " " + d.minusYears(1) + " " + d.isLeapYear() + " " + d.getDayOfWeek() + " " + d.getMonth() + " " + d.getMonthValue() + " " + d.lengthOfMonth() + " " + d.getDayOfYear());
+        System.out.println(LocalDate.of(2024, 1, 31).plusMonths(1) + " " + d.withDayOfMonth(1) + " " + d.isBefore(LocalDate.of(2024, 3, 1)) + " " + d.equals(LocalDate.parse("2024-02-28")) + " " + d.compareTo(LocalDate.of(2024, 2, 1)));
+        System.out.println(ChronoUnit.DAYS.between(d, LocalDate.of(2025, 1, 1)) + " " + Period.between(LocalDate.of(1990, 5, 17), d) + " " + Period.between(LocalDate.of(1990, 5, 17), d).getYears() + " " + d.until(LocalDate.of(2024, 12, 25), ChronoUnit.WEEKS));
+        DateTimeFormatter f = DateTimeFormatter.ofPattern("dd/MM/yyyy");
+        System.out.println(d.format(f) + " " + LocalDate.parse("05/11/2023", f) + " " + d.format(DateTimeFormatter.ISO_DATE));
+        LocalDateTime dt = LocalDateTime.of(2024, 12, 31, 23, 59, 30); System.out.println(dt + " " + dt.plusSeconds(45) + " " + dt.toLocalDate() + " " + dt.toLocalTime() + " " + dt.format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss")));
+        System.out.println(LocalTime.of(9, 5).plusMinutes(125) + " " + Duration.ofMinutes(135) + " " + Duration.between(LocalTime.of(8, 0), LocalTime.of(17, 30)).toHours() + " " + Duration.ofSeconds(3661).toMinutesPart() + " " + DayOfWeek.MONDAY.plus(8));
+        try { LocalDate.of(2023, 2, 29); } catch (DateTimeException e) { System.out.println(e.getMessage()); }
+        try { LocalDate.of(2023, 13, 1); } catch (DateTimeException e) { System.out.println(e.getMessage()); }
+        LocalDate.parse("2024-2-1");
+    }
+}
+### regex-uso
+import java.util.*;
+import java.util.regex.*;
+public class Main {
+    public static void main(String[] args) {
+        Pattern p = Pattern.compile("(\\w+)@(\\w+)\\.com");
+        Matcher m = p.matcher("ana@site.com, bia@loja.com e caio@x.org");
+        while (m.find()) System.out.println(m.group() + " " + m.group(1) + " " + m.group(2) + " " + m.start() + "-" + m.end());
+        System.out.println(Pattern.matches("\\d{3}-\\d{4}", "555-1234") + " " + "2024-01-15".replaceAll("(\\d+)-(\\d+)-(\\d+)", "$3/$2/$1") + " " + "a1b22".replaceAll("\\d", "#"));
+        Matcher n = Pattern.compile("(?<dia>\\d{2})/(?<mes>\\d{2})").matcher("hoje 07/09"); if (n.find()) System.out.println(n.group("dia") + n.group("mes") + n.groupCount());
+        System.out.println(Pattern.compile("ja", Pattern.CASE_INSENSITIVE).matcher("Java JAva").results().count() + " " + Arrays.toString(Pattern.compile("[,;]").split("a,b;c")) + " " + "cpf 123.456.789-00".matches(".*\\d{3}\\.\\d{3}\\.\\d{3}-\\d{2}"));
+        System.out.println(Pattern.compile("\\b\\w").matcher("ola mundo java").replaceAll(r -> r.group().toUpperCase()) + " " + Pattern.quote("a.b") + " " + "a.b".split(Pattern.quote("."))[1]);
+        try { m.group(); } catch (IllegalStateException e) { System.out.println(e.getMessage()); }
+        Pattern.compile("(abc");
+    }
+}
+### objects-e-wrappers
+import java.util.*;
+public class Main {
+    public static void main(String[] args) {
+        System.out.println(Objects.equals(null, null) + " " + Objects.equals("a", null) + " " + Objects.hash(1, "a", null) + " " + Objects.hashCode(null) + " " + Objects.toString(null) + " " + Objects.toString(null, "padrão") + " " + Objects.requireNonNullElse(null, 3) + " " + Objects.isNull(null) + Objects.nonNull(1));
+        System.out.println(Integer.valueOf(65).hashCode() + " " + Boolean.hashCode(true) + " " + Double.valueOf(1.5).hashCode() + " " + Character.valueOf('a').hashCode() + " " + Long.hashCode(1L << 33) + " " + List.of(1, 2).hashCode() + " " + Arrays.hashCode(new int[]{1, 2}) + " " + Map.of("a", 1).hashCode() + " " + Set.of(3, 4).hashCode());
+        System.out.println(Character.isDigit('7') + " " + Character.isLetterOrDigit('_') + " " + Character.isWhitespace(' ') + " " + Character.getNumericValue('9') + " " + Character.toUpperCase('é') + " " + (char) ('a' + 2) + " " + ('a' + 2) + " " + Character.toString(97) + " " + Character.isLetter('ç') + " " + Character.toChars(65)[0]);
+        Integer a = 5; int b = a + 1; Integer c = b; Double d = 2.0; double e = a * d; Object o = 'c'; System.out.println(b + c + e + " " + (o instanceof Character) + " " + a.compareTo(c) + a.equals(5) + a.equals(5L) + " " + a.doubleValue() + d.intValue());
+        System.out.println(Integer.toString(255, 2) + " " + Integer.toOctalString(8) + " " + Integer.parseInt("-ff", 16) + " " + Integer.valueOf("12") + " " + Long.toBinaryString(5) + " " + Integer.sum(1, 2) + " " + Integer.max(1, 2) + " " + Double.toString(1) + " " + Double.MIN_VALUE + " " + Integer.toHexString(-1) + " " + Byte.parseByte("12") + " " + Short.MAX_VALUE + Float.parseFloat("1.25"));
+        Number[] ns = {1, 2.5, 3L, 4f}; double s = 0; for (Number n : ns) s += n.doubleValue(); System.out.println(s + " " + ns[1].intValue());
+        Objects.requireNonNull(null, "o nome é obrigatório");
+    }
+}
+### colecoes-genericas-funcionais
+import java.util.*;
+import java.util.function.*;
+import java.util.stream.*;
+public class Main {
+    static <T, R> List<R> mapear(List<T> l, Function<? super T, ? extends R> f) { List<R> r = new ArrayList<>(); for (T t : l) r.add(f.apply(t)); return r; }
+    static <T> List<T> filtrar(Collection<? extends T> l, Predicate<? super T> p) { List<T> r = new ArrayList<>(); for (T t : l) if (p.test(t)) r.add(t); return r; }
+    static <T, A> A dobra(List<T> l, A ini, BiFunction<A, ? super T, A> f) { A a = ini; for (T t : l) a = f.apply(a, t); return a; }
+    static <K, V extends Comparable<V>> Optional<Map.Entry<K, V>> maior(Map<K, V> m) { return m.entrySet().stream().max(Map.Entry.comparingByValue()); }
+    static double soma(Collection<? extends Number> c) { double s = 0; for (Number n : c) s += n.doubleValue(); return s; }
+    static void enche(List<? super Integer> l) { for (int i = 0; i < 3; i++) l.add(i); }
+    static <T extends Comparable<? super T>> T maximo(Iterable<T> it) { T m = null; for (T t : it) if (m == null || t.compareTo(m) > 0) m = t; return m; }
+    @SafeVarargs static <T> Set<T> uniao(Set<? extends T>... ss) { Set<T> r = new TreeSet<>(); for (Set<? extends T> s : ss) r.addAll(s); return r; }
+    public static void main(String[] args) {
+        List<String> n = List.of("ana", "bernardo", "caio");
+        System.out.println(mapear(n, String::length) + " " + filtrar(n, s -> s.length() > 3) + " " + dobra(n, 0, (a, s) -> a + s.length()) + " " + dobra(n, "", (a, s) -> s.charAt(0) + a));
+        System.out.println(maior(Map.of("a", 3, "b", 7)).get() + " " + soma(List.of(1, 2.5, 3L)) + " " + maximo(List.of("x", "z", "y")) + " " + uniao(Set.of(3, 1), Set.of(2)));
+        List<Object> o = new ArrayList<>(); enche(o); o.add("fim"); System.out.println(o);
+        Map<Boolean, List<Integer>> pi = Stream.of(1, 2, 3, 4).collect(Collectors.partitioningBy(x -> x % 2 == 0)); System.out.println(pi.get(true) + "" + pi.get(false));
+        Supplier<Map<String, List<Integer>>> sm = TreeMap::new; var m = sm.get(); m.computeIfAbsent("k", k -> new LinkedList<>()).add(1); System.out.println(m);
+        BinaryOperator<Integer> mdc = new BinaryOperator<>() { public Integer apply(Integer a, Integer b) { return b == 0 ? a : apply(b, a % b); } }; System.out.println(mdc.apply(48, 18));
+        Comparator<String> c = Comparator.<String>comparingInt(String::length).thenComparing(Comparator.reverseOrder()); System.out.println(Stream.of("bb", "a", "cc", "aaa").sorted(c).toList());
+        System.out.println(IntStream.range(0, 3).mapToObj(i -> (Supplier<Integer>) () -> i * i).map(Supplier::get).toList());
+    }
+}
+### iteracao-simultanea
+import java.util.*;
+import java.util.concurrent.atomic.*;
+import java.util.stream.*;
+public class Main {
+    public static void main(String[] args) {
+        String[] nomes = {"Ana", "Bia"}; int[] idades = {30, 25};
+        for (int i = 0, j = nomes.length - 1; i < nomes.length; i++, j--) System.out.println(nomes[i] + idades[i] + nomes[j]);
+        AtomicInteger c = new AtomicInteger(); List.of("a", "b", "c").forEach(s -> System.out.print(c.incrementAndGet() + s + " ")); System.out.println(c.get());
+        int[] soma = {0}; IntStream.range(0, 5).forEach(i -> soma[0] += i); System.out.println(soma[0]);
+        Map<String, Integer> m = IntStream.range(0, 2).boxed().collect(Collectors.toMap(i -> nomes[i], i -> idades[i])); System.out.println(m);
+        for (char ch = 'a'; ch <= 'e'; ch++) System.out.print(ch); for (double d = 0; d < 1; d += 0.25) System.out.print(" " + d); for (long l = 1; l < 1L << 40; l <<= 10) System.out.print(" " + l); System.out.println();
+        for (var e : Map.of("k", 1).entrySet()) System.out.println(e.getKey() + e.getValue());
+        for (;;) { break; }
+        for (String s : new TreeSet<>(Arrays.asList(nomes)).descendingSet()) System.out.print(s); System.out.println();
+        outer: while (true) { do { if (soma[0]-- < 5) break outer; } while (soma[0] > 0); } System.out.println(soma[0]);
+    }
+}
+### saida-variada
+public class Main {
+    public static void main(String[] args) {
+        System.out.print("sem quebra"); System.out.print('\n'); System.out.println(); System.out.println('c'); System.out.println(1L); System.out.println(1.5f); System.out.println(true); System.out.println((Object) null); System.out.println(new char[]{'o', 'i'});
+        System.out.println("aspas \" barra \\ tab\t| unicode \u00e9 ' \' " + "\0".length()); System.out.println("""
+            Oi,
+              "mundo" \
+            na mesma linha
+            fim\tcom tab   
+            """); System.out.print(String.format("%s%n", "x")); System.out.append("ap").append('p').println();
+        char[] nulo = null; String s = null; System.out.println(s); System.out.println("" + s + 1); StringBuilder sb = null; System.out.println(sb); System.out.println(1 + 'a' + "b" + 'c' + 1); System.out.println((char) ('a' + 1) + "" + (char) 98); System.out.println('a' + 'b'); System.out.println(nulo);
+    }
+}
