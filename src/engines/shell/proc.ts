@@ -94,7 +94,7 @@ export function attachProc(k: Kernel, b: Builder) {
     for (const f of ["rx_bytes", "tx_bytes", "rx_errors", "tx_errors"])
       add(`/sys/class/net/${l.name}/statistics/${f}`, `link:${l.name}:${f}`);
   }
-  for (const d of ["sda", "sdb"]) {
+  for (const d of ["sda", "sdb", "sdc"]) {
     add(`/sys/block/${d}/size`, `blk:${d}:size`);
     add(`/sys/block/${d}/queue/rotational`, `blk:${d}:rotational`);
     add(`/sys/block/${d}/queue/scheduler`, `blk:${d}:scheduler`);

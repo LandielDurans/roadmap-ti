@@ -3,12 +3,16 @@ import type { CommandFn } from "../cmd";
 import { ARCHIVE } from "./archive";
 import { awk } from "./awk";
 import { diff, patch } from "./diff";
+import { DISK } from "./disk";
 import { FILES } from "./files";
 import { find, xargs } from "./find";
 import { grep } from "./grep";
 import { lab } from "./lab";
+import { LVM } from "./lvm";
 import { MISC } from "./misc";
+import { MKFS } from "./mkfs";
 import { NETWORK } from "./network";
+import { PARTITIONS } from "./partitions";
 import { PERMS } from "./perms";
 import { PKG } from "./pkg";
 import { PROCS } from "./procs";
@@ -30,6 +34,10 @@ export const COMMANDS: Record<string, CommandFn> = {
   ...NETWORK,
   ...REMOTE_TOOLS,
   ...PKG,
+  ...DISK,
+  ...PARTITIONS,
+  ...MKFS,
+  ...LVM,
   grep,
   egrep: grep,
   fgrep: grep,
