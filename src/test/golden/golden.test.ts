@@ -8,9 +8,8 @@
 import fs from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
-import { formatRoute, parseHash } from "@/application/routing/hashRoute";
+import { formatRoute, parseHash, routeLookup } from "@/application/routing/hashRoute";
 import { CONTENT } from "@/content";
-import savedIds from "@/content/saved-ids.json";
 import { exportStateJson } from "@/infrastructure/transfer/exportState";
 import { importState } from "@/infrastructure/transfer/importState";
 import { validateState } from "@/infrastructure/transfer/validateState";
@@ -18,7 +17,6 @@ import {
   exports,
   GOLDEN_AREAS,
   imports,
-  lookupOf,
   losses,
   NOW,
   plans,
@@ -44,11 +42,11 @@ const recorded = JSON.parse(fs.readFileSync(FILE, "utf8")) as ReturnType<typeof 
 
 describe("ids publicados na 2.1.0", () => {
   it("nenhum saiu das listas que os testes de conteúdo conferem", () => {
-    const saved: Record<string, Set<string>> = Object.fromEntries(
-      Object.entries(savedIds).map(([kind, ids]) => [kind, new Set(ids)]),
-    );
-    const lost = GOLDEN_AREAS.flatMap((a) =>
-      Object.entries({
+    const lost = GOLDEN_AREAS.flatMap((a) => {
+      const saved = JSON.parse(
+        fs.readFileSync(`src/content/areas/${a.id}/saved-ids.json`, "utf8"),
+      ) as Record<string, string[]>;
+      return Object.entries({
         topics: a.topics.map((t) => t.id),
         subtopics: a.topics.flatMap((t) => t.subtopics),
         projects: a.projects.map((p) => p.id),
@@ -57,15 +55,16 @@ describe("ids publicados na 2.1.0", () => {
         questions: a.questions,
         tracks: a.tracks,
         exercises: a.exercises.flatMap((t) => t.exercises.map((e) => `${t.id}/${e}`)),
-      }).flatMap(([kind, ids]) =>
-        ids.filter((id) => !saved[kind]?.has(id)).map((id) => `${kind} ${id}`),
-      ),
-    );
+      }).flatMap(([kind, ids]) => {
+        const have = new Set(saved[kind]);
+        return ids.filter((id) => !have.has(id)).map((id) => `${kind} ${id}`);
+      });
+    });
     expect(lost).toEqual([]);
   });
 
   it("todo link antigo abre o mesmo item, na mesma área", () => {
-    const lookup = lookupOf(CONTENT);
+    const lookup = routeLookup(CONTENT);
     for (const a of GOLDEN_AREAS) {
       const links = [
         ...a.topics.map((t) => ["topico", t.id, { view: "roadmap", topicId: t.id }] as const),

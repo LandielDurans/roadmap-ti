@@ -1,20 +1,15 @@
 // Ids estáveis (ADR 0004). Nada de progresso por posição.
+import { AREA_CATALOG, type AreaId, type NewAreaPrefix } from "./areas";
+
+export type { AreaId, NewAreaId } from "./areas";
 
 /** Ids de tópico, projeto, termo, pergunta, fase, trilha, cargo e checklist. */
 export const SLUG_RE = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 /** Subtópico: "<topicId de nascimento>--<slug>". O prefixo é só convenção de nascimento. */
 export const SUBTOPIC_ID_RE = /^[a-z0-9]+(?:-[a-z0-9]+)*--[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
-/** Áreas do site (ADR 0010). Cada área é um roadmap completo com identidade própria. */
-export type AreaId = "hardware" | "backend" | "frontend" | "ia" | "ciber" | "linux";
-export const AREA_IDS: readonly AreaId[] = [
-  "hardware",
-  "backend",
-  "frontend",
-  "ia",
-  "ciber",
-  "linux",
-];
+/** Todas as áreas do catálogo, publicadas ou reservadas. As do site estão em `CONTENT.areas`. */
+export const AREA_IDS: readonly AreaId[] = AREA_CATALOG.map((a) => a.id);
 export const DEFAULT_AREA: AreaId = "hardware";
 /**
  * Prefixo obrigatório de TODO id novo da área (tópico, projeto, pergunta, termo, cargo, fase,
@@ -22,15 +17,9 @@ export const DEFAULT_AREA: AreaId = "hardware";
  * O prefixo não identifica a área sozinho: Hardware tem um tópico antigo que começa com "ia-".
  * Para saber o dono de um id, procure em `CONTENT.areas`.
  */
-export const AREA_PREFIX: Readonly<Record<AreaId, string>> = {
-  hardware: "",
-  backend: "be-",
-  frontend: "fe-",
-  ia: "ia-",
-  ciber: "cs-",
-  linux: "lx-",
-};
-type NewAreaPrefix = "be-" | "fe-" | "ia-" | "cs-" | "lx-";
+export const AREA_PREFIX = Object.fromEntries(
+  AREA_CATALOG.map((a) => [a.id, a.prefix]),
+) as Readonly<Record<AreaId, string>>;
 
 export type HardwareTrackId = "fund" | "core" | "hw" | "emb" | "sinais" | "sec" | "ai" | "career";
 export type TrackId = HardwareTrackId | `${NewAreaPrefix}${string}`;

@@ -15,12 +15,7 @@ import {
   phaseProgress,
   projectsProgress,
 } from "@/application/progress/selectors";
-import {
-  areaHref,
-  formatRoute,
-  parseHash,
-  type RouteLookup,
-} from "@/application/routing/hashRoute";
+import { areaHref, formatRoute, parseHash, routeLookup } from "@/application/routing/hashRoute";
 import { createSiteSearch } from "@/components/layout/siteSearch";
 import type { AreaContent, ContentBundle, SiteContent } from "@/domain/content";
 import { AREA_VIEW_IDS } from "@/domain/content";
@@ -217,19 +212,6 @@ function onlyRecorded(site: SiteContent): AreaContent[] {
   });
 }
 
-export function lookupOf(site: SiteContent): RouteLookup {
-  const owners = (key: "topics" | "projects" | "glossary" | "questions") => {
-    const map = new Map(site.areas.flatMap((a) => a[key].map((x) => [x.id, a.area.id] as const)));
-    return (id: string) => map.get(id) ?? null;
-  };
-  return {
-    topic: owners("topics"),
-    project: owners("projects"),
-    term: owners("glossary"),
-    question: owners("questions"),
-  };
-}
-
 const HASHES = [
   ...["", "#", "#inicio", "#sobre", "#nada", "#topico-nao-existe", "#topico-be-nao-existe"],
   ...["#termo-ia-nao-existe", "#projeto-", "#backend-nada", "#/roadmap", "#ROADMAP", " #Sobre "],
@@ -242,7 +224,7 @@ const HASHES = [
 
 /** Rotas das telas e dos endereços que não existem. As de detalhe o teste confere uma a uma. */
 export function routes(site: SiteContent) {
-  const lookup = lookupOf(site);
+  const lookup = routeLookup(site);
   return Object.fromEntries(
     HASHES.map((h) => {
       const r = parseHash(h, lookup);

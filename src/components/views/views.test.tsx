@@ -53,8 +53,8 @@ describe("views", () => {
         })),
       ),
     ];
-    expect(AREAS).toHaveLength(6);
-    expect(screens).toHaveLength(2 + 6 * 7);
+    expect(AREAS.length).toBeGreaterThanOrEqual(6);
+    expect(screens).toHaveLength(2 + AREAS.length * 7);
     for (const s of screens) {
       await go(s.hash);
       const h1s = screen.getAllByRole("heading", { level: 1 });

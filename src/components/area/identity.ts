@@ -3,15 +3,23 @@ import type { Phase, Project } from "@/domain/content";
 import type { AreaId } from "@/domain/ids";
 import type { TopicStatus } from "@/domain/state";
 
-/** Estado de uma fase no mapa, nas palavras de cada área. */
-export const PHASE_STATE_LABEL: Record<AreaId, Record<TopicStatus, string>> = {
-  hardware: { todo: "A fazer", doing: "Em andamento", done: "Concluída" },
+const COMMON_STATE_LABEL: Record<TopicStatus, string> = {
+  todo: "A fazer",
+  doing: "Em andamento",
+  done: "Concluída",
+};
+const PHASE_STATE_LABEL: Partial<Record<AreaId, Record<TopicStatus, string>>> = {
+  hardware: COMMON_STATE_LABEL,
   backend: { todo: "pendente", doing: "rodando", done: "verde" },
   frontend: { todo: "rascunho", doing: "em edição", done: "publicado" },
   ia: { todo: "Inativa", doing: "Ativando", done: "Ativa" },
   ciber: { todo: "A liberar", doing: "Em curso", done: "Liberado" },
   linux: { todo: "À frente", doing: "No caminho", done: "Atravessada" },
 };
+
+/** Estado de uma fase no mapa, nas palavras de cada área. */
+export const phaseStateLabel = (area: AreaId, state: TopicStatus): string =>
+  (PHASE_STATE_LABEL[area] ?? COMMON_STATE_LABEL)[state];
 
 /**
  * Título que cabe embaixo de uma estação do mapa. Só para as fases de título comprido; o título

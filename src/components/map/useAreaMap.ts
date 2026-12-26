@@ -9,12 +9,7 @@ import {
   phaseProgress,
   topicStatus,
 } from "@/application/progress/selectors";
-import {
-  groupByLayer,
-  PHASE_STATE_LABEL,
-  phaseLayer,
-  shortTitle,
-} from "@/components/area/identity";
+import { groupByLayer, phaseLayer, phaseStateLabel, shortTitle } from "@/components/area/identity";
 import { PRIORITY_LABEL } from "@/components/ui/Chips";
 import type { ContentBundle, Topic } from "@/domain/content";
 import type { AppStateV2, TopicStatus } from "@/domain/state";
@@ -72,7 +67,7 @@ export function useAreaMap(keep?: (t: Topic) => boolean): AreaMap {
             description: p.description,
             outcomes: p.outcomes,
             state,
-            stateLabel: PHASE_STATE_LABEL[area.id][state],
+            stateLabel: phaseStateLabel(area.id, state),
             count: `${prog.done} de ${prog.topics} tópicos`,
             meta: `${prog.totalHours} h de estudo · ${prog.done} de ${prog.topics} tópicos · ${percent(prog.completion)}%`,
             note: phaseLayer(area.id, p)?.text ?? null,

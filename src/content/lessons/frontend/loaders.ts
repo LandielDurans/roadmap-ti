@@ -1,0 +1,22 @@
+// Gerado por `npm run lessons:index`. Não edite.
+import type { LessonLoaders } from "@/domain/lesson";
+
+/** Aulas de cada fase, baixadas juntas. */
+export const LOADERS: LessonLoaders = {
+  "fe-fase-0": () => import("./fe-fase-0"),
+  "fe-fase-1": () => import("./fe-fase-1"),
+};
+/** Tópicos que já têm aula. */
+export const TOPICS: readonly string[] = [
+  "fe-como-o-navegador-monta-a-tela",
+  "fe-como-usar-este-roadmap",
+  "fe-pensamento-critico",
+  "fe-processo-criativo",
+  "fe-repertorio-e-referencias",
+  "fe-css-fundamentos",
+  "fe-css-moderno",
+  "fe-formularios",
+  "fe-html-semantico",
+  "fe-layout-flex-e-grid",
+  "fe-responsivo-e-container-queries",
+];

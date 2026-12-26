@@ -6,7 +6,7 @@ import { HeroRadar } from "@/components/illustrations/HeroRadar";
 import { HeroServices } from "@/components/illustrations/HeroServices";
 import type { AreaId } from "@/domain/ids";
 
-const ART: Record<AreaId, (p: { className?: string }) => React.ReactNode> = {
+const ART: Partial<Record<AreaId, (p: { className?: string }) => React.ReactNode>> = {
   hardware: HeroBoard,
   backend: HeroServices,
   frontend: HeroCanvas,
@@ -18,5 +18,5 @@ const ART: Record<AreaId, (p: { className?: string }) => React.ReactNode> = {
 /** Ilustração da área. Uma por página de cada área: os ids dos gradientes são fixos. */
 export function AreaArt({ area, className }: { area: AreaId; className?: string }) {
   const Art = ART[area];
-  return <Art className={className} />;
+  return Art ? <Art className={className} /> : null;
 }

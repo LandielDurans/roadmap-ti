@@ -1,6 +1,5 @@
 import { describe, expect, it } from "vitest";
 import { AREAS } from "@/content";
-import { AREA_IDS } from "@/domain/ids";
 import {
   compactLabel,
   groupByLayer,
@@ -28,7 +27,7 @@ describe("camadas de fases", () => {
   });
 
   it("as outras áreas ficam num grupo só, sem camada", () => {
-    for (const id of AREA_IDS.filter((a) => a !== "ia")) {
+    for (const id of AREAS.map((a) => a.area.id).filter((a) => a !== "ia")) {
       const groups = groupByLayer(id, phasesOf(id));
       expect(groups, id).toHaveLength(1);
       expect(groups[0]?.layer, id).toBeNull();
@@ -45,7 +44,14 @@ describe("camadas de fases", () => {
 describe("compactLabel", () => {
   it("cabe numa coluna de celular em todas as áreas", () => {
     const labels = AREAS.map((a) => compactLabel(a.area));
-    expect(labels).toEqual(["Hardware", "Back-end", "Front-end", "IA", "Ciber", "Linux"]);
+    expect(labels.slice(0, 6)).toEqual([
+      "Hardware",
+      "Back-end",
+      "Front-end",
+      "IA",
+      "Ciber",
+      "Linux",
+    ]);
     for (const l of labels) expect(l.length).toBeLessThanOrEqual(9);
   });
 });
