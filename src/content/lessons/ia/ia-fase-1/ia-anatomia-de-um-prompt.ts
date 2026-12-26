@@ -4,7 +4,7 @@ export const lesson: Lesson = {
   topicId: "ia-anatomia-de-um-prompt",
   opening:
     "A caixa d'água do prédio vai ser lavada, e você pede à IA: `escreva um aviso sobre a falta de água`. Volta um texto educado, sem um erro de português, pedindo que todos economizem água nos próximos dias. Só que ninguém precisa economizar nada: a água para na quinta, das 9h às 15h. De onde saiu esse aviso?",
-  goal: "No fim você transforma um pedido de uma linha num pedido que outra pessoa executaria sem perguntar nada, e sabe dizer o que cada frase dele resolve.",
+  goal: "No fim você transforma um pedido de uma linha num pedido que outra pessoa executaria sem perguntar nada, define um critério que qualquer um consegue conferir e corta as frases que não mudam o resultado.",
   chapters: [
     {
       id: "decisoes-que-sobraram",
@@ -54,10 +54,10 @@ export const lesson: Lesson = {
               "O pedido é `escreva uma mensagem para os pais avisando da mudança no passeio de sexta`. Marque tudo o que falta e que o modelo não tem como descobrir sozinho.",
             options: [
               {
-                text: "O que mudou: o dia, o horário ou o lugar",
+                text: "O que mudou no passeio",
                 correct: true,
                 feedback:
-                  "É o centro da mensagem. Sem isso, o modelo inventa uma mudança ou escreve um texto vago que gera vinte perguntas no grupo.",
+                  "Foi o dia, o horário ou o lugar? É o centro da mensagem. Sem isso, o modelo inventa uma mudança ou escreve um texto vago que gera vinte perguntas no grupo.",
               },
               {
                 text: "Que mensagem para pais deve ser educada",
@@ -66,13 +66,13 @@ export const lesson: Lesson = {
                   "Ele já escreve assim. A frase ocupa espaço no pedido e não muda o resultado.",
               },
               {
-                text: "O que os pais precisam fazer depois de ler",
+                text: "O que os pais fazem depois de ler",
                 correct: true,
                 feedback:
                   "Assinar outra autorização? Mandar lanche? Nada? A ação decide como a mensagem termina.",
               },
               {
-                text: "Que ontem saiu um aviso com o horário errado",
+                text: "Que ontem saiu um aviso errado",
                 correct: true,
                 feedback:
                   "É o tipo de contexto que só existe na sua cabeça. Com ele, a mensagem corrige o aviso anterior em vez de criar uma segunda versão dos fatos.",
@@ -147,7 +147,7 @@ export const lesson: Lesson = {
               "O aviso do elevador precisa ser curto. Você também quer que ele evite frase comprida e bloco único de texto, mas não quer listar tudo isso. Qual versão dá ao modelo como deduzir o resto?",
             options: [
               {
-                text: "`Até 60 palavras. É OBRIGATÓRIO respeitar o limite.`",
+                text: "`Até 60 palavras. É OBRIGATÓRIO respeitar o limite, sem nenhuma exceção.`",
                 correct: false,
                 feedback:
                   "O limite será respeitado, talvez com uma frase única de 60 palavras. Nada ali diz em que situação a pessoa lê.",
@@ -159,7 +159,7 @@ export const lesson: Lesson = {
                   "Quem lê em pé, com pressa, precisa de frase curta e do horário logo no começo. Tudo isso sai da mesma razão.",
               },
               {
-                text: "`Até 60 palavras, porque textos curtos são melhores.`",
+                text: "`Até 60 palavras, porque textos curtos são melhores e mais bonitos.`",
                 correct: false,
                 feedback:
                   "Tem a forma de um motivo e não traz informação. Melhores para quem, fazendo o quê?",
@@ -176,7 +176,7 @@ export const lesson: Lesson = {
               "Um motivo útil deixa você prever outra regra que não foi escrita.",
             ],
             explain:
-              "Dá para testar qualquer motivo assim: a partir dele, você consegue prever outra decisão? De `lido entre um andar e outro` sai `o horário vem primeiro`. De `textos curtos são melhores` não sai nada.",
+              "Dá para testar qualquer motivo assim: a partir dele, você consegue prever outra decisão? De `lido entre um andar e outro` sai `o horário vem primeiro`. De `são melhores e mais bonitos` não sai nada.",
           },
         },
       ],
@@ -210,7 +210,7 @@ export const lesson: Lesson = {
         },
         {
           k: "texto",
-          text: "Existe uma prova rápida de que o critério é verificável: um programa conseguiria conferir pelo menos parte dele. No exercício você faz esse programa. A primeira conferência já está escrita, e as outras seguem a mesma forma.",
+          text: "Existe uma prova rápida de que o critério é verificável: um programa conseguiria conferir pelo menos parte dele. No exercício o programa está pronto e o critério é seu. Não precisa saber programar: você muda duas linhas e roda.",
         },
         {
           k: "exercicio",
@@ -221,72 +221,112 @@ export const lesson: Lesson = {
             level: "pratica",
             title: "O critério vira teste",
             prompt:
-              'Complete `pendencias(aviso)`, que devolve a lista do que falta para aceitar o aviso, nesta ordem: `"dia e horário"` (pronto), `"tamanho"` se passar de 60 palavras e `"o que fazer antes"` se o texto não tiver `véspera` nem `quarta`. Aviso aceito devolve lista vazia. `texto.split()` separa o texto em palavras, e `len(...)` conta quantas são.',
-            starter: `def pendencias(aviso):
+              "O programa lê quatro avisos e aceita todos, até o da abertura. Só o D serve: diz o dia, a hora em que a água para, a hora em que volta e o que fazer antes. Ajuste o critério nas duas primeiras linhas e rode até só ele ser aceito.\n- `precisa_ter`: as palavras que todo aviso bom tem de conter, entre aspas e separadas por vírgula.\n- `maximo`: o limite de 60 palavras.",
+            starter: `precisa_ter = ["água"]
+maximo = 500
+
+avisos = {
+    "A": "Economizem água nos próximos dias.",
+    "B": "Quinta, das 9h às 15h, não haverá água. A caixa será lavada.",
+    "C": "Quinta não haverá água. Encha um balde na véspera.",
+    "D": "Quinta, das 9h às 15h, não haverá água. Encha um balde na véspera.",
+}
+
+
+# daqui para baixo está pronto
+def aceita(aviso):
     texto = aviso.lower()
-    faltas = []
-    if "quinta" not in texto or "9h" not in texto or "15h" not in texto:
-        faltas.append("dia e horário")
-    # se tiver mais de 60 palavras, acrescente "tamanho"
-
-    # se não falar da véspera nem de quarta, acrescente "o que fazer antes"
-
-    return faltas
+    tem_tudo = all(palavra.lower() in texto for palavra in precisa_ter)
+    return tem_tudo and len(texto.split()) <= maximo
 
 
-print(pendencias("Economizem água nos próximos dias."))
+for letra, aviso in avisos.items():
+    print(letra, "aceito" if aceita(aviso) else "devolvido")
 `,
-            solution: `def pendencias(aviso):
+            solution: `precisa_ter = ["quinta", "9h", "15h", "véspera"]
+maximo = 60
+
+avisos = {
+    "A": "Economizem água nos próximos dias.",
+    "B": "Quinta, das 9h às 15h, não haverá água. A caixa será lavada.",
+    "C": "Quinta não haverá água. Encha um balde na véspera.",
+    "D": "Quinta, das 9h às 15h, não haverá água. Encha um balde na véspera.",
+}
+
+
+# daqui para baixo está pronto
+def aceita(aviso):
     texto = aviso.lower()
-    faltas = []
-    if "quinta" not in texto or "9h" not in texto or "15h" not in texto:
-        faltas.append("dia e horário")
-    if len(texto.split()) > 60:
-        faltas.append("tamanho")
-    if "véspera" not in texto and "quarta" not in texto:
-        faltas.append("o que fazer antes")
-    return faltas
+    tem_tudo = all(palavra.lower() in texto for palavra in precisa_ter)
+    return tem_tudo and len(texto.split()) <= maximo
 
 
-print(pendencias("Economizem água nos próximos dias."))
+for letra, aviso in avisos.items():
+    print(letra, "aceito" if aceita(aviso) else "devolvido")
 `,
             tests: [
               {
-                name: "o aviso bom é aceito",
-                expr: 'pendencias("Quinta, das 9h às 15h, não haverá água: a caixa será lavada. Encha um balde na véspera.")',
-                expect: "[]",
+                name: "o aviso da abertura é devolvido",
+                hint: "Ele só fala em água. Que palavras o D tem e o A não?",
+                expr: 'aceita("Economizem água nos próximos dias.")',
+                expect: "False",
               },
               {
-                name: "o aviso da abertura falha em dois critérios",
-                hint: "Ele é curto, mas não diz quando nem o que fazer antes.",
-                expr: 'pendencias("Economizem água nos próximos dias.")',
-                expect: "['dia e horário', 'o que fazer antes']",
+                name: "sem dizer o que fazer antes, é devolvido",
+                hint: "O B tem o dia e as horas. Que palavra do D fala da preparação?",
+                expr: 'aceita("Quinta, das 9h às 15h, não haverá água. A caixa será lavada.")',
+                expect: "False",
               },
               {
-                name: "`quarta` vale tanto quanto `véspera`",
-                hint: "Só há pendência se as duas palavras faltarem. Isso pede `and`.",
-                expr: 'pendencias("Na quarta à noite, encha um balde. Quinta, das 9h às 15h, sem água.")',
-                expect: "[]",
+                name: "sem o dia, é devolvido",
+                hint: "Um aviso com as horas certas e sem o dia ainda deixa dúvida.",
+                expr: 'aceita("Das 9h às 15h não haverá água. Encha um balde na véspera.")',
+                expect: "False",
+              },
+              {
+                name: "sem a hora em que a água para, é devolvido",
+                hint: "São duas horas. Cada uma precisa estar no critério.",
+                expr: 'aceita("Quinta, até as 15h, não haverá água. Encha um balde na véspera.")',
+                expect: "False",
+              },
+              {
+                name: "sem a hora em que ela volta, é devolvido",
+                hint: "São duas horas. Cada uma precisa estar no critério.",
+                expr: 'aceita("Quinta, a partir das 9h, não haverá água. Encha um balde na véspera.")',
+                expect: "False",
+              },
+              {
+                name: "o aviso D é aceito",
+                hint: "Alguma palavra da sua lista não está no D. Confira letra por letra.",
+                expr: 'aceita("Quinta, das 9h às 15h, não haverá água. Encha um balde na véspera.")',
+                expect: "True",
+              },
+              {
+                name: "um aviso bom escrito de outro jeito também é aceito",
+                hint: "O critério deve cobrar os fatos. Se ele cobra a redação do D, recusa avisos bons.",
+                expr: 'aceita("Na véspera, encha um balde: a água para na quinta, das 9h às 15h.")',
+                expect: "True",
               },
               {
                 name: "exatamente 60 palavras ainda passa",
-                hint: "O critério diz no máximo 60. Compare com `>`.",
-                expr: 'pendencias("quinta 9h 15h véspera " + "a " * 56)',
-                expect: "[]",
+                hint: "O limite é `maximo`. Ele vale 60.",
+                expr: 'aceita("quinta das 9h às 15h encha um balde na véspera " + "a " * 50)',
+                expect: "True",
               },
               {
-                name: "com 61 palavras, falta o tamanho",
-                expr: 'pendencias("quinta 9h 15h véspera " + "a " * 57)',
-                expect: "['tamanho']",
+                name: "com 61 palavras, é devolvido",
+                hint: "Mude também a segunda linha.",
+                expr: 'aceita("quinta das 9h às 15h encha um balde na véspera " + "a " * 51)',
+                expect: "False",
               },
             ],
             hints: [
-              "Copie a forma do primeiro `if`: uma condição e, embaixo, um `faltas.append(...)`.",
-              "Para contar as palavras: `len(texto.split())`.",
-              '`if len(texto.split()) > 60:` e `if "véspera" not in texto and "quarta" not in texto:`',
+              "Compare o D com cada um dos outros e anote o que só ele tem.",
+              "São quatro coisas a cobrar: o dia, as duas horas e a véspera.",
+              '`precisa_ter = ["quinta", "9h", "15h", "véspera"]` e `maximo = 60`.',
             ],
             explain:
-              "Com o critério escrito assim, você confere dez versões do aviso em um segundo. Mas o teste também tem furo: `9h` está dentro de `19h`, então um aviso com a hora errada passaria. E nenhum programa diz se o tom está bom. Essa parte continua sendo leitura sua.",
+              "Com o critério escrito assim, dez versões do aviso são conferidas em um segundo, e duas pessoas chegam ao mesmo veredito. Mas ele tem furo: `9h` está dentro de `19h`, então um aviso com a hora errada passaria. E nenhum programa diz se o tom está bom. Essa parte continua sendo leitura sua.",
           },
         },
       ],
@@ -432,61 +472,86 @@ print(pendencias("Economizem água nos próximos dias."))
     level: "desafio",
     title: "O pedido inteiro",
     prompt:
-      "Uma academia de bairro vai mudar de endereço. Os fatos: a partir de 3 de agosto ela atende na Rua das Palmeiras, 210. Os planos continuam iguais. O estacionamento ainda não foi confirmado. Muitos alunos têm mais de 60 anos e leem no celular. O pedido fraco era `faz uma mensagem avisando que a academia mudou`. Escreva o pedido que você mandaria à IA para ela redigir a mensagem aos alunos. Escreva o pedido, não a mensagem.",
+      "O pedido fraco era `faz uma mensagem avisando que a academia mudou`. Escreva o pedido que você mandaria à IA para ela redigir a mensagem aos alunos. Escreva o pedido, e deixe a mensagem para ela. Os fatos são estes:\n- a partir de 3 de agosto a academia atende na Rua das Palmeiras, 210;\n- os planos continuam iguais;\n- o estacionamento ainda não foi confirmado;\n- muitos alunos têm mais de 60 anos e leem no celular.",
     starter: "faz uma mensagem avisando que a academia mudou",
     rules: [
       {
+        name: "É um pedido, e não a mensagem pronta",
+        must: [
+          "(escrev|redij|redig|crie|cria\\s|faça|faz\\s|fazer|gere|gera\\s|prepar[ea]\\s|monte|elabor|produz|preciso|quero|gostaria|ajud|transform)",
+        ],
+        mustNot: [
+          "^\\s*(olá|oi|bom dia|boa tarde|boa noite|atenção|prezad\\S*|querid\\S*|car[oa]s)[\\s,!]+(a )?(tod|pessoal|gente|galera|turma|alun|querid|amig)",
+          "(esperamos|aguardamos) (por )?(vocês?|todos)",
+        ],
+        fix: "Isto parece a mensagem aos alunos. Escreva o que você diria à IA para ela redigir a mensagem.",
+      },
+      {
         name: "Diz quem lê e o que essa pessoa precisa fazer ou saber",
         must: [
-          "alun[oa]s?",
-          "(para que|precisa|depois de ler|objetivo|devem|saibam|saber|não (apareçam|percam|vão))",
+          "(alun[oa]s?|clientes|leitor|público|quem (treina|frequenta|lê))",
+          "(para que|precis[ae]|depois de ler|objetivo|devem?\\s|saib|saber|entend|descobr|encontr|cheg|ninguém|não (apareç|perc|vão|vá|err))",
         ],
         fix: "Diga quem são os leitores e o que muda para eles depois de ler.",
       },
       {
         name: "Entrega os fatos que só você tem",
-        must: ["palmeiras", "(3 de agosto|0?3/0?8)"],
+        must: ["palmeiras", "(3 de agosto|três de agosto|0?3/0?8)"],
         fix: "O endereço novo e a data precisam estar no pedido.",
       },
       {
         name: "Explica o motivo de uma restrição",
-        must: ["(porque|\\bpois\\b|já que|por causa d|por isso|então)"],
+        must: [
+          "(porque|\\bpois\\b|já que|visto que|uma vez que|por causa d|por isso|então|motivo|para (que|não|ninguém|evitar|caber|facilitar|todos))",
+        ],
         fix: "Escolha uma restrição e escreva o porquê dela.",
       },
       {
         name: "Dá um limite que se mede",
         must: [
-          "(\\d+|duas|três|quatro|cinco|seis|sete|oito|dez)\\s+(palavras|linhas|frases|parágrafos|caracteres)",
+          "(\\d+|uma?|dois|duas|três|quatro|cinco|seis|sete|oito|nove|dez|onze|doze|quinze|vinte|trinta|quarenta|cinquenta|sessenta|setenta|oitenta|noventa|cem|cento|meia)(\\s+(e|a|ou|até)\\s+(\\d+|uma?|dois|duas|três|quatro|cinco|seis|sete|oito|nove|dez|onze|doze|quinze|vinte|trinta|quarenta|cinquenta|sessenta|setenta|oitenta|noventa|cem|cento|meia))?\\s+(\\p{L}+\\s+)?(palavras?|linhas?|frases?|parágrafos?|caracteres|letras|telas?|página)",
         ],
-        fix: "Troque `curta` por um número de palavras, linhas ou frases.",
+        fix: "Troque `curta` por um número de palavras, linhas, frases ou parágrafos.",
       },
       {
         name: "Diz como você vai aceitar ou devolver",
-        must: ["(pront[oa]|critério|aceito|aceitar|devolvo|devolver)"],
+        must: [
+          "(pront[oa]|critério|aceit|devolv|aprov|reprov|só (vale|serve)|est(á|ará) (cert|bo[ma]|ok)|(conferir|checar|verificar|olhar) se)",
+        ],
         fix: "Falta o critério de pronto. Comece com `Pronto quando:`.",
       },
       {
-        name: "Trata o estacionamento, que não está confirmado",
-        must: ["estacionamento"],
-        fix: "Os alunos vão perguntar do estacionamento. Diga ao modelo o que fazer com esse assunto.",
+        name: "Diz o que fazer com o estacionamento, que não está confirmado",
+        must: [
+          "^(?=[^\\n]*(estacion|vaga))[^\\n]*(não|nem|sem|ainda|confirm|promet|avis|aguard|depois|dúvida|incert)",
+        ],
+        mustNot: [
+          "(?<!(não|nem|sem|nunca|evite)[^\\n]{0,60})(estacionamento|vagas?)[^\\n]{0,30}(garantid|gratuit|de graça|à vontade|liberad)",
+        ],
+        fix: "Os alunos vão perguntar do estacionamento. Diga ao modelo o que fazer com esse assunto, sem prometer vaga.",
       },
       {
         name: "Permite perguntar ou dizer que falta dado",
         must: [
-          "(pergunt|a confirmar|não invent|sem inventar|avis[ea] (que|se)|diga que|escreva que)",
+          "(pergunt|me avis|avis[ea] (que|se|quando)|a confirmar|não (invent|complete|chut|supon|adivinh)|sem inventar|(diga|escreva|informe) que|se (faltar|algo|alguma coisa|não souber)|(tiver|houver|surgir|ficar)[^\\n]{0,15}dúvida)",
         ],
         fix: "Combine uma saída: perguntar antes, ou escrever que o dado falta.",
       },
       {
         name: "Não gasta palavra com elogio nem pressão",
-        mustNot: ["capriche", "do mundo", "incrível", "muito importante", "perfeit[oa]"],
+        mustNot: [
+          "capriche",
+          "(melhor|maior|mais \\S+)( \\S+){0,2} do mundo",
+          "muito importante para mim",
+          "(?<!(não|nem|sem|nada)[^\\n]{0,40})(incrível|perfeit[oa](?!mente))",
+        ],
         fix: "Tire o elogio ou a pressão. Isso não decide nada.",
       },
       {
         name: "Tem tamanho de pedido, não de bilhete nem de manual",
         minChars: 300,
-        maxChars: 1500,
-        fix: "Fique entre 300 e 1.500 caracteres.",
+        maxChars: 2000,
+        fix: "Fique entre 300 e 2.000 caracteres.",
       },
     ],
     model:
