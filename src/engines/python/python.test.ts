@@ -137,6 +137,8 @@ describe("erros", () => {
       /se chamou vezes demais/,
       /RecursionError/,
     ],
+    ["t = 0,5\n3 / t", 2, "erro-execucao", /escreva com ponto: `0\.5`/, /TypeError/],
+    ["t = 0,5\nt > 1", 2, "erro-execucao", /escreva com ponto: `0\.5`/, /TypeError/],
     ["1 / 0", 1, "erro-execucao", /Divisão por zero/, /ZeroDivisionError: division by zero/],
     [
       "raise ValueError('saldo negativo')",
