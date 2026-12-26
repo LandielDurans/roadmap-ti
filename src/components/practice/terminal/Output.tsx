@@ -39,7 +39,7 @@ export const Output = memo(function Output({ text }: { text: string }) {
   const flush = () => {
     if (run.length > 0)
       blocks.push(
-        <pre key={blocks.length} className="term-out">
+        <pre key={blocks.length} className="term-printed">
           <Spans spans={parseAnsi(run.join("\n")).spans} />
         </pre>,
       );
@@ -82,7 +82,7 @@ export const Line = memo(function Line({ entry }: { entry: Entry }) {
     <p className="term-typed">
       <Spans spans={parseAnsi(entry.prefix).spans} />
       <Prompt text={entry.prompt} />
-      <span className="term-cmd">{entry.text}</span>
+      <span className="term-entered">{entry.text}</span>
     </p>
   );
 });

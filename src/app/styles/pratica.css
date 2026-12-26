@@ -2774,10 +2774,10 @@
 }
 
 /* ---------- Terminal Linux (TerminalLab, terminal/) ----------
-   Tudo aqui começa com `.term`. As 8 cores são as do `ls`, `grep` e `apt`, clareadas até passarem
+   Tudo aqui começa com `.term-`; `.term`, `.term-cmd` e `.term-out` são do bloco de leitura (aula.css). As 8 cores são as do `ls`, `grep` e `apt`, clareadas até passarem
    em AA sobre o fundo; o verde e o azul do prompt são os do Ubuntu. */
 @layer components {
-  .term {
+  .term-lab {
     --term-bg: color-mix(in srgb, var(--color-bg) 62%, #000);
     --term-fg: #e6e8ef;
     --term-0: #8f96aa;
@@ -2917,7 +2917,7 @@
   }
 
   .term-body {
-    height: clamp(300px, 54vh, 460px);
+    height: clamp(280px, 46vh, 420px);
     padding: 12px 14px 16px;
     overflow: hidden auto;
     overscroll-behavior: contain;
@@ -2939,7 +2939,7 @@
     visibility: hidden;
     white-space: pre;
   }
-  .term-out,
+  .term-printed,
   .term-typed,
   .term-mirror,
   .term-input {
@@ -2953,7 +2953,7 @@
   .term-typed {
     max-width: none;
   }
-  .term-cmd {
+  .term-entered {
     color: #fff;
   }
   .term-user {
@@ -3082,7 +3082,7 @@
   .term-screen {
     display: grid;
     grid-template-rows: auto minmax(0, 1fr) auto auto;
-    height: clamp(300px, 54vh, 460px);
+    height: clamp(280px, 46vh, 420px);
     font-size: 0.875rem;
     line-height: 1.5;
   }
@@ -3182,7 +3182,7 @@
   .term-find button:hover {
     color: var(--color-text);
   }
-  .term kbd {
+  .term-lab kbd {
     padding: 1px 5px;
     border: 1px solid var(--color-line-strong);
     border-radius: 5px;
@@ -3202,11 +3202,19 @@
     color: var(--color-text-muted);
   }
 
-  /* Tela de toque: teclas que o teclado do celular esconde, e nada de zoom ao focar (16px). */
+  /* Tela de toque: teclas que o teclado do celular esconde, e nada de zoom ao focar (o iOS amplia campo com menos de 16px). */
   @media (pointer: coarse) {
-    .term-line,
     .term-editor {
       font-size: 1rem;
+    }
+    /* A caixa que recebe o foco tem 16px, mas aparece do tamanho do espelho: a escala desfaz. */
+    .term-input {
+      --fit: 0.875;
+      width: calc(100% / var(--fit));
+      height: calc(100% / var(--fit));
+      font-size: 1rem;
+      transform: scale(var(--fit));
+      transform-origin: 0 0;
     }
     .term-help {
       display: none;
@@ -3245,7 +3253,22 @@
       padding-inline: 10px;
       font-size: 0.8125rem;
     }
-    .term-out {
+    .term-input {
+      --fit: 0.8125;
+    }
+    .term-screen {
+      font-size: 0.8125rem;
+    }
+    .term-goals > li {
+      grid-template-columns: 24px minmax(0, 1fr);
+      padding-block: 4px;
+    }
+    .term-goal-why {
+      grid-column: 2;
+      justify-self: start;
+      margin-block: -6px -4px;
+    }
+    .term-printed {
       overflow-x: auto;
       white-space: pre;
       word-break: normal;
