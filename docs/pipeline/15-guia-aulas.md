@@ -36,7 +36,7 @@ Depois `npm run lessons:index`. Não edite `index.ts` nem `loaders.ts` à mão.
 - Quem termina precisa conseguir o que está em `goal`. Escreva o `goal` primeiro.
 
 ## Exercícios
-- **Escolha o tipo pelo que se aprende.** Código que roda para escrever código; `achar-linha` para revisar; `prever` para entender execução; `ordenar` para processo; `numero` para conta; `terminal` para operar; `circuito`, `sinal` e `registrador` para bancada; `texto` para prompt, skill e relatório (confere só a estrutura, e a tela avisa). `quiz` é para decisão com alternativas defensáveis, nunca para decorar definição. No máximo metade dos exercícios pode ser `quiz` ou `associar`.
+- **Escolha o tipo pelo que se aprende.** Código que roda para escrever código; `achar-linha` para revisar; `prever` para entender execução; `ordenar` para processo; `numero` para conta; `terminal` para operar; `circuito`, `sinal` e `registrador` para bancada; `texto` para prompt, skill e relatório (confere só a estrutura, e a tela avisa). `quiz` é para decisão com alternativas defensáveis, nunca para decorar definição. No máximo metade dos exercícios pode ser `quiz` ou `associar`. Em `achar-linha` a tela já numera as linhas: não escreva `1.` no texto.
 - **Enunciado completo:** entrada, saída esperada, restrição. A pessoa não adivinha nome de método nem formato.
 - **Testes que pegam a resposta errada comum**, com nome em português que diz o comportamento ("lista vazia devolve 0") e `hint` que aponta onde olhar.
 - `starter` roda ou compila, mas não passa. Traz a assinatura e um comentário curto do que falta.
