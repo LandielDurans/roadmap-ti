@@ -5,6 +5,17 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e
 
 ## [Não lançado]
 
+### Adicionado
+
+- Trilha interativa na aba Trilhas: as fases lado a lado, um fio contínuo por trilha, o caminho de
+  pré-requisitos aceso ao escolher um tópico e um painel para marcar o andamento e abrir a aula
+  ([ADR 0012](docs/adr/0012-trilha-interativa.md)).
+
+### Corrigido
+
+- Em Projetos, abrir um tópico a partir de um projeto deixava a janela aberta e invisível, e a página parava
+  de responder.
+
 ## [2.1.0] - 2026-12-26
 
 O site deixa de ser só de Hardware, passa a ter seis roadmaps e ganha aulas com exercícios corrigidos na

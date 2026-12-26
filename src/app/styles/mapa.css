@@ -345,8 +345,7 @@
 .next-steps > li + li {
   border-top: 1px solid var(--color-line);
 }
-.next-steps a,
-.track-body a {
+.next-steps a {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -357,91 +356,12 @@
   font-weight: 600;
   text-decoration: none;
 }
-.next-steps a:hover,
-.track-body a:hover {
+.next-steps a:hover {
   color: var(--color-primary-text);
 }
 .next-steps svg {
   flex: none;
   color: var(--color-text-subtle);
-}
-
-/* Trilha: uma linha com uma marca por tópico. */
-.track {
-  border: 1px solid var(--color-line);
-  border-radius: var(--radius-lg);
-  background: var(--color-surface);
-}
-.track-head {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto auto;
-  align-items: center;
-  gap: 12px;
-  width: 100%;
-  padding: 16px;
-  border: 0;
-  border-radius: var(--radius-lg);
-  background: none;
-  color: var(--color-text);
-  font: inherit;
-  text-align: left;
-  cursor: pointer;
-}
-.track-head:hover {
-  background: var(--color-surface-2);
-}
-.track-icon {
-  display: grid;
-  color: var(--track);
-}
-.track-name {
-  font-size: var(--text-lg);
-  font-weight: 700;
-  line-height: 1.25;
-}
-.track-count {
-  font-size: var(--text-sm);
-  font-weight: 400;
-  font-variant-numeric: tabular-nums;
-  color: var(--color-text-muted);
-}
-.track-line {
-  position: relative;
-  grid-column: 1 / -1;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  height: 16px;
-}
-.track-line::before {
-  content: "";
-  position: absolute;
-  inset-inline: 2px;
-  height: 3px;
-  background: var(--color-line-strong);
-}
-.track-line > i {
-  position: relative;
-  width: 14px;
-  height: 14px;
-  border: 3px solid var(--color-text-subtle);
-  border-radius: 50%;
-  background: var(--color-surface);
-}
-.track-line > i:not([data-state="todo"]) {
-  border-color: var(--track);
-}
-.track-line > i[data-state="done"] {
-  background: var(--track);
-}
-.track-body {
-  padding: 0 16px 12px;
-}
-.track-body ol {
-  margin-top: 8px;
-}
-.track-body li + li {
-  border-top: 1px solid var(--color-line);
 }
 
 /* ---------- Hardware ---------- */
