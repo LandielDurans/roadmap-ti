@@ -432,6 +432,10 @@ const isProp = (p: string) =>
   /Timestamp(Monotonic)?$|USec$|Accounting$|^Can[A-Z]|^Condition|^Limit[A-Z]/.test(p) ||
   Object.values(SECTIONS).some((l) => l.includes(p));
 
+/** O pedido volta depois que o programa teve tempo de abrir os arquivos e a porta dele. */
+function* breathe(c: Cmd): Co<void> {
+  yield { t: "sleep", until: c.now + 40 };
+}
 const systemctl: CommandFn = function* (c: Cmd): Co {
   const sd = c.k.systemd;
   const { sys } = c.k;
@@ -587,6 +591,7 @@ const systemctl: CommandFn = function* (c: Cmd): Co {
           );
       }
     }
+    if (what !== "stop" && what !== "kill") yield* breathe(c);
     return code;
   }
   switch (verb) {
@@ -709,6 +714,7 @@ const systemctl: CommandFn = function* (c: Cmd): Co {
         sd.unit(unit.name);
         if (o.has("now")) {
           const msg = verb === "disable" ? sd.stop(name) : sd.start(name);
+          if (verb !== "disable") yield* breathe(c);
           if (msg) {
             c.err(`${msg}\n`);
             code = 1;

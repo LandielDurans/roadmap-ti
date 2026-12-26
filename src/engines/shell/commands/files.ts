@@ -217,7 +217,7 @@ const ls: CommandFn = (c: Cmd) => {
               ? human(bytes)
               : o.has("si")
                 ? human(bytes, 1000)
-                : String(n.kind === "l" ? byteLen(c.fs.target(n)) : bytes),
+                : String(n.kind === "l" && !n.dyn ? byteLen(c.fs.target(n)) : bytes),
           date: lsDate(c, n[timeKey], style),
         };
       });
@@ -1036,7 +1036,7 @@ const stat: CommandFn = (c: Cmd) => {
     }
     const user = c.k.accounts.userName(n.uid);
     const group = c.k.accounts.groupName(n.gid);
-    const size = n.kind === "l" ? byteLen(c.fs.target(n)) : c.k.fs.size(n);
+    const size = n.kind === "l" && !n.dyn ? byteLen(c.fs.target(n)) : c.k.fs.size(n);
     if (o.has("f")) {
       const m = c.k.fs.mountOf(c.fs.find(path).path);
       c.say(

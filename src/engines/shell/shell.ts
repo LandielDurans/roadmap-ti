@@ -599,6 +599,11 @@ export class Shell {
       if (c === "'" && !double) single = !single;
       if (c === '"' && !single) double = !double;
       const next = line[i + 1] ?? "";
+      // `$!` é o PID do último em segundo plano, e não histórico.
+      if (c === "!" && i > 1 && line[i - 1] === "$") {
+        out += c;
+        continue;
+      }
       if (c !== "!" || single || next === "" || /[\s=(]/.test(next) || (double && next === '"')) {
         out += c;
         continue;

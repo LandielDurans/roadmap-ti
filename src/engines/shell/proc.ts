@@ -1,5 +1,6 @@
 // /proc, /sys e o que mais o kernel mostra como arquivo.
 import { digest } from "./bytes";
+import type { Inode } from "./fs";
 import type { Builder } from "./image";
 import type { Kernel, Proc } from "./kernel";
 import { strftime } from "./time";
@@ -165,7 +166,13 @@ export function wire(k: Kernel, netIno: number) {
         made.delete(pid);
       }
     for (const p of k.procs.values()) {
-      const fds = p.task ? [...p.fds.keys()].join() : "0,1,2";
+      // Número e modo do link de cada arquivo aberto: 5 lê, 3 grava, 7 os dois.
+      const fds =
+        p.fds.size > 0
+          ? [...p.fds].map(
+              ([n, f]) => `${n}:${f.dev === "tty" ? 7 : (f.r ? 5 : 1) | (f.w ? 3 : 1)}`,
+            )
+          : ["0:7", "1:7", "2:7"];
       const sig = `${fds};${p.uid};${p.state === "Z"}`;
       const old = made.get(p.pid);
       if (old === sig) continue;
@@ -195,8 +202,10 @@ export function wire(k: Kernel, netIno: number) {
       kid(d, "environ", "f", `pid:${p.pid}:environ`, 0o400, p);
       for (const l of ["exe", "cwd", "root"]) kid(d, l, "l", `pid:${p.pid}:${l}`, 0o777, p);
       const fd = kid(d, "fd", "d", "dir", 0o500, p);
-      for (const n of p.state === "Z" || kthread(p) ? [] : fds.split(","))
-        if (n) kid(fd, n, "l", `pid:${p.pid}:fd:${n}`, 0o700, p);
+      for (const n of p.state === "Z" || kthread(p) ? [] : fds) {
+        const [at = "", can] = n.split(":");
+        kid(fd, at, "l", `pid:${p.pid}:fd:${at}`, Number(can) << 6, p).size = 64;
+      }
       const ns = kid(d, "ns", "d", "dir", 0o511, p);
       for (const n of ["cgroup", "ipc", "mnt", "net", "pid", "time", "user", "uts"])
         kid(ns, n, "l", `ns:${n}`, 0o777, p);
@@ -206,7 +215,7 @@ export function wire(k: Kernel, netIno: number) {
   fs.opened = (key) => {
     const m = /^pid:(\d+):fd:(\d+)$/.exec(key);
     const f = m && k.procs.get(Number(m[1]))?.fds.get(Number(m[2]));
-    return f?.sub ? f.node : undefined;
+    return f?.sub || (f?.node && !fs.inodes.has(f.node.ino)) ? f.node : undefined;
   };
   fs.dynamic = (key, who) => {
     const [kind = "", ...rest] = key.split(":");
@@ -398,7 +407,7 @@ function ofProcess(k: Kernel, p: Proc, [what = "", arg = ""]: string[]): string 
       if (f.dev === "tty") return "/dev/pts/0";
       if (f.dev) return `/dev/${f.dev}`;
       if (f.pipe || f.sink || f.sub) return `pipe:[${31000 + p.pid}]`;
-      return f.node ? (pathOf(k, f.node.ino) ?? "/ (deleted)") : "/tmp/sh-thd (deleted)";
+      return f.node ? openPath(k, f.node) : "/tmp/sh-thd (deleted)";
     }
     case "loginuid":
       return p.tty === "?" ? "4294967295" : "1000";
@@ -455,4 +464,7 @@ export function pathOf(k: Kernel, ino: number): string | undefined {
   };
   return go(k.fs.root.ino, "");
 }
+/** Nome de um arquivo aberto, como o `/proc` e o `lsof` mostram. */
+export const openPath = (k: Kernel, n: Inode): string =>
+  pathOf(k, n.ino) ?? `${n.was ?? "/"} (deleted)`;
 export const bootTime = (k: Kernel) => strftime("%Y-%m-%d %H:%M:%S", k.sys.boot);

@@ -63,6 +63,8 @@ export interface Inode {
   caps?: string;
   /** Atributos do ext4: "i" imutável, "a" só acrescenta. */
   attrs?: string;
+  /** Último caminho de um arquivo já apagado: quem o mantém aberto ainda ocupa o disco. */
+  was?: string;
 }
 
 export interface Mount {
@@ -406,8 +408,14 @@ export class Files {
   }
   append(path: string, data: string): Inode {
     const n = this.open(path, { append: true });
-    this.store(n, (n.dyn ? "" : n.data) + data);
+    this.grow(n, data);
     return n;
+  }
+  /** Acrescenta no fim. Arquivo de tamanho declarado continua declarado, e maior. */
+  grow(n: Inode, data: string) {
+    const size = n.dyn || n.size === undefined ? undefined : n.size + byteLen(data);
+    this.store(n, (n.dyn || (size !== undefined && n.data === "") ? "" : n.data) + data);
+    n.size = size;
   }
   mkdir(path: string, mode = 0o777): Inode {
     return this.place(
@@ -478,6 +486,7 @@ export class Files {
     this.removable(f, path);
     f.dir.kids?.delete(f.name);
     this.touchDir(f.dir);
+    f.node.was = f.path;
     this.drop(f.node);
   }
   rmdir(path: string) {
@@ -520,7 +529,10 @@ export class Files {
     }
     if (b.node) {
       if (b.node.kind === "d") this.fs.inodes.delete(b.node.ino);
-      else this.drop(b.node);
+      else {
+        b.node.was = b.path;
+        this.drop(b.node);
+      }
     }
     a.node.ctime = this.fs.now;
     this.touchDir(a.dir);
