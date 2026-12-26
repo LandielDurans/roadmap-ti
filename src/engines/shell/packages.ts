@@ -21,6 +21,7 @@ export interface Pkg {
 
 /** nome|versão|seção|kB|descrição|bins|sbins|dependências */
 const BASE = `
+acl|2.3.2-1build1|utils|192|access control list - utilities|chacl getfacl setfacl
 bash|5.2.21-2ubuntu4|shells|1864|GNU Bourne Again SHell|bash rbash
 dash|0.5.12-6ubuntu5|shells|210|POSIX-compliant shell|dash sh
 coreutils|9.4-3ubuntu6|utils|7232|GNU core utilities|[ arch b2sum base32 base64 basename cat chgrp chmod chown cksum comm cp csplit cut date dd df dir dircolors dirname du echo env expand expr factor false fmt fold groups head hostid id install join link ln logname ls md5sum mkdir mkfifo mknod mktemp mv nice nl nohup nproc numfmt od paste pathchk pinky pr printenv printf ptx pwd readlink realpath rm rmdir seq sha1sum sha224sum sha256sum sha384sum sha512sum shred shuf sleep sort split stat stdbuf stty sum sync tac tail tee test timeout touch tr true truncate tsort tty uname unexpand uniq unlink users vdir wc who whoami yes|chroot
@@ -112,7 +113,6 @@ ncal|12.1.8|utils|60|display a calendar and the date of Easter|cal ncal
 tree|2.1.1-2ubuntu3|universe/utils|111|displays an indented directory tree, in color|tree
 htop|3.3.0-4build1|utils|434|interactive processes viewer|htop
 jq|1.7.1-3build1|universe/utils|110|lightweight and flexible command-line JSON processor|jq
-acl|2.3.2-1build1|utils|192|access control list - utilities|chacl getfacl setfacl
 zip|3.0-13build1|utils|560|Archiver for .zip files|zip zipnote zipsplit
 unzip|6.0-28ubuntu4|utils|384|De-archiver for .zip files|funzip unzip zipinfo
 net-tools|2.10-0.1ubuntu4|net|812|NET-3 networking toolkit|netstat|arp ifconfig route

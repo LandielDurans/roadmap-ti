@@ -680,7 +680,8 @@ export class Systemd {
     p.task = undefined;
     p.state = "S";
     for (const fd of [...p.fds.keys()]) this.k.close(p, fd);
-    if (d?.title) p.argv = [d.title];
+    // Título sem espaço depois do nome é um processo que trocou o próprio título ("sshd: ...").
+    if (d?.title) p.argv = /^[@/]/.test(d.title) ? d.title.split(" ") : [d.title];
     p.rss = d?.rss ?? 11_200;
     p.vsz = p.rss * 4;
     const { sys } = this;

@@ -69,7 +69,7 @@ export interface Machine {
   history(): readonly string[];
 }
 
-const STEPS = 120_000;
+const STEPS = 200_000;
 
 /** Liga as peças a um núcleo: programas, systemd, cron, registro e /proc. */
 function connect(k: Kernel, b: Builder): Systemd {
@@ -285,7 +285,7 @@ export function createMachine(setup: ShellSetup): Machine {
       ];
     }
     for (let i = 0; i < 4; i++) {
-      if (i < 2) k.signalGroup(tty.fg, SIG.INT);
+      if (i < 2) k.keyboard(SIG.INT);
       else
         for (const p of [...k.procs.values()])
           if (p.pgid === tty.fg && p !== main) k.exit(p, 0, SIG.KILL);
@@ -343,7 +343,7 @@ export function createMachine(setup: ShellSetup): Machine {
       pump(600_000);
       if (tty.input.length === left && mode() === "running") {
         // Um programa sem fim está na frente e não lê o teclado.
-        k.signalGroup(tty.fg, SIG.INT);
+        k.keyboard(SIG.INT);
         pump();
       }
     }
@@ -456,7 +456,7 @@ export function createMachine(setup: ShellSetup): Machine {
         if (mode() !== "prompt" || which === "c") tty.write(which === "c" ? "^C\n" : "^Z\n", 1);
         tty.input = [];
         tty.secret = false;
-        k.signalGroup(tty.fg, which === "c" ? SIG.INT : SIG.TSTP);
+        k.keyboard(which === "c" ? SIG.INT : SIG.TSTP);
       }
       pump();
       tty.eof = 0;
