@@ -135,6 +135,16 @@ void loop() {}`;
     expect(passed(r)).toBe(true);
   });
 
+  it("funções de texto e de número do Arduino", async () => {
+    const code = `void setup() { Serial.begin(9600); char b[12];
+ itoa(-3, b, 10); Serial.println(b); itoa(-1, b, 16); Serial.println(b); dtostrf(3.14159, 8, 2, b); Serial.println(b);
+ Serial.println(word(1, 2)); Serial.println(B00001111); Serial.println(isDigit('7')); Serial.printf("%02X\\n", 10);
+ Serial.setTimeout(50); unsigned long t = millis(); Serial.parseInt(); Serial.println(millis() - t); }
+void loop() {}`;
+    const r = await run(code);
+    expect(r.stdout).toBe("-3\nffffffff\n    3.14\n258\n15\n1\n0A\n50\n");
+  });
+
   it("PWM do analogWrite tem o ciclo de trabalho pedido", async () => {
     const code = "void setup() { analogWrite(5, 64); analogWrite(6, 255); }\nvoid loop() {}";
     expect(passed(await run(code, {}, [duty(5, 25), duty(6, 100)]))).toBe(true);

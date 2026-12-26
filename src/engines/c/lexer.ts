@@ -1,5 +1,5 @@
 // Texto → tokens. Comentário vira espaço; `\` no fim da linha emenda.
-import { CompileError, type Loc, type Origin } from "./diagnostics";
+import { CompileError, type Loc, type Origin, Unsupported } from "./diagnostics";
 
 export interface Tok extends Loc {
   k: "id" | "num" | "str" | "chr" | "p" | "eof";
@@ -14,7 +14,10 @@ export interface Tok extends Loc {
   mac?: Loc & { name: string };
 }
 
+/** Grafias antigas de `[ ] { } #`, para teclados sem essas teclas. */
+const DIGRAPH: Record<string, string> = { "<:": "[", ":>": "]", "<%": "{", "%>": "}", "%:": "#" };
 const PUNCT = [
+  ...Object.keys(DIGRAPH),
   "<<=",
   ">>=",
   "...",
@@ -138,7 +141,14 @@ export function lex(src: string, from: Origin): Tok[] {
         s += src[i++];
         splice();
       }
-      if ((src[i] === '"' || src[i] === "'") && /^(L|u8|u|U)$/.test(s)) sp = true;
+      if ((src[i] === '"' || src[i] === "'") && /^(L|u8|u|U)$/.test(s)) {
+        // `u8"…"` já é o que o motor usa em todo texto.
+        if (s === "u8") continue;
+        throw new Unsupported(
+          `\`${s}${src[i]}…${src[i]}\` é texto largo (\`wchar_t\`), que não é simulado aqui.`,
+          at,
+        );
+      }
       push("id", s, at);
       continue;
     }
@@ -175,7 +185,7 @@ export function lex(src: string, from: Origin): Tok[] {
         at,
       );
     i += p.length;
-    push("p", p, at);
+    push("p", DIGRAPH[p] ?? p, at);
   }
   out.push({ k: "eof", s: "", bol: true, sp: false, line, col: Math.max(i - lineStart, 1), from });
   return out;

@@ -148,11 +148,24 @@ class Runner {
   }
 
   /** Executa uma função até o fim. */
-  private async call(c: Code): Promise<number | undefined> {
+  private async call(c: Code, args: number[] = []): Promise<number | undefined> {
     const { m } = this.b;
-    m.start(c);
+    m.start(c, args);
     while (!m.run(SLICE)) await this.breathe();
     return m.ret;
+  }
+
+  /** Executa `main`. Quem pede `argc` e `argv` recebe só o nome do programa. */
+  private main(c: Code) {
+    const { m } = this.b;
+    if (c.def.sym.t.params.length < 2) return this.call(c);
+    const { tok } = c.def.sym;
+    const name = m.hidden(9, tok);
+    m.poke(name, [...new TextEncoder().encode("programa"), 0], tok);
+    const argv = m.hidden(2 * m.ptr, tok);
+    const cells = m.ptr === 8 ? new BigUint64Array([BigInt(name), 0n]) : new Uint32Array([name, 0]);
+    m.poke(argv, new Uint8Array(cells.buffer), tok);
+    return this.call(c, [1, argv]);
   }
 
   fresh(stdin: string, showErr: boolean): Board | null {
@@ -182,7 +195,7 @@ class Runner {
     const bd = this.fresh(stdin, showErr);
     if (!bd) {
       try {
-        const code = (await this.call(entry.main as Code)) ?? 0;
+        const code = (await this.main(entry.main as Code)) ?? 0;
         if (code) throw new Exit(code);
       } catch (e) {
         if (!(e instanceof Exit)) throw e;
@@ -203,7 +216,7 @@ class Runner {
     }
     for (;;) {
       try {
-        if (entry.main) await this.call(entry.main);
+        if (entry.main) await this.main(entry.main);
         else {
           if (entry.setup) await this.call(entry.setup);
           const idle = [0, -1, -1];

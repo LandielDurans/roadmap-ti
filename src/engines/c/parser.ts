@@ -75,6 +75,8 @@ interface Specs {
   t: CType;
   sc: "" | "typedef" | "extern" | "static" | "register";
   inline: boolean;
+  /** `constexpr`, do C23: vale como constante em qualquer lugar. */
+  cx?: boolean;
   align: number;
   tok: Tok;
   /** Só `struct X { … };`, sem declarar variável. */
@@ -320,6 +322,8 @@ export class Parser extends Sema {
           const t = this.next();
           if (t.s === "(") depth++;
           if (t.s === ")") depth--;
+          if (/^_*(con|de)structor_*$|^_*(cleanup|vector_size|alias|ifunc|mode)_*$/.test(t.s))
+            throw new Unsupported(`O atributo \`${t.s}\` do gcc não é simulado aqui.`, t);
           if (/^_*packed_*$/.test(t.s)) a.packed = true;
           if (/^_*aligned_*$/.test(t.s)) {
             if (this.eat("(")) {
@@ -366,6 +370,11 @@ export class Parser extends Sema {
           continue;
         case "auto":
           this.next();
+          if (!t && !words.length && this.tok.k === "id" && this.is("=", this.peek()))
+            throw new Unsupported(
+              "`auto` com o tipo deduzido é do C23 e do C++. Aqui, escreva o tipo da variável.",
+              w,
+            );
           continue;
         case "inline":
         case "__inline":
@@ -379,6 +388,7 @@ export class Parser extends Sema {
         case "constexpr":
           this.next();
           cq = true;
+          out.cx ||= w.s === "constexpr";
           continue;
         case "volatile":
         case "__volatile":
@@ -596,6 +606,11 @@ export class Parser extends Sema {
           this.err(tag, `\`${tag.s}\` já é outro tipo.`, `'${tag.s}' defined as wrong kind of tag`);
         return known;
       }
+      if ((tag.s === "tm" || tag.s === "timespec") && this.env.headers.has("time.h"))
+        throw new Unsupported(
+          `\`struct ${tag.s}\` é de data e hora, e este simulador só tem \`time\` e \`clock\`.`,
+          tag,
+        );
       const t = fresh();
       this.scope.tags.set(tag.s, t);
       return t;
@@ -764,7 +779,7 @@ export class Parser extends Sema {
     this.next();
     this.attributes();
     const tag = this.tok.k === "id" && !KEYWORDS.has(this.tok.s) ? this.next() : null;
-    if (this.eat(":")) this.specs();
+    const under = this.eat(":") ? this.specs().t : null;
     if (!this.is("{")) {
       const known = tag && this.findTag(tag.s);
       if (known) return known;
@@ -802,7 +817,10 @@ export class Parser extends Sema {
       );
     this.next();
     this.attributes();
-    const t: CType = { ...(neg ? INT : UINT), en: tag?.s ?? "<anonymous>" };
+    const t: CType = {
+      ...(under?.k === "int" ? under : neg ? INT : UINT),
+      en: tag?.s ?? "<anonymous>",
+    };
     if (tag) this.scope.tags.set(tag.s, t);
     return t;
   }
@@ -957,7 +975,10 @@ export class Parser extends Sema {
           }
           const at = this.tok;
           if (!this.isType()) {
-            if (at.k === "id" && !KEYWORDS.has(at.s)) this.unknownType(at);
+            if (at.k === "id" && !KEYWORDS.has(at.s)) {
+              this.oldStyle();
+              this.unknownType(at);
+            }
             this.err(
               at,
               `Esperava o tipo de um parâmetro, e veio ${tokPt(at).slice(3)}.`,
@@ -999,6 +1020,18 @@ export class Parser extends Sema {
       return { t: { k: "func", ret: base, params, variadic, open }, params };
     }
     return { t: base };
+  }
+
+  /** `int soma(a, b) int a, b; { … }`: o C de antes de 1989, que o gcc ainda lê. */
+  private oldStyle() {
+    let i = this.i;
+    while (this.toks[i]?.k === "id" && this.is(",", this.toks[i + 1])) i += 2;
+    const after = this.toks[i + 2];
+    if (this.is(")", this.toks[i + 1]) && after?.k === "id" && KEYWORDS.has(after.s))
+      throw new Unsupported(
+        "Parâmetros declarados depois do parêntese são o estilo antigo do C (K&R), que não é simulado aqui. Escreva o tipo dentro: `int soma(int a, int b)`.",
+        this.tok,
+      );
   }
 
   private typeNameHere(): CType {
@@ -1080,7 +1113,7 @@ export class Parser extends Sema {
   /** Lê um arquivo inteiro; os nomes se somam aos já conhecidos. */
   program(toks: Tok[]) {
     if (this.arduino) cppOnly(toks);
-    this.toks = this.arduino ? withPrototypes(toks) : toks;
+    this.toks = withoutAttributes(this.arduino ? withPrototypes(toks) : toks);
     this.i = 0;
     while (this.tok.k !== "eof") {
       if (this.eat(";")) continue;
@@ -1249,7 +1282,7 @@ export class Parser extends Sema {
       if (sym.t.cq && isInt(sym.t) && !sym.t.vq && only && !r.init.zero) {
         const v = this.constInt(only.e);
         // O gcc trata `static const int` como constante ao iniciar outra variável.
-        if (v !== undefined && this.arduino) sym.cv = v;
+        if (v !== undefined && (this.arduino || sp.cx)) sym.cv = v;
       }
     } else if (sym.t.k === "arr" && sym.t.len === null && !sym.extern) {
       if (this.fn)
@@ -2310,6 +2343,11 @@ export class Parser extends Sema {
       default:
     }
     if (tok.k === "eof" && this.fn) this.need("}");
+    if (tok.s === "&&" && this.peek().k === "id" && this.is(";", this.toks[this.i + 2]))
+      throw new Unsupported(
+        "Endereço de rótulo (`&&nome`) é uma extensão do gcc e não é simulado aqui.",
+        tok,
+      );
     return this.err(
       tok,
       `Falta um valor ou expressão antes ${tokPt(tok)}.`,
@@ -2576,6 +2614,21 @@ const MACRO_HOME: Record<string, string> = {
 };
 const headerMacro = (name: string) =>
   Object.hasOwn(MACRO_HOME, name) ? MACRO_HOME[name] : undefined;
+
+/** Tira `[[nodiscard]]` e parentes (C23): são recados ao compilador, sem efeito na execução. */
+function withoutAttributes(toks: Tok[]): Tok[] {
+  const open = (i: number) =>
+    toks[i]?.s === "[" && toks[i]?.k === "p" && toks[i + 1]?.s === "[" && toks[i + 2]?.k === "id";
+  if (!toks.some((_, i) => open(i))) return toks;
+  const out: Tok[] = [];
+  for (let i = 0; i < toks.length; i++) {
+    if (open(i)) {
+      while (i < toks.length && !(toks[i]?.s === "]" && toks[i + 1]?.s === "]")) i++;
+      i++;
+    } else out.push(toks[i] as Tok);
+  }
+  return out;
+}
 
 /**
  * A IDE do Arduino escreve sozinha o protótipo das funções do sketch, então lá vale chamar uma
