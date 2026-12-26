@@ -282,7 +282,7 @@ echo "terminou com $linhas linhas"`,
             ],
             explain:
               // biome-ignore lint/suspicious/noTemplateCurlyInString: é expansão do shell, não template do JavaScript
-              "No script antigo, `loja sul` apagava a loja `loja` inteira, com estoque e tudo, e o vazio apagava a pasta comum. Nenhum dos dois dava erro. `${1:?}` pegaria só o vazio: `.` tem uma letra e chega ao mesmo lugar. Por isso a recusa olha o que o valor significa num caminho, além de olhar se ele existe.",
+              "No script antigo, `loja sul` apagava a loja `loja` inteira, com estoque e tudo, e a única queixa era sobre `sul/cache`, que não existe. O vazio apagava a pasta comum sem queixa nenhuma, com status 0. `${1:?}` pegaria só o vazio: `.` tem uma letra e chega ao mesmo lugar. Por isso a recusa olha o que o valor significa num caminho, além de olhar se ele existe.",
           },
         },
       ],
@@ -403,7 +403,7 @@ echo "terminou com $linhas linhas"`,
               {
                 name: "Não sobra rascunho quando é interrompido, com `Ctrl+C` ou com `kill`",
                 check:
-                  'cd /home/ana; rm -rf /tmp/* certo.txt; ls -A > /root/a; runuser -u ana -- /home/ana/relatorio.sh manha.txt certo.txt > /dev/null 2>&1 & sleep 1; pgrep -u ana -f relatorio.sh > /dev/null || exit 1; pkill -TERM -u ana -f relatorio.sh; wait; cd /home/ana; rm -f certo.txt; ls -A > /root/c; diff /root/a /root/c && [ -z "$(ls -A /tmp)" ] || exit 1; runuser -u ana -- timeout -s INT 1 /home/ana/relatorio.sh manha.txt certo.txt > /dev/null 2>&1; rm -f certo.txt; ls -A > /root/c; diff /root/a /root/c && [ -z "$(ls -A /tmp)" ]',
+                  'cd /home/ana; rm -rf /tmp/* certo.txt; ls -A > /root/a; runuser -u ana -- /home/ana/relatorio.sh manha.txt certo.txt > /dev/null 2>&1 & sleep 1; pgrep -u ana -f relatorio.sh > /dev/null || exit 1; pkill -TERM -u ana -f relatorio.sh; wait; cd /home/ana; rm -f certo.txt; ls -A > /root/c; diff /root/a /root/c && [ -z "$(ls -A /tmp)" ] || exit 1; runuser -u ana -- timeout -s INT 1 /home/ana/relatorio.sh manha.txt certo.txt > /dev/null 2>&1; sleep 1; rm -f certo.txt; ls -A > /root/c; diff /root/a /root/c && [ -z "$(ls -A /tmp)" ]',
                 hint: "`EXIT` no `trap` cobre os dois. Quem lista os sinais precisa de `INT` e de `TERM`, e um `rm` no fim do script não cobre nenhum.",
               },
               {
@@ -565,7 +565,7 @@ echo "terminou com $linhas linhas"`,
             level: "pratica",
             title: "A segunda vez",
             prompt:
-              "`~/prepara.sh` cria a pasta de logs, liga o modo de produção no `loja.conf` e aponta `~/loja/atual` para a versão nova. Ele falha ou estraga algo quando roda mais de uma vez. Reescreva para que rodar uma ou dez vezes dê no mesmo, sempre com status 0:\n- `~/loja/logs` existe;\n- `loja.conf` tem a linha `MODO=producao` uma vez, e o resto do arquivo como estava, mesmo quando a última linha veio sem quebra, que é o caso do seu;\n- `~/loja/atual` aponta para `versao-2`, e nada novo aparece dentro das pastas de versão.\nDepois rode duas vezes.",
+              "`~/prepara.sh` cria a pasta de logs, liga o modo de produção no `loja.conf` e aponta `~/loja/atual` para a versão nova. Leia antes de rodar: ele estraga o `loja.conf` já na primeira vez e falha nas seguintes. Reescreva para que rodar uma ou dez vezes dê no mesmo, sempre com status 0:\n- `~/loja/logs` existe;\n- `loja.conf` tem a linha `MODO=producao` uma vez, e o resto do arquivo como estava, mesmo quando a última linha veio sem quebra, que é o caso do seu;\n- `~/loja/atual` aponta para `versao-2`, e nada novo aparece dentro das pastas de versão.\nDepois rode duas vezes.",
             setup: {
               files: {
                 "/home/ana/prepara.sh": { mode: "0755", content: PREPARA },
@@ -598,6 +598,7 @@ echo "terminou com $linhas linhas"`,
                 name: "O resto do `loja.conf` continua igual",
                 check:
                   "cd /home/ana/loja && [ \"$(grep -vx 'MODO=producao' loja.conf)\" = \"$(printf 'PORTA=8080\\n# MODO=producao liga o cache; sem a linha, vale o modo de teste\\nNOME=loja')\" ]",
+                hint: "Você rodou o script antigo? Ele grudou `MODO=producao` na linha `NOME=loja`. Separe as duas à mão ou reinicie o exercício.",
               },
               {
                 name: "A sua loja está preparada",

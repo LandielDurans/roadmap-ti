@@ -210,7 +210,7 @@ export const lesson: Lesson = {
               "Para a fila: `echo 'Davi Rocha' >> ~/espera.txt`, com dois sinais de maior.",
             ],
             explain:
-              "O `cat` leu o que pôde e reclamou do resto, e cada parte foi para um lugar. Numa tarefa agendada, esse segundo arquivo é o primeiro que você abre de manhã: vazio, correu tudo bem; com linhas, ele diz o que faltou. Um limite: `cat` e `>>` colam os bytes e não põem quebra de linha. Se `sexta.txt` acabasse sem ela, o último nome grudaria no primeiro de `sabado.txt`, com status 0. `tail -c 1 sexta.txt | wc -l` responde 0 quando a quebra falta.",
+              "O `cat` leu o que pôde e reclamou do resto, e cada parte foi para um lugar. Numa tarefa agendada, esse segundo arquivo é o primeiro que você abre de manhã: vazio, correu tudo bem; com linhas, ele diz o que faltou. Um limite: `cat` e `>>` colam os bytes e não põem quebra de linha. Se `sabado.txt` acabasse sem ela, o último nome grudaria no primeiro de `sexta.txt`, que vem logo depois, com status 0. `tail -c 1 sabado.txt | wc -l` responde 0 quando a quebra falta.",
           },
         },
       ],
