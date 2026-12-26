@@ -1,14 +1,15 @@
 import type { Lesson } from "@/domain/lesson";
 
 // Conferido em: TI SLUA271C (QFN: retrabalho, vazios, filete lateral), SPRABY1B (tabela de MSL) e
-// SNOA549 (limites de soldagem), AIM NC257-2 SAC305 (perfil de refluxo e armazenagem), Kester 48
-// (ponta do ferro), HSE INDG249 (fumaça de colofônia). O simulador não modela solda: a prática aqui
-// é diagnóstico, ordem de procedimento e leitura de medida.
+// SNOA549 (limites de soldagem), AIM NC257-2 SAC305 revisão 9 (dois perfis de refluxo e armazenagem)
+// e guia de defeitos de SMT da AIM, Kester 48 (ponta do ferro, folhas de 2007 e 2020), HSE INDG249
+// (fumaça de colofônia). O simulador não modela solda: aqui se praticam diagnóstico, ordem de
+// procedimento e leitura de medida, e a mão se treina no roteiro de bancada do capítulo 3.
 export const lesson: Lesson = {
   topicId: "soldagem-e-montagem",
   opening:
     "O aparelho voltou do cliente com um bilhete: só liga se apertar o canto do conector. Na sua bancada, ele funciona a tarde inteira. O firmware já foi revisado duas vezes. Com uma lupa, aparece um anel fino, escuro, em volta de um dos pinos do conector. O defeito nunca esteve no código.",
-  goal: "No fim você solda e retrabalha sem se machucar nem cozinhar a placa, reconhece um defeito pela aparência, decide se uma placa montada pode receber energia e confere se um perfil de refluxo respeitou a pasta.",
+  goal: "No fim você reconhece um defeito de solda pela aparência, põe em ordem a troca de um chip, decide se uma placa montada pode receber energia e confere se um perfil de refluxo respeitou a pasta. A mão só se treina na bancada: a aula traz um roteiro com placa de sucata e o critério para você mesmo aprovar cada junta.",
   chapters: [
     {
       id: "antes-de-ligar-o-ferro",
@@ -18,8 +19,8 @@ export const lesson: Lesson = {
         {
           k: "aviso",
           tone: "cuidado",
-          title: "Quatro hábitos que não são opcionais",
-          text: "Extrator de fumaça ligado e perto da junta: a fumaça do fluxo de colofônia é causa reconhecida de asma ocupacional, com ou sem chumbo na liga. Mãos lavadas depois de soldar, e nada de comer ou beber na bancada: o chumbo entra pela boca. Óculos ao cortar terminais, porque a ponta voa. Ferro sempre no suporte, desligado ao sair, e a placa sem alimentação.",
+          title: "Cinco hábitos que não são opcionais",
+          text: "Extrator de fumaça ligado e perto da junta: a fumaça do fluxo de colofônia é causa reconhecida de asma ocupacional, com ou sem chumbo na liga. Mãos lavadas depois de soldar, e nada de comer ou beber na bancada: o chumbo entra pela boca. Óculos ao cortar terminais, porque a ponta voa. Ferro sempre no suporte, desligado ao sair, e a placa sem alimentação. Álcool isopropílico é inflamável: só entra na bancada com o ferro e o ar quente desligados e a placa fria.",
         },
         {
           k: "texto",
@@ -98,11 +99,54 @@ export const lesson: Lesson = {
         },
         {
           k: "texto",
-          text: "A ponta trabalha bem acima da fusão. Para liga sem chumbo, a Kester indica de 371 a 400 °C no fio 48; com chumbo, menos. Quando a junta demora, a tentação é subir a temperatura. Troque a ponta antes: uma chanfrada larga entrega calor pela área de contato, e uma cônica fina encosta em um pontinho e esfria. Um pino ligado ao plano de GND pede ponta grande, não ponta mais quente. Se passou de uns poucos segundos, pare, deixe esfriar e repense: a ilha descola.",
+          text: "A ponta trabalha bem acima da fusão. Para o fio 48, a Kester indica de 315 a 371 °C com Sn63Pb37 e de 371 a 400 °C sem chumbo. Comece pelo valor mais baixo da sua liga. O calor passa pela área de contato: uma ponta chanfrada larga entrega muito, e uma cônica fina encosta em um pontinho e esfria. Se a junta não fundiu em uns poucos segundos, pare e deixe esfriar, porque a cola que segura a ilha na placa amolece com o tempo de calor.",
         },
         {
           k: "texto",
-          text: "O fluxo limpa o óxido e faz a solda correr. O do tipo no-clean pode ficar na placa. O solúvel em água é agressivo e tem de ser lavado. Colofônia sai com álcool isopropílico. A ponta também se cuida: limpe na esponja úmida ou na lã de latão, e guarde com uma camada de solda por cima. Ponta preta não molha mais.",
+          text: "O fluxo limpa o óxido e faz a solda correr. O do tipo no-clean pode ficar na placa. O solúvel em água é agressivo e tem de ser lavado. Colofônia sai com álcool isopropílico, que é inflamável e por isso espera o ferro desligado e a placa fria. A ponta também se cuida: limpe na esponja úmida ou na lã de latão, e guarde com uma camada de solda por cima. Ponta preta não molha mais.",
+        },
+        {
+          k: "exercicio",
+          exercise: {
+            kind: "quiz",
+            id: "o-pino-que-nao-funde",
+            title: "O pino que não funde",
+            level: "pratica",
+            prompt:
+              "Você solda um conector com Sn63Pb37 e uma ponta cônica de 0,4 mm, a 340 °C. Os pinos de sinal ficam prontos em dois segundos. O de GND, ligado a um plano de cobre, nem amolece a solda em seis. O que muda primeiro?",
+            options: [
+              {
+                text: "Sobe o ferro para 430 °C e tenta de novo",
+                correct: false,
+                feedback:
+                  "Passa da faixa da liga. O fluxo queima antes de limpar, e o calor continua entrando por um ponto só. O pino de sinal ao lado, na próxima vez, perde a ilha.",
+              },
+              {
+                text: "Segura a mesma ponta ali por mais dez segundos",
+                correct: false,
+                feedback:
+                  "O plano leva o calor embora tão depressa quanto essa ponta o entrega. A temperatura do pino para de subir, e quem cozinha é a placa em volta.",
+              },
+              {
+                text: "Troca por uma ponta chanfrada larga e põe fluxo",
+                correct: true,
+                feedback:
+                  "Os pinos de sinal provam que a temperatura basta. Falta vazão de calor, e ela vem da área de contato. Se ainda não der, aqueça a placa por baixo.",
+              },
+              {
+                text: "Derrete a solda na ponta e a leva até o pino frio",
+                correct: false,
+                feedback:
+                  "Fica uma bola apoiada no pino, sem liga com o cobre. Na lupa parece solda, e no primeiro puxão ela solta.",
+              },
+            ],
+            hints: [
+              "O que é igual e o que é diferente entre o pino de sinal, que funde, e o de GND?",
+              "Mesma liga, mesma temperatura, mesmo tempo. Muda quanto calor o cobre leva embora.",
+            ],
+            explain:
+              "Quem projeta a placa evita isso com alívio térmico: a ilha se liga ao plano por quatro braços finos, e não por cobre inteiro. Se a placa for sua, confira essa opção no programa de desenho antes de fabricar.",
+          },
         },
       ],
     },
@@ -159,6 +203,22 @@ export const lesson: Lesson = {
               "O capacitor em pé (tombstone) nasce no projeto: uma ilha ligada direto a um plano de cobre esquenta depois da outra, e a solda que fundiu primeiro puxa a peça. O remédio é alívio térmico na ilha. E refazer a junta do conector sem prender o corpo dele só adia a próxima trinca.",
           },
         },
+        {
+          k: "texto",
+          text: "Agora a mão, e ela só aprende na bancada. Pegue uma placa de sucata de rádio ou brinquedo a pilha. Placa de fonte, TV, flash ou micro-ondas fica de fora: os capacitores guardam carga perigosa mesmo fora da tomada. Extrator ligado, óculos, e o ferro no valor mais baixo da liga.",
+        },
+        {
+          k: "lista",
+          ordered: true,
+          items: [
+            "Refaça dez pinos THT: fluxo, ponta na ilha e no terminal, conte dois segundos, encoste o fio na junta, tire o fio, tire a ponta. Não mexa na placa até a solda endurecer.",
+            "Aprove cada um na lupa: cone côncavo, solda até a borda da ilha em toda a volta, contorno do terminal visível, ilha colada na placa.",
+            "Refaça os que falharam e anote o motivo: faltou calor, sobrou solda ou a peça se mexeu.",
+            "Tire dois resistores 0805 e solde de volta. Aprovado: peça reta, encostada na placa, com uma rampa de solda nas duas pontas.",
+            "Meça com o multímetro: continuidade de cada junta até a trilha, e nenhum curto entre ilhas vizinhas.",
+            "Repita até acertar dez seguidos. Só então pegue a placa que importa.",
+          ],
+        },
       ],
     },
     {
@@ -188,7 +248,7 @@ export const lesson: Lesson = {
               "Cobrir o conector e os vizinhos com fita de poliimida e pôr fluxo em volta do chip",
               "Aquecer a placa inteira por baixo, devagar",
               "Aplicar ar quente por cima até a solda fundir e levantar o chip sem força",
-              "Limpar as ilhas com malha e fluxo, depois com álcool",
+              "Limpar as ilhas com malha e fluxo; com tudo desligado e frio, passar álcool e deixar secar",
               "Aplicar pasta nova e alinhar o chip novo pelo pino 1",
               "Aquecer de novo até a pasta fundir e deixar esfriar sem encostar",
               "Inspecionar com lupa e medir curto entre os trilhos",
@@ -198,7 +258,7 @@ export const lesson: Lesson = {
               "A solda velha sai com as ilhas ainda sem o chip novo, e a medição de curto é a última coisa antes de energizar.",
             ],
             explain:
-              "Não reaproveite o chip retirado: a solda que sobra nele o deixa torto, e ele já gastou um dos três ciclos de refluxo que costuma suportar. No pad térmico, cubra com pasta só de metade a 70% da área, em janelas. Pasta demais faz o chip flutuar e os pinos da borda ficam sem contato. Para conector plástico, o ar vem do lado oposto.",
+              "O álcool é inflamável, e por isso a limpeza espera a placa esfriar e o vapor sair antes da segunda rodada de calor. Não reaproveite o chip retirado: a solda que sobra nele o deixa torto, e ele já gastou um dos três ciclos de refluxo que costuma suportar. No pad térmico, cubra com pasta só de metade a 70% da área, em janelas. Pasta demais faz o chip flutuar e os pinos da borda ficam sem contato. Para conector plástico, o ar vem do lado oposto.",
           },
         },
         {
@@ -214,27 +274,59 @@ export const lesson: Lesson = {
       blocks: [
         {
           k: "texto",
-          text: "Pasta de solda é pó de liga com fluxo. Um estêncil, chapa fina com uma janela por ilha, deposita a quantidade certa; as peças vão por cima, e um forno funde tudo junto. A pasta estraga: a NC257-2 da AIM dura seis meses entre 4 e 12 °C. Deixe o pote chegar à temperatura ambiente fechado, senão a água do ar condensa nela e ela espirra no forno.",
+          text: "Pasta de solda é pó de liga com fluxo. Um estêncil, chapa fina com uma janela por ilha, deposita a quantidade certa; as peças vão por cima, e um forno funde tudo junto. A pasta estraga: a revisão 9 da folha da NC257-2 dá seis meses, guardada de 4 a 12 °C, e o prazo que vale é o do seu pote. Deixe-o chegar à temperatura ambiente fechado, senão a água do ar condensa na pasta e ela espirra no forno.",
+        },
+        {
+          k: "aviso",
+          tone: "cuidado",
+          title: "Forno e chapa de cozinha mudam de profissão",
+          text: "Um forno elétrico ou uma chapa servem para aprender refluxo, e depois disso nunca mais recebem comida, porque o fluxo e o metal ficam dentro. Escreva isso neles. A pasta solta bem mais fumaça que um fio: use com extração ou ao ar livre, longe da cozinha. E não saia de perto enquanto estiver quente.",
         },
         {
           k: "tabela",
-          caption: "Perfil curto da pasta NC257-2 (SAC305), pelo datasheet da AIM",
-          head: ["Etapa", "Limite", "Se errar"],
+          caption:
+            "Os dois perfis da pasta NC257-2 (SAC305), pela folha da AIM. O curto é para placa pequena, e o longo, para placa grande ou cheia.",
+          head: ["Etapa", "Curto", "Longo"],
           rows: [
-            ["Subida", "até 2 °C/s", "Bolinhas de solda e capacitor cerâmico trincado"],
-            [
-              "Imersão, 150 a 175 °C",
-              "30 a 60 s",
-              "Curta: placa desigual. Longa: o fluxo acaba antes",
-            ],
-            ["Acima de 217 °C", "30 a 60 s", "Curto: junta fria. Longo: liga quebradiça"],
-            ["Pico", "230 a 245 °C", "Baixo: não molha. Alto: passa do limite dos chips"],
-            ["Resfriamento", "até 4 °C/s", "Trinca por contração desigual"],
+            ["Até 150 °C, a 2 °C/s no máximo", "até 75 s", "até 90 s"],
+            ["De 150 a 175 °C", "30 a 60 s", "60 a 90 s"],
+            ["Acima de 217 °C", "30 a 60 s", "60 a 90 s"],
+            ["Pico", "230 a 245 °C", "230 a 245 °C"],
+            ["Resfriamento", "até 4 °C/s", "até 4 °C/s"],
+          ],
+        },
+        {
+          k: "lista",
+          items: [
+            "Subiu rápido demais: o fluxo evapora de uma vez e espalha bolinhas de solda pela placa.",
+            "Pico baixo ou tempo curto: parte da pasta não funde, e a junta sai áspera e granulada.",
+            "Tempo longo demais: o fluxo se esgota, e a camada de liga entre solda e cobre engrossa e fica frágil.",
+            "Pico alto: passa do que os chips aguentam. O dano é por dentro e não aparece na lupa.",
           ],
         },
         {
           k: "texto",
-          text: "Duas folhas mandam: a da pasta diz o que ela precisa, e a de cada componente diz o que ele aguenta. O pico fica onde as duas concordam. E a temperatura que vale é a da junta, medida com um termopar preso na placa, porque o ar do forno chega bem antes.",
+          text: "Duas folhas mandam: a da pasta diz o que ela precisa, e a de cada componente diz o que ele aguenta. O pico fica onde as duas concordam. E a temperatura que vale é a da junta, medida com um termopar preso na placa, porque o ar do forno chega bem antes. A placa também não esquenta por igual: a junta embaixo de um chip grande fica para trás de uma peça pequena na borda.",
+        },
+        {
+          k: "exercicio",
+          exercise: {
+            kind: "numero",
+            id: "pico-das-duas-folhas",
+            title: "O pico que as duas folhas aceitam",
+            level: "pratica",
+            prompt:
+              "A pasta pede pico de 230 a 245 °C. O conector da borda aguenta 240 °C, e você quer ficar 3 °C abaixo disso. Seu termopar está na junta do chip grande, a mais fria da placa. Em um teste com dois termopares, o conector chegou 5 °C mais quente que essa junta. Qual é o maior pico, em °C, que o termopar pode marcar?",
+            answer: 232,
+            tolerance: 0.5,
+            unit: "°C",
+            hints: [
+              "O limite é do conector, e o termopar está em outro lugar. Primeiro ache o máximo permitido no conector.",
+              "O conector pode chegar a 237 °C. Quando ele está nisso, quanto marca a junta fria?",
+            ],
+            explain:
+              "São 232 °C, e a janela que sobra é de 230 a 232. Quem usa os 245 °C da pasta leva o conector a 250 °C e o deforma. Janela estreita assim pede perfil longo, que iguala as temperaturas antes do pico, ou soldar o conector à mão, depois.",
+          },
         },
         {
           k: "pense",
@@ -333,15 +425,21 @@ Fonte: 5,0 V, limite de 50 mA, saída desligada`,
     title: "O forno respeitou a pasta?",
     level: "desafio",
     prompt:
-      "Um termopar na placa gravou pares `(segundos, °C)` durante o refluxo. Escreva `avalia(leituras)`, que confere os limites da NC257-2 e devolve a lista do que falhou, nesta ordem: `subida` se algum trecho sobe mais de 2 °C/s; `tempo` se o tempo acima de 217 °C não fica entre 30 e 60 s; `pico` se a maior temperatura não fica entre 230 e 245 °C; `resfriamento` se algum trecho desce mais de 4 °C/s. Entre duas leituras a temperatura varia em linha reta, então calcule o instante em que ela cruza 217 °C. Tudo certo devolve `[]`.",
+      'Um termopar na placa gravou pares `(segundos, °C)` durante o refluxo. Escreva `avalia(leituras)`, que confere os limites da NC257-2 e devolve a lista do que falhou, nesta ordem:\n1. `"subida"`, se algum trecho sobe mais de 2 °C/s.\n2. `"tempo"`, se o tempo acima de 217 °C não fica de 30 a 90 s: até 60 s vale o perfil curto, e dali até 90 s, o longo.\n3. `"pico"`, se a maior temperatura não fica de 230 a 245 °C.\n4. `"resfriamento"`, se algum trecho desce mais de 4 °C/s.\nUm valor igual ao limite ainda serve, e tudo certo devolve `[]`. Entre duas leituras a temperatura varia em linha reta: calcule o instante em que ela cruza 217 °C.',
+    setup: `def _tempo(s):
+    return [(0, 25), (100, 175), (142, 217), (152, 232), (132 + s, 232), (142 + s, 217), (172 + s, 110)]
+
+def _pico(c):
+    return [(0, 25), (100, 175), (142, 217), (165, c), (188, 217), (220, 110)]
+`,
     starter: `LIQUIDUS = 217
 
 def avalia(leituras):
     falhas = []
     pico = max(c for t, c in leituras)
-    if not 230 <= pico <= 245:
+    if pico < 230:
         falhas.append("pico")
-    # Faltam a subida, o tempo acima de 217 e o resfriamento.
+    # Faltam a subida, o tempo acima de 217, o pico alto demais e o resfriamento.
     return falhas
 
 
@@ -367,7 +465,7 @@ def avalia(leituras):
     pico = max(c for t, c in leituras)
     if max(taxas) > 2:
         falhas.append("subida")
-    if not 30 <= acima <= 60:
+    if not 30 <= acima <= 90:
         falhas.append("tempo")
     if not 230 <= pico <= 245:
         falhas.append("pico")
@@ -382,9 +480,20 @@ print(avalia(forno))
 `,
     tests: [
       {
-        name: "um perfil dentro de todos os limites",
+        name: "placa pequena, perfil curto, dentro de todos os limites",
         expr: "avalia([(0, 25), (60, 140), (75, 150), (120, 175), (140, 200), (160, 230), (190, 240), (210, 200), (240, 110)])",
         expect: "[]",
+      },
+      {
+        name: "placa grande, perfil longo: 77 s acima de 217 °C ainda servem",
+        expr: "avalia([(0, 25), (90, 150), (140, 175), (180, 207), (220, 237), (260, 227), (300, 187), (360, 90)])",
+        expect: "[]",
+        hint: "De 207 a 237 °C em 40 s, os 217 passam a um terço do caminho. O limite de cima é o do perfil longo, 90 s.",
+      },
+      {
+        name: "forno caseiro que não consegue esfriar: 128 s acima de 217 °C",
+        expr: "avalia([(0, 25), (100, 150), (170, 175), (230, 207), (280, 232), (320, 236), (370, 222), (420, 190), (480, 90)])",
+        expect: "['tempo']",
       },
       {
         name: "chapa quente ligada no máximo: sobe rápido demais",
@@ -393,15 +502,15 @@ print(avalia(forno))
         hint: "Calcule (c2 - c1) / (t2 - t1) para cada par de leituras vizinhas.",
       },
       {
+        name: "pico de 251 °C: a junta sai bonita, e um chip grosso passou do limite dele",
+        expr: "avalia([(0, 25), (80, 150), (140, 175), (170, 217), (190, 251), (215, 217), (250, 100)])",
+        expect: "['pico']",
+        hint: "O pico tem limite dos dois lados.",
+      },
+      {
         name: "passou de 217, mas por pouco tempo e sem chegar ao pico",
         expr: "avalia([(0, 25), (70, 150), (120, 175), (150, 210), (165, 224), (180, 210), (210, 120)])",
         expect: "['tempo', 'pico']",
-      },
-      {
-        name: "forno doméstico: pico certo, tempo longo demais",
-        expr: "avalia([(0, 25), (90, 150), (140, 175), (180, 207), (220, 237), (260, 227), (300, 187), (360, 90)])",
-        expect: "['tempo']",
-        hint: "Conte só o tempo depois do cruzamento. De 207 a 237 °C em 40 s, os 217 passam a um terço do caminho.",
       },
       {
         name: "porta aberta logo depois do pico",
@@ -414,6 +523,27 @@ print(avalia(forno))
         expect: "[]",
         hint: "Só uma leitura passa de 217, e mesmo assim foram quase 32 s. Some os pedaços dos dois trechos em volta dela.",
       },
+      {
+        name: "tempo nos limites: 29, 31, 89 e 91 s acima de 217 °C",
+        expr: "[avalia(_tempo(s)) for s in (29, 31, 89, 91)]",
+        expect: "[['tempo'], [], [], ['tempo']]",
+      },
+      {
+        name: "pico nos limites: 229, 230, 245 e 246 °C",
+        expr: "[avalia(_pico(c)) for c in (229, 230, 245, 246)]",
+        expect: "[['pico'], [], [], ['pico']]",
+      },
+      {
+        name: "2 °C/s subindo e 4 °C/s descendo ainda servem",
+        expr: "avalia([(0, 25), (50, 125), (100, 175), (142, 217), (165, 238), (188, 217), (213, 117)])",
+        expect: "[]",
+        hint: "Reprova só o que passa do limite: use `>` e `<`.",
+      },
+      {
+        name: "tudo errado de uma vez, na ordem do enunciado",
+        expr: "avalia([(0, 25), (40, 150), (100, 175), (110, 217), (120, 250), (130, 217), (140, 110)])",
+        expect: "['subida', 'tempo', 'pico', 'resfriamento']",
+      },
     ],
     hints: [
       "Trabalhe com pares vizinhos: `zip(leituras, leituras[1:])`. Cada par dá uma taxa e um pedaço de tempo acima de 217.",
@@ -421,7 +551,7 @@ print(avalia(forno))
       "O cruzamento é `t1 + (217 - c1) * (t2 - t1) / (c2 - c1)`. Subindo, conta dali até `t2`; descendo, de `t1` até ali.",
     ],
     explain:
-      "O caso do forno doméstico é o que mais engana, porque a junta sai brilhante: o excesso de tempo engrossa a camada de liga, e ela quebra depois. Use este código com um termopar de verdade e o datasheet da sua pasta. Falta conferir a imersão entre 150 e 175 °C e comparar o pico com o limite do componente mais sensível da placa.",
+      "Dois casos enganam na bancada, porque a junta sai com boa aparência: o tempo longo demais e o pico alto. Só a curva os mostra. Use este código com um termopar de verdade, trocando os números pelos da folha da sua pasta. Falta conferir a imersão entre 150 e 175 °C e comparar o pico com o componente mais sensível, como no exercício do conector.",
   },
   recap: [
     "Extração de fumaça, mãos lavadas, óculos, ferro no suporte. Pulseira com 1 MΩ medido.",

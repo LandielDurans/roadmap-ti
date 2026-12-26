@@ -2,12 +2,13 @@ import type { Lesson } from "@/domain/lesson";
 
 // Folhas de dados usadas: ST STM32F411 (tabelas 11, 12, 53 e 54) e RM0383 (GPIOx_PUPDR), Infineon
 // IRF520N e IRLZ44N, onsemi 2N7000 e 2N3904, AOS AO3400A, Diotec BC337, Kingbright WP7113ID,
-// Songle SRD-05VDC, Omron G5LE, Sharp PC817, TI SN74HC04 e SN74HCT04.
+// Songle SRD-05VDC, Omron G5LE, Sharp PC817, TI SN74HC04 e SN74HCT04, onsemi 1N4148, 1N5817 e
+// 1N4007. Pinos FT e TT: nota de aplicação AN4899 da ST.
 export const lesson: Lesson = {
   topicId: "eletronica-essencial-para-firmware",
   opening:
     "O módulo com um IRF520 ligava a fita de LED de 12 V sem reclamar quando o pino era de um Arduino de 5 V. Você trocou a placa por uma de 3,3 V e manteve o código. Agora a fita acende fraca, e o transistor queima o dedo em um minuto. Uma linha do datasheet já avisava, e é provável que você tenha lido a linha errada.",
-  goal: "No fim você dimensiona o resistor de um LED e de uma base, escolhe um MOSFET pela linha certa do datasheet, protege uma bobina, liga 5 V com 3,3 V sem queimar pino e revisa um esquema antes de energizar.",
+  goal: "No fim você dimensiona o resistor de um LED e de uma base, escolhe um MOSFET pela linha certa do datasheet, escolhe o diodo que protege uma bobina, decide com números como ligar 5 V com 3,3 V e revisa um esquema antes de energizar.",
   chapters: [
     {
       id: "o-pino-tem-limite",
@@ -19,7 +20,7 @@ export const lesson: Lesson = {
       blocks: [
         {
           k: "texto",
-          text: "Dentro de um pino de saída há dois transistores: um liga o pino à alimentação, o outro ao GND. Escrever 1 ou 0 no registrador escolhe qual conduz. Eles são pequenos e têm resistência, então quanto mais corrente você pede, mais o nível se afasta do ideal.",
+          text: "Dentro de um pino de saída há dois transistores: um liga o pino à alimentação, o outro ao GND. Escrever 1 ou 0 no registrador escolhe qual conduz. Eles têm resistência: quanto mais corrente você pede, mais o nível se afasta do ideal.",
         },
         {
           k: "comparacao",
@@ -36,15 +37,15 @@ export const lesson: Lesson = {
         },
         {
           k: "texto",
-          text: "O datasheet do STM32F411 traz dois números de corrente, e a diferença entre eles é a lição. Nas condições de operação, um pino comum garante 8 mA com o nível a até 0,4 V do ideal. Em `absolute maximum ratings` aparece 25 mA por pino e 120 mA somando todos. O segundo grupo não é um convite: é o ponto em que o fabricante para de prometer que o chip sobrevive. Projete pelo primeiro.",
+          text: "O datasheet do STM32F411 traz dois números de corrente. Nas condições de operação, um pino comum garante 8 mA com o nível a até 0,4 V do ideal. Em `absolute maximum ratings` aparece 25 mA por pino e 120 mA somando todos. Passou do segundo, o fabricante não promete que o chip sobrevive. Projete pelo primeiro.",
         },
         {
           k: "texto",
-          text: "Cada pino tem ainda diodos internos que desviam tensão fora da faixa. Eles aguentam um pico de estática, não uma ligação errada permanente.",
+          text: "Cada pino tem ainda uma proteção interna, feita para um pico de estática. Ela não segura uma ligação errada permanente. E não conte com um diodo do pino até o `VDD`: nos pinos `FT` e `TT` do STM32 ele não existe, e a ST recomenda um externo quando a tensão pode passar do limite.",
         },
         {
           k: "texto",
-          text: "O LED é o primeiro cliente do pino. Ele não obedece à lei de Ohm: abaixo de uma tensão, `VF`, quase não conduz, e acima dela a corrente dispara. Quem limita é o resistor em série, `R = (VCC - VF) / I`. Os LEDs vermelhos comuns ficam perto de 1,9 V, e 5 mA já dão um indicador visível. Azul e branco pedem uns 3 V, e em um pino de 3,3 V sobra pouco para o resistor trabalhar.",
+          text: "O LED é o primeiro cliente do pino. Abaixo de uma tensão, `VF`, ele quase não conduz, e acima dela a corrente dispara. Quem limita é o resistor em série, `R = (VCC - VF) / I`. Os LEDs vermelhos comuns ficam perto de 1,9 V, e 5 mA já dão um indicador visível. Azul e branco pedem uns 3 V, e em um pino de 3,3 V sobra pouco para o resistor trabalhar.",
         },
         {
           k: "exercicio",
@@ -63,7 +64,7 @@ export const lesson: Lesson = {
             solution: { r: 4700 },
             hints: [
               "Quase toda a tensão sobra para o resistor. Mais corrente dá mais luz e mais calor nele.",
-              "Com 22,1 V sobre R, 4 mA pedem até 5,5 kΩ. E 125 mW pedem pelo menos 3,9 kΩ.",
+              "Com 22,1 V sobre R, 4 mA pedem até 5,5 kΩ. E `22,1² / R` fica em 125 mW com 3,91 kΩ: o valor comercial de 3,9 kΩ passa por um triz.",
             ],
             explain:
               "Com 4,7 kΩ passam 4,7 mA e o resistor dissipa 104 mW. O LED usa 9 mW dos 113 mW que saem da fonte: o resto é calor. Em 3,3 V ninguém pensa na potência do resistor; em 24 V ela decide a peça. Para fita ou LED de potência, a corrente passa do que qualquer pino entrega, e aí entra um transistor.",
@@ -78,11 +79,11 @@ export const lesson: Lesson = {
       blocks: [
         {
           k: "texto",
-          text: "Uma entrada quase não consome corrente, então qualquer campo elétrico por perto decide o nível dela. Um botão aberto não põe 0 nem 1 no pino: ele deixa o fio solto. O resistor de pull-up segura o pino em 1 enquanto o botão está aberto, e o botão ganha dele quando liga o pino ao GND. Se o botão liga à alimentação, o papel é do pull-down, e o repouso fica em 0.",
+          text: "Uma entrada quase não consome corrente, então qualquer campo elétrico decide o nível dela. Um botão aberto deixa o fio solto. O resistor de pull-up segura o pino em 1 enquanto o botão está aberto, e o botão ganha dele quando liga o pino ao GND. Se o botão liga à alimentação, o papel é do pull-down, e o repouso fica em 0.",
         },
         {
           k: "texto",
-          text: "Quase todo microcontrolador traz os dois resistores dentro do pino. No STM32F411 eles têm 40 kΩ típicos, podendo ir de 30 a 50. Bastam para um botão na placa. Com fio de um metro passando perto de motor, use um externo de 4,7 kΩ ou menos: quanto menor o resistor, mais corrente o ruído precisa para mover a linha.",
+          text: "Quase todo microcontrolador traz os dois resistores dentro do pino. No STM32F411 eles têm 40 kΩ típicos, podendo ir de 30 a 50. Bastam para um botão na placa. Com um metro de fio perto de um motor, use um externo de 4,7 kΩ ou menos: quanto menor, mais corrente o ruído precisa para mover a linha.",
         },
         {
           k: "exercicio",
@@ -160,11 +161,11 @@ export const lesson: Lesson = {
       blocks: [
         {
           k: "texto",
-          text: "Um transistor deixa um pino de poucos miliampères comandar uma carga de ampères. O MOSFET de canal N fica entre a carga e o GND, o lado baixo. Com tensão no gate, ele vira um resistor pequeno, o `RDS(on)`; sem tensão, abre. O canal P faz o mesmo entre a alimentação e a carga, o lado alto, e liga quando o gate está abaixo da fonte.",
+          text: "O MOSFET de canal N fica entre a carga e o GND, o lado baixo. Com tensão no gate, ele vira um resistor pequeno, o `RDS(on)`; sem tensão, abre. O canal P faz o mesmo entre a alimentação e a carga, o lado alto, e liga quando o gate está abaixo da fonte.",
         },
         {
           k: "texto",
-          text: "Quem compra pelo `VGS(th)` compra errado. Ele é a tensão em que o transistor começa a conduzir, medida com 250 µA. No IRF520 vai de 2 a 4 V: com 3,3 V, uma peça mal abre e a outra nem isso. A linha que interessa é a do `RDS(on)`, e nela a coluna das condições de teste. Se a menor tensão de gate que aparece ali for maior que a do seu pino, o fabricante não garante nada.",
+          text: "Quem compra pelo `VGS(th)` compra errado. Ele é a tensão em que o transistor começa a conduzir, medida com 250 µA. No IRF520 vai de 2 a 4 V. A linha que interessa é a do `RDS(on)`, e nela a coluna das condições de teste. Se a menor tensão de gate que aparece ali for maior que a do seu pino, o fabricante não garante nada.",
         },
         {
           k: "tabela",
@@ -259,15 +260,44 @@ export const lesson: Lesson = {
           k: "aviso",
           tone: "cuidado",
           title: "Do outro lado do relé pode haver tomada",
-          text: "Pratique relé só com carga de baixa tensão. Rede elétrica mata, e protoboard, fio jumper e placa sem isolação não foram feitos para ela. Circuito de rede exige distância entre trilhas, caixa fechada, fusível e alguém habilitado. Nesta aula, o contato do relé liga no máximo 12 V.",
+          text: "Pratique relé só com carga de baixa tensão. Rede elétrica mata, e protoboard e fio jumper não foram feitos para ela. Circuito de rede exige distância entre trilhas, caixa fechada, fusível e alguém habilitado. Nesta aula, o contato do relé liga no máximo 12 V.",
         },
         {
           k: "texto",
-          text: "O relé são dois circuitos que só se encontram pelo ar: uma bobina que puxa uma lâmina e um contato que a lâmina fecha. A bobina de 5 V de um relé comum tem 70 Ω e consome 71 mA, muito para um pino. O contato tem outro número, e ele depende da carga: um Omron G5LE liga 10 A em carga resistiva e só 5 A em carga indutiva, porque a faísca de um motor desgasta mais.",
+          text: "O relé são dois circuitos separados: uma bobina que puxa uma lâmina e um contato que a lâmina fecha. A bobina de 5 V de um relé comum tem 70 Ω e consome 71 mA, muito para um pino. O contato tem outro número, e ele depende da carga: um Omron G5LE liga 10 A em carga resistiva e só 5 A em carga indutiva, porque a faísca de um motor desgasta mais.",
         },
         {
           k: "texto",
-          text: "Quando o transistor corta a corrente da bobina, ela reage e empurra a tensão do coletor para dezenas ou centenas de volts. O remédio é um diodo em paralelo com a bobina, invertido em relação à alimentação: catodo no positivo, anodo no coletor. Ligado, ele não faz nada. No corte, dá à corrente um caminho em círculo até ela acabar. É o diodo de retorno, ou flyback. Um 1N4007 serve para relé; em PWM rápido, use um Schottky.",
+          text: "Quando o transistor corta a corrente da bobina, ela reage e empurra a tensão do coletor para dezenas ou centenas de volts. O remédio é um diodo em paralelo com a bobina: catodo no positivo, anodo no coletor. Com o transistor ligado, ele não faz nada. No corte, dá à corrente um caminho em círculo até ela acabar. É o diodo de retorno, ou flyback. Em PWM rápido, use um Schottky.",
+        },
+        {
+          k: "exercicio",
+          exercise: {
+            kind: "lacunas",
+            id: "diodo-do-solenoide",
+            title: "Um diodo para o solenoide",
+            level: "pratica",
+            prompt:
+              "Um solenoide de 24 V e 48 Ω vai do `+24V` ao `DRENO` de um AO3400A, que aguenta 30 V. Preencha a ficha de projeto do diodo de retorno. Na gaveta há três:\n- 1N4148: 100 V de tensão reversa e 300 mA contínuos.\n- 1N5817: 20 V de tensão reversa e 1 A.\n- 1N4007: 1000 V de tensão reversa e 1 A.\nPara a última linha, conte 1 V de queda no diodo conduzindo. Nas ligações, use os nomes `+24V`, `DRENO` e `GND`.",
+            lang: "texto",
+            template:
+              "corrente que o diodo\nassume no corte, em mA:\n{{1}}\n\ntensao reversa nele com o\ntransistor ligado, em V:\n{{2}}\n\npeca escolhida:\n{{3}}\n\nanodo em:\n{{4}}\n\ncatodo em:\n{{5}}\n\ntensao no DRENO logo\napos o corte, em V:\n{{6}}",
+            blanks: [
+              { accept: ["500", "500 mA", "500mA", "0,5 A", "0.5 A"], ignoreCase: true },
+              { accept: ["24", "24 V", "24V"], ignoreCase: true },
+              { accept: ["1N4007", "1N 4007", "4007"], ignoreCase: true },
+              { accept: ["DRENO"], ignoreCase: true },
+              { accept: ["+24V", "+24 V", "24V", "24 V"], ignoreCase: true },
+              { accept: ["25", "25 V", "25V"], ignoreCase: true },
+            ],
+            hints: [
+              "A corrente de uma bobina não salta: no instante do corte, o diodo recebe a mesma que ela já tinha, 24 V / 48 Ω.",
+              "Com o transistor ligado, o dreno está perto de 0 V e o catodo em 24 V. O diodo precisa segurar isso sem conduzir, o que elimina uma peça. A corrente elimina outra.",
+              "O anodo fica no `DRENO`. No corte, o dreno sobe até o diodo conduzir: 24 V mais a queda dele.",
+            ],
+            explain:
+              "O 1N4148 cai pela corrente, e o 1N5817, pela tensão: 20 V não seguram 24 V, e ele conduziria com o transistor ligado. Com o 1N4007 o dreno para em 25 V, dentro dos 30 V do AO3400A. Sem diodo, ele subiria até o transistor romper. É a mesma ficha para relé, motor e válvula.",
+          },
         },
         {
           k: "exercicio",
@@ -294,26 +324,26 @@ export const lesson: Lesson = {
         },
         {
           k: "texto",
-          text: "O optoacoplador leva um sinal por luz: um LED de um lado, um fototransistor do outro, nenhum fio entre eles. Ele só isola se os dois lados tiverem fontes e GNDs separados. Muito módulo de relé vem com um jumper que une as alimentações, e com ele no lugar o opto está lá e a isolação não. A corrente que sai é uma fração da que entra, o `CTR`, com tolerância enorme: no PC817, de 50% a 400%.",
+          text: "O optoacoplador leva um sinal por luz: um LED de um lado, um fototransistor do outro, nenhum fio entre eles. Ele só isola se os dois lados tiverem fontes e GNDs separados. Muito módulo de relé vem com um jumper que une as alimentações, e com ele no lugar o opto está lá e a isolação não. A corrente que sai é uma fração da que entra, o `CTR`, com tolerância enorme: no PC817, de 50% a 400%, medido com 5 mA no LED e 5 V sobre a saída. Esse número diz quanta corrente passa. Para saber se a saída desce até um 0 de verdade, a linha é outra, a `VCE(sat)`: até 0,2 V, com 20 mA no LED e 1 mA no coletor.",
         },
         {
           k: "exercicio",
           exercise: {
             kind: "numero",
             id: "pull-up-do-opto",
-            title: "O opto que nunca lê zero",
+            title: "O opto que não chega a zero",
             level: "pratica",
             prompt:
-              "O LED de um PC817 recebe 5 mA e o `CTR` mínimo garantido é de 50%. A saída tem pull-up para 3,3 V e precisa descer até 0,2 V. Qual é o menor pull-up, em kΩ, que o pior PC817 consegue puxar?",
-            answer: 1.24,
-            tolerance: 0.02,
+              "Uma saída de painel de 24 V acende o LED de um PC817 com 20 mA. Do outro lado, a saída do opto tem um pull-up para 3,3 V e precisa descer a 0,2 V ou menos. Qual é o menor pull-up, em kΩ, com que a folha de dados ainda garante isso?",
+            answer: 3.1,
+            tolerance: 0.03,
             unit: "kΩ",
             hints: [
-              "O pior fototransistor puxa só metade da corrente do LED.",
-              "O resistor fica com 3,3 V - 0,2 V, e por ele passam até 2,5 mA.",
+              "A garantia de 0,2 V tem duas condições. O LED já cumpre a dele; veja quanto o coletor pode puxar.",
+              "O resistor fica com 3,3 V - 0,2 V, e por ele pode passar até 1 mA.",
             ],
             explain:
-              "Dá 1,24 kΩ, e quem copiou um pull-up de 1 kΩ tem uma placa que funciona com alguns PC817 e falha com outros. Na prática use 4,7 kΩ ou 10 kΩ: o `CTR` ainda cai com a idade do LED e com o calor.",
+              "São 3,1 kΩ. Quem usa os 50% do `CTR` conclui que o coletor puxa 10 mA e aceita um pull-up de 330 Ω, mas aquele teste foi feito com 5 V sobre o transistor, longe de um 0. Na prática use 4,7 kΩ ou 10 kΩ, porque o LED do opto enfraquece com a idade e com o calor.",
           },
         },
       ],
@@ -328,49 +358,103 @@ export const lesson: Lesson = {
       blocks: [
         {
           k: "texto",
-          text: "Para uma entrada, 1 é qualquer tensão acima de `VIH`, e 0, qualquer uma abaixo de `VIL`. Entre os dois ela decide como quiser. Um 74HC alimentado em 5 V pede cerca de 3,5 V para ler 1, e um pino de 3,3 V não chega lá. Pode funcionar na sua mesa e falhar em outro lote. O 74HCT foi feito para isso: mesma função, `VIH` de 2,0 V.",
+          text: "Para uma entrada, 1 é qualquer tensão acima de `VIH`, e 0, qualquer uma abaixo de `VIL`. Entre os dois ela decide como quiser. Um 74HC alimentado em 5 V pede cerca de 3,5 V para ler 1, e um pino de 3,3 V não chega lá. Funciona na sua mesa e falha em outro lote. O 74HCT foi feito para isso: mesma função, `VIH` de 2,0 V.",
         },
         {
           k: "texto",
-          text: "No outro sentido, 5 V em um pino de 3,3 V, procure `FT` ou `5 V tolerant` na tabela de pinos. No STM32F411 o máximo desses pinos é `VDD + 4,0 V`. Leia de novo: com o chip desligado, `VDD` é 0, e o limite cai para 4 V. Um módulo de 5 V que continua ligado enquanto a placa está sem energia ultrapassa o limite de um pino tolerante.",
+          text: "No outro sentido, 5 V em um pino de 3,3 V, procure `FT` ou `5 V tolerant` na tabela de pinos. A tolerância vale para o pino como entrada digital, sem função analógica e com os resistores internos desligados. No STM32F411 o máximo desses pinos é `VDD + 4,0 V`. Com o chip desligado, `VDD` é 0 e o limite cai para 4 V: um módulo de 5 V que continua ligado enquanto a placa está sem energia passa do limite de um pino tolerante.",
         },
         {
           k: "texto",
           text: "Se o pino não tolera, um divisor resolve sinais em um sentido só. Com 1,8 kΩ em cima e 3,3 kΩ embaixo, 5 V viram 3,2 V, e a potência é desprezível: `P = V² / R` dá 5 mW no caminho inteiro. Resistores muito altos também dividem, mas formam um RC com a capacitância do pino e arredondam o sinal.",
         },
         {
+          k: "texto",
+          text: "Em `SDA` e `SCL` o sinal anda nos dois sentidos, e um divisor ou buffer comum quebraria a volta. Ali vai um MOSFET por linha, com pull-up dos dois lados. E no conector em que alguém encosta a mão, um diodo TVS do sinal ao GND: ele conduz acima da tensão dele e desvia a descarga, desde que esteja junto ao conector.",
+        },
+        {
           k: "exercicio",
           exercise: {
-            kind: "associar",
+            kind: "codigo",
+            runtime: "python",
             id: "interface-de-nivel",
-            title: "Que peça vai no meio?",
+            title: "O que vai entre uma saída e uma entrada",
             level: "pratica",
             prompt:
-              "Ligue cada encontro de tensões à solução mais simples que respeita os datasheets.",
-            pairs: [
+              'Escreva `ligacao(alto_min, alto_max, baixo_max, vih, vil, vmax)`, que decide como ligar uma saída a uma entrada. Os três primeiros são da saída: a menor e a maior tensão do 1, e a maior tensão do 0. Os outros são da entrada. Tudo em volts. Devolva a primeira resposta que servir, nesta ordem:\n1. `"divisor"`, se a saída pode passar de `vmax`, o máximo que a entrada aguenta.\n2. `"buffer"`, se o 1 pode ficar abaixo de `vih` ou o 0 pode ficar acima de `vil`.\n3. `"direto"`, nos outros casos. Um valor igual ao limite ainda serve.',
+            starter: `def ligacao(alto_min, alto_max, baixo_max, vih, vil, vmax):
+    # Compara so as tensoes nominais, como muita gente faz.
+    return "direto" if alto_max <= 3.3 else "divisor"
+
+
+# Pino de 3,3 V em um 74HC alimentado em 4,5 V
+print(ligacao(2.9, 3.3, 0.4, 3.15, 1.35, 5.0))
+`,
+            solution: `def ligacao(alto_min, alto_max, baixo_max, vih, vil, vmax):
+    if alto_max > vmax:
+        return "divisor"
+    if alto_min < vih or baixo_max > vil:
+        return "buffer"
+    return "direto"
+
+
+# Pino de 3,3 V em um 74HC alimentado em 4,5 V
+print(ligacao(2.9, 3.3, 0.4, 3.15, 1.35, 5.0))
+`,
+            tests: [
               {
-                left: "Pino de 3,3 V comandando uma fita endereçável de 5 V",
-                right: "Buffer 74HCT alimentado em 5 V",
+                name: "pino de 3,3 V em um 74HC a 4,5 V, com VIH de 3,15 V: o 1 garantido é só 2,9 V",
+                expr: "ligacao(2.9, 3.3, 0.4, 3.15, 1.35, 5.0)",
+                expect: "'buffer'",
+                hint: "Compare a menor tensão do 1 com `vih`.",
               },
               {
-                left: "`TX` de 5 V chegando em um `RX` que só aceita 3,3 V",
-                right: "Divisor de dois resistores",
+                name: "o mesmo pino em um 74HCT, com VIH de 2,0 V",
+                expr: "ligacao(2.9, 3.3, 0.4, 2.0, 0.8, 5.5)",
+                expect: "'direto'",
               },
               {
-                left: "`SDA` e `SCL` entre um sensor de 5 V e um chip de 3,3 V",
-                right: "MOSFET por linha, com pull-up dos dois lados",
+                name: "saída de 5 V em um pino que aguenta 3,6 V",
+                expr: "ligacao(4.5, 5.0, 0.4, 2.3, 1.0, 3.6)",
+                expect: "'divisor'",
+                hint: "Compare a maior tensão do 1 com `vmax`.",
               },
               {
-                left: "Conector externo em que alguém encosta a mão",
-                right: "Diodo TVS junto ao conector, do sinal ao GND",
+                name: "saída de 5 V em um pino FT com a placa ligada: aguenta 7,3 V",
+                expr: "ligacao(4.5, 5.0, 0.4, 2.3, 1.0, 7.3)",
+                expect: "'direto'",
+              },
+              {
+                name: "o mesmo pino FT com a placa desligada: aguenta 4,0 V",
+                expr: "ligacao(4.5, 5.0, 0.4, 2.3, 1.0, 4.0)",
+                expect: "'divisor'",
+              },
+              {
+                name: "um 0 que só desce a 1,0 V não é lido como 0",
+                expr: "ligacao(2.9, 3.3, 1.0, 2.0, 0.8, 5.5)",
+                expect: "'buffer'",
+                hint: "O 0 também tem limite: compare `baixo_max` com `vil`.",
+              },
+              {
+                name: "queima e não lê ao mesmo tempo: o que queima vem primeiro",
+                expr: "ligacao(2.4, 5.0, 0.4, 3.0, 1.0, 3.6)",
+                expect: "'divisor'",
+                hint: "A ordem dos testes na função é a ordem do enunciado.",
+              },
+              {
+                name: "tudo exatamente no limite ainda serve",
+                expr: "ligacao(2.0, 3.6, 0.8, 2.0, 0.8, 3.6)",
+                expect: "'direto'",
+                hint: "Use `>` e `<`, sem o igual.",
               },
             ],
             hints: [
-              "Separe pelo sentido: sobe de 3,3 para 5 V, desce, ou anda nos dois sentidos.",
-              "O I2C anda nos dois sentidos, e um divisor ou buffer comum quebraria a volta. O TVS trata pico de tensão, não nível.",
+              "São três comparações, cada uma com o pior caso da saída: o 1 mais alto queima, o 1 mais baixo e o 0 mais alto confundem.",
+              'Comece por `if alto_max > vmax: return "divisor"`.',
+              'Depois, `if alto_min < vih or baixo_max > vil: return "buffer"`. O que sobrar é `"direto"`.',
             ],
             explain:
-              "Divisor só abaixa. Buffer HCT só sobe, e em um sentido. O MOSFET funciona no I2C porque lá ninguém empurra para 1, só puxa para 0. O TVS conduz acima da tensão dele e desvia a descarga antes que ela chegue ao chip; longe do conector, ele chega atrasado.",
+              "Os seis números saem de dois datasheets, sempre na coluna do pior caso. Compare os testes do pino `FT`: a mesma ligação muda de resposta quando a placa perde energia. Se a resposta for divisor, refaça a conta com os níveis já divididos, porque o 1 também encolheu.",
           },
         },
       ],
@@ -382,22 +466,22 @@ export const lesson: Lesson = {
       blocks: [
         {
           k: "texto",
-          text: "A cada borda de clock, milhões de transistores trocam de estado e o chip pede um pico de corrente de nanossegundos. A fonte está longe, e a trilha até ela é um indutor: a corrente não chega a tempo, a tensão no pino afunda. O capacitor de desacoplamento é um estoque ao lado do chip. Um de 100 nF por pino de alimentação cobre os picos rápidos, e um de alguns microfarads por placa repõe os de 100 nF.",
+          text: "A cada borda de clock, o chip pede um pico de corrente de nanossegundos. A trilha até a fonte é um indutor: a corrente não chega a tempo, e a tensão no pino afunda. O capacitor de desacoplamento é um estoque ao lado do chip. Um de 100 nF por pino cobre os picos rápidos, e um de alguns microfarads por placa repõe os de 100 nF.",
         },
         {
           k: "texto",
-          text: "A distância importa mais que o valor. O capacitor a dois centímetros, com uma trilha fina até o GND, já virou outro indutor. Coloque-o colado ao pino, com o caminho do GND curto. Não desenhe todos juntos em um canto do esquema e esqueça de espalhá-los na placa: esse é um dos erros mais comuns de primeiro projeto.",
+          text: "A distância importa mais que o valor. O capacitor a dois centímetros, com uma trilha fina até o GND, já virou outro indutor. Coloque-o colado ao pino, com o caminho do GND curto. Desenhar todos em um canto do esquema e esquecer de espalhá-los na placa é um erro comum de primeiro projeto.",
         },
         {
           k: "pense",
           question:
             "A placa reinicia toda vez que o relé arma, mas só quando os dois usam a mesma fonte de 5 V. O que você mede primeiro, e com quê?",
           answer:
-            "A tensão no pino `VDD` do microcontrolador no instante em que o relé arma, com osciloscópio em captura única. O multímetro mostra a média e vai jurar que está tudo bem. Se há um degrau para baixo, falta reserva perto do chip ou o relé divide a mesma trilha fina. Se não há, procure o diodo de retorno da bobina.",
+            "A tensão no pino `VDD` do microcontrolador no instante em que o relé arma, com osciloscópio em captura única. O multímetro mostra a média e esconde o degrau. Se há um degrau para baixo, falta reserva perto do chip ou o relé divide a mesma trilha fina. Se não há, procure o diodo de retorno da bobina.",
         },
         {
           k: "texto",
-          text: "O filtro RC da aula de circuitos volta aqui em dois lugares: na entrada analógica, para tirar ruído, e no pino de alimentação analógica, em que se usa um ferrite no lugar do resistor para não perder tensão.",
+          text: "O filtro RC da aula de circuitos volta em dois lugares: na entrada analógica, para tirar ruído, e na alimentação analógica, com um ferrite no lugar do resistor para não perder tensão.",
         },
       ],
     },
@@ -408,7 +492,7 @@ export const lesson: Lesson = {
       blocks: [
         {
           k: "texto",
-          text: "O conversor analógico-digital (ADC) compara a entrada com uma referência e devolve um inteiro. Com 12 bits e 3,3 V são 4096 degraus de 0,806 mV: `LSB = VREF / 2^N`. A tensão é `leitura × VREF / 4096`. Se a referência é a própria alimentação e ela está em 3,2 V, toda leitura erra 3%, com código perfeito.",
+          text: "O conversor analógico-digital (ADC) compara a entrada com uma referência e devolve um inteiro. Com 12 bits e 3,3 V são 4096 degraus de 0,806 mV: `LSB = VREF / 2^N`. A tensão é `leitura × VREF / 4096`. Se a referência é a alimentação e ela está em 3,2 V, toda leitura erra 3%.",
         },
         {
           k: "exercicio",
@@ -442,7 +526,7 @@ export const lesson: Lesson = {
           k: "aviso",
           tone: "na-pratica",
           title: "Que frequência de PWM usar",
-          text: "LED: acima de algumas centenas de hertz, para o olho não ver. Motor: perto de 20 kHz, para o ouvido não escutar. Tensão média com RC: a mais alta que a resolução permitir, com o corte do filtro pelo menos cem vezes abaixo.",
+          text: "LED: algumas centenas de hertz, para o olho não ver. Motor: perto de 20 kHz, para o ouvido não escutar. Com RC: a mais alta que a resolução permitir, e o corte do filtro cem vezes abaixo.",
         },
       ],
     },
