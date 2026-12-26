@@ -23,7 +23,7 @@ export const normalize = (s: string): string =>
   s
     .replace(/^\S*run\.sh: (?:eval: )?line \d+: /gm, "bash: ")
     .replace(/^bash: eval: line \d+: /gm, "bash: ")
-    .replace(/ from `\w+' command on line \d+$/gm, "")
+    .replace(/ from `[^']+' command on line \d+$/gm, "")
     .replace(/^sed: .*$/gm, (l) => l.replace(/`/g, "'"))
     .replace(/arithmetic syntax error/g, "syntax error")
     .replace(/integer expected/g, "integer expression expected");
