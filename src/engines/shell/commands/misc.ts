@@ -5,7 +5,7 @@ import { FsError } from "../fs";
 import { type Co, SIG, SIGNALS, signalNumber } from "../kernel";
 import { MANUALS, manual } from "../man";
 import { toJs } from "../regex";
-import { Shell } from "../shell";
+import { Jump, Shell } from "../shell";
 import { parseDate, strftime } from "../time";
 import { zoneOf } from "./files";
 import { edit, page } from "./screen";
@@ -29,12 +29,14 @@ const bashAs = function* (c: Cmd, posix: boolean): Co {
   sh.login = (c.p.argv[0] ?? "").startsWith("-");
   let stdin = false;
   let rc = true;
+  let profile = true;
   while (/^[-+]./.test(args[0] ?? "") && args[0] !== "--") {
     const a = args.shift() as string;
     if (a.startsWith("--")) {
       if (a === "--login") sh.login = true;
-      else if (a === "--norc" || a === "--noprofile" || a === "--posix")
-        rc = a === "--posix" ? rc : false;
+      else if (a === "--norc") rc = false;
+      else if (a === "--noprofile") profile = false;
+      else if (a === "--posix") continue;
       else if (a === "--version") {
         c.say("GNU bash, version 5.2.21(1)-release (x86_64-pc-linux-gnu)");
         return 0;
@@ -94,6 +96,11 @@ const bashAs = function* (c: Cmd, posix: boolean): Co {
   sh.name = c.name;
   sh.pidOfMain = c.p.pid;
   sh.init(c.p.env);
+  // `bash -l script` e `#!/bin/bash -l`: o perfil é lido antes, como numa entrada na máquina.
+  const run = (then: () => Co<unknown>, typed = false) =>
+    sh.main(() =>
+      (sh.login && profile) || (typed && rc && !sh.login) ? start(sh, c, then, typed) : then(),
+    );
   if (command !== undefined) {
     const src = args.shift();
     if (src === undefined) {
@@ -112,9 +119,7 @@ const bashAs = function* (c: Cmd, posix: boolean): Co {
       }
       yield* sh.source(src, { check });
     };
-    return yield* sh.main(() =>
-      sh.login || (interactive && rc) ? start(sh, c, then, interactive) : then(),
-    );
+    return yield* run(then, interactive);
   }
   if (args.length > 0 && !stdin) {
     const file = args.shift() as string;
@@ -141,15 +146,15 @@ const bashAs = function* (c: Cmd, posix: boolean): Co {
     }
     sh.name = file;
     sh.script = file;
-    return yield* sh.main(() => sh.source(src, { check }));
+    return yield* run(() => sh.source(src, { check }));
   }
   if (!interactive && !c.tty(0)) {
     const src = yield* c.stdin();
     sh.args = args;
-    return yield* sh.main(() => sh.source(src, { check }));
+    return yield* run(() => sh.source(src, { check }));
   }
   sh.args = args;
-  if (rc) yield* start(sh, c, function* () {}, true);
+  if (sh.login ? profile : rc) yield* start(sh, c, function* () {}, true);
   return yield* sh.interact();
 };
 /** Lê os arquivos de partida do shell antes de seguir. */
@@ -158,10 +163,18 @@ export function* start(sh: Shell, c: Cmd, then: () => Co<unknown>, interactive =
   const run = function* (path: string): Co<boolean> {
     if (!c.fs.can(path, 4)) return false;
     sh.interactive = interactive;
+    const { from, where } = sh;
+    sh.from = path;
+    if (!interactive) sh.where = () => `${path}: line ${sh.line}: `;
     try {
       yield* sh.source(c.fs.read(path));
     } catch (e) {
-      if (!(e instanceof FsError)) throw e;
+      // `return` no perfil só encerra a leitura dele, e não a sessão.
+      if (e instanceof Jump && e.kind === "return") sh.status = e.count;
+      else if (!(e instanceof FsError)) throw e;
+    } finally {
+      sh.from = from;
+      sh.where = where;
     }
     return true;
   };
@@ -170,13 +183,17 @@ export function* start(sh: Shell, c: Cmd, then: () => Co<unknown>, interactive =
   if (interactive && sh.vars.get("PS1") === undefined) sh.vars.set("PS1", "\\s-\\v\\$ ");
   if (sh.login) {
     yield* run("/etc/profile");
-    for (const f of [".bash_profile", ".bash_login", ".profile"])
+    for (const f of sh.dash ? [".profile"] : [".bash_profile", ".bash_login", ".profile"])
       if (yield* run(`${home}/${f}`)) break;
   } else if (!sh.dash) {
     yield* run("/etc/bash.bashrc");
     yield* run(`${home}/.bashrc`);
   }
   sh.sourced--;
+  if (!interactive) {
+    yield* then();
+    return;
+  }
   const hist = sh.vars.get("HISTFILE") ?? (c.tty(0) ? `${home}/.bash_history` : undefined);
   if (hist && c.tty(0)) {
     sh.vars.set("HISTFILE", hist);

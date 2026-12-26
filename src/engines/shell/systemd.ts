@@ -100,6 +100,11 @@ const EXIT_NAMES: Record<number, string> = {
   216: "GROUP",
   217: "USER",
   226: "NAMESPACE",
+  233: "RUNTIME_DIRECTORY",
+  238: "STATE_DIRECTORY",
+  239: "CACHE_DIRECTORY",
+  240: "LOGS_DIRECTORY",
+  241: "CONFIGURATION_DIRECTORY",
   255: "EXCEPTION",
 };
 export const statusText = (code: number) => `${code}/${EXIT_NAMES[code] ?? "n/a"}`;
@@ -111,6 +116,15 @@ const SIG_NAMES: Record<number, string> = {
   11: "SEGV",
   15: "TERM",
 };
+
+/** Pastas que o systemd prepara para o serviço: diretiva, onde ficam, variável e código de saída. */
+const OWN_DIRS = [
+  ["RuntimeDirectory", "/run", 233],
+  ["StateDirectory", "/var/lib", 238],
+  ["CacheDirectory", "/var/cache", 239],
+  ["LogsDirectory", "/var/log", 240],
+  ["ConfigurationDirectory", "/etc", 241],
+] as const;
 
 export class Systemd {
   constructor(readonly k: Kernel) {
@@ -365,6 +379,61 @@ export class Systemd {
     }
     return env;
   }
+  /** Caminhos de uma diretiva como `StateDirectory=`. Nome absoluto ou com `..` não vale. */
+  private ownDirs(u: Unit, key: string, base: string): string[] {
+    return this.all(u, "Service", key)
+      .flatMap((x) => x.split(/\s+/))
+      .map((x) => x.replace(/:.*$/, ""))
+      .filter((x) => x !== "" && !x.startsWith("/") && !x.split("/").includes(".."))
+      .map((x) => join(base, x));
+  }
+  /** Cria as pastas do serviço e passa para a conta dele o que já estava dentro. */
+  private prepare(u: Unit, uid: number, gid: number, env: Map<string, string>) {
+    for (const [key, base, code] of OWN_DIRS) {
+      const dirs = this.ownDirs(u, key, base);
+      if (dirs.length === 0) continue;
+      const mode = this.get(u, "Service", `${key}Mode`);
+      try {
+        for (const d of dirs) {
+          if (!this.root.isDir(d)) this.root.mkdirp(d, 0o755);
+          this.root.chmod(d, mode && /^[0-7]{3,4}$/.test(mode) ? Number.parseInt(mode, 8) : 0o755);
+          if (key !== "ConfigurationDirectory") this.adopt(d, uid, gid);
+        }
+      } catch (e) {
+        if (!(e instanceof FsError)) throw e;
+        return {
+          code,
+          base,
+          why: e.errno === "EPERM" ? "Operation not permitted" : "Not a directory",
+        };
+      }
+      const name = key.replace("Directory", "_DIRECTORY").toUpperCase();
+      if (!env.has(name)) env.set(name, dirs.join(":"));
+    }
+    return undefined;
+  }
+  /** Troca o dono de tudo. Se a pasta de cima já é da conta, o systemd não olha o que está dentro. */
+  private adopt(dir: string, uid: number, gid: number) {
+    const top = this.root.stat(dir);
+    if (top.uid === uid && top.gid === gid) return;
+    const walk = (path: string) => {
+      if (this.root.look(path, false)?.kind === "d")
+        for (const f of this.root.readdir(path)) walk(join(path, f));
+      this.root.chown(path, uid, gid, false);
+    };
+    walk(dir);
+  }
+  /** A pasta de `RuntimeDirectory=` some quando o serviço para. */
+  private clean(u: Unit) {
+    if (/^(yes|true|on|1)$/i.test(this.get(u, "Service", "RuntimeDirectoryPreserve") ?? "")) return;
+    const wipe = (path: string) => {
+      if (this.root.look(path, false)?.kind !== "d") return this.root.unlink(path);
+      for (const f of this.root.readdir(path)) wipe(join(path, f));
+      this.root.rmdir(path);
+    };
+    for (const d of this.ownDirs(u, "RuntimeDirectory", "/run"))
+      if (this.root.look(d, false)) wipe(d);
+  }
   private launch(u: Unit): string | undefined {
     const { name } = u;
     const type = this.get(u, "Service", "Type") ?? "simple";
@@ -470,6 +539,20 @@ export class Systemd {
     const gid = group
       ? (this.k.accounts.group(/^\d+$/.test(group) ? Number(group) : group)?.gid ?? acc.gid)
       : acc.gid;
+    const refused = this.prepare(u, acc.uid, gid, env);
+    if (refused) {
+      const { code, base, why } = refused;
+      const step = statusText(code).replace(/^.*\//, "");
+      const id = `(${this.exeName(starts[0] as string)})`;
+      const pid = this.k.nextPid++;
+      for (const x of [
+        `${name}: Failed to set up special execution directory in ${base}: ${why}`,
+        `${name}: Failed at step ${step} spawning ${starts[0]?.split(/\s/)[0]}: ${why}`,
+      ])
+        this.sys.log(id, x, { pid, unit: name, prio: 3 });
+      this.log(`${name}: Main process exited, code=exited, status=${statusText(code)}`, name, 5);
+      return settle(code, step, []);
+    }
     const make = (line: string): { p?: Proc; code: number; step: string; daemon?: string } => {
       const argv = splitExec(line.replace(/^[-@+!:]+/, ""), env);
       const init = this.k.procs.get(1) as Proc;
@@ -572,7 +655,10 @@ export class Systemd {
           ? { active: "active", sub: "exited", since: this.k.now, code: 0 }
           : { active: "inactive", sub: "dead", since: this.k.now, code: 0 },
       );
-      if (!stay) this.log(`${name}: Deactivated successfully.`, name);
+      if (!stay) {
+        this.clean(u);
+        this.log(`${name}: Deactivated successfully.`, name);
+      }
       this.log(`Finished ${desc}.`, name);
       return undefined;
     }
@@ -813,6 +899,7 @@ export class Systemd {
     }
     this.sys.units.set(name, { active: "inactive", sub: "dead", since: this.k.now, code: 0 });
     this.killAll(name, SIG.TERM);
+    if (u) this.clean(u);
     if (name.endsWith(".service")) this.log(`${name}: Deactivated successfully.`, name);
     this.log(
       name.endsWith(".target")
@@ -860,6 +947,7 @@ export class Systemd {
         (policy === "on-abort" && [6, 11].includes(sig)));
     if (code !== 0 || sig) this.log(`${name}: Failed with result '${result}'.`, name, 4);
     else this.log(`${name}: Deactivated successfully.`, name);
+    this.clean(u);
     if (again) {
       const wait = seconds(this.get(u, "Service", "RestartSec"), 0.1);
       this.sys.units.set(name, {
