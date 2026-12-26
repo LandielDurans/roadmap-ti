@@ -91,7 +91,7 @@ const bashAs = function* (c: Cmd, posix: boolean): Co {
     if (wantC) command = "";
   }
   if (args[0] === "--") args.shift();
-  sh.name = c.name.replace(/^-/, "");
+  sh.name = c.name;
   sh.pidOfMain = c.p.pid;
   sh.init(c.p.env);
   if (command !== undefined) {
@@ -130,10 +130,12 @@ const bashAs = function* (c: Cmd, posix: boolean): Co {
       return why === "Permission denied" ? 126 : 127;
     }
     sh.name = file;
+    sh.script = file;
     return yield* sh.main(() => sh.source(src, { check }));
   }
   if (!interactive && !c.tty(0)) {
     const src = yield* c.stdin();
+    sh.args = args;
     return yield* sh.main(() => sh.source(src, { check }));
   }
   sh.args = args;
@@ -906,8 +908,29 @@ export const MISC: Record<string, CommandFn> = {
     );
     const [file, ...cmd] = o.rest;
     if (file === undefined) c.fail("requires file descriptor, file or directory", 64);
-    if (/^\d+$/.test(file) && cmd.length === 0) return 0;
-    c.fs.open(file, {});
+    const kind = o.has("s") ? "sh" : "ex";
+    let f = c.p.fds.get(Number(file));
+    if (/^\d+$/.test(file) && cmd.length === 0 && !o.has("c")) {
+      if (!f) c.fail(`${file}: Bad file descriptor`, 65);
+      if (o.has("u")) {
+        f.lock = undefined;
+        return 0;
+      }
+    } else {
+      let fd = 3;
+      while (c.p.fds.has(fd)) fd++;
+      c.k.put(c.p, fd, { r: true, w: false, node: c.fs.open(file, {}) });
+      f = c.p.fds.get(fd);
+    }
+    if (!f) return 1;
+    const limit = o.get("w");
+    const until = limit === undefined ? Number.POSITIVE_INFINITY : c.now + Number(limit) * 1000;
+    while (c.k.locked(f, kind)) {
+      if (o.has("n") || c.now >= until) return Number(o.get("E") ?? 1);
+      yield { t: "sleep", until: Math.min(until, c.now + 100) };
+    }
+    f.lock = kind;
+    if (/^\d+$/.test(file) && cmd.length === 0 && !o.has("c")) return 0;
     if (o.has("c")) return yield* c.exec(["sh", "-c", o.get("c") as string]);
     return yield* replace(c, cmd[0] === "-c" ? ["sh", "-c", ...cmd.slice(1)] : cmd);
   },

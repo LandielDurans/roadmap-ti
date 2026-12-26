@@ -23,6 +23,9 @@ export class ShellError extends Error {
   }
 }
 
+/** Conta que não fecha: em `((…))` e `[[…]]` a linha segue, com código 1. */
+export class MathError extends ShellError {}
+
 const cloneVar = (v: Var): Var => ({
   ...v,
   list: v.list && new Map(v.list),
@@ -33,6 +36,8 @@ export class Vars {
   scopes: Map<string, Var>[] = [new Map()];
   /** Variáveis calculadas na leitura (RANDOM, SECONDS…). */
   special: (name: string) => string | undefined = () => undefined;
+  /** Vetores calculados na leitura: FUNCNAME, BASH_SOURCE e BASH_LINENO. */
+  stack: (name: string) => string[] | undefined = () => undefined;
   /** Conta a expressão de `declare -i`. */
   calc: (expr: string) => string = (s) => s;
   allExport = false;
@@ -63,6 +68,8 @@ export class Vars {
     return name;
   }
   find(name: string): Var | undefined {
+    const calls = this.stack(name);
+    if (calls) return calls.length > 0 ? { list: new Map(calls.entries()) } : undefined;
     return this.raw(this.resolve(name));
   }
   /** Valor simples: em vetor, o elemento 0. undefined se não definida. */

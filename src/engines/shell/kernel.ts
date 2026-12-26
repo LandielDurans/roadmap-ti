@@ -134,6 +134,8 @@ export interface OpenFile {
   sink?: { buf: string };
   /** Canal de `<(…)`: o arquivo só existe por este descritor. */
   sub?: boolean;
+  /** Trava do `flock`: vale para quem compartilha este descritor. */
+  lock?: "ex" | "sh";
 }
 
 const QUOTA = 4000;
@@ -418,8 +420,23 @@ export class Kernel {
     }
   }
   /** Uma linha, com o separador; o que sobra fica para o próximo leitor. */
-  *readLine(p: Proc, fd: number, delim = "\n"): Co<string | null> {
+  /** Devolve ao descritor o que foi lido a mais. */
+  unread(p: Proc, fd: number, rest: string) {
     const f = p.fds.get(fd);
+    if (rest === "" || !f) return;
+    if (f.pipe) f.pipe.buf = rest + f.pipe.buf;
+    else if (f.dev === "tty") this.tty.input.unshift(rest.replace(/\n$/, ""));
+    else f.pos -= rest.length;
+  }
+  /** Alguém mais segura este arquivo com `flock`? */
+  locked(mine: OpenFile, kind: "ex" | "sh"): boolean {
+    for (const p of this.procs.values())
+      for (const f of p.fds.values())
+        if (f !== mine && f.lock && f.node === mine.node && (f.lock === "ex" || kind === "ex"))
+          return true;
+    return false;
+  }
+  *readLine(p: Proc, fd: number, delim = "\n"): Co<string | null> {
     let out = "";
     for (;;) {
       const s = yield* this.read(p, fd);
@@ -429,11 +446,7 @@ export class Kernel {
         out += s;
         continue;
       }
-      const rest = s.slice(i + 1);
-      if (f?.pipe) f.pipe.buf = rest + f.pipe.buf;
-      else if (f?.dev === "tty") {
-        if (rest !== "") this.tty.input.unshift(rest.replace(/\n$/, ""));
-      } else if (f) f.pos -= rest.length;
+      this.unread(p, fd, s.slice(i + 1));
       return out + s.slice(0, i + 1);
     }
   }

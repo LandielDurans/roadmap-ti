@@ -91,8 +91,11 @@ const declare: Builtin = (sh, c, arrays) => {
     let code = 0;
     for (const n of list) {
       if (!sh.funcs.has(n)) code = 1;
-      else if (c.name === "export") continue;
-      else if (flags.on.has("F")) c.say(names.length > 0 ? n : `declare -f ${n}`);
+      else if (c.name === "export") {
+        if (flags.on.has("n")) sh.sharedFuncs.delete(n);
+        else sh.sharedFuncs.add(n);
+      } else if (flags.on.has("F"))
+        c.say(names.length > 0 ? n : `declare -f${sh.sharedFuncs.has(n) ? "x" : ""} ${n}`);
       else c.say(functionText(sh, n));
     }
     return code;
@@ -317,6 +320,7 @@ function* readCmd(sh: Shell, c: Cmd): Co {
   let array: string | undefined;
   let delim = "\n";
   let count: number | undefined;
+  let exact = false;
   let timeout: number | undefined;
   let fd = 0;
   const names: string[] = [];
@@ -338,6 +342,7 @@ function* readCmd(sh: Shell, c: Cmd): Co {
         if (f === "a") array = v;
         if (f === "d") delim = v === "" ? "\0" : (v[0] as string);
         if (f === "n" || f === "N") count = Number(v);
+        if (f === "N") exact = true;
         if (f === "t") timeout = Number(v);
         if (f === "u") fd = Number(v);
         break;
@@ -368,7 +373,15 @@ function* readCmd(sh: Shell, c: Cmd): Co {
       eof = true;
       break;
     }
-    const ended = line.endsWith(delim);
+    if (count !== undefined && !tty && text.length + line.length > count) {
+      const cut = count - text.length;
+      if (exact || !line.slice(0, cut).includes(delim)) {
+        c.k.unread(c.p, fd, line.slice(cut));
+        text += line.slice(0, cut);
+        break;
+      }
+    }
+    const ended = line.endsWith(delim) && !exact;
     text += ended ? line.slice(0, -1) : line;
     if (!ended) eof = true;
     // Barra invertida no fim continua a leitura na próxima linha.
@@ -608,7 +621,7 @@ const trap: Builtin = (sh, c) => {
     return 0;
   }
   if (args.length === 0 || args[0] === "-p") {
-    const order = ["EXIT", ...SIGNALS.slice(1), "ERR"];
+    const order = ["EXIT", ...SIGNALS.slice(1), "ERR", "RETURN"];
     for (const n of order) {
       const t = sh.traps.get(n);
       if (t !== undefined && (args.length < 2 || args.slice(1).some((x) => key(x) === n)))
@@ -618,7 +631,7 @@ const trap: Builtin = (sh, c) => {
   }
   function key(s: string): string | undefined {
     const u = s.toUpperCase().replace(/^SIG/, "");
-    if (u === "ERR" || u === "EXIT") return u;
+    if (u === "ERR" || u === "EXIT" || u === "RETURN") return u;
     const n = signalNumber(s);
     return n === undefined ? undefined : SIGNALS[n];
   }
@@ -630,10 +643,10 @@ const trap: Builtin = (sh, c) => {
   }
   let code = 0;
   for (const s of sigs) {
-    if (/^(sig)?(debug|return)$/i.test(s)) {
+    if (/^(sig)?debug$/i.test(s)) {
       c.k.unsupported = true;
       c.err(
-        `[simulador] \`trap ... ${s}\` existe no bash, mas não aqui. Use EXIT, ERR ou um sinal, como INT e TERM.\n`,
+        `[simulador] \`trap ... ${s}\` existe no bash, mas não aqui. Use EXIT, ERR, RETURN ou um sinal, como INT e TERM.\n`,
       );
       return 2;
     }
@@ -675,10 +688,12 @@ const source: Builtin = function* (sh, c): Co {
     );
     return 1;
   }
-  const [args, name, where] = [sh.args, sh.name, sh.where];
+  const [args, from, where] = [sh.args, sh.from, sh.where];
   if (c.args.length > 1) sh.args = c.args.slice(1);
-  sh.name = file;
-  sh.where = () => `${file}: line ${sh.line}: `;
+  sh.from = path;
+  sh.frames.push({ name: "source", src: path, line: sh.line });
+  // No prompt, o erro de um arquivo lido com `source` sai com o nome do shell.
+  if (!sh.interactive) sh.where = () => `${path}: line ${sh.line}: `;
   sh.sourced++;
   const line = sh.line;
   try {
@@ -688,9 +703,12 @@ const source: Builtin = function* (sh, c): Co {
     if (!(e instanceof Jump) || e.kind !== "return") throw e;
     sh.status = e.count;
   } finally {
+    const back = sh.traps.get("RETURN");
+    if (back) yield* sh.trap(back);
     sh.sourced--;
     sh.args = args;
-    sh.name = name;
+    sh.from = from;
+    sh.frames.pop();
     sh.where = where;
     sh.line = line;
   }
@@ -919,6 +937,11 @@ export const BUILTINS: Record<string, Builtin> = {
       return 0;
     }
     for (const n of names) {
+      if (n === "login_shell") {
+        if (mode !== "-q") c.say(`${n.padEnd(20)}\t${sh.login ? "on" : "off"}`);
+        if (!sh.login) code = 1;
+        continue;
+      }
       if (!known.includes(n) && !sh.shopts.has(n)) {
         c.err(`${sh.where()}shopt: ${n}: invalid shell option name\n`);
         code = 1;
@@ -1053,7 +1076,7 @@ export const BUILTINS: Record<string, Builtin> = {
     let as: string | undefined;
     while (/^-[cla]/.test(args[0] ?? "")) if (args.shift() === "-a") as = args.shift();
     const path = args[0]?.includes("/") ? args[0] : sh.findProgram(args[0] ?? "");
-    c.p.env = sh.vars.exported();
+    c.p.env = sh.environment();
     try {
       if (!path) throw new FsError("ENOENT", args[0]);
       c.fs.stat(path);
@@ -1118,6 +1141,27 @@ export const BUILTINS: Record<string, Builtin> = {
   },
   *wait(sh, c): Co {
     const args = c.args.filter((a) => !a.startsWith("-"));
+    if (c.args.some((a) => /^-[a-z]*n/.test(a))) {
+      // `wait -n`: o primeiro que terminar, seja qual for.
+      for (;;) {
+        const list = sh.jobs.filter(
+          (j) => args.length === 0 || args.some((a) => sh.findJob(a) === j || String(j.pgid) === a),
+        );
+        if (list.length === 0) return 127;
+        const over = list.find((j) => !/^(Running|Stopped)$/.test(sh.stateOf(j)));
+        if (over) {
+          const code = over.procs[over.procs.length - 1]?.code ?? 0;
+          sh.dropJob(over);
+          return code;
+        }
+        yield { t: "child", pids: list.flatMap((j) => j.procs.map((p) => p.pid)), intr: true };
+        if (c.p.pending.length > 0) {
+          const sig = c.p.pending[0] as number;
+          yield* sh.signals();
+          return 128 + sig;
+        }
+      }
+    }
     const jobs =
       args.length > 0
         ? args.map((a) =>
@@ -1153,7 +1197,6 @@ export const BUILTINS: Record<string, Builtin> = {
       code = args.length > 0 ? (j.procs[j.procs.length - 1]?.code ?? 0) : 0;
       if (sh.interactive) sh.report();
       else sh.dropJob(j);
-      if (c.args.includes("-n")) break;
     }
     return code;
   },
@@ -1173,24 +1216,55 @@ export const BUILTINS: Record<string, Builtin> = {
     let max = 0;
     let skip = 0;
     let name = "MAPFILE";
+    let origin: number | undefined;
+    let fd = 0;
     while (args.length > 0) {
       const a = args.shift() as string;
-      if (a === "-t") strip = true;
-      else if (a === "-d") delim = args.shift()?.[0] ?? "\0";
-      else if (a === "-n") max = Number(args.shift());
-      else if (a === "-s") skip = Number(args.shift());
-      else if (a.startsWith("-")) return 2;
-      else name = a;
+      if (!/^-[a-zA-Z]/.test(a)) {
+        if (a !== "--") name = a;
+        continue;
+      }
+      for (let j = 1; j < a.length; j++) {
+        const f = a[j] as string;
+        if (f === "t") {
+          strip = true;
+          continue;
+        }
+        if (!"dnsuOCc".includes(f)) {
+          c.err(
+            `${sh.where()}${c.name}: -${f}: invalid option\n${c.name}: usage: ${c.name} [-d delim] [-n count] [-O origin] [-s count] [-t] [-u fd] [-C callback] [-c quantum] [array]\n`,
+          );
+          return 2;
+        }
+        const v = a.slice(j + 1) || (args.shift() ?? "");
+        if (f === "d") delim = v[0] ?? "\0";
+        else if (f === "n") max = Number(v);
+        else if (f === "s") skip = Number(v);
+        else if (f === "u") fd = Number(v);
+        else if (f === "O") origin = Number(v);
+        else c.unsupported(`\`${c.name} -${f}\``, "Chama uma função a cada tanto de linhas.");
+        break;
+      }
     }
-    const text = yield* c.stdin();
+    let text = "";
+    if (fd === 0) text = yield* c.stdin();
+    else
+      for (;;) {
+        const l = yield* c.k.readLine(c.p, fd);
+        if (l === null) break;
+        text += l;
+      }
     let items = text.split(delim).map((l) => l + delim);
     const tail = items.pop()?.slice(0, -1) ?? "";
     if (tail !== "") items.push(tail);
     items = items.slice(skip, max > 0 ? skip + max : undefined);
-    sh.vars.setList(
-      name,
-      items.map((l) => [undefined, strip && l.endsWith(delim) ? l.slice(0, -1) : l]),
-    );
+    const values = items.map((l) => (strip && l.endsWith(delim) ? l.slice(0, -1) : l));
+    if (origin === undefined)
+      sh.vars.setList(
+        name,
+        values.map((l) => [undefined, l]),
+      );
+    else for (const [i, l] of values.entries()) sh.vars.set(name, l, { key: String(origin + i) });
     return 0;
   },
   getopts(sh, c) {
@@ -1230,7 +1304,7 @@ export const BUILTINS: Record<string, Builtin> = {
       if (quiet) sh.vars.set("OPTARG", ch);
       else {
         sh.vars.unset("OPTARG");
-        c.err(`${sh.interactive ? "bash" : sh.name}: illegal option -- ${ch}\n`);
+        c.err(`${sh.name}: illegal option -- ${ch}\n`);
       }
       return finish(0);
     }
@@ -1248,7 +1322,7 @@ export const BUILTINS: Record<string, Builtin> = {
       ind = args.length + 1;
       sh.vars.set(name, quiet ? ":" : "?");
       if (quiet) sh.vars.set("OPTARG", ch);
-      else c.err(`${sh.interactive ? "bash" : sh.name}: option requires an argument -- ${ch}\n`);
+      else c.err(`${sh.name}: option requires an argument -- ${ch}\n`);
       return finish(0);
     }
     sh.vars.set("OPTARG", value);
@@ -1295,7 +1369,7 @@ export const BUILTINS: Record<string, Builtin> = {
     const from = Math.max(0, sh.history.length - 16);
     for (const [i, h] of sh.history.entries()) if (i >= from) c.say(`${i + 1}\t ${h}`);
   },
-  umask(_, c) {
+  umask(sh, c) {
     const a = c.args.find((x) => !x.startsWith("-") || /^-[rwx]/.test(x));
     if (a === undefined) {
       const m = c.p.umask;
@@ -1311,14 +1385,14 @@ export const BUILTINS: Record<string, Builtin> = {
       return 0;
     }
     if (/^\d+$/.test(a)) {
-      c.err(`bash: umask: ${a}: octal number out of range\n`);
+      c.err(`${sh.where()}umask: ${a}: octal number out of range\n`);
       return 1;
     }
     let keep = ~c.p.umask & 0o777;
     for (const cl of a.split(",")) {
       const m = /^([ugoa]*)([-+=])([rwx]*)$/.exec(cl);
       if (!m) {
-        c.err(`bash: umask: \`${cl[0]}': invalid symbolic mode operator\n`);
+        c.err(`${sh.where()}umask: \`${cl[0]}': invalid symbolic mode operator\n`);
         return 1;
       }
       const bits = [...(m[3] ?? "")].reduce((n, x) => n | { r: 4, w: 2, x: 1 }[x as "r"], 0);
@@ -1342,7 +1416,7 @@ export const BUILTINS: Record<string, Builtin> = {
     c.say("hits\tcommand");
     for (const n of sh.hashed) c.say(`   1\t${sh.findProgram(n)}`);
   },
-  ulimit(_, c) {
+  ulimit(sh, c) {
     const rows: [string, string, string][] = [
       ["core file size              (blocks, -c)", "c", "0"],
       ["data seg size               (kbytes, -d)", "d", "unlimited"],
@@ -1369,7 +1443,7 @@ export const BUILTINS: Record<string, Builtin> = {
       const row = rows.find((r) => r[1] === f);
       if (c.args.some((a) => /^\d+$|^unlimited$/.test(a))) return 0;
       if (!row) {
-        c.err(`bash: ulimit: -${f}: invalid option\n`);
+        c.err(`${sh.where()}ulimit: -${f}: invalid option\n`);
         return 2;
       }
       c.say(f === "n" && flags.includes("H") ? "1048576" : row[2]);
@@ -1378,7 +1452,7 @@ export const BUILTINS: Record<string, Builtin> = {
   times(_, c) {
     c.out("0m0.010s 0m0.006s\n0m0.022s 0m0.014s\n");
   },
-  help(_, c) {
+  help(sh, c) {
     const topic = c.args.find((a) => !a.startsWith("-"));
     if (topic === undefined) {
       c.say(
@@ -1401,7 +1475,7 @@ export const BUILTINS: Record<string, Builtin> = {
       manual(topic) ?? (BUILTINS[topic] ? `${topic}: comando interno do bash.` : undefined);
     if (!text) {
       c.err(
-        `bash: help: no help topics match \`${topic}'.  Try \`help help' or \`man -k ${topic}' or \`info ${topic}'.\n`,
+        `${sh.where()}help: no help topics match \`${topic}'.  Try \`help help' or \`man -k ${topic}' or \`info ${topic}'.\n`,
       );
       return 1;
     }
@@ -1414,8 +1488,13 @@ export const BUILTINS: Record<string, Builtin> = {
   compgen: (_, c) => c.unsupported("`compgen`", "Gera as sugestões do Tab."),
   suspend: (_, c) => c.unsupported("`suspend`", "Para o próprio shell até receber SIGCONT."),
   caller(sh, c) {
-    if (!sh.inFunction) return 1;
-    c.say(`${sh.line} ${sh.callStack[sh.callStack.length - 2] ?? "main"} ${sh.name}`);
+    const n = Number(c.args[0] ?? 0);
+    const line = sh.vars.item("BASH_LINENO", n);
+    if (!sh.inFunction || line === undefined) return 1;
+    const src = sh.vars.item("BASH_SOURCE", n + 1);
+    if (c.args.length === 0) c.say(`${line} ${src ?? "NULL"}`);
+    else if (src === undefined) return 1;
+    else c.say(`${line} ${sh.vars.item("FUNCNAME", n + 1)} ${src}`);
   },
 };
 BUILTINS.readarray = BUILTINS.mapfile as Builtin;

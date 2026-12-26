@@ -107,7 +107,9 @@ function lex(src: string, warn: (s: string) => void): Tok[] {
       const m = /^(?:0[xX][0-9a-fA-F]+|(?:\d+\.?\d*|\.\d+)(?:[eE][-+]?\d+)?)/.exec(
         src.slice(i),
       ) as RegExpExecArray;
-      out.push({ t: "num", v: m[0], n: Number(m[0]), at });
+      // Como no gawk, `010` no programa é octal; na entrada, continua dez.
+      const n = /^0[0-7]+$/.test(m[0]) ? Number.parseInt(m[0], 8) : Number(m[0]);
+      out.push({ t: "num", v: m[0], n, at });
       i += m[0].length;
     } else if (/[A-Za-z_]/.test(ch)) {
       const m = /^\w+/.exec(src.slice(i)) as RegExpExecArray;
@@ -276,6 +278,7 @@ export const awk: CommandFn = function* (c: Cmd): Co {
     IGNORECASE: 0,
   };
   for (const [k, v] of Object.entries(defaults)) special(k, v);
+  cell("PROCINFO").arr = new Map();
   cell("ENVIRON").arr = new Map([...c.p.env].map(([k, v]) => [k, input(v)]));
   const F = {
     FS: cell("FS"),
@@ -468,6 +471,24 @@ export const awk: CommandFn = function* (c: Cmd): Co {
     }
     if (x.node) c.fs.store(x.node, x.node.data + s);
     else x.text += s;
+  };
+
+  /** Ordem do `for (k in a)`: a que `PROCINFO["sorted_in"]` pedir. */
+  const inOrder = (a: Arr): string[] => {
+    const keys = [...a.keys()];
+    const how = /^@(ind|val)_(str|num|type)_(asc|desc)$/.exec(
+      str(cell("PROCINFO").arr?.get("sorted_in") ?? ""),
+    );
+    if (!how) return keys;
+    const [, by, as, way] = how;
+    const pickOf = (k: string): Val => (by === "ind" ? k : (a.get(k) ?? ""));
+    const text = (l: string, r: string) => (l < r ? -1 : l > r ? 1 : 0);
+    const sign = way === "desc" ? -1 : 1;
+    return keys.sort((l, r) => {
+      const [x, y] = [pickOf(l), pickOf(r)];
+      const main = as === "str" ? text(str(x), str(y)) : num(x) - num(y) || text(str(x), str(y));
+      return sign * (main || text(l, r));
+    });
   };
 
   // ---------- Leitura ----------
@@ -1496,7 +1517,7 @@ export const awk: CommandFn = function* (c: Cmd): Co {
         const v = cellOf(t.v);
         const b = body();
         return () => {
-          for (const k of [...arrOf(a()).keys()]) {
+          for (const k of inOrder(arrOf(a()))) {
             v().v = input(k);
             if (!loop(b)) break;
           }
@@ -1662,7 +1683,9 @@ export const awk: CommandFn = function* (c: Cmd): Co {
   }
   // `getline` e separador de registro especial precisam da entrada inteira na mão.
   const reads = o.rest.filter((a) => !/^[A-Za-z_]\w*=/.test(a));
-  const early = toks.some((t) => t.v === "getline" && t.t === "kw");
+  const early =
+    toks.some((t) => t.v === "getline" && t.t === "kw") ||
+    (reads.length > 1 && reads.includes("-"));
   if (
     (early ||
       (rules.some((r) => r.kind !== "BEGIN") &&

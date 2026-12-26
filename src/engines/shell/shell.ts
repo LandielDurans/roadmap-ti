@@ -1,7 +1,7 @@
 // O bash: executa a árvore de comandos, com subshells, trabalhos, armadilhas e modos (`set -e`…).
 import { BUILTINS } from "./builtins";
 import { Cmd, searchPath } from "./cmd";
-import { describeJob } from "./deparse";
+import { commandText, describeJob, exportedText, pipeText } from "./deparse";
 import { calc, evalArith, one, pattern, words } from "./expand";
 import { FsError, type Inode } from "./fs";
 import { globMatch } from "./glob";
@@ -39,7 +39,7 @@ import {
   type Word,
 } from "./syntax";
 import { compareTest, unaryTest } from "./testexpr";
-import { ShellError, Vars } from "./vars";
+import { MathError, ShellError, Vars } from "./vars";
 
 export class ExitShell extends Error {
   constructor(readonly code: number) {
@@ -129,7 +129,16 @@ export class Shell {
   /** Dentro de condição: `set -e` não vale. */
   private cond = 0;
   private callDepth = 0;
-  callStack: string[] = [];
+  /** Funções em andamento e arquivos abertos com `source`: nome, arquivo e linha de quem chamou. */
+  frames: { name: string; src: string; line: number }[] = [];
+  /** Funções marcadas com `export -f`. */
+  sharedFuncs = new Set<string>();
+  /** Arquivo em que cada função nasceu. */
+  private born = new Map<string, string>();
+  /** Comando simples mais recente, para `$BASH_COMMAND` num `trap`. */
+  private latest?: Node;
+  /** Script em execução. Vazio no prompt e no `bash -c`. */
+  script?: string;
   private loops = 0;
   sourced = 0;
   /** `eval` em andamento: não encerra o script em erro de sintaxe, mas `return` não vale. */
@@ -153,6 +162,7 @@ export class Shell {
   }
   private wire() {
     this.vars.special = (n) => this.special(n);
+    this.vars.stack = (n) => this.stack(n);
     this.vars.calc = (e) => String(evalArith(this, e));
     this.proc.traps = (sig) => this.onSignal(sig);
   }
@@ -168,8 +178,27 @@ export class Shell {
   dash = false;
 
   /** Variáveis de partida de um shell novo, a partir do ambiente. */
+  /** O que um programa recebe: variáveis e funções exportadas. */
+  environment(): Map<string, string> {
+    const env = this.vars.exported();
+    for (const n of this.sharedFuncs) {
+      const f = this.funcs.get(n);
+      if (f) env.set(`BASH_FUNC_${n}%%`, exportedText(f));
+    }
+    return env;
+  }
   init(env: Map<string, string>) {
     for (const [k, v] of env) {
+      const shared = this.dash ? undefined : /^BASH_FUNC_(.+)%%$/.exec(k)?.[1];
+      if (shared) {
+        const f = new Parser(`${shared} ${v}`).next()?.[0]?.first.cmds[0];
+        if (f?.k === "func") {
+          this.funcs.set(shared, f);
+          this.born.set(shared, "environment");
+          this.sharedFuncs.add(shared);
+        }
+        continue;
+      }
       this.vars.set(k, v);
       this.vars.slot(k).exported = true;
     }
@@ -239,15 +268,22 @@ export class Shell {
         return String(this.proc.pid);
       case "BASH_SUBSHELL":
         return String(this.sub);
+      case "BASH_COMMAND":
+        return this.latest && commandText(this.latest);
       case "EPOCHSECONDS":
         return String(Math.floor(this.k.now / 1000));
-      case "FUNCNAME":
-        return this.callStack[this.callStack.length - 1];
-      case "BASH_SOURCE":
-        return this.interactive && this.callStack.length === 0 ? undefined : this.name;
       default:
         return undefined;
     }
+  }
+  /** Quem chamou quem, do mais recente ao mais antigo. */
+  private stack(name: string): string[] | undefined {
+    if (this.dash || !/^(FUNCNAME|BASH_SOURCE|BASH_LINENO)$/.test(name)) return undefined;
+    const all = [...this.frames].reverse();
+    if (this.script !== undefined) all.push({ name: "main", src: this.script, line: 0 });
+    if (name === "BASH_SOURCE") return all.map((f) => f.src);
+    if (name === "BASH_LINENO") return all.map((f) => String(f.line));
+    return this.inFunction ? all.map((f) => f.name) : [];
   }
   /** Valor de um parâmetro qualquer: variável, posicional ou especial. */
   lookup(name: string): string | undefined {
@@ -270,10 +306,14 @@ export class Shell {
   pidOfMain = 0;
 
   // ---------- Mensagens ----------
+  /** Arquivo aberto por `source`, se houver. */
+  from?: string;
   where(): string {
     if (this.dash) return `${this.name}: ${this.line}: `;
-    return this.interactive ? "bash: " : `${this.name}: line ${this.line}: `;
+    return this.interactive ? this.tag() : `${this.name}: line ${this.line}: `;
   }
+  /** "bash: " no prompt, "-bash: " quando a sessão é de login, como no SSH. */
+  private tag = () => `${this.name.replace(/.*\//, "")}: `;
   errTo(p: Proc, msg: string) {
     if (p.fds.get(2)?.w) this.k.write(p, 2, `${msg}\n`);
   }
@@ -313,12 +353,13 @@ export class Shell {
       }
     }
   }
-  private *trap(src: string): Co<void> {
+  /** `line`: no ERR, `$LINENO` é a linha do comando que falhou. */
+  *trap(src: string, line?: number): Co<void> {
     const status = this.status;
     const old = this.inTrap;
     this.inTrap = true;
     try {
-      yield* this.source(src);
+      yield* this.source(src, { line });
     } finally {
       this.inTrap = old;
     }
@@ -382,8 +423,8 @@ export class Shell {
       return;
     }
     const at = this.interactive
-      ? "bash: "
-      : `${this.name}: ${this.inCommand() ? "-c: " : ""}line ${e.line}: `;
+      ? `${this.tag()}${this.from ? `${this.from}: line ${e.line}: ` : ""}`
+      : `${this.from ?? this.name}: ${this.inCommand() ? "-c: " : ""}line ${e.line}: `;
     for (const m of e.message.split("\n")) this.errTo(this.proc, at + m);
     if (!this.interactive && src !== undefined && e.message.includes("near unexpected"))
       this.errTo(this.proc, `${at}\`${src.split("\n")[e.line - first] ?? ""}'`);
@@ -412,6 +453,7 @@ export class Shell {
       ? `unexpected EOF while looking for matching \`${open}'`
       : "syntax error: unexpected end of file";
     if (this.inCommand()) this.errTo(this.proc, `${this.name}: -c: line ${this.line}: ${text}`);
+    else if (this.interactive && this.from) this.err(`${this.from}: line ${this.line}: ${text}`);
     else this.err(text);
   }
   /** Lendo o texto de `bash -c`: só o erro de sintaxe diz isso. */
@@ -707,7 +749,7 @@ export class Shell {
     const t0 = this.k.now;
     if (p.neg) this.cond++;
     try {
-      if (p.cmds.length === 1) yield* this.command(p.cmds[0] as Node, p.src);
+      if (p.cmds.length === 1) yield* this.command(p.cmds[0] as Node, pipeText(p));
       else yield* this.pipe(p);
     } finally {
       if (p.neg) this.cond--;
@@ -716,7 +758,12 @@ export class Shell {
     if (p.timed) {
       const s = (this.k.now - t0) / 1000 + 0.004;
       const fmt = (n: number) => `${Math.floor(n / 60)}m${(n % 60).toFixed(3)}s`;
-      this.errTo(this.proc, `\nreal\t${fmt(s)}\nuser\t0m0.002s\nsys\t0m0.002s`);
+      this.errTo(
+        this.proc,
+        p.plain
+          ? `real ${s.toFixed(2)}\nuser 0.00\nsys 0.00`
+          : `\nreal\t${fmt(s)}\nuser\t0m0.002s\nsys\t0m0.002s`,
+      );
     }
   }
 
@@ -727,15 +774,16 @@ export class Shell {
     const p = this.k.spawn(this.proc, {
       argv: o.argv ?? this.proc.argv,
       pgid: o.pgid,
-      env: this.vars.exported(),
+      env: this.environment(),
     });
     const s = new Shell(this.k, p);
     s.vars = this.vars.clone();
     s.wire();
     s.funcs = new Map(this.funcs);
+    s.sharedFuncs = new Set(this.sharedFuncs);
     s.aliases = new Map(this.aliases);
     s.args = this.args;
-    s.name = this.name === "-bash" ? "bash" : this.name;
+    s.name = this.name;
     s.flags = new Set([...this.flags].filter((f) => f !== "m" && f !== "H"));
     s.pipefail = this.pipefail;
     s.shopts = new Set(this.shopts);
@@ -744,7 +792,10 @@ export class Shell {
     s.line = this.line;
     s.cond = this.cond;
     s.sub = this.sub + 1;
-    s.callStack = [...this.callStack];
+    s.frames = [...this.frames];
+    s.born = new Map(this.born);
+    s.script = this.script;
+    s.from = this.from;
     s.callDepth = this.callDepth;
     s.pidOfMain = this.pidOfMain;
     s.dirs = this.dirs;
@@ -756,7 +807,7 @@ export class Shell {
     for (const [sig, cmd] of this.traps) if (cmd === "") s.traps.set(sig, "");
     return s;
   }
-  /** Subshell de um shell interativo: mensagens com "bash: " em vez de número de linha. */
+  /** Subshell de um shell interativo: mensagens com o nome do shell em vez de número de linha. */
   private quiet = false;
 
   private *pipe(p: Pipeline): Co<void> {
@@ -777,13 +828,16 @@ export class Shell {
         this.k.dup(s.proc, 1, w);
         if (p.both[i]) this.k.dup(s.proc, 2, w);
       }
-      s.proc.task = s.main(() => s.command(node, p.src, true));
+      s.proc.task = s.main(() => s.command(node, pipeText(p), true));
       kids.push(s.proc);
       // Agora o leitor de verdade já abriu o canal anterior: solta a ponta emprestada.
       const prev = i > 0 ? [...s.proc.fds.values()].find((f) => f.pipe && f.r)?.pipe : undefined;
       if (prev) prev.readers--;
     }
-    yield* this.foreground(kids, p.src);
+    yield* this.foreground(kids, pipeText(p));
+    const last = p.cmds[p.cmds.length - 1];
+    if (last && !this.inTrap) this.latest = last;
+    if (last) this.line = last.line;
     const codes = kids.map((c) => c.code);
     this.vars.setList(
       "PIPESTATUS",
@@ -796,7 +850,7 @@ export class Shell {
     yield* this.errexit();
   }
   interactiveMessages(parent: Shell) {
-    if (parent.interactive || parent.quiet) this.where = () => "bash: ";
+    if (parent.interactive || parent.quiet) this.where = this.tag;
   }
 
   private stopped = false;
@@ -921,7 +975,7 @@ export class Shell {
       ao.rest.length === 0 && ao.first.cmds.length === 1 && !ao.first.neg
         ? ao.first.cmds[0]
         : undefined;
-    s.proc.task = s.main(() => (only ? s.command(only, ao.src, true) : s.andOr(ao)));
+    s.proc.task = s.main(() => (only ? s.command(only, describeJob(ao), true) : s.andOr(ao)));
     const job = this.addJob([s.proc], describeJob(ao));
     this.lastBg = s.proc.pid;
     if (this.interactive) this.errTo(this.proc, `[${job.id}] ${s.proc.pid}`);
@@ -956,6 +1010,8 @@ export class Shell {
     const s = this.fork();
     s.interactiveMessages(this);
     if (!this.flag("E")) s.cond = 0;
+    // O `set -e` não entra em `$(…)`, a não ser com `shopt -s inherit_errexit`.
+    if (!this.dash && !this.shopt("inherit_errexit")) s.flags.delete("e");
     s.lendJobs(this);
     this.k.put(s.proc, 1, { r: false, w: true, sink });
     s.proc.task = s.main(() => s.list(body));
@@ -998,7 +1054,8 @@ export class Shell {
   private *errexit(): Co<void> {
     if (this.status === 0 || this.cond > 0) return;
     const t = this.traps.get("ERR");
-    if (t && !this.inTrap && (this.callDepth === 0 || this.flag("E"))) yield* this.trap(t);
+    if (t && !this.inTrap && (this.callDepth === 0 || this.flag("E")))
+      yield* this.trap(t, this.line);
     if (this.flag("e")) throw new ExitShell(this.status);
   }
 
@@ -1007,8 +1064,10 @@ export class Shell {
     this.line = node.line;
     const temps = this.temps.length;
     if (++this.k.work % 8 === 0) yield { t: "run" };
+    if (!this.inTrap && !/^(group|if|while|func)$/.test(node.k)) this.latest = node;
     if (node.k === "simple") {
       yield* this.simple(node, src, tail);
+      this.line = node.line;
       if (this.temps.length > temps) yield* this.flushProcessSubs(temps);
       if (!this.stopped) yield* this.errexit();
       this.stopped = false;
@@ -1018,6 +1077,7 @@ export class Shell {
       if (this.vars.find(node.name)?.readonly)
         throw new ShellError(`${node.name}: readonly function`);
       this.funcs.set(node.name, node);
+      this.born.set(node.name, this.from ?? this.script ?? (this.interactive ? "main" : this.name));
       this.status = 0;
       return;
     }
@@ -1059,8 +1119,9 @@ export class Shell {
             return;
           }
         }
-        this.status = 0;
+        // No `else`, `$?` ainda é o código da condição que falhou.
         if (node.other) yield* this.list(node.other);
+        else this.status = 0;
         return;
       case "while": {
         let status = 0;
@@ -1089,13 +1150,14 @@ export class Shell {
         return;
       }
       case "cfor": {
-        yield* calc(this, node.init);
+        if ((yield* this.math("((", calc(this, node.init))) === undefined) return;
         this.status = 0;
         let first = true;
         yield* this.loop(function* (this: Shell) {
-          if (!first) yield* calc(this, node.step);
+          if (!first && (yield* this.math("((", calc(this, node.step))) === undefined) return false;
           first = false;
-          if (node.test.raw.trim() !== "" && (yield* calc(this, node.test)) === 0n) return false;
+          if (node.test.raw.trim() !== "" && !(yield* this.math("((", calc(this, node.test))))
+            return false;
           yield* this.list(node.body);
           return true;
         });
@@ -1142,15 +1204,26 @@ export class Shell {
         return;
       }
       case "cond":
-        this.status = (yield* this.condition(node.expr)) ? 0 : 1;
+        this.status = (yield* this.math("[[", this.condition(node.expr))) ? 0 : 1;
         return;
       case "arith": {
-        const v = yield* calc(this, node.expr);
+        const v = yield* this.math("((", calc(this, node.expr));
         if (this.flag("x")) this.trace(`((${node.expr.raw}))`);
-        this.status = v === 0n ? 1 : 0;
+        this.status = v ? 0 : 1;
         return;
       }
       default:
+    }
+  }
+  /** Erro de conta em `((…))` e `[[…]]` é só código 1: o resto da linha continua. */
+  private *math<T>(where: string, work: Co<T>): Co<T | undefined> {
+    try {
+      return yield* work;
+    } catch (e) {
+      if (!(e instanceof MathError)) throw e;
+      this.err(`${where}: ${e.message}`);
+      this.status = 1;
+      return undefined;
     }
   }
   private *test(cond: List): Co<boolean> {
@@ -1410,22 +1483,27 @@ export class Shell {
     this.args = argv.slice(1);
     this.loops = 0;
     this.callDepth++;
-    this.callStack.push(fn.name);
+    this.frames.push({ name: fn.name, src: this.born.get(fn.name) ?? "main", line: this.line });
     this.vars.scopes.push(new Map());
-    this.status = 0;
+    // O `trap … RETURN` de fora não vale aqui dentro; o que nasce aqui roda na volta.
+    const outer = this.traps.get("RETURN");
+    if (!this.flag("T")) this.traps.delete("RETURN");
+    // `$?` entra na função com o código do comando anterior: é o que `limpa() { local c=$?` lê.
     try {
       yield* this.command(fn.body);
     } catch (e) {
       if (!(e instanceof Jump) || e.kind !== "return") throw e;
       this.status = e.count;
     } finally {
+      const back = this.traps.get("RETURN");
+      if (back) yield* this.trap(back, this.line);
+      else if (outer !== undefined) this.traps.set("RETURN", outer);
       this.vars.scopes.pop();
-      this.callStack.pop();
+      this.frames.pop();
       this.callDepth--;
       this.args = args;
       this.loops = loops;
     }
-    yield* this.errexit();
   }
 
   private *builtin(
@@ -1501,11 +1579,11 @@ export class Shell {
     src: string,
     tail: boolean,
   ): Co<void> {
-    const full = this.vars.exported();
+    const full = this.environment();
     for (const [k, v] of env) full.set(k, v);
     const path = (argv[0] as string).includes("/")
       ? (argv[0] as string)
-      : this.findProgram(argv[0] as string);
+      : searchPath(this.proc.files, full.get("PATH") ?? "", argv[0] as string)[0];
     if (path && !argv[0]?.includes("/")) this.hashed.add(argv[0] as string);
     if (tail) {
       this.proc.argv = argv;
@@ -1533,6 +1611,10 @@ export class Shell {
       return this.redirError(p, e);
     }
     const name = argv[0] as string;
+    if (!path && !p.env.get("PATH") && !this.dash) {
+      this.errTo(p, `${this.where()}${name}: No such file or directory`);
+      return 127;
+    }
     if (!path) return notFound(this, p, name);
     let task: Co;
     try {

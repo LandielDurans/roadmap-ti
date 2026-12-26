@@ -267,10 +267,12 @@ function parse(c: Cmd, src: string, o: { ere: boolean; multi: boolean }, from: s
         ws();
         if (src[i] === undefined) err("expected \\ after `a', `c' or `i'");
         if (src[i] === "\\") {
-          i++;
+          // `a\  texto` guarda os espaços do começo.
+          const text = ++i;
           ws();
           if (src[i] === "\n") i++;
-          else if (src[i] === undefined) err("expected \\ after `a', `c' or `i'");
+          else if (src[i] !== undefined) i = text;
+          else err("expected \\ after `a', `c' or `i'");
         }
         let t = "";
         while (i < src.length && src[i] !== "\n") {

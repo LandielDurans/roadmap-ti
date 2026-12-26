@@ -5,7 +5,7 @@ import { escapeGlob, globRe, globSource, hasGlob, pathGlob, unescapeGlob } from 
 import type { Co } from "./kernel";
 import type { Shell } from "./shell";
 import { type ParamPart, type Part, unescapeC, type Word } from "./syntax";
-import { ShellError } from "./vars";
+import { MathError, ShellError } from "./vars";
 
 /** `text` é o valor; `pat` é o mesmo texto com o que estava entre aspas escapado. */
 interface Field {
@@ -323,7 +323,7 @@ export function evalArith(sh: Shell, expr: string): bigint {
       },
     });
   } catch (e) {
-    if (e instanceof ArithError) throw new ShellError(e.message);
+    if (e instanceof ArithError) throw new MathError(e.message);
     throw e;
   }
 }
@@ -332,6 +332,7 @@ const quoteFor = (s: string) => (s === "" ? "''" : `'${s.replace(/'/g, "'\\''")}
 
 function* param(sh: Shell, p: ParamPart): Co<Value> {
   const { vars } = sh;
+  if (p.bad) throw new ShellError(p.bad);
   let name = p.name;
   if (p.pre === "names") {
     return { list: vars.names().filter((n) => n.startsWith(name)) };
@@ -447,7 +448,7 @@ function* transform(sh: Shell, p: ParamPart, op: string): Co<(s: string) => stri
   }
   if (op.startsWith("/")) {
     const pat = yield* pattern(sh, p.arg);
-    if (pat === "") return (s) => s;
+    if (pat === "" && op !== "/#" && op !== "/%") return (s) => s;
     const rep = yield* pattern(sh, p.arg2);
     const src = globSource(pat);
     const re = new RegExp(

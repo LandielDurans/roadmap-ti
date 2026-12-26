@@ -122,7 +122,7 @@ describe("permissões e usuários", () => {
     });
     expect(err(m, "cat /srv/x/plano.txt")).toBe("cat: /srv/x/plano.txt: Permission denied");
     expect(err(m, "cd /srv/fechada")).toContain("Permission denied");
-    expect(err(m, "echo a >> /etc/hosts")).toBe("bash: /etc/hosts: Permission denied");
+    expect(err(m, "echo a >> /etc/hosts")).toBe("-bash: /etc/hosts: Permission denied");
     expect(out(m, "sudo cat /srv/x/plano.txt")).toBe("segredo");
     m.exec("sudo setfacl -m u:ana:r /srv/x/plano.txt");
     expect(out(m, "cat /srv/x/plano.txt")).toBe("segredo");
@@ -174,7 +174,7 @@ describe("permissões e usuários", () => {
     expect(m.exec("cat !!:1 | wc -l").stderr).toBe("cat /etc/hosts | wc -l\n");
     m.exec("ls /etc/hosts");
     expect(out(m, "echo !$:t")).toBe("hosts");
-    expect(m.exec("!nada").stderr).toBe("bash: !nada: event not found\n");
+    expect(m.exec("!nada").stderr).toBe("-bash: !nada: event not found\n");
     expect(m.exec('echo "#!/bin/bash"').stderr).toMatch(/event not found/);
     for (const l of ["cat > x.sh <<'FIM'", "#!/bin/bash", 'echo "oi !x"', "FIM"]) m.exec(l);
     expect(out(m, "bash x.sh")).toBe("oi !x");

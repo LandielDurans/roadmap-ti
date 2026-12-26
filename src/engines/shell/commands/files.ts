@@ -1138,9 +1138,9 @@ const readlink: CommandFn = (c: Cmd) => {
     try {
       let s: string;
       if (o.has("f") || o.has("e") || o.has("m")) {
-        const f = c.fs.find(path);
-        if (o.has("e") && !f.node) throw new FsError("ENOENT", path);
-        s = f.path;
+        const f = o.has("m") ? undefined : c.fs.find(path);
+        if (o.has("e") && !f?.node) throw new FsError("ENOENT", path);
+        s = f?.path ?? missing(c, path);
       } else {
         const n = c.fs.stat(path, false);
         if (n.kind !== "l") throw new FsError("EINVAL", path);
@@ -1154,6 +1154,27 @@ const readlink: CommandFn = (c: Cmd) => {
   }
   return code;
 };
+/** Caminho absoluto só pelo texto, sem seguir link. */
+function plainPath(cwd: string, path: string): string {
+  const out: string[] = [];
+  for (const part of (path.startsWith("/") ? path : `${cwd}/${path}`).split("/"))
+    if (part === "..") out.pop();
+    else if (part !== "" && part !== ".") out.push(part);
+  return `/${out.join("/")}`;
+}
+/** `-m`: resolve o que existe e completa o resto só pelo texto. */
+function missing(c: Cmd, path: string): string {
+  let at = path.startsWith("/") ? "/" : c.p.cwd;
+  for (const part of path.split("/")) {
+    if (part === "" || part === ".") continue;
+    if (part === "..") at = dirname(at);
+    else {
+      const next = join(at, part);
+      at = c.fs.look(next) ? c.fs.find(next).path : next;
+    }
+  }
+  return at;
+}
 const realpath: CommandFn = (c: Cmd) => {
   const o = c.opts("emLPqsz", {
     "canonicalize-existing": "e",
@@ -1170,10 +1191,11 @@ const realpath: CommandFn = (c: Cmd) => {
   let code = 0;
   for (const path of o.rest) {
     try {
-      const f = c.fs.find(path);
-      if (o.has("e") && !f.node) throw new FsError("ENOENT", path);
+      const f = o.has("m") ? undefined : c.fs.find(path);
+      if (o.has("e") && !f?.node) throw new FsError("ENOENT", path);
+      const plain = o.has("s") ? plainPath(c.p.cwd, path) : (f?.path ?? missing(c, path));
       const to = o.get("to");
-      c.say(to === undefined ? f.path : relative(c.fs.find(to).path, f.path));
+      c.say(to === undefined ? plain : relative(missing(c, to), plain));
     } catch (e) {
       if (!o.has("q")) c.warn(`${path}: ${c.why(e)}`);
       code = 1;
@@ -1722,16 +1744,23 @@ const install: CommandFn = function* (c: Cmd): Co {
       c.fail(`cannot change ownership of ${q(path)}: ${c.why(e)}`);
     }
   };
+  // As pastas do caminho nascem em 755, qualquer que seja o umask.
+  const folders = (path: string) => {
+    const mask = c.p.umask;
+    c.p.umask = 0o022;
+    c.sync(["mkdir", "-p", path]);
+    c.p.umask = mask;
+  };
   if (o.has("d")) {
     for (const path of o.rest) {
-      if (!c.fs.isDir(path)) c.sync(["mkdir", "-p", path]);
+      if (!c.fs.isDir(path)) folders(path);
       if (!c.fs.isDir(path)) return 1;
       if (o.has("v")) c.say(`${c.name}: creating directory ${q(path)}`);
       finish(path);
     }
     return 0;
   }
-  if (o.has("D")) c.sync(["mkdir", "-p", o.get("t") ?? dirname(o.rest[o.rest.length - 1] ?? "")]);
+  if (o.has("D")) folders(o.get("t") ?? dirname(o.rest[o.rest.length - 1] ?? ""));
   let ok = true;
   for (const t of targets(c, o.rest, o.get("t"), o.has("T"))) {
     if (
