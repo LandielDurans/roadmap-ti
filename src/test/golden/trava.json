@@ -1,0 +1,512 @@
+{
+  "rotas": {
+    "": "escolha → #inicio",
+    "#": "escolha → #inicio",
+    "#inicio": "escolha → #inicio",
+    "#sobre": "sobre → #sobre",
+    "#nada": "escolha → #inicio",
+    "#topico-nao-existe": "escolha → #inicio",
+    "#topico-be-nao-existe": "escolha → #inicio",
+    "#termo-ia-nao-existe": "escolha → #inicio",
+    "#projeto-": "escolha → #inicio",
+    "#backend-nada": "escolha → #inicio",
+    "#/roadmap": "escolha → #inicio",
+    "#ROADMAP": "roadmap hardware → #hardware-roadmap",
+    " #Sobre ": "sobre → #sobre",
+    "#roadmap": "roadmap hardware → #hardware-roadmap",
+    "#trilhas": "trilhas hardware → #hardware-trilhas",
+    "#projetos": "projetos hardware → #hardware-projetos",
+    "#carreira": "carreira hardware → #hardware-carreira",
+    "#glossario": "glossario hardware → #hardware-glossario",
+    "#plano": "plano hardware → #hardware-plano",
+    "#hardware-inicio": "inicio hardware → #hardware",
+    "#hardware": "inicio hardware → #hardware",
+    "#hardware-roadmap": "roadmap hardware → #hardware-roadmap",
+    "#hardware-trilhas": "trilhas hardware → #hardware-trilhas",
+    "#hardware-projetos": "projetos hardware → #hardware-projetos",
+    "#hardware-carreira": "carreira hardware → #hardware-carreira",
+    "#hardware-glossario": "glossario hardware → #hardware-glossario",
+    "#hardware-plano": "plano hardware → #hardware-plano",
+    "#backend-inicio": "inicio backend → #backend",
+    "#backend": "inicio backend → #backend",
+    "#backend-roadmap": "roadmap backend → #backend-roadmap",
+    "#backend-trilhas": "trilhas backend → #backend-trilhas",
+    "#backend-projetos": "projetos backend → #backend-projetos",
+    "#backend-carreira": "carreira backend → #backend-carreira",
+    "#backend-glossario": "glossario backend → #backend-glossario",
+    "#backend-plano": "plano backend → #backend-plano",
+    "#frontend-inicio": "inicio frontend → #frontend",
+    "#frontend": "inicio frontend → #frontend",
+    "#frontend-roadmap": "roadmap frontend → #frontend-roadmap",
+    "#frontend-trilhas": "trilhas frontend → #frontend-trilhas",
+    "#frontend-projetos": "projetos frontend → #frontend-projetos",
+    "#frontend-carreira": "carreira frontend → #frontend-carreira",
+    "#frontend-glossario": "glossario frontend → #frontend-glossario",
+    "#frontend-plano": "plano frontend → #frontend-plano",
+    "#ia-inicio": "inicio ia → #ia",
+    "#ia": "inicio ia → #ia",
+    "#ia-roadmap": "roadmap ia → #ia-roadmap",
+    "#ia-trilhas": "trilhas ia → #ia-trilhas",
+    "#ia-projetos": "projetos ia → #ia-projetos",
+    "#ia-carreira": "carreira ia → #ia-carreira",
+    "#ia-glossario": "glossario ia → #ia-glossario",
+    "#ia-plano": "plano ia → #ia-plano",
+    "#ciber-inicio": "inicio ciber → #ciber",
+    "#ciber": "inicio ciber → #ciber",
+    "#ciber-roadmap": "roadmap ciber → #ciber-roadmap",
+    "#ciber-trilhas": "trilhas ciber → #ciber-trilhas",
+    "#ciber-projetos": "projetos ciber → #ciber-projetos",
+    "#ciber-carreira": "carreira ciber → #ciber-carreira",
+    "#ciber-glossario": "glossario ciber → #ciber-glossario",
+    "#ciber-plano": "plano ciber → #ciber-plano",
+    "#linux-inicio": "inicio linux → #linux",
+    "#linux": "inicio linux → #linux",
+    "#linux-roadmap": "roadmap linux → #linux-roadmap",
+    "#linux-trilhas": "trilhas linux → #linux-trilhas",
+    "#linux-projetos": "projetos linux → #linux-projetos",
+    "#linux-carreira": "carreira linux → #linux-carreira",
+    "#linux-glossario": "glossario linux → #linux-glossario",
+    "#linux-plano": "plano linux → #linux-plano"
+  },
+  "validar": {
+    "A": {
+      "ok": true,
+      "avisos": [],
+      "resultado": "c2a003fc0536298b"
+    },
+    "B": {
+      "ok": true,
+      "avisos": [],
+      "resultado": "adab53daf5cd6631"
+    },
+    "lixo": {
+      "ok": true,
+      "avisos": [
+        "fora_do_dominio areaPlans.backend.trackFocus",
+        "id_desconhecido areaPlans.marte",
+        "tipo_invalido topics.be-ci-cd.checked[5]",
+        "id_desconhecido topics.be-ci-cd.checked:be-ci-cd--subtopico-removido",
+        "id_desconhecido topics.be-ci-cd.checked:fe-html-semantico--nao-existe",
+        "id_desconhecido topics.topico-removido",
+        "id_desconhecido lessons.topico-removido",
+        "id_desconhecido projects.p01-blink-profissional-e-cli-serial.deliverables:entregavel-removido",
+        "id_desconhecido projects.be-projeto-removido",
+        "id_desconhecido checklist.fe-item-removido",
+        "fora_do_dominio questions.analise-estatica-e-misra",
+        "id_desconhecido questions.cs-pergunta-removida"
+      ],
+      "resultado": "36e7fc72d89838eb"
+    },
+    "vazio": {
+      "ok": true,
+      "avisos": [],
+      "resultado": "a503104dbfc2934b"
+    },
+    "versao3": {
+      "ok": false,
+      "avisos": ["versao_nao_suportada version"],
+      "resultado": "491a630a61f5541b"
+    },
+    "semPlano": {
+      "ok": false,
+      "avisos": ["formato_desconhecido plan"],
+      "resultado": "f9031a6e8b733b11"
+    }
+  },
+  "exportar": {
+    "A": "90859ea6e69b5414",
+    "B": "94cd24191f4bebb9"
+  },
+  "importar": {
+    "01-v1-vazio-reset.input.json": {
+      "origem": "v1",
+      "resumo": {
+        "topicsWithProgress": 0,
+        "checkedSubtopics": 0,
+        "notes": 0,
+        "checklist": 0
+      },
+      "avisos": 0,
+      "resultado": "78f48bc2f11e186d"
+    },
+    "02-v1-parcial-storage.input.json": {
+      "origem": "v1",
+      "resumo": {
+        "topicsWithProgress": 2,
+        "checkedSubtopics": 8,
+        "notes": 1,
+        "checklist": 1
+      },
+      "avisos": 0,
+      "resultado": "93858c3f4ce8fe0b"
+    },
+    "03-v1-completo-export.input.json": {
+      "origem": "v1",
+      "resumo": {
+        "topicsWithProgress": 19,
+        "checkedSubtopics": 51,
+        "notes": 6,
+        "checklist": 4
+      },
+      "avisos": 0,
+      "resultado": "1b1e543cdafc10e4"
+    },
+    "04-v1-arrays-longos-e-curtos.input.json": {
+      "origem": "v1",
+      "resumo": {
+        "topicsWithProgress": 7,
+        "checkedSubtopics": 10,
+        "notes": 0,
+        "checklist": 0
+      },
+      "avisos": 4,
+      "resultado": "a6099590acce146b"
+    },
+    "05-v1-tipos-errados.input.json": {
+      "origem": "v1",
+      "resumo": {
+        "topicsWithProgress": 4,
+        "checkedSubtopics": 10,
+        "notes": 2,
+        "checklist": 2
+      },
+      "avisos": 24,
+      "resultado": "345bd5f0f515ec93"
+    },
+    "06-json-invalido.input.txt": {
+      "erros": ["json_invalido"],
+      "resultado": "08ab77227bcbf524"
+    },
+    "07-proto-pollution.input.json": {
+      "origem": "v1",
+      "resumo": {
+        "topicsWithProgress": 1,
+        "checkedSubtopics": 5,
+        "notes": 0,
+        "checklist": 1
+      },
+      "avisos": 5,
+      "resultado": "e443aba35ce3e180"
+    },
+    "08-v1-export-pace-10.input.json": {
+      "origem": "v1",
+      "resumo": {
+        "topicsWithProgress": 2,
+        "checkedSubtopics": 3,
+        "notes": 1,
+        "checklist": 0
+      },
+      "avisos": 0,
+      "resultado": "02c79e2013f21f76"
+    },
+    "09-ja-v2-bruto.input.json": {
+      "origem": "v2-bruto",
+      "resumo": {
+        "topicsWithProgress": 1,
+        "checkedSubtopics": 2,
+        "notes": 0,
+        "checklist": 1
+      },
+      "avisos": 0,
+      "resultado": "36a49e66b25780de"
+    },
+    "10-v2-envelope.input.json": {
+      "origem": "v2-envelope",
+      "resumo": {
+        "topicsWithProgress": 1,
+        "checkedSubtopics": 2,
+        "notes": 0,
+        "checklist": 1
+      },
+      "avisos": 0,
+      "resultado": "fd692ab5796bce2c"
+    },
+    "11-v1-t17-done-sem-checks.input.json": {
+      "origem": "v1",
+      "resumo": {
+        "topicsWithProgress": 1,
+        "checkedSubtopics": 0,
+        "notes": 1,
+        "checklist": 0
+      },
+      "avisos": 0,
+      "resultado": "24253f57f2598a88"
+    },
+    "idaEVolta": {
+      "origem": "v2-envelope",
+      "resumo": {
+        "topicsWithProgress": 410,
+        "checkedSubtopics": 2327,
+        "notes": 82,
+        "checklist": 60
+      },
+      "avisos": 0,
+      "resultado": "edb38d43684e8416"
+    }
+  },
+  "perda": {
+    "AB": [
+      "hardware 51 38 12 19 20 11",
+      "backend 40 30 8 15 13 10",
+      "frontend 36 26 8 14 14 10",
+      "ia 58 44 11 20 19 9",
+      "ciber 45 34 10 18 14 10",
+      "linux 43 32 8 15 13 10"
+    ],
+    "BA": [
+      "hardware 51 38 12 19 20 10",
+      "backend 40 30 8 14 14 10",
+      "frontend 36 28 8 14 14 10",
+      "ia 58 42 11 21 18 10",
+      "ciber 46 34 10 17 15 9",
+      "linux 42 32 8 16 13 10"
+    ],
+    "Avazio": [
+      "hardware 77 38 12 19 40 11",
+      "backend 60 30 8 15 26 10",
+      "frontend 54 26 8 14 28 10",
+      "ia 87 44 11 20 38 9",
+      "ciber 68 34 10 18 29 10",
+      "linux 64 32 8 15 26 10"
+    ]
+  },
+  "progresso": {
+    "A": {
+      "ultimoDoSite": "lx-preparacao-rhcsa",
+      "areas": {
+        "hardware": {
+          "geral": [0.6643738112740808, 1484, 985.930735930736, 498.069264069264, 77, 26, 26, 25],
+          "essencial": [
+            0.6500059060899769, 904, 587.6053391053391, 316.3946608946609, 45, 14, 16, 15
+          ],
+          "projetos": [0.6805555555555557, 4, 12],
+          "ultimo": "carreira-no-brasil",
+          "fases": [
+            0.7236217597663381, 0.6769041769041769, 0.6341647770219199, 0.6206896551724138,
+            0.6792452830188679, 0.6224655312246554, 0.6275252525252525, 0.7464008859357696,
+            0.6775793650793651, 0.668060918060918, 0.6506024096385542
+          ]
+        },
+        "backend": {
+          "geral": [
+            0.6586914125563434, 1229, 809.5317460317461, 419.46825396825386, 60, 20, 20, 20
+          ],
+          "essencial": [
+            0.6742162204848772, 1005, 677.5873015873016, 327.41269841269843, 49, 18, 14, 17
+          ],
+          "projetos": [0.625, 2, 8],
+          "ultimo": "be-entrevistas-de-back-end",
+          "fases": [
+            0.6116010190084264, 0.6425925925925927, 0.6712089447938505, 0.639644746787604,
+            0.6863572433192686, 0.6555217831813577, 0.7085084033613446, 0.6224489795918366,
+            0.6490655401945725, 0.6655328798185941
+          ]
+        },
+        "frontend": {
+          "geral": [
+            0.6822298356040686, 652, 444.81385281385275, 207.18614718614725, 54, 18, 18, 18
+          ],
+          "essencial": [
+            0.6859193438140806, 532, 364.9090909090909, 167.09090909090912, 44, 15, 14, 15
+          ],
+          "projetos": [0.7, 3, 8],
+          "ultimo": "fe-portfolio",
+          "fases": [
+            0.625, 0.6578282828282828, 0.6845730027548209, 0.7552552552552552, 0.6988304093567251,
+            0.6683006535947712, 0.665544332210999, 0.611111111111111, 0.6833976833976834,
+            0.7727272727272727
+          ]
+        },
+        "ia": {
+          "geral": [
+            0.6638504910374551, 1166, 774.0496725496727, 391.95032745032734, 87, 29, 29, 29
+          ],
+          "essencial": [
+            0.6554549558751239, 714, 467.9948384948385, 246.00516150516148, 57, 19, 19, 19
+          ],
+          "projetos": [0.6818181818181818, 4, 11],
+          "ultimo": "ia-inferencia-em-larga-escala",
+          "fases": [
+            0.725067385444744, 0.6280284043441938, 0.6430716430716431, 0.7205304274269791,
+            0.6036204744069913, 0.6111111111111112, 0.637987012987013, 0.6857410881801126,
+            0.663888888888889, 0.6308851224105462, 0.65625, 0.7623456790123456, 0.6798598227169657,
+            0.648936170212766
+          ]
+        },
+        "ciber": {
+          "geral": [0.6611868241497872, 1215, 803.3419913419915, 411.6580086580085, 68, 22, 23, 23],
+          "essencial": [
+            0.6443820614126291, 687, 442.6904761904762, 244.3095238095238, 41, 12, 15, 14
+          ],
+          "projetos": [0.6528571428571428, 3, 10],
+          "ultimo": "cs-carreira-em-seguranca-no-brasil",
+          "fases": [
+            0.626216077828981, 0.6417624521072797, 0.6425044091710759, 0.6520146520146519,
+            0.6691729323308271, 0.6847103513770181, 0.665732959850607, 0.6691442729178578,
+            0.6818181818181818, 0.6716417910447762, 0.603448275862069
+          ]
+        },
+        "linux": {
+          "geral": [0.6676476936056666, 809, 540.1269841269842, 268.8730158730158, 64, 22, 21, 21],
+          "essencial": [
+            0.7153813737884536, 565, 404.19047619047626, 160.80952380952374, 48, 20, 15, 13
+          ],
+          "projetos": [0.6875, 3, 8],
+          "ultimo": "lx-preparacao-rhcsa",
+          "fases": [
+            0.6878306878306878, 0.6450465243568692, 0.6953601953601954, 0.6682027649769585,
+            0.6830357142857142, 0.6297446514837819, 0.6938775510204082, 0.6729323308270676,
+            0.6470588235294118, 0.6677777777777777, 0.6791666666666667
+          ]
+        }
+      }
+    },
+    "B": {
+      "ultimoDoSite": "lx-portfolio-e-entrevista",
+      "areas": {
+        "hardware": {
+          "geral": [0.5758409324278596, 1484, 854.5479437229437, 629.4520562770563, 77, 26, 25, 26],
+          "essencial": [
+            0.5844135492089032, 904, 528.3098484848485, 375.69015151515146, 45, 16, 15, 14
+          ],
+          "projetos": [0.6666666666666666, 4, 12],
+          "ultimo": "comunidades-e-open-source",
+          "fases": [
+            0.5073384446878422, 0.6355446355446356, 0.5589569160997732, 0.6120689655172413,
+            0.6236897274633123, 0.5669099756690997, 0.6338383838383838, 0.5297157622739018,
+            0.5434173669467787, 0.5664414414414414, 0.4503012048192771
+          ]
+        },
+        "backend": {
+          "geral": [0.5675297376884033, 1229, 697.4940476190477, 531.5059523809523, 60, 20, 20, 20],
+          "essencial": [
+            0.5454276237858329, 1005, 548.154761904762, 456.84523809523796, 49, 14, 17, 18
+          ],
+          "projetos": [0.675, 3, 8],
+          "ultimo": "be-carreira-de-junior-a-senior",
+          "fases": [
+            0.6924603174603174, 0.5894444444444444, 0.4156184486373165, 0.6670445956160242,
+            0.6084990958408679, 0.5420043904086457, 0.5030199579831932, 0.6042647828362113,
+            0.5463709677419355, 0.6213151927437642
+          ]
+        },
+        "frontend": {
+          "geral": [0.557802499136855, 652, 363.68722943722946, 288.31277056277054, 54, 18, 18, 18],
+          "essencial": [
+            0.55134996582365, 532, 293.3181818181818, 238.6818181818182, 44, 14, 15, 15
+          ],
+          "projetos": [0.6125, 2, 8],
+          "ultimo": "fe-entrevistas",
+          "fases": [
+            0.625, 0.5666666666666667, 0.5550964187327824, 0.468018018018018, 0.6140350877192983,
+            0.5686274509803921, 0.5495580808080808, 0.5555555555555555, 0.5768339768339767,
+            0.5082644628099173
+          ]
+        },
+        "ia": {
+          "geral": [0.5463674975681837, 1166, 637.0645021645022, 528.9354978354978, 87, 29, 29, 29],
+          "essencial": [
+            0.5445738901621254, 714, 388.82575757575756, 325.17424242424244, 57, 19, 19, 19
+          ],
+          "projetos": [0.6909090909090909, 4, 11],
+          "ultimo": "ia-arquiteturas-eficientes",
+          "fases": [
+            0.5352650494159928, 0.5614035087719298, 0.5641891891891891, 0.515739289446186,
+            0.526083467094703, 0.48412698412698413, 0.5178571428571428, 0.6097560975609756,
+            0.549404761904762, 0.5614406779661016, 0.4375, 0.5166666666666667, 0.5527520098948671,
+            0.6209473150962512
+          ]
+        },
+        "ciber": {
+          "geral": [0.5621728751358381, 1215, 683.0400432900433, 531.9599567099567, 68, 23, 23, 22],
+          "essencial": [
+            0.5938968600540653, 687, 408.00714285714287, 278.99285714285713, 41, 15, 14, 12
+          ],
+          "projetos": [0.64, 3, 10],
+          "ultimo": "cs-entrevistas-de-seguranca",
+          "fases": [
+            0.4247311827956989, 0.5991379310344828, 0.6498015873015872, 0.6259157509157509,
+            0.47757787325456497, 0.5532763532763533, 0.5816326530612245, 0.5911234991423671,
+            0.5181818181818182, 0.5747512437810945, 0.4938423645320197
+          ]
+        },
+        "linux": {
+          "geral": [
+            0.5676555418211784, 809, 459.23333333333335, 349.76666666666665, 64, 21, 21, 22
+          ],
+          "essencial": [
+            0.555448798988622, 565, 313.8285714285714, 251.17142857142858, 48, 15, 13, 20
+          ],
+          "projetos": [0.7, 3, 8],
+          "ultimo": "lx-portfolio-e-entrevista",
+          "fases": [
+            0.583774250440917, 0.5677339901477833, 0.46474358974358976, 0.5414746543778801,
+            0.5172991071428571, 0.6587732919254659, 0.48469387755102045, 0.5676691729323309,
+            0.6171802054154994, 0.5923333333333334, 0.596875
+          ]
+        }
+      }
+    },
+    "vazio": {
+      "ultimoDoSite": null,
+      "areas": {
+        "hardware": {
+          "geral": [0, 1484, 0, 1484, 77, 0, 0, 77],
+          "essencial": [0, 904, 0, 904, 45, 0, 0, 45],
+          "projetos": [0, 0, 12],
+          "ultimo": null,
+          "fases": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+        },
+        "backend": {
+          "geral": [0, 1229, 0, 1229, 60, 0, 0, 60],
+          "essencial": [0, 1005, 0, 1005, 49, 0, 0, 49],
+          "projetos": [0, 0, 8],
+          "ultimo": null,
+          "fases": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+        },
+        "frontend": {
+          "geral": [0, 652, 0, 652, 54, 0, 0, 54],
+          "essencial": [0, 532, 0, 532, 44, 0, 0, 44],
+          "projetos": [0, 0, 8],
+          "ultimo": null,
+          "fases": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+        },
+        "ia": {
+          "geral": [0, 1166, 0, 1166, 87, 0, 0, 87],
+          "essencial": [0, 714, 0, 714, 57, 0, 0, 57],
+          "projetos": [0, 0, 11],
+          "ultimo": null,
+          "fases": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+        },
+        "ciber": {
+          "geral": [0, 1215, 0, 1215, 68, 0, 0, 68],
+          "essencial": [0, 687, 0, 687, 41, 0, 0, 41],
+          "projetos": [0, 0, 10],
+          "ultimo": null,
+          "fases": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+        },
+        "linux": {
+          "geral": [0, 809, 0, 809, 64, 0, 0, 64],
+          "essencial": [0, 565, 0, 565, 48, 0, 0, 48],
+          "projetos": [0, 0, 8],
+          "ultimo": null,
+          "fases": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+        }
+      }
+    }
+  },
+  "plano": {
+    "hardware vazio": "175 semanas, 1484 h, 0 fora: d5ee6a3f376b92e8",
+    "hardware B": "75 semanas, 629.4 h, 26 fora: 2933a929cb48b6e5",
+    "backend vazio": "145 semanas, 1229 h, 0 fora: 7c4d4280e7e7a5d3",
+    "backend B": "63 semanas, 532.2 h, 20 fora: da54dbda39017fde",
+    "frontend vazio": "77 semanas, 652 h, 0 fora: 014ca1bd2f5fb697",
+    "frontend B": "35 semanas, 288.3 h, 18 fora: ea8db7277ad45ed3",
+    "ia vazio": "138 semanas, 1166 h, 0 fora: b26411b87688f4e0",
+    "ia B": "64 semanas, 529.4 h, 29 fora: 97c7a25e4dad996d",
+    "ciber vazio": "143 semanas, 1215 h, 0 fora: 61b149d17c32680d",
+    "ciber B": "63 semanas, 532.3 h, 23 fora: 871d58bc216addf5",
+    "linux vazio": "96 semanas, 809 h, 0 fora: 1e7744256f6b2501",
+    "linux B": "43 semanas, 350 h, 21 fora: 9989427a4f273e80"
+  }
+}
