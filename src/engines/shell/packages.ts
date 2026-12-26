@@ -106,6 +106,7 @@ tzdata|2024a-2ubuntu1|localization|3276|time zone and daylight-saving time data|
 ubuntu-server|1.539|metapackages|52|Ubuntu Server system|
 `;
 const EXTRA = `
+apparmor-utils|4.0.0-beta3-0ubuntu3|admin|243|utilities for controlling AppArmor||aa-complain aa-disable aa-enforce aa-genprof aa-logprof aa-unconfined
 tree|2.1.1-2ubuntu3|universe/utils|111|displays an indented directory tree, in color|tree
 htop|3.3.0-4build1|utils|434|interactive processes viewer|htop
 jq|1.7.1-3build1|universe/utils|110|lightweight and flexible command-line JSON processor|jq

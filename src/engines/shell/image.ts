@@ -331,6 +331,10 @@ const TEXT: Record<string, string> = {
   "/etc/skel/.bash_logout": LOGOUT,
   "/etc/apparmor.d/usr.sbin.rsyslogd":
     "#include <tunables/global>\n\nprofile rsyslogd /usr/sbin/rsyslogd {\n  #include <abstractions/base>\n  capability syslog,\n  /var/log/** rw,\n  /etc/rsyslog.conf r,\n  /etc/rsyslog.d/ r,\n  /etc/rsyslog.d/** r,\n}\n",
+  "/etc/apparmor.d/usr.bin.man":
+    "#include <tunables/global>\n\n/usr/bin/man {\n  #include <abstractions/base>\n  /usr/share/man/** r,\n  /var/cache/man/** rw,\n  /usr/bin/less ix,\n}\n",
+  "/etc/apparmor.d/usr.bin.tcpdump":
+    "#include <tunables/global>\n\nprofile tcpdump /usr/bin/tcpdump {\n  #include <abstractions/base>\n  capability net_raw,\n  capability setuid,\n  /**.pcap rw,\n}\n",
   "/etc/apparmor.d/tunables/global": "#include <tunables/home>\n#include <tunables/proc>\n",
   "/etc/motd": "",
   "/boot/grub/grub.cfg": GRUB_CFG,
