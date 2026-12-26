@@ -7,8 +7,8 @@
     "node": ">=20.9.0"
   },
   "scripts": {
-    "dev": "next dev -p 3210",
-    "build": "next build && node scripts/relativize-export.mjs",
+    "dev": "node scripts/copy-engines.mjs && next dev -p 3210",
+    "build": "node scripts/copy-engines.mjs && next build && node scripts/relativize-export.mjs",
     "preview": "node scripts/serve-out.mjs --base /preview/sub/ --port 3211",
     "lint": "biome check .",
     "format": "biome format --write .",
@@ -18,17 +18,34 @@
     "verify:export": "node scripts/verify-export.mjs",
     "package:claude": "node scripts/package-claude-page.mjs",
     "verify:claude": "node scripts/verify-claude.mjs",
+    "verify:web": "node scripts/verify-web-lessons.mjs",
     "test:e2e": "node scripts/package-claude-page.mjs && playwright test",
     "links:check": "node scripts/check-links.mjs",
     "lessons:index": "node scripts/lessons-index.mjs && biome format --write src/content/lessons",
     "ids:freeze": "FREEZE_IDS=1 vitest run src/content/saved-ids.test.ts",
-    "check": "node scripts/check-env.mjs && npm run lint && npm run typecheck && npm run test && npm run build && npm run verify:export && npm run package:claude && npm run verify:claude && npm run test:e2e"
+    "check": "node scripts/check-env.mjs && npm run lint && npm run typecheck && npm run test && npm run verify:web && npm run build && npm run verify:export && npm run package:claude && npm run verify:claude && npm run test:e2e"
   },
   "dependencies": {
+    "@codemirror/autocomplete": "6.20.4",
+    "@codemirror/commands": "6.11.2",
+    "@codemirror/lang-cpp": "6.0.3",
+    "@codemirror/lang-css": "6.3.1",
+    "@codemirror/lang-html": "6.4.12",
+    "@codemirror/lang-java": "6.0.3",
+    "@codemirror/lang-javascript": "6.2.5",
+    "@codemirror/lang-python": "6.2.1",
+    "@codemirror/lang-sql": "6.10.0",
+    "@codemirror/language": "6.13.1",
+    "@codemirror/state": "6.7.6",
+    "@codemirror/view": "6.44.5",
+    "@lezer/highlight": "1.2.5",
+    "@lezer/javascript": "1.5.8",
     "lucide-react": "1.94.0",
     "next": "16.5.3",
+    "pyodide": "314.0.8",
     "react": "19.3.1",
-    "react-dom": "19.3.1"
+    "react-dom": "19.3.1",
+    "sql.js": "1.17.0"
   },
   "devDependencies": {
     "@biomejs/biome": "2.6.11",
