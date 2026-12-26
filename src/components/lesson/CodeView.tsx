@@ -128,7 +128,7 @@ export function CodeView({ block }: { block: CodeBlock }) {
           {lines.map((line, i) => {
             const n = i + 1;
             const k = noteAt(n);
-            const ends = !beside && k >= 0 && n === (notes[k]?.to ?? notes[k]?.from);
+            const ending = beside ? [] : notes.filter((x) => n === (x.to ?? x.from));
             return (
               // biome-ignore lint/suspicious/noArrayIndexKey: linhas estáticas de um código imutável
               <div key={i} className="cv-row" data-noted={k >= 0 || undefined}>
@@ -140,7 +140,11 @@ export function CodeView({ block }: { block: CodeBlock }) {
                 >
                   <Tokens line={line} />
                 </code>
-                {ends && notes[k] ? <p className="cv-inline">{noteBody(notes[k])}</p> : null}
+                {ending.map((x) => (
+                  <p key={x.text} className="cv-inline">
+                    {noteBody(x)}
+                  </p>
+                ))}
               </div>
             );
           })}
@@ -149,7 +153,7 @@ export function CodeView({ block }: { block: CodeBlock }) {
           <ol ref={notesRef} className="cv-notes">
             {notes.map((n, i) => (
               <li
-                key={n.from}
+                key={n.text}
                 className="cv-note"
                 data-hot={hot === i || undefined}
                 onMouseEnter={() => setHot(i)}

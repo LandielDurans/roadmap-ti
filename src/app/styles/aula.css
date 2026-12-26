@@ -944,6 +944,10 @@
 .tb-label {
   display: none;
 }
+/* `anywhere` deixaria a coluna encolher até partir `__DMB()` ao meio. */
+.tb .code-inline {
+  overflow-wrap: break-word;
+}
 @container (max-width: 34rem) {
   .tb :is(table, tbody, tr, th, td, caption) {
     display: block;

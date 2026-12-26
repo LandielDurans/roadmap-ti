@@ -751,7 +751,7 @@ export const lesson: Lesson = {
     title: "Passe no pré-mortem",
     level: "desafio",
     prompt:
-      "A equipe imaginou que a página fracassou e escreveu cinco causas. (1) No sol, ninguém leu o aviso: cinza claro no branco. (2) O aviso era o de ontem, e nada na tela dizia a hora da atualização. (3) Duas professoras Maria Aparecida pareceram a mesma, porque o sobrenome sumiu. (4) Quem não distingue verde de vermelho foi até lá, e a turma estava lotada. (5) A lista de reposições vazia pareceu defeito, e as famílias ligaram. Mude o HTML e o CSS para que nenhuma delas aconteça. A hora fica dentro do `.hoje`, a palavra do estado fica dentro de cada `.estado` e a mensagem da lista vazia, dentro de `.reposicoes`.",
+      "A equipe imaginou que a página fracassou e escreveu cinco causas.\n1. No sol, ninguém leu o aviso: cinza claro no branco.\n2. O aviso era o de ontem, e nada na tela dizia a hora da atualização.\n3. Duas professoras Maria Aparecida pareceram a mesma, porque o sobrenome sumiu.\n4. Quem não distingue verde de vermelho foi até lá, e a turma estava lotada.\n5. A lista de reposições vazia pareceu defeito, e as famílias ligaram.\nMude o HTML e o CSS para que nenhuma delas aconteça. A hora fica dentro do `.hoje`, a palavra do estado fica dentro de cada `.estado` e a mensagem da lista vazia, dentro de `.reposicoes`.",
     editable: ["html", "css"],
     starter: {
       html: `<main>

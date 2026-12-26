@@ -274,6 +274,42 @@ async function focus() {
   await page.close();
 }
 
+/** `method="dialog"` fecha a janela sem sair da página; o envio comum continua barrado. */
+async function forms() {
+  const page = await open();
+  const r = await page.evaluate(async () => {
+    const box = globalThis.motores.createWebSandbox(document.getElementById("previa"));
+    const out = await box.test(
+      {
+        html: `<dialog id="a"><form method="dialog"><button value="sim">ok</button></form></dialog>
+          <dialog id="b"><form><button formmethod="dialog" value="nao">ok</button></form></dialog>
+          <form id="c"><button>envia</button></form>`,
+        css: "",
+        js: "for (const d of document.querySelectorAll('dialog')) d.showModal();",
+      },
+      [
+        {
+          name: "formmethod no botão",
+          check: "await click('#b button'); return !$('#b').open && $('#b').returnValue === 'nao'",
+        },
+        {
+          name: "method no formulário",
+          check: "await click('#a button'); return !$('#a').open && $('#a').returnValue === 'sim'",
+        },
+        { name: "envio comum", check: "await click('#c button'); return !!$('#c')" },
+      ],
+    );
+    box.dispose();
+    return out;
+  });
+  check(
+    r.tests.length === 3 && r.tests.every((t) => t.pass),
+    "web: envio de formulário",
+    JSON.stringify(r),
+  );
+  await page.close();
+}
+
 /** Laço infinito em cada motor: mede a maior pausa da página enquanto ele roda. */
 async function freeze() {
   const page = await open();
@@ -354,6 +390,7 @@ try {
   if (ids.length === 0) {
     await isolation();
     await focus();
+    await forms();
     await freeze();
   }
   console.log(

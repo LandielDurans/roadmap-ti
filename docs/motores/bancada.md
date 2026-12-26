@@ -47,7 +47,7 @@ O enunciado, as dicas e a explicação são do cartão do exercício. O laborat�
 | `vprobe` | Amplitude do ruído na saída, com entrada de amplitude `vin` | V |
 | `rout` | Resistência que o ADC enxerga (o próprio R) | Ω |
 
-**`pull-up`**: `{ vdd, busPf }`, escolhe `r`, de 100 Ω a 100 kΩ.
+**`pull-up`**: `{ vdd, busPf, line? }` (`line` é o nome da linha no desenho; sem ele, `SDA ou SCL`), escolhe `r`, de 100 Ω a 100 kΩ.
 
 | `measure` | O que é | Unidade |
 |---|---|---|
