@@ -1,5 +1,6 @@
 // Analisador sintático de C11 (com as extensões do gcc que se vê em firmware). Produz a árvore já
 // com tipos e para no primeiro erro, na mesma linha que o gcc aponta.
+
 import type { W } from "./arith";
 import type {
   Builtin,
@@ -15,6 +16,7 @@ import type {
   VarSym,
 } from "./ast";
 import { show } from "./ast";
+import { cppOnly } from "./cpp";
 import { Unsupported } from "./diagnostics";
 import { headerType } from "./headers";
 import { lex, literalBytes, type Tok } from "./lexer";
@@ -664,6 +666,11 @@ export class Parser extends Sema {
             throw new Unsupported("Campo de bits com mais de 32 bits não é simulado.", d.tok);
         }
         const a = this.attributes();
+        if (d.t.k === "func" && this.arduino)
+          throw new Unsupported(
+            "Função dentro de `struct` é de C++. Em C, passe a struct por ponteiro: `void liga(Led *l)`.",
+            d.tok,
+          );
         if (d.t.k === "func")
           this.err(
             d.tok,
@@ -1072,7 +1079,8 @@ export class Parser extends Sema {
 
   /** Lê um arquivo inteiro; os nomes se somam aos já conhecidos. */
   program(toks: Tok[]) {
-    this.toks = toks;
+    if (this.arduino) cppOnly(toks);
+    this.toks = this.arduino ? withPrototypes(toks) : toks;
     this.i = 0;
     while (this.tok.k !== "eof") {
       if (this.eat(";")) continue;
@@ -2291,6 +2299,11 @@ export class Parser extends Sema {
         }
         break;
       case "id":
+        // `float(x)`: conversão no estilo do C++, comum em sketch.
+        if (this.arduino && this.is("(", this.peek()) && this.isType() && tok.s !== "_Generic") {
+          const t = this.specs().t;
+          return this.cast(this.paren(), t, tok);
+        }
         if (!KEYWORDS.has(tok.s)) return this.name(this.next());
         if (tok.s === "_Generic") return this.generic();
         break;
@@ -2395,6 +2408,8 @@ export class Parser extends Sema {
       return this.deref(this.call0(f, [], tok), tok);
     }
     if (tok.s === "Serial" && this.env.headers.has("Arduino.h")) return this.serial(tok);
+    if (this.arduino && /^B[01]{1,8}$/.test(tok.s))
+      return this.num(Number.parseInt(tok.s.slice(1), 2), INT, tok);
     const call = this.is("(");
     const f = this.libFn(tok.s, tok);
     if (f) return { k: "fn", sym: f, t: f.t, tok };
@@ -2406,7 +2421,9 @@ export class Parser extends Sema {
 
   /** `Serial.metodo(…)`: a sintaxe é de C++, mas é o que todo sketch usa. */
   private serial(tok: Tok): Expr {
-    this.need(".");
+    // `while (!Serial);` espera a porta existir. Aqui ela existe sempre.
+    if (!this.is(".")) return this.num(1, INT, tok);
+    this.next();
     const m = this.next();
     const f = this.libFn(`Serial.${m.s}`, tok);
     if (!f) throw new Unsupported(`\`Serial.${m.s}\` não é simulado aqui.`, m);
@@ -2414,6 +2431,8 @@ export class Parser extends Sema {
     const args = this.args().map((a) => {
       const r = this.rval(a);
       this.notVoid(r);
+      // Um sketch é C++, e lá `'A'` é `char`, não `int`.
+      if (r.k === "num" && a.tok.k === "chr") return this.cast(r, CHAR);
       return r.t.k === "float" ? this.cast(r, DOUBLE) : r;
     });
     const n = f.t.params.length;
@@ -2557,3 +2576,34 @@ const MACRO_HOME: Record<string, string> = {
 };
 const headerMacro = (name: string) =>
   Object.hasOwn(MACRO_HOME, name) ? MACRO_HOME[name] : undefined;
+
+/**
+ * A IDE do Arduino escreve sozinha o protótipo das funções do sketch, então lá vale chamar uma
+ * função que só aparece mais abaixo. Aqui, só para as que são mesmo chamadas antes.
+ */
+function withPrototypes(toks: Tok[]): Tok[] {
+  const used = new Set<string>();
+  const protos: Tok[] = [];
+  let first = -1;
+  let start = 0;
+  let depth = 0;
+  for (let i = 0; i < toks.length; i++) {
+    const t = toks[i] as Tok;
+    const nx = toks[i + 1];
+    if (t.k === "id" && nx?.s === "(" && depth > 0) used.add(t.s);
+    if (t.s === "{" && t.k === "p") {
+      const head = depth === 0 ? toks.slice(start, i) : [];
+      const at = head.findIndex((x, k) => x.k === "id" && head[k + 1]?.s === "(");
+      if (at > 0 && head[head.length - 1]?.s === ")" && !head.some((x) => x.s === "=")) {
+        if (first < 0) first = start;
+        const name = head[at] as Tok;
+        if (used.has(name.s)) protos.push(...head, { ...t, s: ";", bol: false });
+      }
+      depth++;
+    } else if (t.s === "}" && t.k === "p") {
+      depth--;
+      if (depth === 0) start = i + 1;
+    } else if (t.s === ";" && depth === 0) start = i + 1;
+  }
+  return protos.length ? [...toks.slice(0, first), ...protos, ...toks.slice(first)] : toks;
+}

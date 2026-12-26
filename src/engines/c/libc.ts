@@ -16,7 +16,8 @@ const add = (h: string, p: string, f: F, cost?: number) => {
 };
 export const libc = LIB;
 
-const rest = (a: number[], c: CallSite, from: number) => {
+/** Os argumentos variáveis de uma chamada, a partir do `from`. */
+export const rest = (a: number[], c: CallSite, from: number) => {
   let i = from;
   return (): Arg | undefined => {
     const t = c.types[i];
@@ -39,6 +40,8 @@ const len = (n: W) => Number(n);
 
 const STDIO = "stdio.h Arduino.h";
 function emit(m: Machine, stream: number, bytes: ArrayLike<number>, loc: Loc) {
+  // Na placa, `printf` sai pelo console de depuração: 10 µs por caractere.
+  if (m.bus) m.cyc += 160 * bytes.length;
   if (stream === FILE_BASE + 1) m.print(bytes);
   else if (stream === FILE_BASE + 2) {
     if (m.showErr) m.print(bytes);

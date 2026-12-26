@@ -1,5 +1,6 @@
 // Cabeçalhos: o que cada `#include` traz (macros e tipos). As funções estão em libc.ts e
 // arduino.ts, com o cabeçalho de cada uma; só ficam visíveis quando ele foi incluído, como no gcc.
+import { arduinoMacros, fskMacros } from "./fsk32";
 import {
   BOOL,
   CHAR,
@@ -173,8 +174,8 @@ const MACROS: Record<string, string | ((tg: Target) => string)> = {
   "stdnoreturn.h": "#define noreturn _Noreturn\n",
   "iso646.h":
     "#define and &&\n#define or ||\n#define not !\n#define xor ^\n#define bitand &\n#define bitor |\n#define compl ~\n#define and_eq &=\n#define or_eq |=\n#define xor_eq ^=\n#define not_eq !=\n",
-  "Arduino.h": "",
-  "fsk32.h": "",
+  "Arduino.h": arduinoMacros,
+  "fsk32.h": fskMacros,
 };
 export const headerMacros = (h: string, tg: Target): string => {
   const m = MACROS[h] ?? "";

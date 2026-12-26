@@ -61,10 +61,7 @@ const RULES: [RegExp, string][] = [
 /** Por que este nome não funciona aqui, ou undefined se é só um nome desconhecido. */
 export function missing(name: string, arduino: boolean): string | undefined {
   for (const [re, why] of RULES) if (re.test(name)) return `\`${name}\` ${why}.`;
-  if (
-    arduino &&
-    /^(tone|noTone|EEPROM|yield|analogReference|ledcWrite|ledcAttach\w*|ledcSetup)$/.test(name)
-  )
+  if (arduino && /^(EEPROM|analogReference|ledcWrite|ledcAttach\w*|ledcSetup)$/.test(name))
     return `\`${name}\` não é simulado nesta placa.`;
   return undefined;
 }

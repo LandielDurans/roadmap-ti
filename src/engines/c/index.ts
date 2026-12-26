@@ -34,6 +34,8 @@ export interface CRunResult extends RunResult {
 
 /** Ciclos de CPU antes de desistir. Cada nó da árvore gasta 2. */
 const LIMIT = 240_000_000;
+/** Na placa o que corta é o fim da simulação. Isto só pega 30 s seguidos de conta sem pausa. */
+const BOARD_LIMIT = 480_000_000;
 const SLICE = 2_000_000;
 /** Pilha da placa: generosa para um microcontrolador, curta para recursão sem fim. */
 const BOARD_STACK = 64 << 10;
@@ -46,6 +48,9 @@ interface Built {
   prog: Program;
   parser: Parser;
   board: BoardSpec | null;
+  arduino: boolean;
+  /** Funções do programa pelo nome: a placa procura nelas os tratadores de interrupção. */
+  byName: Map<string, Code>;
   entry: { main?: Code; setup?: Code; loop?: Code };
   /** Uma função por teste com `expr`, na ordem de `tests`. */
   exprs: (Code | undefined)[];
@@ -77,9 +82,10 @@ function build(req: RunRequest): Built {
       yield* arduinoLib.keys();
     },
   });
-  if (req.setup) parser.program(pre.source(req.setup, "setup"));
+  const hidden = req.setup ? pre.source(req.setup, "setup") : null;
   const toks = pre.source(req.code, "pessoa");
   if (pre.headers.has("fsk32.h")) parser.program(pre.system(lex(fskDecls, "motor")));
+  if (hidden) parser.program(hidden);
   parser.program(toks);
   if (req.tests.some((t) => t.expr !== undefined)) pre.headers.add("teste");
   const defs = req.tests.map((t, i): FnDef | undefined => {
@@ -88,6 +94,12 @@ function build(req: RunRequest): Built {
       return parser.testFn(pre.source(t.expr, "teste"), i);
     } catch (e) {
       if (!(e instanceof CompileError)) throw e;
+      const gone = /'(\w+)' undeclared|implicit declaration of function '(\w+)'/.exec(e.original);
+      if (gone)
+        throw new CompileError(
+          `O teste "${t.name}" procura \`${gone[1] ?? gone[2]}\`, que não existe no seu código. Confira o nome pedido no enunciado: maiúscula e minúscula contam.`,
+          e.original,
+        );
       throw new CompileError(
         `O teste "${t.name}" usa \`${t.expr}\`, que não combina com o seu código. ${e.message} Confira o nome, os parâmetros e o que o enunciado pede.`,
         e.original,
@@ -97,18 +109,21 @@ function build(req: RunRequest): Built {
   const m = new Machine(target.ptr);
   if (board) m.stackLimit = BOARD_STACK;
   const prog = new Program(m, parser, target);
-  const code = (n: string) => {
-    const f = parser.fns.find((d) => d.sym.name === n && !defs.includes(d));
-    return f && prog.codes.get(f.sym);
-  };
+  const byName = new Map<string, Code>();
+  for (const d of parser.fns) {
+    const c = prog.codes.get(d.sym);
+    if (c && !defs.includes(d)) byName.set(d.sym.name, c);
+  }
   return {
     m,
     prog,
     parser,
     board,
-    entry: { main: code("main"), setup: code("setup"), loop: code("loop") },
+    arduino,
+    byName,
+    entry: { main: byName.get("main"), setup: byName.get("setup"), loop: byName.get("loop") },
     exprs: defs.map((d) => d && prog.codes.get(d.sym)),
-    warnings: parser.warnings.map((w) => w),
+    warnings: parser.warnings,
   };
 }
 
@@ -151,9 +166,12 @@ class Runner {
     this.b.prog.reset();
     m.limits(LIMIT);
     if (!board) return null;
-    const bd = new Board(m, board);
+    const bd = new Board(m, board, this.b.arduino, this.b.byName);
     m.bus = bd;
-    m.retime();
+    // Sem programa principal não há fim marcado: só as funções dos testes rodam.
+    const { entry } = this.b;
+    if (!entry.main && !entry.setup && !entry.loop) bd.end = Number.POSITIVE_INFINITY;
+    m.limits(BOARD_LIMIT);
     return bd;
   }
 
@@ -169,10 +187,10 @@ class Runner {
       } catch (e) {
         if (!(e instanceof Exit)) throw e;
         if (e.code & 255)
-          m.warnings.push({
-            message: `O programa terminou com o código ${e.code & 255}. Por convenção, 0 quer dizer que deu certo.`,
-            original: `exit status ${e.code & 255}`,
-          });
+          throw new Fault(
+            `O programa terminou com o código ${e.code & 255}. O \`main\` devolve 0 quando deu tudo certo, e outro número avisa que algo falhou: confira o \`return\` ou o \`exit\` que levou a isso.`,
+            `exit status ${e.code & 255}`,
+          );
       }
       const leak = m.leaked();
       if (leak.count)
@@ -196,15 +214,14 @@ class Runner {
         }
         // `main` terminou: a CPU fica parada, mas os periféricos e as interrupções continuam.
         for (;;) {
-          m.cyc = Math.max(m.cyc, Math.min(bd.next(), bd.end));
-          bd.service();
+          bd.advance(Math.max(m.cyc + 1, Math.min(bd.next(), bd.end)));
           await this.breathe();
         }
       } catch (e) {
         if (e instanceof BoardReset) {
           prog.reset();
-          m.limits(LIMIT);
-          bd.reset();
+          bd.reset(e.motive);
+          m.retime();
           continue;
         }
         if (e instanceof SimEnd || e instanceof Exit) {
