@@ -18,5 +18,8 @@ export const LESSON_TOPICS: ReadonlySet<string> = new Set([
   "fe-layout-flex-e-grid",
   "c-para-embarcados",
   "protocolos-de-comunicacao-embarcada",
+  "ia-bancos-vetoriais",
+  "ia-busca-lexical-e-hibrida",
   "ia-embeddings",
+  "ia-ingestao-de-documentos",
 ]);

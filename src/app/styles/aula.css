@@ -748,6 +748,7 @@
 }
 .cv-title {
   min-width: 0;
+  padding-block: 0.5rem;
   color: var(--color-text);
   font-weight: 600;
 }
@@ -756,6 +757,7 @@
 }
 .cv-copy {
   display: inline-flex;
+  flex: none;
   align-items: center;
   gap: 8px;
   min-width: 44px;
