@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // `npm run verify:lessons`: abre o site exportado (out/) no Chromium e resolve os exercícios de
-// código e de web como uma pessoa faria. O ponto de partida precisa reprovar e a solução, passar.
+// código, de web e de terminal como uma pessoa faria. O ponto de partida precisa reprovar e a solução, passar.
 // Pega o que os testes em Node não veem: aula que a página não encontra, editor que não carrega,
 // motor barrado pelo CSP.
 //   npm run build && npm run verify:lessons            todas as aulas
@@ -46,7 +46,7 @@ const unknown = args.filter((id) => !lessons.some((l) => l.topicId === id));
 const jobs = lessons
   .map((lesson) => ({
     lesson,
-    todo: lessonExercises(lesson).filter((e) => e.kind === "codigo" || e.kind === "web"),
+    todo: lessonExercises(lesson).filter((e) => ["codigo", "web", "terminal"].includes(e.kind)),
   }))
   .filter((j) => j.todo.length > 0);
 const total = jobs.reduce((n, j) => n + j.todo.length, 0);
@@ -68,6 +68,32 @@ async function verify(card) {
   return (await say.innerText()).trim();
 }
 
+async function solved(card, e) {
+  await card.getByText("Resolvido").first().waitFor({ timeout: 5_000 });
+  if (shots) await card.screenshot({ path: path.join(shots, `${e.id}.png`) });
+  return null;
+}
+
+/** Digita a solução na linha de comando e espera cada comando terminar. */
+async function useTerminal(page, card, e) {
+  const line = card.getByRole("textbox", { name: /^(Linha de comando|Continuação do comando)/ });
+  await line.waitFor({ timeout: 20_000 });
+  if ((await card.getByText("Resolvido").count()) > 0) return "já começa resolvido";
+  for (const typed of e.solution.flatMap((cmd) => cmd.split("\n"))) {
+    await line.focus({ timeout: 20_000 });
+    await page.keyboard.insertText(typed);
+    await page.keyboard.press("Enter");
+  }
+  await line.waitFor({ timeout: 20_000 });
+  return solved(card, e).catch(async () => {
+    const open = await card
+      .locator(".term-goals li")
+      .filter({ hasText: "Falta: " })
+      .allInnerTexts();
+    return `a solução não passa: ${open.join("; ").replace(/\s+/g, " ")}`;
+  });
+}
+
 async function solve(page, e) {
   const title = e.title.replaceAll("`", "");
   const card = page
@@ -75,6 +101,7 @@ async function solve(page, e) {
     .filter({ has: page.getByRole("heading", { name: title, exact: true }) })
     .first();
   await card.scrollIntoViewIfNeeded({ timeout: 10_000 });
+  if (e.kind === "terminal") return useTerminal(page, card, e);
   await card.locator(".cm-content:visible").first().waitFor({ timeout: 20_000 });
   const before = await verify(card);
   if (/^Tudo certo/.test(before)) return "o ponto de partida já passa";
@@ -88,9 +115,7 @@ async function solve(page, e) {
   }
   const after = await verify(card);
   if (!/^Tudo certo/.test(after)) return `a solução não passa: ${after}`;
-  await card.getByText("Resolvido").first().waitFor({ timeout: 5_000 });
-  if (shots) await card.screenshot({ path: path.join(shots, `${e.id}.png`) });
-  return null;
+  return solved(card, e);
 }
 
 async function run({ lesson, todo }) {
@@ -123,6 +148,6 @@ await browser.close();
 server.close();
 for (const p of problems) console.log(`  ✘ ${p}`);
 console.log(
-  `verify:lessons: ${jobs.length} aula(s) · ${done} de ${total} exercício(s) de código · problemas ${problems.length}`,
+  `verify:lessons: ${jobs.length} aula(s) · ${done} de ${total} exercício(s) conferido(s) · problemas ${problems.length}`,
 );
 process.exit(problems.length > 0 ? 1 : 0);
