@@ -294,12 +294,26 @@ export interface Area {
   notice?: { title: string; text: string };
 }
 
+/**
+ * Ligação de um tópico desta área com um de outra. Pré-requisito fica só dentro da área, porque o
+ * plano semanal depende dele; a ponte é sugestão. Destino em área reservada fica oculto até ela entrar.
+ */
+export interface AreaBridge {
+  from: TopicId;
+  to: TopicId;
+  /** "prepara": este tópico abre caminho para o outro. "aprofunda": o outro vai mais fundo no assunto. */
+  kind: "prepara" | "aprofunda";
+  /** O que muda de um para o outro. */
+  why: string;
+}
+
 /** Conteúdo de UMA área: mesmo formato do bundle, mais a identidade. */
 export interface AreaContent extends ContentBundle {
   area: Area;
   questionCategories: { id: QuestionCategory; label: string }[];
   /** Vazio quando a área ainda não tem recomendações. */
   courses: Course[];
+  bridges: AreaBridge[];
 }
 
 /** Todas as áreas. Os campos do bundle são a soma, na ordem das áreas (busca, validação, import). */

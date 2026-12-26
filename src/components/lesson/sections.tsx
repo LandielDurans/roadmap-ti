@@ -1,8 +1,13 @@
 "use client";
 // O material do tópico que não é aula: o que o painel lateral mostrava (ADR 0011). Na página com
 // aula ele fica recolhido no fim; na página sem aula ele é o guia de estudo.
-import { useId } from "react";
-import { useProgress, useProgressActions } from "@/application/progress/ProgressProvider";
+import { useId, useMemo } from "react";
+import {
+  useContent,
+  useProgress,
+  useProgressActions,
+  useSite,
+} from "@/application/progress/ProgressProvider";
 import { topicStatus } from "@/application/progress/selectors";
 import { STATUS_LABEL } from "@/components/ui/Chips";
 import { ExternalLink, SegmentedControl } from "@/components/ui/Controls";
@@ -10,7 +15,8 @@ import { CopyButton } from "@/components/ui/CopyButton";
 import { Icon } from "@/components/ui/icons";
 import { RichText } from "@/components/ui/RichText";
 import { useIndexes } from "@/components/useIndexes";
-import type { Resource, ResourceKind, Topic } from "@/domain/content";
+import { bridgesFrom } from "@/domain/bridge";
+import type { AreaBridge, Resource, ResourceKind, Topic } from "@/domain/content";
 import { NOTES_MAX, type TopicStatus } from "@/domain/state";
 
 const RESOURCE_KIND_LABEL: Record<ResourceKind, string> = {
@@ -184,9 +190,22 @@ export function SelfCheckList({ topic }: { topic: Topic }) {
   );
 }
 
-/** Pré-requisitos e o que o tópico libera. */
+const BRIDGE_LABEL: Record<AreaBridge["kind"], string> = {
+  prepara: "Abre caminho para",
+  aprofunda: "Vai mais fundo em",
+};
+
+function useBridges(topic: Topic) {
+  const site = useSite();
+  const { bridges } = useContent();
+  return useMemo(() => bridgesFrom(topic.id, bridges, site), [topic.id, bridges, site]);
+}
+
+/** Pré-requisitos, o que o tópico libera e as pontes para outros roadmaps. */
 export function Connections({ topic }: { topic: Topic }) {
   const ix = useIndexes();
+  const { app } = useProgress();
+  const bridges = useBridges(topic);
   const groups = [
     {
       title: "Vem antes",
@@ -210,13 +229,39 @@ export function Connections({ topic }: { topic: Topic }) {
           </ul>
         </div>
       ))}
+      {bridges.length > 0 ? (
+        <div>
+          <p className="mb-1 text-sm font-semibold text-text-muted">Em outros roadmaps</p>
+          <ul className="links">
+            {bridges.map(({ area, topic: to, kind, why }) => (
+              <li key={to.id} className="bridge">
+                <span className="bridge-from">
+                  <Icon name={area.icon} size={16} />
+                  {BRIDGE_LABEL[kind]} · {area.short} · {STATUS_LABEL[topicStatus(to.id, app)]}
+                </span>
+                <a href={`#topico-${to.id}`}>
+                  <RichText text={to.title} />
+                </a>
+                <span className="bridge-why">
+                  <RichText text={why} />
+                </span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      ) : null}
     </div>
   );
 }
 
 export function useHasConnections(topic: Topic): boolean {
   const ix = useIndexes();
-  return topic.prerequisites.length > 0 || (ix.dependents.get(topic.id)?.length ?? 0) > 0;
+  const bridges = useBridges(topic);
+  return (
+    topic.prerequisites.length > 0 ||
+    (ix.dependents.get(topic.id)?.length ?? 0) > 0 ||
+    bridges.length > 0
+  );
 }
 
 export function Notes({ topic }: { topic: Topic }) {

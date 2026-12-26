@@ -3,6 +3,7 @@ import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { areaHref } from "@/application/routing/hashRoute";
 import { AREAS, CONTENT } from "@/content";
+import { byFamily } from "@/domain/areas";
 import { AREA_VIEW_IDS, type Course, type SiteContent } from "@/domain/content";
 import { inputText } from "@/test/fixtures/migration";
 import { renderApp } from "@/test/site";
@@ -119,8 +120,44 @@ describe("views", () => {
       );
       expect(card).toHaveTextContent(`Fases${phases.length}`);
       expect(card).toHaveTextContent(`Tópicos${topics.length}`);
+      expect(within(card as HTMLElement).queryByRole("progressbar")).toBeNull();
     }
+    expect(within(main).getAllByRole("article")).toHaveLength(AREAS.length);
     expect(within(main).queryByText("Continuar de onde parei")).toBeNull();
+  });
+
+  it("escolha: famílias na ordem do catálogo, sem vaga reservada; o link da família leva o foco a ela", async () => {
+    // O jsdom não rola: basta saber para onde.
+    const scrolled: string[] = [];
+    Element.prototype.scrollIntoView = function (this: Element) {
+      scrolled.push(this.id);
+    };
+    renderApp();
+    const main = within(screen.getByRole("main"));
+    const families = byFamily(AREAS);
+    const index = main.getByRole("navigation", { name: "Famílias de roadmaps" });
+    expect(
+      within(index)
+        .getAllByRole("link")
+        .map((a) => [a.getAttribute("href"), a.textContent]),
+    ).toEqual(
+      families.map((f) => [
+        `#familia-${f.id}`,
+        `${f.label}${f.areas.length} ${f.areas.length === 1 ? "roadmap" : "roadmaps"}`,
+      ]),
+    );
+    for (const f of families) {
+      const section = main.getByRole("region", { name: f.label });
+      expect(
+        within(section)
+          .getAllByRole("article")
+          .map((a) => a.dataset.area),
+      ).toEqual(f.areas.map((a) => a.area.id));
+      await go(`#familia-${f.id}`);
+      expect(scrolled.at(-1)).toBe(`familia-${f.id}`);
+      expect(main.getByRole("heading", { level: 2, name: f.label })).toHaveFocus();
+      expect(document.documentElement.dataset.area).toBeUndefined();
+    }
   });
 
   it("escolha: oferece continuar o último tópico, seja de que área for", async () => {
@@ -137,19 +174,68 @@ describe("views", () => {
     const section = heading.closest("section") as HTMLElement;
     expect(section).toHaveAttribute("data-area", "backend");
     expect(within(section).getByRole("link")).toHaveAttribute("href", `#topico-${topic.id}`);
+    // O cartão da área em andamento passa a mostrar quanto falta.
+    const card = screen.getByRole("link", { name: site.area.label }).closest("article");
+    expect(within(card as HTMLElement).getByRole("progressbar")).toBeInTheDocument();
+    expect(card).toHaveTextContent("% concluído");
   });
 
-  it("trocar de área mantém a mesma tela", async () => {
+  it("ponte: o tópico mostra o destino em outro roadmap, com o motivo e o estado dele", async () => {
     const user = userEvent.setup();
     renderApp();
+    const seen = async () => {
+      await go("#topico-be-terminal-e-linux");
+      const { page } = await topicPage();
+      const list = within(page).getByText("Em outros roadmaps").nextElementSibling as HTMLElement;
+      const item = within(list).getByRole("link").closest("li") as HTMLElement;
+      expect(within(item).getByRole("link")).toHaveAttribute(
+        "href",
+        "#topico-lx-servicos-com-systemd",
+      );
+      return item;
+    };
+    expect(await seen()).toHaveTextContent(/Vai mais fundo em · Linux · A fazer/);
+    await go("#topico-lx-servicos-com-systemd");
+    await user.click(within((await topicPage()).page).getByRole("radio", { name: "Em andamento" }));
+    const item = await seen();
+    expect(item).toHaveTextContent(/Linux · Em andamento/);
+    const bridge = AREAS.flatMap((x) => x.bridges).find((b) => b.from === "be-terminal-e-linux");
+    expect(item).toHaveTextContent(bridge?.why ?? "?");
+  });
+
+  it("trocar de área mantém a mesma tela: filtro, recentes e famílias num painel", async () => {
+    const user = userEvent.setup();
+    renderApp();
+    await go("#ciber-roadmap");
+    const [ciber] = AREAS.filter((a) => a.area.id === "ciber");
+    await go(`#topico-${ciber?.topics[0]?.id}`);
+    await user.click(within((await topicPage()).page).getAllByRole("checkbox")[0] as HTMLElement);
     await go("#backend-plano");
-    const nav = screen.getAllByRole("navigation", { name: "Trocar de roadmap" })[0] as HTMLElement;
-    expect(within(nav).getByRole("link", { name: "Back-end" })).toHaveAttribute(
-      "aria-current",
-      "true",
-    );
-    await user.click(within(nav).getByRole("link", { name: "Ciber" }));
+    const [opener] = screen.getAllByRole("button", { name: /Trocar de roadmap/ });
+    expect(opener).toHaveTextContent("Back-end");
+    await user.click(opener as HTMLElement);
+    const panel = within(screen.getByRole("dialog", { name: "Trocar de roadmap" }));
+    const links = () => panel.queryAllByRole("link").map((a) => a.getAttribute("href"));
+    expect(
+      within(panel.getByRole("region", { name: "Recentes" })).getAllByRole("link"),
+    ).toHaveLength(1);
+    expect(links()).toEqual([
+      "#ciber-plano",
+      ...byFamily(AREAS).flatMap((f) => f.areas.map((a) => `#${a.area.id}-plano`)),
+    ]);
+    expect(panel.getByRole("link", { name: "Back-end" })).toHaveAttribute("aria-current", "true");
+
+    const filter = panel.getByRole("searchbox", { name: "Filtrar por nome ou assunto" });
+    await user.type(filter, "zzz");
+    expect(links()).toEqual([]);
+    expect(panel.getByText("Nenhum roadmap com esse nome.")).toBeInTheDocument();
+    await user.clear(filter);
+    // Sem acento, e pelo nome da família também.
+    await user.type(filter, "maquinas ciber");
+    expect(links()).toEqual(["#ciber-plano"]);
+    await user.click(panel.getByRole("link", { name: /Ciber/ }));
     await go("#ciber-plano");
+    expect(screen.queryByRole("dialog")).toBeNull();
     expect(window.location.hash).toBe("#ciber-plano");
     expect(document.documentElement.dataset.area).toBe("ciber");
     expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Plano de operação");
@@ -178,24 +264,28 @@ describe("views", () => {
     expect(screen.getByRole("radio", { name: "20 h" })).toHaveAttribute("aria-checked", "true");
   });
 
-  it("barra inferior: todos os roadmaps na escolha; dentro de uma área, quatro telas e Mais", async () => {
+  it("barra inferior: quatro itens do site fora de uma área; dentro, quatro telas e Mais", async () => {
+    const user = userEvent.setup();
     renderApp();
     const bottom = () => {
       const navs = screen.getAllByRole("navigation", { name: "Navegação principal" });
       return within(navs.find((n) => n.classList.contains("bottom-nav")) as HTMLElement);
     };
-    expect(
-      bottom()
-        .getAllByRole("link")
-        .map((a) => a.getAttribute("href")),
-    ).toEqual(AREAS.map((a) => areaHref(a.area.id)));
-    // O rótulo curto não tira o nome completo de quem usa leitor de tela.
-    expect(bottom().getByRole("link", { name: "IA & Claude" })).toHaveTextContent(/^IA$/);
-    expect(bottom().queryByRole("button")).toBeNull();
-    // Sem "Mais" na escolha, Sobre precisa continuar a um toque.
-    expect(
-      within(screen.getByRole("main")).getByRole("link", { name: "Como usar este site" }),
-    ).toHaveAttribute("href", "#sobre");
+    const items = () => {
+      const nav = bottom();
+      return [...nav.getAllByRole("link"), ...nav.getAllByRole("button")].map((e) => e.textContent);
+    };
+    expect(items()).toEqual(["Roadmaps", "Sobre", "Buscar", "Dados"]);
+    expect(bottom().getByRole("link", { name: "Roadmaps" })).toHaveAttribute(
+      "aria-current",
+      "page",
+    );
+    await user.click(bottom().getByRole("button", { name: "Buscar" }));
+    expect(screen.getByRole("combobox")).toHaveFocus();
+    await user.click(bottom().getByRole("button", { name: "Dados" }));
+    expect(screen.getByRole("dialog", { name: "Dados: exportar e importar" })).toBeInTheDocument();
+    await go("#sobre");
+    expect(bottom().getByRole("link", { name: "Sobre" })).toHaveAttribute("aria-current", "page");
     await go("#frontend");
     expect(bottom().getAllByRole("link")).toHaveLength(4);
     expect(bottom().getByRole("button", { name: "Mais" })).toBeInTheDocument();
