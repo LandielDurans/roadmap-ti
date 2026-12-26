@@ -62,8 +62,8 @@ export interface Machine {
   answer(a: { save: string | null; stay?: boolean }): ShellOutput;
   /** Ctrl+C, Ctrl+Z e Ctrl+D. */
   key(k: "c" | "z" | "d"): ShellOutput;
-  /** Deixa o tempo passar enquanto um programa roda em primeiro plano. */
-  wait(): ShellOutput;
+  /** Deixa passar `ms` do relógio da máquina enquanto um programa roda em primeiro plano. */
+  wait(ms?: number): ShellOutput;
   resize(cols: number, rows: number): void;
   /** Comandos da sessão, do mais antigo ao mais novo, para as setas. */
   history(): readonly string[];
@@ -462,9 +462,9 @@ export function createMachine(setup: ShellSetup): Machine {
       tty.eof = 0;
       return collect();
     },
-    wait() {
+    wait(ms = 5000) {
       begin();
-      pump(5000);
+      pump(ms);
       return collect();
     },
     resize(cols, rows) {

@@ -643,7 +643,7 @@ const man: CommandFn = function* (c: Cmd): Co {
   let code = 0;
   const section = o.rest.find((a) => /^[1-8]$/.test(a));
   for (const n of names) {
-    const text = manual(n, section);
+    const text = manual(n, section, c.cols);
     if (!text) {
       c.err(`No manual entry for ${n}\n`);
       code = 16;
