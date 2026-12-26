@@ -9,6 +9,7 @@ export const LESSON_LOADERS: Readonly<Record<string, Loader>> = {
   "be-fase-3": () => import("./backend/be-fase-3"),
   "cs-fase-0": () => import("./ciber/cs-fase-0"),
   "cs-fase-1": () => import("./ciber/cs-fase-1"),
+  "cs-fase-2": () => import("./ciber/cs-fase-2"),
   "fe-fase-0": () => import("./frontend/fe-fase-0"),
   "fe-fase-1": () => import("./frontend/fe-fase-1"),
   "fase-2": () => import("./hardware/fase-2"),
@@ -18,6 +19,7 @@ export const LESSON_LOADERS: Readonly<Record<string, Loader>> = {
   "ia-fase-5": () => import("./ia/ia-fase-5"),
   "lx-fase-0": () => import("./linux/lx-fase-0"),
   "lx-fase-1": () => import("./linux/lx-fase-1"),
+  "lx-fase-2": () => import("./linux/lx-fase-2"),
 };
 /** Tópicos que já têm aula. */
 export const LESSON_TOPICS: ReadonlySet<string> = new Set([
@@ -43,6 +45,12 @@ export const LESSON_TOPICS: ReadonlySet<string> = new Set([
   "cs-python-e-bash",
   "cs-redes-tcp-ip",
   "cs-windows-para-seguranca",
+  "cs-criptografia-aplicada",
+  "cs-firewall-segmentacao-e-vpn",
+  "cs-hardening",
+  "cs-identidade-e-acesso",
+  "cs-modelagem-de-ameacas",
+  "cs-vulnerabilidades-cve-e-cvss",
   "fe-como-o-navegador-monta-a-tela",
   "fe-como-usar-este-roadmap",
   "fe-pensamento-critico",
@@ -90,4 +98,10 @@ export const LESSON_TOPICS: ReadonlySet<string> = new Set([
   "lx-permissoes",
   "lx-root-e-sudo",
   "lx-usuarios-e-grupos",
+  "lx-ambiente-do-shell",
+  "lx-busca-e-regex",
+  "lx-fluxos-pipes-e-filtros",
+  "lx-scripts-robustos",
+  "lx-sed-awk-e-jq",
+  "lx-shell-script",
 ]);
