@@ -112,7 +112,7 @@ export const lesson: Lesson = {
         },
         {
           k: "texto",
-          text: "A segunda força contra você é o exemplo. Num experimento de 2024 com 60 pessoas, todas viram um desenho de amostra e tiveram 20 minutos para criar outros. Quem usou um gerador de imagens repetiu mais traços da amostra e desenhou menos ideias, com menos variedade, do que quem trabalhou sem apoio. É um estudo só, com uma tarefa só. Mesmo assim, custa pouco fazer a sua primeira leva sem IA e sem galeria aberta.",
+          text: "A primeira força contra você é a memória, que entrega o que já estava pronto. A segunda é o exemplo. Num experimento de 2024 com 60 pessoas, todas viram um desenho de amostra e tiveram 20 minutos para criar outros. Quem usou um gerador de imagens repetiu mais traços da amostra e desenhou menos ideias, com menos variedade, do que quem trabalhou sem apoio. É um estudo só, com uma tarefa só. Mesmo assim, custa pouco fazer a sua primeira leva sem IA e sem galeria aberta.",
         },
         {
           k: "texto",
@@ -577,7 +577,7 @@ export const lesson: Lesson = {
             verdict: "evite",
             code: {
               lang: "texto",
-              code: "Faça mais 10 versões da tela de\nencomenda, bem mais criativas,\nmodernas e ousadas.",
+              code: "Faça mais 10 versões da tela de encomenda, bem mais criativas, modernas e ousadas.",
             },
           },
           right: {
@@ -585,7 +585,7 @@ export const lesson: Lesson = {
             verdict: "prefira",
             code: {
               lang: "texto",
-              code: "Já tenho: painel em colunas, recibo,\ncódigo gigante. Proibido: cartão com\nícone de caixa. Descreva em texto 3\ndireções vindas de lugares onde alguém\nespera ser chamado. Diga o que cada\numa piora.",
+              code: "Já tenho: painel em colunas, recibo, código gigante.\nProibido: cartão com ícone de caixa.\nDescreva em texto 3 direções vindas de lugares onde alguém espera ser chamado.\nDiga o que cada uma piora.",
             },
           },
         },
