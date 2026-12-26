@@ -291,6 +291,29 @@ static void envia(char c) { while (!(USART1->SR & USART_SR_TXE)) {} USART1->DR =
     expect(bad.warnings?.[0]?.message).toContain("16000 bits por segundo");
   });
 
+  it("USART muda: diz o que falta", async () => {
+    const code = `${UART}int main(void) { uart(139); envia('A'); while (1) {} }`;
+    const why = async (from: string, to: string) =>
+      (await run(code.replace(from, to), {}, [{ stdout: "A" }])).tests[0]?.got;
+    expect(await why("", "")).toBe("A");
+    expect(await why("GPIOA->MODER |= 2u << 18;", "")).toContain(
+      "PA9 não está em função alternativa",
+    );
+    expect(await why("USART_CR1_UE | ", "")).toContain("UE e TE");
+    expect(await why("USART1->BRR = brr;", "")).toContain("BRR = clock / taxa");
+    expect(await why("RCC->APBENR |= RCC_APBENR_USART1EN;", "")).toContain("clock do USART1");
+  });
+
+  it("temporizador sem clock e pino sem canal são explicados", async () => {
+    const pwm = (pin: number, apb: number) => `#include <fsk32.h>
+int main(void) { RCC->AHBENR = 7; RCC->APBENR = ${apb}; GPIOA->MODER = 2u << ${2 * pin};
+  TIM2->PSC = 15; TIM2->ARR = 999; TIM2->CCR1 = 300; TIM2->CCMR1 = 6u << 4; TIM2->CCER = 1; TIM2->CR1 = 1; while (1) {} }`;
+    const got = async (pin: number, apb: number) =>
+      (await run(pwm(pin, apb), {}, [duty(pin, 30)])).tests[0]?.got;
+    expect(await got(0, 0)).toContain("clock do TIM2 desligado");
+    expect(await got(5, 1)).toContain("nenhum periférico sai por ele");
+  });
+
   it("USART: escrever sem esperar TXE perde bytes; ler devagar perde na chegada", async () => {
     const lost = await run(
       `${UART}int main(void) { uart(139); for (char c = 'a'; c < 'f'; c++) USART1->DR = c; while (1) {} }`,

@@ -9,20 +9,22 @@ const ms = (v: number) =>
 const mean = (v: number[]) => v.reduce((a, b) => a + b, 0) / v.length;
 
 /** Por que o pino não se mexeu, quando dá para saber. */
-function why(b: Board, pin: number): string {
-  if (b.wasOutput.has(pin)) return "";
+function why(b: Board, pin: number, moved: boolean): string {
+  const gates = b.gateNotes();
+  if (b.wasOutput.has(pin)) return moved || !gates[0] ? "" : ` ${gates[0]}`;
   const name = b.name(pin);
-  const line = (l?: { line: number; from: string }) =>
-    l?.from === "pessoa" ? ` (linha ${l.line})` : "";
   const port = `GPIO${"ABC"[pin >> 4]}`;
-  const g = b.gated.get(port);
-  if (g)
-    return ` O programa escreveu em \`${port}->${g.reg}\`${line(g.loc)} com o clock do ${port} desligado, e a escrita foi ignorada: ligue antes o bit dele em \`RCC->AHBENR\`.`;
+  const gate = gates.find((g) => g.includes(port)) ?? gates[0];
+  if (gate) return ` ${gate}`;
   const w = b.wroteInput.get(pin);
-  if (w)
+  if (w) {
+    const line = w.from === "pessoa" ? ` (linha ${w.line})` : "";
     return b.arduino
-      ? ` O programa escreve no ${name}${line(w)}, mas ele nunca virou saída: falta \`pinMode(${pin}, OUTPUT)\`.`
-      : ` O programa escreve em ${name}${line(w)}, mas ele continua como entrada: configure os dois bits dele em \`${port}->MODER\` para 01.`;
+      ? ` O programa escreve no ${name}${line}, mas ele nunca virou saída: falta \`pinMode(${pin}, OUTPUT)\`.`
+      : ` O programa escreve em ${name}${line}, mas ele continua como entrada: configure os dois bits dele em \`${port}->MODER\` para 01.`;
+  }
+  if (b.mode(pin) === 2)
+    return ` O ${name} está em função alternativa, mas nenhum periférico sai por ele: o TIM2 sai em PA0 a PA3, o TIM3 em PA6, PA7, PB0 e PB1, e o USART1 em PA9.`;
   const other = [...b.wasOutput].map((p) => b.name(p));
   return other.length
     ? ` A medição é no ${name}, e o programa só usou como saída: ${other.join(", ")}.`
@@ -40,7 +42,7 @@ export function checkPin(
   const done = (pass: boolean, expected: string, got: string) => ({
     pass,
     expected,
-    got: pass ? got : got + why(b, c.pin),
+    got: pass ? got : got + why(b, c.pin, edges.length > 0),
     ...(hint !== undefined && { hint }),
   });
   /** Duração de cada nível, só dos trechos que começam e terminam com uma borda. */

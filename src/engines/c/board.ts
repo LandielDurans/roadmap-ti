@@ -702,9 +702,26 @@ export class Board implements Bus {
     }
     this.nextRx(this.rxAt);
   }
+  /** Por que um byte escrito na serial não saiu. Só o primeiro motivo interessa. */
+  silent = "";
+  private mute(why: string) {
+    this.silent ||= why;
+  }
+  /** Periféricos usados com o clock desligado, em frases. */
+  gateNotes(): string[] {
+    return [...this.gated].map(([p, g]) => {
+      const line = g.loc.from === "pessoa" ? ` (linha ${g.loc.line})` : "";
+      return `O programa usou \`${p}->${g.reg}\`${line} com o clock do ${p} desligado, e o periférico ignorou: ligue antes o bit dele em \`RCC->${(GATE[p] as [string, number])[0]}\`.`;
+    });
+  }
   private send(b: number, t: number) {
     const { r } = this;
-    if (!r.uBrr) return;
+    if (!r.uBrr) {
+      this.mute(
+        "O `USART1->BRR` está em 0, e sem taxa o byte não sai. BRR = clock / taxa: para 115200, 16000000 / 115200 = 139.",
+      );
+      return;
+    }
     r.uSr &= ~0x40;
     r.uShift = { bits: 0x200 | (b << 1), start: t, bit: r.uBrr, i: 0 };
     const baud = CLOCK / r.uBrr;
@@ -712,7 +729,11 @@ export class Board implements Bus {
       (x) => Math.abs(baud / x - 1) < 0.03,
     );
     this.sent++;
-    if (good) this.m.print([b]);
+    if (this.mode(9) !== 2)
+      this.mute(
+        "O USART1 transmitiu, mas o PA9 não está em função alternativa, então nada saiu do chip: configure os dois bits dele em `GPIOA->MODER` para 10.",
+      );
+    else if (good) this.m.print([b]);
     else {
       if (this.sent === 1)
         this.m.warnings.push({
@@ -1018,7 +1039,12 @@ export class Board implements Bus {
         r.uSr &= v | ~0x60;
         return;
       case "USART1.DR":
-        if ((r.uCr1 & 0x2008) !== 0x2008) return;
+        if ((r.uCr1 & 0x2008) !== 0x2008) {
+          this.mute(
+            "O programa escreveu em `USART1->DR` com a transmissão desligada: faltam os bits UE e TE em `USART1->CR1`.",
+          );
+          return;
+        }
         if (!r.uShift) this.send(v & 255, t);
         else {
           r.uTdr = v & 255;
