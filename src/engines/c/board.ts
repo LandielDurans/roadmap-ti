@@ -1132,6 +1132,15 @@ export class Board implements Bus {
   }
 
   private timer(x: Timer, reg: string, v: number, loc: Loc) {
+    this.setTimer(x, reg, v, loc);
+    for (let c = 0; c < 4; c++)
+      if (x.on && (x.ccer >> (4 * c)) & 1 && (x.mode(c) === 1 || x.mode(c) === 2))
+        throw new Unsupported(
+          `O modo ${x.mode(c)} do canal ${c + 1} (pulso único na comparação) não é simulado. Use PWM 1 (\`110\`), PWM 2 (\`111\`) ou troca (\`011\`).`,
+          loc,
+        );
+  }
+  private setTimer(x: Timer, reg: string, v: number, loc: Loc) {
     const t = this.now;
     const cnt = x.cnt(t);
     switch (reg) {

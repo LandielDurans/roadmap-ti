@@ -238,6 +238,23 @@ int main(void) { led_ini(); RCC->APBENR |= RCC_APBENR_TIM3EN; TIM3->PSC = 15999;
     expect(missing.error?.message).toContain("Você escreveu `TIM3_IRQhandler`");
   });
 
+  it("a interrupção de número menor passa na frente e interrompe a outra", async () => {
+    const code = (tim: number, tick: number) => `#include <fsk32.h>
+static volatile uint32_t ms, visto;
+void SysTick_Handler(void) { ms++; }
+void TIM2_IRQHandler(void) { TIM2->SR = 0; uint32_t t0 = ms; for (volatile int i = 0; i < 20000; i++) {} visto = ms - t0; }
+int main(void) { RCC->APBENR = 1; NVIC_SetPriority(SysTick_IRQn, ${tick}); NVIC_SetPriority(TIM2_IRQn, ${tim});
+  TIM2->PSC = 15999; TIM2->ARR = 49; TIM2->DIER = 1; NVIC_EnableIRQ(TIM2_IRQn); SysTick_Config(16000); NVIC_SetPriority(SysTick_IRQn, ${tick});
+  TIM2->CR1 = 1; while (1) __WFI(); }`;
+    const seen = async (tim: number, tick: number) =>
+      Number(
+        (await run(code(tim, tick), { durationMs: 80 }, [{ expr: "visto", expect: "" }])).tests[0]
+          ?.got,
+      );
+    expect(await seen(5, 1)).toBeGreaterThan(5);
+    expect(await seen(1, 5)).toBe(0);
+  });
+
   it("PWM do TIM2 no PA0: modos 1 e 2, polaridade e troca do ciclo", async () => {
     const pwm = (extra: string) => `#include <fsk32.h>
 int main(void) { RCC->AHBENR |= 1; RCC->APBENR |= 1; GPIOA->MODER |= 2u;
