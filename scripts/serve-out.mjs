@@ -20,12 +20,19 @@ const MIME = {
   ".woff2": "font/woff2",
   ".woff": "font/woff",
   ".webmanifest": "application/manifest+json",
+  ".wasm": "application/wasm",
+  ".zip": "application/zip",
 };
 
-/** CSP parecida com a do host estático: inline + próprios; fontes do próprio host ou Google. */
+/**
+ * CSP parecida com a do host estático: inline + próprios; fontes do próprio host ou Google.
+ * `wasm-unsafe-eval` e `worker-src blob:` são o que os motores de código pedem (ADR 0011). Sem
+ * eles, o exercício aparece como indisponível e o resto da aula funciona.
+ */
 export const TEST_CSP = [
   "default-src 'self'",
-  "script-src 'self' 'unsafe-inline'",
+  "script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'",
+  "worker-src 'self' blob:",
   "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
   "font-src 'self' data: https://fonts.gstatic.com",
   "img-src 'self' data: blob:",
