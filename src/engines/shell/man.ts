@@ -925,7 +925,9 @@ for (const line of [FILES, TEXT, SYSTEM, NETDISK, SHELL].join("").split("\n")) {
   else page.body.push(line);
 }
 
-const wrap = (text: string, pad: string, width = 76): string => {
+/** Largura da página que está sendo montada: num celular ela é menor que as 78 colunas de sempre. */
+let columns = 78;
+const wrap = (text: string, pad: string, width = columns - 2): string => {
   const out: string[] = [];
   let l = pad;
   for (const w of text.split(" ")) {
@@ -941,7 +943,7 @@ const IN = "       ";
 function render(name: string, p: Page): string {
   const id = `${(name.split(".")[0] as string).toUpperCase()}(${p.section})`;
   const mid = "Resumo em português";
-  const side = Math.max(2, Math.floor((78 - id.length * 2 - mid.length) / 2));
+  const side = Math.max(2, Math.floor((columns - id.length * 2 - mid.length) / 2));
   const out = [
     `${id}${" ".repeat(side)}${mid}${" ".repeat(side)}${id}`,
     "",
@@ -982,8 +984,9 @@ export const MANUALS: [string, string, string][] = [...pages]
   .map(([n, p]): [string, string, string] => [n, p.brief, p.section])
   .sort(([a], [b]) => (a < b ? -1 : 1));
 
-export function manual(topic: string, section?: string): string | undefined {
+export function manual(topic: string, section?: string, width = 78): string | undefined {
   const name = section && pages.has(`${topic}.${section}`) ? `${topic}.${section}` : topic;
   const p = pages.get(name);
+  columns = Math.min(78, Math.max(40, width));
   return p && render(name, p);
 }
