@@ -5,6 +5,17 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e
 
 ## [Não lançado]
 
+### Adicionado
+
+- Trilha interativa na aba Trilhas: as fases lado a lado, um fio contínuo por trilha, o caminho de
+  pré-requisitos aceso ao escolher um tópico e um painel para marcar o andamento e abrir a aula
+  ([ADR 0012](docs/adr/0012-trilha-interativa.md)).
+
+### Corrigido
+
+- Em Projetos, abrir um tópico a partir de um projeto deixava a janela aberta e invisível, e a página parava
+  de responder.
+
 ## [2.1.0] - 2026-12-26
 
 O site deixa de ser só de Hardware, passa a ter seis roadmaps e ganha aulas com exercícios corrigidos na
@@ -22,9 +33,6 @@ própria página. Contagens por roadmap no [README](README.md#o-que-tem-dentro);
   Linux simulado; bancada de circuito, sinal e registrador. Cada motor é baixado só quando usado.
 - Exercício resolvido e rascunho de código ficam salvos no navegador.
 - Um mapa por roadmap, com rota e personagem próprios, que mostra só o essencial até a fase ser aberta.
-- Trilha interativa na aba Trilhas: as fases lado a lado, um fio contínuo por trilha, o caminho de
-  pré-requisitos aceso ao escolher um tópico e um painel para marcar o andamento e abrir a aula
-  ([ADR 0012](docs/adr/0012-trilha-interativa.md)).
 - Provas automáticas dos exercícios: respostas certas diferentes do gabarito precisam passar, e erros reais
   precisam reprovar. `npm run verify:web` e `npm run verify:lessons` conferem no navegador.
 - Tela de escolha de roadmap e identidade própria em cada um: abas, cores, ilustração e linha do tempo.
