@@ -52,7 +52,21 @@ export function userTrace(text) {
     .trimEnd();
 }
 
-async function jdk(c, dir) {
+/** Motor do site empacotado para rodar no Node. */
+export async function loadEngine(dir) {
+  const file = join(dir, "motor.mjs");
+  const { rolldown } = await import("rolldown");
+  const b = await rolldown({
+    input: join(ROOT, "src/engines/java/index.ts"),
+    resolve: { alias: { "@": join(ROOT, "src") } },
+  });
+  await b.write({ file, format: "esm" });
+  const { createRunner } = await import(pathToFileURL(file).href);
+  return createRunner();
+}
+
+/** Compila e roda no JDK instalado: `{ compile }` se não compila, senão `{ stdout, error? }`. */
+export async function jdk(c, dir) {
   await mkdir(dir, { recursive: true });
   await writeFile(join(dir, "Main.java"), c.code);
   const compact = !/^\s*(?:(?:public|final|abstract|sealed)\s+)*class\s+Main\b/m.test(c.code);
@@ -106,15 +120,7 @@ async function main() {
 
   const tmp = await mkdtemp(join(process.env.COMPARE_TMP ?? tmpdir(), "compara-java-"));
   try {
-    const bundle = join(tmp, "motor.mjs");
-    const { rolldown } = await import("rolldown");
-    const b = await rolldown({
-      input: join(ROOT, "src/engines/java/index.ts"),
-      resolve: { alias: { "@": join(ROOT, "src") } },
-    });
-    await b.write({ file: bundle, format: "esm" });
-    const { createRunner } = await import(pathToFileURL(bundle).href);
-    const runner = createRunner();
+    const runner = await loadEngine(tmp);
 
     const cache = join(CASES, "jdk.json");
     const old = existsSync(cache) ? JSON.parse(await readFile(cache, "utf8")) : {};
