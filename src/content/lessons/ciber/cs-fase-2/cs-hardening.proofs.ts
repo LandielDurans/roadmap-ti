@@ -114,6 +114,25 @@ export const proofs: LessonProofs = {
           RECARREGAR,
         ],
       },
+      ...[
+        "PasswordAuthentication=yes",
+        "KbdInteractiveAuthentication yes",
+        "PermitRootLogin yes",
+      ].map((linha) => ({
+        why: `o bloco para uma conta só desfaz a regra geral: ${linha}`,
+        answer: [
+          ...CHAVE,
+          escrever(
+            SEGURO,
+            ...SEM_SENHA,
+            "PermitRootLogin no",
+            "AllowUsers ana davi",
+            "Match User ana",
+            linha,
+          ),
+          RECARREGAR,
+        ],
+      })),
       {
         why: "comentou a chave do Davi",
         answer: [

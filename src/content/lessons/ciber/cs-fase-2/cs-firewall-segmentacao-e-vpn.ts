@@ -13,6 +13,7 @@ const AVALIADOR = [
   'function t(v,x,k,l,i,g){k=split(v,l,",");for(i=1;i<=k;i++){split(l[i],g,":");if(x>=g[1]+0&&x<=(g[2]==""?g[1]:g[2])+0)return 1}return 0}',
   'function d(P,x,s,r,j){for(j=1;j<=m;j++)if((po[j]==""||t(po[j],x))&&(pr[j]==""||pr[j]==P)&&c(s,fr[j])&&c(r,to[j]))return ac[j];return pol}',
   'function ok(x,e,k,l,i,g){k=split(OK,l,",");for(i=1;i<=k;i++){split(l[i],g," ");if(x==g[1]&&c(e,g[2]))return 1}return 0}',
+  '{sub(/ +# .*$/," ")}',
   '/^Default/{pol=((D=="IN"?$2:$4)=="allow")?"passa":"barra"}',
   "/ (ALLOW|DENY|REJECT|LIMIT) (IN|OUT) /&&!/v6|::| on lo /{",
   'r="0.0.0.0/0";p="";x="";for(k=1;$k!~/^(ALLOW|DENY|REJECT|LIMIT)$/;k++){',
@@ -712,13 +713,13 @@ print("largas:", largas(REGRAS, {443}))
 [ 1] Anywhere                   DENY IN     10.30.0.90
 [ 2] 5432/tcp                   ALLOW IN    10.30.0.0/24
 [ 3] 443/tcp                    ALLOW IN    10.40.0.0/24
-[ 4] 10.30.0.5 123/udp          ALLOW OUT   Anywhere`,
+[ 4] 10.30.0.5 123/udp          ALLOW OUT   Anywhere                   (out)`,
             },
           ],
         },
         {
           k: "texto",
-          text: "Três detalhes decidem. Regra nova vai para o fim da lista, e por isso a que barra um endereço entra com `insert 1`, na frente das que aceitam. Regra sem origem vale para todos e nasce em dobro, uma linha para IPv4 e outra `(v6)`. E `delete` aceita a frase inteira, que apaga as duas, ou o número, como em `sudo ufw delete 3`, que apaga só aquela e renumera o resto. O padrão, com `default`, decide o que sobrar.",
+          text: "Três detalhes decidem. Regra nova vai para o fim da lista, e por isso a que barra um endereço entra com `insert 1`, na frente das que aceitam. Regra sem endereço nenhum vale para todos e nasce em dobro, uma linha para IPv4 e outra `(v6)`. E `delete` aceita a frase inteira, que apaga as duas, ou o número, como em `sudo ufw delete 3`, que apaga só aquela e renumera o resto. O padrão, com `default`, decide o que sobrar.",
         },
       ],
     },

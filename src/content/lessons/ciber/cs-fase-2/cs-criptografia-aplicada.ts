@@ -1026,7 +1026,7 @@ print(revelar(um, dois, b"consulta na terca"))
         },
         {
           k: "texto",
-          text: "Com um token de verdade, o mesmo comando costuma reclamar no fim. O JWT usa a variante base64url, que troca `+` e `/` por `-` e `_` e corta o `=` do final. Continua sendo só codificação: refaça as trocas e o texto aparece.",
+          text: "Com um token de verdade, o mesmo comando pode reclamar: `invalid input`. O JWT usa a variante base64url, que troca `+` e `/` por `-` e `_` e corta o `=` do final. Continua sendo só codificação: refaça as trocas e o texto aparece.",
         },
         {
           k: "exercicio",
