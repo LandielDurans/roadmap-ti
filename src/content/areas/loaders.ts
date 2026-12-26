@@ -3,9 +3,7 @@
 import type { AreaContent } from "@/domain/content";
 import type { AreaId } from "@/domain/ids";
 
-export const AREA_LOADERS: Readonly<
-  Record<AreaId, () => Promise<{ AREA_CONTENT: AreaContent | null }>>
-> = {
+export const AREA_LOADERS = {
   hardware: () => import("./hardware"),
   backend: () => import("./backend"),
   frontend: () => import("./frontend"),
@@ -26,4 +24,10 @@ export const AREA_LOADERS: Readonly<
   pm: () => import("./pm"),
   fde: () => import("./fde"),
   prompts: () => import("./prompts"),
-};
+} as const satisfies Record<AreaId, () => Promise<{ AREA_CONTENT: AreaContent | null }>>;
+
+type ContentOf<K extends AreaId> = Awaited<ReturnType<(typeof AREA_LOADERS)[K]>>["AREA_CONTENT"];
+/** Áreas com conteúdo. Os registros de tema, personagem, desenhos e blueprint exigem uma entrada de cada. */
+export type PublishedArea = {
+  [K in AreaId]: ContentOf<K> extends null ? never : K;
+}[AreaId];

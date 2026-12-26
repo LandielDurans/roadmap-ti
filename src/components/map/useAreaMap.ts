@@ -9,7 +9,8 @@ import {
   phaseProgress,
   topicStatus,
 } from "@/application/progress/selectors";
-import { groupByLayer, phaseLayer, phaseStateLabel, shortTitle } from "@/components/area/identity";
+import { groupByLayer, phaseLayer } from "@/components/area/identity";
+import { useVisual } from "@/components/area/VisualProvider";
 import { PRIORITY_LABEL } from "@/components/ui/Chips";
 import type { ContentBundle, Topic } from "@/domain/content";
 import type { AppStateV2, TopicStatus } from "@/domain/state";
@@ -48,8 +49,9 @@ export interface AreaMap {
 export function useAreaMap(keep?: (t: Topic) => boolean): AreaMap {
   const content = useContent();
   const { app } = useProgress();
+  const { phaseState: phaseStates, layers } = useVisual();
   return useMemo(() => {
-    const { area, phases, topics } = content;
+    const { phases, topics } = content;
     const stations = new Map(
       phases.map((p) => {
         const own = topics.filter((t) => t.phase === p.id);
@@ -63,14 +65,14 @@ export function useAreaMap(keep?: (t: Topic) => boolean): AreaMap {
             order: p.order,
             code: p.code,
             title: p.title,
-            short: shortTitle(p),
+            short: p.short,
             description: p.description,
             outcomes: p.outcomes,
             state,
-            stateLabel: phaseStateLabel(area.id, state),
+            stateLabel: phaseStates[state],
             count: `${prog.done} de ${prog.topics} tópicos`,
             meta: `${prog.totalHours} h de estudo · ${prog.done} de ${prog.topics} tópicos · ${percent(prog.completion)}%`,
-            note: phaseLayer(area.id, p)?.text ?? null,
+            note: phaseLayer(layers, p)?.text ?? null,
             dim: shown.length === 0 && own.length > 0,
             stops: shown.map((t) => ({
               id: t.id,
@@ -85,12 +87,12 @@ export function useAreaMap(keep?: (t: Topic) => boolean): AreaMap {
     );
     const states = [...stations.values()].map((s) => s.state);
     return {
-      groups: groupByLayer(area.id, phases).map(({ layer, phases: list }) => ({
+      groups: groupByLayer(layers, phases).map(({ layer, phases: list }) => ({
         title: layer?.title ?? null,
         stations: list.flatMap((p) => stations.get(p.id) ?? []),
       })),
       current: currentPhase(content, app, states),
       finished: states.length > 0 && states.every((s) => s === "done"),
     };
-  }, [content, app, keep]);
+  }, [content, app, keep, phaseStates, layers]);
 }

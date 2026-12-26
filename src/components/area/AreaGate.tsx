@@ -9,6 +9,7 @@ import { Skeleton } from "@/components/views/shared";
 import type { AreaId } from "@/domain/ids";
 import type { OpenArea } from "./openArea";
 import { useArea } from "./useArea";
+import { VisualProvider } from "./VisualProvider";
 
 export function AreaGate({
   area,
@@ -36,7 +37,9 @@ export function AreaGate({
   return (
     <div ref={root} className="contents">
       {load.status === "pronta" ? (
-        <AreaProvider content={load.content}>{children(load)}</AreaProvider>
+        <AreaProvider content={load.content}>
+          <VisualProvider visual={load.visual}>{children(load)}</VisualProvider>
+        </AreaProvider>
       ) : (
         <div className="grid gap-6" aria-busy={load.status === "carregando"}>
           <WaitingTitle title={title} hadFocus={titleHadFocus} />

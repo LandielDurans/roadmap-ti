@@ -4,6 +4,7 @@ import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { AREAS, CONTENT } from "@/content";
 import { AREA_LOADERS } from "@/content/areas/loaders";
+import type { AreaContent } from "@/domain/content";
 import type { AreaId } from "@/domain/ids";
 import { renderApp } from "@/test/site";
 
@@ -12,7 +13,8 @@ vi.mock("@/content/areas/loaders", async (original) => {
   const wrap = Object.entries(real.AREA_LOADERS).map(([id, load]) => [id, vi.fn(load)]);
   return { AREA_LOADERS: Object.fromEntries(wrap) };
 });
-const loader = (id: AreaId) => vi.mocked(AREA_LOADERS[id]);
+const loader = (id: AreaId) =>
+  vi.mocked(AREA_LOADERS[id] as () => Promise<{ AREA_CONTENT: AreaContent | null }>);
 const area = (id: AreaId) => AREAS.find((a) => a.area.id === id) as (typeof AREAS)[number];
 
 /** O download da área fica parado até o teste decidir. */

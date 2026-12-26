@@ -1,21 +1,16 @@
 import { describe, expect, it } from "vitest";
 import { AREAS } from "@/content";
-import {
-  compactLabel,
-  groupByLayer,
-  phaseLayer,
-  projectCode,
-  SHORT_TITLE,
-  shortTitle,
-  splitTabLabel,
-} from "./identity";
+import type { AreaId } from "@/domain/ids";
+import { VISUALS } from "@/test/visuals";
+import { compactLabel, groupByLayer, phaseLayer, projectCode, splitTabLabel } from "./identity";
 
 describe("camadas de fases", () => {
-  const phasesOf = (id: string) => AREAS.find((a) => a.area.id === id)?.phases ?? [];
+  const phasesOf = (id: AreaId) => AREAS.find((a) => a.area.id === id)?.phases ?? [];
+  const layersOf = (id: AreaId) => VISUALS.find(([area]) => area === id)?.[1].layers;
 
   it("IA: três camadas, e cada fase em uma só, na ordem", () => {
     const phases = phasesOf("ia");
-    const groups = groupByLayer("ia", phases);
+    const groups = groupByLayer(layersOf("ia"), phases);
     expect(groups.map((g) => [g.layer?.title, g.phases[0]?.order, g.phases.at(-1)?.order])).toEqual(
       [
         ["Usar", 0, 3],
@@ -26,18 +21,27 @@ describe("camadas de fases", () => {
     expect(groups.flatMap((g) => g.phases)).toEqual(phases);
   });
 
-  it("as outras áreas ficam num grupo só, sem camada", () => {
-    for (const id of AREAS.map((a) => a.area.id).filter((a) => a !== "ia")) {
-      const groups = groupByLayer(id, phasesOf(id));
-      expect(groups, id).toHaveLength(1);
-      expect(groups[0]?.layer, id).toBeNull();
+  it("em toda área: nenhuma fase some, e camada declarada cobre todas as fases sem se cruzar", () => {
+    for (const [id, { layers }] of VISUALS) {
+      const phases = phasesOf(id);
+      const groups = groupByLayer(layers, phases);
+      expect(
+        groups.flatMap((g) => g.phases),
+        id,
+      ).toEqual(phases);
+      expect(
+        groups.map((g) => g.layer),
+        id,
+      ).toEqual(layers ?? [null]);
     }
   });
 
   it("fase fora das camadas não some da lista", () => {
     const extra = { ...(phasesOf("ia")[0] as (typeof AREAS)[number]["phases"][number]), order: 14 };
-    expect(phaseLayer("ia", extra)).toBeNull();
-    expect(groupByLayer("ia", [...phasesOf("ia"), extra]).at(-1)?.phases).toEqual([extra]);
+    expect(phaseLayer(layersOf("ia"), extra)).toBeNull();
+    expect(groupByLayer(layersOf("ia"), [...phasesOf("ia"), extra]).at(-1)?.phases).toEqual([
+      extra,
+    ]);
   });
 });
 
@@ -56,22 +60,16 @@ describe("compactLabel", () => {
   });
 });
 
-describe("shortTitle", () => {
-  it("todo título de estação cabe em duas linhas curtas, sem repetir na mesma área", () => {
+describe("título curto da fase", () => {
+  it("cabe em duas linhas curtas, sem repetir na mesma área", () => {
     for (const { area, phases } of AREAS) {
-      const titles = phases.map(shortTitle);
+      const titles = phases.map((p) => p.short);
       expect(new Set(titles).size, area.id).toBe(titles.length);
-      for (const t of titles) expect(t.length, `${area.id}: ${t}`).toBeLessThanOrEqual(25);
+      for (const t of titles) {
+        expect(t.trim(), area.id).not.toBe("");
+        expect(t.length, `${area.id}: ${t}`).toBeLessThanOrEqual(25);
+      }
     }
-  });
-
-  it("nenhum título curto aponta para uma fase que não existe", () => {
-    const areaOf = (id: string) => id.replace(/-?fase-\d+$/, "");
-    const ids = new Set<string>(AREAS.flatMap((a) => a.phases.map((p) => p.id)));
-    const known = new Set([...ids].map(areaOf));
-    // Prefixo que nenhuma área usa ainda é de área em construção em outra branch.
-    const lost = Object.keys(SHORT_TITLE).filter((id) => known.has(areaOf(id)) && !ids.has(id));
-    expect(lost).toEqual([]);
   });
 });
 

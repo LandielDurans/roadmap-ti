@@ -16,12 +16,15 @@ import { SPEC as fullstack } from "./fullstack/spec";
 import { SPEC as ia } from "./ia/spec";
 import { SPEC as infra } from "./infra/spec";
 import { SPEC as linux } from "./linux/spec";
+import type { PublishedArea } from "./loaders";
 import { SPEC as pm } from "./pm/spec";
 import { SPEC as prompts } from "./prompts/spec";
 import { SPEC as redes } from "./redes/spec";
 import { SPEC as ux } from "./ux/spec";
 
-export const SPECS: Readonly<Record<NewAreaId, AreaSpec | null>> = {
+export const SPECS: {
+  readonly [K in NewAreaId]: K extends PublishedArea ? AreaSpec : AreaSpec | null;
+} = {
   backend,
   frontend,
   ia,

@@ -1,6 +1,8 @@
 "use client";
 import { type RefObject, useCallback, useEffect, useId, useMemo, useState } from "react";
-import { Companion, type CompanionMood } from "@/components/area/Companion";
+import { Companion } from "@/components/area/Companion";
+import { useVisual } from "@/components/area/VisualProvider";
+import type { CompanionMood } from "@/components/area/visual";
 import { Dialog } from "@/components/ui/Dialog";
 import { Icon } from "@/components/ui/icons";
 import { RichText } from "@/components/ui/RichText";
@@ -99,7 +101,8 @@ export function Rail({ area, stops, active, mood, label }: TrailProps) {
     return () => window.removeEventListener("resize", read);
   }, []);
   const gap = Math.round(Math.min(86, Math.max(50, (room - 44) / Math.max(1, stops.length - 1))));
-  const path = useMemo(() => trailPath(area, stops.length, gap), [area, stops.length, gap]);
+  const { rail } = useVisual();
+  const path = useMemo(() => trailPath(rail, stops.length, gap), [rail, stops.length, gap]);
   return (
     <nav className="rail no-print" aria-label={label}>
       <div className="rail-map" style={{ height: path.height }}>

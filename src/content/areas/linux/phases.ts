@@ -6,6 +6,7 @@ export const PHASES: Phase[] = [
     order: 0,
     code: "ETAPA 0",
     title: "Primeiros passos no terminal",
+    short: "Terminal",
     description:
       "O que é Linux, como montar um laboratório que volta atrás e como conversar com o shell sem decorar comando.",
     outcomes: [
@@ -20,6 +21,7 @@ export const PHASES: Phase[] = [
     order: 1,
     code: "ETAPA 1",
     title: "Arquivos, usuários e permissões",
+    short: "Arquivos e permissões",
     description:
       "A árvore de diretórios, inodes e links, o Vim, contas e grupos, permissões, ACLs e o uso medido do sudo.",
     outcomes: [
@@ -35,6 +37,7 @@ export const PHASES: Phase[] = [
     order: 2,
     code: "ETAPA 2",
     title: "Texto e shell script",
+    short: "Texto e shell script",
     description:
       "Pipes, filtros, expressões regulares, sed, awk e jq, até o script que falha de um jeito seguro.",
     outcomes: [
@@ -49,6 +52,7 @@ export const PHASES: Phase[] = [
     order: 3,
     code: "ETAPA 3",
     title: "Processos, serviços e pacotes",
+    short: "Processos e pacotes",
     description:
       "O que está rodando, quem iniciou, por que caiu, quando roda de novo e de onde veio o programa.",
     outcomes: [
@@ -64,6 +68,7 @@ export const PHASES: Phase[] = [
     order: 4,
     code: "ETAPA 4",
     title: "Discos e backup",
+    short: "Discos e backup",
     description:
       "Partições, sistemas de arquivos, fstab, LVM, RAID e a cópia que foi testada antes de ser necessária.",
     outcomes: [
@@ -79,6 +84,7 @@ export const PHASES: Phase[] = [
     order: 5,
     code: "ETAPA 5",
     title: "Redes",
+    short: "Redes",
     description:
       "Endereços, rotas, nomes, SSH, firewall e um método para achar em que ponto a conexão morre.",
     outcomes: [
@@ -94,6 +100,7 @@ export const PHASES: Phase[] = [
     order: 6,
     code: "ETAPA 6",
     title: "Servidores no ar",
+    short: "Servidores no ar",
     description:
       "Site com HTTPS, proxy reverso, banco de dados, arquivos compartilhados, DNS e saída de e-mail.",
     outcomes: [
@@ -108,6 +115,7 @@ export const PHASES: Phase[] = [
     order: 7,
     code: "ETAPA 7",
     title: "Segurança do servidor",
+    short: "Segurança do servidor",
     description:
       "Linha de base, SELinux e AppArmor, autenticação, cifragem e o rastro de quem fez o quê.",
     outcomes: [
@@ -123,6 +131,7 @@ export const PHASES: Phase[] = [
     order: 8,
     code: "ETAPA 8",
     title: "Diagnóstico e recuperação",
+    short: "Diagnóstico e recuperação",
     description:
       "Logs, desempenho, métricas, o caminho do boot, o kernel e a volta de um sistema que não sobe.",
     outcomes: [
@@ -138,6 +147,7 @@ export const PHASES: Phase[] = [
     order: 9,
     code: "ETAPA 9",
     title: "Contêineres, automação e nuvem",
+    short: "Contêineres e nuvem",
     description:
       "Podman, namespaces e cgroups, Ansible, máquinas virtuais e servidores que nascem prontos.",
     outcomes: [
@@ -153,6 +163,7 @@ export const PHASES: Phase[] = [
     order: 10,
     code: "ETAPA 10",
     title: "Operação, provas e carreira",
+    short: "Provas e carreira",
     description:
       "Mudança com volta atrás, plantão, relatório de incidente, LPIC-1, RHCSA, portfólio e entrevista.",
     outcomes: [

@@ -6,6 +6,7 @@ export const PHASES: Phase[] = [
     order: 0,
     code: "NÍVEL 0",
     title: "Recruta: ética, lei e laboratório",
+    short: "Ética, lei e laboratório",
     description:
       "O que é crime, o que é autorização, como estudar e como montar um laboratório que não encosta em ninguém.",
     outcomes: [
@@ -20,6 +21,7 @@ export const PHASES: Phase[] = [
     order: 1,
     code: "NÍVEL 1",
     title: "Base técnica",
+    short: "Base técnica",
     description: "Redes e pacotes, Linux e Windows por dentro, Python e Bash, HTTP e memória.",
     outcomes: [
       "Você lê uma captura no Wireshark e conta a história da conexão.",
@@ -34,6 +36,7 @@ export const PHASES: Phase[] = [
     order: 2,
     code: "NÍVEL 2",
     title: "Fundamentos de segurança",
+    short: "Fundamentos de segurança",
     description:
       "Criptografia, identidade, vulnerabilidades, hardening, segmentação e modelagem de ameaças.",
     outcomes: [
@@ -49,6 +52,7 @@ export const PHASES: Phase[] = [
     order: 3,
     code: "NÍVEL 3",
     title: "Hacking ético",
+    short: "Hacking ético",
     description:
       "Metodologia, reconhecimento, enumeração, exploração em laboratório, escalação de privilégios, engenharia social e CTFs.",
     outcomes: [
@@ -64,6 +68,7 @@ export const PHASES: Phase[] = [
     order: 4,
     code: "NÍVEL 4",
     title: "Aplicações web e APIs",
+    short: "Aplicações web e APIs",
     description:
       "OWASP, injeções, XSS, controle de acesso, SSRF, APIs, bug bounty e código seguro.",
     outcomes: [
@@ -79,6 +84,7 @@ export const PHASES: Phase[] = [
     order: 5,
     code: "NÍVEL 5",
     title: "Defesa e resposta",
+    short: "Defesa e resposta",
     description:
       "Logs e SIEM, SOC, engenharia de detecção, resposta a incidentes, forense e threat hunting.",
     outcomes: [
@@ -94,6 +100,7 @@ export const PHASES: Phase[] = [
     order: 6,
     code: "NÍVEL 6",
     title: "Ambientes corporativos",
+    short: "Ambientes corporativos",
     description: "Active Directory, nuvem, contêineres, redes sem fio, mobile e sistemas com IA.",
     outcomes: [
       "Você desenha os caminhos de ataque de um domínio e fecha os piores.",
@@ -108,6 +115,7 @@ export const PHASES: Phase[] = [
     order: 7,
     code: "NÍVEL 7",
     title: "Red team e purple team",
+    short: "Red team e purple team",
     description:
       "Operações com objetivo, emulação com ATT&CK, red team de IA, rastros de movimento lateral, purple team e relatório.",
     outcomes: [
@@ -124,6 +132,7 @@ export const PHASES: Phase[] = [
     order: 8,
     code: "NÍVEL 8",
     title: "Binários e pesquisa de vulnerabilidades",
+    short: "Binários",
     description:
       "Assembly, engenharia reversa, corrupção de memória e mitigações, fuzzing, malware e kernel.",
     outcomes: [
@@ -139,6 +148,7 @@ export const PHASES: Phase[] = [
     order: 9,
     code: "NÍVEL 9",
     title: "Nível de Estado",
+    short: "Nível de Estado",
     description:
       "APTs, inteligência e atribuição, infraestrutura crítica, cadeia de suprimentos, defesa nacional, pós-quântica e crise.",
     outcomes: [
@@ -154,6 +164,7 @@ export const PHASES: Phase[] = [
     order: 10,
     code: "NÍVEL 10",
     title: "Governança e carreira",
+    short: "Governança e carreira",
     description:
       "Normas, riscos e LGPD, certificações, portfólio, entrevistas e caminhos do SOC à defesa nacional.",
     outcomes: [

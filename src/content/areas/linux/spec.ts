@@ -4,7 +4,7 @@ import { COURSE_DOMAINS } from "./courses";
 import { DOMAINS } from "./domains";
 import { TOPICS_BY_FILE } from "./topics";
 
-export const SPEC: AreaSpec | null = {
+export const SPEC: AreaSpec = {
   totals: { topics: 64, hours: 809 },
   topics: LX_TOPICS,
   projects: LX_PROJECTS,

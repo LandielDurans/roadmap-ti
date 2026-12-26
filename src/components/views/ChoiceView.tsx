@@ -8,7 +8,7 @@ import {
   topicCompletion,
 } from "@/application/progress/selectors";
 import { areaHref } from "@/application/routing/hashRoute";
-import { AreaArt } from "@/components/area/AreaArt";
+import { Companion } from "@/components/area/Companion";
 import { Icon } from "@/components/ui/icons";
 import { ProgressBar } from "@/components/ui/Progress";
 import { plain, RichText } from "@/components/ui/RichText";
@@ -25,7 +25,7 @@ function AreaCard({ content }: { content: AreaIndex }) {
   return (
     <article className="choice-card" data-area={area.id}>
       <div className="choice-art" aria-hidden="true">
-        <AreaArt area={area.id} />
+        <Companion area={area.id} size={56} />
       </div>
       <div className="grid content-start gap-4">
         <div className="grid gap-2">
