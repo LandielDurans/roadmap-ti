@@ -1,28 +1,140 @@
 import type { Lesson } from "@/domain/lesson";
 
+const BASE_CSS = `* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  padding: 1.5rem 1rem;
+  font-family: system-ui, sans-serif;
+  line-height: 1.5;
+  color: #1c1917;
+  background: #eceadf;
+}
+`;
+
+const PECA_HTML = `<article class="peca">
+  <p class="hora">20h</p>
+  <h1 class="titulo">Quarteto da Estação</h1>
+  <p class="texto">
+    Quatro músicos, nenhum<br>
+    microfone e a plataforma<br>
+    vazia depois do último trem.
+  </p>
+  <p class="rodape">Entrada pela rua de trás</p>
+</article>
+
+<!-- a ficha: troque cada ? pela sua resposta -->
+<dl class="ficha">
+  <div><dt>O que se vê primeiro</dt><dd id="primeiro">?</dd></div>
+  <div><dt>Maior letra dividida pela do texto</dt><dd id="proporcao">?</dd></div>
+  <div><dt>Tamanhos de letra diferentes</dt><dd id="tamanhos">?</dd></div>
+  <div><dt>Cores de letra</dt><dd id="cores">?</dd></div>
+  <div><dt>Caracteres na linha mais longa do texto</dt><dd id="linha">?</dd></div>
+</dl>
+`;
+const PECA_CSS = `${BASE_CSS}body {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+  gap: 1.5rem;
+  align-items: start;
+  max-width: 50rem;
+  margin: 0 auto;
+}
+.peca {
+  padding: 1.5rem;
+  color: #fafaf9;
+  background: #1c1917;
+}
+.peca > * {
+  margin: 0 0 1.5rem;
+}
+.hora {
+  font-size: 7rem;
+  font-weight: 800;
+  line-height: 0.9;
+  color: #f59e0b;
+}
+.titulo {
+  font-size: 1.75rem;
+  line-height: 1.1;
+}
+.texto {
+  font-size: 1rem;
+  white-space: nowrap;
+}
+.peca .rodape {
+  margin: 0;
+  font-size: 1rem;
+}
+.ficha {
+  margin: 0;
+}
+.ficha div {
+  display: flex;
+  gap: 1rem;
+  justify-content: space-between;
+  padding: 0.6rem 0;
+  border-top: 1px solid #a8a29e;
+}
+.ficha dd {
+  margin: 0;
+  font-weight: 700;
+}
+`;
+/** `num(id)`: o número escrito numa linha da ficha. `letras`: os textos da peça. */
+const PECA_TESTE =
+  "const num = (s) => parseFloat(textOf(s).replace(',', '.').match(/\\d+(\\.\\d+)?/)?.[0] ?? 'NaN'); const letras = $$('.peca > *'); const t = (e) => parseFloat(css(e, 'font-size')); ";
+
 const MATERIA_HTML = `<article class="materia">
+  <svg class="tipos" viewBox="0 0 300 70" aria-hidden="true">
+    <path fill="#1c1917" d="M0 0h54v70H0zM60 0h54v70H60zM120 0h54v70h-54zM180 0h54v70h-54zM240 0h54v70h-54z"/>
+    <g fill="#eceadf" font-family="serif" font-size="44" font-weight="700" text-anchor="middle">
+      <text x="27" y="50">T</text><text x="87" y="50">i</text><text x="147" y="50">p</text><text x="207" y="50">o</text><text x="267" y="50">s</text>
+    </g>
+  </svg>
   <h1>A última tipografia da rua</h1>
   <p>Seu Anselmo ainda monta convites letra por letra, com os mesmos tipos de chumbo que o avô comprou de uma gráfica falida. São <span class="destaque">14 gavetas</span>, e ele acha qualquer letra de olhos fechados.</p>
   <p>A oficina abre ao público no <span class="destaque">primeiro sábado do mês</span>. Quem chega cedo imprime o próprio nome e leva o papel ainda úmido para casa. <a class="destaque" href="#visita">Marque a visita</a>.</p>
 </article>
 `;
-const MATERIA_CSS = `body {
-  margin: 24px;
+const MATERIA_CSS = `:root {
+  --letra-do-corpo: 14px;
+  --entrelinha-do-corpo: 1.2;
+  --largura-da-linha: 120ch;
+  --letra-do-titulo: 24px;
+  --peso-do-titulo: 500;
+  --peso-do-corpo: 300;
+  --cor-do-destaque: #1c1917;
+}
+${BASE_CSS}.materia {
+  max-width: 44rem;
+  margin: 0 auto;
   font-family: Georgia, serif;
-  color: #1c1917;
-  background: #ffffff;
+}
+.tipos {
+  display: block;
+  width: 11rem;
+  margin: 0 0 1.5rem;
 }
 h1 {
-  font-size: 24px;
-  font-weight: 500;
+  max-width: 14ch;
+  margin: 0 0 1.5rem;
+  font-size: var(--letra-do-titulo);
+  font-weight: var(--peso-do-titulo);
+  line-height: 1.05;
+  text-wrap: balance;
 }
 p {
-  font-size: 14px;
-  font-weight: 300;
-  line-height: 1.2;
+  max-width: var(--largura-da-linha);
+  margin: 0 0 1.25rem;
+  font-size: var(--letra-do-corpo);
+  font-weight: var(--peso-do-corpo);
+  line-height: var(--entrelinha-do-corpo);
 }
 .destaque {
-  font-weight: bold;
+  font-weight: 600;
+  color: var(--cor-do-destaque);
 }
 `;
 
@@ -32,22 +144,43 @@ const SARAU_HTML = `<main>
   <p class="nota">Traga um poema, seu ou emprestado. Se chover, vamos para a biblioteca.</p>
 </main>
 `;
-const SARAU_CSS = `body {
+const SARAU_CSS = `:root {
+  --letra-do-titulo: 24px;
+  --letra-da-data: 16px;
+  --letra-da-nota: 16px;
+  --cor-do-fundo: #ffffff;
+  --cor-da-letra: #1c1917;
+}
+* {
+  box-sizing: border-box;
+}
+body {
   margin: 0;
-  font-family: sans-serif;
-  color: #1c1917;
-  background: #ffffff;
+  font-family: Arial, Helvetica, sans-serif;
+  color: var(--cor-da-letra);
+  background: var(--cor-do-fundo);
 }
 main {
-  padding: 24px;
+  padding: 1rem 4vw;
 }
 h1 {
   margin: 0;
-  font-size: 24px;
+  font-size: var(--letra-do-titulo);
+  font-weight: 700;
+  line-height: 1.1;
+  white-space: nowrap; /* o título não quebra em duas linhas */
 }
-.quando,
+.quando {
+  margin: 0 0 1.5rem;
+  font-size: var(--letra-da-data);
+  font-weight: 700;
+  line-height: 1.1;
+}
 .nota {
-  font-size: 16px;
+  max-width: 22rem;
+  margin: 0;
+  font-size: var(--letra-da-nota);
+  line-height: 1.5;
 }
 `;
 
@@ -65,10 +198,104 @@ const BIBLIOTECA_HTML = `<main class="pagina">
   <p class="nota">Você leva até quatro livros por vez, por quinze dias. Se ninguém estiver esperando, dá para renovar pelo telefone. A sala do fundo é para quem precisa de silêncio; a da frente, para quem quer conversar sobre o que leu.</p>
 </main>
 `;
+const BIBLIOTECA_CSS = `:root {
+  --letra-do-numero: 20px;
+  --largura-da-nota: 100ch;
+  --entrelinha-da-nota: 1.2;
+  --alinhamento-da-nota: center;
+  --alinhamento-das-horas: center;
+  --cor-da-letra: #ffffff;
+  --cor-do-numero: #ffffff;
+  --cor-do-fundo: #ec4899;
+}
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  padding: 1.5rem 1rem;
+  font-family: Georgia, serif;
+  font-size: 18px;
+  line-height: 1.5;
+  color: var(--cor-da-letra);
+  background: var(--cor-do-fundo);
+}
+.pagina {
+  max-width: 40rem;
+  margin: 0 auto;
+}
+h1 {
+  margin: 0 0 1rem;
+  font-size: 1.25rem;
+}
 
-/** Conta quantos caracteres cabem na primeira linha do primeiro texto do elemento. */
-const PRIMEIRA_LINHA =
-  "const linha = (sel) => { const n = $(sel).firstChild; const r = document.createRange(); const pos = (i) => { r.setStart(n, i); r.setEnd(n, i + 1); return r.getBoundingClientRect(); }; const y = pos(0).top; let i = 1; while (i < n.length && !(pos(i).width > 0 && pos(i).top > y + 4)) i++; return i; };";
+/* o que a IA colou por cima */
+body {
+  background-image: linear-gradient(135deg, #a855f7, #ec4899);
+}
+.hoje,
+.horario,
+.nota {
+  padding: 1.5rem;
+  border-radius: 24px;
+  background: #ffffff33;
+  box-shadow: 0 8px 32px #00000033;
+}
+
+/* do cartaz */
+.hoje {
+  margin: 0 0 2rem;
+}
+.numero {
+  display: block;
+  font-size: var(--letra-do-numero);
+  line-height: 0.9;
+  color: var(--cor-do-numero);
+}
+
+/* da tabela de trem */
+.horario {
+  border-collapse: collapse;
+  /* font-variant-numeric: tabular-nums; */
+}
+caption {
+  padding-bottom: 0.5rem;
+  font-weight: 700;
+  text-align: left;
+}
+th {
+  padding: 0.5rem 1.5rem 0.5rem 0;
+  font-weight: 400;
+  text-align: left;
+}
+td {
+  width: 4rem;
+  padding: 0.5rem 0;
+  text-align: var(--alinhamento-das-horas);
+}
+th,
+td {
+  border-top: 1px solid currentColor;
+}
+
+/* do jornal */
+.nota {
+  max-width: var(--largura-da-nota);
+  margin: 2rem 0 0;
+  line-height: var(--entrelinha-da-nota);
+  text-align: var(--alinhamento-da-nota);
+}
+`;
+
+/** `linha(sel)`: quantos caracteres tem uma linha típica. A última linha, incompleta, não conta. */
+const LINHA =
+  "const linha = (s) => { const l = linesOf(s).map((t) => t.length); const c = l.slice(0, -1).sort((a, b) => a - b); return c[Math.floor(c.length / 2)] ?? l[0] ?? 0; }; ";
+/** `titulo()`: a caixa do texto do título, em uma linha só, com 75% da largura e sem vazar. */
+const TITULO =
+  "const titulo = () => { const r = document.createRange(); r.selectNodeContents($('h1')); const b = r.getBoundingClientRect(); return linesOf('h1').length === 1 && b.width >= 0.75 * innerWidth && b.right <= innerWidth && b.left >= 0; }; ";
+/** `livre()`: a tinta do número não encosta no que vem antes nem depois. */
+const NUMERO_LIVRE =
+  "const livre = () => { const f = (n) => { const r = document.createRange(); r.selectNodeContents(n); return r.getBoundingClientRect(); }; const n = f($('.numero')); const folga = n.height * 0.2; return n.top + folga >= box('h1').bottom - 1 && n.bottom - folga <= box('.horario').top + 1 && n.right <= innerWidth; }; ";
 
 export const lesson: Lesson = {
   topicId: "fe-repertorio-e-referencias",
@@ -145,8 +372,65 @@ export const lesson: Lesson = {
           },
         },
         {
+          k: "exercicio",
+          exercise: {
+            kind: "web",
+            id: "meca-a-peca",
+            title: "Meça este cartaz",
+            level: "aquecimento",
+            prompt:
+              "Um cartaz de concerto está na tela, e a ficha ao lado dele está vazia. Olhe, meça e troque cada interrogação do HTML pela resposta, com os números em algarismos:\n- o que se vê primeiro;\n- quantas vezes a maior letra é maior que a do parágrafo `.texto`;\n- quantos tamanhos de letra existem na peça;\n- quantas cores de letra existem na peça;\n- quantos caracteres tem a linha mais longa do parágrafo, contando os espaços e o ponto.\nO CSS está travado, mas dá para ler. Inspecionar, com o botão direito na prévia, também serve.",
+            editable: ["html"],
+            starter: { html: PECA_HTML, css: PECA_CSS, js: "" },
+            solution: {
+              html: PECA_HTML.replace('"primeiro">?', '"primeiro">20h')
+                .replace('"proporcao">?', '"proporcao">7')
+                .replace('"tamanhos">?', '"tamanhos">3')
+                .replace('"cores">?', '"cores">2')
+                .replace('"linha">?', '"linha">28')
+                .replace("<!-- a ficha: troque cada ? pela sua resposta -->\n", ""),
+              css: PECA_CSS,
+              js: "",
+            },
+            tests: [
+              {
+                name: "o que se vê primeiro",
+                hint: "Feche os olhos, abra e diga a primeira coisa que chegou. Copie o texto dela.",
+                check: "return /20\\s*h|hora|hor[áa]rio/i.test(textOf('#primeiro'))",
+              },
+              {
+                name: "a proporção entre a maior letra e a do texto",
+                hint: "No CSS as duas estão em `rem`. Divida uma pela outra.",
+                check: `${PECA_TESTE}return Math.abs(num('#proporcao') - Math.max(...letras.map(t)) / t($('.texto'))) < 0.3`,
+              },
+              {
+                name: "quantos tamanhos de letra existem",
+                hint: "São quatro textos, e dois deles têm a mesma medida.",
+                check: `${PECA_TESTE}return num('#tamanhos') === new Set(letras.map(t)).size`,
+              },
+              {
+                name: "quantas cores de letra existem",
+                hint: "O fundo não conta. Quantas cores diferentes os quatro textos usam?",
+                check: `${PECA_TESTE}return num('#cores') === new Set(letras.map((e) => css(e, 'color'))).size`,
+              },
+              {
+                name: "caracteres na linha mais longa",
+                hint: "É a terceira linha do parágrafo. Conte letra por letra, com os espaços.",
+                check: `${PECA_TESTE}return Math.abs(num('#linha') - Math.max(...linesOf('.texto').map((l) => l.length))) <= 1`,
+              },
+            ],
+            hints: [
+              "Comece pelo olho, sem ler o CSS: o que chegou primeiro, e quantos degraus de tamanho você enxerga?",
+              "Depois confira nos valores de `font-size` e `color` de `.hora`, `.titulo`, `.texto` e `.rodape`.",
+              "A proporção é 7rem dividido por 1rem. A linha mais longa termina em trem.",
+            ],
+            explain:
+              "Forte virou uma receita: um salto de 7 vezes entre o maior texto e o menor, um degrau só no meio e uma cor reservada para a informação que manda. Faça a mesma ficha com uma peça sua, da sua rua ou da sua cozinha. Se ela tiver oito tamanhos de letra, você também acabou de descobrir por que parece bagunçada.",
+          },
+        },
+        {
           k: "texto",
-          text: "Uma medida não sai pronta do DevTools: quantos caracteres cabem por linha. Conte uma linha, com os espaços. Em CSS, `max-width: 62ch` chega perto de limitar a isso, porque `ch` é a largura do algarismo zero na fonte em uso. Como a maioria das letras é mais estreita que o zero, costumam caber alguns caracteres a mais.",
+          text: "Uma medida não sai pronta do DevTools: quantos caracteres cabem por linha. Conte uma linha do meio do parágrafo, com os espaços. No CSS, `max-width: 55ch` limita essa largura. O `ch` é a largura do algarismo zero na fonte em uso, e quase toda letra é mais estreita que ele: com a fonte Georgia, cabem cerca de 30% a mais de caracteres que o número escrito, uns 70 em `55ch`. Escreva um valor, conte e ajuste.",
         },
         {
           k: "exercicio",
@@ -156,47 +440,32 @@ export const lesson: Lesson = {
             title: "Da ficha para a tela",
             level: "pratica",
             prompt:
-              "Faça o caminho de volta: recebeu a ficha, monte a página só com CSS. Corpo de 19 px com entrelinha 1,6. Entre 45 e 75 caracteres por linha em tela larga. Título com pelo menos 2,5 vezes o corpo. Dois pesos na página inteira, 400 e 700. Uma cor de destaque nos três `.destaque`, diferente da cor do texto e com contraste de 4,5 ou mais.",
+              "Faça o caminho de volta: você recebeu a ficha de uma revista e monta a página só com CSS. Os valores ficam no começo do arquivo:\n- Corpo de 19 px, com entrelinha 1,6.\n- Em tela larga, linhas de 45 a 75 caracteres.\n- Título com pelo menos 2,5 vezes o corpo.\n- Só dois pesos na página inteira, 400 e 700. O `.destaque` tem um terceiro, escrito na regra dele.\n- Uma cor nos três `.destaque`, diferente da cor do texto e com contraste de 4,5 ou mais.\n- Em 320 pixels nada vaza para o lado.",
             editable: ["css"],
             starter: { html: MATERIA_HTML, css: MATERIA_CSS, js: "" },
             solution: {
               html: MATERIA_HTML,
-              css: `body {
-  margin: 24px;
-  font-family: Georgia, serif;
-  color: #1c1917;
-  background: #ffffff;
-}
-h1 {
-  max-width: 14ch;
-  margin: 0 0 24px;
-  font-size: 52px;
-  font-weight: 700;
-  line-height: 1.05;
-}
-p {
-  max-width: 60ch;
-  font-size: 19px;
-  font-weight: 400;
-  line-height: 1.6;
-}
-.destaque {
-  color: #b3261e;
-}
-`,
+              css: MATERIA_CSS.replace("--letra-do-corpo: 14px", "--letra-do-corpo: 19px")
+                .replace("--entrelinha-do-corpo: 1.2", "--entrelinha-do-corpo: 1.6")
+                .replace("--largura-da-linha: 120ch", "--largura-da-linha: 55ch")
+                .replace("--letra-do-titulo: 24px", "--letra-do-titulo: 48px")
+                .replace("--peso-do-titulo: 500", "--peso-do-titulo: 700")
+                .replace("--peso-do-corpo: 300", "--peso-do-corpo: 400")
+                .replace("--cor-do-destaque: #1c1917", "--cor-do-destaque: #a31515")
+                .replace("  font-weight: 600;\n", "  font-weight: 700;\n"),
               js: "",
             },
             tests: [
               {
                 name: "corpo de 19 px com entrelinha 1,6",
-                hint: "As duas medidas ficam na regra do `p`. 1,6 vezes 19 dá 30,4 pixels.",
+                hint: "São os dois primeiros valores do arquivo. A entrelinha não leva unidade.",
                 check:
                   "return $$('p').every((e) => Math.abs(parseFloat(css(e, 'font-size')) - 19) < 0.3 && Math.abs(parseFloat(css(e, 'line-height')) - 30.4) < 0.6)",
               },
               {
-                name: "em tela larga, a primeira linha tem de 45 a 75 caracteres",
-                hint: "Sem limite de largura, a linha vai até o fim da tela. `max-width` em `ch` resolve.",
-                check: `${PRIMEIRA_LINHA} await width(1200); const n = linha('p'); return n >= 45 && n <= 75`,
+                name: "em tela larga, as linhas têm de 45 a 75 caracteres",
+                hint: "Mude `--largura-da-linha` e conte uma linha do meio do parágrafo. O número em `ch` é menor que o de caracteres.",
+                check: `${LINHA}await width(1200); const n = linha($$('p').at(-1)); return n >= 45 && n <= 75`,
               },
               {
                 name: "o título tem pelo menos 2,5 vezes o corpo",
@@ -206,29 +475,30 @@ p {
               },
               {
                 name: "só existem os pesos 400 e 700",
-                hint: "Confira o `font-weight` de três regras: `h1`, `p` e `.destaque`.",
+                hint: "Confira três lugares: o peso do título, o do corpo e o que está escrito dentro de `.destaque`.",
                 check:
                   "return [...new Set($$('h1, p, .destaque').map((e) => css(e, 'font-weight')))].sort().join() === '400,700'",
               },
               {
                 name: "os três destaques têm a mesma cor, legível e diferente do texto",
-                hint: "O link já nasce com a cor do navegador. Uma regra só, em `.destaque`, pega os três.",
+                hint: "Escolha uma cor escura: o fundo é claro. Vale para os três de uma vez em `--cor-do-destaque`.",
                 check:
-                  "const c = new Set($$('.destaque').map((e) => css(e, 'color'))); return c.size === 1 && !c.has(css('p', 'color')) && $$('.destaque').every((e) => contrast(e) >= 4.5)",
+                  "const c = new Set($$('.destaque').map((e) => css(e, 'color'))); return c.size === 1 && !c.has(css('p', 'color')) && $$('.destaque').length === 3 && $$('.destaque, p, h1').every((e) => contrast(e) >= 4.5)",
               },
               {
                 name: "em 320 pixels nada vaza para o lado",
+                hint: "Uma palavra do título ficou mais larga que a tela.",
                 check:
                   "await width(320); return document.documentElement.scrollWidth <= innerWidth",
               },
             ],
             hints: [
-              "Cada linha da ficha é uma propriedade: `font-size`, `line-height`, `max-width`, `font-weight` e `color`.",
-              "Os pesos de partida são 500, 300 e `bold`. Deixe 700 no título e 400 no parágrafo.",
-              "No `p`: `font-size: 19px`, `line-height: 1.6` e `max-width: 60ch`. Em `.destaque`, uma cor escura, como `#b3261e`.",
+              "Cada linha da ficha é um valor do começo do arquivo. Troque um por vez e olhe o que mudou.",
+              "Os pesos de partida são 500, 300 e 600. Deixe 700 no título e 400 no corpo, e escolha um dos dois para o destaque.",
+              "Corpo `19px`, entrelinha `1.6`, linha `55ch`, título `48px` e uma cor escura no destaque, como `#a31515`.",
             ],
             explain:
-              "Cinco medidas bastaram para a página mudar de voz, e nenhuma delas veio da palavra elegante. Compare com pedir a uma IA que deixe mais elegante: ela escolheria os números por você, e na próxima página escolheria outros.",
+              'Cinco medidas bastaram para a página mudar de voz, e nenhuma delas veio da palavra "elegante". Compare com pedir a uma IA que "deixe mais elegante": ela escolheria os números por você, e na próxima página escolheria outros.',
           },
         },
       ],
@@ -329,35 +599,37 @@ p {
             title: "Escreva a cadeia",
             level: "pratica",
             prompt:
-              "Outra peça do estacionamento: nos pilares, cada andar tem uma cor chapada do chão ao teto e só duas letras enormes, como B2. Nenhuma outra placa por perto. Alguém anotou que é um sinal bonito e limpo. Escreva a cadeia de uma decisão dessa peça, uma linha para cada parte: `Decisão:`, `Efeito:`, `Custo:` e `Falha quando:`.",
-            starter: "É um sinal bonito e limpo.",
+              "Outra peça do estacionamento: nos pilares, cada andar tem uma cor chapada do chão ao teto e só duas letras enormes, como B2. Nenhuma outra placa por perto. Alguém anotou que é um sinal bonito e limpo. Escreva a cadeia de uma decisão dessa peça, em quatro linhas:\n- `Decisão:` algo que dá para apontar na peça, como a cor, as letras, o tamanho ou a falta de placas.\n- `Efeito:` o que muda para quem está no estacionamento.\n- `Custo:` o que essa escolha tira.\n- `Falha quando:` a situação em que ela vira defeito.\nNas duas primeiras linhas não entra adjetivo de gosto, como bonito, limpo, moderno ou elegante.",
+            starter: "Decisão: um sinal bonito e limpo\nEfeito:\nCusto:\nFalha quando:",
             rules: [
               {
-                name: "Começa por uma decisão que dá para ver",
-                must: ["decis[ãa]o:.{12,}"],
-                fix: "O que alguém escolheu ali? Cor, tamanho, quantidade, posição.",
+                name: "Decisão: aponta algo que está na peça",
+                must: [
+                  "^[\\W\\d]{0,8}decis[ãa]o[\\s*]*:(?=.{12,}).*(\\bcor|colori|pint|tinta|letra|texto|palavra|n[úu]mero|pilar|coluna|ch[ãa]o|teto|parede|placa|aviso|tamanho|enorme|gigante|grande|chapad|\\bB2\\b|andar)",
+                ],
+                fix: "O que alguém escolheu ali? Aponte para o pilar: cor, tamanho das letras, quantidade, posição.",
               },
               {
-                name: "Diz o efeito em quem está no estacionamento",
-                must: ["efeito:.{12,}"],
+                name: "Efeito: diz o que muda para a pessoa",
+                must: ["^[\\W\\d]{0,8}efeito[\\s*]*:.*\\p{L}.{14,}"],
                 fix: "O que a pessoa consegue fazer por causa dessa escolha?",
               },
               {
-                name: "Diz o custo",
-                must: ["custo:.{12,}"],
-                fix: "O que essa escolha tirou? Espaço, informação, orçamento, precisão.",
+                name: "Custo: diz o que a escolha tira",
+                must: ["^[\\W\\d]{0,8}custo[\\s*]*:.*\\p{L}.{14,}"],
+                fix: "O que não dá mais para fazer ali, ou o que ficou mais caro, por causa disso?",
               },
               {
-                name: "Imagina uma situação de falha",
-                must: ["falha[^:\\n]*:.{12,}"],
-                fix: "Pense em quem não vê a cor, em quem chega à noite, em um prédio diferente.",
+                name: "Falha quando: imagina uma situação",
+                must: ["^[\\W\\d]{0,8}(falha quando|quando falha|falha)[\\s*]*:.*\\p{L}.{14,}"],
+                fix: "Pense em quem não vê a cor, em quem chega a pé, em um prédio diferente.",
               },
               {
-                name: "Não usa adjetivo de gosto",
+                name: "Decisão e Efeito sem adjetivo de gosto",
                 mustNot: [
-                  "(?<![a-zà-ú])(bonit|elegant|modern|minimalist|(limp[oa]|fei[oa]|lind[oa]|legal)s?(?![a-zà-ú]))",
+                  "^[\\W\\d]{0,8}(decis[ãa]o|efeito)[\\s*]*:.*(?<!\\p{L})(bonit[oa]s?|limp[oa]s?|modern[oa]s?|elegantes?|minimalistas?|fei[oa]s?|lind[oa]s?|legal|legais|estilos[oa]s?|agrad[áa]ve(l|is)|bacanas?|sofisticad[oa]s?)(?!\\p{L})",
                 ],
-                fix: "Troque o adjetivo pela decisão que causou essa impressão.",
+                fix: "Troque o adjetivo pela escolha que causou essa impressão, ou pelo que a pessoa consegue fazer.",
               },
             ],
             model:
@@ -396,67 +668,51 @@ p {
             title: "De memorando a cartaz",
             level: "pratica",
             prompt:
-              "Mude só o CSS. O título ocupa numa linha só pelo menos 75% da largura da tela, tanto em 360 quanto em 1000 pixels, sem vazar. `.quando` é o segundo maior texto, com pelo menos metade do tamanho do título. A `.nota` continua pequena, até 20 pixels. A página inteira ganha uma cor de fundo forte, que não seja branco, com contraste de 4,5 ou mais em todos os textos.",
+              "Transforme o memorando em cartaz mudando os cinco valores do começo do CSS:\n- O título ocupa, numa linha só, pelo menos 75% da largura da tela, tanto em 360 quanto em 1000 pixels, sem vazar.\n- `.quando` é o segundo maior texto, com pelo menos metade do tamanho do título.\n- A `.nota` continua discreta, de 14 a 20 pixels.\n- A tela inteira ganha uma cor de fundo forte. Forte aqui tem medida: contraste de 1,3 ou mais com o branco. Um creme tem 1,1; um amarelo de cartaz tem 1,5.\n- Todos os textos têm contraste de 4,5 ou mais com o fundo.",
             editable: ["css"],
             starter: { html: SARAU_HTML, css: SARAU_CSS, js: "" },
             solution: {
               html: SARAU_HTML,
-              css: `body {
-  margin: 0;
-  font-family: sans-serif;
-  color: #1c1917;
-  background: #facc15;
-}
-main {
-  padding: 4vw;
-}
-h1 {
-  margin: 0;
-  font-size: 12vw;
-  line-height: 1;
-  white-space: nowrap;
-}
-.quando {
-  margin: 0 0 8vw;
-  font-size: 9vw;
-}
-.nota {
-  max-width: 34ch;
-  font-size: 18px;
-}
-`,
+              css: SARAU_CSS.replace("--letra-do-titulo: 24px", "--letra-do-titulo: 11.5vw")
+                .replace("--letra-da-data: 16px", "--letra-da-data: 9vw")
+                .replace("--letra-da-nota: 16px", "--letra-da-nota: 18px")
+                .replace("--cor-do-fundo: #ffffff", "--cor-do-fundo: #facc15"),
               js: "",
             },
             tests: [
               {
                 name: "em 1000 pixels, o título ocupa 75% da largura em uma linha",
-                hint: "Aumente o `font-size` em `vw` aos poucos e veja até onde ele vai.",
-                check:
-                  "await width(1000); const r = document.createRange(); r.selectNodeContents($('h1')); const b = r.getBoundingClientRect(); const t = parseFloat(css('h1', 'font-size')); return b.width >= 0.75 * innerWidth && b.right <= innerWidth && b.height < 2 * t",
+                hint: "Aumente `--letra-do-titulo` em `vw` aos poucos e veja até onde ele vai.",
+                check: `${TITULO}await width(1000); return titulo()`,
               },
               {
                 name: "em 360 pixels também, sem vazar",
                 hint: "Um tamanho em pixels só acerta em uma largura. Em `vw`, ele acompanha as duas.",
-                check:
-                  "await width(360); const r = document.createRange(); r.selectNodeContents($('h1')); const b = r.getBoundingClientRect(); const t = parseFloat(css('h1', 'font-size')); return b.width >= 0.75 * innerWidth && b.right <= innerWidth && b.height < 2 * t && document.documentElement.scrollWidth <= innerWidth",
+                check: `${TITULO}await width(360); return titulo() && document.documentElement.scrollWidth <= innerWidth`,
               },
               {
-                name: "a data é o segundo maior texto e a nota continua pequena",
-                hint: "`.quando` tem entre metade e o tamanho inteiro do título. `.nota` fica em 20 pixels ou menos.",
+                name: "a data é o segundo maior texto e a nota continua discreta",
+                hint: "`.quando` fica entre metade e o tamanho inteiro do título. `.nota` tem de 14 a 20 pixels.",
                 check:
                   "const t = (s) => parseFloat(css(s, 'font-size')); const ok = () => t('.quando') >= 0.5 * t('h1') && t('.quando') < t('h1') && t('.nota') <= 20 && t('.nota') >= 14 && t('.nota') < t('.quando'); await width(1000); const a = ok(); await width(360); return a && ok()",
               },
               {
-                name: "o fundo tem cor e todos os textos são legíveis",
-                hint: "Ponha a cor no `body` e confira se a cor da letra ainda se destaca.",
+                name: "a tela inteira tem uma cor de fundo forte",
+                hint: "A cor ainda está perto demais do branco, ou não cobre a tela até embaixo.",
                 check:
-                  "const branco = ['rgb(255, 255, 255)', 'rgba(0, 0, 0, 0)']; const fundo = ['html', 'body'].map((s) => css(s, 'background-color')).some((c) => !branco.includes(c)); return fundo && $$('h1, .quando, .nota').every((e) => contrast(e) >= 4.5)",
+                  "await width(1000); const forte = (x, y) => { const e = document.elementFromPoint(x, y); const alvo = !e || (e === document.documentElement && css(e, 'background-color') === 'rgba(0, 0, 0, 0)') ? document.body : e; const i = document.createElement('i'); i.style.color = '#fff'; alvo.append(i); const c = contrast(i); i.remove(); return c >= 1.3; }; return forte(3, 3) && forte(3, innerHeight - 3) && forte(innerWidth - 3, innerHeight - 3)",
+              },
+              {
+                name: "todos os textos são legíveis",
+                hint: "Fundo e letra se escolhem juntos. Se o fundo é escuro, clareie `--cor-da-letra`.",
+                check:
+                  "return $$('h1, .quando, .nota').every((e) => textOf(e) !== '' && contrast(e) >= 4.5)",
               },
             ],
             hints: [
-              "Três regras fazem quase tudo: `background` no `body`, `font-size` no `h1` e no `.quando`.",
+              "Três valores fazem quase tudo: a letra do título, a letra da data e a cor do fundo.",
               "O título tem 14 caracteres. Experimente valores entre 10vw e 13vw.",
-              "`h1 { font-size: 12vw; }`, `.quando { font-size: 9vw; }` e um fundo amarelo `#facc15` com a letra escura que já existe.",
+              "Um caminho: título em `11.5vw`, data em `9vw` e um fundo amarelo, `#facc15`, com a letra escura que já existe.",
             ],
             explain:
               "Nenhuma palavra mudou, e a frase passou de aviso interno a convite. O CSS disse quem deve ler, de que distância e com que urgência. Um cuidado para o trabalho: letra só em `vw` não cresce quando a pessoa aumenta o zoom. Num cartaz de três linhas passa; em texto de leitura, use `rem`.",
@@ -521,7 +777,7 @@ h1 {
         },
         {
           k: "texto",
-          text: "E onde termina a influência e começa a cópia? A lei brasileira de direitos autorais, a Lei 9.610 de 1998, dá uma pista: ideias, sistemas e métodos ficam fora da proteção dela, e a obra pronta fica dentro. O número manda e o texto cabe na margem é um método. A paleta, a ilustração, a foto e o arranjo reconhecível pertencem à peça. Foto, fonte e ícone têm cada um a própria licença, e estar fácil de baixar não é licença.",
+          text: 'E onde termina a influência e começa a cópia? A lei brasileira de direitos autorais, a Lei 9.610 de 1998, dá uma pista: ideias, sistemas e métodos ficam fora da proteção dela, e a obra pronta fica dentro. "O número manda e o texto cabe na margem" descreve um método. A ilustração, a foto e o arranjo que todo mundo reconhece pertencem à peça. Uma cor sozinha em geral é livre; a mesma cor, com o mesmo objeto, no mesmo lugar, já é a peça de novo. Foto, fonte e ícone têm cada um a própria licença, e estar fácil de baixar não é licença.',
         },
         {
           k: "aviso",
@@ -540,13 +796,13 @@ h1 {
               "Você admira o cartaz de um festival: fundo vermelho, um único olho recortado que ocupa quase tudo e as datas espremidas na margem. O autor é um ilustrador conhecido. Agora você vai fazer a página de uma oficina de fotografia. Qual caminho leva a regra e deixa a peça?",
             options: [
               {
-                text: "Fundo vermelho e um olho recortado, mas o olho é desenhado por mim.",
+                text: "Fundo vermelho e um olho recortado que ocupa quase tudo, mas desenhado por mim.",
                 correct: false,
                 feedback:
                   "Refazer à mão não muda o que se reconhece: a cor, o objeto e o arranjo são os do cartaz.",
               },
               {
-                text: "Um objeto só, enorme, e tudo o mais na margem. O objeto passa a ser uma tira de negativos, com a cor da própria oficina.",
+                text: "Um objeto só, enorme, e o resto na margem: uma tira de negativos, na cor da oficina.",
                 correct: true,
                 feedback:
                   "Ficou a regra, que é um método. Objeto, cor e assunto nasceram do seu problema.",
@@ -647,113 +903,58 @@ h1 {
     title: "Três fontes, uma página",
     level: "desafio",
     prompt:
-      "A IA entregou a página da biblioteca com todos os cacoetes. Refaça só com CSS, usando uma regra de cada fonte. Do cartaz: o `.numero` é a imagem da página, com letra pelo menos 5 vezes maior que a da `.nota`. Da tabela de trem: as horas, nos `td`, alinhadas pela direita, com algarismos da mesma largura (`font-variant-numeric: tabular-nums`). Do jornal: a `.nota` em coluna estreita, de 28 a 48 caracteres por linha em tela larga, com entrelinha de 1,4 ou mais e alinhada à esquerda. Nada de degradê nem sombra. Tudo legível, com contraste de 4,5, e cabendo em 320 pixels.",
+      "A IA entregou a página da biblioteca com todos os cacoetes. Refaça só com CSS, usando uma regra de cada fonte. Os valores estão no começo do arquivo, e o que a IA colou está marcado num comentário:\n- Do cartaz: o `.numero` é a imagem da página, com letra pelo menos 5 vezes maior que a da `.nota`, sem encostar nos outros textos.\n- Da tabela de trem: as horas, nos `td`, ficam alinhadas pela direita e com algarismos da mesma largura (`font-variant-numeric: tabular-nums`).\n- Do jornal: a `.nota` fica numa coluna estreita, com linhas de 28 a 48 caracteres em tela larga, entrelinha de 1,4 ou mais e alinhada à esquerda.\n- Nenhum degradê e nenhuma sombra.\n- Todo texto tem contraste de 4,5 ou mais, e a página cabe em 320 pixels.",
     editable: ["css"],
-    starter: {
-      html: BIBLIOTECA_HTML,
-      css: `body {
-  margin: 0;
-  padding: 16px;
-  font-family: sans-serif;
-  text-align: center;
-  color: #ffffff;
-  background: linear-gradient(135deg, #a855f7, #ec4899);
-}
-.hoje,
-.horario,
-.nota {
-  max-width: 640px;
-  margin: 16px auto;
-  padding: 24px;
-  border-radius: 24px;
-  background: #ffffff33;
-  box-shadow: 0 8px 32px #00000033;
-}
-.numero {
-  font-size: 20px;
-}
-`,
-      js: "",
-    },
+    starter: { html: BIBLIOTECA_HTML, css: BIBLIOTECA_CSS, js: "" },
     solution: {
       html: BIBLIOTECA_HTML,
-      css: `body {
-  margin: 0;
-  padding: 24px;
-  font-family: Georgia, serif;
-  font-size: 18px;
-  line-height: 1.5;
-  color: #1c1917;
-  background: #f5f0e6;
-}
-h1 {
-  margin: 0;
-  font-size: 18px;
-}
-
-/* do cartaz: um dado manda */
-.hoje {
-  margin: 0 0 32px;
-}
-.numero {
-  display: block;
-  font-size: clamp(140px, 44vw, 300px);
-  line-height: 0.9;
-  color: #9f1d20;
-}
-
-/* da tabela de trem: números em coluna */
-.horario {
-  border-collapse: collapse;
-  font-variant-numeric: tabular-nums;
-}
-caption {
-  padding-bottom: 8px;
-  font-weight: bold;
-  text-align: left;
-}
-tr {
-  border-top: 1px solid #a8a29e;
-}
-th {
-  padding: 8px 24px 8px 0;
-  font-weight: normal;
-  text-align: left;
-}
-td {
-  padding: 8px 0 8px 24px;
-  text-align: right;
-}
-
-/* do jornal: coluna estreita */
-.nota {
-  max-width: 34ch;
-  margin: 32px 0 0;
-}
-`,
+      css: BIBLIOTECA_CSS.replace(
+        "--letra-do-numero: 20px",
+        "--letra-do-numero: clamp(140px, 44vw, 280px)",
+      )
+        .replace("--largura-da-nota: 100ch", "--largura-da-nota: 32ch")
+        .replace("--entrelinha-da-nota: 1.2", "--entrelinha-da-nota: 1.5")
+        .replace("--alinhamento-da-nota: center", "--alinhamento-da-nota: left")
+        .replace("--alinhamento-das-horas: center", "--alinhamento-das-horas: right")
+        .replace("--cor-da-letra: #ffffff", "--cor-da-letra: #1c1917")
+        .replace("--cor-do-numero: #ffffff", "--cor-do-numero: #a31515")
+        .replace("--cor-do-fundo: #ec4899", "--cor-do-fundo: #eceadf")
+        .replace(
+          "/* o que a IA colou por cima */\nbody {\n  background-image: linear-gradient(135deg, #a855f7, #ec4899);\n}\n.hoje,\n.horario,\n.nota {\n  padding: 1.5rem;\n  border-radius: 24px;\n  background: #ffffff33;\n  box-shadow: 0 8px 32px #00000033;\n}\n\n",
+          "",
+        )
+        .replace(
+          "/* font-variant-numeric: tabular-nums; */",
+          "font-variant-numeric: tabular-nums;",
+        ),
       js: "",
     },
     tests: [
       {
         name: "do cartaz: o número é a maior coisa da página, 5 vezes a nota",
-        hint: "Com a nota em 18 pixels, o número precisa de pelo menos 90. Ninguém mais pode passar dele.",
+        hint: "A nota tem 18 pixels, então o número precisa de pelo menos 90.",
         check:
-          "const t = (e) => parseFloat(css(e, 'font-size')); return t('.nota') >= 14 && t('.numero') >= 5 * t('.nota') - 0.5 && $$('h1, .hoje, caption, th, td, .nota').every((e) => t(e) < t('.numero'))",
+          "const t = (e) => parseFloat(css(e, 'font-size')); return textOf('.numero') === '20h' && t('.nota') >= 14 && t('.numero') >= 5 * t('.nota') - 0.5 && $$('h1, .hoje, caption, th, td, .nota').every((e) => t(e) < t('.numero'))",
+      },
+      {
+        name: "do cartaz: o número não encosta nos outros textos",
+        hint: "Olhe em cima e embaixo do número. Uma entrelinha muito baixa ou uma margem negativa faz ele invadir a tabela.",
+        check: `${NUMERO_LIVRE}await width(1200); const a = livre(); await width(320); return a && livre()`,
       },
       {
         name: "da tabela de trem: horas alinhadas pela direita, algarismos de mesma largura",
-        hint: "Uma regra para `td` com `text-align` e, na tabela, `font-variant-numeric`.",
+        hint: "São dois lugares: `--alinhamento-das-horas` e a linha comentada dentro de `.horario`.",
         check:
           "return $$('td').every((e) => ['right', 'end'].includes(css(e, 'text-align')) && css(e, 'font-variant-numeric').includes('tabular-nums'))",
       },
       {
-        name: "do jornal: a nota tem de 28 a 48 caracteres por linha, à esquerda e com respiro",
-        hint: "`max-width` em `ch` na `.nota`. Conte também o `padding`, se ele ainda existir, e o alinhamento que vem do `body`.",
-        check: `${PRIMEIRA_LINHA} await width(1200); const n = linha('.nota'); const alto = parseFloat(css('.nota', 'line-height')) / parseFloat(css('.nota', 'font-size')); return n >= 28 && n <= 48 && alto >= 1.39 && ['left', 'start'].includes(css('.nota', 'text-align'))`,
+        name: "do jornal: linhas de 28 a 48 caracteres, à esquerda e com respiro",
+        hint: "Mude a largura da nota e conte uma linha do meio. Depois olhe a entrelinha e o alinhamento.",
+        check: `${LINHA}await width(1200); const n = linha('.nota'); const alto = parseFloat(css('.nota', 'line-height')) / parseFloat(css('.nota', 'font-size')); return n >= 28 && n <= 48 && alto >= 1.39 && ['left', 'start'].includes(css('.nota', 'text-align'))`,
       },
       {
         name: "nenhum degradê e nenhuma sombra",
-        hint: "Um está no `body`, a outra está na regra dos três blocos.",
+        hint: "Os dois estão no trecho marcado como colado pela IA.",
         check:
           "return [document.documentElement, ...$$('body, body *')].filter((e) => !['SCRIPT', 'STYLE'].includes(e.tagName)).every((e) => !css(e, 'background-image').includes('gradient') && css(e, 'box-shadow') === 'none' && css(e, 'text-shadow') === 'none')",
       },
@@ -765,15 +966,14 @@ td {
       },
       {
         name: "cabe em 320 pixels",
-        hint: "O número pode crescer com a tela. `clamp()` ou `vw` ajudam, e o espaço dentro da tabela também conta.",
-        check:
-          "await width(320); return document.documentElement.scrollWidth <= innerWidth && box('.numero').right <= innerWidth",
+        hint: "O número pode crescer com a tela: `40vw` é 40% da largura dela.",
+        check: "await width(320); return document.documentElement.scrollWidth <= innerWidth",
       },
     ],
     hints: [
-      "Comece apagando: o fundo do `body` e a regra que transforma os três blocos em cartão. Depois aplique uma fonte por vez.",
-      "Do cartaz: `.numero { display: block; font-size: 140px; line-height: 0.9; }`. Do jornal: `.nota { max-width: 34ch; line-height: 1.5; }`.",
-      "Da tabela: `.horario { font-variant-numeric: tabular-nums; }`, `td { text-align: right; padding-left: 24px; }` e `th { text-align: left; }`.",
+      "Comece apagando o trecho que a IA colou. Depois aplique uma fonte por vez, na ordem do enunciado.",
+      "Para o número, `clamp(140px, 44vw, 280px)` quer dizer: 44% da tela, nunca menos que 140 nem mais que 280 pixels.",
+      "Para a nota, `32ch`, `1.5` e `left`. Para as horas, `right`, e tire o `tabular-nums` de dentro do comentário.",
     ],
     explain:
       "A página responde à pergunta de quem está na rua antes de a pessoa ler uma frase, e nenhum dos três autores reconheceria a própria peça ali. Agora escreva o parágrafo que falta: o que veio de onde e o que você se recusou a copiar. Com ele, dá para defender cada escolha. Sem ele, sobra só gosto.",
