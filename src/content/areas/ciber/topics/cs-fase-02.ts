@@ -29,7 +29,7 @@ export const CS_FASE_02: Topic[] = [
       },
       {
         id: "cs-criptografia-aplicada--assimetrica-e-assinatura",
-        text: "Chave pública: troca de chaves (X25519), assinatura (Ed25519, ECDSA, RSA-PSS). Cifrar esconde; assinar prova origem e integridade. Qual chave faz o quê em cada caso",
+        text: "Chave pública: troca de chaves (X25519, e a híbrida X25519MLKEM768 no TLS 1.3 atual), assinatura (Ed25519, ECDSA, RSA-PSS). Cifrar esconde; assinar prova origem e integridade. Qual chave faz o quê em cada caso",
       },
       {
         id: "cs-criptografia-aplicada--tls-e-certificados",
