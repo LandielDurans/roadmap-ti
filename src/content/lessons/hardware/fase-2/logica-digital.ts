@@ -110,19 +110,15 @@ export const lesson: Lesson = {
           k: "codigo",
           lang: "texto",
           title: "Mapa do segmento e",
-          code: `        CD=00   CD=01   CD=11   CD=10
-AB=00     1       0       0       1
-AB=01     0       0       0       1
-AB=11     X       X       X       X
-AB=10     1       0       X       X`,
-          notes: [
-            { from: 2, to: 5, text: "A coluna 10 inteira pode ser 1: vira C e não D." },
-            { from: 5, text: "Com a linha AB=00, os quatro cantos se tocam: viram não B e não D." },
-          ],
+          code: `   CD  00  01  11  10
+AB=00   1   0   0   1
+AB=01   0   0   0   1
+AB=11   X   X   X   X
+AB=10   1   0   X   X`,
         },
         {
           k: "texto",
-          text: "Sobra `e = !D & (C | !B)`: uma porta E, uma OU e dois inversores, no lugar de quatro termos com quatro variáveis cada. A outra ferramenta é De Morgan: negar um E é o OU das negações, `!(A & B) = !A | !B`. Por isso só com NAND, ou só com NOR, se monta qualquer circuito.",
+          text: "A coluna 10 inteira pode ser 1 e vira C e não D. Os quatro cantos se tocam e viram não B e não D. Sobra `e = !D & (C | !B)`: uma porta E, uma OU e dois inversores, no lugar de quatro termos com quatro variáveis cada. A outra ferramenta é De Morgan: negar um E é o OU das negações, `!(A & B) = !A | !B`. Por isso só com NAND, ou só com NOR, se monta qualquer circuito.",
         },
         {
           k: "exercicio",
