@@ -1,16 +1,6 @@
 // Análise de fluxo (JLS 14.22, 16 e 11.2), na ordem do `javac`: alcançabilidade, atribuição
 // definitiva, exceções verificadas e captura de variáveis.
-import type {
-  Block,
-  ClassDecl,
-  Expr,
-  Lambda,
-  MethodDecl,
-  Pattern,
-  Stmt,
-  SwitchE,
-  Try,
-} from "./ast";
+import type { ClassDecl, Expr, Lambda, MethodDecl, Pattern, Stmt, SwitchE, Try } from "./ast";
 import { F } from "./ast";
 import type { Log, Source } from "./source";
 import {
@@ -374,16 +364,17 @@ class Alive {
             "initializer must be able to complete normally",
             "o bloco de inicialização precisa chegar ao fim.",
           );
-      } else if (m.body && m.sym) {
-        const a = inner.stat(m.body, true);
-        if (a && m.sym.ret !== VOID)
-          inner.err(
-            m.body.end - 1,
-            "missing return statement",
-            `o método \`${m.name}\` promete devolver um \`${show(m.sym.ret)}\`, mas existe um caminho que chega ao fim sem \`return\`. Confira o que acontece quando nenhum \`if\` é verdadeiro.`,
-          );
-      }
+      } else inner.method(m);
     }
+  }
+  method(m: MethodDecl): void {
+    if (!m.body || !m.sym) return;
+    if (this.stat(m.body, true) && m.sym.ret !== VOID)
+      this.err(
+        m.body.end - 1,
+        "missing return statement",
+        `o método \`${m.name}\` promete devolver um \`${show(m.sym.ret)}\`, mas existe um caminho que chega ao fim sem \`return\`. Confira o que acontece quando nenhum \`if\` é verdadeiro.`,
+      );
   }
 }
 export function canComplete(s: Stmt): boolean {
@@ -1090,8 +1081,7 @@ class Assign {
           );
       }
     for (const m of d.members) {
-      if (m.k !== "MethodDecl" || !m.body || !m.sym) continue;
-      this.method(m, m.sym, m.body, inst, afterInit, d);
+      if (m.k === "MethodDecl") this.method(m, inst, afterInit, d.kind === "record");
     }
     for (const m of d.members)
       if (m.k === "ClassDecl") {
@@ -1118,21 +1108,21 @@ class Assign {
     );
     this.st = { ...this.st, i: this.st.i | b };
   }
-  private method(
+  method(
     m: MethodDecl,
-    sym: MethodSym,
-    body: Block,
-    inst: readonly VarSym[],
-    afterInit: St,
-    d: ClassDecl,
+    inst: readonly VarSym[] = [],
+    afterInit: St = { i: 0n, u: 0n },
+    inRecord = false,
   ): void {
+    const { sym, body } = m;
+    if (!sym || !body) return;
     const first = body.body[0];
     const chained =
       first?.k === "ExprStmt" && first.e.k === "Call" && !first.e.obj && first.e.name === "this";
     const asCtor = sym.isCtor && !chained;
     const bits = this.allBits(inst);
     this.st = asCtor ? afterInit : { i: afterInit.i | bits, u: afterInit.u & ~bits };
-    if (d.kind === "record" && sym.isCtor && !m.compact && !chained)
+    if (inRecord && sym.isCtor && !m.compact && !chained)
       for (const f of inst) {
         this.blanks.add(f);
         this.declare(f, false);
@@ -1374,16 +1364,19 @@ class Exceptions {
         "campo",
       );
     for (const m of d.members) {
-      if (m.k === "MethodDecl" && m.body && m.sym) {
-        const body = m.body;
-        this.report(
-          this.collect(() => this.visit(body)),
-          m.sym.throws,
-          "metodo",
-        );
-      } else if (m.k === "ClassDecl") this.cls(m);
+      if (m.k === "MethodDecl") this.method(m);
+      else if (m.k === "ClassDecl") this.cls(m);
     }
     this.src = save;
+  }
+  method(m: MethodDecl): void {
+    const { body, sym } = m;
+    if (!body || !sym) return;
+    this.report(
+      this.collect(() => this.visit(body)),
+      sym.throws,
+      "metodo",
+    );
   }
 }
 function findClose(c: ClassSym): MethodSym | null {
@@ -1404,17 +1397,25 @@ function findClose(c: ClassSym): MethodSym | null {
   return null;
 }
 
+type Captures = readonly { sym: VarSym; pos: number; inner: boolean }[];
 /** Roda as quatro análises numa classe de topo. */
-export function flowClass(
-  d: ClassDecl,
+export function flowClass(d: ClassDecl, log: Log, src: Source, captures: Captures): void {
+  flow(log, src, captures, (x) => x.cls(d));
+}
+/** As mesmas análises num método avulso, como o que guarda a expressão de um teste. */
+export function flowMethod(m: MethodDecl, log: Log, src: Source, captures: Captures): void {
+  flow(log, src, captures, (x) => x.method(m));
+}
+function flow(
   log: Log,
   src: Source,
-  captures: readonly { sym: VarSym; pos: number; inner: boolean }[],
+  captures: Captures,
+  visit: (x: Alive | Assign | Exceptions) => void,
 ): void {
-  new Alive(log, src).cls(d);
-  new Assign(log, src).cls(d);
+  visit(new Alive(log, src));
+  visit(new Assign(log, src));
   const n = log.diags.length;
-  new Exceptions(log, src).cls(d);
+  visit(new Exceptions(log, src));
   // O `javac` confere as referências a método antes das outras exceções.
   const refs = log.diags.slice(n).filter((x) => x.original.startsWith("incompatible thrown"));
   if (refs.length > 0) log.diags.splice(n, log.diags.length, ...refs);
