@@ -71,6 +71,7 @@ netplan.io|1.0-2ubuntu1|net|352|Declarative network configuration for various ba
 ufw|0.36.2-6|admin|868|program for managing a Netfilter firewall||ufw
 iptables|1.8.10-3ubuntu2|net|2438|administration tools for packet filtering and NAT||ip6tables iptables iptables-restore iptables-save
 nftables|1.0.9-1build1|net|177|Program to control packet filtering rules by Netfilter project||nft
+ca-certificates|20240203|misc|381|Common CA certificates||update-ca-certificates
 curl|8.5.0-2ubuntu10|web|534|command line tool for transferring data with URL syntax|curl
 wget|1.21.4-1ubuntu4|web|1023|retrieves files from the web|wget
 openssh-client|1:9.6p1-3ubuntu13|net|4308|secure shell (SSH) client, for secure access to remote machines|scp sftp ssh ssh-add ssh-agent ssh-copy-id ssh-keygen ssh-keyscan

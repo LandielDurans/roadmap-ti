@@ -8,8 +8,12 @@ import { find, xargs } from "./find";
 import { grep } from "./grep";
 import { lab } from "./lab";
 import { MISC } from "./misc";
+import { NETWORK } from "./network";
 import { PERMS } from "./perms";
+import { PROCS } from "./procs";
+import { REMOTE_TOOLS } from "./remote";
 import { sed } from "./sed";
+import { SERVICES } from "./services";
 import { TEXT } from "./text";
 import { USERS } from "./users";
 
@@ -20,6 +24,10 @@ export const COMMANDS: Record<string, CommandFn> = {
   ...ARCHIVE,
   ...MISC,
   ...USERS,
+  ...PROCS,
+  ...SERVICES,
+  ...NETWORK,
+  ...REMOTE_TOOLS,
   grep,
   egrep: grep,
   fgrep: grep,

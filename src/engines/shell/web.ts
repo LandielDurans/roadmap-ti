@@ -1,6 +1,7 @@
 // Rede vista daqui de dentro: nomes, portas e respostas HTTP. Nada sai do navegador.
 import { Files } from "./fs";
 import type { Kernel } from "./kernel";
+import { type Cert, readCert } from "./keys";
 import {
   httpDate,
   type Nginx,
@@ -11,6 +12,7 @@ import {
   type Res,
   serve,
 } from "./nginx";
+import { strftime } from "./time";
 
 /** Nomes que existem fora da máquina, com endereços reservados para documentação. */
 export const DNS: Record<
@@ -162,6 +164,25 @@ export function httpPorts(files: Files): { proto: "tcp"; port: number; address: 
     throw e;
   }
 }
+/** Há TLS nesta porta? Com o certificado do `server` que atende este nome. */
+export function tlsAt(
+  k: Kernel,
+  ip: string,
+  port: number,
+  host: string,
+): { cert?: Cert } | undefined {
+  if (!isLocal(k, ip)) return port === 443 ? {} : undefined;
+  if (k.sys.ports.find((p) => p.port === port && p.proto === "tcp")?.process !== "nginx")
+    return undefined;
+  const on = (running.get(k)?.servers ?? []).filter((s) =>
+    s.listens.some((l) => l.port === port && l.ssl),
+  );
+  const s = on.find((x) => x.names.includes(host)) ?? on[0];
+  if (!s) return undefined;
+  const path = [...s.outer, ...s.dirs].filter((d) => d.name === "ssl_certificate").pop()?.args[0];
+  const text = path && root(k).look(path.startsWith("/") ? path : `/etc/nginx/${path}`)?.data;
+  return { cert: text ? readCert(text) : undefined };
+}
 export function loadNginx(k: Kernel) {
   try {
     running.set(k, nginxConfig(root(k)));
@@ -225,6 +246,15 @@ export function http(k: Kernel, ip: string, r: Req, depth = 0): Res | undefined 
         ? proc.cwd
         : undefined;
   const path = decodeURIComponent(r.path.split("?")[0] as string);
+  const python = proc?.argv.includes("http.server") ? proc : undefined;
+  const note = (status: number) => {
+    if (python)
+      k.write(
+        python,
+        2,
+        `${r.from} - - [${strftime("%d/%b/%Y %H:%M:%S", k.now)}] "${r.method} ${r.path} HTTP/1.1" ${status} -\n`,
+      );
+  };
   if (site) {
     for (const f of [
       path,
@@ -232,16 +262,30 @@ export function http(k: Kernel, ip: string, r: Req, depth = 0): Res | undefined 
       `${path.replace(/\/$/, "")}.json`,
     ]) {
       const n = all.look(site + f);
-      if (n?.kind === "f")
-        return plain(
-          n.data,
-          f.endsWith(".json") || /^\s*[[{]/.test(n.data)
-            ? "application/json"
-            : /<html|<!doctype/i.test(n.data)
-              ? "text/html"
-              : "text/plain",
-        );
+      if (n?.kind !== "f") continue;
+      note(200);
+      return plain(
+        n.data,
+        f.endsWith(".json") || /^\s*[[{]/.test(n.data)
+          ? "application/json"
+          : /<html|<!doctype/i.test(n.data)
+            ? "text/html"
+            : "text/plain",
+      );
     }
+    if (python && all.isDir(site + path)) {
+      note(200);
+      const title = `Directory listing for ${path}`;
+      const items = all
+        .readdir(site + path)
+        .map((f) => f + (all.isDir(`${site}${path}/${f}`) ? "/" : ""))
+        .map((f) => `<li><a href="${f}">${f}</a></li>\n`);
+      return plain(
+        `<!DOCTYPE HTML>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n<title>${title}</title>\n</head>\n<body>\n<h1>${title}</h1>\n<hr>\n<ul>\n${items.join("")}</ul>\n<hr>\n</body>\n</html>\n`,
+        "text/html; charset=utf-8",
+      );
+    }
+    note(404);
     return plain("Not Found\n", "text/plain", 404);
   }
   if (/sshd|postgres|mysql|redis/.test(port?.process ?? "")) return undefined;
