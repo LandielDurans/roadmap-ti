@@ -348,26 +348,46 @@ export function gradeFindLine(e: FindLineExercise, answer: readonly number[]): G
   );
 }
 
-/** Regras de estrutura, na ordem do exercício: true = cumprida. */
+type TextRule = TextExercise["rules"][number];
+
+/** O tamanho pedido é o único ponto que a plataforma confere sem risco de se enganar. */
+export const fitsSize = (text: string, r: TextRule): boolean =>
+  text.trim().length >= (r.minChars ?? 0) &&
+  text.length <= (r.maxChars ?? Number.POSITIVE_INFINITY);
+
+/** Regras de estrutura, na ordem do exercício: true = encontrada no texto. */
 export function checkRules(text: string, rules: TextExercise["rules"]): boolean[] {
   return rules.map(
     (r) =>
       (r.must ?? []).every((re) => new RegExp(re, "imu").test(text)) &&
       !(r.mustNot ?? []).some((re) => new RegExp(re, "imu").test(text)) &&
-      text.trim().length >= (r.minChars ?? 0) &&
-      text.length <= (r.maxChars ?? Number.POSITIVE_INFINITY),
+      fitsSize(text, r),
   );
 }
 
-/** `answer`: o texto livre. Confere só a estrutura. */
-export function gradeText(e: TextExercise, answer: string): Grade {
-  if (answer.trim() === "") return incomplete("Escreva o seu texto.");
-  const marks = checkRules(answer, e.rules);
-  const first = e.rules[marks.indexOf(false)];
+export interface TextAnswer {
+  text: string;
+  /**
+   * Regras que a pessoa confirmou por conta própria. A busca é por palavras, e quem escreveu certo de
+   * outro jeito não pode ficar preso.
+   */
+  own: readonly number[];
+}
+
+/** Confere só a estrutura. Regra confirmada pela pessoa vale, menos a de tamanho. */
+export function gradeText(e: TextExercise, { text, own }: TextAnswer): Grade {
+  if (text.trim() === "" || text.trim() === e.starter.trim())
+    return incomplete("Escreva o seu texto.");
+  const marks = checkRules(text, e.rules).map(
+    (ok, i) => ok || (own.includes(i) && fitsSize(text, e.rules[i] as TextRule)),
+  );
+  const missing = e.rules.filter((_, i) => !marks[i]);
+  const [first] = missing;
   if (!first) return right(marks);
-  const bad = marks.filter((ok) => !ok).length;
   return wrong(
-    bad === 1 ? first.fix : `Faltam ${bad} pontos. Comece por este: ${first.fix}`,
+    missing.length === 1
+      ? `Não achei um ponto: ${first.fix}`
+      : `Não achei ${missing.length} pontos. Comece por este: ${first.fix}`,
     marks,
   );
 }
