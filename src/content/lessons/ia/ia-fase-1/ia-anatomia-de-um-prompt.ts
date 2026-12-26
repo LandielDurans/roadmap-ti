@@ -41,7 +41,7 @@ export const lesson: Lesson = {
         },
         {
           k: "texto",
-          text: "Depois vem o contexto que está só na sua cabeça: a situação, o público, o que já foi tentado, a sigla que a sua equipe inventou. Ele é difícil de enxergar justamente porque você já sabe. Para achar o que falta, entregue o pedido a um colega que não conhece o caso e fique calado. Cada pergunta dele é uma frase que faltou. A documentação do Claude sugere o mesmo teste: se o colega ficaria confuso, o modelo também fica.",
+          text: "Depois vem o contexto que está só na sua cabeça: a situação, o público, o que já foi tentado, a sigla que a sua equipe inventou. Ele é difícil de enxergar justamente porque você já sabe. Para achar o que falta, entregue o pedido a um colega que não conhece o caso e não explique nada. Cada pergunta dele é uma frase que faltou. A documentação do Claude sugere o mesmo teste: se o colega ficaria confuso, o modelo também fica.",
         },
         {
           k: "exercicio",
@@ -306,7 +306,7 @@ print(pendencias("Economizem água nos próximos dias."))
         {
           k: "codigo",
           lang: "texto",
-          title: "O mesmo pedido, com as decisões tomadas",
+          title: "O pedido com as decisões",
           code: "Reescreva o e-mail abaixo para uma cliente irritada com a entrega atrasada.\nEla já escreveu duas vezes e ninguém respondeu.\nReconheça o erro e não prometa data, porque a transportadora não confirmou.\nOfereça os dois próximos passos que já estão no texto.\nEscreva até 120 palavras, em tom de conversa, sem lista.\nSe faltar alguma informação para responder, me pergunte antes de escrever.",
           notes: [
             {
@@ -450,7 +450,7 @@ print(pendencias("Economizem água nos próximos dias."))
       },
       {
         name: "Explica o motivo de uma restrição",
-        must: ["(porque|\\bpois\\b|já que|por causa d)"],
+        must: ["(porque|\\bpois\\b|já que|por causa d|por isso|então)"],
         fix: "Escolha uma restrição e escreva o porquê dela.",
       },
       {
