@@ -95,14 +95,14 @@ print(indice.get("conserto"))`,
         },
         {
           k: "texto",
-          text: "São três armadilhas em seis linhas. O hífen virou sinal de menos: o trecho tem `-107`, a pergunta tem `107`, e as duas não se encontram. O acento ficou no radical, então quem digita `maquina` não acha `máquina`; a extensão `unaccent` resolve. E o plural de `manutenção` ganhou um radical diferente do singular. Nenhuma delas gera erro. Você só descobre olhando o que o banco guardou.",
+          text: "São três armadilhas em seis linhas. O hífen virou sinal de menos. Quem digita `AL-107` acha, porque a pergunta sofre o mesmo estrago e também vira `-107`. Quem digita `AL 107` ou `AL107` não acha nada. O acento ficou no radical, então quem digita `maquina` não acha `máquina`; a extensão `unaccent` resolve. E o plural de `manutenção` ganhou um radical diferente do singular. Nenhuma delas gera erro. Você só descobre olhando o que o banco guardou.",
         },
         {
           k: "comparacao",
           left: {
             title: "Consertar um lado só",
             verdict: "evite",
-            text: "O acervo passa a guardar `al107`. A pergunta continua chegando como `AL-107` e é cortada em `al` e `107`. A busca volta vazia, agora por outro motivo.",
+            text: "O acervo passa a guardar `al107`. A pergunta `AL-107` continua virando `al` e `-107`. Era a única grafia que funcionava, e agora ela também volta vazia.",
           },
           right: {
             title: "Uma função, dois usos",
@@ -119,7 +119,7 @@ print(indice.get("conserto"))`,
             level: "pratica",
             title: "A análise do manual",
             prompt:
-              'Complete `analisar(texto)`, que devolve a lista de termos. As regras: minúsculas e sem acento; código com prefixo conhecido (`al`, `nr` ou `ts`), seguido ou não de um hífen ou espaço e depois números, vira um termo só (`AL-107`, `al 107` e `AL107` viram `al107`); ponto entre algarismos fica, como em `f41.1`; as palavras de `VAZIAS` saem. Já existem `sem_acento(texto)`, a tupla `PREFIXOS = ("al", "nr", "ts")` e o conjunto `VAZIAS`.',
+              'Complete `analisar(texto)`, que devolve a lista de termos:\n- Tudo em minúsculas e sem acento.\n- Código é um prefixo conhecido (`al`, `nr` ou `ts`) e um número, com hífen, espaço ou nada no meio. Ele vira um termo só: `AL-107`, `al 107` e `AL107` viram `al107`.\n- Ponto entre algarismos fica, como em `f41.1`.\n- As palavras de `VAZIAS` saem.\nJá existem `sem_acento(texto)`, a tupla `PREFIXOS = ("al", "nr", "ts")` e o conjunto `VAZIAS`.',
             setup: `import unicodedata
 
 PREFIXOS = ("al", "nr", "ts")
@@ -343,7 +343,7 @@ print(pontuar(["al107"], LONGO, ACERVO))
               "O analisador padrão não é o de português: configure",
             ],
             [
-              "SQLite com FTS5",
+              "SQLite com FTS5, o módulo de busca por palavra",
               "`bm25()`, com `k1` e `b` fixos em 1,2 e 0,75",
               "A nota vem negativa: menor é melhor",
             ],
@@ -521,6 +521,158 @@ for consulta in ['"AL-107"', "maquina", "manutenção", "AL-107"]:
         {
           k: "exercicio",
           exercise: {
+            id: "fundir-e-comparar",
+            kind: "codigo",
+            runtime: "python",
+            level: "pratica",
+            title: "A busca híbrida e a prova de que ela vale",
+            prompt:
+              "Escreva duas funções:\n- `fundir(listas, k=60)` recebe várias listas de ids e devolve uma só, pelo RRF com posições a partir de 1. Empate sai em ordem alfabética. Se um id se repete na mesma lista, vale só a primeira posição dele.\n- `comparar(testes, buscas, n)` recebe as perguntas, cada uma com `pergunta`, `tipo` e `certo`, e um dicionário de nome para função de busca. Devolva um dicionário com uma chave por tipo, mais a chave `todos`. O valor de cada chave é outro dicionário, do nome da busca para a fração de acertos dela. Acertar é ter o id `certo` entre os `n` primeiros.\nAs funções `lexical` e `vetorial` já existem e devolvem resultados gravados de oito perguntas, que estão em `TESTES`.",
+            setup: `GRAVADO = {
+    "alarme AL-107": (["al-107", "al-110", "sensores"], ["sensores", "al-110", "partida", "al-107"]),
+    "norma NR-12": (["nr-12"], ["epi", "nr-10", "treinamento", "nr-12"]),
+    "troca da peça 7731": (["peca-7731"], ["peca-7713", "estoque", "peca-7731"]),
+    "o que significa AL-110": (["al-110", "al-107"], ["al-107", "sensores", "partida"]),
+    "a máquina não liga": ([], ["partida", "emergencia", "al-107"]),
+    "como deixar a prensa limpa": (["prensa", "descarte"], ["limpeza", "lubrificacao", "descarte"]),
+    "onde jogo o óleo velho": (["lubrificacao", "descarte"], ["descarte", "lubrificacao", "limpeza"]),
+    "de quanto em quanto tempo reviso": (["tempo-de-ciclo", "geral", "emergencia"], ["emergencia", "tempo-de-ciclo", "rotina"]),
+}
+CERTOS = ["al-107", "nr-12", "peca-7731", "al-110", "partida", "limpeza", "descarte", "rotina"]
+TESTES = [
+    {"pergunta": p, "tipo": "código" if i < 4 else "comum", "certo": c}
+    for i, (p, c) in enumerate(zip(GRAVADO, CERTOS))
+]
+
+
+def lexical(pergunta):
+    return list(GRAVADO[pergunta][0])
+
+
+def vetorial(pergunta):
+    return list(GRAVADO[pergunta][1])
+
+
+def fixa(*ids):
+    return lambda pergunta: list(ids)
+
+
+def caso(tipo, certo):
+    return {"pergunta": "x", "tipo": tipo, "certo": certo}
+`,
+            starter: `def fundir(listas, k=60):
+    # junta as listas uma atrás da outra: ainda não é fusão
+    return [id for lista in listas for id in lista]
+
+
+def comparar(testes, buscas, n):
+    return {"todos": {nome: 0.0 for nome in buscas}}
+
+
+def hibrida(pergunta):
+    return fundir([lexical(pergunta), vetorial(pergunta)])
+
+
+buscas = {"lexical": lexical, "vetorial": vetorial, "hibrida": hibrida}
+for tipo, linha in comparar(TESTES, buscas, 3).items():
+    print(tipo, linha)
+`,
+            solution: `def fundir(listas, k=60):
+    pontos = {}
+    for lista in listas:
+        vistos = set()
+        for posicao, id in enumerate(lista, start=1):
+            if id not in vistos:
+                vistos.add(id)
+                pontos[id] = pontos.get(id, 0) + 1 / (k + posicao)
+    return sorted(pontos, key=lambda id: (-pontos[id], id))
+
+
+def comparar(testes, buscas, n):
+    acertos = {}
+    for teste in testes:
+        for nome, buscar in buscas.items():
+            acertou = teste["certo"] in buscar(teste["pergunta"])[:n]
+            for grupo in (teste["tipo"], "todos"):
+                acertos.setdefault(grupo, {}).setdefault(nome, []).append(acertou)
+    return {
+        grupo: {nome: sum(lista) / len(lista) for nome, lista in linha.items()}
+        for grupo, linha in acertos.items()
+    }
+
+
+def hibrida(pergunta):
+    return fundir([lexical(pergunta), vetorial(pergunta)])
+
+
+buscas = {"lexical": lexical, "vetorial": vetorial, "hibrida": hibrida}
+for tipo, linha in comparar(TESTES, buscas, 3).items():
+    print(tipo, linha)
+`,
+            tests: [
+              {
+                name: "estar nas duas listas vale mais que liderar uma",
+                hint: "Some `1 / (k + posição)` para cada lista em que o id aparece, com a posição começando em 1.",
+                expr: 'fundir([["painel", "bomba", "valvula"], ["bomba", "valvula", "filtro"]])',
+                expect: "['bomba', 'valvula', 'painel', 'filtro']",
+              },
+              {
+                name: "empate sai em ordem alfabética",
+                expr: 'fundir([["z"], ["a"]])',
+                expect: "['a', 'z']",
+              },
+              {
+                name: "id repetido na mesma lista conta uma vez só",
+                hint: "Dois pedaços do mesmo documento não podem somar pontos. Guarde os ids já vistos em cada lista.",
+                expr: '[fundir([["manual", "peca", "peca"], ["rotina", "manual"]]), fundir([["a", "b", "c", "a"]])]',
+                expect: "[['manual', 'rotina', 'peca'], ['a', 'b', 'c']]",
+              },
+              {
+                name: "uma busca sem resultado não atrapalha a outra",
+                expr: '[fundir([[], ["b", "a"]]), fundir([])]',
+                expect: "[['b', 'a'], []]",
+              },
+              {
+                name: "o `k` muda quem ganha",
+                hint: "Use o `k` recebido, não 60 fixo, e conte as posições a partir de 1.",
+                expr: '[fundir([["so", "p", "ab"], ["q", "r", "ab"]], k=k)[0] for k in (60, 1.5, 0.5)]',
+                expect: "['ab', 'ab', 'q']",
+              },
+              {
+                name: "a híbrida acha os códigos que a vetorial perde",
+                hint: "Compare o `certo` com os `n` primeiros, não com a lista inteira.",
+                expr: '[comparar(TESTES, buscas, 3)["código"][b] for b in ("lexical", "vetorial", "hibrida")]',
+                expect: "[1.0, 0.25, 1.0]",
+              },
+              {
+                name: "e perde uma das perguntas comuns, que o total esconde",
+                expr: '[comparar(TESTES, buscas, 3)[t][b] for t in ("comum", "todos") for b in ("vetorial", "hibrida")]',
+                expect: "[1.0, 0.75, 0.625, 0.875]",
+              },
+              {
+                name: "cada tipo divide pelo próprio total",
+                hint: "Se há três perguntas de um tipo e uma do outro, o divisor não é quatro para os dois.",
+                expr: 'sorted((t, l["b"]) for t, l in comparar([caso("nome", "a"), caso("nome", "x"), caso("sigla", "a")], {"b": fixa("a", "c")}, 1).items() if t != "todos")',
+                expect: "[('nome', 0.5), ('sigla', 1.0)]",
+              },
+              {
+                name: "sem perguntas, o resultado é vazio",
+                expr: "comparar([], buscas, 3)",
+                expect: "{}",
+              },
+            ],
+            hints: [
+              "Comece por `fundir` e confira com o exercício da bomba e da válvula. `enumerate(lista, start=1)` dá a posição.",
+              "Em `comparar`, guarde uma lista de verdadeiro ou falso para cada par de tipo e busca. Cada pergunta entra no tipo dela e também em `todos`.",
+              "`acertos.setdefault(grupo, {}).setdefault(nome, []).append(acertou)`, e no fim `sum(lista) / len(lista)`.",
+            ],
+            explain:
+              "A tabela conta a história inteira. No total, a híbrida subiu de 0,625 para 0,875. Nos códigos, foi de 0,25 para 1. E numa pergunta comum ela perdeu: a lexical trouxe trechos que só tinham a palavra `tempo`, dois deles também estavam na vetorial, e o trecho certo saiu dos três primeiros. No seu projeto, troque as duas funções gravadas pelas buscas de verdade. O resto do código continua igual.",
+          },
+        },
+        {
+          k: "exercicio",
+          exercise: {
             id: "ligar-ou-nao",
             kind: "quiz",
             level: "pratica",
@@ -529,10 +681,10 @@ for consulta in ['"AL-107"', "maquina", "manutenção", "AL-107"]:
               "Uma equipe testou 100 perguntas reais: 90 em linguagem comum e 10 com código de peça. O trecho certo entre os cinco primeiros: a vetorial acertou 81 das comuns e 2 das com código; a híbrida, 79 das comuns e 9 das com código. No atendimento, errar o código manda a peça errada para o cliente. O que você recomenda?",
             options: [
               {
-                text: "Ligar a híbrida e acompanhar os dois tipos separados, investigando as 2 comuns que se perderam",
+                text: "Ligar a híbrida e acompanhar cada tipo em separado",
                 correct: true,
                 feedback:
-                  "O ganho está onde o erro sai caro, e a perda é pequena e conhecida. Olhar essas duas perguntas costuma revelar algo simples, como uma palavra comum puxando o trecho errado.",
+                  "O ganho está onde o erro sai caro, e a perda é pequena e conhecida. Investigue as duas comuns que se perderam: costuma ser algo simples, como uma palavra comum puxando o trecho errado.",
               },
               {
                 text: "Não ligar: o total foi de 83 para 88, e cinco pontos não pagam um segundo índice",
@@ -565,149 +717,22 @@ for consulta in ['"AL-107"', "maquina", "manutenção", "AL-107"]:
     },
   ],
   challenge: {
-    id: "fundir-e-comparar",
-    kind: "codigo",
-    runtime: "python",
+    id: "revisar-a-hibrida",
+    kind: "achar-linha",
     level: "desafio",
-    title: "A busca híbrida e a prova de que ela vale",
+    title: "A híbrida que foi ao ar na segunda",
     prompt:
-      "Escreva duas funções. `fundir(listas, k=60)` recebe várias listas de ids e devolve uma só, pelo RRF com posições a partir de 1; empate sai em ordem alfabética, e se um id se repete na mesma lista vale só a primeira posição dele. `comparar(testes, buscas, n)` recebe as perguntas, cada uma com `pergunta`, `tipo` e `certo`, e um dicionário de nome para função de busca. Devolva um dicionário por tipo, mais a chave `todos`, com a fração de acertos de cada busca, em que acertar é ter o id `certo` entre os `n` primeiros. As funções `lexical` e `vetorial` já existem e devolvem resultados gravados de oito perguntas, que estão em `TESTES`.",
-    setup: `GRAVADO = {
-    "alarme AL-107": (["al-107", "al-110", "sensores"], ["sensores", "al-110", "partida", "al-107"]),
-    "norma NR-12": (["nr-12"], ["epi", "nr-10", "treinamento", "nr-12"]),
-    "troca da peça 7731": (["peca-7731"], ["peca-7713", "estoque", "peca-7731"]),
-    "o que significa AL-110": (["al-110", "al-107"], ["al-107", "sensores", "partida"]),
-    "a máquina não liga": ([], ["partida", "emergencia", "al-107"]),
-    "como deixar a prensa limpa": (["prensa", "descarte"], ["limpeza", "lubrificacao", "descarte"]),
-    "onde jogo o óleo velho": (["lubrificacao", "descarte"], ["descarte", "lubrificacao", "limpeza"]),
-    "de quanto em quanto tempo reviso": (["tempo-de-ciclo", "geral", "emergencia"], ["emergencia", "tempo-de-ciclo", "rotina"]),
-}
-CERTOS = ["al-107", "nr-12", "peca-7731", "al-110", "partida", "limpeza", "descarte", "rotina"]
-TESTES = [
-    {"pergunta": p, "tipo": "código" if i < 4 else "comum", "certo": c}
-    for i, (p, c) in enumerate(zip(GRAVADO, CERTOS))
-]
-
-
-def lexical(pergunta):
-    return list(GRAVADO[pergunta][0])
-
-
-def vetorial(pergunta):
-    return list(GRAVADO[pergunta][1])
-
-
-def fixa(*ids):
-    return lambda pergunta: list(ids)
-
-
-def caso(tipo, certo):
-    return {"pergunta": "x", "tipo": tipo, "certo": certo}
-`,
-    starter: `def fundir(listas, k=60):
-    # junta as listas uma atrás da outra: ainda não é fusão
-    return [id for lista in listas for id in lista]
-
-
-def comparar(testes, buscas, n):
-    return {"todos": {nome: 0.0 for nome in buscas}}
-
-
-def hibrida(pergunta):
-    return fundir([lexical(pergunta), vetorial(pergunta)])
-
-
-buscas = {"lexical": lexical, "vetorial": vetorial, "hibrida": hibrida}
-for tipo, linha in comparar(TESTES, buscas, 3).items():
-    print(tipo, linha)
-`,
-    solution: `def fundir(listas, k=60):
-    pontos = {}
-    for lista in listas:
-        vistos = set()
-        for posicao, id in enumerate(lista, start=1):
-            if id not in vistos:
-                vistos.add(id)
-                pontos[id] = pontos.get(id, 0) + 1 / (k + posicao)
-    return sorted(pontos, key=lambda id: (-pontos[id], id))
-
-
-def comparar(testes, buscas, n):
-    acertos = {}
-    for teste in testes:
-        for nome, buscar in buscas.items():
-            acertou = teste["certo"] in buscar(teste["pergunta"])[:n]
-            for grupo in (teste["tipo"], "todos"):
-                acertos.setdefault(grupo, {}).setdefault(nome, []).append(acertou)
-    return {
-        grupo: {nome: sum(lista) / len(lista) for nome, lista in linha.items()}
-        for grupo, linha in acertos.items()
-    }
-
-
-def hibrida(pergunta):
-    return fundir([lexical(pergunta), vetorial(pergunta)])
-
-
-buscas = {"lexical": lexical, "vetorial": vetorial, "hibrida": hibrida}
-for tipo, linha in comparar(TESTES, buscas, 3).items():
-    print(tipo, linha)
-`,
-    tests: [
-      {
-        name: "estar nas duas listas vale mais que liderar uma",
-        hint: "Some `1 / (k + posição)` para cada lista em que o id aparece, com a posição começando em 1.",
-        expr: 'fundir([["painel", "bomba", "valvula"], ["bomba", "valvula", "filtro"]])',
-        expect: "['bomba', 'valvula', 'painel', 'filtro']",
-      },
-      {
-        name: "empate sai em ordem alfabética",
-        expr: 'fundir([["z"], ["a"]])',
-        expect: "['a', 'z']",
-      },
-      {
-        name: "id repetido na mesma lista conta uma vez só",
-        hint: "Dois pedaços do mesmo documento não podem somar pontos. Guarde os ids já vistos em cada lista.",
-        expr: '[fundir([["manual", "peca", "peca"], ["rotina", "manual"]]), fundir([["a", "b", "c", "a"]])]',
-        expect: "[['manual', 'rotina', 'peca'], ['a', 'b', 'c']]",
-      },
-      {
-        name: "uma busca sem resultado não atrapalha a outra",
-        expr: '[fundir([[], ["b", "a"]]), fundir([])]',
-        expect: "[['b', 'a'], []]",
-      },
-      {
-        name: "o `k` muda quem ganha",
-        hint: "Use o `k` recebido, não 60 fixo, e conte as posições a partir de 1.",
-        expr: '[fundir([["so", "p", "ab"], ["q", "r", "ab"]], k=k)[0] for k in (60, 1.5, 0.5)]',
-        expect: "['ab', 'ab', 'q']",
-      },
-      {
-        name: "a híbrida acha os códigos que a vetorial perde",
-        hint: "Compare o `certo` com os `n` primeiros, não com a lista inteira.",
-        expr: '[comparar(TESTES, buscas, 3)["código"][b] for b in ("lexical", "vetorial", "hibrida")]',
-        expect: "[1.0, 0.25, 1.0]",
-      },
-      {
-        name: "e perde uma das perguntas comuns, que o total esconde",
-        expr: '[comparar(TESTES, buscas, 3)[t][b] for t in ("comum", "todos") for b in ("vetorial", "hibrida")]',
-        expect: "[1.0, 0.75, 0.625, 0.875]",
-      },
-      {
-        name: "cada tipo divide pelo próprio total",
-        hint: "Se há três perguntas de um tipo e uma do outro, o divisor não é quatro para os dois.",
-        expr: 'sorted((t, l["b"]) for t, l in comparar([caso("nome", "a"), caso("nome", "x"), caso("sigla", "a")], {"b": fixa("a", "c")}, 1).items() if t != "todos")',
-        expect: "[('nome', 0.5), ('sigla', 1.0)]",
-      },
-      { name: "sem perguntas, o resultado é vazio", expr: "comparar([], buscas, 3)", expect: "{}" },
-    ],
+      "Este módulo junta as duas buscas do manual num SQLite. `analisar` é a sua função, e ela está certa. `gerar_vetor` e `vetorial` também: `vetorial` devolve pares de id e cosseno, do mais parecido para o menos. Em dois dias chegaram quatro reclamações:\n- Na busca lexical, `AL-107` volta vazia. `AL107` traz a página do alarme.\n- O trecho que a lexical põe em primeiro some dos cinco finais.\n- Todas as notas da lexical são negativas.\n- Uma folha retirada na terça continua voltando na lexical.\nUma delas não é defeito. Marque a linha que causa cada uma das outras três.",
+    lang: "python",
+    code: 'def retirar(id):\n    for tabela in ("vetores",):\n        banco.execute(f"DELETE FROM {tabela} WHERE id = ?", (id,))\n\ndef indexar(id, texto):\n    retirar(id)\n    limpo = " ".join(analisar(texto))\n    banco.execute("INSERT INTO manual VALUES (?, ?)", (id, limpo))\n    banco.execute("INSERT INTO vetores VALUES (?, ?)", (id, gerar_vetor(texto)))\n\ndef lexical(pergunta, n=50):\n    termos = pergunta.lower().split()\n    if not termos:\n        return []\n    consulta = " OR ".join(f\'"{t}"\' for t in termos)\n    return banco.execute(\n        "SELECT id, bm25(manual) FROM manual"\n        " WHERE manual MATCH ? ORDER BY bm25(manual) LIMIT ?",\n        (consulta, n),\n    ).fetchall()\n\ndef fundir(listas, k=60):\n    pontos = {}\n    for lista in listas:\n        for posicao, (id, nota) in enumerate(lista, start=1):\n            pontos[id] = pontos.get(id, 0) + nota\n    return sorted(pontos, key=pontos.get, reverse=True)\n\ndef hibrida(pergunta, n=5):\n    return fundir([lexical(pergunta), vetorial(pergunta)])[:n]',
+    lines: [2, 12, 26],
     hints: [
-      "Comece por `fundir` e confira com o exercício da bomba e da válvula. `enumerate(lista, start=1)` dá a posição.",
-      "Em `comparar`, guarde uma lista de verdadeiro ou falso para cada par de tipo e busca. Cada pergunta entra no tipo dela e também em `todos`.",
-      "`acertos.setdefault(grupo, {}).setdefault(nome, []).append(acertou)`, e no fim `sum(lista) / len(lista)`.",
+      "Para cada reclamação, ache a função que produz aquele resultado e leia só ela.",
+      "Que sinal tem a melhor nota do FTS5? A resposta absolve uma reclamação e explica outra.",
+      "Compare o que `indexar` faz com o texto e o que `lexical` faz com a pergunta. Conte em quantas tabelas `indexar` escreve e quantas `retirar` limpa. Em `fundir`, procure o que chega e ninguém usa.",
     ],
     explain:
-      "A tabela conta a história inteira. No total, a híbrida subiu de 0,625 para 0,875. Nos códigos, foi de 0,25 para 1. E numa pergunta comum ela perdeu: a lexical trouxe trechos que só tinham a palavra `tempo`, dois deles também estavam na vetorial, e o trecho certo saiu dos três primeiros. No seu projeto, troque as duas funções gravadas pelas buscas de verdade. O resto do código continua igual.",
+      'Os consertos são `analisar(pergunta)`, `1 / (k + posicao)` e `("vetores", "manual")`. Na fusão, a melhor nota do FTS5 é a mais negativa, então somar notas empurrava para baixo quem a lexical punha em primeiro. A pista estava à vista: `k` e `posicao` chegavam e ninguém usava. O defeito de `retirar` fazia mais um estrago. Como `indexar` passa por ela, cada texto atualizado deixava a versão velha na lexical. Nenhum dos três gera erro, e a fusão ajuda a esconder: com a lexical vazia, a lista final ainda vem cheia. Por isso, teste cada busca sozinha antes de testar a junção.',
   },
   recap: [
     "O índice invertido vai da palavra aos documentos. É rápido, e palavra que não está escrita nunca é achada.",
