@@ -79,7 +79,7 @@ ln -s ~/loja/versao-2 ~/loja/atual
 export const lesson: Lesson = {
   topicId: "lx-scripts-robustos",
   opening:
-    "Toda noite, um script de quatro linhas entra em `/mnt/copias`, apaga os `.sql` velhos dali e escreve `limpo`. Funcionou por meses. Numa segunda-feira o disco das cópias não montou, e o `cd` falhou. O script escreveu `limpo` do mesmo jeito, com status 0. E os `.sql` que sumiram foram os da sua casa, que é onde o cron começa.",
+    "Toda noite, um script de quatro linhas entra em `/mnt/copias`, apaga os `.sql` velhos dali e escreve `limpo`. Funcionou por meses. Numa segunda-feira alguém mudou as cópias de pasta, e o `cd` falhou. O script escreveu `limpo` do mesmo jeito, com status 0. E os `.sql` que sumiram foram os da sua casa, que é onde o cron começa.",
   goal: "No fim você escreve um script que para na primeira falha, recusa entrada perigosa, limpa os próprios temporários, não roda em dobro e pode ser repetido sem estrago, e sabe em que linhas o `set -e` não protege.",
   chapters: [
     {
@@ -619,7 +619,7 @@ echo "terminou com $linhas linhas"`,
             level: "aquecimento",
             title: "A função `falha`",
             prompt:
-              "Complete a função que avisa quem está olhando, registra no log do sistema com a etiqueta `backup` e encerra. Na última linha, ela só deve ser chamada quando a pasta não existe.",
+              "Complete a função que avisa quem está olhando, registra no log do sistema com a etiqueta `backup` e encerra. O `mountpoint -q` só dá certo quando há um disco montado na pasta, e é no caso contrário que a função deve ser chamada.",
             lang: "bash",
             template:
               'falha() {\n  local status=$1\n  shift\n  echo "$(date \'+%F %T\') backup: $*" {{1}}\n  logger {{2}} backup -- "$*"\n  {{3}} "$status"\n}\n\nmountpoint -q "$destino" {{4}} falha 3 "nenhum disco em $destino; rode mount -a e tente de novo"',
@@ -772,7 +772,7 @@ echo "terminou com $linhas linhas"`,
       {
         name: "Uma execução por vez, com a trava presa até o fim",
         check:
-          "p=/tmp/tres; mkdir $p; echo 1 > $p/v.log; touch -d '60 days ago' $p/v.log; chown -R ana $p; touch /home/ana/.faxina.lock; chown ana /home/ana/.faxina.lock; cd /; m=$(flock /home/ana/.faxina.lock -c 'HOME=/home/ana runuser -u ana -- /home/ana/faxina.sh --apagar /tmp/tres 30 2>&1 >/dev/null; echo \"s=$?\"'); echo \"$m\" | grep -qx 's=1' && [ \"$(echo \"$m\" | grep -c .)\" -ge 2 ] && [ -f $p/v.log ] || exit 1; mkdir -m 777 /tmp/lento; printf '%s\\n' '#!/bin/bash' 'touch /tmp/lento/usou; sleep 3' 'exec /usr/bin/find \"$@\"' > /tmp/lento/find; chmod 755 /tmp/lento/find; runuser -u ana -- env HOME=/home/ana PATH=/tmp/lento:$PATH /home/ana/faxina.sh --apagar $p 30 > /dev/null 2>&1 & sleep 1; if [ -e /tmp/lento/usou ]; then ! flock -n /home/ana/.faxina.lock true; fi",
+          "[ -x /home/ana/faxina.sh ] || exit 1; p=/tmp/tres; mkdir $p; echo 1 > $p/v.log; touch -d '60 days ago' $p/v.log; chown -R ana $p; touch /home/ana/.faxina.lock; chown ana /home/ana/.faxina.lock; cd /; m=$(flock /home/ana/.faxina.lock -c 'HOME=/home/ana runuser -u ana -- /home/ana/faxina.sh --apagar /tmp/tres 30 2>&1 >/dev/null; echo \"s=$?\"'); echo \"$m\" | grep -qx 's=1' && [ \"$(echo \"$m\" | grep -c .)\" -ge 2 ] && [ -f $p/v.log ] || exit 1; mkdir -m 777 /tmp/lento; printf '%s\\n' '#!/bin/bash' 'touch /tmp/lento/usou; sleep 3' 'exec /usr/bin/find \"$@\"' > /tmp/lento/find; chmod 755 /tmp/lento/find; runuser -u ana -- env HOME=/home/ana PATH=/tmp/lento:$PATH /home/ana/faxina.sh --apagar $p 30 > /dev/null 2>&1 & sleep 1; if [ -e /tmp/lento/usou ]; then ! flock -n /home/ana/.faxina.lock true; fi",
         hint: "`exec 9> ~/.faxina.lock` e `flock -n 9 || …` com status 1. O canal precisa continuar aberto enquanto o script trabalha.",
       },
       {
