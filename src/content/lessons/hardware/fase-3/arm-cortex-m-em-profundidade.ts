@@ -323,7 +323,7 @@ int main(void) {
         },
         {
           k: "texto",
-          text: "`PRIMASK` bloqueia tudo que tem prioridade ajustável: só NMI e HardFault passam. `FAULTMASK` bloqueia até o HardFault. `BASEPRI` é mais fino: com `0x50`, as prioridades de 5 para cima esperam e as de 0 a 4 continuam entrando. É assim que um RTOS protege as filas dele sem atrasar a interrupção que controla um motor.",
+          text: "`PRIMASK` bloqueia tudo que tem prioridade ajustável: só NMI e HardFault passam. `FAULTMASK` bloqueia até o HardFault. `BASEPRI` é mais fino: com `0x50`, as prioridades de 5 a 15 esperam e as de 0 a 4 continuam entrando. É assim que um RTOS protege as filas dele sem atrasar a interrupção que controla um motor.",
         },
         {
           k: "exercicio",
@@ -504,19 +504,19 @@ int main(void) {
         {
           k: "tabela",
           caption: "As barreiras, e quando elas fazem falta",
-          head: ["Função", "O que garante", "Use depois de"],
+          head: ["Função em C", "O que garante", "Quando"],
           rows: [
             [
-              "`__DMB()`",
+              "`__DMB`",
               "acessos de antes aparecem antes dos de depois",
-              "encher o buffer e antes de ligar o DMA",
+              "entre encher o buffer e ligar o DMA",
             ],
             [
-              "`__DSB()`",
+              "`__DSB`",
               "espera todos os acessos terminarem",
-              "ligar a MPU; antes de dormir com `__WFI()`",
+              "ao ligar a MPU e antes de `__WFI()`",
             ],
-            ["`__ISB()`", "joga fora as instruções já buscadas", "mudar `CONTROL` ou a MPU"],
+            ["`__ISB`", "joga fora as instruções já buscadas", "ao mudar `CONTROL` ou a MPU"],
           ],
         },
         {
@@ -526,7 +526,7 @@ int main(void) {
         {
           k: "codigo",
           lang: "c",
-          title: "Quantos ciclos este filtro gasta? (M3 ou maior)",
+          title: "Quantos ciclos (M3 ou maior)",
           code: `DCB->DEMCR |= DCB_DEMCR_TRCENA_Msk;
 DWT->CYCCNT = 0;
 DWT->CTRL |= DWT_CTRL_CYCCNTENA_Msk;
