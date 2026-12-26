@@ -108,7 +108,8 @@ export function useScrollMemory(): ScrollMemory {
       saved.current.set(here, { y, el: nav?.el ?? focused() });
       restore.current = nav?.hash === now ? null : (saved.current.get(now) ?? null);
       here = now;
-      y = 0;
+      // Num link para um trecho da página, o navegador já rolou até ele e não haverá outro aviso.
+      y = window.scrollY;
     };
     sync.current = onHash;
     window.addEventListener("scroll", onScroll, { passive: true });

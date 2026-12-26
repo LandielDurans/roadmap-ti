@@ -10,6 +10,8 @@ import type { AreaId } from "@/domain/ids";
 import type { SiteIndex } from "@/domain/site-index";
 import { createSiteSearch, type SiteSearchResult } from "./siteSearch";
 
+/** Até aqui o aviso diz o nome de cada roadmap; acima, só quantos são. */
+const NAMED_MAX = 3;
 const keyOf = (r: SiteSearchResult) => `${r.kind}-${r.id}`;
 
 export function GlobalSearch({
@@ -32,18 +34,21 @@ export function GlobalSearch({
   const listId = useId();
   const searchSite = useMemo(() => createSiteSearch(site), [site]);
   const texts = useSearchTexts(site, query !== "");
-  // biome-ignore lint/correctness/useExhaustiveDependencies: `version` muda quando chega o texto de uma área
+  // biome-ignore lint/correctness/useExhaustiveDependencies: `missing` muda quando chega o texto de uma área
   const results = useMemo(
     () => searchSite(query, area, readyTexts),
-    [searchSite, query, area, texts.version],
+    [searchSite, query, area, texts.missing],
   );
   const active = Math.max(
     0,
     results.findIndex((r) => keyOf(r) === picked),
   );
   const move = (step: 1 | -1) => {
-    const next = results[(active + step + results.length) % results.length];
-    if (next) setPicked(keyOf(next));
+    const at = (active + step + results.length) % results.length;
+    const next = results[at];
+    if (!next) return;
+    setPicked(keyOf(next));
+    document.getElementById(`${listId}-opt-${at}`)?.scrollIntoView({ block: "nearest" });
   };
   const shortOf = (id: AreaId) => site.areas.find((a) => a.area.id === id)?.area.short;
   const show = open && normalize(query).length >= 2;
@@ -55,7 +60,13 @@ export function GlobalSearch({
   };
 
   return (
-    <div className="relative min-w-0 flex-1 lg:max-w-md">
+    <search
+      className="relative min-w-0 flex-1 lg:max-w-md"
+      onBlur={(e) => {
+        // Tab do campo para o botão da própria lista não a fecha.
+        if (!e.currentTarget.contains(e.relatedTarget)) setTimeout(() => setOpen(false), 150);
+      }}
+    >
       <label htmlFor={`${listId}-input`} className="sr-only">
         Buscar tópicos, termos, projetos e perguntas
       </label>
@@ -79,7 +90,6 @@ export function GlobalSearch({
           setOpen(true);
         }}
         onFocus={() => setOpen(true)}
-        onBlur={() => setTimeout(() => setOpen(false), 150)}
         onKeyDown={(e) => {
           if (e.key === "ArrowDown") {
             e.preventDefault();
@@ -137,13 +147,21 @@ export function GlobalSearch({
         {texts.failed.length > 0 ? (
           <div className="grid justify-items-start gap-2 px-3 py-3 text-sm text-text-muted">
             <p>
-              Busca só por título em: {texts.failed.map(shortOf).join(", ")}. O texto não chegou.
+              Busca só por título em{" "}
+              {texts.failed.length > NAMED_MAX
+                ? `${texts.failed.length} roadmaps`
+                : texts.failed.map(shortOf).join(", ")}
+              . O texto não chegou.
             </p>
             <button
               type="button"
               className="btn"
               onMouseDown={(e) => e.preventDefault()}
-              onClick={texts.retry}
+              onClick={() => {
+                // O botão some ao repetir: o cursor volta ao campo.
+                document.getElementById(`${listId}-input`)?.focus();
+                texts.retry();
+              }}
             >
               Tentar de novo
             </button>
@@ -153,6 +171,6 @@ export function GlobalSearch({
       <p className="sr-only" aria-live="polite">
         {show ? `${results.length} resultado(s)` : ""}
       </p>
-    </div>
+    </search>
   );
 }

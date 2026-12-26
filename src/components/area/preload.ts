@@ -46,16 +46,26 @@ export function preloadWhenIdle(area: AreaId): () => void {
   return () => window.cancelIdleCallback(id);
 }
 
-/** Pede a área de qualquer link interno que receba o ponteiro ou o foco. Devolve como parar. */
+/** Menos que isto é passagem, não intenção. */
+const DWELL_MS = 150;
+
+/**
+ * Pede a área do link interno em que o ponteiro ou o foco parar. Dedo não conta: ele passa por cima
+ * dos links ao rolar a página. Devolve como parar.
+ */
 export function preloadOnIntent(lookup: RouteLookup): () => void {
+  let timer: ReturnType<typeof setTimeout> | undefined;
   const onIntent = (e: Event) => {
+    clearTimeout(timer);
+    if ("pointerType" in e && e.pointerType === "touch") return;
     const link = e.target instanceof Element ? e.target.closest('a[href^="#"]') : null;
     const area = link && areaOf(parseHash(link.getAttribute("href") ?? "", lookup));
-    if (area) preloadArea(area);
+    if (area) timer = setTimeout(() => preloadArea(area), DWELL_MS);
   };
   document.addEventListener("pointerover", onIntent, { passive: true });
   document.addEventListener("focusin", onIntent);
   return () => {
+    clearTimeout(timer);
     document.removeEventListener("pointerover", onIntent);
     document.removeEventListener("focusin", onIntent);
   };

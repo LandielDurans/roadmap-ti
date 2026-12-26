@@ -133,8 +133,9 @@ export function AboutView() {
             escopo. Ele monta as semanas respeitando os pré-requisitos.
           </li>
           <li>
-            Em cada tópico, leia o resumo, marque os subtópicos conforme estuda e use o mini-desafio
-            e a autoavaliação para saber se dominou.
+            Em cada tópico, faça a aula, com exercícios corrigidos na hora. As aulas chegam por
+            fase: onde ainda não há uma, o tópico traz um guia do que estudar, com fontes. Marque os
+            subtópicos conforme avança e use o mini-desafio e a autoavaliação para saber se dominou.
           </li>
           <li>
             A cada fim de fase, faça um dos projetos: é o que vai para o portfólio. Todos dizem o

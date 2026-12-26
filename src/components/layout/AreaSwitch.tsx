@@ -5,7 +5,7 @@ import { useId, useRef, useState } from "react";
 import { useProgress, useSite } from "@/application/progress/ProgressProvider";
 import { overallProgress, percent, recentAreas } from "@/application/progress/selectors";
 import { areaHref, type ViewId } from "@/application/routing/hashRoute";
-import { normalize } from "@/application/search/normalize";
+import { areasByName, areasBySubject } from "@/application/search/areaMatch";
 import { Dialog } from "@/components/ui/Dialog";
 import { Icon } from "@/components/ui/icons";
 import { byFamily } from "@/domain/areas";
@@ -15,8 +15,7 @@ import { viewToKeep } from "./nav";
 
 interface SwitchProps {
   current: ViewId;
-  /** null em Sobre. */
-  area: AreaId | null;
+  area: AreaId;
 }
 
 const RECENT = 3;
@@ -45,7 +44,7 @@ export function AreaSwitch({
         <Icon name={here?.icon ?? "signpost"} size={20} className="flex-none text-primary-text" />
         <span className="switch-now">
           <span className="switch-hint">Trocar de roadmap</span>
-          <span className="switch-name">{here?.short ?? "Nenhum aberto"}</span>
+          <span className="switch-name">{here?.short}</span>
         </span>
         <Icon name="switch" size={18} className="flex-none text-text-subtle" />
       </button>
@@ -77,18 +76,7 @@ function AreaPicker({ current, area, onChoose }: SwitchProps & { onChoose: () =>
   const [query, setQuery] = useState("");
   const id = useId();
   const list = useRef<HTMLElement>(null);
-  const words = normalize(query).split(" ").filter(Boolean);
-  const families = byFamily(areas)
-    .map((f) => ({
-      ...f,
-      areas: f.areas.filter(({ area: a }) => {
-        const text = normalize(`${a.label} ${a.short} ${a.destination} ${f.label}`);
-        return words.every((w) => text.includes(w));
-      }),
-    }))
-    .filter((f) => f.areas.length > 0);
-  const found = families.reduce((n, f) => n + f.areas.length, 0);
-  const recent = words.length > 0 ? [] : recentAreas(areas, app, RECENT + 1);
+  const filtering = query.trim() !== "";
   const row = (a: AreaIndex) => (
     <AreaRow
       key={a.area.id}
@@ -98,14 +86,23 @@ function AreaPicker({ current, area, onChoose }: SwitchProps & { onChoose: () =>
       onChoose={onChoose}
     />
   );
-  const groups = [
-    {
-      id: "recentes",
-      label: "Recentes",
-      areas: recent.filter((a) => a.area.id !== area).slice(0, RECENT),
-    },
-    ...families,
-  ].filter((g) => g.areas.length > 0);
+  const all = filtering
+    ? [
+        { id: "nome", label: "Pelo nome", areas: areasByName(areas, query) },
+        { id: "assunto", label: "Pelo assunto", areas: areasBySubject(areas, query) },
+      ]
+    : [
+        {
+          id: "recentes",
+          label: "Recentes",
+          areas: recentAreas(areas, app, RECENT + 1)
+            .filter((a) => a.area.id !== area)
+            .slice(0, RECENT),
+        },
+        ...byFamily(areas),
+      ];
+  const groups = all.filter((g) => g.areas.length > 0);
+  const found = groups.reduce((n, g) => n + g.areas.length, 0);
   return (
     <div className="grid gap-5">
       <div className="grid gap-2">
@@ -122,17 +119,19 @@ function AreaPicker({ current, area, onChoose }: SwitchProps & { onChoose: () =>
           onChange={(e) => setQuery(e.target.value)}
           onKeyDown={(e) => {
             // Enter no filtro abre o primeiro da lista.
-            if (e.key === "Enter" && words.length > 0) {
+            if (e.key === "Enter" && filtering) {
               e.preventDefault();
               list.current?.querySelector<HTMLElement>("a")?.click();
             }
           }}
         />
         <p className="sr-only" aria-live="polite">
-          {words.length > 0 ? `${found} ${found === 1 ? "roadmap" : "roadmaps"}` : ""}
+          {filtering ? `${found} ${found === 1 ? "roadmap" : "roadmaps"}` : ""}
         </p>
       </div>
-      {found === 0 ? <p className="text-text-muted">Nenhum roadmap com esse nome.</p> : null}
+      {found === 0 ? (
+        <p className="text-text-muted">Nenhum roadmap com esse nome ou assunto.</p>
+      ) : null}
       <nav ref={list} aria-label="Trocar de roadmap" className="grid gap-5">
         {groups.map((g) => (
           <section key={g.id} aria-labelledby={`${id}-${g.id}`} className="grid gap-2">

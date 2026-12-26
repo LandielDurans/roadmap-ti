@@ -92,6 +92,59 @@ it("diz em quais áreas o texto não chegou e tenta de novo a pedido", async () 
   expect(options().length).toBeGreaterThan(before);
 });
 
+it("com muitas áreas sem texto, diz quantas são em vez de listar todas", async () => {
+  const { user, box } = setup();
+  await user.type(box, "docker");
+  await fail(...ALL);
+  expect(screen.getByText(/Busca só por título em/)).toHaveTextContent(
+    `Busca só por título em ${ALL.length} roadmaps.`,
+  );
+});
+
+it("pelo teclado: Tab chega ao Tentar de novo sem fechar a lista, e o cursor volta ao campo", async () => {
+  const { user, box } = setup();
+  await user.type(box, "docker");
+  await fail("ciber");
+  await user.tab();
+  const again = screen.getByRole("button", { name: "Tentar de novo" });
+  expect(again).toHaveFocus();
+  await act(() => new Promise((r) => setTimeout(r, 200)));
+  expect(again).toBeVisible();
+  await user.keyboard("{Enter}");
+  expect(box).toHaveFocus();
+  await user.tab();
+  await user.tab();
+  await act(() => new Promise((r) => setTimeout(r, 200)));
+  expect(box).toHaveAttribute("aria-expanded", "false");
+});
+
+it("as setas trazem o item escolhido para a parte visível da lista", async () => {
+  const seen = vi.spyOn(Element.prototype, "scrollIntoView");
+  const { user, box } = setup();
+  await user.type(box, "docker");
+  await user.keyboard("{ArrowDown}");
+  expect(seen).toHaveBeenCalledWith({ block: "nearest" });
+  expect(seen.mock.contexts[0]).toBe(screen.getByRole("option", { selected: true }));
+});
+
+it("área aberta com a busca digitada, e o arquivo dela falha: o texto que já chegou é usado", async () => {
+  const { user, box } = setup();
+  await user.type(box, "idempotencia");
+  const byTitle = options().length;
+  seedAreas(AREAS.filter((a) => ALL.includes(a.area.id)));
+  await fail(...ALL);
+  expect(options().length).toBeGreaterThan(byTitle);
+  expect(screen.queryByText(/Busca só por título em/)).toBeNull();
+});
+
+it("o nome de um roadmap acha o próprio roadmap, antes dos itens dele", async () => {
+  const { user, box, onNavigate } = setup();
+  await user.type(box, "linux");
+  expect(options()[0]).toMatch(/Linux.*Roadmap/);
+  await user.keyboard("{Enter}");
+  expect(onNavigate).toHaveBeenCalledWith("#linux");
+});
+
 it("o item escolhido com as setas continua escolhido quando a lista cresce", async () => {
   const { user, box, onNavigate } = setup();
   await user.type(box, "docker");

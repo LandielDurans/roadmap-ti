@@ -15,16 +15,19 @@ Só isto. Se precisar de outro arquivo, a base tem um defeito: conserte lá, em 
 | `src/components/areas/<id>/` | A cara: tema, personagem, ilustração, mapa, desenho da aula |
 | `src/content/lessons/<id>/` e `src/content/lessons/<id>.test.ts` | As aulas |
 
-Exceções: ícone que falte em `src/components/ui/icons.tsx` (há 35 sem dono, veja antes) e, na integração, README, CHANGELOG, RUNBOOK e versão.
+Exceções:
+- Ícone que falte em `src/components/ui/icons.tsx` (há 35 sem dono, veja antes).
+- **Ponte que chega na sua área com id que você não criou.** Ela estava oculta e passa a reprovar quando a área entra. Quem publica corrige, no `bridges.ts` da outra área.
+- Na integração: README, CHANGELOG, RUNBOOK e versão.
 
 ## Ordem de trabalho
-1. **Roteiro.** `blueprint.ts` (tópicos, horas, pré-requisitos, projetos), `phases.ts`, `tracks.ts`. É a lista fechada: quem escreve texto não muda. Leia antes o `blueprint.ts` das áreas vizinhas.
-2. **Texto**, um arquivo por fase em `topics/`, pelas regras de [09-guia-conteudo-areas.md](09-guia-conteudo-areas.md). Depois `projects`, `questions`, `categories`, `glossary`, `roles`, `checklist`, `courses`, `domains`.
-3. **Pontes.** `bridges.ts`: de um tópico seu para um de outra área, `prepara` ou `aprofunda`, e por quê. Destino em área ainda reservada é aceito e fica oculto.
-4. **Cara.** Seção abaixo.
-5. **Publicar.** Troque o `null` em `index.ts` e `spec.ts` da pasta de conteúdo e em `index.ts`, `theme.ts` e `Companion.tsx` da pasta visual. O TypeScript lista o que faltar.
-6. **Aulas** das primeiras fases, por [15-guia-aulas.md](15-guia-aulas.md). O teste é um arquivo de duas linhas, igual ao `linux.test.ts`.
-7. `npm run lessons:index` e `npm run ids:freeze`. Só a lista da sua área pode mudar.
+1. **Roteiro.** `blueprint.ts` (tópicos, horas, pré-requisitos, projetos), `phases.ts`, `tracks.ts`. É a lista fechada: quem escreve texto não muda. Leia antes o `blueprint.ts` das áreas vizinhas e as pontes que já chegam (`grep -rn '"<prefixo>' src/content/areas/*/bridges.ts`): se o assunto é o mesmo, use o id que elas esperam.
+2. **Esqueleto.** Troque o `null` em `index.ts` e `spec.ts` da pasta de conteúdo, com uma lista vazia por fase e por coleção. Enquanto a vaga é `null`, os testes da área não rodam. Para o TypeScript, a pasta visual também precisa existir: até a cara ficar pronta, reexporte a de outra área.
+3. **Texto**, um arquivo por fase em `topics/`, pelas regras de [09-guia-conteudo-areas.md](09-guia-conteudo-areas.md). Depois `projects`, `questions`, `categories`, `glossary`, `roles`, `checklist`, `courses`, `domains`.
+4. **Pontes.** `bridges.ts`: de um tópico seu para um de outra área, `prepara` ou `aprofunda`, e por quê. Destino em área ainda reservada é aceito e fica oculto.
+5. **Cara.** Seção abaixo. Troque o que estava reexportado em `index.ts`, `theme.ts` e `Companion.tsx`.
+6. **Aulas** das primeiras fases, por [15-guia-aulas.md](15-guia-aulas.md). O teste é um arquivo de duas linhas, igual ao `linux.test.ts`. Roadmap sem nenhuma aula não entra no ar.
+7. `npm run lessons:index` e `npm run ids:freeze`. Só a lista da sua área pode mudar. Id que mudou de nome antes de a área ser publicada: apague o `saved-ids.json` dela e rode de novo. Depois de publicada, id não muda.
 
 ## A cara
 Referência completa: `src/components/areas/linux/`. O contrato está em `src/components/area/visual.ts`.

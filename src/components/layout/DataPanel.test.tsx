@@ -47,6 +47,22 @@ describe("prévia da importação", () => {
     expect(localStorage.getItem(STORAGE_KEY_V2)).not.toContain(topicOf("backend"));
   });
 
+  it("avisa também do que está guardado à parte e em nenhuma tela", async () => {
+    const stored = {
+      ...createDefaultState(NOW),
+      orphaned: {
+        topics: { "zz-topico": { status: "done" } },
+        subtopics: { "zz-topico": ["zz-topico--a", "zz-topico--b"] },
+        checklist: {},
+      },
+    };
+    localStorage.setItem(STORAGE_KEY_V2, JSON.stringify(stored));
+    const { region } = await preview(JSON.stringify(withTopic("hardware")));
+    expect(region).toHaveTextContent(
+      "Guardado à parte, de conteúdo que não está no ar agora: 3 itens",
+    );
+  });
+
   it("sem perda, não assusta à toa", async () => {
     const { region } = await preview(JSON.stringify(withTopic("hardware")));
     expect(region).not.toHaveTextContent("menos progresso");

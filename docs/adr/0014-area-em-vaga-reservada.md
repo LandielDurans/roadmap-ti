@@ -15,7 +15,7 @@ Integrar o Linux mexeu em 16 arquivos compartilhados. Com 14 áreas em branches 
 - **Os registros são fixos** e listam as 20 áreas: `src/content/areas/{loaders,specs}.ts`, `src/components/areas/{companions,themes,visuals}.ts`, `src/content/lessons/loaders.ts` e `src/app/styles/areas.css`. Nenhuma branch de área os edita.
 - **O que falta não compila.** `PublishedArea` é o conjunto das áreas cujo conteúdo não é `null`. Para elas, os registros exigem `AreaSpec`, tema completo, personagem e desenhos. O título curto de cada fase (`Phase.short`) e as pontes (`bridges`) são campos obrigatórios.
 - **A cara da área mora na pasta dela** (`src/components/areas/<id>/`). O tema é TypeScript, para o compilador cobrar cada cor, e vira um `<style>` no HTML. O `theme.css` guarda o que só ela usa.
-- **Ligação entre áreas é ponte, não pré-requisito.** `bridges.ts` diz de qual tópico para qual, se prepara ou aprofunda, e por quê. O plano semanal não usa. Destino em vaga reservada é aceito e fica oculto até a área entrar.
+- **Ligação entre áreas é ponte, não pré-requisito.** `bridges.ts` diz de qual tópico para qual, se prepara ou aprofunda, e por quê. O plano semanal não usa. Destino em vaga reservada é aceito e fica oculto até a área entrar. Se ela entrar sem aquele id, o teste reprova na branch dela, e quem publica corrige a ponte na pasta da outra área: é a única edição fora das próprias pastas.
 - **Texto não se repete entre áreas.** Um teste recusa subtópico, resumo, resposta e definição iguais no site inteiro, e par de tópicos de áreas diferentes com mais de 5% dos trechos de cinco palavras em comum.
 
 ## Alternativas

@@ -82,7 +82,9 @@ export function Sidebar({ current, area, onData }: NavProps & { onData: () => vo
           <span className="side-hint">todos os roadmaps</span>
         </span>
       </a>
-      {active ? <AreaSwitch current={current} area={area} className="hidden xl:block" /> : null}
+      {active ? (
+        <AreaSwitch current={current} area={active.id} className="hidden xl:block" />
+      ) : null}
       <nav aria-label="Navegação principal" className="border-t border-line pt-2.5">
         {active ? (
           <ul className="side-list is-area">
@@ -124,13 +126,13 @@ export function Sidebar({ current, area, onData }: NavProps & { onData: () => vo
           <button
             type="button"
             className="side-tab"
-            aria-label="Dados: exportar e importar"
+            aria-label="Backup: exportar e importar"
             onClick={onData}
           >
             <span className="side-icon">
               <Icon name="data" size={20} />
             </span>
-            <SideLabel label="Dados (exportar e importar)" short="Dados" />
+            <SideLabel label="Backup (exportar e importar)" short="Backup" />
           </button>
         </li>
       </ul>
@@ -227,7 +229,7 @@ export function BottomNav({
               active={current === "escolha"}
             />
             <BottomButton icon="search" label="Buscar" onClick={onSearch} />
-            <BottomButton icon="data" label="Dados" aria-haspopup="dialog" onClick={onData} />
+            <BottomButton icon="data" label="Backup" aria-haspopup="dialog" onClick={onData} />
             <BottomLink href="#sobre" icon="info" label="Sobre" active={current === "sobre"} />
           </>
         )}

@@ -21,3 +21,9 @@ it("toda aula está na pasta da fase do seu tópico e é encontrada pela página
     expect(lesson?.topicId, `${topicId} deveria estar na pasta ${phaseId}`).toBe(topicId);
   }
 });
+
+it("nenhum roadmap entra no ar sem aula", () => {
+  const withLesson = new Set<string>(LESSON_TOPICS);
+  const none = AREAS.filter((a) => !a.topics.some((t) => withLesson.has(t.id)));
+  expect(none.map((a) => a.area.id)).toEqual([]);
+});

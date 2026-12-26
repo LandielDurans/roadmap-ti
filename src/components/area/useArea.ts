@@ -1,10 +1,12 @@
 "use client";
 import { useEffect, useReducer, useState } from "react";
+import { useOverdue } from "@/components/ui/useOverdue";
 import type { AreaId } from "@/domain/ids";
 import { type OpenArea, openArea, readyToOpen } from "./openArea";
 
 export type AreaLoad =
-  | { status: "carregando" }
+  /** `late`: passou do razoável, mas ainda pode chegar; se chegar, abre sozinha. */
+  | { status: "carregando"; late: boolean }
   | { status: "erro"; retry: () => void }
   | ({ status: "pronta" } & OpenArea);
 
@@ -14,6 +16,7 @@ export function useArea(id: AreaId): AreaLoad {
   const [, arrived] = useReducer((n: number) => n + 1, 0);
   const ready = readyToOpen(id);
   const waiting = !ready && failed !== id;
+  const late = useOverdue(waiting, id);
   useEffect(() => {
     if (!waiting) return;
     let alive = true;
@@ -27,5 +30,5 @@ export function useArea(id: AreaId): AreaLoad {
   }, [id, waiting]);
   if (ready) return { status: "pronta", ...ready };
   if (failed === id) return { status: "erro", retry: () => setFailed(null) };
-  return { status: "carregando" };
+  return { status: "carregando", late };
 }
