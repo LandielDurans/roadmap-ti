@@ -479,11 +479,36 @@ def _recusa(p, minimo=1, maximo=10, fracao=False, preco=True, produto=True, exis
         return True
 
 
+def _quebradas(p):
+    """Os nomes das regras da loja que este pedido desobedece."""
+    regras = set()
+    for i in p.get("itens", []):
+        q, produto = i.get("quantidade"), i.get("produto")
+        if produto not in _CAT:
+            regras.add("produto")
+        elif i.get("preco") != _CAT[produto]:
+            regras.add("preco")
+        if type(q) not in (int, float) or q != int(q) or not 1 <= q <= 10:
+            regras.add("quantidade")
+    c = list(p.get("cupons", []))
+    if any(x not in _CUP for x in c):
+        regras.add("cupom que existe")
+    if len(set(c)) != len(c):
+        regras.add("cupom repetido")
+    return regras
+
+
 def _pega(**erro):
     """Algum abuso passa neste servidor errado, sendo recusado pelo certo?"""
     return any(_recusa(p) and not _recusa(p, **erro) for p in abusos())
 `,
             tests: [
+              {
+                name: "nenhum abuso quebra duas regras de uma vez",
+                hint: "São cinco regras: produto, preço, quantidade, cupom que existe e cupom sem repetir. Mude um argumento por pedido.",
+                expr: "[len(_quebradas(p)) for p in abusos() if len(_quebradas(p)) > 1]",
+                expect: "[]",
+              },
               {
                 name: "o servidor certo recusa todos os abusos",
                 hint: "Um dos seus pedidos é legítimo. Confira os limites: 1 e 10 são permitidos.",
@@ -815,7 +840,7 @@ rever em:
       {
         name: "A troca do número no endereço está entre elas",
         must: [
-          "troc|mud(?:a|ar|ando|ou) o n|adivinh|sequ[êe]nci|sequencial|enumer|percorr|varr|chut|incrementa|som(?:a|ar|ando) um|pr[óo]ximo n|104[0-24-9]|(?:outr[oa]s?|qualquer|v[áa]rios|todos os) (?:n[úu]mero|pedido|entrega|c[óo]digo)",
+          "troc|mud(?:a|ar|ando|ou) o n|adivinh|sequ[êe]nci|sequencial|enumer|percorr|varr|chut|incrementa|som(?:a|ar|ando) um|pr[óo]ximo n|digit(?:a|ar|ando|ou)\\b|(?<![\\d/.-])(?!1043|20\\d\\d)\\d{4}\\b|(?:outr[oa]s?|qualquer|v[áa]rios|todos os) (?:n[úu]mero|pedido|entrega|c[óo]digo)",
         ],
         fix: "Quem abre `/entrega/1043` consegue tentar 1044. Escreva o que essa pessoa vê.",
       },
@@ -827,7 +852,7 @@ rever em:
       {
         name: "Ao menos um requisito diminui o dado pessoal exposto",
         must: [
-          `requisitos?[ \\t*]*:${noRequisito("nome|endere[çc]o|\\bite[nm]|compra|rem[ée]dio|produto|posi[çc]|localiza|mapa|dado|\\brua\\b|telefone|link|p[áa]gina")}${noRequisito("\\bs[óo]\\b|apenas|somente|\\bsem\\b|n[ãa]o|\\bnem\\b|ocult|escond|remov|\\btir|apag|expir|\\bat[ée]\\b|depois|durante|enquanto|quando|primeir|bairro|parcial|menos|deix|\\bsom[ea]|\\bsai|encerr|m[íi]nimo|venc|dura")}`,
+          `requisitos?[ \\t*]*:${noRequisito("nome|endere[çc]o|\\bite[nm]|compra|rem[ée]dio|produto|posi[çc]|localiza|mapa|dado|\\brua\\b|telefone|link|p[áa]gina")}${noRequisito("\\bs[óo]\\b|apenas|somente|\\bsem\\b|n[ãa]o|\\bnem\\b|omit|ocult|escond|mascar|remov|\\btir|apag|deslig|expir|venc|encerr|morre|deix|\\bsom[ea]|\\bsai|\\bat[ée]\\b|ap[óo]s|depois|dura|enquanto|quando|primeir|bairro|parcial|aproxim|arredond|menos|m[íi]nimo|restri|limit|em vez|no lugar")}`,
         ],
         fix: "Olhe o que a página mostra hoje: nome completo, endereço, itens e posição, para sempre. O que ela pode deixar de mostrar, e a partir de quando?",
       },
