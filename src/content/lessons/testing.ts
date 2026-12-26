@@ -3,6 +3,7 @@
 // Com TOPIC (um ou mais ids, separados por vírgula) só essas aulas são conferidas.
 import { existsSync } from "node:fs";
 import { join } from "node:path";
+import { createContext, runInContext } from "node:vm";
 import { describe, expect, it } from "vitest";
 import { checkRules } from "@/application/practice/grading";
 import { loadRunner, passed, type RunResult } from "@/application/practice/runner";
@@ -38,6 +39,8 @@ export const MIN = {
   prompt: 40,
 } as const;
 
+/** Teto por regra com 8 mil caracteres. Folgado, para não oscilar com a máquina cheia. */
+const RULE_MS = 300;
 /** Acima disto, um enunciado sem lista vira um bloco no celular. */
 const MAX_FLAT_PROMPT = 420;
 
@@ -254,6 +257,7 @@ async function exercise(e: Exercise, at: string) {
     case "texto":
       expect(textRules(e.model, e.rules), `${at}: o modelo cumpre as regras`).toEqual([]);
       expect(textRules(e.starter, e.rules).length, `${at}: já começa pronto`).toBeGreaterThan(0);
+      quickRules(e, at);
       break;
     case "prever": {
       const runtime = RUNTIME_OF[e.lang];
@@ -413,6 +417,35 @@ async function prove(e: Exercise, proofs: LessonProofs, at: string) {
       /^(erro-compilacao|nao-suportado|indisponivel)/,
     );
   }
+}
+
+/**
+ * Expressão que volta atrás demais prende a página enquanto a pessoa digita. O pior caso costuma
+ * ser o texto quase pronto: linhas compridas, e uma a menos do que a regra pede.
+ */
+function quickRules(e: Extract<Exercise, { kind: "texto" }>, at: string) {
+  const fill = (s: string) => s.repeat(Math.ceil(8000 / s.length)).slice(0, 8000);
+  const lines = e.model.split("\n").filter((l) => l.trim());
+  const wide = lines.map((l) => `${l} ${l} ${l} ${l}`);
+  const texts = [
+    ...[e.model.replace(/\s+/g, " "), e.model, "palavra ", "a", "1. item - "].map(fill),
+    ...wide.map((_, i) => wide.slice(0, i + 1).join("\n")),
+    ...wide.map((_, i) => wide.filter((_, k) => k !== i).join("\n")),
+  ];
+  const box = createContext({ re: /x/, text: "" });
+  const slow = new Set<string>();
+  for (const r of e.rules)
+    for (const source of [...(r.must ?? []), ...(r.mustNot ?? [])])
+      for (const text of texts) {
+        if (slow.has(r.name)) break;
+        Object.assign(box, { re: new RegExp(source, "imu"), text });
+        try {
+          runInContext("re.test(text)", box, { timeout: RULE_MS });
+        } catch {
+          slow.add(r.name);
+        }
+      }
+  expect([...slow], `${at}: regra lenta com texto longo`).toEqual([]);
 }
 
 /** Nomes das regras de estrutura que o texto ainda não cumpre. */
