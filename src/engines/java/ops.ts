@@ -2,7 +2,7 @@
 // os operandos são posições no quadro do método, índices da tabela de constantes ou destinos.
 import type { Expr } from "./ast";
 import type { Source } from "./source";
-import type { ClassSym, MethodSym, Type } from "./types";
+import type { ClassSym, MethodSym } from "./types";
 
 export const OP = {
   MOV: 0,

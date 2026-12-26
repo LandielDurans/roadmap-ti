@@ -54,6 +54,7 @@ import {
   core,
   DOUBLE,
   deref,
+  descriptor,
   ERR,
   eqT,
   erasure,
@@ -176,6 +177,7 @@ export class Attr {
     for (const m of d.members) {
       switch (m.k) {
         case "FieldDecl":
+          this.bounds(m.tn, env);
           this.fieldInit(c, m, env);
           break;
         case "Init":
@@ -270,10 +272,39 @@ export class Attr {
           scope: env.scope.fn,
         };
         p.sym = s;
+        this.bounds(p.tn, env);
         if (p.name !== "_") this.declareVar(s, env, p.pos);
       }
+    this.bounds(d.ret, env);
+    this.checkBody(m, d, env);
     if (m.isCtor && d.body) this.checkCtorStart(m, d, env);
     if (d.body) this.stmts(d.body.body, env);
+  }
+  private checkBody(m: MethodSym, d: MethodDecl, env: Env): void {
+    if (!d.ret) return;
+    const f = m.flags;
+    const itf = m.owner.isInterface;
+    if (d.body && m.isAbstract && !itf)
+      this.err(
+        env,
+        d.pos,
+        "abstract methods cannot have a body",
+        `método abstrato não tem corpo: troque as chaves de \`${d.name}\` por \`;\`, ou tire o \`abstract\`.`,
+      );
+    else if (d.body && itf && !(f & (F.DEFAULT | F.STATIC | F.PRIVATE)))
+      this.err(
+        env,
+        d.body.pos,
+        "interface abstract methods cannot have body",
+        "método de interface com corpo precisa de `default` (ou `static`) na frente.",
+      );
+    else if (!d.body && !m.isAbstract)
+      this.err(
+        env,
+        d.pos,
+        "missing method body, or declare abstract",
+        `o método \`${d.name}\` não tem corpo. Abra chaves com o código dele, ou marque como \`abstract\`.`,
+      );
   }
   /** Construtor sem `this(...)`/`super(...)`: existe um `super()` escondido. */
   private checkCtorStart(m: MethodSym, d: MethodDecl, env: Env): void {
@@ -326,6 +357,7 @@ export class Attr {
       this.checkAbstract(c, d, env);
       return;
     }
+    for (const tn of [d.ext, ...d.impls]) this.bounds(tn, env);
     const combos: [number, string][] = [
       [F.ABSTRACT, "abstract"],
       [F.FINAL, "final"],
@@ -341,12 +373,10 @@ export class Attr {
     for (const s of c.sup ? [c.sup, ...c.ifs] : c.ifs) {
       const p = s.sym;
       if (!(p.flags & F.SEALED)) continue;
-      const tn =
-        p.isInterface && !c.isInterface ? d.impls[c.ifs.indexOf(s)] : (d.ext ?? d.impls[0]);
       if (!p.permits.includes(c)) {
         this.err(
           env,
-          tn?.pos ?? d.pos,
+          d.pos,
           `class is not allowed to extend sealed class: ${p.name} (as it is not listed in its 'permits' clause)`,
           `\`${p.name}\` é selada e não lista \`${c.name}\` no \`permits\`. Inclua \`${c.name}\` lá, se ela faz parte do conjunto.`,
         );
@@ -376,15 +406,66 @@ export class Attr {
       for (const m of list) if (m.decl && !m.auto) this.checkOverride(c, m, env);
     this.checkAbstract(c, d, env);
     // Construtor implícito.
+    this.checkClash(c, d, env);
     const k = c.ctors[0];
     if (k?.auto === "ctor" && d.kind === "class") this.implicitSuper(c, env, d.pos);
+  }
+  /** Duas interfaces trazem o mesmo método, e pelo menos uma traz o corpo dele. */
+  private checkClash(c: ClassSym, d: ClassDecl, env: Env): void {
+    if (c.ifs.length < (c.isInterface ? 2 : 1)) return;
+    const all: MethodSym[] = [];
+    for (const s of c.allSupers())
+      if (s.isInterface && s !== c)
+        for (const list of s.members().methods.values())
+          for (const m of list) if (!m.isStatic && !(m.flags & F.PRIVATE)) all.push(m);
+    for (const m of all) {
+      if (m.isAbstract) continue;
+      const o = all.find(
+        (x) =>
+          x !== m &&
+          x.name === m.name &&
+          x.params.length === m.params.length &&
+          !x.owner.isSubclassOf(m.owner) &&
+          !m.owner.isSubclassOf(x.owner) &&
+          sameParams(x, m, c.type),
+      );
+      if (!o) continue;
+      // Uma interface mais específica, ou a própria classe, já resolveu.
+      if (
+        all.some(
+          (x) =>
+            x.name === m.name &&
+            x.owner !== m.owner &&
+            x.owner !== o.owner &&
+            x.params.length === m.params.length &&
+            (x.owner.isSubclassOf(m.owner) || x.owner.isSubclassOf(o.owner)) &&
+            sameParams(x, m, c.type),
+        )
+      )
+        continue;
+      let own = false;
+      for (let s: ClassSym | null = c; s && !own; s = s.sup?.sym ?? null)
+        own = (s.members().methods.get(m.name) ?? []).some(
+          (x) => x.params.length === m.params.length && sameParams(x, m, c.type),
+        );
+      if (own) continue;
+      const [a, b] = all.indexOf(m) < all.indexOf(o) ? [m, o] : [o, m];
+      const kinds = o.isAbstract ? "abstract and default" : "unrelated defaults";
+      this.err(
+        env,
+        d.pos,
+        `types ${a.owner.name} and ${b.owner.name} are incompatible;\n  ${kindName(c)} ${c.name} inherits ${kinds} for ${sigText(m)} from types ${a.owner.name} and ${b.owner.name}`,
+        `\`${a.owner.name}\` e \`${b.owner.name}\` trazem o mesmo método \`${m.name}\`. Escreva \`${m.name}\` em \`${c.name}\` para dizer qual vale; dá para chamar um deles com \`${m.owner.name}.super.${m.name}(...)\`.`,
+      );
+      return;
+    }
   }
   private checkFunctional(c: ClassSym, d: ClassDecl, env: Env): void {
     const abs = [...c.allSupers()]
       .filter((s) => s !== core().Object)
       .flatMap((s) => [...s.members().methods.values()].flat())
       .filter((m) => m.isAbstract);
-    if (c.isInterface && abs.length === 1) return;
+    if (descriptor(c.type)) return;
     const a = d.mods.annos.find((x) => x.name === "FunctionalInterface");
     const why =
       abs.length === 0
@@ -407,8 +488,7 @@ export class Attr {
           if (o.flags & F.PRIVATE || !overrides(m, o)) continue;
           if (o.isStatic && s.isInterface) continue;
           if (m.isStatic && o.isStatic) continue;
-          found = true;
-          this.checkOverridePair(c, m, o, d, env);
+          if (this.checkOverridePair(c, m, o, d, env)) found = true;
         }
       }
     }
@@ -450,7 +530,7 @@ export class Attr {
     o: MethodSym,
     d: MethodDecl,
     env: Env,
-  ): void {
+  ): boolean {
     const verb = o.owner.isInterface && !m.owner.isInterface ? "implement" : "override";
     const head = `${sigText(m)} in ${c.anon ? show(c.type) : c.name} cannot ${verb} ${sigText(o)} in ${o.owner.name}`;
     const fail = (pos: number, why: string, pt: string): void =>
@@ -461,7 +541,7 @@ export class Attr {
         m.isStatic ? "overriding method is static" : "overridden method is static",
         `\`${m.name}\` é \`static\` em um lugar e não no outro. Os dois precisam combinar.`,
       );
-      return;
+      return true;
     }
     if (o.flags & F.FINAL) {
       fail(
@@ -469,7 +549,7 @@ export class Attr {
         "overridden method is final",
         `\`${m.name}\` é \`final\` em \`${o.owner.name}\`, então não pode ser sobrescrito.`,
       );
-      return;
+      return true;
     }
     const level = (f: number) => (f & F.PUBLIC ? 3 : f & F.PROTECTED ? 2 : f & F.PRIVATE ? 0 : 1);
     if (level(m.flags) < level(o.flags)) {
@@ -479,7 +559,7 @@ export class Attr {
         `attempting to assign weaker access privileges; was ${was}`,
         `quem sobrescreve não pode esconder o método: \`${m.name}\` é \`${was}\` em \`${o.owner.name}\`, então aqui também precisa ser \`${was}\`.${o.owner.isInterface ? " Método de interface é sempre `public`." : ""}`,
       );
-      return;
+      return true;
     }
     const oret0 = memberType(c.type, o.owner, o.ret);
     const oret = o.tparams.length === m.tparams.length ? subst(oret0, o.tparams, m.tparams) : oret0;
@@ -489,22 +569,23 @@ export class Attr {
         : isSubtype(m.ret, oret) || isSubtype(erasure(m.ret), erasure(oret));
     if (!ok) {
       fail(
-        d.ret?.pos ?? d.pos,
+        d.pos,
         `return type ${show(m.ret)} is not compatible with ${show(oret)}`,
         `\`${m.name}\` devolve \`${show(oret)}\` em \`${o.owner.name}\`; aqui precisa devolver o mesmo tipo (ou um subtipo dele).`,
       );
-      return;
+      return false;
     }
-    for (const [i, t] of m.throws.entries()) {
+    for (const t of m.throws) {
       if (!isChecked(t)) continue;
       if (o.throws.some((x) => isSubtype(t, memberType(c.type, o.owner, x)))) continue;
       fail(
-        d.throws[i]?.pos ?? d.pos,
+        d.pos,
         `overridden method does not throw ${show(t)}`,
         `\`${o.owner.name}.${o.name}\` não declara \`${show(t)}\`, então quem sobrescreve também não pode declarar. Trate a exceção dentro do método.`,
       );
-      return;
+      return true;
     }
+    return true;
   }
   private checkAbstract(c: ClassSym, d: ClassDecl, env: Env): void {
     if (c.isInterface || (c.flags & F.ABSTRACT) !== 0) return;
@@ -523,6 +604,49 @@ export class Attr {
       `${name} is not abstract and does not override abstract method ${m.name}(${ps}) in ${m.owner.name}`,
       `${c.anon ? "esta classe" : `\`${c.name}\``} promete ser um \`${m.owner.name}\`, mas falta escrever o método \`${p.str(memberType(site, m.owner, m.ret))} ${m.name}(${ps.split(",").join(", ")})\`.${m.owner.isInterface ? " Lembre que ele precisa ser `public`." : ""}`,
     );
+  }
+
+  /** `Caixa<String>` com `class Caixa<T extends Number>`: confere os limites de cada argumento. */
+  private bounds(tn: TypeNode | null | undefined, env: Env): void {
+    if (!tn || env.src.isLib) return;
+    switch (tn.k) {
+      case "TArray":
+        this.bounds(tn.elem, env);
+        return;
+      case "TWild":
+        this.bounds(tn.bound, env);
+        return;
+      case "TUnion":
+        for (const t of tn.alts) this.bounds(t, env);
+        return;
+      case "TInter":
+        for (const t of tn.parts) this.bounds(t, env);
+        return;
+      case "TName":
+        break;
+      default:
+        return;
+    }
+    const part = tn.parts.at(-1);
+    if (!part?.args || part.args.length === 0) return;
+    const t = resolveType(tn, env);
+    if (t.tag !== "class") return;
+    for (const [i, a] of part.args.entries()) {
+      this.bounds(a, env);
+      const tv = t.sym.tparams[i];
+      const x = t.args[i];
+      if (!tv || !x || x.tag === "err") continue;
+      const up = subst(tv.upper, t.sym.allT, t.args);
+      const arg = x.tag === "wild" ? (x.kind === "extends" ? x.bound : undefined) : x;
+      if (!arg || (x.tag === "wild" ? isCastable(arg, up) : isSubtype(arg, up))) continue;
+      const p = new Printer();
+      this.err(
+        env,
+        a.pos,
+        `type argument ${p.str(x)} is not within bounds of type-variable ${p.str(tv)}`,
+        `\`${t.sym.name}\` só aceita tipos que sejam \`${show(tv.upper)}\`, e \`${show(x)}\` não é.`,
+      );
+    }
   }
 
   // =====================================================================================
@@ -931,6 +1055,7 @@ export class Attr {
       return;
     }
     const t = resolveType(s.tn, env);
+    this.bounds(s.tn, env);
     if (t === VOID) {
       this.err(env, s.tn.pos, "illegal start of expression", "`void` não é tipo de variável.");
     }
@@ -1081,7 +1206,7 @@ export class Attr {
     const v = s.v;
     const vt = v.tn.k === "TVar" ? elem : resolveType(v.tn, env);
     s.elem = elem;
-    const sym = this.newLocal(v.name, vt, e, v.pos, v.final ? F.FINAL : 0);
+    const sym = this.newLocal(v.name, vt, e, v.pos, v.final ? F.FINAL : 0, false);
     v.sym = sym;
     this.declareVar(sym, e, v.pos);
     if (!isConvertible(elem, vt)) {
@@ -1221,10 +1346,8 @@ export class Attr {
       const p = st.name;
       this.err(
         env,
-        s.sel.pos,
-        st === VOID
-          ? "illegal start of type"
-          : `constant label of type ${p} is not assignment compatible with switch selector type`,
+        s.selPos,
+        st === VOID ? "illegal start of type" : `selector type ${p} is not allowed`,
         `o \`switch\` não aceita \`${p}\`. Ele funciona com \`int\`, \`char\`, \`String\`, enum e tipos de referência com padrões. Use \`if\`.`,
       );
     } else s.mode = "pattern";
@@ -1280,7 +1403,7 @@ export class Attr {
             });
           continue;
         }
-        this.caseConst(l, s, st, cls, ce, env, seen, prior);
+        this.caseConst(l, c.pos, s, st, cls, ce, env, seen, prior);
       }
       const ge = this.bindAll(binds, ce);
       if (c.guard) this.cond(c.guard, ge);
@@ -1299,6 +1422,7 @@ export class Attr {
   }
   private caseConst(
     l: { k: "expr"; e: Expr; sym?: VarSym },
+    casePos: number,
     s: SwitchE,
     st: Type,
     cls: ClassSym | null,
@@ -1309,7 +1433,7 @@ export class Attr {
   ): void {
     const dup = (k: Const): void => {
       if (seen.has(k))
-        this.err(env, l.e.pos, "duplicate case label", "este valor já apareceu em outro `case`.");
+        this.err(env, casePos, "duplicate case label", "este valor já apareceu em outro `case`.");
       seen.add(k);
     };
     const dominated = (t: Type): void => {
@@ -1364,11 +1488,17 @@ export class Attr {
       return;
     }
     const target = s.mode === "string" ? core().String.type : (unboxed(st) ?? st);
-    if (!this.assignable(l.e, t, target)) {
+    if (
+      s.mode === "pattern" && !unboxed(st)
+        ? !(isString(t) && isString(st))
+        : !this.assignable(l.e, t, target)
+    ) {
       this.err(
         env,
         l.e.pos,
-        `constant label of type ${show(t)} is not assignment compatible with switch selector type ${show(st)}`,
+        s.mode === "pattern"
+          ? `constant label of type ${show(t)} is not compatible with switch selector type ${show(st)}`
+          : `incompatible types: ${show(t)} cannot be converted to ${show(st)}`,
         `o \`switch\` compara \`${show(st)}\`, e este \`case\` é \`${show(t)}\`.`,
       );
       return;
@@ -1629,7 +1759,7 @@ export class Attr {
           e.tt = e.pat.tt;
         } else if (e.tn) {
           e.tt = resolveType(e.tn, env);
-          this.checkInstance(t, e.tt, e.tn.pos, env, e.pos);
+          this.checkInstance(t, e.tt, e.tn.pos, env, e.e.pos);
         }
         return BOOL;
       }
@@ -2139,10 +2269,13 @@ export class Attr {
     e: { obj?: Expr; pos: number },
     kind: string,
     name: string,
-    site: Type,
+    site0: Type,
     env: Env,
     hint: string,
   ): void {
+    let site = site0;
+    if (!e.obj || !(e.obj.k === "Name" || e.obj.k === "Field") || !e.obj.sym)
+      while (site.tag === "tvar") site = site.upper;
     const p = new Printer();
     this.err(
       env,
@@ -2204,7 +2337,7 @@ export class Attr {
   }
   /** Tipo do resultado; grava em `e.ot` o tipo em que a conta acontece. */
   private binaryType(
-    e: { ot?: Type; pos: number; op: string },
+    e: { ot?: Type; pos: number; op: string; l?: Expr; r?: Expr },
     op: string,
     a: Type,
     b: Type,
@@ -2219,7 +2352,7 @@ export class Attr {
           if (a === VOID || b === VOID) {
             this.err(
               env,
-              e.pos,
+              (a === VOID ? e.l : e.r)?.pos ?? e.pos,
               "'void' type not allowed here",
               "um método `void` não devolve valor, então não há o que juntar ao texto.",
             );
@@ -2407,11 +2540,11 @@ export class Attr {
       );
     return ERR;
   }
-  private finalErr(name: string, env: Env, pos: number, pt?: string): void {
+  private finalErr(name: string, env: Env, pos: number, pt?: string, isStatic = false): void {
     this.err(
       env,
       pos,
-      `cannot assign a value to final variable ${name}`,
+      `cannot assign a value to ${isStatic ? "static " : ""}final variable ${name}`,
       pt ?? `\`${name}\` é \`final\`: recebe valor uma vez só e não muda mais.`,
     );
   }
@@ -2426,16 +2559,10 @@ export class Attr {
       return;
     }
     if (v.kind !== "field") {
-      if (v.init) {
-        if (v.kind === "param")
-          this.err(
-            env,
-            x.pos,
-            `final parameter ${v.name} may not be assigned`,
-            `o parâmetro \`${v.name}\` é \`final\` e não pode mudar.`,
-          );
-        else this.finalErr(v.name, env, x.pos);
-      } else if (v.scope !== env.scope.fn) this.finalErr(v.name, env, x.pos);
+      // Parâmetro e variável do `for` são conferidos no fluxo.
+      if (v.kind === "param") return;
+      if (v.init) this.finalErr(v.name, env, x.pos);
+      else if (v.scope !== env.scope.fn) this.finalErr(v.name, env, x.pos);
       return;
     }
     const viaThis = x.k === "Name" || (x.obj.k === "This" && !x.obj.q);
@@ -2452,6 +2579,7 @@ export class Attr {
         env,
         x.pos,
         `\`${v.name}\` é \`final\`: recebe valor ${v.init ? "na declaração" : "no construtor"} e não muda mais.${rec}`,
+        isStatic,
       );
     } else if (env.meth?.decl?.compact)
       this.finalErr(
@@ -2540,6 +2668,7 @@ export class Attr {
       this.into(e.e, env, t);
       return t;
     }
+    this.bounds(e.tn, env);
     const s = this.expr(e.e, env);
     if (s.tag === "err") return t;
     if (!isCastable(s, t)) {
@@ -2550,7 +2679,7 @@ export class Attr {
       if (isString(s) && t.tag === "prim")
         pt = `cast não transforma texto em número. ${m.pt.slice(m.pt.indexOf("Texto"))}`;
       else if (isString(t)) pt = "cast não transforma em texto. Use `String.valueOf(valor)`.";
-      this.err(env, e.pos, `incompatible types: ${en}${p.where()}`, pt);
+      this.err(env, e.e.pos, `incompatible types: ${en}${p.where()}`, pt);
       return t;
     }
     if (e.e.cv !== undefined && s.tag === "prim" && t.tag === "prim")
@@ -2839,21 +2968,23 @@ export class Attr {
     const args = this.prepArgs(e.args, env);
     if (t.tag === "err") return this.errArg(e);
     if (t.tag !== "class") {
+      const pr = new Printer();
       this.err(
         env,
         e.tn.pos,
-        `unexpected type\n  required: class\n  found:    type parameter ${show(t)}`,
+        `unexpected type\n  required: class\n  found:    type parameter ${pr.str(t)}${pr.where()}`,
         `\`${show(t)}\` é um parâmetro de tipo: em tempo de execução o Java não sabe qual classe é, então não consegue criar o objeto.`,
       );
       return this.errArg(e);
     }
+    this.bounds(e.tn, env);
     const c = t.sym.members();
     const last = e.tn.parts[e.tn.parts.length - 1];
     if (c.kind === "enum" && !enumOf) {
       this.err(
         env,
         e.pos,
-        "enum classes must not be instantiated",
+        "enum classes may not be instantiated",
         `os valores de \`${c.name}\` já existem: use \`${c.name}.${c.consts[0]?.name ?? "VALOR"}\`.`,
       );
       return this.errArg(e);
@@ -3053,7 +3184,11 @@ export class Attr {
 
   // ---------- Lambda ----------
   lambdaParamTypes(e: Lambda, env: Env): Type[] {
-    return e.params.map((p) => (p.tn ? resolveType(p.tn, env) : ERR));
+    return e.params.map((p) => {
+      const t = p.tn ? resolveType(p.tn, env) : ERR;
+      this.bounds(p.tn, env);
+      return t;
+    });
   }
   lambdaBody(e: Lambda, env: Env, ptypes: readonly Type[], ret: Type, ctx: Infer): void {
     const fn: Fn = { parent: env.scope.fn, lambda: e };
@@ -3132,7 +3267,8 @@ export class Attr {
       return;
     }
     const d = this.res.commitReturn(a, ret, ctx);
-    if (d) this.err(env, d.pos, `incompatible types: ${wrap}${d.en}`, d.pt);
+    // Limites que se contradizem são relatados uma vez, na chamada inteira.
+    if (d && !ctx.fail) this.err(env, d.pos, `incompatible types: ${wrap}${d.en}`, d.pt);
   }
 
   // ---------- Referência a método ----------
@@ -3150,7 +3286,7 @@ export class Attr {
       if (r.type.tag === "prim") {
         this.err(
           env,
-          e.pos,
+          e.dots,
           `${show(r.type)} cannot be dereferenced`,
           "tipo primitivo não tem métodos.",
         );
@@ -3319,10 +3455,11 @@ export function implOf(c: ClassSym, m: MethodSym): MethodSym | null {
   return best;
 }
 function firstUnimplemented(c: ClassSym): MethodSym | null {
+  // Como no `javac`: em cada tipo, o último método declarado aparece primeiro.
   for (const s of c.allSupers()) {
-    if (!s.isAbstract) continue;
-    for (const list of s.members().methods.values())
-      for (const m of list) {
+    if (!s.isAbstract && s !== c) continue;
+    for (const list of [...s.members().methods.values()].reverse())
+      for (const m of [...list].reverse()) {
         if (!m.isAbstract || m.isStatic) continue;
         if (s === c && c.kind !== "enum") return m;
         if (!implOf(c, m)) return m;

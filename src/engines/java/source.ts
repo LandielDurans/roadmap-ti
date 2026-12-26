@@ -63,6 +63,21 @@ export class FatalDiag extends Error {
   }
 }
 
+// biome-ignore lint/suspicious/noControlCharactersInRegex: marcas internas, nunca vistas em código.
+const MARK = /([\w$]+)\u0001(\d+)\u0002/g;
+export const plainNames = (s: string): string => s.replace(MARK, "$1");
+export function numberNames(s: string): string {
+  const byName = new Map<string, string[]>();
+  for (const [, name, id] of s.matchAll(MARK)) {
+    const ids = byName.get(name as string) ?? [];
+    if (!ids.includes(id as string)) ids.push(id as string);
+    byName.set(name as string, ids);
+  }
+  return s.replace(MARK, (_, name: string, id: string) => {
+    const ids = byName.get(name) as string[];
+    return ids.length > 1 ? `${name}#${ids.indexOf(id) + 1}` : name;
+  });
+}
 export class Log {
   readonly diags: Diag[] = [];
   /** O `javac` avisa que resumiu mensagens de método incompatível. */
@@ -73,7 +88,7 @@ export class Log {
     const key = `${src.file}:${pos}`;
     if (this.seen.has(key)) return;
     this.seen.add(key);
-    this.diags.push({ src, pos, original, pt });
+    this.diags.push({ src, pos, original: numberNames(original), pt: plainNames(pt) });
   }
 }
 

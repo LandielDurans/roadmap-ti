@@ -1,0 +1,937 @@
+### erro-texto-em-int
+public class Main {
+  public static void main(String[] args) {
+    int x = "5";
+    System.out.println(x);
+  }
+}
+### erro-perda-de-precisao
+public class Main {
+  public static void main(String[] args) {
+    double d = 3.7;
+    int i = d;
+    long l = 5;
+    int j = l;
+    float f = 1.5;
+  }
+}
+### erro-int-em-byte
+public class Main {
+  public static void main(String[] args) {
+    byte b = 200;
+    int i = 3;
+    byte c = i;
+    short s = 1;
+    s = s + 1;
+  }
+}
+### erro-variavel-inexistente
+public class Main {
+  public static void main(String[] args) {
+    int total = 1;
+    System.out.println(totall);
+  }
+}
+### erro-nao-inicializada
+public class Main {
+  public static void main(String[] args) {
+    int x;
+    if (args.length > 0) x = 1;
+    System.out.println(x);
+  }
+}
+### erro-ja-declarada
+public class Main {
+  public static void main(String[] args) {
+    int x = 1;
+    int x = 2;
+    for (int i = 0; i < 2; i++) { int x = 3; }
+  }
+}
+### erro-ponto-e-virgula
+public class Main {
+  public static void main(String[] args) {
+    int x = 1
+    System.out.println(x);
+  }
+}
+### erro-chave-faltando
+public class Main {
+  public static void main(String[] args) {
+    if (true) {
+    System.out.println("a");
+  }
+}
+### erro-chave-sobrando
+public class Main {
+  public static void main(String[] args) {
+    System.out.println("a");
+  }
+}
+}
+### erro-parentese
+public class Main {
+  public static void main(String[] args) {
+    System.out.println("a";
+    int y = (1 + 2;
+  }
+}
+### erro-aspas-abertas
+public class Main {
+  public static void main(String[] args) {
+    String s = "abc;
+    System.out.println(s);
+  }
+}
+### erro-char-longo
+public class Main {
+  public static void main(String[] args) {
+    char c = 'ab';
+    char d = '';
+  }
+}
+### erro-return-faltando
+public class Main {
+  static int f(int x) {
+    if (x > 0) return 1;
+  }
+  public static void main(String[] args) {
+    System.out.println(f(1));
+  }
+}
+### erro-return-em-void
+public class Main {
+  static void f() {
+    return 1;
+  }
+  public static void main(String[] args) {
+    f();
+    int x = f();
+  }
+}
+### erro-return-vazio
+public class Main {
+  static int f() {
+    return;
+  }
+  public static void main(String[] args) {
+    f();
+  }
+}
+### erro-tipo-do-return
+public class Main {
+  static int f() {
+    return "a";
+  }
+  static String g() {
+    return 1;
+  }
+  public static void main(String[] args) {
+    f();
+  }
+}
+### erro-metodo-inexistente
+public class Main {
+  public static void main(String[] args) {
+    String s = "a";
+    s.tamanho();
+    s.lenght();
+    foo(1);
+  }
+}
+### erro-argumentos
+public class Main {
+  static void f(int x) { }
+  public static void main(String[] args) {
+    f("a");
+    f(1, 2);
+    f();
+  }
+}
+### erro-construtor
+public class Main {
+  static class Ponto { int x; Ponto(int x) { this.x = x; } }
+  public static void main(String[] args) {
+    Ponto p = new Ponto();
+  }
+}
+### erro-excecao-verificada
+public class Main {
+  public static void main(String[] args) {
+    int x = 1;
+    throw new Exception("a");
+  }
+}
+### erro-excecao-em-metodo
+import java.io.*;
+public class Main {
+  static void le() throws IOException { throw new IOException("x"); }
+  static void a() { le(); }
+  public static void main(String[] args) {
+    le();
+    try { le(); } catch (IllegalArgumentException e) { }
+    try { le(); } catch (IOException e) { System.out.println("ok"); }
+    try { int x = 1; } catch (IOException e) { }
+  }
+}
+### erro-final
+public class Main {
+  public static void main(String[] args) {
+    final int x = 1;
+    x = 2;
+    x++;
+    for (final int i : new int[] {1}) { i = 3; }
+  }
+}
+### erro-campo-final
+public class Main {
+  static final int LIMITE = 10;
+  private final String nome;
+  Main() { }
+  void f() { LIMITE = 5; nome = "a"; }
+  public static void main(String[] args) { LIMITE++; }
+}
+### erro-static
+public class Main {
+  int contador = 0;
+  void soma() { contador++; }
+  public static void main(String[] args) {
+    contador++;
+    soma();
+    System.out.println(this.contador);
+  }
+}
+### erro-inalcancavel
+public class Main {
+  public static void main(String[] args) {
+    System.out.println("a");
+    return;
+    System.out.println("b");
+  }
+}
+### erro-inalcancavel-laco
+public class Main {
+  public static void main(String[] args) {
+    while (true) { }
+    System.out.println("b");
+  }
+}
+### erro-break-fora
+public class Main {
+  public static void main(String[] args) {
+    int x = 1;
+    if (x == 1) break;
+    continue;
+  }
+}
+### erro-apos-break
+public class Main {
+  public static void main(String[] args) {
+    for (int i = 0; i < 3; i++) {
+      break;
+      System.out.println(i);
+    }
+  }
+}
+### erro-interface
+interface Forma { double area(); String nome(); }
+class Quadrado implements Forma {
+  public double area() { return 1; }
+}
+class Circulo implements Forma {
+  double area() { return 1; }
+  public String nome() { return ""; }
+}
+public class Main { public static void main(String[] args) { Forma f = new Forma(); } }
+### erro-override
+class Animal { String som() { return ""; } final void anda() { } }
+class Gato extends Animal {
+  @Override String son() { return "miau"; }
+  @Override int som() { return 1; }
+  void anda() { }
+}
+final class Fim { }
+class X extends Fim { }
+public class Main { public static void main(String[] args) { } }
+### erro-private
+class Conta { private double saldo; private void zera() { saldo = 0; } }
+public class Main {
+  public static void main(String[] args) {
+    Conta c = new Conta();
+    c.saldo = 10;
+    c.zera();
+    System.out.println(c.limite);
+  }
+}
+### erro-super
+class Animal { String nome; Animal(String nome) { this.nome = nome; } }
+class Gato extends Animal { }
+class Cao extends Animal {
+  Cao() { System.out.println("cao"); }
+}
+class Boi extends Animal {
+  Boi() { super(1); }
+}
+public class Main { public static void main(String[] args) { } }
+### erro-condicao
+public class Main {
+  public static void main(String[] args) {
+    int x = 1;
+    if (x) { }
+    if (x = 2) { }
+    while (1) { }
+    boolean b = !x;
+  }
+}
+### erro-operadores
+public class Main {
+  public static void main(String[] args) {
+    String s = "a" - "b";
+    boolean b = "a" > "b";
+    int x = true + 1;
+    boolean c = 1 && 2;
+    int y = "a" * 2;
+  }
+}
+### erro-comparar-tipos
+public class Main {
+  public static void main(String[] args) {
+    String s = "1";
+    int x = 1;
+    if (s == x) { }
+    Integer i = 1;
+    if (i == s) { }
+  }
+}
+### erro-lista-de-tipo-errado
+import java.util.*;
+public class Main {
+  public static void main(String[] args) {
+    List<Integer> l = new ArrayList<>();
+    l.add("a");
+    List<String> s = l;
+    String t = l.get(0);
+    int n = l.size;
+  }
+}
+### erro-sem-import
+public class Main {
+  public static void main(String[] args) {
+    List<String> l = new ArrayList<>();
+    Scanner s = new Scanner(System.in);
+  }
+}
+### erro-generico-primitivo
+import java.util.*;
+public class Main {
+  public static void main(String[] args) {
+    List<int> l = new ArrayList<>();
+    Map<String, double> m = null;
+  }
+}
+### erro-switch-duplicado
+public class Main {
+  public static void main(String[] args) {
+    int x = 1;
+    switch (x) {
+      case 1: break;
+      case 1: break;
+      case "a": break;
+    }
+  }
+}
+### erro-switch-incompleto
+public class Main {
+  enum Cor { AZUL, VERDE, ROSA }
+  sealed interface F permits A, B { }
+  record A() implements F { }
+  record B() implements F { }
+  public static void main(String[] args) {
+    Cor c = Cor.AZUL;
+    int x = switch (c) { case AZUL -> 1; case VERDE -> 2; };
+    F f = new A();
+    String s = switch (f) { case A a -> "a"; };
+    int n = switch (x) { case 1 -> 2; };
+  }
+}
+### erro-switch-dominado
+public class Main {
+  public static void main(String[] args) {
+    Object o = 1;
+    String s = switch (o) {
+      case Number n -> "n";
+      case Integer i -> "i";
+      default -> "d";
+    };
+  }
+}
+### erro-lambda-captura
+public class Main {
+  public static void main(String[] args) {
+    int x = 0;
+    Runnable r = () -> x++;
+    int y = 1;
+    y = 2;
+    Runnable q = () -> System.out.println(y);
+  }
+}
+### erro-lambda-tipo
+import java.util.function.*;
+public class Main {
+  public static void main(String[] args) {
+    Function<String, Integer> f = s -> s.toUpperCase();
+    Runnable r = x -> { };
+    Supplier<String> q = () -> { };
+    Object o = () -> 1;
+  }
+}
+### erro-var
+public class Main {
+  public static void main(String[] args) {
+    var x;
+    var y = null;
+    var z = {1, 2};
+    var f = () -> 1;
+    x = 1;
+  }
+}
+### erro-array
+public class Main {
+  public static void main(String[] args) {
+    int[] v = {1, "a"};
+    int n = v.length();
+    String s = v[0];
+    int w = v["a"];
+    int k = 3;
+    k[0] = 1;
+    int[] z = new int[2.5];
+  }
+}
+### erro-instanceof
+public class Main {
+  public static void main(String[] args) {
+    Integer i = 1;
+    if (i instanceof String) { }
+    String s = (String) i;
+    Object o = i;
+    String t = o;
+  }
+}
+### erro-enum
+public class Main {
+  enum Cor { AZUL }
+  public static void main(String[] args) {
+    Cor c = new Cor();
+    Cor d = Cor.ROXO;
+    Cor e = "AZUL";
+  }
+}
+### erro-record
+public class Main {
+  record P(int x, int y) { }
+  public static void main(String[] args) {
+    P p = new P(1);
+    p.x = 3;
+    System.out.println(p.getX());
+    System.out.println(p.x);
+  }
+}
+### erro-palavra-reservada
+public class Main {
+  public static void main(String[] args) {
+    int class = 1;
+  }
+}
+### erro-nome-com-numero
+public class Main {
+  public static void main(String[] args) {
+    int 2x = 1;
+  }
+}
+### erro-else-sem-if
+public class Main {
+  public static void main(String[] args) {
+    int x = 1;
+    if (x > 0);
+      System.out.println("a");
+    else
+      System.out.println("b");
+  }
+}
+### erro-numero-grande
+public class Main {
+  public static void main(String[] args) {
+    int x = 3000000000;
+    long y = 3000000000;
+  }
+}
+### erro-expressao-solta
+public class Main {
+  public static void main(String[] args) {
+    int x = 1;
+    x + 1;
+    "a";
+  }
+}
+### erro-metodo-dentro-de-metodo
+public class Main {
+  public static void main(String[] args) {
+    void f() { }
+    f();
+  }
+}
+### erro-string-nao-tem-indice
+public class Main {
+  public static void main(String[] args) {
+    String s = "abc";
+    char c = s[0];
+    s.length;
+    int n = s.length;
+  }
+}
+### erro-primitivo-com-metodo
+public class Main {
+  public static void main(String[] args) {
+    int x = 1;
+    x.toString();
+    double d = 2.0;
+    d.equals(2.0);
+  }
+}
+### erro-metodo-duplicado
+public class Main {
+  static void f(int a) { }
+  static int f(int b) { return b; }
+  public static void main(String[] args) {
+    f(1);
+  }
+}
+### erro-classe-duplicada
+class A { }
+class A { }
+class B extends C { }
+class D implements A { }
+class E extends Runnable { }
+public class Main { public static void main(String[] args) { } }
+### erro-classe-abstrata
+abstract class Forma { abstract double area(); void f() { } abstract int g() { return 1; } int h(); }
+class Q extends Forma { }
+public class Main { public static void main(String[] args) { new Forma(); } }
+### erro-generico-limite
+import java.util.*;
+class Caixa<T extends Number> { T v; }
+class Pessoa { }
+public class Main {
+  static <T extends Comparable<T>> T maior(T a, T b) { return a.compareTo(b) > 0 ? a : b; }
+  public static void main(String[] args) {
+    Caixa<String> c = null;
+    maior(new Pessoa(), new Pessoa());
+    List<Pessoa> l = new ArrayList<>();
+    Collections.sort(l);
+    T x = null;
+  }
+}
+### erro-dentro-de-T
+import java.util.*;
+class Pilha<T> {
+  private List<T> l = new ArrayList<>();
+  T topo() { T x = new T(); return l.get(0).nome(); }
+  static T y;
+  int soma() { int s = 0; for (T t : l) s += t; return s; }
+}
+public class Main { public static void main(String[] args) { Pilha<Integer> p = new Pilha<>(); p.topo().length(); } }
+### erro-ternario
+public class Main {
+  public static void main(String[] args) {
+    int x = 1;
+    int y = x > 0 ? "a" : 2;
+    x > 0 ? f() : g();
+  }
+}
+### erro-try
+public class Main {
+  public static void main(String[] args) {
+    try { int x = 1; }
+    System.out.println(x);
+  }
+}
+### erro-catch-ordem
+public class Main {
+  public static void main(String[] args) {
+    try { Integer.parseInt("a"); }
+    catch (RuntimeException e) { }
+    catch (NumberFormatException e) { }
+  }
+}
+### erro-foreach
+import java.util.*;
+public class Main {
+  public static void main(String[] args) {
+    int x = 5;
+    for (int i : x) { }
+    for (int s : List.of("a")) { }
+    for (String t : new int[2]) { }
+  }
+}
+### erro-escopo-do-for
+public class Main {
+  public static void main(String[] args) {
+    for (int i = 0; i < 3; i++) { int q = i; }
+    System.out.println(i);
+    System.out.println(q);
+  }
+}
+### erro-stream
+import java.util.*;
+public class Main {
+  public static void main(String[] args) {
+    List<String> l = List.of("a");
+    List<Integer> r = l.stream().map(s -> s.toUpperCase()).toList();
+    int n = l.stream().count();
+    l.stream().map(s -> s.tamanho()).toList();
+    l.stream().filter(s -> s.length()).toList();
+  }
+}
+### erro-optional
+import java.util.*;
+public class Main {
+  public static void main(String[] args) {
+    Optional<String> o = Optional.of(1);
+    String s = Optional.of("a");
+    int n = Optional.of("a").get();
+  }
+}
+### erro-classe-sem-chave
+public class Main
+  public static void main(String[] args) {
+    System.out.println("a");
+  }
+}
+### erro-maiuscula
+public class Main {
+  public static void main(string[] args) {
+    system.out.println("a");
+    System.out.printn("a");
+    Sytem.out.println("a");
+  }
+}
+### erro-import
+import java.util.Lista;
+import java.utl.List;
+import java.util.scanner;
+public class Main { public static void main(String[] args) { } }
+### erro-heranca-ciclica
+class A extends B { }
+class B extends A { }
+public class Main { public static void main(String[] args) { A a = null; } }
+### erro-sealed
+sealed interface F permits A { }
+record A() implements F { }
+record B() implements F { }
+class C { }
+class D extends C implements F { }
+public class Main { public static void main(String[] args) { } }
+### erro-this-em-static
+public class Main {
+  class Interna { }
+  String nome;
+  static void f() { this.nome = "a"; Interna i = new Interna(); }
+  public static void main(String[] args) { Main.g(); }
+  void g() { }
+}
+### erro-metodo-sem-tipo
+public class Main {
+  static soma(int a, int b) { return a + b; }
+  public static void main(String[] args) { }
+}
+### erro-inicio-de-expressao
+public class Main {
+  public static void main(String[] args) {
+    int x = ;
+    int[] v = new int[];
+    x = 1 +;
+  }
+}
+### erro-private-local
+public class Main {
+  public static void main(String[] args) {
+    private int x = 1;
+    System.out.println(x);
+  }
+}
+### erro-comentario-aberto
+public class Main {
+  public static void main(String[] args) {
+    /* nunca fecha
+    System.out.println(1);
+  }
+}
+### erro-void-em-println
+public class Main {
+  static void f() { }
+  public static void main(String[] args) {
+    System.out.println(f());
+    String s = "a" + f();
+  }
+}
+### erro-atribuicao-invalida
+public class Main {
+  static int f() { return 1; }
+  public static void main(String[] args) {
+    int x = 1;
+    x + 1 = 2;
+    5 = x;
+    f() = 3;
+    x++ ++;
+  }
+}
+### erro-laco-for-virgula
+public class Main {
+  public static void main(String[] args) {
+    for (int i = 0, i < 3, i++) { }
+  }
+}
+### erro-integer-em-long
+public class Main {
+  public static void main(String[] args) {
+    Integer i = 1;
+    Long l = i;
+    Long k = 1;
+    Double d = 1;
+    long ok = i;
+    Object o = 1L;
+    int z = o;
+  }
+}
+### erro-inferencia
+import java.util.*;
+public class Main {
+  public static void main(String[] args) {
+    List<Integer> a = new ArrayList<>(List.of("a"));
+    List<Integer> b = List.of("a", "b");
+    Map<String, Integer> m = Map.of("a", "b");
+    int n = Optional.of(1);
+    List<String> c = Arrays.asList(1, 2);
+    Set<Integer> d = new HashSet<String>();
+    int e = List.of("a").get(0);
+  }
+}
+### erro-coletor
+import java.util.*;
+import java.util.stream.*;
+public class Main {
+  public static void main(String[] args) {
+    List<String> l = List.of("a");
+    Map<Integer, List<String>> m = l.stream().collect(Collectors.groupingBy(s -> s));
+    List<Integer> n = l.stream().collect(Collectors.toList());
+    String s = l.stream().collect(Collectors.joining(1));
+    int t = l.stream().mapToInt(x -> x).sum();
+  }
+}
+### erro-switch-tipos
+public class Main {
+  public static void main(String[] args) {
+    String s = "a";
+    switch (s) { case 1: break; }
+    Object o = s;
+    switch (o) { case "a": break; default: }
+    long g = 1;
+    switch (g) { case 1: break; }
+    int k = 2;
+    switch (k) { case k: break; }
+    int r = switch (k) { case 1 -> "a"; default -> 2; };
+  }
+}
+### erro-comparator
+import java.util.*;
+public class Main {
+  public static void main(String[] args) {
+    List<String> l = new ArrayList<>();
+    l.sort((a, b) -> a.length() > b.length());
+    l.sort(Comparator.comparing(x -> x.size()));
+    Collections.sort(l, (a) -> 1);
+    l.forEach(System.out::printn);
+    l.removeIf(String::length);
+  }
+}
+### erro-parametro-final
+public class Main {
+  static void f(final int x) { x = 2; }
+  public static void main(String[] args) {
+    f(1);
+    for (final String s : args) { s = ""; }
+  }
+}
+### erro-interface-funcional
+@FunctionalInterface
+interface Calc { int um(); int dois(); }
+interface Soma { int soma(int a, int b); }
+public class Main {
+  public static void main(String[] args) {
+    Soma s = (a, b) -> a + b;
+    s.soma(1);
+    s(1, 2);
+    Soma t = (a, b) -> { a + b; };
+    Soma u = (String a, int b) -> 1;
+    String r = s.soma(1, 2);
+  }
+}
+### erro-variavel-de-lambda-repetida
+import java.util.function.*;
+public class Main {
+  public static void main(String[] args) {
+    int x = 1;
+    Function<Integer, Integer> f = x -> x + 1;
+    Function<Integer, Integer> g = y -> { int x = 2; return y; };
+  }
+}
+### erro-checada-em-lambda
+import java.util.*;
+public class Main {
+  static void le(String s) throws Exception { }
+  public static void main(String[] args) {
+    List.of("a").forEach(s -> le(s));
+    List.of("a").forEach(Main::le);
+  }
+}
+### erro-this-antes-do-super
+class A { A(int x) { } }
+class B extends A { int y; B() { super(y); } void f() { super(); } B(int z) { this.y = z; super(z); } }
+public class Main { public static void main(String[] args) { } }
+### erro-record-invalido
+record P(int x) { int z; P(int x, int y) { } P { return; } }
+record Q(int x) extends Object { }
+public class Main { public static void main(String[] args) { } }
+### erro-record-campo
+record P(int x) { int z; }
+record R(int x) { R(int a, int b) { System.out.println(a); } void muda() { x = 3; } }
+public class Main { public static void main(String[] args) { new P(1).x = 2; } }
+### erro-acesso-a-interna
+public class Main {
+  static class A { int v; static int s; }
+  class B { }
+  public static void main(String[] args) {
+    A.v = 1;
+    B b = new B();
+    A a = new A();
+    a.f();
+    A.g();
+    int n = a.v + a.w;
+  }
+}
+### erro-modificador
+public class Main {
+  public private int x;
+  static static int y;
+  private class A { }
+  abstract void f();
+  final abstract class B { }
+  public static void main(String[] args) { static int z = 1; }
+}
+### erro-abstrato-em-concreta
+public class Main {
+  abstract void f();
+  void g();
+  public static void main(String[] args) { }
+}
+### erro-interface-corpo
+interface A { int x; void f() { } private void g(); default void h(); }
+public class Main { public static void main(String[] args) { } }
+### erro-default-conflito
+interface A { default void f() { } }
+interface B { default void f() { } }
+class C implements A, B { }
+public class Main { public static void main(String[] args) { new C().f(); } }
+### erro-throws-menor
+class A { void f() { } public void g() { } }
+class B extends A { void f() throws Exception { } void g() { } }
+class C extends A { private void f() { } static void g() { } }
+public class Main { public static void main(String[] args) { } }
+### erro-fluxo-while
+public class Main {
+  public static void main(String[] args) {
+    int x;
+    while (args.length > 5) { x = 1; }
+    System.out.println(x);
+    int y;
+    switch (args.length) { case 0: y = 1; break; case 1: y = 2; }
+    System.out.println(y);
+    int z;
+    try { z = 1; } catch (RuntimeException e) { }
+    System.out.println(z);
+  }
+}
+### erro-duas-entradas
+import java.util.*;
+public class Main {
+  public static void main(String[] args) {
+    Scanner sc = new Scanner(System.in);
+    int x = sc.nextLine();
+    String s = sc.nextInt();
+    int y = Integer.parseInt(5);
+    String t = Integer.toString("5");
+    char c = sc.next();
+    char d = "a";
+    String u = 'a';
+  }
+}
+### erro-println-virgula
+public class Main {
+  public static void main(String[] args) {
+    System.out.println("a", 1);
+    System.out.printl("a");
+    System.out.print();
+    System.println("a");
+    out.println("a");
+    println("a");
+  }
+}
+### erro-igual-atribuicao
+public class Main {
+  public static void main(String[] args) {
+    int x = 1;
+    if (x == 1) then { }
+    boolean b = x === 1;
+  }
+}
+### erro-faltou-operador
+public class Main {
+  public static void main(String[] args) {
+    int x = 2 3;
+    int y = (2 + 3) 4;
+  }
+}
+### erro-varargs
+public class Main {
+  static void f(String... s) { }
+  static void g(int a, String... s) { }
+  public static void main(String[] args) {
+    f("a", 1);
+    f(null, null);
+    g(1, 2);
+  }
+}
+### erro-ambiguo
+public class Main {
+  static void f(String s) { }
+  static void f(Integer s) { }
+  static void g(int a, double b) { }
+  static void g(double a, int b) { }
+  public static void main(String[] args) {
+    f(null);
+    g(1, 1);
+  }
+}
+### erro-tipos-genericos
+import java.util.*;
+public class Main {
+  public static void main(String[] args) {
+    Map<String> m = null;
+    String<Integer> s = null;
+    List<String> l = new ArrayList<Integer>();
+    List<Object> o = new ArrayList<String>();
+    var x = new ArrayList<>();
+    x.add(1);
+    int y = x.get(0);
+  }
+}
