@@ -680,7 +680,7 @@ export const lesson: Lesson = {
             verdict: "evite",
             code: {
               lang: "texto",
-              code: "Criei uma faixa no topo com o\naviso do dia. Acho bem melhor\nque o carrossel. O que acha?",
+              code: "Criei uma faixa no topo com o aviso do dia.\nAcho bem melhor que o carrossel.\nO que acha?",
             },
           },
           right: {
@@ -688,7 +688,7 @@ export const lesson: Lesson = {
             verdict: "prefira",
             code: {
               lang: "texto",
-              code: "Opção A: carrossel de novidades.\nOpção B: faixa com o aviso do dia.\nPara cada uma: a melhor defesa, o\nataque mais forte e o dado que faria\nvocê mudar de ideia. Marque o que\nvocê supôs e o que não verificou.",
+              code: "Opção A: carrossel de novidades.\nOpção B: faixa com o aviso do dia.\nPara cada uma: a melhor defesa, o ataque mais forte e o dado que faria você mudar de ideia.\nMarque o que você supôs e o que não verificou.",
             },
           },
         },
