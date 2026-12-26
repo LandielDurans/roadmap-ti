@@ -179,7 +179,8 @@ export function ErrorBlock({
       {error.original && error.original !== error.message ? (
         <div className="ide-original">
           <p>Mensagem original</p>
-          <pre>{error.original}</pre>
+          {/* biome-ignore lint/a11y/noNoninteractiveTabindex: região com rolagem precisa do teclado */}
+          <pre tabIndex={0}>{error.original}</pre>
         </div>
       ) : null}
       {action}
@@ -207,7 +208,10 @@ export function Warnings({
               <RichText text={message} />
             </p>
             {original && original !== message ? (
-              <pre className="ide-warning-raw">{original}</pre>
+              // biome-ignore lint/a11y/noNoninteractiveTabindex: região com rolagem precisa do teclado
+              <pre className="ide-warning-raw" tabIndex={0}>
+                {original}
+              </pre>
             ) : null}
             {line ? (
               <button type="button" className="ide-link" onClick={() => onGoTo({ line, column })}>

@@ -10,6 +10,7 @@ export const LESSON_LOADERS: Readonly<Record<string, Loader>> = {
   "fe-fase-1": () => import("./frontend/fe-fase-1"),
   "fase-3": () => import("./hardware/fase-3"),
   "fase-4": () => import("./hardware/fase-4"),
+  "ia-fase-1": () => import("./ia/ia-fase-1"),
   "ia-fase-5": () => import("./ia/ia-fase-5"),
 };
 /** Tópicos que já têm aula. */
@@ -20,6 +21,13 @@ export const LESSON_TOPICS: ReadonlySet<string> = new Set([
   "fe-layout-flex-e-grid",
   "c-para-embarcados",
   "protocolos-de-comunicacao-embarcada",
+  "ia-anatomia-de-um-prompt",
+  "ia-engenharia-de-contexto",
+  "ia-exemplos-papeis-e-formato",
+  "ia-iteracao-e-teste-de-prompts",
+  "ia-pensamento-criativo-com-ia",
+  "ia-pensamento-critico-com-ia",
+  "ia-raciocinio-e-decomposicao",
   "ia-bancos-vetoriais",
   "ia-busca-lexical-e-hibrida",
   "ia-embeddings",

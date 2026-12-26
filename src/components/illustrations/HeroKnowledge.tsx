@@ -137,7 +137,7 @@ export function HeroKnowledge({ className = "" }: { className?: string }) {
             strokeWidth="2.5"
             strokeDasharray="3 9"
             strokeLinecap="round"
-            className="flow"
+            className="wire-flow"
           />
         );
       })}
@@ -199,7 +199,7 @@ export function HeroKnowledge({ className = "" }: { className?: string }) {
         strokeWidth="2.5"
         strokeDasharray="3 9"
         strokeLinecap="round"
-        className="flow"
+        className="wire-flow"
       />
       <g className="float-a">
         <rect

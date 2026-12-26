@@ -1706,7 +1706,7 @@
     transform-origin: 300px 215px;
     animation: sweep 8s linear infinite;
   }
-  .flow {
+  .wire-flow {
     animation: flow 1.6s linear infinite;
   }
   @keyframes sweep {
