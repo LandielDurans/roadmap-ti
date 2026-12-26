@@ -1,12 +1,13 @@
 import type { Lesson } from "@/domain/lesson";
 
 // Conferido em: TI SN74HC04, SN74HC74, SN74HC595 (níveis e tempos a 4,5 V, faixa SN74), datasheet do
-// DS3231 (registrador de horas, 02h), Icarus Verilog 13 (módulo e testbench executados).
+// DS3231 (registrador de horas, 02h), Icarus Verilog 13 (módulo e testbench executados), manual do
+// Cortex-M4 (só as instruções com sufixo S, como ADDS, atualizam C e V).
 export const lesson: Lesson = {
   topicId: "logica-digital",
   opening:
     "Um contador de 8 bits soma as peças que passam na esteira, e outro circuito lê esse número por oito fios. Uma vez a cada poucos dias o registro pula de 127 para 255 e, na leitura seguinte, volta para 128. Ninguém contou 255 peças. Nenhum dos dois circuitos tem defeito, e trocar as placas não resolve.",
-  goal: "No fim você lê bits como número, BCD ou sinais de controle, transforma uma regra em portas, calcula até que clock um circuito aguenta, amostra um sinal externo sem depender da sorte e escreve uma máquina de estados que passa em todos os vetores de teste.",
+  goal: "No fim você lê bits como número, BCD ou sinais de controle, transforma uma regra em portas NAND, calcula até que clock um circuito aguenta, acha em Verilog o sinal externo que entrou sem sincronizador e escreve uma máquina de estados que passa em todos os vetores de teste.",
   chapters: [
     {
       id: "os-mesmos-oito-bits",
@@ -118,49 +119,101 @@ AB=10   1   0   X   X`,
         },
         {
           k: "texto",
-          text: "A coluna 10 inteira pode ser 1 e vira C e não D. Os quatro cantos se tocam e viram não B e não D. Sobra `e = !D & (C | !B)`: uma porta E, uma OU e dois inversores, no lugar de quatro termos com quatro variáveis cada. A outra ferramenta é De Morgan: negar um E é o OU das negações, `!(A & B) = !A | !B`. Por isso só com NAND, ou só com NOR, se monta qualquer circuito.",
+          text: "A coluna 10 inteira pode ser 1 e vira C e não D. Os quatro cantos se tocam e viram não B e não D. Sobra `e = !D & (C | !B)`: uma porta E, uma OU e dois inversores, no lugar de quatro termos com quatro variáveis cada. A outra ferramenta é De Morgan: negar um E é o OU das negações, `!(A & B) = !A | !B`. Dela sai um truque de bancada: uma soma de produtos vira NAND de NANDs, `(A & B) | (C & D) = !(!(A & B) & !(C & D))`. E uma NAND com as duas entradas no mesmo fio é um inversor. Por isso só com NAND se monta qualquer circuito.",
         },
         {
           k: "exercicio",
           exercise: {
-            kind: "quiz",
+            kind: "codigo",
+            runtime: "python",
             id: "porta-que-sobrou",
-            title: "A porta que sobrou no 74HC00",
+            title: "Um alarme em um 74HC00",
             level: "pratica",
             prompt:
-              "O alarme da placa liga com 1. Ele precisa tocar quando o sensor de porta `PORTA_N` ou o de fumaça `FUMACA_N` disparar, e os dois são ativos em 0. No 74HC00 da placa sobrou uma porta NAND. O que você faz?",
-            options: [
+              "Na placa há um 74HC00 livre: quatro portas NAND de duas entradas. Monte com elas o alarme, escrevendo `alarme(armado, porta_n, fumaca_n)`. A saída é 1 para tocar. A regra é:\n- Fumaça sempre toca, armado ou não.\n- Porta aberta só toca com o alarme armado.\n- `armado` vale 1 quando ligado. `porta_n` e `fumaca_n` são ativos em 0: valem 0 quando a porta abre e quando há fumaça.\n- Cada chamada de `nand(a, b)`, que já existe, gasta uma porta do chip. Use até quatro, e nenhum `if`, `and`, `or` ou `not`: aqui os sinais são fios.",
+            setup: `class _Fio:
+    def __init__(self, v):
+        self._v = v
+
+    def _nao(self, *_):
+        raise TypeError("sinal é um fio: ele só pode entrar em nand(a, b)")
+
+    __bool__ = __eq__ = __ne__ = __lt__ = __gt__ = __int__ = __index__ = _nao
+    __and__ = __or__ = __xor__ = __invert__ = __rand__ = __ror__ = __rxor__ = _nao
+    __add__ = __radd__ = __sub__ = __rsub__ = __mul__ = __rmul__ = _nao
+
+
+_gastas = [0]
+
+
+def nand(a, b):
+    _gastas[0] += 1
+    va, vb = (x._v if isinstance(x, _Fio) else x for x in (a, b))
+    if va not in (0, 1) or vb not in (0, 1):
+        raise TypeError("nand(a, b) recebe dois sinais")
+    return _Fio(1 - va * vb)
+
+
+def _mede(*entradas):
+    _gastas[0] = 0
+    saida = alarme(*(_Fio(e) for e in entradas))
+    if not isinstance(saida, _Fio):
+        raise TypeError("devolva a saída de uma nand(a, b)")
+    return saida._v, _gastas[0]
+`,
+            starter: `# Entradas: armado (1 = ligado), porta_n e fumaca_n (0 = disparou).
+def alarme(armado, porta_n, fumaca_n):
+    # Uma porta so: toca com qualquer sensor, ate com o alarme desligado.
+    return nand(porta_n, fumaca_n)
+`,
+            solution: `# Entradas: armado (1 = ligado), porta_n e fumaca_n (0 = disparou).
+def alarme(armado, porta_n, fumaca_n):
+    porta = nand(porta_n, porta_n)
+    invadiu_n = nand(armado, porta)
+    return nand(fumaca_n, invadiu_n)
+`,
+            tests: [
               {
-                text: "Liga os dois sinais direto na NAND e a saída no alarme",
-                correct: true,
-                feedback:
-                  "A NAND só dá 0 quando os dois estão em 1, que é o repouso. Qualquer um que caia para 0 põe a saída em 1. É De Morgan: `!(P & F) = !P | !F`.",
+                name: "armado e em repouso (armado 1, porta 1, fumaça 1): silêncio",
+                expr: "_mede(1, 1, 1)[0]",
+                expect: "0",
               },
               {
-                text: "Compra um 74HC32, porque a frase diz OU",
-                correct: false,
-                feedback:
-                  "O OU da frase é entre eventos, e os eventos são zeros. Uma porta OR com estes sinais só daria 0 se os dois disparassem, e tocaria em repouso.",
+                name: "armado e a porta abriu (1, 0, 1): toca",
+                expr: "_mede(1, 0, 1)[0]",
+                expect: "1",
               },
               {
-                text: "Usa a NAND e inverte a saída com outra porta",
-                correct: false,
-                feedback:
-                  "Com a inversão ela vira AND: 1 em repouso e 0 no alarme, o contrário do pedido.",
+                name: "desarmado e a porta abriu (0, 0, 1): silêncio",
+                expr: "_mede(0, 0, 1)[0]",
+                expect: "0",
+                hint: "A porta precisa passar por uma NAND junto com `armado`. Mas `porta_n` é ativo em 0: inverta antes.",
               },
               {
-                text: "Inverte cada sinal antes de entrar na NAND",
-                correct: false,
-                feedback:
-                  "Aí a saída só cai a 0 quando os dois disparam, e em repouso fica em 1. O alarme tocaria sem parar.",
+                name: "desarmado e com fumaça (0, 1, 0): toca",
+                expr: "_mede(0, 1, 0)[0]",
+                expect: "1",
+                hint: "`fumaca_n` em 0 precisa forçar a saída para 1, seja qual for o resto. Que porta faz isso?",
+              },
+              {
+                name: "as oito linhas da tabela-verdade, de 0, 0, 0 a 1, 1, 1",
+                expr: "[_mede(a, p, f)[0] for a in (0, 1) for p in (0, 1) for f in (0, 1)]",
+                expect: "[1, 0, 1, 0, 1, 1, 1, 0]",
+              },
+              {
+                name: "cabe em um 74HC00",
+                expr: "_mede(1, 1, 1)[1] <= 4",
+                expect: "True",
+                hint: "Conte as chamadas de `nand`. Três bastam.",
               },
             ],
             hints: [
-              "Escreva as quatro combinações de `PORTA_N` e `FUMACA_N` e a saída que você quer em cada uma.",
-              "A saída é 0 só na linha 1, 1. Que porta tem essa tabela?",
+              "Escreva a regra com os sinais positivos: `fumaça | (armado & porta)`. É uma soma de produtos, e vira NAND de NANDs.",
+              "`nand(porta_n, porta_n)` dá a porta em nível positivo. `nand(armado, isso)` vale 0 só quando houve invasão.",
+              "A última NAND recebe `fumaca_n` e o resultado anterior: qualquer um dos dois em 0 põe a saída em 1.",
             ],
             explain:
-              "Sinais ativos em 0 são comuns porque um fio solto com pull-up fica em repouso, e o `_N` no nome é o aviso. Escreva a tabela antes de confiar na palavra: quatro linhas resolvem uma discussão inteira.",
+              "Três portas, e `fumaca_n` entra direto na última. Sinal ativo em 0 é comum porque um fio com pull-up fica em repouso, e o `_N` no nome é o aviso. Quem lê a palavra OU e compra um 74HC32 monta um alarme que toca em repouso. As duas entradas da porta que sobrou vão ao GND ou à alimentação.",
           },
         },
         {
@@ -181,68 +234,79 @@ AB=10   1   0   X   X`,
           k: "exercicio",
           exercise: {
             kind: "codigo",
-            runtime: "c",
+            runtime: "python",
             id: "soma-com-flags",
             title: "O somador e seus dois avisos",
             level: "pratica",
             prompt:
-              "Escreva `uint8_t soma8(uint8_t a, uint8_t b, int *c, int *v)`. Devolva os 8 bits da soma. Ponha 1 em `*c` se ela passou de 255 sem sinal, e 1 em `*v` se, lida com sinal, saiu da faixa de -128 a 127. Senão, ponha 0.",
-            starter: `#include <stdint.h>
+              "Escreva `soma8(a, b)`, o somador de uma ULA de 8 bits. As entradas são padrões de 0 a 255. Devolva a tupla `(r, c, v)`:\n- `r`: os 8 bits do resultado, também de 0 a 255.\n- `c`: 1 se a soma sem sinal passou de 255, senão 0.\n- `v`: 1 se a soma dos mesmos padrões, lidos em complemento de dois, saiu da faixa de -128 a 127, senão 0.",
+            starter: `def soma8(a, b):
+    total = a + b
+    c = int(total > 255)
+    v = int(total > 127)  # Funciona para 127 + 1. E para 200 + 0?
+    return total, c, v
 
-uint8_t soma8(uint8_t a, uint8_t b, int *c, int *v) {
-    int total = a + b;
-    *c = total > 255;
-    *v = total > 127; // Funciona para 127 + 1. E para 200 + 0?
-    return (uint8_t)total;
-}
+
+print(soma8(127, 1))
 `,
-            solution: `#include <stdint.h>
+            solution: `def soma8(a, b):
+    total = a + b
+    r = total & 0xFF
+    c = int(total > 255)
+    # Entradas com o mesmo sinal e resultado com o sinal trocado.
+    v = int((a ^ r) & (b ^ r) & 0x80 != 0)
+    return r, c, v
 
-uint8_t soma8(uint8_t a, uint8_t b, int *c, int *v) {
-    int total = a + b;
-    uint8_t r = (uint8_t)total;
-    *c = total > 255;
-    // Entradas com o mesmo sinal e resultado com o sinal trocado.
-    *v = ((a ^ r) & (b ^ r) & 0x80) != 0;
-    return r;
-}
+
+print(soma8(127, 1))
 `,
             tests: [
               {
                 name: "127 + 1: overflow, sem carry",
-                expr: "({ int c = 9, v = 9; int r = soma8(127, 1, &c, &v); r * 100 + c * 10 + v; })",
-                expect: "12801",
+                expr: "[int(x) for x in soma8(127, 1)]",
+                expect: "[128, 0, 1]",
               },
               {
                 name: "255 + 1: carry, sem overflow",
-                expr: "({ int c = 9, v = 9; int r = soma8(255, 1, &c, &v); r * 100 + c * 10 + v; })",
-                expect: "10",
-                hint: "Com sinal, 255 é -1, e -1 + 1 cabe com folga.",
+                expr: "[int(x) for x in soma8(255, 1)]",
+                expect: "[0, 1, 0]",
+                hint: "O resultado tem 8 bits. E, com sinal, 255 é -1: a conta -1 + 1 cabe com folga.",
               },
               {
-                name: "-128 + -128: os dois avisos",
-                expr: "({ int c = 9, v = 9; int r = soma8(0x80, 0x80, &c, &v); r * 100 + c * 10 + v; })",
-                expect: "11",
+                name: "0x80 + 0x80, ou -128 + -128: os dois avisos",
+                expr: "[int(x) for x in soma8(0x80, 0x80)]",
+                expect: "[0, 1, 1]",
               },
               {
-                name: "-56 + 0 não estoura nada",
-                expr: "({ int c = 9, v = 9; int r = soma8(200, 0, &c, &v); r * 100 + c * 10 + v; })",
-                expect: "20000",
+                name: "200 + 0, ou -56 + 0: nenhum",
+                expr: "[int(x) for x in soma8(200, 0)]",
+                expect: "[200, 0, 0]",
                 hint: "Compare o bit 7 do resultado com o bit 7 das entradas, e não o valor com 127.",
               },
               {
-                name: "sinais diferentes nunca dão overflow",
-                expr: "({ int c = 9, v = 9; int r = soma8(100, 0x9C, &c, &v); r * 100 + c * 10 + v; })",
-                expect: "10",
+                name: "100 + 156, ou 100 + -100: sinais diferentes nunca dão overflow",
+                expr: "[int(x) for x in soma8(100, 156)]",
+                expect: "[0, 1, 0]",
+              },
+              {
+                name: "nos limites: 200 + 55 dá 255, e 100 + 27 dá 127, sem aviso nenhum",
+                expr: "[[int(x) for x in soma8(200, 55)], [int(x) for x in soma8(100, 27)]]",
+                expect: "[[255, 0, 0], [127, 0, 0]]",
+              },
+              {
+                name: "nos limites de baixo: -100 + -28 dá -128 e cabe; com -29 já não cabe",
+                expr: "[[int(x) for x in soma8(156, 228)], [int(x) for x in soma8(156, 227)]]",
+                expect: "[[128, 1, 0], [127, 1, 1]]",
+                hint: "A faixa também estoura para baixo de -128.",
               },
             ],
             hints: [
-              "Overflow só acontece quando `a` e `b` têm o mesmo sinal e o resultado tem outro.",
-              "`a ^ r` tem o bit 7 em 1 quando `a` e o resultado discordam. Faça o mesmo com `b` e exija os dois.",
-              "`*v = ((a ^ r) & (b ^ r) & 0x80) != 0;`",
+              "`total & 0xFF` guarda só os 8 bits de baixo.",
+              "Um caminho é converter: padrão a partir de 128 vale ele menos 256. Some os dois convertidos e veja se saiu da faixa.",
+              "O caminho do hardware olha o bit 7: `(a ^ r) & (b ^ r) & 0x80` só é diferente de zero quando as duas entradas discordam do resultado.",
             ],
             explain:
-              "Um Cortex-M faz isso em toda soma e guarda nos bits `C` e `V`. O compilador escolhe qual consultar pelo tipo da variável: comparar `uint32_t` olha `C`, comparar `int32_t` olha `V`. Misturar os dois tipos em um `if` é pedir para ele consultar o aviso errado.",
+              "Um Cortex-M guarda esses avisos nos bits `C` e `V`, mas só nas instruções que pedem: `ADDS` atualiza, `ADD` não. Depois, a decisão consulta um ou outro conforme os números tenham sinal. Misturar os dois tipos em uma comparação, comum em C, é consultar o aviso errado.",
           },
         },
       ],
@@ -449,13 +513,48 @@ uint8_t soma8(uint8_t a, uint8_t b, int *c, int *v) {
         },
         {
           k: "texto",
-          text: "Para guardar quatro estados há duas escolhas comuns. Em binário bastam dois flip-flops, e a lógica precisa decodificar. Em one-hot são quatro, um por estado, com um único em 1: mais flip-flops, lógica mais curta e clock mais alto. Em FPGA, onde flip-flop sobra, one-hot costuma ganhar. Em C, um `enum` e uma tabela fazem o mesmo papel, e a tabela de transição é literalmente a do papel.",
+          text: "Para guardar quatro estados há duas escolhas comuns. Em binário bastam dois flip-flops, e a lógica precisa decodificar. Em one-hot são quatro, um por estado, com um único em 1: mais flip-flops, lógica mais curta e clock mais alto. Em FPGA, onde flip-flop sobra, one-hot costuma ganhar.",
         },
         {
           k: "aviso",
           tone: "erro-comum",
           title: "Estados que ninguém desenhou",
-          text: "Cinco estados em três flip-flops deixam três combinações sobrando. Um pico na alimentação pode cair em uma delas, e a máquina fica presa para sempre. Dê um destino a todas, normalmente o estado inicial. Em C, é o `default` do `switch`.",
+          text: "Cinco estados em três flip-flops deixam três combinações sobrando. Um pico na alimentação pode cair em uma delas, e a máquina fica presa para sempre. Dê um destino a todas, normalmente o estado inicial.",
+        },
+        {
+          k: "texto",
+          text: "O diagrama vira tabela antes de virar circuito ou programa: uma linha por estado, com a saída e o próximo estado para cada valor da entrada. Preencher a tabela obriga a responder perguntas que o desenho deixa passar, como o que acontece se o botão continuar apertado.",
+        },
+        {
+          k: "exercicio",
+          exercise: {
+            kind: "lacunas",
+            id: "um-toque-uma-troca",
+            title: "Um toque, uma troca",
+            level: "pratica",
+            prompt:
+              "Um botão deve trocar o LED uma vez por toque, por mais tempo que fique apertado. A entrada, já sem trepidação, vale 1 com o botão apertado, e a máquina a lê em cada pulso de clock. Complete a saída e as transições. Os estados são:\n- `A`: apagado, botão solto.\n- `B`: acabou de acender, botão ainda apertado.\n- `C`: aceso, botão solto.\n- `D`: acabou de apagar, botão ainda apertado.",
+            lang: "texto",
+            template:
+              "        LED  solto  apertado\nestado        (0)      (1)\n  A      0     A       {{1}}\n  B      {{2}}     {{3}}       {{4}}\n  C      1     {{5}}       {{6}}\n  D      0     {{7}}       {{8}}",
+            blanks: [
+              { accept: ["B"], ignoreCase: true },
+              { accept: ["1"] },
+              { accept: ["C"], ignoreCase: true },
+              { accept: ["B"], ignoreCase: true },
+              { accept: ["C"], ignoreCase: true },
+              { accept: ["D"], ignoreCase: true },
+              { accept: ["A"], ignoreCase: true },
+              { accept: ["D"], ignoreCase: true },
+            ],
+            hints: [
+              "Percorra um toque inteiro: solto, apertado por muitos pulsos, solto. O LED troca só na primeira passagem de 0 para 1.",
+              "Enquanto o botão está apertado, a máquina não sai do lugar: `B` com 1 volta a `B`, e `D` com 1 volta a `D`.",
+              "Quem está em `B` espera soltar para chegar a `C`. O toque seguinte leva de `C` a `D`, e soltar leva de `D` a `A`.",
+            ],
+            explain:
+              "Com dois estados, aceso e apagado, o LED trocaria a cada pulso enquanto o dedo estivesse no botão. `B` e `D` existem só para lembrar que aquele toque já foi atendido. É uma máquina de Moore: o LED depende do estado e não olha o botão. Em firmware, a mesma tabela resolve qualquer botão de liga e desliga.",
+          },
         },
       ],
     },
@@ -466,7 +565,7 @@ uint8_t soma8(uint8_t a, uint8_t b, int *c, int *v) {
       blocks: [
         {
           k: "texto",
-          text: "Ninguém desenha milhares de portas. Em Verilog ou VHDL você descreve registradores e o que acontece em cada borda, e uma ferramenta escolhe as portas. Um FPGA é um chip com milhares de tabelas-verdade e flip-flops que essa ferramenta configura. O texto lembra C, mas todas as linhas acontecem ao mesmo tempo: dentro de `always @(posedge clk)`, o `<=` calcula tudo com os valores de antes da borda e troca tudo junto.",
+          text: "Ninguém desenha milhares de portas. Em Verilog ou VHDL você descreve registradores e o que acontece em cada borda, e uma ferramenta escolhe as portas. Um FPGA é um chip com milhares de tabelas-verdade e flip-flops que essa ferramenta configura. O texto lembra um programa, mas todas as linhas acontecem ao mesmo tempo: dentro de `always @(posedge clk)`, o `<=` calcula tudo com os valores de antes da borda e troca tudo junto.",
         },
         {
           k: "codigo",
@@ -547,118 +646,101 @@ endmodule`,
   ],
   challenge: {
     kind: "codigo",
-    runtime: "c",
+    runtime: "python",
     id: "semaforo-com-pedestre",
     title: "O semáforo, com os vetores de teste",
     level: "desafio",
     prompt:
-      "Implemente em C a máquina de Moore do diagrama. `semaforo_inicia` põe no verde, sem pedido. `semaforo_pulso` é chamada uma vez por pulso de clock, com o botão lido naquele pulso, e devolve a letra do estado durante ele: `V` (5 pulsos), `A` (2), `R` (3) ou `T` (4). O botão só vale no verde, inclusive no último pulso dele, e fica guardado. No fim do vermelho, com pedido guardado, vá para a travessia e apague o pedido; sem ele, volte ao verde. Depois da travessia, sempre verde.",
-    starter: `#include <stdbool.h>
+      'Escreva `semaforo(botoes)`, a máquina de Moore do diagrama. `botoes` é um texto com um caractere por pulso de clock: `"1"` com o botão apertado e `"0"` com ele solto. Devolva um texto do mesmo tamanho, com a letra do estado durante cada pulso.\n- Cada chamada começa no verde, sem pedido guardado.\n- Durações: `V` 5 pulsos, `A` 2, `R` 3 e `T` 4.\n- O botão só vale no verde, inclusive no último pulso dele, e o pedido fica guardado.\n- No fim do vermelho, com pedido, vem a travessia, e o pedido é apagado. Sem pedido, volta ao verde.\n- Depois da travessia, sempre verde.',
+    starter: `def semaforo(botoes):
+    estado = "V"
+    resta = 5  # pulsos que faltam neste estado
+    pedido = False
+    saida = ""
+    for botao in botoes:
+        saida += estado
+        # Falta guardar o pedido, contar os pulsos e trocar de estado.
+    return saida
 
-typedef enum { VERDE, AMARELO, VERMELHO, TRAVESSIA, N_ESTADOS } Estado;
 
-typedef struct {
-    Estado estado;
-    int resta;     // pulsos que faltam neste estado
-    bool pedido;
-} Semaforo;
-
-void semaforo_inicia(Semaforo *s) {
-    s->estado = VERDE;
-    s->resta = 5;
-    s->pedido = false;
-}
-
-char semaforo_pulso(Semaforo *s, bool botao) {
-    // Falta guardar o pedido, contar os pulsos e trocar de estado.
-    (void)botao;
-    return "VART"[s->estado];
-}
+print(semaforo("0010000000000000000"))
 `,
-    solution: `#include <stdbool.h>
-
-typedef enum { VERDE, AMARELO, VERMELHO, TRAVESSIA, N_ESTADOS } Estado;
-
-typedef struct {
-    Estado estado;
-    int resta;     // pulsos que faltam neste estado
-    bool pedido;
-} Semaforo;
-
-typedef struct {
-    char letra;
-    int duracao;
-    Estado sem_pedido;
-    Estado com_pedido;
-} Linha;
-
-static const Linha TABELA[N_ESTADOS] = {
-    [VERDE]     = {'V', 5, AMARELO, AMARELO},
-    [AMARELO]   = {'A', 2, VERMELHO, VERMELHO},
-    [VERMELHO]  = {'R', 3, VERDE, TRAVESSIA},
-    [TRAVESSIA] = {'T', 4, VERDE, VERDE},
-};
-
-static void entra(Semaforo *s, Estado e) {
-    s->estado = e;
-    s->resta = TABELA[e].duracao;
-    if (e == TRAVESSIA) {
-        s->pedido = false;
-    }
+    solution: `# estado: (duracao, proximo sem pedido, proximo com pedido)
+TABELA = {
+    "V": (5, "A", "A"),
+    "A": (2, "R", "R"),
+    "R": (3, "V", "T"),
+    "T": (4, "V", "V"),
 }
 
-void semaforo_inicia(Semaforo *s) {
-    s->pedido = false;
-    entra(s, VERDE);
-}
 
-char semaforo_pulso(Semaforo *s, bool botao) {
-    const Linha *l = &TABELA[s->estado];
-    if (s->estado == VERDE && botao) {
-        s->pedido = true;
-    }
-    s->resta--;
-    if (s->resta == 0) {
-        entra(s, s->pedido ? l->com_pedido : l->sem_pedido);
-    }
-    return l->letra;
-}
+def semaforo(botoes):
+    estado = "V"
+    resta = 5  # pulsos que faltam neste estado
+    pedido = False
+    saida = ""
+    for botao in botoes:
+        saida += estado
+        if estado == "V" and botao == "1":
+            pedido = True
+        resta -= 1
+        if resta == 0:
+            _, sem_pedido, com_pedido = TABELA[estado]
+            estado = com_pedido if pedido else sem_pedido
+            resta = TABELA[estado][0]
+            if estado == "T":
+                pedido = False
+    return saida
+
+
+print(semaforo("0010000000000000000"))
 `,
     tests: [
       {
         name: "sem botão, o ciclo é verde, amarelo e vermelho",
-        expr: "({ static char t[64]; const char *b = \"00000000000000000000\"; Semaforo s; semaforo_inicia(&s); for (int i = 0; b[i]; i++) t[i] = semaforo_pulso(&s, b[i] == '1'); t; })",
-        expect: "VVVVVAARRRVVVVVAARRR",
+        expr: 'semaforo("00000000000000000000")',
+        expect: "'VVVVVAARRRVVVVVAARRR'",
         hint: "Conte os pulsos de cada estado. O pulso em que o estado troca ainda pertence ao estado antigo.",
       },
       {
         name: "pedido no verde leva à travessia depois do vermelho",
-        expr: "({ static char t[64]; const char *b = \"0010000000000000000\"; Semaforo s; semaforo_inicia(&s); for (int i = 0; b[i]; i++) t[i] = semaforo_pulso(&s, b[i] == '1'); t; })",
-        expect: "VVVVVAARRRTTTTVVVVV",
+        expr: 'semaforo("0010000000000000000")',
+        expect: "'VVVVVAARRRTTTTVVVVV'",
         hint: "O botão já foi solto quando o vermelho acaba. Quem lembra do pedido?",
       },
       {
         name: "o último pulso do verde ainda aceita o botão",
-        expr: "({ static char t[64]; const char *b = \"000010000000000\"; Semaforo s; semaforo_inicia(&s); for (int i = 0; b[i]; i++) t[i] = semaforo_pulso(&s, b[i] == '1'); t; })",
-        expect: "VVVVVAARRRTTTTV",
+        expr: 'semaforo("000010000000000")',
+        expect: "'VVVVVAARRRTTTTV'",
         hint: "Leia o botão antes de decidir a troca de estado.",
       },
       {
         name: "botão no amarelo e no vermelho é ignorado",
-        expr: "({ static char t[64]; const char *b = \"000001111100000\"; Semaforo s; semaforo_inicia(&s); for (int i = 0; b[i]; i++) t[i] = semaforo_pulso(&s, b[i] == '1'); t; })",
-        expect: "VVVVVAARRRVVVVV",
+        expr: 'semaforo("000001111100000")',
+        expect: "'VVVVVAARRRVVVVV'",
       },
       {
-        name: "um pedido dá uma travessia só, mesmo com o botão preso",
-        expr: "({ static char t[64]; const char *b = \"11111000001111000000000000\"; Semaforo s; semaforo_inicia(&s); for (int i = 0; b[i]; i++) t[i] = semaforo_pulso(&s, b[i] == '1'); t; })",
-        expect: "VVVVVAARRRTTTTVVVVVAARRRVV",
+        name: "um pedido dá uma travessia só, mesmo com o botão apertado durante ela",
+        expr: 'semaforo("11111000001111000000000000")',
+        expect: "'VVVVVAARRRTTTTVVVVVAARRRVV'",
         hint: "Apague o pedido ao entrar na travessia. E durante ela o botão também não vale.",
+      },
+      {
+        name: "um pedido no segundo verde é atendido no segundo vermelho",
+        expr: 'semaforo("000000000010000000000000")',
+        expect: "'VVVVVAARRRVVVVVAARRRTTTT'",
+      },
+      {
+        name: "cada chamada recomeça no verde, sem lembrar da anterior",
+        expr: '[semaforo("1"), semaforo("00000000000")]',
+        expect: "['V', 'VVVVVAARRRV']",
+        hint: "Guarde estado, contagem e pedido em variáveis de dentro da função.",
       },
     ],
     hints: [
-      "Uma tabela com letra, duração e próximo estado deixa a função com poucas linhas. O pedido só muda o próximo estado do vermelho.",
-      "Ordem dentro do pulso: guarde a letra atual, registre o botão se estiver no verde, desconte um pulso e, se acabou, troque de estado e recarregue a duração.",
-      "Ao entrar em `TRAVESSIA`, faça `s->pedido = false`. Devolva a letra do estado em que o pulso começou.",
+      "Uma tabela com duração e próximo estado deixa a função com poucas linhas. O pedido só muda o próximo estado do vermelho.",
+      "Ordem dentro do pulso: anote a letra atual, registre o botão se estiver no verde, desconte um pulso e, se acabou, troque de estado e recarregue a duração.",
+      "Ao entrar em `T`, faça `pedido = False`. A letra anotada é a do estado em que o pulso começou.",
     ],
     explain:
       "Cada linha da tabela é uma seta do diagrama, e os testes são os vetores que você usaria no circuito: uma sequência de entradas e a saída esperada em cada pulso. O próximo passo é montar a mesma máquina no Logisim-evolution, com dois flip-flops para o estado, um para o pedido e um contador, e aplicar os mesmos vetores. Se as duas saídas baterem, você tem duas implementações que se conferem.",
