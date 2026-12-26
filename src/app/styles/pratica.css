@@ -660,6 +660,19 @@
     font-size: var(--text-sm);
     color: var(--color-warning);
   }
+  .ex-own {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: fit-content;
+    min-height: 44px;
+    cursor: pointer;
+  }
+  .ex-own input {
+    width: 20px;
+    height: 20px;
+    accent-color: var(--color-primary-strong);
+  }
 
   /* Ações, retorno, dicas e solução */
   .ex-actions {
