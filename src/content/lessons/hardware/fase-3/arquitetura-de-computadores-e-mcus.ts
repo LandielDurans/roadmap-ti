@@ -69,7 +69,7 @@ export const lesson: Lesson = {
         {
           k: "codigo",
           lang: "c",
-          title: "O LED da abertura, sem biblioteca (STM32F411, LED em PA5)",
+          title: "O LED da abertura, sem biblioteca",
           code: `#include <stdint.h>
 
 int main(void) {
@@ -185,7 +185,7 @@ int main(void) {
         {
           k: "codigo",
           lang: "texto",
-          title: "total += *v++ dentro de um do while, em Thumb-2",
+          title: "Um laço de soma, em Thumb-2",
           code: ` 0:  subs   r2, r0, #2
  2:  movs   r0, #0
  4:  ldrsh  r3, [r2, #2]!
