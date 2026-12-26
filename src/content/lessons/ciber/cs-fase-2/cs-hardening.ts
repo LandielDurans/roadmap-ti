@@ -588,7 +588,7 @@ print(comparar(janeiro, marco, ESPERADO))
     title: "O servidor da agenda, antes e depois",
     level: "desafio",
     prompt:
-      "Endureça o servidor da abertura sem derrubar a agenda, que atende na porta 8080.\n- Antes de mexer, guarde a lista de portas: `sudo ss -tlnp > ~/antes.txt`. No fim, grave `~/depois.txt` do mesmo jeito.\n- O serviço `catalogo` é o exemplo da instalação. Ele para e não volta no boot.\n- Ninguém entra com a conta `teste`, criada com uma senha óbvia.\n- O serviço `agenda` roda com a conta `agenda`, que já existe, com `NoNewPrivileges=yes` e `ProtectSystem=strict`, e só escreve em `/var/lib/agenda`.\n- A agenda continua respondendo em `curl localhost:8080`.\nEste terminal aceita as linhas de isolamento e não as aplica. Num servidor de verdade, elas valem.",
+      "Endureça o servidor da abertura sem derrubar a agenda, que atende na porta 8080.\n- Antes de mexer, guarde a lista de portas: `sudo ss -tlnp > ~/antes.txt`. No fim, grave `~/depois.txt` do mesmo jeito.\n- O serviço `catalogo` é o exemplo da instalação. Ele para e não volta no boot.\n- Ninguém entra com a conta `teste`, criada com uma senha óbvia.\n- O serviço `agenda` roda com a conta `agenda`, que já existe, com `NoNewPrivileges=yes` e `ProtectSystem=strict`, e só escreve em `/var/lib/agenda`. A pasta não fica aberta para as outras contas.\n- A agenda continua respondendo em `curl localhost:8080`.\nEste terminal aceita as linhas de isolamento e não as aplica. Num servidor de verdade, elas valem.",
     setup: {
       users: [{ name: "agenda", uid: 990 }, { name: "teste" }],
       files: {
@@ -638,14 +638,14 @@ exec python3 -m http.server 8080
       {
         name: "A unidade não ganha poder e só escreve em `/var/lib/agenda`",
         check:
-          '[ "$(systemctl show -p NoNewPrivileges --value agenda)" = yes ] && [ "$(systemctl show -p ProtectSystem --value agenda)" = strict ] && systemctl cat agenda | grep -Eq \'^ *(ReadWritePaths *= *[-+]?/var/lib/agenda/?|StateDirectory *= *agenda) *$\'',
-        hint: "Com `ProtectSystem=strict` tudo vira só leitura. A exceção é `ReadWritePaths=/var/lib/agenda`.",
+          '[ "$(systemctl show -p NoNewPrivileges --value agenda)" = yes ] && [ "$(systemctl show -p ProtectSystem --value agenda)" = strict ] && systemctl cat agenda | grep -Eq \'^ *(ReadWritePaths *= *[-+]?/var/lib/agenda/?|StateDirectory *= *agenda) *$\' && ! systemctl cat agenda | grep -E "^ *ReadWritePaths *=" | grep -Evq "= *([-+]?/var/lib/agenda/?)? *$"',
+        hint: "Com `ProtectSystem=strict` tudo vira só leitura. A exceção é `ReadWritePaths=/var/lib/agenda`, e só ela.",
       },
       {
         name: "A agenda responde, e volta depois de um reinício",
         check:
-          "systemctl is-enabled -q agenda && runuser -u agenda -- test -w /var/lib/agenda/inicios.log && curl -fs localhost:8080 | grep -q 'agenda no ar'",
-        hint: "Não subiu? `journalctl -u agenda -n 20` mostra o motivo. A conta nova consegue escrever onde a antiga escrevia?",
+          "systemctl is-enabled -q agenda && runuser -u agenda -- test -w /var/lib/agenda/inicios.log && [ -z \"$(find /var/lib/agenda -perm -0002)\" ] && curl -fs localhost:8080 | grep -q 'agenda no ar'",
+        hint: "Não subiu? `journalctl -u agenda -n 20` mostra o motivo. A conta nova consegue escrever onde a antiga escrevia? Troque o dono da pasta com `chown -R`, sem abrir para todos.",
       },
       {
         name: "Há prova de antes e de depois",
