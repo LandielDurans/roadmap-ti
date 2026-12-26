@@ -75,9 +75,27 @@ interface Detail {
   infer?: boolean;
 }
 
+/** Lambda de tipos escritos vista sem tipo esperado: parâmetros e o que cada `return` devolve. */
+export interface LambdaView {
+  params: Type[];
+  rets: Arg[];
+}
+/** Resultado de uma das buscas de uma referência a método (JLS 15.13.1). */
+interface Found {
+  prep: Prep;
+  /** Outro método que serve igualmente. */
+  rival: Cand | undefined;
+  /** Entre os que serviram, há algum `static`? E algum de objeto? */
+  statics: boolean;
+  objects: boolean;
+}
+
 export class Infer extends ICtx {
-  pending: { a: Extract<Arg, { k: "lam" | "mref" }>; formal: Type }[] = [];
+  /** Lambdas e referências ainda sem tipo, com a chamada genérica que as recebeu. */
+  pending: { a: Extract<Arg, { k: "lam" | "mref" }>; formal: Type; by?: Prep }[] = [];
   fin: (() => void)[] = [];
+  /** Ficou uma pista de fora, então não dá para dizer que o tipo é impossível de descobrir. */
+  loose = false;
 }
 
 const ptType = (p: Printer, t: Type): string => `\`${p.str(t)}\``;
@@ -232,37 +250,187 @@ export class Resolver {
       }
       case "lam": {
         if (formal.tag === "ivar" || formal.tag === "tvar") return null;
-        const d = descriptor(this.explicitTarget(formal, a.e, a.env));
-        if (!d) return this.notFunctional(formal, a.e.pos);
-        const e = a.e;
-        if (d.params.length !== e.params.length)
-          return {
-            en: "incompatible parameter types in lambda expression",
-            pt: `a lambda recebe ${plural(e.params.length, "parâmetro")}, mas aqui ela precisa receber ${d.params.length}.`,
-            pos: e.pos,
-          };
-        const isVoid = d.ret === VOID;
-        const shape = lambdaShape(e);
-        if (isVoid && !shape.voidOk)
-          return {
-            en: "bad return type in lambda expression",
-            pt: "aqui a lambda não deve devolver valor.",
-            pos: e.body.pos,
-          };
-        if (!isVoid && !shape.valueOk)
-          return {
-            en: "bad return type in lambda expression\n    missing return value",
-            pt: "a lambda precisa devolver um valor.",
-            pos: e.pos,
-          };
-        return null;
+        return this.lambdaShapeFits(a, formal) ?? this.lambdaFits(a, formal, ctx);
       }
       case "mref": {
         if (formal.tag === "ivar" || formal.tag === "tvar") return null;
         const d = descriptor(formal);
-        return d ? null : this.notFunctional(formal, a.e.pos);
+        return d ? this.mrefFits(a.e, a.env, d, ctx) : this.notFunctional(formal, a.e.pos);
       }
     }
+  }
+  /** Quantidade de parâmetros e devolver ou não valor: vale para toda lambda (JLS 15.12.2.1). */
+  private lambdaShapeFits(a: Extract<Arg, { k: "lam" }>, formal: Type): Detail | null {
+    const d = descriptor(this.explicitTarget(formal, a.e, a.env));
+    if (!d) return this.notFunctional(formal, a.e.pos);
+    const e = a.e;
+    if (d.params.length !== e.params.length)
+      return {
+        en: "incompatible parameter types in lambda expression",
+        pt: `a lambda recebe ${plural(e.params.length, "parâmetro")}, mas aqui ela precisa receber ${d.params.length}.`,
+        pos: e.pos,
+      };
+    const isVoid = d.ret === VOID;
+    const shape = lambdaShape(e);
+    if (isVoid && !shape.voidOk)
+      return {
+        en: "bad return type in lambda expression",
+        pt: "aqui a lambda não deve devolver valor.",
+        pos: e.body.pos,
+      };
+    if (!isVoid && !shape.valueOk)
+      return {
+        en: "bad return type in lambda expression\n    missing return value",
+        pt: "a lambda precisa devolver um valor.",
+        pos: e.pos,
+      };
+    return null;
+  }
+  /**
+   * Lambda com os tipos escritos, ou sem parâmetros: os tipos e o corpo entram na escolha do método
+   * (JLS 15.12.2.2), a não ser que ela devolva algo que ainda depende do tipo esperado.
+   */
+  private lambdaFits(
+    a: Extract<Arg, { k: "lam" }>,
+    formal: Type,
+    ctx: Infer | null,
+  ): Detail | null {
+    if (this.waits(a)) return null;
+    const { e, env } = a;
+    const d = descriptor(this.explicitTarget(formal, e, env)) as Descriptor;
+    const view = this.attr.view(e, env);
+    if (view.params.some((t, i) => !isSame(d.params[i] as Type, t)))
+      return {
+        en: "incompatible parameter types in lambda expression",
+        pt: `os tipos dos parâmetros da lambda não são os que a interface \`${d.site.sym.name}\` espera.`,
+        pos: e.pos,
+      };
+    if (d.ret === VOID) return null;
+    for (const r of view.rets) {
+      // Num `switch`, quem precisa caber é cada resultado, e isso é visto no fim.
+      const isSwitch = bare(r.e).k === "Switch";
+      if (isSwitch && ctx) ctx.loose = true;
+      if (isSwitch || (r.k === "t" && this.attr.assignable(r.e, r.t, d.ret))) continue;
+      const x = this.compat(r, d.ret, 2, ctx);
+      if (x) return { ...x, en: `bad return type in lambda expression\n    ${x.en}` };
+    }
+    return null;
+  }
+  /** Lambda sem tipos ou referência inexata: só mostra o que faz depois de escolhido o método. */
+  private waits(a: Arg): boolean {
+    switch (a.k) {
+      case "par":
+        return this.waits(a.in);
+      case "cond":
+        return this.waits(a.a) || this.waits(a.b);
+      case "lam":
+        return !a.e.explicit || this.attr.view(a.e, a.env).rets.some((r) => this.waits(r));
+      case "mref":
+        return !this.isArrayNew(a.e, a.env) && !this.exactMethod(a.e, a.env);
+      default:
+        return false;
+    }
+  }
+  private isArrayNew(e: MRef, env: Env): boolean {
+    return e.name === "new" && this.qualifier(e, env).type.tag === "array";
+  }
+  /** Todos os métodos que a referência pode indicar, ou os construtores. */
+  private mrefCands(e: MRef, env: Env): Cand[] {
+    const q = this.qualifier(e, env);
+    if (e.name !== "new") return this.methodsOf(q.type, e.name, env);
+    if (q.type.tag !== "class") return [];
+    return this.attr
+      .ctorsOf(q.type.sym, env)
+      .map((m) => (isRaw(q.type) ? this.diamond(m) : this.candidate(m, q.type, true)));
+  }
+  /**
+   * A referência serve para essa interface? A exata (um método só, sem genéricos nem `...`) é
+   * conferida por inteiro. Das outras, só a quantidade de parâmetros (JLS 15.12.2.1 e 15.13.1).
+   */
+  private mrefFits(e: MRef, env: Env, d: Descriptor, ctx: Infer | null): Detail | null {
+    const q = this.qualifier(e, env);
+    if (q.type.tag === "err") return null;
+    const word = e.name === "new" ? "constructor" : "method";
+    const text = env.src.text.slice(e.start, e.end);
+    const bad = (en: string, pt?: string): Detail => ({
+      en: `invalid ${word} reference\n    ${en}`,
+      pt:
+        pt ??
+        `a referência \`${text}\` não serve aqui: a interface \`${d.site.sym.name}\` passa ${plural(k, "argumento")}, e não existe uma versão do método para isso.`,
+      pos: e.pos,
+    });
+    const k = d.params.length;
+    const exact = this.exactMethod(e, env);
+    const isArray = this.isArrayNew(e, env);
+    if (!exact && !isArray) {
+      const all = this.mrefCands(e, env);
+      // Método que não existe ou classe abstrata: o erro é da referência, não da escolha.
+      if (all.length === 0) return null;
+      const at = (n: number): Cand[] => {
+        const same = all.filter((c) => c.params.length === n);
+        return same.length > 0 ? same : all.filter((c) => c.m.varargs && n >= c.params.length - 1);
+      };
+      const fits =
+        e.name === "new"
+          ? at(k).length > 0
+          : q.isType
+            ? at(k).some((c) => c.m.isStatic) || (k > 0 && at(k - 1).some((c) => !c.m.isStatic))
+            : at(k).some((c) => !c.m.isStatic);
+      return fits ? null : bad("incompatible parameter types in method reference");
+    }
+    let ps = d.params;
+    let ret: Type;
+    if (exact) {
+      const unbound = q.isType && e.name !== "new" && !exact.m.isStatic;
+      if (unbound) {
+        const p1 = ps[0];
+        if (!p1 || isPrim(deref(p1)) || !isSubtype(p1, q.type))
+          return bad(`unexpected instance method found in unbound lookup`, this.needsObject(e));
+        ps = ps.slice(1);
+      }
+      if (ps.length !== exact.params.length) return bad(this.refArity(exact, ps));
+      if (!q.isType && exact.m.isStatic) return bad(this.badStatic(exact, "bound"));
+      for (const [i, p] of ps.entries()) {
+        const f = exact.params[i] as Type;
+        const s = deref(p);
+        if (s.tag === "ivar" ? !isSubtype(s, boxed(f)) : !isConvertible(s, f, ctx ?? undefined)) {
+          const m = this.mismatch(p, f, e.pos);
+          return bad(`incompatible types: ${m.en}`, m.pt);
+        }
+      }
+      ret = capture(exact.ret);
+    } else {
+      const p1 = ps[0];
+      if (ps.length !== 1 || !p1 || !isConvertible(p1, INT))
+        return bad("incompatible parameter types in method reference");
+      ret = q.type;
+    }
+    if (d.ret === VOID || (ret !== VOID && isConvertible(ret, d.ret, ctx ?? undefined)))
+      return null;
+    const m = this.mismatch(ret, d.ret, e.pos);
+    return {
+      en: `bad return type in method reference\n    ${m.en}`,
+      pt:
+        ret === VOID
+          ? `\`${e.name}\` não devolve valor, e aqui a referência precisa devolver um.`
+          : m.pt,
+      pos: e.pos,
+    };
+  }
+  private refArity(c: Cand, ps: readonly Type[]): string {
+    const p = new Printer();
+    const list = (ts: readonly Type[]) => (ts.length === 0 ? "no arguments" : p.list(ts));
+    const { m } = c;
+    const what = m.isCtor ? `constructor ${m.owner.name}` : `method ${m.name}`;
+    return `${what} in ${kindName(m.owner)} ${p.str(m.owner.type)} cannot be applied to given types\n      required: ${list(m.params)}\n      found:    ${list(ps.map(applyInst))}\n      reason: actual and formal argument lists differ in length`;
+  }
+  private needsObject(e: MRef): string {
+    return `\`${e.name}\` é método de objeto, então a referência precisa de um objeto antes do \`::\`.`;
+  }
+  /** Método `static` achado onde só cabia um de objeto, ou o contrário. */
+  private badStatic(c: Cand, where: "bound" | "unbound"): string {
+    const kind = c.m.isStatic ? "static" : "instance";
+    return `unexpected ${kind} method ${this.sigOf(c, new Printer())} found in ${where} lookup`;
   }
   private notFunctional(t: Type, pos: number): Detail {
     const p = new Printer();
@@ -301,14 +469,12 @@ export class Resolver {
       const f = subst(this.formalAt(c.params, i, phase), c.tparams, vars);
       const d = this.compat(a, f, phase, ctx);
       if (d) {
-        if (generic && ctx.fail && a.k !== "lam" && a.k !== "mref")
-          return { ...this.boundsText(ctx.fail, a.e.pos), infer: true };
+        if (generic && ctx.fail) return { ...this.boundsText(ctx.fail, a.e.pos), infer: true };
         return d;
       }
     }
-    if (generic && ctx.fail)
-      return { ...this.boundsText(ctx.fail, args[0]?.e.pos ?? 0), infer: true };
-    return null;
+    const end = generic ? (ctx.fail ?? (ctx.loose ? undefined : ctx.deadEnd())) : undefined;
+    return end ? { ...this.boundsText(end, args[0]?.e.pos ?? 0), infer: true } : null;
   }
 
   boundsText(f: InferFail, pos: number, p = new Printer()): Detail {
@@ -318,6 +484,23 @@ export class Resolver {
         .filter((x, i, all) => all.indexOf(x) === i)
         .join(",");
     const T = p.str(f.v.tv);
+    if (f.inferred)
+      return {
+        en: `inferred type does not conform to equality constraint(s)\n    inferred: ${p.str(f.inferred)}\n    equality constraints(s): ${l(f.eq)}`,
+        pt: `o compilador não consegue descobrir o tipo \`${T}\` desta chamada, porque o que está dentro dela também espera esse tipo. Escreva-o no ponto em que ele nasce, como em \`Comparator.<Integer>naturalOrder()\` ou \`new TreeSet<Integer>(...)\`.`,
+        pos,
+      };
+    if (f.a === "up" && f.b === "up")
+      return {
+        en: `inference variable ${T} has incompatible upper bounds ${l(f.up)}`,
+        pt: `nenhum tipo serve para \`${T}\`: ele precisaria caber ao mesmo tempo em ${l(f.up)
+          .split(",")
+          .map((x) => `\`${x}\``)
+          .join(
+            " e ",
+          )}. Escreva o tipo no ponto em que ele nasce, como em \`Comparator.<Integer>naturalOrder()\`.`,
+        pos,
+      };
     let en: string;
     if (f.a === "eq" && f.b === "eq")
       en = `inference variable ${T} has incompatible equality constraints ${l(f.eq)}`;
@@ -386,13 +569,16 @@ export class Resolver {
         a.params.every((x, i) => eqT(x, b.params[i] as Type))
       )
         return { ...a, e, env, args, phase };
+      // Referência a um método que não existe: é esse o erro, e não a escolha entre as versões.
+      if (args.some((x) => this.lostRef(x))) {
+        this.errRet = ERR;
+        return null;
+      }
       const p = new Printer();
-      const t1 = `${a.m.isCtor ? "constructor" : "method"} ${this.sigOf(a, p)} in ${a.m.owner.name}`;
-      const t2 = `${b.m.isCtor ? "constructor" : "method"} ${this.sigOf(b, p)} in ${b.m.owner.name}`;
       this.attr.err(
         env,
         what.pos,
-        `reference to ${what.name} is ambiguous\n  both ${t1} and ${t2} match${p.where()}`,
+        `reference to ${what.name} is ambiguous\n  ${this.both(a, b, p)}${p.where()}`,
         `a chamada serve para mais de uma versão de \`${what.name}\`, e o compilador não sabe qual usar. Deixe o tipo do argumento explícito, com uma variável ou um cast.`,
       );
       this.errRet = eqT(a.ret, b.ret) ? a.ret : ERR;
@@ -411,6 +597,11 @@ export class Resolver {
     this.errRet = cands.length === 1 ? (cands[0] as Cand).ret : ERR;
     if (cands.length === 1 && (cands[0] as Cand).tparams.length > 0) this.errRet = ERR;
     return null;
+  }
+  private both(a: Cand, b: Cand, p: Printer): string {
+    const one = (c: Cand): string =>
+      `${c.m.isCtor ? "constructor" : "method"} ${this.sigOf(c, p)} in ${c.m.owner.name}`;
+    return `both ${one(a)} and ${one(b)} match`;
   }
   /** Tipo a supor depois de um erro já relatado. */
   errRet: Type = ERR;
@@ -464,6 +655,9 @@ export class Resolver {
     visit(site);
   }
 
+  private short(c: Cand): string {
+    return `\`${c.m.isCtor ? c.m.owner.name : c.m.name}(${new Printer().sig(c.m)})\``;
+  }
   private sigOf(c: Cand, p: Printer): string {
     const tp = c.m.tparams.length > 0 ? `<${c.m.tparams.map((t) => p.str(t)).join(",")}>` : "";
     return `${tp}${c.m.isCtor ? c.m.owner.name : c.m.name}(${p.sig(c.m)})`;
@@ -624,10 +818,10 @@ export class Resolver {
       const t = subst(this.formalAt(b.params, i, phase), b.tparams, vars);
       if (s === undefined || t === undefined) return false;
       const arg = args[i];
-      if (arg && (arg.k === "lam" || arg.k === "mref") && !eqT(s, t)) {
-        if (this.fnMoreSpecific(arg, s, t)) continue;
-        if (!isSubtype(s, t)) return false;
-        continue;
+      if (arg && !eqT(s, t)) {
+        const byResult = this.fnMoreSpecific(arg, s, t);
+        if (byResult) continue;
+        if (byResult === false) return false;
       }
       if (isPrim(s) !== isPrim(t)) {
         // Prefere o parâmetro da mesma natureza que o argumento.
@@ -640,31 +834,37 @@ export class Resolver {
     }
     return !ctx.fail;
   }
-  private fnMoreSpecific(arg: Arg, s: Type, t: Type): boolean {
+  /**
+   * Entre duas interfaces funcionais sem parentesco e com os mesmos parâmetros, decide o que elas
+   * devolvem (JLS 15.12.2.5). null = a regra não se aplica, e vale a relação entre os tipos.
+   */
+  private fnMoreSpecific(arg: Arg, s: Type, t: Type): boolean | null {
+    if (arg.k === "par") return this.fnMoreSpecific(arg.in, s, t);
+    if (arg.k === "cond") {
+      const x = this.fnMoreSpecific(arg.a, s, t);
+      return x === null ? null : x && this.fnMoreSpecific(arg.b, s, t);
+    }
+    if ((arg.k !== "lam" && arg.k !== "mref") || this.waits(arg)) return null;
     const a = descriptor(s);
     const b = descriptor(t);
-    if (!a || !b || a.params.length !== b.params.length) return false;
-    const e = arg.e;
-    if (e.k === "Lambda" && !e.explicit) return false;
+    if (!a || !b || asSuper(s, b.site.sym) || asSuper(t, a.site.sym)) return null;
+    if (a.params.length !== b.params.length) return false;
+    if (!a.params.every((x, i) => isSame(x, b.params[i] as Type))) return false;
     if (b.ret === VOID) return true;
     if (a.ret === VOID) return false;
     const ra = deref(a.ret);
     const rb = deref(b.ret);
-    if (isPrim(ra) !== isPrim(rb)) {
-      // Corpo de tipo primitivo prefere a interface que devolve primitivo.
-      const prim = this.bodyIsPrim(arg);
-      return prim === null ? false : prim === isPrim(ra);
+    const rets = arg.k === "lam" ? this.attr.view(arg.e, arg.env).rets : [];
+    if (rets.length > 0) {
+      const deep = rets.map((r) => this.fnMoreSpecific(r, ra, rb));
+      if (deep.every((x) => x !== null)) return deep.every((x) => x);
     }
-    return isSubtype(ra, rb);
-  }
-  private bodyIsPrim(arg: Arg): boolean | null {
-    if (arg.k === "mref") {
-      const m = this.exactMethod(arg.e, arg.env);
-      return m ? isPrim(m.m.ret) : null;
-    }
-    if (arg.k !== "lam" || arg.e.body.k === "Block") return null;
-    const b = arg.e.body;
-    return b.k === "Lit" ? b.lit !== "String" && b.lit !== "null" : b.k === "Binary";
+    if (isPrim(ra) === isPrim(rb)) return isSubtype(ra, rb);
+    // Resultado primitivo prefere a interface que devolve primitivo.
+    if (arg.k === "lam")
+      return rets.length > 0 && rets.every((r) => (r.k === "t" && isPrim(r.t)) === isPrim(ra));
+    const m = this.exactMethod(arg.e, arg.env);
+    return (m !== null && isPrim(m.m.ret)) === isPrim(ra);
   }
 
   // ---------- Instanciação ----------
@@ -673,7 +873,7 @@ export class Resolver {
     const note = { unchecked: false };
     for (const [i, a] of prep.args.entries()) {
       const f = subst(this.formalAt(prep.params, i, prep.phase), prep.tparams, vars);
-      if (commit) this.commit(a, f, prep.phase, ctx);
+      if (commit) this.commit(a, f, prep.phase, ctx, prep);
       else this.compat(a, f, prep.phase, ctx);
       if (a.k === "t") {
         const t = deref(a.t);
@@ -705,19 +905,20 @@ export class Resolver {
     }
     return ret;
   }
-  private commit(a: Arg, formal: Type, phase: 1 | 2 | 3, ctx: Infer): Detail | null {
+  private commit(a: Arg, formal: Type, phase: 1 | 2 | 3, ctx: Infer, by?: Prep): Detail | null {
     switch (a.k) {
       case "t":
         return this.compat(a, formal, phase, ctx);
       case "par": {
-        const d = this.commit(a.in, formal, phase, ctx);
+        const d = this.commit(a.in, formal, phase, ctx, by);
         ctx.fin.push(() => {
           a.e.type = innerType(a.in);
         });
         return d;
       }
       case "cond": {
-        const d = this.commit(a.a, formal, phase, ctx) ?? this.commit(a.b, formal, phase, ctx);
+        const d =
+          this.commit(a.a, formal, phase, ctx, by) ?? this.commit(a.b, formal, phase, ctx, by);
         ctx.fin.push(() => {
           const f = applyInst(formal);
           a.e.type = f;
@@ -729,7 +930,7 @@ export class Resolver {
         return isConvertible(ret, formal, ctx) ? null : this.mismatch(ret, formal, a.e.pos);
       }
       default:
-        ctx.pending.push({ a, formal });
+        ctx.pending.push({ a, formal, by });
         return null;
     }
   }
@@ -830,7 +1031,7 @@ export class Resolver {
       const f = deref(p.formal);
       if (f.tag === "ivar") ctx.resolve(f);
       if (p.a.k === "lam") this.lambda(p.a.e, p.a.env, p.formal, ctx);
-      else this.mref(p.a.e, p.a.env, p.formal, ctx);
+      else this.mref(p.a.e, p.a.env, p.formal, ctx, p.by);
     }
     let ok = !ctx.fail;
     for (const v of ctx.vars) ok = ctx.resolve(v) && ok;
@@ -895,7 +1096,9 @@ export class Resolver {
     const chk =
       formal.tag === "ivar"
         ? this.notFunctional(core().Object.type, e.pos)
-        : this.compat({ k: "lam", e, env }, formal, 2, ctx);
+        : formal.tag === "tvar"
+          ? null
+          : this.lambdaShapeFits({ k: "lam", e, env }, formal);
     if (chk) return bad(chk);
     const own = ctx ?? new Infer();
     const target = this.explicitTarget(formal, e, env);
@@ -956,10 +1159,66 @@ export class Resolver {
     if (ms.length !== 1 || !c || c.m.varargs || c.tparams.length > 0) return null;
     return c;
   }
-  mref(e: MRef, env: Env, formal0: Type, ctx: Infer | null): Type {
+  /** A referência cita um método que não existe? Se sim, relata. */
+  private lostRef(a: Arg): boolean {
+    if (a.k === "par") return this.lostRef(a.in);
+    if (a.k !== "mref" || a.e.name === "new") return false;
+    const q = this.qualifier(a.e, a.env);
+    if (q.type.tag === "err" || this.methodsOf(q.type, a.e.name, a.env).length > 0) return false;
+    this.noMethod(a.e, a.env, q, []);
+    return true;
+  }
+  private noMethod(e: MRef, env: Env, q: { type: Type; isType: boolean }, ps: Type[]): void {
+    this.checkMissing([], e.name, ps.length, q.type, env, e.pos);
+    this.checkMissing([], e.name, ps.length - 1, q.type, env, e.pos);
+    const args = this.argTypes(
+      ps.map((t) => ({ k: "t", e, t })),
+      new Printer(),
+    );
+    this.attr.err(
+      env,
+      e.pos,
+      `invalid method reference\n  cannot find symbol\n    symbol:   method ${e.name}(${ps.length === 0 || q.isType ? (ps.length > 1 || !q.isType ? args : "") : args})\n    location: ${this.attr.typeLoc(q.type)}`,
+      `\`${show1(q.type)}\` não tem um método chamado \`${e.name}\`.${this.attr.suggestMethod(q.type, e.name, env)}`,
+    );
+    e.type = ERR;
+  }
+  /** Procura o método de uma referência com esses tipos de argumento. */
+  private find(cands: Cand[], ts: readonly Type[], e: MRef, env: Env): Found | null {
+    for (const phase of [1, 2, 3] as const) {
+      const args = ts.map((t): Arg => ({ k: "t", e, t }));
+      const ok = cands.filter(
+        (c) => this.arityOk(c, ts.length, phase) && !this.inapplicable(c, args, phase),
+      );
+      if (ok.length === 0) continue;
+      const [c, rival] = this.mostSpecific(ok, args, phase) as [Cand, Cand | undefined];
+      return {
+        prep: { ...c, e, env, args, phase },
+        rival,
+        statics: ok.some((x) => x.m.isStatic),
+        objects: ok.some((x) => !x.m.isStatic),
+      };
+    }
+    return null;
+  }
+  /** Com `ctx`, `by` é a chamada genérica que recebeu a referência. */
+  mref(e: MRef, env: Env, formal0: Type, ctx: Infer | null, by?: Prep): Type {
     const formal = deref(formal0);
     const fail = (en: string, pt: string): Type => {
       this.attr.err(env, e.pos, en, pt);
+      e.type = ERR;
+      return ERR;
+    };
+    /** Referência que só se mostrou errada depois de escolhido o método que a recebe. */
+    const late = (en: string, pt: string, p: Printer): Type => {
+      if (!by || by.tparams.length === 0) return fail(`incompatible types: ${en}${p.where()}`, pt);
+      const vars = by.tparams.map((t) => p.str(t)).join(",");
+      this.attr.err(
+        by.env,
+        by.e.pos,
+        `incompatible types: cannot infer type-variable(s) ${vars}\n    (argument mismatch; ${en.replaceAll("\n", "\n  ")})${p.where()}`,
+        pt,
+      );
       e.type = ERR;
       return ERR;
     };
@@ -995,18 +1254,14 @@ export class Resolver {
       ret = q.type;
     } else {
       let prep: Prep | null = null;
-      const asArgs = (ts: Type[]): Arg[] => ts.map((t) => ({ k: "t", e, t }));
-      const quiet = (cands: Cand[], ts: Type[]): Prep | null => {
-        for (const phase of [1, 2, 3] as const) {
-          const args = asArgs(ts);
-          const ok = cands.filter(
-            (c) => this.arityOk(c, ts.length, phase) && !this.inapplicable(c, args, phase),
-          );
-          if (ok.length === 0) continue;
-          const best = this.mostSpecific(ok, args, phase);
-          return { ...(best[0] as Cand), e, env, args, phase };
-        }
-        return null;
+      const word = e.name === "new" ? "constructor" : "method";
+      const clash = (a: Cand, b: Cand): Type => {
+        const p = new Printer();
+        return late(
+          `invalid ${word} reference\n    reference to ${e.name === "new" ? a.m.owner.name : e.name} is ambiguous\n      ${this.both(a, b, p)}`,
+          `a referência \`${env.src.text.slice(e.start, e.end)}\` serve para mais de um método, e o compilador não sabe qual usar: ${this.short(a)} e ${this.short(b)}. Escreva uma lambda, que mostra qual você quer.`,
+          p,
+        );
       };
       if (e.name === "new") {
         if (q.type.tag !== "class") return fail("incompatible types", "aqui só cabe uma classe.");
@@ -1016,53 +1271,61 @@ export class Resolver {
             `${sym.name} is abstract; cannot be instantiated`,
             `\`${sym.name}\` é abstrata: não dá para criar um objeto dela diretamente.`,
           );
-        const cs = this.attr
-          .ctorsOf(sym, env)
-          .map((m) => (isRaw(q.type) ? this.diamond(m) : this.candidate(m, q.type, true)));
-        prep = quiet(cs, ps);
+        const cs = this.mrefCands(e, env);
+        const f = this.find(cs, ps, e, env);
+        if (f?.rival) return clash(f.prep, f.rival);
+        prep = f?.prep ?? null;
         e.mode = "new";
         this.attr.usesLocal(sym, env.scope.fn);
         if (!prep) this.checkMissing(cs, "<init>", ps.length, q.type, env, e.pos);
       } else {
         const ms = this.methodsOf(q.type, e.name, env);
         if (ms.length === 0) {
-          this.checkMissing([], e.name, ps.length, q.type, env, e.pos);
-          this.checkMissing([], e.name, ps.length - 1, q.type, env, e.pos);
-          const p = new Printer();
-          const args = this.argTypes(asArgs(ps), p);
-          return fail(
-            `invalid method reference\n  cannot find symbol\n    symbol:   method ${e.name}(${ps.length === 0 || q.isType ? (ps.length > 1 || !q.isType ? args : "") : args})\n    location: ${this.attr.typeLoc(q.type)}`,
-            `\`${show1(q.type)}\` não tem um método chamado \`${e.name}\`.${this.attr.suggestMethod(q.type, e.name, env)}`,
-          );
+          this.noMethod(e, env, q, ps);
+          return ERR;
         }
-        if (q.isType) {
-          const stat = quiet(ms, ps);
-          if (stat?.m.isStatic) {
-            prep = stat;
-            e.mode = "static";
-          } else if (ps.length > 0) {
-            const p1 = ps[0] as Type;
-            let site: Type = q.type;
-            if (isRaw(q.type) && q.type.tag === "class") {
-              const sup = asSuper(p1, q.type.sym);
-              if (sup) site = capture(sup);
-            }
-            const okRecv = exact
-              ? isSubtype(p1, q.type)
-              : isConvertible(p1, erasure(site)) || isSubtype(p1, site);
-            if (okRecv)
-              prep = quiet(site === q.type ? ms : this.methodsOf(site, e.name, env), ps.slice(1));
-            if (prep?.m.isStatic) prep = null;
-            e.mode = "unbound";
+        // Duas buscas (JLS 15.13.1): com todos os argumentos e com o primeiro no lugar do objeto.
+        const bound = this.find(ms, ps, e, env);
+        let unbound: Found | null = null;
+        const p1 = ps[0];
+        if (q.isType && p1 && !isPrim(deref(p1))) {
+          let site: Type = q.type;
+          if (isRaw(q.type) && q.type.tag === "class") {
+            const sup = asSuper(p1, q.type.sym);
+            if (sup) site = capture(sup);
           }
-          if (!prep && stat && !stat.m.isStatic)
-            return fail(
-              `incompatible types: invalid method reference\n    unexpected instance method found in unbound lookup`,
-              `\`${e.name}\` é método de objeto, então a referência precisa de um objeto antes do \`::\`.`,
-            );
-        } else {
-          prep = quiet(ms, ps);
+          const okRecv = exact
+            ? isSubtype(p1, q.type)
+            : isConvertible(p1, erasure(site)) || isSubtype(p1, site);
+          if (okRecv) {
+            const from = site === q.type ? ms : this.methodsOf(site, e.name, env);
+            unbound = this.find(from, ps.slice(1), e, env);
+          }
+        }
+        let hit: Found | null = null;
+        if (!q.isType) {
           e.mode = q.isSuper ? "super" : "bound";
+          hit = bound;
+        } else if (bound?.prep.m.isStatic && !unbound?.objects) {
+          e.mode = "static";
+          hit = bound;
+        } else if (unbound && !unbound.prep.m.isStatic && !bound?.statics) {
+          e.mode = "unbound";
+          hit = unbound;
+        } else if (bound && unbound) return clash(bound.prep, unbound.prep);
+        if (hit?.rival) return clash(hit.prep, hit.rival);
+        prep = hit?.prep ?? null;
+        const wrong = prep?.m.isStatic && !q.isType ? bound : prep ? null : (bound ?? unbound);
+        if (wrong) {
+          const c = wrong.prep;
+          const where = q.isType ? "unbound" : "bound";
+          return late(
+            `invalid method reference\n    ${this.badStatic(c, where)}`,
+            c.m.isStatic
+              ? `\`${e.name}\` é \`static\`: ${q.isType ? "ele não recebe o objeto como primeiro argumento." : `chame pelo nome da classe, \`${c.m.owner.name}::${e.name}\`.`}`
+              : this.needsObject(e),
+            new Printer(),
+          );
         }
         if (!prep) {
           this.checkMissing(ms, e.name, ps.length, q.type, env, e.pos);
@@ -1072,7 +1335,10 @@ export class Resolver {
       if (!prep) {
         const p = new Printer();
         const c0 = this.methodsOf(q.type, e.name, env)[0];
-        const got = this.argTypes(asArgs(ps), p);
+        const got = this.argTypes(
+          ps.map((t) => ({ k: "t", e, t })),
+          p,
+        );
         return fail(
           c0
             ? `incompatible types: invalid ${nm} reference\n    incompatible types: ${got} cannot be converted to ${p.str((c0.params[0] as Type) ?? q.type)}`
@@ -1142,6 +1408,7 @@ export class Resolver {
 const upwardParam = (t: Type): Type =>
   t.tag === "wild" ? upward(t.bound ?? core().Object.type) : t;
 const show1 = (t: Type): string => new Printer().str(t);
+const bare = (e: Expr): Expr => (e.k === "Paren" ? bare(e.e) : e);
 const innerType = (a: Arg): Type | undefined => (a.k === "t" ? a.t : a.e.type);
 export const plural = (n: number, w: string): string =>
   `${n === 0 ? "nenhum" : n} ${w}${n > 1 ? "s" : ""}`;

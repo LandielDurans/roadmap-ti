@@ -1,13 +1,15 @@
 // A máquina por dentro: cron, kernel, módulos, parâmetros, AppArmor, namespaces, idioma e partida.
 import { type Cmd, type CommandFn, lpad, pad } from "../cmd";
 import { parseCrontab } from "../cron";
+import { dirname, FsError } from "../fs";
 import { KERNEL } from "../image";
 import { type Co, Quit } from "../kernel";
 import { setSysctl } from "../proc";
 import { strftime } from "../time";
 import { grid } from "./disk";
 import { asRoot } from "./files";
-import { edit } from "./screen";
+import { chosenEditor } from "./screen";
+import { become, shellEnv, su } from "./sudo";
 
 // ---------- cron ----------
 const TEMPLATE =
@@ -55,7 +57,8 @@ const crontab: CommandFn = function* (c: Cmd): Co {
       return false;
     }
     if (!fs.isDir(spool)) fs.mkdirp(spool, 0o1730);
-    const n = fs.write(path, text);
+    // O `crontab` grava um temporário na pasta e o renomeia por cima.
+    const n = fs.look(path) ? fs.replace(path, text) : fs.write(path, text);
     n.mode = 0o600;
     n.uid = acc.user(name)?.uid ?? 0;
     n.gid = acc.group("crontab")?.gid ?? 0;
@@ -88,6 +91,7 @@ const crontab: CommandFn = function* (c: Cmd): Co {
     if (old === undefined) c.err(`no crontab for ${name} - using an empty one\n`);
     const temp = `/tmp/crontab.${c.k.sys.uuid(`cron${c.p.pid}`).slice(0, 6)}/crontab`;
     fs.mkdirp(temp.replace(/\/crontab$/, ""), 0o700);
+    fs.stat(dirname(temp)).uid = c.p.ruid;
     const n = fs.write(temp, old ?? TEMPLATE);
     n.uid = c.p.ruid;
     const start = n.data;
@@ -96,8 +100,13 @@ const crontab: CommandFn = function* (c: Cmd): Co {
       fs.rmdir(temp.replace(/\/crontab$/, ""));
     };
     for (;;) {
-      yield* edit(c, temp);
+      const failed = yield* chosenEditor(c, temp, ["VISUAL", "EDITOR"]);
       const text = fs.read(temp);
+      if (failed) {
+        c.err(`crontab: "${c.env("VISUAL") || c.env("EDITOR")}" exited with status ${failed}\n`);
+        done();
+        return 1;
+      }
       if (text === start) {
         c.err("No modification made\n");
         done();
@@ -1007,13 +1016,37 @@ const runuser: CommandFn = function* (c: Cmd): Co {
     c.err("runuser: may not be used by non-root users\n");
     return 1;
   }
-  const i = c.args.indexOf("-u");
-  const argv =
-    i >= 0 ? ["sudo", "-u", c.args[i + 1] ?? "", ...c.args.slice(i + 2)] : ["su", ...c.args];
-  const p = c.child(argv);
-  if (typeof p === "number") return p;
+  // `-u`: roda o programa direto, sem shell e sem passar pelo sudo. Sem ele, age como o `su`.
+  if (!/^(-u|--user)/.test(c.args[0] ?? "")) return (yield* su(c) as Co) ?? 0;
+  const o = c.opts("u:g:G:", { "user:": "u", "group:": "g", "supp-group:": "G" }, "", {
+    stop: true,
+  });
+  const { accounts: acc } = c.k;
+  const name = o.get("u") ?? "";
+  const u = acc.user(name);
+  if (!u)
+    c.fail(
+      `user ${name} does not exist or the user entry does not contain all the required fields`,
+    );
+  const group = o.get("g");
+  const gid = group === undefined ? undefined : acc.group(group)?.gid;
+  if (group !== undefined && gid === undefined) c.fail(`group ${group} does not exist`);
+  const typed = o.rest[0];
+  if (typed === undefined) c.fail("no command was specified");
+  const env = new Map([...c.p.env, ...shellEnv(u)]);
+  const path = typed.includes("/") ? typed : c.which(typed)[0];
+  const p = c.k.spawn(c.p, { argv: o.rest, env });
+  become(c, p, u, gid);
+  try {
+    if (!path) throw new FsError("ENOENT", typed);
+    p.task = c.k.loader(p, path, o.rest);
+  } catch (e) {
+    c.k.exit(p, 1);
+    c.k.reap(p.pid);
+    c.fail(`failed to execute ${typed}: ${c.why(e)}`);
+  }
   yield* c.wait(p);
-  return p.code;
+  return p.sig ? 128 + p.sig : p.code;
 };
 
 export const HOST: Record<string, CommandFn> = {

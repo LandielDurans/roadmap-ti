@@ -41,7 +41,7 @@ export const CS_FASE_00: Topic[] = [
       },
       {
         id: "cs-etica-lei-e-autorizacao--achei-uma-falha-e-agora",
-        text: "Encontrou uma falha sem querer: pare, não explore, não copie dados, registre o mínimo e reporte pelo canal oficial da organização; se não houver canal, o CERT.br ajuda a encaminhar",
+        text: "Encontrou uma falha sem querer: pare, não explore, não copie dados, registre o mínimo e reporte pelo canal oficial da organização; se não achar o canal, escreva ao contato de abuso da rede ou do domínio, com `cert@cert.br` em cópia",
       },
     ],
     tools: [
@@ -411,10 +411,11 @@ export const CS_FASE_00: Topic[] = [
       },
       {
         kind: "documentacao",
-        title: "VulnHub: como montar o laboratório com segurança",
-        url: "https://www.vulnhub.com/lab/",
+        title: "VulnHub: perguntas frequentes, com o isolamento da rede",
+        url: "https://www.vulnhub.com/faq/",
         free: true,
         lang: "en",
+        note: "Pede para não rodar as máquinas em rede de casa nem de produção.",
       },
       {
         kind: "ferramenta",
@@ -425,11 +426,11 @@ export const CS_FASE_00: Topic[] = [
       },
       {
         kind: "documentacao",
-        title: "Metasploitable 2: máquina vulnerável para laboratório",
-        url: "https://docs.rapid7.com/metasploit/metasploitable-2/",
+        title: "Metasploitable 2: guia de exploração",
+        url: "https://docs.rapid7.com/metasploit/metasploitable-2-exploitability-guide/",
         free: true,
         lang: "en",
-        note: "O fabricante avisa para nunca expô-la a uma rede não confiável.",
+        note: "O fabricante avisa para nunca expor a imagem a uma rede hostil.",
       },
     ],
     ai: {

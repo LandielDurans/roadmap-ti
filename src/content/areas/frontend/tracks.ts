@@ -5,7 +5,7 @@ export const TRACKS: Track[] = [
     id: "fe-pensar",
     label: "Crítica & Criação",
     description: "Pensamento crítico, processo criativo, repertório, conteúdo e crítica de design.",
-    color: "#fde047",
+    color: "#ff8a7a",
     icon: "brain",
   },
   {
