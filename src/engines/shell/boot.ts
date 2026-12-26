@@ -488,6 +488,11 @@ export function applySetup(
     const address = p.address ?? "0.0.0.0";
     if (sys.ports.some((x) => x.port === p.port && x.proto === p.proto && x.address === address))
       continue;
+    // A porta de um serviço parado só abre quando ele subir.
+    const down = (setup.services ?? []).some(
+      (s) => !s.active && sd.full(s.name) === sd.full(p.process),
+    );
+    if (down && !k.procs.has(p.pid)) continue;
     if (!k.procs.has(p.pid)) {
       const next = k.nextPid;
       k.nextPid = p.pid;
@@ -707,10 +712,12 @@ function addService(
     }
     sys.units.set(name, { ...sd.state(name), starts: undefined });
   }
+  // O processo que escreveu estas linhas: o de agora, ou o que já morreu.
+  const wrote = sd.state(name).pid ?? 900 + (seedOf(base) % 90);
   for (const [i, l] of (s.log ?? []).entries()) {
     fs.now = NOW - 2 * HOUR + i * 61_000;
     sys.log(base, l, {
-      pid: sd.state(name).pid,
+      pid: wrote,
       unit: name,
       prio: /\b(error|erro|fatal|fail(ed|ure)?|falha|emerg|crit)\b/i.test(l) ? 3 : 6,
     });
@@ -722,6 +729,12 @@ function addService(
       since: fs.now,
       result: "exit-code",
       code: 1,
+      pid: wrote,
+    });
+    sys.log("systemd", `${name}: Main process exited, code=exited, status=1/FAILURE`, {
+      pid: 1,
+      unit: name,
+      prio: 5,
     });
     sys.log("systemd", `${name}: Failed with result 'exit-code'.`, { pid: 1, unit: name, prio: 4 });
   }

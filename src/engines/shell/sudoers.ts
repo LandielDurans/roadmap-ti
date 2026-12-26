@@ -403,15 +403,21 @@ export function rulesFor(
   host: string,
 ): string[] {
   const out: string[] = [];
+  // O `sudo -l` mostra o que cada apelido (`Cmnd_Alias`, `Runas_Alias`) quer dizer.
+  const show = (it: Item, depth = 0): string => {
+    const a = s.aliases.get(it.v);
+    if (!a || depth > 9) return showItem(it);
+    return a.items.map((x) => show({ ...x, not: x.not !== it.not }, depth + 1)).join(", ");
+  };
   const solo: Sudoers = { ...s };
   let last: Spec | undefined;
   for (const spec of s.specs) {
     solo.specs = [spec];
     if (!judge(solo, acc, who, groups, host).known) continue;
     const r = spec.runas;
-    const users = r === undefined ? "root" : r.users.map(showItem).join(", ") || who.name;
-    const as = `(${users}${r?.groups?.length ? ` : ${r.groups.map(showItem).join(", ")}` : ""})`;
-    const cmnd = `${[...spec.tags].map((t) => `${t}: `).join("")}${showItem(spec.cmnd)}`;
+    const users = r === undefined ? "root" : r.users.map((x) => show(x)).join(", ") || who.name;
+    const as = `(${users}${r?.groups?.length ? ` : ${r.groups.map((x) => show(x)).join(", ")}` : ""})`;
+    const cmnd = `${[...spec.tags].map((t) => `${t}: `).join("")}${show(spec.cmnd)}`;
     // Comandos da mesma regra ficam na mesma linha.
     if (
       last &&
@@ -420,7 +426,7 @@ export function rulesFor(
       last.runas === spec.runas
     ) {
       const same = [...last.tags].join() === [...spec.tags].join();
-      out[out.length - 1] += `, ${same ? showItem(spec.cmnd) : cmnd}`;
+      out[out.length - 1] += `, ${same ? show(spec.cmnd) : cmnd}`;
     } else out.push(`    ${as} ${cmnd}`);
     last = spec;
   }

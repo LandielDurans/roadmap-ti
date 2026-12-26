@@ -1049,7 +1049,7 @@ const ssh: CommandFn = function* (c: Cmd): Co {
       !asRoot(c).look(`${got.home}/.hushlogin`)
     )
       c.say(
-        `Welcome to Ubuntu 24.04 LTS (GNU/Linux ${KERNEL} x86_64)\n\n * Documentation:  https://help.ubuntu.com\n * Management:     https://landscape.canonical.com\n * Support:        https://ubuntu.com/pro\n${asRoot(c).look("/etc/motd") ? `\n${asRoot(c).read("/etc/motd")}` : ""}`,
+        `Welcome to Ubuntu 24.04.1 LTS (GNU/Linux ${KERNEL} x86_64)\n\n * Documentation:  https://help.ubuntu.com\n * Management:     https://landscape.canonical.com\n * Support:        https://ubuntu.com/pro\n${asRoot(c).look("/etc/motd") ? `\n${asRoot(c).read("/etc/motd")}` : ""}`,
       );
     const last = sys.logins.filter((l) => l.user === got.name).sort((a, b) => b.at - a.at)[0];
     if (command === "" && last)
@@ -2323,8 +2323,6 @@ const python: CommandFn = function* (c: Cmd): Co {
     c.say("Python 3.12.3");
     return 0;
   }
-  if (c.args[0]?.endsWith("/unattended-upgrade-shutdown"))
-    for (;;) yield { t: "sleep", until: c.now + 3600_000 };
   if (c.args[0] === "-m" && c.args[1] === "http.server") {
     const rest = c.args.slice(2);
     let bind = "0.0.0.0";
@@ -2346,6 +2344,28 @@ const python: CommandFn = function* (c: Cmd): Co {
     c.k.sys.ports.push({ proto: "tcp", port, address: bind, process: "python3", pid: c.p.pid });
     c.say(`Serving HTTP on ${bind} port ${port} (http://${bind}:${port}/) ...`);
     for (;;) yield { t: "sleep", until: c.now + 3600_000 };
+  }
+  const file = c.args.find((a) => !a.startsWith("-"));
+  if (file !== undefined && c.args[0] !== "-c" && c.args[0] !== "-m") {
+    const why = !c.fs.look(file) ? 2 : c.fs.can(file, 4) ? 0 : 13;
+    if (why) {
+      c.err(
+        `python3: can't open file '${file.startsWith("/") ? file : join(c.p.cwd, file)}': [Errno ${why}] ${why === 2 ? "No such file or directory" : "Permission denied"}\n`,
+      );
+      return 2;
+    }
+    // Serviço escrito em Python: o programa não é executado, mas fica de pé e abre as portas dele.
+    if (c.p.service) {
+      const { ports, plans } = c.k.sys;
+      for (const x of plans.get(c.p.service) ?? []) {
+        if (ports.some((p) => p.port === x.port && p.proto === x.proto)) {
+          c.err("OSError: [Errno 98] Address already in use\n");
+          return 1;
+        }
+        ports.push({ ...x, process: "python3", pid: c.p.pid });
+      }
+      for (;;) yield { t: "sleep", until: c.now + 3600_000 };
+    }
   }
   return c.unsupported(
     "Rodar programas em Python",

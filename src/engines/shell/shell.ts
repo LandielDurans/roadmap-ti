@@ -302,7 +302,7 @@ export class Shell {
       case "!":
         return this.lastBg ? String(this.lastBg) : "";
       case "-":
-        return `${["h", "i", "m", "B", "H", "s"].filter((f) => this.flags.has(f) || (this.interactive && "imHs".includes(f))).join("")}${["e", "f", "u", "v", "x", "C", "a", "n", "E"].filter((f) => this.flags.has(f)).join("")}`;
+        return `${["h", "i", "m", "B", "H", "s"].filter((f) => this.flags.has(f) || (this.interactive && "imHs".includes(f))).join("")}${["e", "f", "u", "v", "x", "C", "a", "n", "E", "c"].filter((f) => this.flags.has(f)).join("")}`;
       default:
         return this.vars.get(name);
     }
@@ -317,7 +317,7 @@ export class Shell {
     return this.interactive ? this.tag() : `${this.name}: line ${this.line}: `;
   }
   /** "bash: " no prompt, "-bash: " quando a sessão é de login, como no SSH. */
-  private tag = () => `${this.name.replace(/.*\//, "")}: `;
+  tag = () => `${this.name.replace(/.*\//, "")}: `;
   errTo(p: Proc, msg: string) {
     if (p.fds.get(2)?.w) this.k.write(p, 2, `${msg}\n`);
   }
