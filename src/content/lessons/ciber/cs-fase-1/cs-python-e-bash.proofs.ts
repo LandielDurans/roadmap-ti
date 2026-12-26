@@ -26,6 +26,21 @@ def contar_falhas(linhas):
     return falhas, perdidas
 `,
       },
+      // `Counter` e `defaultdict` também são dicionários.
+      {
+        swap: [
+          ["import re\n", "import re\nfrom collections import Counter\n"],
+          ["    falhas = {}\n", "    falhas = Counter()\n"],
+          ["falhas[ip] = falhas.get(ip, 0) + 1", "falhas[ip] += 1"],
+        ],
+      },
+      {
+        swap: [
+          ["import re\n", "import re\nfrom collections import defaultdict\n"],
+          ["    falhas = {}\n", "    falhas = defaultdict(int)\n"],
+          ["falhas[ip] = falhas.get(ip, 0) + 1", "falhas[ip] += 1"],
+        ],
+      },
     ],
     reject: [
       {
@@ -233,8 +248,44 @@ def analisar(texto, limite, conhecidas):
     }
 `,
       },
+      // Devolve `Counter` e pares em lista, com as chaves em outra ordem.
+      {
+        swap: [
+          ["import re\n", "import re\nfrom collections import Counter\n"],
+          [
+            '        "insistentes": {ip: n for ip, n in por_ip.items() if n >= limite},\n        "entrou_apos_falhas": sorted(entrou),\n',
+            '        "entrou_apos_falhas": [list(p) for p in sorted(entrou)],\n        "insistentes": Counter({ip: n for ip, n in por_ip.items() if n >= limite}),\n',
+          ],
+        ],
+      },
     ],
     reject: [
+      {
+        why: "devolve os pares na ordem do conjunto",
+        swap: [["sorted(entrou)", "list(entrou)"]],
+      },
+      {
+        why: "devolve os pares de trás para a frente",
+        swap: [["sorted(entrou)", "sorted(entrou, reverse=True)"]],
+      },
+      {
+        why: "repete o par de quem entrou duas vezes",
+        swap: [
+          ["    entrou = set()\n", "    entrou = []\n"],
+          ["entrou.add((conta, ip))", "entrou.append((conta, ip))"],
+        ],
+      },
+      {
+        why: "devolve as contas novas sem ordenar",
+        swap: [
+          ["    novas = set()\n", "    novas = []\n"],
+          [
+            "            if conta not in conhecidas:\n                novas.add(conta)",
+            "            if conta not in conhecidas and conta not in novas:\n                novas.append(conta)",
+          ],
+          ["sorted(novas)", "novas"],
+        ],
+      },
       {
         why: "confia no primeiro `from`",
         swap: [["(.*) from (\\S+) port", "(.*?) from (\\S+) port"]],

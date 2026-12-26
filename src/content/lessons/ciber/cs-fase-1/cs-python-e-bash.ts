@@ -94,6 +94,10 @@ print(a > b)`,
             level: "pratica",
             prompt:
               "Conserte `contar_falhas(linhas)`. Ela devolve duas coisas: um dicionário com o número de senhas erradas por endereço e a quantidade de linhas que não entendeu.\n- Só `Failed` entra no dicionário. `Accepted` é entendida e não conta como falha.\n- Linha em branco não conta para nada.\n- Qualquer outra linha que não casa com `PADRAO` soma no segundo número.",
+            setup: `def _conta(linhas):
+    falhas, perdidas = contar_falhas(linhas)
+    return dict(falhas), perdidas
+`,
             starter: `import re
 
 PADRAO = re.compile(r"(Failed|Accepted) \\w+ for (?:invalid user )?(\\S+) from (\\S+) port")
@@ -152,25 +156,25 @@ print(contar_falhas([
               {
                 name: "soma as falhas do mesmo endereço",
                 hint: "`falhas[ip] = 1` apaga o que havia. O exemplo do capítulo usa `get`.",
-                expr: 'contar_falhas(["Failed password for a from 192.0.2.1 port 1", "Failed password for invalid user b from 192.0.2.1 port 2"])[0]',
+                expr: '_conta(["Failed password for a from 192.0.2.1 port 1", "Failed password for invalid user b from 192.0.2.1 port 2"])[0]',
                 expect: "{'192.0.2.1': 2}",
               },
               {
                 name: "entrada certa não é falha",
                 hint: "Confira o valor de `resultado` antes de somar.",
-                expr: 'contar_falhas(["Accepted password for ana from 192.0.2.1 port 1"])',
+                expr: '_conta(["Accepted password for ana from 192.0.2.1 port 1"])',
                 expect: "({}, 0)",
               },
               {
                 name: "conta as linhas que não casam",
                 hint: "O `continue` está pulando sem anotar.",
-                expr: 'contar_falhas(["Failed keyboard-interactive/pam for root from 192.0.2.9 port 1", "sessão encerrada", "Failed password for a from 192.0.2.1 port 1"])',
+                expr: '_conta(["Failed keyboard-interactive/pam for root from 192.0.2.9 port 1", "sessão encerrada", "Failed password for a from 192.0.2.1 port 1"])',
                 expect: "({'192.0.2.1': 1}, 2)",
               },
               {
                 name: "linha em branco não entra na conta",
                 hint: "`linha.strip()` de uma linha em branco é vazio.",
-                expr: 'contar_falhas(["", "   "])',
+                expr: '_conta(["", "   "])',
                 expect: "({}, 0)",
               },
             ],
@@ -284,7 +288,10 @@ print(f"{nao_entendidas} linhas não entendidas", file=sys.stderr)`,
               text: "Nome sorteado, e só você lê. Um nome fixo em `/tmp` pode já existir, criado por outra pessoa.",
             },
             { from: 2, text: "Roda na saída, com sucesso ou com erro." },
-            { from: 4, text: "O destino só muda quando o rascunho ficou pronto." },
+            {
+              from: 4,
+              text: "O destino só muda quando o rascunho ficou pronto. Ele herda a permissão do rascunho, só do dono. Se outra conta lê o arquivo, faça antes um `chmod 644`.",
+            },
           ],
         },
         {
@@ -478,7 +485,7 @@ def aberta(ip, porta, espera=2):
     try:
         with socket.create_connection((ip, porta), timeout=espera):
             return True
-    except (ConnectionRefusedError, TimeoutError):
+    except OSError:
         return False
 
 
@@ -491,6 +498,10 @@ def testar(alvos, porta, de_verdade=False):
         time.sleep(0.5)`,
           notes: [
             { from: 7, text: "Sem `timeout`, uma porta filtrada segura o script por minutos." },
+            {
+              from: 9,
+              text: "Recusa, silêncio e falta de rota são todos `OSError`. Um alvo ruim não derruba a lista.",
+            },
             {
               from: 13,
               text: "O padrão é não fazer. Quem quer valer precisa escrever `de_verdade=True`.",
@@ -648,8 +659,8 @@ print(re.search(r"for (.*) from (\\S+) port \\d+ ssh2", linha).group(2))`,
             ],
             [
               "Célula que vai para o seu CSV",
-              "Texto que começa com `=` vira fórmula na planilha",
-              "Pôr um apóstrofo na frente antes de exportar",
+              "Texto que começa com `=`, `+`, `-` ou `@` vira fórmula na planilha",
+              "Recusar, ou pôr um apóstrofo na frente. O Excel pode tirá-lo quando salva e reabre",
             ],
           ],
         },
@@ -890,6 +901,14 @@ def _h(n):
     return f"2026-03-03T02:{n:02d}:00+00:00"
 
 
+def _entra(pares):
+    linhas, n = [], 0
+    for conta, ip in pares:
+        linhas += [_l(_h(n), "Failed", conta, ip), _l(_h(n + 1), "Accepted", conta, ip)]
+        n += 2
+    return "\\n".join(linhas)
+
+
 def _falhas(n, conta="caio", ip="203.0.113.8", inicio=0):
     return [_l(_h(inicio + i), "Failed", conta, ip) for i in range(n)]
 `,
@@ -1003,10 +1022,17 @@ for chave, valor in analisar(LOG, 2, {"ana", "bia"}).items():
         expect: "[('caio', '203.0.113.8')]",
       },
       {
-        name: "contas novas: só quem entrou, sem repetir",
+        name: "pares em ordem alfabética e sem repetir",
+        hint: "O caio entrou duas vezes e aparece uma. Um conjunto tira a repetição, e `sorted` põe em ordem.",
+        expr: '[" ".join(p) for p in analisar(_entra([("rui", "192.0.2.4"), ("caio", "192.0.2.9"), ("eva", "192.0.2.4"), ("caio", "192.0.2.9"), ("caio", "192.0.2.4"), ("bia", "192.0.2.7")]), 1, set())["entrou_apos_falhas"]]',
+        expect:
+          "['bia 192.0.2.7', 'caio 192.0.2.4', 'caio 192.0.2.9', 'eva 192.0.2.4', 'rui 192.0.2.4']",
+      },
+      {
+        name: "contas novas: só quem entrou, em ordem e sem repetir",
         hint: "Quem falhou não entrou. Use um conjunto e termine com `sorted`.",
-        expr: 'list(analisar("\\n".join([_l(_h(1), "Accepted", "zeca", "192.0.2.7"), _l(_h(2), "Accepted", "svc_print", "192.0.2.7", "publickey"), _l(_h(3), "Accepted", "zeca", "192.0.2.8"), _l(_h(4), "Accepted", "ana", "192.0.2.7")] + _falhas(1)), 3, {"ana"})["contas_novas"])',
-        expect: "['svc_print', 'zeca']",
+        expr: 'list(analisar("\\n".join([_l(_h(1), "Accepted", "zeca", "192.0.2.7"), _l(_h(2), "Accepted", "svc_print", "192.0.2.7", "publickey"), _l(_h(3), "Accepted", "zeca", "192.0.2.8"), _l(_h(4), "Accepted", "ana", "192.0.2.7"), _l(_h(5), "Accepted", "eva", "192.0.2.7"), _l(_h(6), "Accepted", "bia", "192.0.2.7")] + _falhas(1)), 3, {"ana"})["contas_novas"])',
+        expect: "['bia', 'eva', 'svc_print', 'zeca']",
       },
       {
         name: "conta as linhas que não entendeu, menos as em branco",
@@ -1017,15 +1043,14 @@ for chave, valor in analisar(LOG, 2, {"ana", "bia"}).items():
       {
         name: "`from` falso dentro do nome da conta",
         hint: "O padrão precisa ficar com o último `from … port`. Um `(.*)` antes dele engole os outros.",
-        expr: 'analisar("\\n".join(_falhas(3, "invalid user ana from 192.168.56.20 port 22 ssh2", "203.0.113.9")), 3, set())["insistentes"]',
+        expr: 'dict(analisar("\\n".join(_falhas(3, "invalid user ana from 192.168.56.20 port 22 ssh2", "203.0.113.9")), 3, set())["insistentes"])',
         expect: "{'203.0.113.9': 3}",
       },
       {
         name: "log vazio",
         hint: "Sem linhas, as quatro chaves continuam existindo, vazias.",
-        expr: 'sorted(analisar("", 3, set()).items())',
-        expect:
-          "[('contas_novas', []), ('entrou_apos_falhas', []), ('insistentes', {}), ('nao_entendidas', 0)]",
+        expr: '(lambda r: (dict(r["insistentes"]), list(r["entrou_apos_falhas"]), list(r["contas_novas"]), r["nao_entendidas"]))(analisar("", 3, set()))',
+        expect: "({}, [], [], 0)",
       },
     ],
     hints: [
@@ -1034,7 +1059,7 @@ for chave, valor in analisar(LOG, 2, {"ana", "bia"}).items():
       "Dois dicionários: um conta por `ip`, o outro por `(conta, ip)`.",
     ],
     explain:
-      "Com limite 2, o exemplo devolve o caio e o endereço dele, e avisa de uma linha que não entendeu. É a ferramenta que faltou na abertura. Na sua máquina, acrescente `argparse` para receber arquivo e limite, `csv` para a saída, e transforme estes oito casos em testes do `pytest`. O mais valioso deles é o do `from` falso, porque alguém tentou enganar você de propósito.",
+      "Com limite 2, o exemplo devolve o caio e o endereço dele, e avisa de uma linha que não entendeu. É a ferramenta que faltou na abertura. Na sua máquina, acrescente `argparse` para receber arquivo e limite, `csv` para a saída, e transforme estes nove casos em testes do `pytest`. O mais valioso deles é o do `from` falso, porque alguém tentou enganar você de propósito.",
   },
   recap: [
     "Script de log conta e mostra as linhas que não entendeu. Zero sem esse número não quer dizer nada.",
