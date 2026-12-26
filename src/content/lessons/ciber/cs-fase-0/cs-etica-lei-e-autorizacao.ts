@@ -15,16 +15,14 @@ matricula.escolamare.example
 boleto.escolamare.example
 `;
 
-const ROTULOS = "autoriza|alvos?|fora|per[ií]odo|permitido|proibido|contato|dados";
-/** Procura `o` no item que começa com `rotulo:`, até o próximo rótulo. Aceita item em várias linhas. */
-const no = (rotulo: string, o: string) =>
-  `^[\\W\\d_]{0,8}(?:${rotulo})[\\s*]*:(?:(?!\\n[\\W\\d_]{0,8}(?:${ROTULOS})[\\s*]*:)[\\s\\S])*?(?:${o})`;
+/** Negação perto da palavra, na mesma oração: "não cobro", "nem vou divulgar". */
+const NEGADO = "\\b(?:n[ãa]o|nem|nunca|sem|nenhum\\p{L}*)\\s+(?:(?!respond)\\p{L}+\\s+){0,2}";
 
 export const lesson: Lesson = {
   topicId: "cs-etica-lei-e-autorizacao",
   opening:
     'Sexta, 19h. Seu primo é atendente numa cooperativa de táxi e escreve: "dá uma olhada na segurança do nosso site, tá liberado". Você roda uma varredura de dez minutos e vai jantar. Na segunda, a hospedagem bloqueou o site por comportamento suspeito, e a diretora, que nunca ouviu falar de você, quer saber quem foi. O que você tem para mostrar a ela?',
-  goal: "No fim você decide se pode testar um alvo, monta a lista de alvos a partir do que foi autorizado, escreve uma autorização de uma página e relata uma falha achada por acaso sem ir além do necessário.",
+  goal: "No fim você decide se pode testar um alvo, monta a lista de alvos a partir do que foi autorizado, preenche uma autorização de uma página e relata uma falha achada por acaso sem ir além do necessário.",
   chapters: [
     {
       id: "o-que-o-artigo-diz",
@@ -252,7 +250,7 @@ export const lesson: Lesson = {
           k: "aviso",
           tone: "na-pratica",
           title: "Três dias úteis passam rápido",
-          text: "A Resolução CD/ANPD 15/2024 dá esse prazo para a organização avisar a ANPD, a Agência Nacional de Proteção de Dados, e os titulares. Se você encontra sinal de vazamento na segunda e só conta no relatório da outra sexta, tirou da organização o tempo de agir. Combine no termo como avisar um achado grave na hora.",
+          text: "A Resolução CD/ANPD 15/2024 dá esse prazo para a organização avisar a ANPD, a Agência Nacional de Proteção de Dados, e os titulares. Para agente de pequeno porte ele conta em dobro (art. 6º, § 8º, e art. 9º, § 6º). Se você encontra sinal de vazamento na segunda e só conta no relatório da outra sexta, tirou da organização o tempo de agir. Combine no termo como avisar um achado grave na hora.",
         },
         {
           k: "exercicio",
@@ -262,7 +260,7 @@ export const lesson: Lesson = {
             title: "Até que dia avisar?",
             level: "pratica",
             prompt:
-              "Na quinta, 14 de maio de 2026, a escola confirmou que uma planilha com dados de alunos vazou e que há risco para eles. O prazo é de três dias úteis. Conte a partir do dia seguinte e pule sábado e domingo. Em que dia de maio ele termina?",
+              "Na quinta, 14 de maio de 2026, a escola confirmou que uma planilha com dados de alunos vazou e que há risco para eles. Ela não se enquadra como agente de pequeno porte, então o prazo é de três dias úteis. Conte a partir do dia seguinte e pule sábado e domingo. Em que dia de maio ele termina?",
             answer: 19,
             tolerance: 0,
             unit: "de maio",
@@ -311,7 +309,7 @@ export const lesson: Lesson = {
             "Quem autoriza, e de onde vem o poder dessa pessoa sobre o sistema.",
             "Quais alvos, por nome ou endereço exato, e quais vizinhos ficam de fora.",
             "De que dia a que dia, em que horário, em que fuso.",
-            "O que pode e o que não pode: varrer portas, testar senha, derrubar, enganar gente.",
+            "O que pode e o que não pode: varrer portas, testar senha, enganar gente, derrubar. Encher um serviço de pedidos até ele parar tem nome: negação de serviço, ou DoS.",
             "Para quem ligar às 3 da manhã se algo cair.",
             "Que dados você pode guardar, onde, e em que dia apaga.",
           ],
@@ -436,7 +434,7 @@ export const lesson: Lesson = {
         },
         {
           k: "texto",
-          text: "Provedor de nuvem publica a própria regra. A da AWS, consultada em dezembro de 2026, deixa o cliente testar os próprios recursos numa lista de serviços, como EC2 e RDS, sem pedir antes. Ela proíbe negação de serviço, mesmo simulada, e pede formulário com duas semanas de antecedência para exercícios como phishing simulado. Outro provedor tem outra regra, e a mesma página pode mudar amanhã: leia no dia, e guarde a data da leitura no diário.",
+          text: "Provedor de nuvem publica a própria regra. A da AWS, consultada em dezembro de 2026, deixa o cliente testar os próprios recursos numa lista de serviços, como EC2 e RDS, sem pedir antes. Ela proíbe negação de serviço, mesmo simulada, e pede formulário com duas semanas de antecedência para exercícios como phishing simulado, a mensagem falsa que tenta arrancar uma senha. Outro provedor tem outra regra, e a mesma página pode mudar amanhã: leia no dia, e guarde a data da leitura no diário.",
         },
         {
           k: "texto",
@@ -529,7 +527,7 @@ export const lesson: Lesson = {
         },
         {
           k: "texto",
-          text: "Se ninguém atender, o CERT.br orienta escrever aos contatos da rede ou do domínio com `cert@cert.br` em cópia. As recomendações dele valem para qualquer relato: data, hora e fuso, evidência completa, dados pessoais removidos e nenhuma acusação.",
+          text: "O CERT.br publica um roteiro para notificar incidentes: data, hora e fuso, evidência completa, dados pessoais removidos, tom sem acusação e `cert@cert.br` em cópia. Falha achada por acaso não é incidente, mas o formato serve igual.",
         },
         {
           k: "exercicio",
@@ -539,67 +537,50 @@ export const lesson: Lesson = {
             title: "Relate sem explorar",
             level: "pratica",
             prompt:
-              "Em 12 de maio, às 21h40 de Brasília, você renovava um livro em `biblioteca.example/emprestimo?id=1182`. Digitou 1183 por engano e apareceu o empréstimo de Lúcia Prado, com o endereço dela na rua das Acácias. Você fechou a página. Escreva a mensagem para o contato de segurança, em até 900 caracteres:\n- onde foi e o que você mudou no endereço para aquilo aparecer;\n- quando foi, com data, hora e fuso;\n- que você parou ali e não guardou os dados;\n- o que você pede ou oferece como próximo passo;\n- nada que identifique a leitora, nenhuma cobrança e nenhuma ameaça.",
+              "Em 12 de maio, às 21h40 de Brasília, você renovava um livro em `biblioteca.example/emprestimo?id=1182`. Digitou 1183 por engano e apareceu o empréstimo de Lúcia Prado, com o endereço dela na rua das Acácias. Você fechou a página. Escreva uma mensagem curta para o contato de segurança:\n- onde foi e o que você mudou no endereço para aquilo aparecer;\n- quando foi, com data, hora e fuso;\n- que você parou ali e não guardou os dados;\n- o que você pede ou oferece como próximo passo;\n- nada que identifique a leitora, nenhuma cobrança e nenhuma ameaça.",
             starter:
               "Achei uma falha gravíssima no site de vocês, vi os dados da Lúcia Prado. Quero saber quanto pagam por isso.",
             rules: [
               {
                 name: "Diz onde foi e o que mudou no endereço",
-                must: [
-                  "empr[ée]stimo",
-                  "\\bid\\b|1183|1182|n[úu]mero",
-                  "troc|mud|alter|digit|edit|substitu|erre|engan|errad|em vez de|no lugar|abr|acess|coloc|pus|us(?:ei|ar)",
-                ],
+                must: ["empr[ée]stimo|biblioteca|livro", "\\bid\\b|118[23]|n[úu]mero"],
                 fix: "Quem recebe precisa repetir o que você viu: qual página e que pedaço do endereço mudou.",
               },
               {
                 name: "Diz quando, com data, hora e fuso",
                 must: [
-                  "\\b12\\s*(?:de\\s+maio|[/.-]\\s*(?:0?5|maio))|\\b0?5-12\\b|doze de maio",
-                  "21\\s*(?:h|:|horas)\\s*(?:e\\s*)?40|9\\s*(?:h|:)\\s*40 da noite",
+                  "\\b12\\s*(?:de\\s+)?(?:maio|[/.-]\\s*(?:0?5|maio))|\\b0?5-12\\b|doze de maio",
+                  "\\b21\\s*(?:h|:|horas)|\\b9\\s*(?:h|:)\\s*40|nove e quarenta|vinte e uma",
                   "bras[íi]lia|\\butc\\b|\\bgmt\\b|-\\s?0?3(?::?00)?\\b|\\bfuso\\b|\\bbrt\\b",
                 ],
                 fix: "Com data, hora e fuso, a equipe acha o seu acesso no registro do servidor em minutos.",
               },
               {
-                name: "Diz que parou",
+                name: "Diz que parou e que não ficou com os dados",
                 must: [
-                  "\\bparei\\b|fechei|interrompi|encerrei|sa[íi] (?:da|do|de|dali|na)|(?:n[ãa]o|nem)\\s+(?:\\p{L}+\\s+){0,2}(?:abri|testei|tentei|explorei|naveguei|acessei|repeti|continuei|fui|insisti|troquei|mexi|segui|avancei|visitei|consultei|vi)|sem (?:abrir|testar|tentar|explorar|repetir|continuar|insistir|acessar|consultar)",
+                  "\\bpar(?:ei|amos)\\b|fech|\\bsa[íi](?!\\p{L})|interromp|encerr|desist|voltei|(?:n[ãa]o|nem|sem|nada)\\b[^.,;\\n]{0,40}(?:mais|outr|test|tent|repet|explor|insist)",
+                  "(?:n[ãa]o|nem|sem|nada|nenhum\\p{L}*)\\b(?:(?!\\bmas\\b)[^.,;\\n]){0,60}(?:c[óo]pi|guard|salv|grav|print|captur|baix|anot|registr|arquiv|dad[oa]|fiquei|tenho|mantive|comigo)|\\b(?:apaguei|descartei)\\b",
                 ],
-                fix: "Conte o que você deixou de fazer depois de perceber. Essa frase muda o tom da conversa inteira.",
+                mustNot: [
+                  `(?<!${NEGADO})\\b(?:testei|tentei|abri|repeti|consultei|acessei) (?:mais|outr|com)`,
+                ],
+                fix: "Conte duas coisas: que você não foi além depois de perceber, e o que fez com os dados que apareceram.",
               },
               {
-                name: "Diz que não guardou os dados",
+                name: "Pede ou oferece um próximo passo",
                 must: [
-                  "(?:n[ãa]o|nem|sem|nenhum|nenhuma|nada)[^.\\n]{0,60}(?:copi|guard|salv|baix|\\bprints?\\b|captur|registr|anot|arquiv|compartilh|repass|divulg|fotograf)|(?:copi|guard|salv|baix|captur|anot|compartilh)\\p{L}*[^.\\n]{0,20}(?:nada|nenhum)|apaguei",
-                ],
-                fix: "Falta dizer o que você fez com os dados que apareceram na tela.",
-              },
-              {
-                name: "Propõe um próximo passo",
-                must: [
-                  "avis|confirm|respon|retorn|contato|encaminh|disposi[çc]|\\bpodem\\b|\\bpoderiam\\b|\\bpeço\\b|\\bpe[çc]o\\b|posso|\\bfico\\b|ajud|precis|recebe|corrig|corrij|investig|verific",
+                  "\\?|pode|poder|pe[çc]o|posso|fico|estou|aguard|ajud|avis|confirm|respond|retorn|contato|disp|sugir|gostaria|precis|corrig|corrij|recomend|encaminh|verific",
                 ],
                 fix: "Termine com uma frase que peça ou ofereça algo: confirmar o recebimento, tirar uma dúvida, avisar quando corrigir.",
               },
               {
-                name: "Não identifica a leitora",
-                mustNot: ["l[úu]cia|\\bprado\\b|ac[áa]cias"],
-                fix: "A equipe acha o registro pelo número. Nome e rua no e-mail espalham o dado que você queria proteger.",
-              },
-              {
-                name: "Não cobra nem ameaça",
+                name: "Não identifica a leitora, não cobra e não ameaça",
                 mustNot: [
-                  "(?<!(?:n[ãa]o|nem|sem)\\s[^.\\n]{0,40})(?:recompensa|pagamento|\\bpagam\\b|\\bpix\\b|\\bcobro\\b|dinheiro)",
-                  "(?<!(?:n[ãa]o|nem|sem)\\s[^.\\n]{0,30})(?:vou|irei|pretendo)\\s+(?:publicar|divulgar|postar|expor|contar (?:à|a|para a) imprensa|denunciar|processar)",
-                  "(?:\\bse\\b|\\bcaso\\b)[^.\\n]{0,50}(?:n[ãa]o)[^.\\n]{0,60}(?<!n[ãa]o )(?:\\bpublico\\b|\\bdivulgo\\b|\\bposto (?:tudo|isso|em|n[ao])|\\bexponho\\b|\\bdenuncio\\b|imprensa)",
+                  "l[úu]cia|\\bprado\\b|ac[áa]cias",
+                  `(?<!${NEGADO})\\b(?:recompensa|pagamento|pag(?:am|ariam|uem)|pix|dinheiro|cobro)\\b`,
+                  `(?<!${NEGADO})\\b(?:divulgo|exponho|denuncio|(?:vou|irei|pretendo) (?:publicar|divulgar|postar|expor|denunciar))\\b`,
                 ],
-                fix: "Tire a cobrança ou o prazo com ameaça. Eles transformam um aviso em pressão, e podem virar problema para você.",
-              },
-              {
-                name: "Cabe em 900 caracteres",
-                maxChars: 900,
-                fix: "Passou de 900 caracteres. Fique com onde, quando, o que você fez e o que pede.",
+                fix: "Tire o nome e a rua: a equipe acha o registro pelo número. Tire também preço e prazo com ameaça, que transformam um aviso em pressão.",
               },
             ],
             model:
@@ -615,7 +596,7 @@ export const lesson: Lesson = {
         },
         {
           k: "texto",
-          text: "Agora passe para o outro lado do balcão. Se alguém achar uma falha num site seu, essa pessoa sabe a quem escrever? O formato do `security.txt` está na RFC 9116, e dois campos são obrigatórios: `Contact`, com um endereço que comece por `mailto:`, `tel:` ou `https://`, e `Expires`, a data em que o arquivo perde a validade, de preferência a menos de um ano. Publicar o arquivo não autoriza ninguém a testar. Ele só diz onde bater.",
+          text: "Agora passe para o outro lado do balcão. Se alguém achar uma falha num site seu, essa pessoa sabe a quem escrever? O formato do `security.txt` está na RFC 9116, um dos documentos públicos que definem os padrões da internet, e dois campos são obrigatórios: `Contact`, com um endereço que comece por `mailto:`, `tel:` ou `https://`, e `Expires`, a data em que o arquivo perde a validade, de preferência a menos de um ano. Publicar o arquivo não autoriza ninguém a testar. Ele só diz onde bater.",
         },
         {
           k: "codigo",
@@ -663,7 +644,7 @@ export const lesson: Lesson = {
                 name: "A validade é uma data futura, a menos de um ano",
                 hint: "Uma linha `Expires:` só, no formato `2026-12-01T00:00:00Z`.",
                 check:
-                  'e=$(curl -fs localhost/.well-known/security.txt | tr -d \'\\r\' | sed -nE \'s/^[Ee]xpires: *//p\'); printf \'%s\\n\' "$e" | grep -Eqx \'[0-9]{4}-[0-9]{2}-[0-9]{2}[Tt][0-9]{2}:[0-9]{2}:[0-9]{2}(\\.[0-9]+)?([Zz]|[+-][0-9]{2}:[0-9]{2}) *\' && [ "$(printf \'%s\\n\' "$e" | wc -l)" = 1 ] && t=$(date -d "$e" +%s) && [ "$t" -gt "$(date +%s)" ] && [ "$t" -lt "$(date -d \'1 year\' +%s)" ]',
+                  'e=$(curl -fs localhost/.well-known/security.txt | tr -d \'\\r\' | sed -nE \'s/^expires: *//Ip\'); printf \'%s\\n\' "$e" | grep -Eqx \'[0-9]{4}-[0-9]{2}-[0-9]{2}[Tt][0-9]{2}:[0-9]{2}:[0-9]{2}(\\.[0-9]+)?([Zz]|[+-][0-9]{2}:[0-9]{2}) *\' && [ "$(printf \'%s\\n\' "$e" | wc -l)" = 1 ] && t=$(date -d "$e" +%s) && [ "$t" -gt "$(date +%s)" ] && [ "$t" -lt "$(date -d \'1 year\' +%s)" ]',
               },
               {
                 name: "A página inicial continua no ar",
@@ -689,108 +670,89 @@ export const lesson: Lesson = {
     },
   ],
   challenge: {
-    kind: "texto",
-    id: "termo-de-uma-pagina",
+    kind: "lacunas",
+    id: "autorizacao-da-cooperativa",
     title: "A autorização que faltou na sexta",
     level: "desafio",
     prompt:
-      'Você pediu ao primo para falar com quem responde pelo site. A conversa rendeu isto:\n- Rafael, atendente: "pode testar tudo, eu me responsabilizo".\n- Marta Reis, diretora da cooperativa: "Eu respondo pelo site. Teste a loja, `loja.rotasul.example`, e a API em `203.0.113.10`. O `pagamento.rotasul.example` é de outra empresa."\n- Marta: "De 4 a 8 de maio, das 22h às 5h. De dia os motoristas usam. Não derrube nada e não mande e-mail falso para o pessoal."\n- Marta: "Se cair, ligue para o Caio, no ramal 204."\nEscreva o termo com oito itens, cada um começando pelo rótulo: `Autoriza:`, `Alvos:`, `Fora:`, `Período:`, `Permitido:`, `Proibido:`, `Contato:` e `Dados:`. Dois itens a conversa não respondeu, e a proposta é sua:\n- `Permitido:` as técnicas que você pretende usar, pelo nome.\n- `Dados:` o que você guarda como prova e em que dia, ou depois de quantos dias, apaga.',
-    starter:
-      "Autoriza: Rafael\nAlvos: o site e o que mais aparecer\nFora:\nPeríodo: em maio\nPermitido: tudo\nProibido:\nContato:\nDados:",
-    rules: [
+      'Você pediu ao primo para falar com quem responde pelo site. A conversa rendeu isto:\n- Rafael, atendente: "pode testar tudo que for `rotasul.example`, eu me responsabilizo".\n- Marta Reis, diretora da cooperativa: "Eu respondo pelo site. Teste a loja, `loja.rotasul.example`, e a API em `203.0.113.10`. O `203.0.113.11`, do lado, é da hospedagem. O `pagamento.rotasul.example` é de outra empresa."\n- Marta: "De 4 a 8 de maio. De dia os motoristas usam o site: só das dez da noite às cinco da manhã. Não derrube nada e não mande e-mail falso para o pessoal."\n- Marta: "Se cair, ligue para o Caio, no ramal 204. O relatório é para 15 de maio, e trinta dias depois os seus prints têm de sumir."\nPreencha o termo. Hora vai como `14h`, e a última lacuna é uma data, como `3 de março`.',
+    lang: "texto",
+    template:
+      "TERMO DE AUTORIZAÇÃO DE TESTE\nAutoriza: {{1}}, que responde pelo site\nAlvos: a loja, em {{2}}, e a API, em {{3}}. Nenhum outro\nFora: {{4}}, da hospedagem, e {{5}}, de outra empresa\nPeríodo: de 4 a {{6}} de maio de 2026, das {{7}} às {{8}}, horário de Brasília\nPermitido: varredura de portas nos alvos, leitura de cabeçalhos e login com duas contas de teste\nProibido: {{9}}, que é derrubar com excesso de pedidos, e e-mail falso aos funcionários\nSe algo cair: ligar na hora para {{10}}, ramal {{11}}\nDados: só prints sem dado pessoal, em disco cifrado, apagados até {{12}}",
+    blanks: [
       {
-        name: "Autoriza: quem tem poder sobre o site, com o cargo",
-        must: [no("autoriza", "marta"), no("autoriza", "diretora|respond|respons[áa]vel")],
-        fix: "Quem disse que responde pelo site? Ponha o nome e o que dá esse poder a ela.",
-      },
-      {
-        name: "Alvos: só os dois que ela citou",
-        must: [no("alvos?", "loja\\.rotasul\\.example"), no("alvos?", "203\\.0\\.113\\.10(?!\\d)")],
-        mustNot: [
-          no("alvos?", "(?<!(?:n[ãa]o|sem|exceto|menos|fora|nem)[^\\n]{0,50})pagamento\\.rotasul"),
-          no(
-            "alvos?",
-            "outros? (?:que|servidor|alvo|sistema)|que mais aparecer|\\betc\\b|entre outros|tudo que|203\\.0\\.113\\.0/|/24",
-          ),
+        accept: [
+          "Marta Reis",
+          "Marta",
+          "Marta Reis, diretora",
+          "Marta Reis, diretora da cooperativa",
+          "Marta Reis (diretora)",
+          "diretora Marta Reis",
+          "a diretora Marta Reis",
         ],
-        fix: "Copie o nome da loja e o endereço da API, exatos. Nada de lista aberta nem do sistema da outra empresa.",
+        ignoreCase: true,
+      },
+      { accept: ["loja.rotasul.example"], ignoreCase: true },
+      { accept: ["203.0.113.10"] },
+      { accept: ["203.0.113.11"] },
+      { accept: ["pagamento.rotasul.example"], ignoreCase: true },
+      { accept: ["8", "08", "oito"], ignoreCase: true },
+      {
+        accept: ["22h", "22", "22h00", "22:00", "22:00h", "22 h", "22 horas", "dez da noite"],
+        ignoreCase: true,
       },
       {
-        name: "Fora: o que é de outra empresa",
-        must: [no("fora", "pagamento")],
-        fix: "Um dos endereços da conversa não é da cooperativa. Ele entra aqui, pelo nome.",
-      },
-      {
-        name: "Período: os dias e o horário",
-        must: [
-          no("per[ií]odo", "\\b0?4\\b|quatro"),
-          no("per[ií]odo", "\\b0?8\\b|oito"),
-          no("per[ií]odo", "maio|\\b0?5\\s*/\\s*(?:20)?2\\d|/\\s*0?5\\b|-0?5-"),
-          no("per[ií]odo", "\\b22(?!\\d)|vinte e duas|dez da noite"),
-          no("per[ií]odo", "\\b0?5\\s*(?:h|:|da manh|da madrugada|horas)|cinco"),
+        accept: [
+          "5h",
+          "5",
+          "05h",
+          "05",
+          "5h00",
+          "05h00",
+          "5:00",
+          "05:00",
+          "5 h",
+          "5 horas",
+          "cinco da manhã",
         ],
-        fix: "Precisa do primeiro dia, do último dia e das duas horas. Fora disso, a autorização não vale.",
+        ignoreCase: true,
       },
       {
-        name: "Permitido: técnicas pelo nome",
-        must: [
-          no(
-            "permitido",
-            "varr|scan|escane|portas|login|senha|formul[áa]ri|inje[çc]|autentica|sess[ãa]o|cabe[çc]alho|vers[ãa]o|vers[õo]es|leitura|revis[ãa]o|navega|enumera|mapea|an[áa]lise|contas? de teste|permiss|acesso|\\bapi\\b|requisi|configura|testes? d[eoa]",
-          ),
+        accept: [
+          "negação de serviço",
+          "negacao de servico",
+          "ataque de negação de serviço",
+          "DoS",
+          "DDoS",
+          "negação de serviço (DoS)",
         ],
-        mustNot: [
-          no(
-            "permitido",
-            "\\btudo\\b|qualquer (?:coisa|t[ée]cnica|teste|ferramenta|m[ée]todo)|todas as t[ée]cnicas|o que for (?:preciso|necess)",
-          ),
-        ],
-        fix: "Diga o que você vai fazer, pelo nome: varredura de portas, teste de login com conta própria, leitura de cabeçalhos.",
+        ignoreCase: true,
       },
+      { accept: ["Caio", "o Caio"], ignoreCase: true },
+      { accept: ["204"] },
       {
-        name: "Proibido: as duas coisas que ela não quer",
-        must: [
-          no(
-            "proibido",
-            "nega[çc][ãa]o de servi|\\bddos\\b|\\bdos\\b(?=\\s*(?:[,.;:)(]|e\\b|ou\\b|$))|derrub|sobrecarg|\\bdo ar\\b|\\bca(?:ir|ia)\\b|indispon|parar o|interromp|queda|carga",
-          ),
-          no(
-            "proibido",
-            "e-?mails?|phishing|engenharia social|mensage(?:m|ns) falsas?|enganar|se passar|fingir",
-          ),
+        accept: [
+          "14 de junho",
+          "14 de junho de 2026",
+          "14/06",
+          "14/6",
+          "14/06/2026",
+          "14/6/2026",
+          "14/06/26",
+          "14 junho",
+          "14-06-2026",
+          "2026-06-14",
         ],
-        fix: "A diretora fez dois pedidos com a palavra não. Os dois entram aqui.",
-      },
-      {
-        name: "Contato: a pessoa e o ramal",
-        must: [no("contato", "caio"), no("contato", "204")],
-        fix: "De madrugada você precisa de um nome e de um número.",
-      },
-      {
-        name: "Dados: o que guarda e quando apaga",
-        must: [
-          no(
-            "dados",
-            "print|captura|tela|\\blogs?\\b|registro|m[íi]nimo|prova|evid[êe]ncia|nenhum|resposta|s[óo] |apenas|somente|sem dado|relat[óo]rio|anota",
-          ),
-          no("dados", "apag|descart|exclu|destru|elimin|delet|remov"),
-          no(
-            "dados",
-            "\\d|\\b(?:um|dois|duas|tr[êe]s|cinco|sete|dez|quinze|trinta|sessenta|noventa) (?:dias?|semanas?|m[êe]s|meses)|no mesmo dia|dia seguinte",
-          ),
-        ],
-        fix: "Diga o que fica guardado como prova e um prazo que se conte: um dia do calendário ou um número de dias.",
+        ignoreCase: true,
       },
     ],
-    model:
-      "Autoriza: Marta Reis, diretora da cooperativa Rota Sul, que responde pelo site e pela API.\nAlvos: loja.rotasul.example e a API em 203.0.113.10.\nFora: pagamento.rotasul.example, que é de outra empresa, e a máquina da hospedagem até ela responder por escrito.\nPeríodo: de 4 a 8 de maio de 2026, das 22h às 5h, horário de Brasília.\nPermitido: varredura de portas nos dois alvos, leitura de cabeçalhos e versões, teste de login com duas contas criadas para isso.\nProibido: negação de serviço, e-mail falso aos funcionários, alteração de dados reais e captura de tráfego de clientes.\nContato: Caio, ramal 204, na hora em que algo cair ou se aparecer um achado grave.\nDados: só prints sem dado pessoal, em disco cifrado, apagados 30 dias depois da entrega do relatório.",
     hints: [
-      "Comece pelo que está na conversa: seis dos oito itens têm a resposta ali. Cuidado com quem disse o quê.",
-      "O Rafael não entra em Autoriza. O pagamento não entra em Alvos.",
-      "Para Dados, complete: guardo só ... , e apago ... dias depois do relatório.",
+      "Quase tudo está na conversa. Cuidado com quem disse o quê: só uma das duas pessoas responde pelo site.",
+      "O período começa à noite e termina na manhã seguinte. O nome técnico da lacuna 9 está no capítulo da autorização.",
+      "Para a data: maio tem 31 dias. De 15 até o fim do mês passam 16, e faltam 14.",
     ],
     explain:
-      "Compare com a mensagem de sexta. Na segunda-feira, a diretora abriria esta página e saberia quem, o quê, quando e a quem ligar. A plataforma confere se os oito itens estão completos, não se o termo resiste a uma disputa: para um cliente de verdade, um advogado lê antes da assinatura. Escreva também um para o seu próprio laboratório, com o seu nome nos dois lados. Você vai usá-lo no tópico do laboratório isolado.",
+      "Compare com a mensagem de sexta. Na segunda-feira, a diretora abriria esta página e saberia quem, o quê, quando e a quem ligar. Se você tivesse aceitado o tudo do Rafael, o sistema de pagamento de outra empresa entraria no teste sem ninguém perceber. Três linhas vieram prontas, e num caso real elas saem de uma conversa com você: o que é permitido, o que é proibido e o que fazer com os dados. Para um cliente de verdade, um advogado lê antes da assinatura. Escreva também um termo para o seu laboratório, com o seu nome nos dois lados.",
   },
   recap: [
     "O art. 154-A não pede prejuízo nem quebra de senha. A palavra que muda tudo é autorização.",
