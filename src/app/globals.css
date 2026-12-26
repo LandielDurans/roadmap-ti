@@ -1222,30 +1222,6 @@
     border-radius: 0 0 4px 4px;
     box-shadow: inset 0 3px 0 var(--color-primary);
   }
-  .hero-bar {
-    display: none;
-  }
-  :root[data-area="backend"] .hero-bar {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    padding: 10px 16px;
-    border-bottom: 1px solid var(--color-line);
-    background: var(--color-surface-2);
-    font-family: var(--font-mono);
-    font-size: var(--text-xs);
-    color: var(--color-text-subtle);
-  }
-  .hero-bar i {
-    width: 10px;
-    height: 10px;
-    border-radius: 999px;
-    background: var(--color-surface-3);
-    border: 1px solid var(--color-line-strong);
-  }
-  .hero-bar i:first-child {
-    background: var(--color-primary);
-  }
   :root[data-area="backend"] .view-head {
     padding: 16px;
     border: 1px solid var(--color-line);
@@ -1253,13 +1229,11 @@
     border-radius: var(--radius-lg);
     background: var(--color-surface);
   }
-  :root[data-area="backend"] .view-eyebrow,
-  :root[data-area="backend"] .hero-eyebrow {
+  :root[data-area="backend"] .view-eyebrow {
     text-transform: none;
     letter-spacing: 0;
   }
-  :root[data-area="backend"] .view-eyebrow::before,
-  :root[data-area="backend"] .hero-eyebrow::before {
+  :root[data-area="backend"] .view-eyebrow::before {
     content: "$ ";
     color: var(--color-primary);
   }
@@ -1404,7 +1378,7 @@
     background: rgba(255, 79, 135, 0.12);
   }
   /* Losango vazado: o sinal de componente nos editores de design. */
-  :root[data-area="frontend"] :is(.view-eyebrow, .hero-eyebrow)::before {
+  :root[data-area="frontend"] .view-eyebrow::before {
     content: "";
     display: inline-block;
     width: 9px;
@@ -1553,7 +1527,7 @@
     border: 0;
     border-radius: 0;
   }
-  :root[data-area="ciber"] :is(.view-eyebrow, .hero-eyebrow)::before {
+  :root[data-area="ciber"] .view-eyebrow::before {
     content: "";
     display: inline-block;
     width: 8px;
@@ -1664,7 +1638,7 @@
   :root[data-area="linux"] .card {
     border-top-color: rgba(201, 223, 247, 0.34);
   }
-  :root[data-area="linux"] :is(.view-eyebrow, .hero-eyebrow)::before {
+  :root[data-area="linux"] .view-eyebrow::before {
     content: "";
     display: inline-block;
     width: 8px;
