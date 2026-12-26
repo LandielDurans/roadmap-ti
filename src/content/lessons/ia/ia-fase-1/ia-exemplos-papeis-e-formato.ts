@@ -315,7 +315,7 @@ print(em_todos(exemplos))
         {
           k: "codigo",
           lang: "texto",
-          title: "Uma amostra de voz com instruções de uso",
+          title: "Uma amostra de voz",
           code: "<amostra>\nOi, gente! Amanhã a quadra fecha às 16h para a troca do piso.\nQuem tem treino usa o pátio. Dúvida? Passa na secretaria.\n</amostra>\n\nImite da amostra: frases curtas, o aviso logo na primeira linha,\no jeito de falar com a turma.\nNão traga da amostra: o assunto, o horário e os lugares.",
           notes: [
             { from: 6, to: 7, text: "Diz qual semelhança é de propósito." },
