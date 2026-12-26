@@ -728,7 +728,7 @@ export const lesson: Lesson = {
         must: [
           no(
             "detecta",
-            "alert|avis|mostr|mensagem|notific|registr|hist[óo]rico|\\blog|confer|verific|revis|olh|compar|monitor|localiz|rastre|c[âa]mera|alarme|relat[óo]rio|test|pergunt|conectad|acompanh",
+            "alert|avis|mostr|mensagem|e-?mail|\\bsms\\b|notific|registr|hist[óo]rico|\\blog|confer|verific|revis|olh|compar|monitor|localiz|rastre|c[âa]mera|alarme|relat[óo]rio|test|pergunt|conectad|acompanh",
           ),
         ],
         fix: "Se a prevenção falhar ontem à noite, o que ele olha hoje? Um aviso, um histórico, uma lista de aparelhos.",

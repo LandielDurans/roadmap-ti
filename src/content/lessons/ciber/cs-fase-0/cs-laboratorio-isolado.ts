@@ -608,7 +608,7 @@ export const lesson: Lesson = {
                   ),
                   no(
                     "provar",
-                    "falh|n[ãa]o (?:\\p{L}+ )?(?:respond|alcan|cheg|abr|acess|resolv|sai|naveg|ping)|unreachable|inalcan|sem (?:resposta|rota)|\\berro|100% packet|failure|\\bd[áa] errado",
+                    "falh|n[ãa]o (?:\\p{L}+ )?(?:respond|alcan|cheg|abr|acess|resolv|sai|naveg|ping|pass)|unreachable|inalcan|sem (?:resposta|rota)|\\berro|100% packet|failure|\\bd[áa] errado",
                   ),
                 ],
                 fix: "Diga de onde parte cada teste e o que se espera: o trabalho alcança o alvo, e o alvo não alcança o roteador nem a internet.",
