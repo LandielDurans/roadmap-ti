@@ -1,5 +1,6 @@
 // Rede vista daqui de dentro: ip, ss, ping, dig, nc, ufw e companhia. Nada sai do navegador.
 import { type Cmd, type CommandFn, lpad, pad } from "../cmd";
+import { FW_FILES, loadUfw, saveUfw as writeUfw } from "../firewall";
 import { type Co, Quit, SIG } from "../kernel";
 import type { FirewallRule, Link, Port } from "../system";
 import { strftime } from "../time";
@@ -1392,50 +1393,7 @@ const nc: CommandFn = function* (c: Cmd): Co {
 };
 
 // ---------- ufw ----------
-const FW_FILES: [boolean, string][] = [
-  [false, "/etc/ufw/user.rules"],
-  [true, "/etc/ufw/user6.rules"],
-];
-const tuple = (r: FirewallRule): string => {
-  const [ports, proto = "any"] = /^\d/.test(r.to)
-    ? (r.to.split("/") as [string, string?])
-    : ["any", "any"];
-  const any = r.v6 ? "::/0" : "0.0.0.0/0";
-  const app = /^(Anywhere|\d)/.test(r.to) ? "" : r.to;
-  return `### tuple ### ${r.action.toLowerCase()} ${proto} ${app ? "app" : ports} ${any} any ${r.from === "Anywhere" ? any : r.from.replace(" ", "|")} ${r.dir.toLowerCase()}${app ? ` dapp=${app.replace(/ /g, "%20")}` : ""}${r.comment ? ` comment=${[...r.comment].map((x) => x.charCodeAt(0).toString(16).padStart(2, "0")).join("")}` : ""}`;
-};
-/** Grava as regras nos arquivos que o ufw de verdade usa: é o que sobrevive a um boot. */
-function saveUfw(c: Cmd) {
-  const { ufw } = c.k.sys;
-  const fs = asRoot(c);
-  for (const [six, path] of FW_FILES)
-    fs.write(
-      path,
-      `*filter\n:ufw${six ? "6" : ""}-user-input - [0:0]\n:ufw${six ? "6" : ""}-user-output - [0:0]\n### RULES ###\n${ufw.rules
-        .filter((r) => r.v6 === six)
-        .map((r) => `\n${tuple(r)}\n`)
-        .join("")}\n### END RULES ###\nCOMMIT\n`,
-      0o640,
-    );
-  const conf = "/etc/ufw/ufw.conf";
-  const text = fs.look(conf) ? fs.read(conf) : "";
-  fs.write(
-    conf,
-    text
-      .replace(/^ENABLED=.*$/m, `ENABLED=${ufw.active ? "yes" : "no"}`)
-      .replace(/^LOGLEVEL=.*$/m, `LOGLEVEL=${ufw.logging}`),
-  );
-  const def = "/etc/default/ufw";
-  const word = (p: string) => (p === "allow" ? "ACCEPT" : p === "reject" ? "REJECT" : "DROP");
-  if (fs.look(def))
-    fs.write(
-      def,
-      fs
-        .read(def)
-        .replace(/^DEFAULT_INPUT_POLICY=.*$/m, `DEFAULT_INPUT_POLICY="${word(ufw.incoming)}"`)
-        .replace(/^DEFAULT_OUTPUT_POLICY=.*$/m, `DEFAULT_OUTPUT_POLICY="${word(ufw.outgoing)}"`),
-    );
-}
+const saveUfw = (c: Cmd) => writeUfw(asRoot(c), c.k.sys.ufw);
 /** Aplicativos em /etc/ufw/applications.d. */
 function apps(c: Cmd): Map<string, { title: string; desc: string; ports: string }> {
   const fs = asRoot(c);
@@ -1531,12 +1489,16 @@ const ufw: CommandFn = function* (c: Cmd): Co {
       c.say("Firewall is active and enabled on system startup");
       return 0;
     }
+    case "enable-if-configured":
+      loadUfw(asRoot(c), fw);
+      return 0;
     case "disable":
       fw.active = false;
       saveUfw(c);
       c.say("Firewall stopped and disabled on system startup");
       return 0;
     case "reload":
+      loadUfw(asRoot(c), fw);
       c.say(fw.active ? "Firewall reloaded" : "Firewall not enabled (skipping reload)");
       return 0;
     case "reset": {
