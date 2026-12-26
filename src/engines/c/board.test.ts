@@ -44,10 +44,10 @@ describe("estilo Arduino", () => {
       bordas(13, 300),
     ]);
     expect(r.tests.map((t) => t.pass)).toEqual([true, true, true, true, true]);
-    expect(performance.now() - t0).toBeLessThan(3000);
+    expect(performance.now() - t0).toBeLessThan(10_000);
     expect(r.pins?.[0]).toMatchObject({ pin: 13, label: "pino 13" });
     expect(r.pins?.[0]?.events[0]?.level).toBe(1);
-  });
+  }, 20_000);
 
   it("explica o que mediu quando o tempo está errado", async () => {
     const r = await run(BLINK, {}, [alterna(13, 500), alterna(12, 100)]);

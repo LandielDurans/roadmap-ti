@@ -34,8 +34,8 @@ export interface CRunResult extends RunResult {
 
 /** Ciclos de CPU antes de desistir. Cada nó da árvore gasta 2. */
 const LIMIT = 240_000_000;
-/** Na placa o que corta é o fim da simulação. Isto só pega 30 s seguidos de conta sem pausa. */
-const BOARD_LIMIT = 480_000_000;
+/** Na placa o que corta é o fim da simulação. Isto só pega 12 s seguidos de conta sem pausa. */
+const BOARD_LIMIT = 200_000_000;
 const SLICE = 2_000_000;
 /** Pilha da placa: generosa para um microcontrolador, curta para recursão sem fim. */
 const BOARD_STACK = 64 << 10;

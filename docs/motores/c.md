@@ -19,6 +19,8 @@ O motor executa C11 dentro do navegador e, quando o exercício pede, simula uma 
 - **O que ele não conhece vira `nao-suportado`,** dizendo o quê. Isso nunca conta como erro da pessoa. Se um exercício seu cair nisso, mude o exercício.
 - **Tempo virtual.** `delay(500)` não faz ninguém esperar: 60 segundos de LED piscando simulam em menos de 1 segundo.
 
+Laço que não muda nada é reconhecido na hora. Os outros param no limite de passos, com mensagem, e a página continua respondendo enquanto isso.
+
 A mensagem original (`error: …`, `runtime error: …`) acompanha a explicação, para a pessoa aprender a ler a do compilador.
 
 ## Dois modos
@@ -29,7 +31,7 @@ A mensagem original (`error: …`, `runtime error: …`) acompanha a explicaçã
 | `int` | 32 bits | 32 bits |
 | `long`, `size_t`, ponteiro | 64 bits, como no Linux de 64 bits | 32 bits, como num Cortex-M |
 | Entrada | `scanf`, `getchar`, `fgets` leem `stdin` | `Serial` ou `USART1` leem `board.uartRx` |
-| Fim | quando `main` termina, ou no limite de passos | sempre em `board.durationMs` |
+| Fim | quando `main` termina, ou no limite de passos (perto de 10 milhões de voltas de um laço simples) | sempre em `board.durationMs` |
 | Laço infinito | erro didático de laço que não termina | normal: a simulação acaba no fim do tempo |
 
 `char` tem sinal e os bytes vão do menos para o mais significativo nos dois modos.

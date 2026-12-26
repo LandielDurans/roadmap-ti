@@ -70,7 +70,9 @@ async function judge(file, name, cc = "gcc") {
     };
   }
   // Uso sem ordem definida (`i = i++`): só o aviso do compilador conta, e o resultado não vale.
-  const seq = new RegExp(`${at}:\\d+: warning: (.*)\\[-W(?:sequence-point|unsequenced)\\]`).exec(c.stderr);
+  const seq = new RegExp(`${at}:\\d+: warning: (.*)\\[-W(?:sequence-point|unsequenced)\\]`).exec(
+    c.stderr,
+  );
   if (seq) return { stdin, stdout: "", tipo: "ub", line: Number(seq[1]), msg: seq[2] };
   const r = await run(exe, [], stdin);
   const base = { stdin, stdout: r.stdout };

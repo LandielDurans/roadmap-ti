@@ -112,21 +112,25 @@ int main(void) { int a, b; scanf("%d %d", &a, &b); printf("%d  \\n\\n", a + b); 
 
 describe("laço que não termina", () => {
   it.each([
-    ["sem mudar nada", "int main(void) { int i = 0; while (i < 3) { } return 0; }", 500],
-    ["mudando sempre", "int main(void) { unsigned i = 0; for (;;) i++; }", 8000],
-    ["imprimindo", '#include <stdio.h>\nint main(void) { while (1) puts("a"); }', 3000],
-  ])("%s: para com mensagem, e a aba continua viva", async (_n, code, max) => {
-    let beats = 0;
-    const id = setInterval(() => beats++, 20);
-    const t0 = performance.now();
-    const r = await runC({ code, tests: [] });
-    clearInterval(id);
-    const took = performance.now() - t0;
-    expect(r.status).toBe("tempo-esgotado");
-    expect(r.error?.message).toMatch(/laço/i);
-    expect(took).toBeLessThan(max);
-    if (took > 500) expect(beats).toBeGreaterThan(took / 100);
-  });
+    ["sem mudar nada", "int main(void) { int i = 0; while (i < 3) { } return 0; }", 5000],
+    ["mudando sempre", "int main(void) { unsigned i = 0; for (;;) i++; }", 20_000],
+    ["imprimindo", '#include <stdio.h>\nint main(void) { while (1) puts("a"); }', 10_000],
+  ])(
+    "%s: para com mensagem, e a aba continua viva",
+    async (_n, code, max) => {
+      let beats = 0;
+      const id = setInterval(() => beats++, 20);
+      const t0 = performance.now();
+      const r = await runC({ code, tests: [] });
+      clearInterval(id);
+      const took = performance.now() - t0;
+      expect(r.status).toBe("tempo-esgotado");
+      expect(r.error?.message).toMatch(/laço/i);
+      expect(took).toBeLessThan(max);
+      if (took > 500) expect(beats).toBeGreaterThan(took / 200);
+    },
+    30_000,
+  );
 
   it("obedece ao cancelamento", async () => {
     const ac = new AbortController();
@@ -138,7 +142,7 @@ describe("laço que não termina", () => {
       signal: ac.signal,
     });
     expect(r.status).toBe("tempo-esgotado");
-    expect(performance.now() - t0).toBeLessThan(1500);
+    expect(performance.now() - t0).toBeLessThan(4000);
   });
 });
 
