@@ -104,6 +104,8 @@ export class Fs {
   dynamic: (key: string, who?: Who) => string = () => "";
   onDynWrite: (key: string, data: string) => void = () => {};
   refresh: () => void = () => {};
+  /** Parâmetro do kernel (`sysctl`); sem resposta, vale o de um kernel sem proteção. */
+  setting: (name: string) => string | undefined = () => undefined;
   /** Arquivo alcançado só por um descritor aberto (`/dev/fd/63`). */
   opened: (key: string) => Inode | undefined = () => undefined;
 
@@ -273,6 +275,9 @@ export class Fs {
   }
 }
 
+/** O `chattr` travou: `i` não muda nem sai do lugar; `a` só cresce. */
+const frozen = (n: Inode, by = "i"): boolean => [...by].some((x) => n.attrs?.includes(x));
+
 /** Operações de um processo sobre os arquivos, com a permissão dele. */
 export class Files {
   constructor(
@@ -297,6 +302,9 @@ export class Files {
       throw e;
     }
   }
+  /** `link/`: a barra entra na pasta, mas o nome continua sendo o do link. */
+  linkSlash = (path: string): boolean =>
+    /[^/]\/+$/.test(path) && this.look(path.replace(/\/+$/, ""), false)?.kind === "l";
   exists = (path: string) => this.look(path) !== undefined;
   isDir = (path: string) => this.look(path)?.kind === "d";
   can(path: string, want: number): boolean {
@@ -334,9 +342,10 @@ export class Files {
     const who = this.who();
     const f = this.find(target, false);
     if (f.node) throw new FsError("EEXIST", path);
+    if (target.endsWith("/")) throw new FsError("ENOENT", path);
     this.writable(path, f.path);
     this.fs.need(f.dir, who, 3, path);
-    if (f.dir.attrs?.includes("i")) throw new FsError("EPERM", path);
+    if (frozen(f.dir)) throw new FsError("EPERM", path);
     if (f.dir.dyn) throw new FsError(who.uid === 0 ? "EPERM" : "EACCES", path);
     const n = make(who);
     if (f.dir.mode & 0o2000) {
@@ -355,6 +364,27 @@ export class Files {
     if (n.kind === "d") f.dir.nlink++;
     this.touchDir(f.dir);
     return n;
+  }
+  /**
+   * `fs.protected_regular`: quem abre com `O_CREAT` (o `>` do bash, o `tee`) não escreve em arquivo
+   * de outra pessoa dentro de pasta com sticky, nem sendo root. 1 vale para pasta aberta a todos;
+   * 2, o padrão do Ubuntu, também para pasta aberta ao grupo.
+   */
+  private guarded(f: Found, path: string) {
+    const { node: n, dir } = f;
+    if (n?.kind !== "f" || n.dyn || !(dir.mode & 0o1000)) return;
+    if (n.uid === dir.uid || n.uid === this.who().uid) return;
+    const level = Number(this.fs.setting("fs.protected_regular") ?? 0);
+    if ((dir.mode & 0o002 && level >= 1) || (dir.mode & 0o020 && level >= 2))
+      throw new FsError("EACCES", path);
+  }
+  /** Dá para criar um arquivo nesta pasta? Lança o erro de quem não consegue. */
+  enterable(dir: string, path = dir) {
+    const f = this.find(dir);
+    if (!f.node) throw new FsError("ENOENT", path);
+    this.writable(path, f.path);
+    this.fs.need(f.node, this.who(), 3, path);
+    if (frozen(f.node)) throw new FsError("EPERM", path);
   }
   /** Abre para escrita, criando se preciso. Devolve o inode. */
   open(
@@ -375,6 +405,7 @@ export class Files {
     const n = f.node;
     if (n.kind === "d") throw new FsError("EISDIR", path);
     this.writable(path, f.path);
+    if (opts.create !== false) this.guarded(f, path);
     this.fs.need(n, who, 2, path);
     if (n.attrs?.includes("i")) throw new FsError("EPERM", path);
     if (n.attrs?.includes("a") && !opts.append) throw new FsError("EPERM", path);
@@ -451,12 +482,22 @@ export class Files {
       throw new FsError("EXDEV", to);
     const src = f.node;
     if (t.node) throw new FsError("EEXIST", to);
+    if (to.endsWith("/")) throw new FsError("ENOENT", to);
     this.writable(to, t.path);
     this.fs.need(t.dir, this.who(), 3, to);
+    if (frozen(t.dir) || frozen(src, "ia") || !this.linkable(src)) throw new FsError("EPERM", to);
     t.dir.kids?.set(t.name, src.ino);
     src.nlink++;
     src.ctime = this.fs.now;
     this.touchDir(t.dir);
+  }
+  /** `fs.protected_hardlinks`: conta comum só liga arquivo que é dela, ou que ela lê e escreve. */
+  private linkable(n: Inode): boolean {
+    const who = this.who();
+    if (who.uid === 0 || n.uid === who.uid || this.fs.setting("fs.protected_hardlinks") !== "1")
+      return true;
+    const special = (n.mode & 0o4000) !== 0 || (n.mode & 0o2010) === 0o2010;
+    return n.kind === "f" && !special && this.fs.allowed(n, who, 6);
   }
   readdir(path: string): string[] {
     const n = this.stat(path);
@@ -472,7 +513,8 @@ export class Files {
     this.fs.need(f.dir, who, 3, path);
     if (f.dir.mode & 0o1000 && who.uid !== 0 && f.node?.uid !== who.uid && f.dir.uid !== who.uid)
       throw new FsError("EPERM", path);
-    if (f.dir.dyn || f.node?.attrs || f.dir.attrs?.includes("i")) throw new FsError("EPERM", path);
+    if (f.dir.dyn || frozen(f.dir, "ia") || (f.node && frozen(f.node, "ia")))
+      throw new FsError("EPERM", path);
   }
   drop(n: Inode) {
     n.nlink--;
@@ -489,10 +531,36 @@ export class Files {
     f.node.was = f.path;
     this.drop(f.node);
   }
+  /**
+   * Troca o arquivo por outro com o conteúdo novo, como o `sed -i`: escreve um temporário na mesma
+   * pasta e o renomeia por cima. O inode muda, e quem não é root fica dono. Com `backup`, o
+   * original fica com esse nome.
+   */
+  replace(path: string, data: string, backup?: string): Inode {
+    const f = this.find(path, false);
+    const old = this.stat(path);
+    if (!f.node) throw new FsError("ENOENT", path);
+    this.removable(f, path);
+    const who = this.who();
+    const mine = who.uid !== 0;
+    const gid = mine && old.gid !== who.gid && !who.groups.includes(old.gid) ? who.gid : old.gid;
+    const n = this.fs.make("f", old.mode & 0o7777, mine ? who.uid : old.uid, gid, data);
+    if (old.acl)
+      n.acl = { ...old.acl, users: new Map(old.acl.users), groups: new Map(old.acl.groups) };
+    if (backup) this.rename(path, backup);
+    f.dir.kids?.set(f.name, n.ino);
+    if (!backup) {
+      f.node.was = f.path;
+      this.drop(f.node);
+    }
+    this.touchDir(f.dir);
+    return n;
+  }
   rmdir(path: string) {
     const f = this.find(path, false);
     if (!f.node) throw new FsError("ENOENT", path);
     if (f.node.kind !== "d") throw new FsError("ENOTDIR", path);
+    if (this.linkSlash(path)) throw new FsError("ENOTDIR", path);
     if (this.fs.mounts.some((m) => m.root === f.node?.ino)) throw new FsError("EBUSY", path);
     this.removable(f, path);
     if ((f.node.kids?.size ?? 0) > 0) throw new FsError("ENOTEMPTY", path);
@@ -506,6 +574,8 @@ export class Files {
     if (!a.node) throw new FsError("ENOENT", from);
     const b = this.find(to.replace(/(.)\/+$/, "$1"), false);
     if (a.node === b.node) return;
+    if (a.node.kind !== "d" && (from.endsWith("/") || to.endsWith("/")))
+      throw new FsError("ENOTDIR", from);
     if (a.node.kind === "d" && `${b.path}/`.startsWith(`${a.path}/`))
       throw new FsError("EINVAL", from);
     if (this.fs.mounts.some((m) => m.root === a.node?.ino)) throw new FsError("EBUSY", from);
@@ -520,6 +590,7 @@ export class Files {
     } else {
       this.writable(to, b.path);
       this.fs.need(b.dir, this.who(), 3, to);
+      if (frozen(b.dir)) throw new FsError("EPERM", to);
     }
     a.dir.kids?.delete(a.name);
     b.dir.kids?.set(b.name, a.node.ino);
@@ -541,7 +612,7 @@ export class Files {
   private owned(n: Inode, path: string) {
     const who = this.who();
     if (who.uid !== 0 && who.uid !== n.uid) throw new FsError("EPERM", path);
-    if (n.attrs?.includes("i")) throw new FsError("EPERM", path);
+    if (frozen(n, "ia")) throw new FsError("EPERM", path);
   }
   chmod(path: string, mode: number) {
     const n = this.stat(path);
@@ -563,7 +634,7 @@ export class Files {
       if (!mine || (uid !== undefined && uid !== n.uid) || !groupOk)
         throw new FsError("EPERM", path);
     }
-    if (n.attrs?.includes("i")) throw new FsError("EPERM", path);
+    if (frozen(n, "ia")) throw new FsError("EPERM", path);
     this.writable(path, this.find(path, follow).path);
     if (uid !== undefined) n.uid = uid;
     if (gid !== undefined) n.gid = gid;
@@ -582,6 +653,7 @@ export class Files {
     const who = this.who();
     if (who.uid !== 0 && who.uid !== n.uid && !this.fs.allowed(n, who, 2))
       throw new FsError("EACCES", path);
+    if (frozen(n)) throw new FsError("EPERM", path);
     this.writable(path, this.find(path, follow).path);
     if (atime !== undefined) n.atime = atime;
     if (mtime !== undefined) n.mtime = mtime;

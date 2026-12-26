@@ -392,6 +392,8 @@ interface CopyOptions {
   update: boolean;
   verbose: boolean;
   noFollow: boolean;
+  /** Tira o destino antes e cria outro no lugar, como o `install`. */
+  replace?: boolean;
   link?: "hard" | "soft";
 }
 const kindName = (n: Inode) =>
@@ -413,7 +415,16 @@ function* copyOne(c: Cmd, from: string, to: string, o: CopyOptions, top = true):
     c.warn(`cannot stat ${q(from)}: ${c.why(e)}`);
     return false;
   }
-  const dst = c.fs.look(to);
+  let dst: Inode | undefined;
+  try {
+    dst = c.fs.find(to).node;
+  } catch (e) {
+    // `arquivo/`: o último nome existe e não é pasta.
+    if (e instanceof FsError && e.errno === "ENOTDIR") {
+      c.warn(`cannot stat ${q(to)}: ${e.message}`);
+      return false;
+    }
+  }
   if (src.kind === "d") {
     if (!o.recursive) {
       c.warn(`-r not specified; omitting directory ${q(from)}`);
@@ -481,8 +492,22 @@ function* copyOne(c: Cmd, from: string, to: string, o: CopyOptions, top = true):
         c.warn(`cannot open ${q(from)} for reading: ${c.why(e)}`);
         return false;
       }
-      if (dst && o.force && !c.fs.can(to, 2)) c.fs.unlink(to);
-      const n = c.fs.write(to, data, src.mode & 0o777);
+      if (dst && o.replace) {
+        try {
+          c.fs.unlink(to);
+          dst = undefined;
+        } catch (e) {
+          c.warn(`cannot remove ${q(to)}: ${c.why(e)}`);
+          return false;
+        }
+      }
+      if (dst && o.force && !c.fs.can(to, 2)) {
+        c.fs.unlink(to);
+        dst = undefined;
+      }
+      // O destino que já existe é aberto sem `O_CREAT`.
+      const n = c.fs.open(to, { truncate: true, create: !dst, mode: src.mode & 0o777 });
+      c.fs.store(n, data);
       if (src.size !== undefined && !src.dyn) {
         n.data = src.data;
         n.size = src.size;
@@ -490,8 +515,13 @@ function* copyOne(c: Cmd, from: string, to: string, o: CopyOptions, top = true):
       if (o.preserve) keep(c, src, to);
     }
   } catch (e) {
+    // `cp arquivo nova/`: o kernel diz "é pasta", e o `cp` traduz para o que a pessoa errou.
+    const why =
+      e instanceof FsError && e.errno === "EISDIR" && to.endsWith("/")
+        ? "Not a directory"
+        : c.why(e);
     c.warn(
-      `cannot create ${o.link === "soft" || src.kind === "l" ? "symbolic link" : o.link === "hard" ? "hard link" : "regular file"} ${q(to)}: ${c.why(e)}`,
+      `cannot create ${o.link === "soft" || src.kind === "l" ? "symbolic link" : o.link === "hard" ? "hard link" : "regular file"} ${q(to)}: ${why}`,
     );
     return false;
   }
@@ -568,7 +598,7 @@ const cp: CommandFn = function* (c: Cmd): Co {
       parents: "parents",
       "reflink::": "nada",
       "sparse:": "nada",
-      "remove-destination": "f",
+      "remove-destination": "replace",
       "no-preserve:": "nada",
     },
     "-SZ --backup --suffix --context --attributes-only --copy-contents --strip-trailing-slashes",
@@ -589,6 +619,7 @@ const cp: CommandFn = function* (c: Cmd): Co {
     update: o.has("u"),
     verbose: o.has("v"),
     noFollow: o.has("P") || o.has("d") || o.has("a"),
+    replace: o.has("replace"),
     link: o.has("l") ? "hard" : o.has("s") ? "soft" : undefined,
   };
   let ok = true;
@@ -616,9 +647,11 @@ function* removeTree(
   o: { force: boolean; ask: boolean; verbose: boolean; recursive: boolean; dirs: boolean },
 ): Co<boolean> {
   let n: Inode;
+  const link = c.fs.linkSlash(path);
   try {
     n = c.fs.stat(path, false);
-  } catch (e) {
+  } catch (err) {
+    const e = link && err instanceof FsError ? new FsError("ENOTDIR", path) : err;
     const missing = e instanceof FsError && (e.errno === "ENOENT" || e.errno === "ENOTDIR");
     if (o.force && missing) return true;
     c.warn(`cannot remove ${q(path)}: ${c.why(e)}`);
@@ -650,6 +683,8 @@ function* removeTree(
       if (o.verbose) c.say(`removed directory ${q(path)}`);
       return true;
     } catch (e) {
+      // `rm -rf link/` esvazia a pasta de verdade e deixa o link, sem reclamar.
+      if (link && o.force) return true;
       c.warn(`cannot remove ${q(path)}: ${c.why(e)}`);
       return false;
     }
@@ -669,6 +704,13 @@ function* removeTree(
   }
 }
 const rm: CommandFn = function* (c: Cmd): Co {
+  // `rm -rascunho.csv`: o GNU mostra como apagar um arquivo cujo nome começa com hífen.
+  c.tip = () => {
+    const name = c.args.find((a) => a.startsWith("-") && c.fs.look(a, false));
+    if (name === undefined) return undefined;
+    const typed = /^[\w.,+@%/:=-]+$/.test(name) ? name : q(name);
+    return `Try '${c.name} ./${typed}' to remove the file ${q(name)}.`;
+  };
   const o = c.opts("rRfivdI", {
     recursive: "r",
     force: "f",
@@ -871,7 +913,8 @@ const rmdir: CommandFn = (c: Cmd) => {
         c.fs.rmdir(p);
       } catch (e) {
         if (o.has("ignore") && e instanceof FsError && e.errno === "ENOTEMPTY") break;
-        c.warn(`failed to remove ${p === path ? "" : "directory "}${q(p)}: ${c.why(e)}`);
+        const why = c.fs.linkSlash(p) ? "Symbolic link not followed" : c.why(e);
+        c.warn(`failed to remove ${p === path ? "" : "directory "}${q(p)}: ${why}`);
         code = 1;
         break;
       }
@@ -932,7 +975,9 @@ const touch: CommandFn = (c: Cmd) => {
         !o.has("h"),
       );
     } catch (e) {
-      c.warn(`cannot touch ${q(path)}: ${c.why(e)}`);
+      if (e instanceof FsError && e.errno === "EISDIR")
+        c.warn(`setting times of ${q(path)}: No such file or directory`);
+      else c.warn(`cannot touch ${q(path)}: ${c.why(e)}`);
       code = 1;
     }
   }
@@ -1206,7 +1251,7 @@ const realpath: CommandFn = (c: Cmd) => {
 
 const du: CommandFn = (c: Cmd) => {
   const o = c.opts(
-    "shacd:bkmxS0L",
+    "shacd:bkmxS0LDH",
     {
       summarize: "s",
       "human-readable": "h",
@@ -1220,8 +1265,9 @@ const du: CommandFn = (c: Cmd) => {
       "separate-dirs": "S",
       si: "si",
       dereference: "L",
+      "dereference-args": "D",
     },
-    "-BtXDHlP --block-size --threshold --time --time-style --inodes --files0-from --exclude-from --count-links",
+    "-BtXlP --block-size --threshold --time --time-style --inodes --files0-from --exclude-from --count-links",
   );
   const depth = o.has("s") ? 0 : Number(o.get("d") ?? Number.POSITIVE_INFINITY);
   if (Number.isNaN(depth)) c.usage(`invalid maximum depth ${q(o.get("d") ?? "")}`);
@@ -1240,7 +1286,9 @@ const du: CommandFn = (c: Cmd) => {
   let code = 0;
   let total = 0;
   const walk = (path: string, level: number, mount: string): number => {
-    const n = c.fs.look(path, o.has("L") || level === 0) ?? c.fs.look(path, false);
+    // O link conta por si: só `-L`, `-D` e a barra no fim (`du link/`) entram na pasta.
+    const into = o.has("L") || (level === 0 && (o.has("D") || o.has("H")));
+    const n = c.fs.look(path, into) ?? c.fs.look(path, false);
     if (!n) return 0;
     if (n.nlink > 1 && n.kind === "f") {
       if (seen.has(n.ino)) return 0;
@@ -1285,6 +1333,7 @@ const du: CommandFn = (c: Cmd) => {
 /** O que o `file` diz de um conteúdo. */
 export function describeContent(full: string): string {
   if (full === "") return "empty";
+  if (byteLen(full) === 1) return "very short file (no magic)";
   const s = full.replace(/\0+$/, "");
   if (s === "") return "data";
   if (s.startsWith("\x7fELF"))
@@ -1726,11 +1775,11 @@ const install: CommandFn = function* (c: Cmd): Co {
     "target-directory:": "t",
     "preserve-timestamps": "p",
   });
-  const mode = applyMode(o.get("m") ?? "755", 0, true, 0);
-  if (mode === undefined) c.fail(`invalid mode ${q(o.get("m") ?? "")}`);
+  const spec = o.get("m") ?? "755";
+  if (applyMode(spec, 0, true, 0) === undefined) c.fail(`invalid mode ${q(spec)}`);
   const finish = (path: string) => {
     const n = c.fs.stat(path);
-    n.mode = mode;
+    n.mode = applyMode(spec, n.kind === "d" ? n.mode & 0o7777 : 0, n.kind === "d", 0) ?? n.mode;
     const [u, g] = [o.get("o"), o.get("g")];
     const uid =
       u === undefined ? undefined : c.k.accounts.user(/^\d+$/.test(u) ? Number(u) : u)?.uid;
@@ -1773,6 +1822,7 @@ const install: CommandFn = function* (c: Cmd): Co {
         update: false,
         verbose: o.has("v"),
         noFollow: false,
+        replace: true,
       })
     )
       finish(t.to);

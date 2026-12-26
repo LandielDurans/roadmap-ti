@@ -1,6 +1,7 @@
 // Pacotes: apt, apt-get, apt-cache, apt-mark, dpkg, dpkg-query, debsums.
 import { type Cmd, type CommandFn, lpad, pad } from "../cmd";
 import { basename } from "../fs";
+import { globMatch } from "../glob";
 import { type Builder, builder, elf } from "../image";
 import { dpkgLog, EXTRA_FILES, filesOf, installPackage, removePackage } from "../install";
 import type { Co } from "../kernel";
@@ -1011,19 +1012,13 @@ const dpkg: CommandFn = function* (c: Cmd): Co {
         } else c.say(`${[...hit, ...dirs].join(", ")}: ${n}`);
         continue;
       }
-      const re = new RegExp(
-        /[*?[]/.test(n)
-          ? `^${n
-              .replace(/[.+^${}()|\\]/g, "\\$&")
-              .replace(/\*/g, ".*")
-              .replace(/\?/g, ".")}$`
-          : n.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"),
-      );
+      // Sem curinga, o dpkg procura o texto em qualquer parte do caminho.
+      const glob = /[*?[]/.test(n) ? n : `*${n}*`;
       let any = false;
       for (const [x, s] of [...packages].sort(([a], [z]) => (a < z ? -1 : 1)))
         if (!s.config)
           for (const f of filesOf(pkgByName(x) as Pkg))
-            if (re.test(f)) {
+            if (globMatch(glob, f)) {
               c.say(`${x}: ${f}`);
               any = true;
             }

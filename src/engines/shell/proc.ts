@@ -266,6 +266,7 @@ export function wire(k: Kernel, netIno: number) {
         return "";
     }
   };
+  fs.setting = (name) => k.sys.sysctl.get(name);
   fs.onDynWrite = (key, data) => {
     if (key.startsWith("sysctl:")) setSysctl(k, key.slice(7), data.trim());
   };
