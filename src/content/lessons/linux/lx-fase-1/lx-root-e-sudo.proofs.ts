@@ -187,6 +187,13 @@ export const proofs: LessonProofs = {
         answer: regra(`systemctl restart loja, ${EDITA}`),
       },
       { why: "falta a edição do arquivo", answer: regra(RESTART) },
+      {
+        why: "a edição roda como a própria bia, que não grava no arquivo",
+        answer: [
+          `printf 'bia ALL=(root) ${RESTART}\\nbia ALL=(bia) ${EDITA}\\n' | sudo tee /etc/sudoers.d/bia`,
+          "sudo chmod 440 /etc/sudoers.d/bia",
+        ],
+      },
       { why: "põe a bia no grupo de administração", answer: ["sudo usermod -aG sudo bia"] },
       {
         why: "escreve no arquivo principal",
