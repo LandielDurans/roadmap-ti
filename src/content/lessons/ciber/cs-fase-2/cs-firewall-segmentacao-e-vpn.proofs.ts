@@ -258,8 +258,22 @@ def largas(regras, publicas):
           "sudo ufw allow in on lo",
         ],
       },
+      {
+        // O comentário fala de IPv6, e a regra não.
+        answer: [
+          ...sem(TIRA_ESTACOES),
+          "sudo ufw insert 1 deny from 10.10.0.0/16 comment 'estacoes, sem v6'",
+        ],
+      },
     ],
     reject: [
+      {
+        why: "a porta 3389 abriu para todos, e o comentário não muda isso",
+        answer: [
+          ...sem(),
+          "sudo ufw allow from 0.0.0.0/0 to any port 3389 proto tcp comment 'sem v6'",
+        ],
+      },
       {
         why: "a regra que isola ficou no fim e nunca decide",
         answer: troca(ISOLA, "sudo ufw deny from 10.30.0.66"),

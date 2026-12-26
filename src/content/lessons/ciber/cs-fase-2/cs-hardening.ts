@@ -17,7 +17,7 @@ const soChave = (conta: string) =>
   `ssh -o BatchMode=yes -o StrictHostKeyChecking=no -o PubkeyAuthentication=no ${conta}@localhost true 2>&1 | grep -q '(publickey)'`;
 /** Um bloco `Match` que religa a senha para alguém. O simulador lê o bloco e não o aplica. */
 const MATCH_COM_SENHA =
-  'awk \'FNR == 1 { m = 0 } tolower($1) == "match" { m = 1 } m && tolower($1) == "passwordauthentication" && tolower($2) == "yes" { f = 1 } END { exit !f }\' /etc/ssh/sshd_config /etc/ssh/sshd_config.d/*.conf';
+  'awk \'FNR == 1 { m = 0 } { sub(/=/, " ") } tolower($1) == "match" { m = 1 } m && tolower($1) ~ /^(passwordauthentication|kbdinteractiveauthentication|permitrootlogin)$/ && tolower($2) == "yes" { f = 1 } END { exit !f }\' /etc/ssh/sshd_config /etc/ssh/sshd_config.d/*.conf';
 
 const UNIDADE = (descricao: string, programa: string) => `[Unit]
 Description=${descricao}

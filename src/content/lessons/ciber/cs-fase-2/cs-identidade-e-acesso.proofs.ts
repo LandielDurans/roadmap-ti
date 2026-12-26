@@ -221,6 +221,15 @@ def conferir(segredo, codigo, agora, ultimo):
         ],
       },
       {
+        // A agenda passa por um arquivo temporário com o nome mais natural.
+        answer: [
+          ...FECHOU_TUDO,
+          "sudo crontab -l -u caio > /tmp/agenda",
+          "sudo crontab -u copia /tmp/agenda",
+          "sudo crontab -r -u caio",
+        ],
+      },
+      {
         // Senha travada e recusa no SSH, com a chave ainda no arquivo.
         answer: [
           "sudo passwd -l caio",
@@ -333,6 +342,27 @@ def conferir(segredo, codigo, agora, ultimo):
           ...FECHOU_TUDO,
           "sudo crontab -r -u caio",
           "echo '0 2 * * * copia /srv/clinica/copiar.sh' | sudo tee /etc/cron.d/copia.sh",
+        ],
+      },
+      {
+        why: "a agenda continua no Caio, e só o script foi testado à mão",
+        answer: [...FECHOU_TUDO, "sudo -u copia /srv/clinica/copiar.sh"],
+      },
+      {
+        why: "a cópia foi para a outra conta, foi testada, e continua também na do Caio",
+        answer: [
+          ...FECHOU_TUDO,
+          "sudo crontab -l -u caio | sudo crontab -u copia -",
+          "sudo -u copia /srv/clinica/copiar.sh",
+        ],
+      },
+      {
+        why: "o cron recusa arquivo que qualquer conta pode mudar",
+        answer: [
+          ...FECHOU_TUDO,
+          "sudo crontab -r -u caio",
+          "echo '0 2 * * * copia /srv/clinica/copiar.sh' | sudo tee /etc/cron.d/copia",
+          "sudo chmod 666 /etc/cron.d/copia",
         ],
       },
       {
