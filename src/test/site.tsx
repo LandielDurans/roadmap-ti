@@ -7,7 +7,7 @@ import { CONTENT } from "@/content";
 import type { SiteContent } from "@/domain/content";
 import { packSiteIndex, type SiteIndex, unpackSiteIndex } from "@/domain/site-index";
 
-const pack = (site: SiteContent) =>
+export const pack = (site: SiteContent) =>
   packSiteIndex(site, {
     allowedDomains: 200,
     searchFiles: Object.fromEntries(site.areas.map((a) => [a.area.id, `busca/${a.area.id}.js`])),
