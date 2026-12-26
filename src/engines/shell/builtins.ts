@@ -207,10 +207,18 @@ const testCmd: Builtin = (sh, c) => {
     }
     args = args.slice(0, -1);
   }
+  if (sh.dash && args.length === 3 && args[1] === "==") {
+    c.err(`${sh.where()}${c.name}: ${args[0]}: unexpected operator\n`);
+    return 2;
+  }
   try {
     return evalTest(c.p, args, (n) => sh.isSet(n)) ? 0 : 1;
   } catch (e) {
-    c.err(`${sh.where()}${c.name}: ${(e as Error).message}\n`);
+    const why = (e as Error).message;
+    const dash = why
+      .replace(/^(.*): integer expression expected$/, "Illegal number: $1")
+      .replace(/^(.*): (unary|binary) operator expected$/, "$1: unexpected operator");
+    c.err(`${sh.where()}${c.name}: ${sh.dash ? dash : why}\n`);
     return 2;
   }
 };
@@ -320,6 +328,7 @@ function* readCmd(sh: Shell, c: Cmd): Co {
     }
     for (let j = 1; j < a.length; j++) {
       const f = a[j] as string;
+      if (sh.dash && !"rp".includes(f)) throw new ShellError(`read: Illegal option -${f}`, true, 2);
       if (f === "r") raw = true;
       else if (f === "s") silent = true;
       else if (f === "e") continue;
@@ -333,7 +342,7 @@ function* readCmd(sh: Shell, c: Cmd): Co {
         if (f === "u") fd = Number(v);
         break;
       } else {
-        c.err(`${sh.where()}read: -${f}: invalid option\n`);
+        c.err(`${sh.where()}read: ${sh.dash ? `Illegal option -${f}` : `-${f}: invalid option`}\n`);
         return 2;
       }
     }
@@ -471,6 +480,10 @@ function changeDir(sh: Shell, c: Cmd, target: string, show = false, physical = f
     if (show) c.say(now);
     return 0;
   } catch (e) {
+    if (sh.dash) {
+      c.err(`${sh.where()}cd: can't cd to ${target}\n`);
+      return 2;
+    }
     c.err(`${sh.where()}${c.name}: ${target}: ${c.why(e)}\n`);
     return 1;
   }
@@ -554,6 +567,7 @@ const setCmd: Builtin = (sh, c) => {
           return 0;
         }
         const letter = Object.keys(SET_FLAGS).find((k) => SET_FLAGS[k] === name);
+        if (sh.dash && !letter) throw new ShellError(`set: Illegal option -o ${name}`, true, 2);
         if (name === "pipefail") sh.pipefail = on;
         else if (letter) apply(letter, on);
         else if (
@@ -703,7 +717,14 @@ export const BUILTINS: Record<string, Builtin> = {
   ":": () => 0,
   true: () => 0,
   false: () => 1,
-  echo(_, c) {
+  echo(sh, c) {
+    if (sh.dash) {
+      // O `echo` do dash só conhece `-n` e sempre interpreta `\\n`.
+      const n = c.args[0] === "-n";
+      const e = escapes(c.args.slice(n ? 1 : 0).join(" "), { echo: true });
+      c.out(e.text + (n || e.stop ? "" : "\n"));
+      return 0;
+    }
     let i = 0;
     let nl = true;
     let esc = false;
@@ -949,7 +970,7 @@ export const BUILTINS: Record<string, Builtin> = {
             ? "keyword"
             : sh.funcs.has(n)
               ? "function"
-              : BUILTINS[n]
+              : sh.hasBuiltin(n)
                 ? "builtin"
                 : c.which(n).length > 0
                   ? "file"
@@ -960,8 +981,7 @@ export const BUILTINS: Record<string, Builtin> = {
       }
       if (/p/i.test(flags)) {
         const hidden =
-          !flags.includes("P") &&
-          (sh.aliases.has(n) || sh.funcs.has(n) || BUILTINS[n] !== undefined);
+          !flags.includes("P") && (sh.aliases.has(n) || sh.funcs.has(n) || sh.hasBuiltin(n));
         const p = hidden ? undefined : c.which(n)[0];
         if (p) c.say(p);
         else if (!hidden) code = 1;
@@ -987,7 +1007,7 @@ export const BUILTINS: Record<string, Builtin> = {
           ? lines[0]
           : alias !== undefined
             ? `alias ${n}='${alias}'`
-            : isKeyword(n) || sh.funcs.has(n) || BUILTINS[n]
+            : isKeyword(n) || sh.funcs.has(n) || sh.hasBuiltin(n)
               ? n
               : c.which(n)[0];
         if (s) {

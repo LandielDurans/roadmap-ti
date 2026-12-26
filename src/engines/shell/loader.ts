@@ -48,7 +48,7 @@ function start(k: Kernel, p: Proc, path: string, argv: string[], depth: number):
     const args = READERS.has(prog)
       ? argv.slice(1).map((a) => (/^\/(dev\/(stdin|fd\/0)|proc\/self\/fd\/0)$/.test(a) ? "-" : a))
       : argv.slice(1);
-    const c = new Cmd(k, p, prog === "bash" ? (argv[0] ?? prog) : prog, args);
+    const c = new Cmd(k, p, /^(ba|da|r?ba)?sh$/.test(prog) ? (argv[0] ?? prog) : prog, args);
     c.help = () => c.say(manual(prog) ?? `Veja: man ${prog}`);
     return (function* (): Co {
       const r = fn(c);
