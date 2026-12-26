@@ -1,13 +1,14 @@
 import type { Lesson } from "@/domain/lesson";
 
 // Folhas de dados usadas: TI LM1117, TPS63001 e INA219, Microchip MCP1700 e MCP73831, Samsung
-// INR18650-35E, Energizer CR2032, A123 ANR26650, AOS AO3401A, Bourns MF-R050, ST STM32F411 (BOR).
+// INR18650-35E, Energizer CR2032 (folha e ficha de segurança), A123 ANR26650, AOS AO3401A, Bourns
+// MF-R050, ST STM32F411 (BOR e PDR) e RM0383 (tempos e modo de gravação da flash por tensão).
 // θJA: nota de aplicação SPRA953 da TI.
 export const lesson: Lesson = {
   topicId: "fontes-de-alimentacao-e-potencia",
   opening:
     "O sensor de porta usa uma pilha CR2032 e funcionou três meses. Agora ele reinicia toda vez que transmite. O técnico tira a pilha, mede 2,95 V, diz que está quase nova e troca a placa. A placa nova faz a mesma coisa. A medição está certa, e a conclusão, errada.",
-  goal: "No fim você descobre se uma pilha ainda aguenta o pico, escolhe entre LDO e chaveado, calcula quanta corrente um regulador entrega sem cozinhar, trata uma célula de lítio com segurança e prevê e mede a autonomia de um dispositivo.",
+  goal: "No fim você descobre se uma pilha ainda aguenta o pico, escolhe entre LDO e chaveado com a conta na mão, calcula quanta corrente um regulador entrega sem cozinhar, ajusta o carregador de uma célula de lítio, prevê a autonomia de um dispositivo e configura o medidor que a confere.",
   chapters: [
     {
       id: "a-pilha-mede-bem-e-entrega-mal",
@@ -43,7 +44,7 @@ export const lesson: Lesson = {
         },
         {
           k: "texto",
-          text: "Por que 2,28 V reinicia a placa? Porque o microcontrolador tem um vigia, o detector de brown-out (BOR), que segura o chip em reset abaixo de um limite. No STM32F411 há três níveis, perto de 2,2, 2,5 e 2,8 V na descida, e ele vem desligado de fábrica. Desligado é pior: sem vigia, o chip continua rodando com tensão baixa demais e pode corromper a flash.",
+          text: "Por que 2,28 V reinicia a placa? Porque o microcontrolador tem um vigia, o detector de brown-out (BOR), que segura o chip em reset abaixo de um limite. No STM32F411 há três níveis, perto de 2,2, 2,5 e 2,8 V na descida, e ele vem desligado de fábrica. Desligado é pior: sobra só o reset de último recurso, o PDR, perto de 1,7 V. Entre os dois o chip continua rodando, com a flash lida e gravada em tempos ajustados para 3,3 V, e pode corromper dados.",
         },
         {
           k: "texto",
@@ -65,13 +66,23 @@ export const lesson: Lesson = {
               "Outra tensão de carga: não serve carregador de Li-ion",
             ],
             ["NiMH", "1,2 V", "Curva plana, autodescarga maior"],
-            ["Alcalina", "1,5 V nova, descendo sempre", "Não recarrega, e cai com corrente alta"],
-            ["CR2032", "3,0 V", "235 mAh, só para corrente baixa"],
+            [
+              "Alcalina",
+              "1,5 V nova, descendo sempre",
+              "Não é recarregável, e cai com corrente alta",
+            ],
+            ["CR2032", "3,0 V", "235 mAh, só para corrente baixa. Não é recarregável"],
           ],
         },
         {
           k: "texto",
           text: "Compare baterias em Wh, não em mAh. 2000 mAh em 3,6 V são 7,2 Wh; em 1,2 V, 2,4 Wh. E leia em que corrente e até que tensão a capacidade foi medida: os 235 mAh da CR2032 valem para 0,2 mA, até 2,0 V.",
+        },
+        {
+          k: "aviso",
+          tone: "cuidado",
+          title: "Módulo de relógio que carrega a pilha",
+          text: "Uma CR2032 que recebe corrente de carga pode vazar ou romper. Muitos módulos baratos com DS3231 trazem um diodo e um resistor que ligam a alimentação ao suporte da pilha, para uma célula recarregável de mesmo tamanho, a LIR2032. Antes de pôr uma CR2032, siga essa trilha no módulo e remova o resistor.",
         },
       ],
     },
@@ -107,36 +118,82 @@ export const lesson: Lesson = {
         {
           k: "exercicio",
           exercise: {
-            kind: "associar",
+            kind: "codigo",
+            runtime: "python",
             id: "qual-conversor",
-            title: "Uma fonte para cada projeto",
+            title: "Linear ou chaveado, com a conta na mão",
             level: "pratica",
             prompt:
-              "Todos precisam de uma alimentação estável. Ligue cada projeto ao regulador que você colocaria.",
-            pairs: [
+              'Escreva `conversor(vin_min, vin_max, vout, ma)`, que escolhe o regulador pelos extremos da entrada, em volts, e pela corrente da carga, em mA. Devolva a primeira resposta que servir, nesta ordem:\n1. `"boost"`, se até a entrada máxima fica abaixo da saída.\n2. `"buck-boost"`, se a entrada mínima não fica pelo menos 0,5 V acima da saída.\n3. `"ldo"`, se o calor de um linear no pior caso é de até 0,5 W.\n4. `"buck"`, no que sobrar.',
+            starter: `def conversor(vin_min, vin_max, vout, ma):
+    # Regra de quem decide de ouvido: pouca corrente, linear.
+    return "ldo" if ma < 300 else "buck"
+
+
+# Fonte de 12 V para um modulo de 3,3 V e 1 A
+print(conversor(12, 12, 3.3, 1000))
+`,
+            solution: `def conversor(vin_min, vin_max, vout, ma):
+    if vin_max < vout:
+        return "boost"
+    if vin_min < vout + 0.5:
+        return "buck-boost"
+    calor = (vin_max - vout) * ma / 1000  # em watts
+    if calor <= 0.5:
+        return "ldo"
+    return "buck"
+
+
+# Fonte de 12 V para um modulo de 3,3 V e 1 A
+print(conversor(12, 12, 3.3, 1000))
+`,
+            tests: [
               {
-                left: "3,3 V e 1 A a partir de uma fonte de 12 V, em caixa fechada",
-                right: "Buck",
+                name: "3,3 V e 1 A a partir de uma fonte de 12 V",
+                expr: "conversor(12, 12, 3.3, 1000)",
+                expect: "'buck'",
               },
               {
-                left: "3,3 V para Wi-Fi com uma célula Li-ion, usada até 3,0 V",
-                right: "Buck-boost",
+                name: "3,3 V e 50 mA a partir dos 5 V da USB",
+                expr: "conversor(5, 5, 3.3, 50)",
+                expect: "'ldo'",
+                hint: "O calor é a sobra de tensão vezes a corrente: 1,7 V × 0,05 A.",
               },
               {
-                left: "3,3 V a partir de uma pilha AA de 1,5 V",
-                right: "Boost",
+                name: "3,3 V para Wi-Fi com uma célula Li-ion, de 3,0 a 4,2 V",
+                expr: "conversor(3.0, 4.2, 3.3, 300)",
+                expect: "'buck-boost'",
+                hint: "A célula cheia está acima da saída, e a gasta, abaixo.",
               },
               {
-                left: "3,3 V e 10 mA para o ADC, a partir de 3,8 V com ondulação",
-                right: "LDO de baixo dropout",
+                name: "3,3 V a partir de duas pilhas AA, de 1,8 a 3,2 V",
+                expr: "conversor(1.8, 3.2, 3.3, 50)",
+                expect: "'boost'",
+              },
+              {
+                name: "3,3 V e 60 mA em um carro, de 7 a 14 V: o calor se conta com 14 V",
+                expr: "conversor(7, 14, 3.3, 60)",
+                expect: "'buck'",
+                hint: "No pior caso a entrada está no máximo.",
+              },
+              {
+                name: "nos limites: 0,5 V de sobra e 0,5 W ainda servem para o linear",
+                expr: "[conversor(3.0, 4.5, 2.5, 250), conversor(3.0, 4.5, 2.5, 260)]",
+                expect: "['ldo', 'buck']",
+              },
+              {
+                name: "com 0,4 V de sobra na entrada mínima o linear perde a regulação",
+                expr: "conversor(2.9, 4.5, 2.5, 10)",
+                expect: "'buck-boost'",
               },
             ],
             hints: [
-              "Compare a entrada com a saída: sempre acima, sempre abaixo, ou as duas coisas ao longo da descarga.",
-              "Com 0,5 V de sobra e 10 mA, o calor do linear é 5 mW, e ele ainda limpa a ondulação.",
+              "As duas primeiras perguntas são só de tensão. Cada uma usa um extremo da entrada.",
+              "O calor é `(vin_max - vout) * ma / 1000`, em watts.",
+              'São três `if` com `return`, na ordem do enunciado, e `return "buck"` no fim.',
             ],
             explain:
-              "No primeiro, um linear dissiparia 8,7 W. No último, um chaveado só pioraria o ruído. O par mais comum em produto é usar os dois em série: um buck faz a queda grande, e um LDO pequeno limpa a alimentação da parte analógica.",
+              "Na fonte de 12 V, um linear dissiparia 8,7 W. Os 0,5 V de sobra cobrem o dropout de um LDO moderno, e 0,5 W é o que um encapsulamento pequeno solta sem esquentar demais: troque os dois pelos números da sua peça. Falta o que a função não vê, o ruído. Por isso é comum um buck fazer a queda grande e um LDO pequeno limpar a alimentação do ADC.",
           },
         },
         {
@@ -362,10 +419,10 @@ export const lesson: Lesson = {
             kind: "codigo",
             runtime: "python",
             id: "autonomia-do-no",
-            title: "Quantos dias ele dura?",
+            title: "Quantos dias o nó dura?",
             level: "pratica",
             prompt:
-              "Escreva `autonomia(estados, periodo_ms, sono_ma, regulador_ma, bateria_mah)`. `estados` é uma lista de pares `(corrente em mA, duração em ms)` que acontecem uma vez por período; no resto do tempo o nó dorme. O regulador gasta a corrente dele o tempo todo. Devolva os dias de autonomia, com uma casa.",
+              "Um nó de 3,3 V com regulador linear usa quatro pilhas NiMH em série: 4,8 V e 2000 mAh. Escreva `autonomia(estados, periodo_ms, sono_ma, regulador_ma, bateria_mah)`, em dias, com uma casa.\n- `estados` é uma lista de pares `(corrente em mA, duração em ms)`. Cada um acontece uma vez por período.\n- No resto do período o nó dorme e gasta `sono_ma`.\n- O regulador gasta `regulador_ma` o tempo todo, além do resto.\n- A bateria entrega `bateria_mah` por inteiro.",
             starter: `def autonomia(estados, periodo_ms, sono_ma, regulador_ma, bateria_mah):
     soma = sum(ma for ma, ms in estados)  # Falta pesar pelo tempo.
     media = soma / len(estados)
@@ -404,6 +461,17 @@ print(autonomia(wifi, 10000, 0.010, 5, 2000))
                 expect: "253.9",
               },
               {
+                name: "o período inteiro acordado, sem sono nenhum",
+                expr: "autonomia([(40, 600), (10, 400)], 1000, 7, 0, 2000)",
+                expect: "3.0",
+                hint: "O sono só ocupa o que sobra do período. Aqui não sobra nada.",
+              },
+              {
+                name: "outra bateria, de 900 mAh, e um sensor que não desliga e gasta 2 mA no sono",
+                expr: "autonomia([(80, 100)], 2000, 2.0, 0.0016, 900)",
+                expect: "6.4",
+              },
+              {
                 name: "sem acordar nunca, com o LM1117",
                 expr: "autonomia([], 1000, 0.010, 5, 2000)",
                 expect: "16.6",
@@ -415,7 +483,7 @@ print(autonomia(wifi, 10000, 0.010, 5, 2000))
               "`media = (soma de ma × ms + sono_ma × tempo dormindo) / periodo_ms + regulador_ma`.",
             ],
             explain:
-              "Olhe o último teste: com o LM1117, um nó que nunca acorda ainda esgota a bateria em 17 dias. Trocar o regulador rendeu mais que qualquer otimização de código. O MCP1700, porém, só dá 250 mA, menos que o pico de 300: aqui entraria um buck-boost ou um capacitor de reserva. Em prazos de anos, a autodescarga da bateria também entra na conta.",
+              "Olhe o último teste: com um LM1117, um nó que nunca acorda ainda esgota a bateria em 17 dias. Trocar o regulador rendeu mais que qualquer otimização de código. O MCP1700, porém, só dá 250 mA, menos que o pico de 300: aqui entraria outro LDO econômico ou um capacitor de reserva. E a pilha NiMH comum perde carga sozinha em poucos meses, então os 254 dias são otimistas. A conta em mAh só vale com regulador linear, em que a corrente que entra é a que sai.",
           },
         },
         {
@@ -431,7 +499,7 @@ print(autonomia(wifi, 10000, 0.010, 5, 2000))
     title: "Configure o medidor de consumo",
     level: "desafio",
     prompt:
-      "Você vai conferir o orçamento com um INA219 em um shunt de 0,1 Ω, no positivo de uma célula Li-ion de até 4,2 V. O modem do nó puxa picos de 1,2 A. Use a menor faixa de tensão que cobre a célula e a faixa de shunt mais sensível que não satura no pico. Mantenha a tensão em 12 bits, sem média, e a medição contínua das duas grandezas. No shunt, use a maior média que permita um par completo, shunt e tensão, em menos de 10 ms.",
+      "Você vai conferir o orçamento com um INA219 em um shunt de 0,1 Ω, no positivo de uma célula Li-ion de até 4,2 V. O modem do nó puxa picos de 1,2 A.\n- Na tensão, use a menor faixa que cobre a célula.\n- No shunt, use a faixa mais sensível que não satura no pico.\n- Mantenha a tensão em 12 bits, sem média, e a medição contínua das duas grandezas.\n- No shunt, use a maior média que ainda permita um par completo, shunt e tensão, em menos de 10 ms.",
     register: {
       name: "INA219 Configuration (0x00)",
       bits: 16,
