@@ -1495,7 +1495,7 @@ const ufw: CommandFn = function* (c: Cmd): Co {
         `${r.action}${wide || r.dir === "OUT" ? ` ${r.dir}` : ""}`,
         `${r.from}${six}`,
       );
-      return `${mode === "numbered" ? `[${lpad(String(i + 1), 2)}] ` : ""}${text}${r.comment ? `# ${r.comment}` : ""}`;
+      return `${mode === "numbered" ? `[${lpad(String(i + 1), 2)}] ` : ""}${text}${mode === "numbered" && r.dir === "OUT" ? " (out)" : ""}${r.comment ? ` # ${r.comment}` : ""}`;
     });
     const gap = mode === "numbered" ? "     " : "";
     if (rows.length > 0)
