@@ -1,5 +1,13 @@
 // Mostra uma função como o bash mostra em `type` e `declare -f`: reformatada, não como foi digitada.
-import { type Assign, type Cond, isAssign, type List, type Node, type Pipeline } from "./syntax";
+import {
+  type AndOr,
+  type Assign,
+  type Cond,
+  isAssign,
+  type List,
+  type Node,
+  type Pipeline,
+} from "./syntax";
 
 const assign = (a: Assign): string =>
   `${a.name}${a.index ? `[${a.index.raw}]` : ""}${a.append ? "+" : ""}=${
@@ -97,6 +105,21 @@ function node(n: Node, ind: string): string {
     case "func":
       return `function ${n.name} () \n${ind}${node(n.body, ind)}`;
   }
+}
+/** Um trabalho em segundo plano, como o `jobs` mostra. */
+export function describeJob(ao: AndOr): string {
+  const cmd = (p: Pipeline): string =>
+    (p.timed ? "time " : "") +
+    p.cmds
+      .map((c) =>
+        c.k === "group"
+          ? node(c, "").replace(/^\{ [\s\S]*\n\}/, `{ ${inline(c.body, "")}; }`)
+          : node(c, ""),
+      )
+      .join(" | ");
+  return (
+    cmd(ao.first) + ao.rest.map((r) => ` ${r.op} ${r.pipe.neg ? "! " : ""}${cmd(r.pipe)}`).join("")
+  );
 }
 export const deparse = (f: Extract<Node, { k: "func" }>): string =>
   `${f.name} () \n${node(f.body, "")}`;
