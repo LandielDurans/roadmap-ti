@@ -1053,7 +1053,7 @@ xPSR       0x61000000    0x01000000
       "Antes do PC há duas escritas na função. Uma usa o endereço em `r0`, que está no quadro e é SRAM. De onde veio o endereço da outra?",
     ],
     explain:
-      "`0xFFFFFFFD` tem o bit 2 em 1: vale a PSP, com PC em `0x08000060`. O `CFSR` diz erro impreciso, e por isso `BFAR` é sobra. A culpada é uma escrita anterior. `str r3, [r0]` grava em `0x20000000`, SRAM válida, e a leitura do mesmo endereço, duas instruções antes, não falhou. Sobra o `strh`, que grava num ponteiro tirado da estrutura: em C, `*c->saida = v;`, com `saida` nunca preenchida. O `addr2line` no PC apontaria a linha seguinte, `amostras++`, que não tem defeito nenhum.",
+      "`0xFFFFFFFD` tem o bit 2 em 1: vale a PSP, com PC em `0x08000060`. O `CFSR` diz erro impreciso, e por isso `BFAR` é sobra. A culpada é uma escrita anterior. `str r3, [r0]` grava em `0x20000000`, SRAM válida, e a leitura do mesmo endereço, duas instruções antes, não falhou. Sobra o `strh`, que grava num ponteiro tirado da estrutura: em C, `*c->saida = v;`, com `saida` nunca preenchida. O `addr2line` no PC apontaria a linha seguinte, `amostras++`, que não tem defeito nenhum. O caso foi montado para o exercício: o programa foi compilado de verdade, e os números do relatório foram escritos para combinar com ele.",
   },
   recap: [
     "O modo Handler usa sempre a MSP. Tarefa de RTOS usa a PSP, e assim cada pilha tem o seu tamanho.",
