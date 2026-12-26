@@ -460,7 +460,7 @@ export const lesson: Lesson = {
           notes: [
             {
               from: 2,
-              text: "`projetos` é o nome que você deu à pasta. Dentro de um alvo Linux, ela aparece como `vboxsf` no `/etc/fstab`.",
+              text: "`projetos` é o nome que você deu à pasta. Se o alvo Linux monta a pasta sempre que liga, há também uma linha do tipo `vboxsf` no `/etc/fstab` dele.",
             },
           ],
         },
