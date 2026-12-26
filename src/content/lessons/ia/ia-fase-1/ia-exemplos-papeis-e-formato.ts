@@ -139,7 +139,7 @@ export const lesson: Lesson = {
             level: "pratica",
             title: "O inspetor de coincidências",
             prompt:
-              "O inspetor lê os exemplos do prompt da escola e aponta dois vícios. Troque, reescreva ou acrescente exemplos até ele não achar mais nada:\n- cada uma das quatro categorias (`eletrica`, `hidraulica`, `limpeza` e `outro`) tem pelo menos um exemplo;\n- nenhuma palavra aparece em mais da metade dos chamados (`a`, `da`, `na` e outras pequenas não contam);\n- são no máximo cinco exemplos, todos diferentes.\nCada exemplo fica numa linha: o chamado entre aspas, vírgula, a categoria entre aspas.",
+              "O inspetor lê os exemplos do prompt da escola e aponta dois vícios. Troque, reescreva ou acrescente exemplos até ele não achar mais nada:\n- cada uma das quatro categorias (`eletrica`, `hidraulica`, `limpeza` e `outro`) tem pelo menos um exemplo;\n- nenhuma palavra aparece em mais da metade dos chamados (`a`, `da`, `na` e outras pequenas não contam);\n- são no máximo cinco exemplos, todos diferentes, cada chamado com três palavras ou mais.\nCada exemplo fica numa linha: o chamado entre aspas, vírgula, a categoria entre aspas.",
             setup: `import re
 
 CATEGORIAS = ["eletrica", "hidraulica", "limpeza", "outro"]
@@ -462,7 +462,7 @@ inspecionar(exemplos)
     level: "desafio",
     title: "O classificador da oficina",
     prompt:
-      "Uma oficina de bicicletas quer separar as mensagens que recebe em quatro categorias: `conserto`, `compra`, `prazo` e `outro`. Estas chegaram hoje:\n- `O pneu furou, dá para arrumar?`\n- `Tem capacete infantil?`\n- `Que dia minha bicicleta sai?`\n- `Já está pronta? Se der, troquem o freio também.`\n- `Vocês patrocinam time de bairro?`\nEscreva o prompt inteiro, pronto para colar num assistente, com:\n1. um papel que diga a função;\n2. de três a cinco exemplos entre tags, cada um com a mensagem e a categoria, incluindo a do freio, que cabe em duas, e uma que seja `outro`;\n3. um lugar para a mensagem nova, entre tags, com `COLE AQUI` escrito dentro;\n4. a forma exata da resposta e o que fazer quando nada serve.",
+      "Uma oficina de bicicletas quer separar as mensagens que recebe em quatro categorias: `conserto`, `compra`, `prazo` e `outro`. Estas chegaram hoje:\n- `O pneu furou, dá para arrumar?`\n- `Tem capacete infantil?`\n- `Que dia minha bicicleta sai?`\n- `Já está pronta? Se der, troquem o freio também.`\n- `Vocês patrocinam time de bairro?`\nEscreva o prompt inteiro, pronto para colar num assistente, com:\n1. um papel que diga a função;\n2. pelo menos três exemplos entre tags, cada um com a mensagem e a categoria, incluindo a do freio, que cabe em duas, e uma que seja `outro`;\n3. um lugar para a mensagem nova, entre tags, com `COLE AQUI` escrito dentro;\n4. a forma exata da resposta e o que fazer quando nada serve.\nFique entre 350 e 2.500 caracteres.",
     starter:
       "Você é o maior especialista do mundo em bicicletas. Classifique as mensagens dos clientes da oficina da melhor forma possível.",
     rules: [
