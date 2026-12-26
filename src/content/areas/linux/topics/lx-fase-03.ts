@@ -526,8 +526,8 @@ export const LX_FASE_03: Topic[] = [
       },
       {
         kind: "documentacao",
-        title: "Red Hat Enterprise Linux: gerenciar software com o DNF",
-        url: "https://docs.redhat.com/en/documentation/red_hat_enterprise_linux/10/html-single/managing_software_with_the_dnf_tool/index",
+        title: "Red Hat Enterprise Linux: procurar pacotes com o DNF",
+        url: "https://docs.redhat.com/en/documentation/red_hat_enterprise_linux/10/html/managing_software_with_the_dnf_tool/searching-for-rhel-content",
         free: true,
         lang: "en",
       },
