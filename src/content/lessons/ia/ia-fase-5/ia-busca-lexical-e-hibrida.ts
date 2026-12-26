@@ -148,7 +148,7 @@ def analisar(texto):
     texto = sem_acento(texto.lower())
     codigo = r"\\b(" + "|".join(PREFIXOS) + r")[- ]?(\\d+)"
     texto = re.sub(codigo, r"\\1\\2", texto)
-    termos = re.findall(r"[a-z0-9]+(?:\\.\\d+)*", texto)
+    termos = re.findall(r"[a-z0-9]+(?:(?<=\\d)\\.\\d+)*", texto)
     return [t for t in termos if t not in VAZIAS]
 
 
@@ -161,6 +161,12 @@ print(analisar("al 107"))
                 hint: "Junte prefixo e número antes de cortar em palavras. O separador é opcional.",
                 expr: '[analisar(t) for t in ("AL-107", "al 107", "AL107")]',
                 expect: "[['al107'], ['al107'], ['al107']]",
+              },
+              {
+                name: "os três prefixos valem",
+                hint: "Monte a expressão com `PREFIXOS`, em vez de escrever um prefixo só.",
+                expr: 'analisar("AL 3, NR-12 e TS 201")',
+                expect: "['al3', 'nr12', 'ts201']",
               },
               {
                 name: "acento e maiúscula não separam pergunta de documento",
@@ -176,16 +182,22 @@ print(analisar("al 107"))
               },
               {
                 name: "o ponto de `F41.1` fica, e o ponto final da frase sai",
-                hint: "O ponto só pertence ao termo quando vem um algarismo logo depois.",
+                hint: "O ponto só pertence ao termo quando há algarismo dos dois lados.",
                 expr: 'analisar("CID F41.1 e NR-12.")',
                 expect: "['cid', 'f41.1', 'nr12']",
+              },
+              {
+                name: "em `pág.12` o ponto separa a palavra do número",
+                hint: "Antes do ponto há uma letra. `(?<=\\d)` confere se o caractere anterior é um algarismo.",
+                expr: 'analisar("Veja a pág.12")',
+                expect: "['veja', 'pag', '12']",
               },
               { name: "texto vazio dá lista vazia", expr: 'analisar("")', expect: "[]" },
             ],
             hints: [
               "Faça em quatro passos, nesta ordem: minúscula sem acento, juntar os códigos, cortar em termos, tirar as palavras vazias.",
               '`re.sub(r"\\b(al|nr|ts)[- ]?(\\d+)", r"\\1\\2", texto)` junta o código. Monte a parte do meio com `"|".join(PREFIXOS)`.',
-              'Para o corte, `re.findall(r"[a-z0-9]+(?:\\.\\d+)*", texto)` aceita ponto seguido de algarismo.',
+              'Para o corte, `re.findall(r"[a-z0-9]+(?:(?<=\\d)\\.\\d+)*", texto)` só aceita ponto entre algarismos: `(?<=\\d)` exige um antes dele, e `\\d+`, outro depois.',
             ],
             explain:
               "A lista de prefixos é o que impede `prazo de 30` de virar um código. Ela sai do seu acervo: normas, alarmes, modelos de peça. Um caminho comum é guardar os códigos num campo separado e procurar nele também. O teste de `manual 12` existe porque esse erro só aparece depois que alguém reclama.",
@@ -303,6 +315,18 @@ print(pontuar(["al107"], LONGO, ACERVO))
                 name: "repetir ajuda cada vez menos",
                 expr: '[round(pontuar(["filtro"], filtro(n), [filtro(n), filtro(0)]), 2) for n in (1, 2, 5)]',
                 expect: "[0.69, 0.95, 1.23]",
+              },
+              {
+                name: "com `k1` igual a 0 a repetição não conta",
+                hint: "Use o `k1` que chegou por parâmetro, nos dois lugares da fórmula.",
+                expr: '[round(pontuar(["filtro"], filtro(n), [filtro(n), filtro(0)], k1=0), 2) for n in (1, 5)]',
+                expect: "[0.69, 0.69]",
+              },
+              {
+                name: "dois termos achados somam as notas",
+                hint: "Acumule com `+=` dentro do laço.",
+                expr: 'round(pontuar(["partida", "prensa"], PRENSA, ACERVO) - pontuar(["partida"], PRENSA, ACERVO) - pontuar(["prensa"], PRENSA, ACERVO), 6) == 0',
+                expect: "True",
               },
               {
                 name: "termo raro pesa mais que termo comum",
@@ -527,7 +551,7 @@ for consulta in ['"AL-107"', "maquina", "manutenção", "AL-107"]:
             level: "pratica",
             title: "A busca híbrida e a prova de que ela vale",
             prompt:
-              "Escreva duas funções:\n- `fundir(listas, k=60)` recebe várias listas de ids e devolve uma só, pelo RRF com posições a partir de 1. Empate sai em ordem alfabética. Se um id se repete na mesma lista, vale só a primeira posição dele.\n- `comparar(testes, buscas, n)` recebe as perguntas, cada uma com `pergunta`, `tipo` e `certo`, e um dicionário de nome para função de busca. Devolva um dicionário com uma chave por tipo, mais a chave `todos`. O valor de cada chave é outro dicionário, do nome da busca para a fração de acertos dela. Acertar é ter o id `certo` entre os `n` primeiros.\nAs funções `lexical` e `vetorial` já existem e devolvem resultados gravados de oito perguntas, que estão em `TESTES`.",
+              "Escreva duas funções:\n- `fundir(listas, k=60)` recebe várias listas de ids e devolve uma só, pelo RRF com posições a partir de 1. Empate sai em ordem alfabética. Se um id se repete na mesma lista, vale só a primeira posição dele.\n- `comparar(testes, buscas, n)` recebe as perguntas, cada uma com `pergunta`, `tipo` e `certo`, e um dicionário de nome para função de busca. Devolva um dicionário com uma chave por tipo, mais a chave `todos`. O valor de cada chave é outro dicionário, do nome da busca para a fração de acertos dela. Acertar é ter o id `certo` entre os `n` primeiros. Sem perguntas, devolva `{}`.\nAs funções `lexical` e `vetorial` já existem e devolvem resultados gravados de oito perguntas, que estão em `TESTES`.",
             setup: `GRAVADO = {
     "alarme AL-107": (["al-107", "al-110", "sensores"], ["sensores", "al-110", "partida", "al-107"]),
     "norma NR-12": (["nr-12"], ["epi", "nr-10", "treinamento", "nr-12"]),
@@ -650,9 +674,9 @@ for tipo, linha in comparar(TESTES, buscas, 3).items():
                 expect: "[1.0, 0.75, 0.625, 0.875]",
               },
               {
-                name: "cada tipo divide pelo próprio total",
-                hint: "Se há três perguntas de um tipo e uma do outro, o divisor não é quatro para os dois.",
-                expr: 'sorted((t, l["b"]) for t, l in comparar([caso("nome", "a"), caso("nome", "x"), caso("sigla", "a")], {"b": fixa("a", "c")}, 1).items() if t != "todos")',
+                name: "cada tipo divide pelo próprio total, e só valem os `n` primeiros",
+                hint: "São duas perguntas de um tipo e uma do outro: o divisor não é três para os dois. E com `n` igual a 1, o segundo lugar não conta.",
+                expr: 'sorted((t, l["b"]) for t, l in comparar([caso("nome", "a"), caso("nome", "c"), caso("sigla", "a")], {"b": fixa("a", "c")}, 1).items() if t != "todos")',
                 expect: "[('nome', 0.5), ('sigla', 1.0)]",
               },
               {
