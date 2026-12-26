@@ -481,15 +481,15 @@ export const lesson: Lesson = {
           k: "terminal",
           title: "Três perguntas, três respostas",
           lines: [
-            { cmd: "ping -c 3 192.168.56.1" },
+            { cmd: "ping -c 3 10.10.10.12" },
             {
-              out: "PING 192.168.56.1 (192.168.56.1) 56(84) bytes of data.\n64 bytes from 192.168.56.1: icmp_seq=1 ttl=64 time=0.414 ms\n64 bytes from 192.168.56.1: icmp_seq=2 ttl=64 time=0.490 ms\n64 bytes from 192.168.56.1: icmp_seq=3 ttl=64 time=0.447 ms\n\n--- 192.168.56.1 ping statistics ---\n3 packets transmitted, 3 received, 0% packet loss, time 2000ms\nrtt min/avg/max/mdev = 0.414/0.450/0.490/0.031 ms",
+              out: "PING 10.10.10.12 (10.10.10.12) 56(84) bytes of data.\n64 bytes from 10.10.10.12: icmp_seq=1 ttl=64 time=0.033 ms\n64 bytes from 10.10.10.12: icmp_seq=2 ttl=64 time=0.060 ms\n64 bytes from 10.10.10.12: icmp_seq=3 ttl=64 time=0.100 ms\n\n--- 10.10.10.12 ping statistics ---\n3 packets transmitted, 3 received, 0% packet loss, time 2039ms\nrtt min/avg/max/mdev = 0.033/0.064/0.100/0.027 ms",
             },
           ],
         },
         {
           k: "texto",
-          text: "O `-c 3` manda três perguntas e para. A linha que interessa é a do fim: `3 received` quer dizer que as três voltaram, e `0 received` que ninguém respondeu. No seu laboratório, faça o teste nos dois sentidos, da debian01 para a rocky01 e de volta.",
+          text: "O `-c 3` manda três perguntas e para. A linha que interessa é a do fim: `3 received` quer dizer que as três voltaram, e `0 received` que ninguém respondeu. Com a outra máquina desligada, você lê também `Destination Host Unreachable`, destino inalcançável. No seu laboratório, faça o teste nos dois sentidos, da debian01 para a rocky01 e de volta.",
         },
         {
           k: "exercicio",
