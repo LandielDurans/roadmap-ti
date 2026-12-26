@@ -390,12 +390,24 @@ a:hover               /* {{3}} */
           head: ["Unidade", "Olha para", "Boa para"],
           rows: [
             ["`rem`", "a letra da raiz, que segue a preferência da pessoa", "texto e espaços"],
-            ["`em`", "a letra do próprio elemento", "respiro que cresce junto com a letra"],
-            ["`ch`", "a largura do `0` na fonte usada", "limitar o comprimento da linha"],
+            [
+              "`em`",
+              "a letra do próprio elemento; em `font-size`, a do pai",
+              "respiro que cresce junto com a letra",
+            ],
+            [
+              "`ch`",
+              "a largura do `0` na fonte usada, não a das letras",
+              "limitar o comprimento da linha",
+            ],
             ["`%`", "o contêiner", "larguras relativas"],
             ["`dvh`", "a altura visível da janela, agora", "seção de tela cheia"],
             ["`px`", "ninguém", "borda e detalhe fino"],
           ],
+        },
+        {
+          k: "texto",
+          text: "Duas dessas enganam. O `em` em `font-size` se acumula: uma lista com `0.9em` dentro de outra lista igual encolhe duas vezes, porque cada uma parte da letra do pai. E o `ch` não conta caracteres. O zero é mais largo que a maioria das letras, então uma linha de `55ch` leva perto de 65 letras nas fontes comuns, e uma de `70ch` passa de 80. Escreva o limite e conte uma linha de verdade.",
         },
         {
           k: "aviso",
@@ -411,7 +423,7 @@ a:hover               /* {{3}} */
             level: "pratica",
             title: "A ficha que acompanha a letra",
             prompt:
-              "Escolha a unidade de cada medida. O nome do café tem 32 px na letra padrão e dobra se a pessoa dobrar a letra do navegador. O respiro do selo (`padding`) cresce junto com a letra do próprio selo. A linha do texto não passa de 70 caracteres, mesmo em tela larga.",
+              "Escolha a unidade de cada medida:\n- o nome do café tem 32 px na letra padrão e dobra se a pessoa dobrar a letra do navegador\n- o respiro do selo (`padding`) cresce junto com a letra do próprio selo\n- numa tela larga, a linha mais comprida do texto tem de 40 a 70 caracteres, contando os espaços\n- numa tela de 320 px, o texto cabe inteiro",
             editable: ["css"],
             starter: {
               html: FICHA_HTML,
@@ -438,7 +450,7 @@ a:hover               /* {{3}} */
   padding: 0.3em 0.9em;
 }
 .texto {
-  max-width: 60ch;
+  max-width: 55ch;
 }
 `,
               js: "",
@@ -454,13 +466,13 @@ a:hover               /* {{3}} */
                 name: "o respiro do selo cresce com a letra do selo",
                 hint: "`rem` olharia para a raiz. Aqui quem manda é a letra do próprio elemento.",
                 check:
-                  "const s = $('.selo'); const p = () => parseFloat(css(s, 'padding-left')); const letra = () => parseFloat(css(s, 'font-size')); const antes = p() / letra(); s.style.fontSize = '40px'; return p() > 4 && Math.abs(p() / letra() - antes) < 0.02",
+                  "const s = $('.selo'); const lados = () => ['top', 'right', 'bottom', 'left'].map((l) => parseFloat(css(s, 'padding-' + l)) / parseFloat(css(s, 'font-size'))); const antes = lados(); s.style.fontSize = '40px'; return antes[3] > 0.1 && lados().every((n, i) => Math.abs(n - antes[i]) < 0.02)",
               },
               {
-                name: "em 1280 px a linha do texto tem entre 40 e 70 caracteres",
-                hint: "Existe uma unidade feita de caracteres. Use-a como limite, não como largura fixa.",
+                name: "em 1280 px a linha mais comprida tem de 40 a 70 caracteres",
+                hint: "`ch` é a largura do zero, e quase toda letra é mais estreita. Se passou de 70, baixe o número.",
                 check:
-                  "const p = $('.texto'); const regua = document.createElement('span'); regua.textContent = '0'.repeat(20); p.append(regua); const zero = box(regua).width / 20; regua.remove(); const n = box(p).width / zero; return n >= 40 && n <= 70.5",
+                  "await width(1280); const n = Math.max(...linesOf('.texto').map((l) => l.trim().length)); return n >= 40 && n <= 70",
               },
               {
                 name: "em 320 px o texto cabe na tela",
@@ -469,12 +481,12 @@ a:hover               /* {{3}} */
               },
             ],
             hints: [
-              "São três medidas e três unidades diferentes: raiz, próprio elemento e caractere.",
+              "São três medidas e três unidades diferentes: raiz, próprio elemento e largura do zero.",
               "32 dividido por 16 dá o valor em `rem`. No selo, use `em`.",
-              "`.texto { max-width: 60ch; }`, sem `width`.",
+              "`.texto { max-width: 55ch; }`, sem `width`. O 55 é menor que 70 de propósito.",
             ],
             explain:
-              "Cada medida ficou presa a quem importa para ela. O teste dobrou a letra da raiz, que é o que acontece quando alguém muda a preferência no navegador, e o nome obedeceu. Com `32px` ele teria ficado parado, e a tela pareceria certa para todo mundo menos para quem pediu ajuda.",
+              "Cada medida ficou presa a quem importa para ela. O teste dobrou a letra da raiz, que é o que acontece quando alguém muda a preferência no navegador, e o nome obedeceu. Com `32px` ele teria ficado parado, e a tela pareceria certa para todo mundo menos para quem pediu ajuda. No texto, `55ch` deu linhas de menos de 70 letras. A conta muda com a fonte: numa serifada como a Georgia, o mesmo valor passa disso.",
           },
         },
       ],
@@ -550,10 +562,7 @@ a:hover               /* {{3}} */
     {
       id: "deixe-crescer",
       title: "Deixe crescer",
-      covers: [
-        "fe-css-fundamentos--tamanho-e-fluxo",
-        "fe-css-fundamentos--transbordamento-e-depuracao",
-      ],
+      covers: ["fe-css-fundamentos--tamanho-e-fluxo"],
       blocks: [
         {
           k: "texto",
@@ -580,56 +589,6 @@ a:hover               /* {{3}} */
             "Um botão tem `height: 48px` para ser fácil de tocar. Alguém aumenta a letra para 200% e o rótulo passa a ocupar duas linhas. O que essa pessoa vê? Como manter os 48 px sem causar isso?",
           answer:
             "O fundo do botão continua com 48 px e a segunda linha sai por baixo, em cima do que vier depois. Com `min-height: 48px` a garantia do toque é a mesma, e a caixa cresce quando o texto pede. Quase toda altura que você escreve quer dizer `no mínimo isto`.",
-        },
-        {
-          k: "texto",
-          text: "Uma palavra comprida, como um endereço de site, não quebra sozinha e empurra a página para o lado. `overflow-wrap: anywhere` deixa cortá-la quando não houver outro jeito. Para achar quem está vazando, acenda tudo por um instante com `* { outline: 1px solid red }`. Use `outline`, e não `border`, porque ele desenha sem ocupar espaço e não muda o que você quer medir.",
-        },
-        {
-          k: "texto",
-          text: "O resto se lê no DevTools. Na aba Styles, declaração riscada perdeu na cascata ou tem erro de escrita. Declaração esmaecida com um ícone ao lado venceu, mas não faz efeito naquele elemento, e o ícone conta o motivo. A aba Computed responde à pergunta final: que valor ficou e de que regra ele veio.",
-        },
-        {
-          k: "exercicio",
-          exercise: {
-            id: "propriedade-apagada",
-            kind: "quiz",
-            level: "pratica",
-            title: "Apagada, mas sem risco",
-            prompt:
-              "Você quer centralizar o botão do cartão. No DevTools, a linha `justify-content: center` de `.cartao` aparece esmaecida, com um ícone, sem risco. O botão não se mexe. Qual é o próximo passo?",
-            options: [
-              {
-                text: "Pôr `display: flex` ou `display: grid` no `.cartao`",
-                correct: true,
-                feedback:
-                  "A declaração venceu e não tem onde agir: `justify-content` só trabalha num contêiner flexível ou de grade.",
-              },
-              {
-                text: "Aumentar a especificidade do seletor `.cartao`",
-                correct: false,
-                feedback:
-                  "Isso serve para declaração riscada, que perdeu para outra. Esta não tem concorrente.",
-              },
-              {
-                text: "Acrescentar `!important` à linha",
-                correct: false,
-                feedback:
-                  "Ela já venceu a cascata. Com mais força, continuaria sem efeito, e agora com um `!important` para alguém limpar.",
-              },
-              {
-                text: "Limpar o cache, porque o navegador está com a folha antiga",
-                correct: false,
-                feedback:
-                  "Se a folha fosse antiga, a linha nem apareceria no painel. Ela chegou e foi lida.",
-              },
-            ],
-            hints: [
-              "Riscada e esmaecida contam histórias diferentes. Qual das duas fala de concorrência entre regras?",
-            ],
-            explain:
-              "Riscado quer dizer que outra regra ganhou. Esmaecido com ícone quer dizer que a propriedade não combina com o elemento do jeito que ele está. Separar os dois casos evita meia hora mexendo em seletor quando o problema era o `display`.",
-          },
         },
       ],
     },
@@ -718,7 +677,7 @@ a:hover               /* {{3}} */
             level: "pratica",
             title: "O menu por baixo dos cartões",
             prompt:
-              "O menu está aberto e os cartões, com selo e tudo, aparecem por cima dele. Conserte sem corrida de números: nenhum `z-index` da página pode passar de 1. Os selos continuam por cima das fotos.",
+              "O menu está aberto e os cartões, com selo e tudo, aparecem por cima dele. Conserte sem corrida de números:\n- o menu continua aberto, e nada aparece por cima dele\n- nenhum `z-index` da página passa de 1\n- os selos continuam por cima das fotos, e os cartões ainda recebem clique",
             editable: ["css"],
             starter: { html: TOPO_HTML, css: TOPO_CSS, js: "" },
             solution: {
@@ -734,7 +693,7 @@ a:hover               /* {{3}} */
                 name: "nada aparece por cima do menu",
                 hint: "Quem precisa subir é o cabeçalho inteiro, porque o menu está preso no grupo dele.",
                 check:
-                  "const m = $('.menu'); const b = box(m); for (let x = b.left + 14; x < b.right - 14; x += 10) for (let y = b.top + 14; y < b.bottom - 14; y += 10) if (!m.contains(document.elementFromPoint(x, y))) return false; return true",
+                  "const m = $('.menu'); const b = box(m); if (b.height < 100) return false; for (let x = b.left + 14; x < b.right - 14; x += 10) for (let y = b.top + 14; y < b.bottom - 14; y += 10) if (!m.contains(document.elementFromPoint(x, y))) return false; return true",
               },
               {
                 name: "nenhum `z-index` passa de 1",
@@ -742,7 +701,8 @@ a:hover               /* {{3}} */
                 check: "return $$('body *').every((e) => !(parseInt(css(e, 'z-index'), 10) > 1))",
               },
               {
-                name: "os selos continuam por cima das fotos",
+                name: "os selos continuam por cima das fotos, ao alcance do clique",
+                hint: "Um `z-index` negativo na vitrine manda os cartões para trás do `body`, e o clique não chega neles.",
                 check:
                   "$('.menu').style.display = 'none'; return $$('.cartao').every((c) => { const s = c.querySelector('.selo'); const b = box(s); const f = box(c.querySelector('.foto')); return b.top >= f.top && b.right <= f.right && document.elementFromPoint(b.left + b.width / 2, b.top + b.height / 2) === s; })",
               },
@@ -758,19 +718,75 @@ a:hover               /* {{3}} */
         },
       ],
     },
-  ],
-  challenge: {
-    id: "cartao-do-cafe",
-    kind: "web",
-    level: "desafio",
-    title: "O cartão que aguenta o nome comprido",
-    prompt:
-      "Esta folha tem seis defeitos, e a aula passou por todos. Antes de mexer, olhe a prévia e diga a causa de cada um. No fim: o texto do botão fica legível, sem `!important`; o selo fica a 12 px do topo e da direita da foto; não sobra faixa entre a foto e a parte clara; o cartão tem no máximo 340 px contando a borda e cabe em 320 px de tela; o nome cresce com a letra da pessoa; e um nome comprido com letra em 200% não corta nem vaza nada.",
-    editable: ["css"],
-    starter: { html: CAFE_HTML, css: CAFE_BASE, js: "" },
-    solution: {
-      html: CAFE_HTML,
-      css: `*,
+    {
+      id: "da-queixa-a-causa",
+      title: "Da queixa à causa",
+      covers: ["fe-css-fundamentos--transbordamento-e-depuracao"],
+      blocks: [
+        {
+          k: "texto",
+          text: "Uma palavra comprida, como um endereço de site, não quebra sozinha e empurra a página para o lado. `overflow-wrap: anywhere` deixa cortá-la quando não houver outro jeito. Para achar quem está vazando, acenda tudo por um instante com `* { outline: 1px solid red }`. Use `outline`, e não `border`, porque ele desenha sem ocupar espaço e não muda o que você quer medir.",
+        },
+        {
+          k: "texto",
+          text: "O resto se lê no DevTools. Na aba Styles, declaração riscada perdeu na cascata ou tem erro de escrita. Declaração esmaecida com um ícone ao lado venceu, mas não faz efeito naquele elemento, e o ícone conta o motivo. A aba Computed responde à pergunta final: que valor ficou e de que regra ele veio.",
+        },
+        {
+          k: "exercicio",
+          exercise: {
+            id: "propriedade-apagada",
+            kind: "quiz",
+            level: "pratica",
+            title: "Apagada, mas sem risco",
+            prompt:
+              "Você quer centralizar o botão do cartão. No DevTools, a linha `justify-content: center` de `.cartao` aparece esmaecida, com um ícone, sem risco. O botão não se mexe. Qual é o próximo passo?",
+            options: [
+              {
+                text: "Pôr `display: flex` ou `display: grid` no `.cartao`",
+                correct: true,
+                feedback:
+                  "A declaração venceu e não tem onde agir: `justify-content` só trabalha num contêiner flexível ou de grade.",
+              },
+              {
+                text: "Aumentar a especificidade do seletor `.cartao`",
+                correct: false,
+                feedback:
+                  "Isso serve para declaração riscada, que perdeu para outra. Esta não tem concorrente.",
+              },
+              {
+                text: "Acrescentar `!important` à linha",
+                correct: false,
+                feedback:
+                  "Ela já venceu a cascata. Com mais força, continuaria sem efeito, e agora com um `!important` para alguém limpar.",
+              },
+              {
+                text: "Limpar o cache, porque o navegador está com a folha antiga",
+                correct: false,
+                feedback:
+                  "Se a folha fosse antiga, a linha nem apareceria no painel. Ela chegou e foi lida.",
+              },
+            ],
+            hints: [
+              "Riscada e esmaecida contam histórias diferentes. Qual das duas fala de concorrência entre regras?",
+            ],
+            explain:
+              "Riscado quer dizer que outra regra ganhou. Esmaecido com ícone quer dizer que a propriedade não combina com o elemento do jeito que ele está. Separar os dois casos evita meia hora mexendo em seletor quando o problema era o `display`.",
+          },
+        },
+        {
+          k: "exercicio",
+          exercise: {
+            id: "cartao-do-cafe",
+            kind: "web",
+            level: "pratica",
+            title: "O cartão que aguenta o nome comprido",
+            prompt:
+              "Esta folha tem seis defeitos. Antes de mexer, olhe a prévia e diga a causa de cada um. No fim:\n- os textos do botão e do selo têm contraste de 4,5 ou mais, sem `!important`\n- o selo fica a 12 px do topo e da direita da foto\n- a foto encosta na parte clara, com pelo menos 8 px entre ela e o nome\n- o cartão tem 340 px contando a borda, e encolhe para caber em 320 px de tela\n- o nome tem 28 px e cresce com a letra da pessoa\n- um nome comprido com letra em 200% não corta nem vaza nada",
+            editable: ["css"],
+            starter: { html: CAFE_HTML, css: CAFE_BASE, js: "" },
+            solution: {
+              html: CAFE_HTML,
+              css: `*,
 *::before,
 *::after {
   box-sizing: border-box;
@@ -838,62 +854,116 @@ body {
   background: #9a3412;
 }
 `,
-      js: "",
+              js: "",
+            },
+            tests: [
+              {
+                name: "os textos do botão e do selo têm contraste de 4,5 ou mais",
+                hint: "Faça o placar: `#loja a` contra `.botao`. Baixe a força de quem vence.",
+                check: "return contrast('.botao') >= 4.5 && contrast('.selo') >= 4.5",
+              },
+              {
+                name: "nenhuma declaração usa `!important`",
+                check:
+                  "return [...document.styleSheets].every((s) => [...s.cssRules].every((r) => !r.cssText.includes('!important')))",
+              },
+              {
+                name: "o selo fica a 12 px do topo e da direita da foto",
+                hint: "`absolute` mede a partir do ancestral posicionado mais próximo. Hoje não há nenhum.",
+                check:
+                  "const f = box('.foto'); const s = box('.selo'); return Math.abs(f.right - s.right - 12) < 1 && Math.abs(s.top - f.top - 12) < 1",
+              },
+              {
+                name: "a foto encosta na parte clara",
+                hint: "A faixa é uma margem que escapou do pai. Qual filho vem primeiro dentro de `.info`?",
+                check:
+                  "return Math.abs(box('.info').top - box('.foto').bottom) < 1 && box('.info h2').top - box('.info').top >= 8",
+              },
+              {
+                name: "340 px com a borda, e cabe em 320 px de tela",
+                hint: "São dois ajustes: a conta da caixa inclui a borda, e a largura vira limite.",
+                check:
+                  "const larga = box('.cartao').width; await width(320); const c = box('.cartao'); return Math.abs(larga - 340) < 1 && c.left >= 0 && c.right <= innerWidth && document.documentElement.scrollWidth <= innerWidth",
+              },
+              {
+                name: "o nome tem 28 px e cresce quando a pessoa aumenta a letra",
+                hint: "Troque a unidade do tamanho do nome por uma que olhe para a raiz.",
+                check:
+                  "const t = () => parseFloat(css('.info h2', 'font-size')); const antes = t(); document.documentElement.style.fontSize = '200%'; return Math.abs(antes - 28) < 0.5 && Math.abs(t() / antes - 2) < 0.05",
+              },
+              {
+                name: "nome comprido com letra em 200% não corta nem vaza",
+                hint: "Procure duas alturas fixas. Depois, dê à palavra comprida permissão para quebrar.",
+                check:
+                  "document.documentElement.style.fontSize = '200%'; $('.info h2').textContent = 'Fazenda Paranapiacabaense da Mantiqueira, lote especial da colheita de inverno, peneira 17'; await width(320); const c = $('.cartao'); const b = $('.botao'); const dentro = [...c.querySelectorAll('.info *')].every((e) => box(e).right <= box('.info').right + 1 && e.scrollWidth <= e.clientWidth + 1); return dentro && b.scrollHeight <= b.clientHeight + 1 && box(b).bottom <= box('.info').bottom && box('.info').bottom <= box(c).bottom && document.documentElement.scrollWidth <= innerWidth",
+              },
+            ],
+            hints: [
+              "Vá de cima para baixo na lista do enunciado. Cada item é uma causa só, e quatro deles se resolvem mudando uma linha.",
+              "`:where(#loja) a`, `position: relative` na `.foto`, e o espaço do topo de `.info` como `padding` em vez de margem do `h2`.",
+              "Apague as duas alturas, troque `width` por `max-width`, some `box-sizing: border-box`, `1.75rem` no `h2` e `overflow-wrap: anywhere` no `.cartao`.",
+            ],
+            explain:
+              "Nenhum conserto brigou com outro, porque cada um atacou a causa: força do seletor, referência da posição, margem que escapa, conta da caixa, unidade e altura presa. Guarde o último teste para o resto da vida. Nome comprido com letra em 200% derruba mais telas do que qualquer celular estranho.",
+          },
+        },
+      ],
     },
-    tests: [
-      {
-        name: "o texto do botão tem contraste de 4,5 ou mais",
-        hint: "Faça o placar: `#loja a` contra `.botao`. Baixe a força de quem vence.",
-        check: "return contrast('.botao') >= 4.5",
-      },
-      {
-        name: "nenhuma declaração usa `!important`",
-        check:
-          "return [...document.styleSheets].every((s) => [...s.cssRules].every((r) => !r.cssText.includes('!important')))",
-      },
-      {
-        name: "o selo fica a 12 px do topo e da direita da foto",
-        hint: "`absolute` mede a partir do ancestral posicionado mais próximo. Hoje não há nenhum.",
-        check:
-          "const f = box('.foto'); const s = box('.selo'); return Math.abs(f.right - s.right - 12) < 1 && Math.abs(s.top - f.top - 12) < 1",
-      },
-      {
-        name: "a foto encosta na parte clara",
-        hint: "A faixa é uma margem que escapou do pai. Qual filho vem primeiro dentro de `.info`?",
-        check:
-          "return Math.abs(box('.info').top - box('.foto').bottom) < 1 && box('.info h2').top - box('.info').top >= 8",
-      },
-      {
-        name: "no máximo 340 px com a borda, e cabe em 320 px de tela",
-        hint: "São dois ajustes: a conta da caixa inclui a borda, e a largura vira limite.",
-        check:
-          "const larga = box('.cartao').width; await width(320); const c = box('.cartao'); return larga <= 340.5 && larga > 300 && c.left >= 0 && c.right <= innerWidth && document.documentElement.scrollWidth <= innerWidth",
-      },
-      {
-        name: "o nome cresce quando a pessoa aumenta a letra",
-        hint: "Troque a unidade do tamanho do nome por uma que olhe para a raiz.",
-        check:
-          "const t = () => parseFloat(css('.info h2', 'font-size')); const antes = t(); document.documentElement.style.fontSize = '200%'; return antes >= 20 && Math.abs(t() / antes - 2) < 0.05",
-      },
-      {
-        name: "nome comprido com letra em 200% não corta nem vaza",
-        hint: "Procure duas alturas fixas. Depois, dê à palavra comprida permissão para quebrar.",
-        check:
-          "document.documentElement.style.fontSize = '200%'; $('.info h2').textContent = 'Fazenda Paranapiacabaense da Mantiqueira, lote especial da colheita de inverno, peneira 17'; await width(320); const c = $('.cartao'); const b = $('.botao'); const dentro = [...c.querySelectorAll('.info *')].every((e) => box(e).right <= box('.info').right + 1 && e.scrollWidth <= e.clientWidth + 1); return dentro && b.scrollHeight <= b.clientHeight + 1 && box(b).bottom <= box('.info').bottom && box('.info').bottom <= box(c).bottom && document.documentElement.scrollWidth <= innerWidth",
-      },
-    ],
+  ],
+  challenge: {
+    id: "quatro-queixas",
+    kind: "achar-linha",
+    level: "desafio",
+    title: "Quatro queixas, quatro linhas",
+    prompt:
+      "Esta folha está no ar e recebeu quatro queixas. O topo, a vitrine e o botão de ajuda ficam dentro de `.pagina`, nessa ordem. Marque a linha que causa cada queixa, uma por queixa, sem culpar linha que o resto da página usa.\n- Dobrei a letra do navegador e nada na página cresceu.\n- Abro o menu do topo e os cartões ficam por cima dele.\n- O botão do café esgotado devia ser cinza e continua marrom.\n- O botão de ajuda devia ficar parado no canto da janela e vai embora com a página.",
+    lang: "css",
+    code: `html {
+  font-size: 16px;
+}
+.pagina {
+  max-width: 64rem;
+  margin-inline: auto;
+  transform: translateZ(0);
+}
+.topo {
+  position: sticky;
+  top: 0;
+  z-index: 0;
+}
+.topo .menu {
+  position: absolute;
+  z-index: 9999;
+}
+.vitrine .cartao a { background: #9a3412; }
+.esgotado { background: #57534e; }
+.cartao {
+  position: relative;
+  min-height: 20rem;
+}
+.cartao .selo {
+  position: absolute;
+  top: 1rem;
+  right: 1rem;
+}
+.ajuda {
+  position: fixed;
+  right: 1rem;
+  bottom: 1rem;
+}`,
+    lines: [2, 7, 12, 18],
     hints: [
-      "Vá de cima para baixo na lista do enunciado. Cada item é uma causa só, e quatro deles se resolvem mudando uma linha.",
-      "`:where(#loja) a`, `position: relative` na `.foto`, e o espaço do topo de `.info` como `padding` em vez de margem do `h2`.",
-      "Apague as duas alturas, troque `width` por `max-width`, some `box-sizing: border-box`, `1.75rem` no `h2` e `overflow-wrap: anywhere` no `.cartao`.",
+      "Cada queixa pertence a uma parte da aula: unidade, empilhamento, cascata e posição. Nenhuma se resolve com um número maior.",
+      "No menu, compare o grupo do topo com o cartão, que é posicionado e vem depois. No botão cinza, faça o placar das duas regras de `background`.",
+      "`fixed` mede a partir da janela, a não ser que um ancestral tenha uma certa propriedade. Procure em `.pagina`.",
     ],
     explain:
-      "Nenhum conserto brigou com outro, porque cada um atacou a causa: força do seletor, referência da posição, margem que escapa, conta da caixa, unidade e altura presa. Guarde o último teste para o resto da vida. Nome comprido com letra em 200% derruba mais telas do que qualquer celular estranho.",
+      "A raiz em 16 px ignora a preferência da pessoa, e todos os `rem` vão atrás. O topo em 0 empata com os cartões posicionados, que vêm depois e ganham, e o 9999 do menu fica preso ali. A regra da vitrine vale 0-2-1 contra 0-1-0 do `.esgotado`, então estar embaixo não ajuda. E o `transform` da `.pagina` tomou o lugar da janela. `position: relative` no cartão até participa da segunda queixa, mas é ele que segura o selo.",
   },
   recap: [
     "A cascata é uma fila de perguntas. A posição no arquivo só decide quando todo o resto empata.",
     "Especificidade tem três colunas: IDs, classes, elementos. Perdeu? Baixe a força do outro.",
-    "`rem` ouve a pessoa, `em` ouve o componente, `ch` mede a linha.",
+    "`rem` ouve a pessoa, `em` ouve o componente, e `ch` limita a linha contando zeros, não letras.",
     "Com `border-box`, a largura escrita é a que aparece. Margens verticais se fundem no fluxo normal, e em Grid e Flexbox não.",
     "Prefira limites (`max-width`, `min-height`) a tamanhos fixos: o texto sempre cresce.",
     "`z-index` só vale dentro do grupo. Para vencer, suba o grupo, não o número.",
