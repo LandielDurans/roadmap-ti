@@ -78,6 +78,29 @@ describe("formas aceitas", () => {
     ]);
   });
 
+  it("bloco de teste com variável usada várias vezes, lambda e try/catch", async () => {
+    const r = await run("class Fila { int n; int entra() { return ++n; } }", {
+      tests: [
+        {
+          name: "junta com texto",
+          expr: '{ Fila f = new Fila(); return f.entra() + " " + f.entra() + " " + f.entra(); }',
+          expect: "1 2 3",
+        },
+        {
+          name: "lambda usa a variável do bloco",
+          expr: "{ Fila f = new Fila(); Supplier<Integer> s = () -> f.entra() + f.entra(); return s.get() + s.get(); }",
+          expect: "10",
+        },
+        {
+          name: "espera a exceção",
+          expr: '{ try { List.of(1).add(2); return "aceitou"; } catch (UnsupportedOperationException e) { return "recusou"; } }',
+          expect: "recusou",
+        },
+      ],
+    });
+    expect(r.tests.map((t) => [t.pass, t.got])).toEqual(Array(3).fill([true, undefined]));
+  });
+
   it("o teste enxerga o que é private na classe Main", async () => {
     const r = await run("public class Main { private static int x = 7; }", {
       tests: [{ name: "x", expr: "x", expect: "7" }],

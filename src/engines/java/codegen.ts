@@ -131,6 +131,10 @@ function ensure(c: ClassSym, key: object, run: (a: Attr) => void): void {
   run(attrOf(c));
   if (c.lib) checkLib(c);
 }
+/** Método que o próprio motor escreveu e já verificou: verificar de novo trocaria as variáveis. */
+export const checked = (m: MethodSym): void => {
+  done.add(m);
+};
 const autoSrc = (k: object): boolean => k instanceof MethodSym && k.auto === "accessor" && !!k.decl;
 
 // =====================================================================================
