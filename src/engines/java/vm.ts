@@ -227,6 +227,14 @@ export class VM {
   readonly fdst: number[] = [];
   sp = -1;
   fuel = 0;
+  /** Hora de devolver a vez à página, conferida quando um método da biblioteca é compilado. */
+  until = Infinity;
+  /** Passos da fatia que sobraram quando ela acabou antes, por tempo. */
+  spare = 0;
+  private loaded = false;
+  /** Chamadas nativas até olhar o relógio: cresce de 1 a 8 enquanto elas forem rápidas. */
+  private natLeft = 1;
+  private natEvery = 1;
   result: Value = null;
   objects = 0;
   cells = 0;
@@ -384,6 +392,8 @@ export class VM {
   run(fuel: number): boolean {
     current = this;
     this.fuel = fuel;
+    this.natEvery = 1;
+    this.natLeft = 1;
     while (this.sp >= 0) {
       try {
         if (!this.loop()) return false;
@@ -1196,7 +1206,11 @@ export class VM {
                   throw REENTER;
                 }
               }
-              callee = (m.code as Code | undefined) ?? codeOf(m);
+              callee = m.code as Code;
+              if (callee === undefined) {
+                callee = codeOf(m);
+                this.loaded = true;
+              }
               dst = C[pc + 1] as number;
               ab = b + (C[pc + 3] as number);
               pc += 4;
@@ -1212,7 +1226,11 @@ export class VM {
                 this.sp = sp;
                 throw this.npe(code, at);
               }
-              callee = (m.code as Code | undefined) ?? codeOf(m);
+              callee = m.code as Code;
+              if (callee === undefined) {
+                callee = codeOf(m);
+                this.loaded = true;
+              }
               pc += 4;
               break;
             }
@@ -1266,10 +1284,25 @@ export class VM {
               v = nat(...S.slice(ab, ab + callee.nregs));
           }
           if (v !== undefined) S[b + dst] = v as Value;
+          // Um passo só pode copiar um array enorme: contar passos não basta para ceder a vez.
+          if (--this.natLeft <= 0) {
+            if (fuel > 1 && performance.now() > this.until) {
+              this.spare = fuel - 1;
+              fuel = 1;
+            } else if (this.natEvery < 8) this.natEvery *= 2;
+            this.natLeft = this.natEvery;
+          }
           continue;
         }
         fat[sp] = at;
         fnext[sp] = pc;
+        if (this.loaded) {
+          this.loaded = false;
+          if (fuel > 1 && performance.now() > this.until) {
+            this.spare = fuel - 1;
+            fuel = 1;
+          }
+        }
         if (--fuel <= 0) {
           // Refaz a chamada na próxima fatia.
           fnext[sp] = at;
@@ -1322,7 +1355,8 @@ export class VM {
       r = found;
       c.vt.set(m.id, r);
     }
-    return (r.code as Code | undefined) ?? codeOf(r);
+    if (r.code === undefined) this.loaded = true;
+    return codeOf(r);
   }
 }
 let epochs = 0;

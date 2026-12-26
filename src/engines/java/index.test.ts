@@ -177,7 +177,7 @@ describe("respostas dos testes", () => {
     });
     expect(r.status).toBe("ok");
     expect(r.tests[0]?.got).toContain("o teste não encaixou no seu código");
-    expect(r.tests[0]?.got).toContain("`som`");
+    expect(r.tests[0]?.got).toMatch(/\bsom\b/);
   });
 
   it("exceção em um teste não impede os outros", async () => {
@@ -338,6 +338,36 @@ describe("nunca trava a página", () => {
     expect(r.status).toBe("tempo-esgotado");
     expect(r.error?.message).toBe("Execução interrompida.");
     expect(beats).toBeLessThan(200);
+  });
+
+  it("cede a vez mesmo quando cada passo é uma cópia enorme", async () => {
+    // Contando só passos, este laço prenderia a página por minutos antes da primeira pausa.
+    const ctl = new AbortController();
+    setTimeout(() => ctl.abort(), 300);
+    const r = await run(
+      main(
+        "int[] a = new int[20_000_000]; int[] b = new int[20_000_000]; while (true) { System.arraycopy(a, 0, b, 0, a.length); }",
+      ),
+      { signal: ctl.signal },
+    );
+    expect(r.error?.message).toBe("Execução interrompida.");
+  }, 20_000);
+
+  it("sinal já cancelado não roda nada", async () => {
+    const r = await run(main('System.out.println("oi");'), { signal: AbortSignal.abort() });
+    expect(r.status).toBe("tempo-esgotado");
+    expect(r.stdout).toBe("");
+  });
+
+  it("o recebido vai sem crases, porque a tela o mostra como texto puro", async () => {
+    const r = await run("static int f(int x) {\n    return x / 0;\n}", {
+      tests: [
+        { name: "tipo", expr: 'f("a")', expect: "1" },
+        { name: "exceção", expr: "f(1)", expect: "1" },
+      ],
+    });
+    expect(r.tests.map((t) => t.pass)).toEqual([false, false]);
+    for (const t of r.tests) expect(t.got).not.toContain("`");
   });
 
   it("recursão sem fim é StackOverflowError, como na JVM", async () => {

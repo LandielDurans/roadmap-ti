@@ -179,13 +179,16 @@ function testMethod(p: Program, expr: string): MethodSym {
 const pause = (): Promise<void> => new Promise((done) => setTimeout(done, 0));
 /** Roda em fatias, devolvendo a vez à página entre elas. */
 async function drive(vm: VM, signal?: AbortSignal): Promise<void> {
+  if (signal?.aborted) throw new Aborted();
   const start = performance.now();
   let fuel = MAX_FUEL;
   for (;;) {
     const t0 = performance.now();
+    vm.until = t0 + SLICE_MS;
     do {
       if (vm.run(SLICE)) return;
-      fuel -= SLICE;
+      fuel -= SLICE - vm.spare;
+      vm.spare = 0;
       if (fuel <= 0) throw new LimitSignal("passos");
     } while (performance.now() - t0 < SLICE_MS);
     if (performance.now() - start > MAX_MS) throw new LimitSignal("passos");
@@ -313,9 +316,14 @@ const NO_MAIN: RunError[] = [
   },
 ];
 async function go(req: RunRequest): Promise<RunResult> {
-  init();
+  if (!ready) {
+    // Só na primeira vez: a vez volta à página entre montar a biblioteca e compilar.
+    init();
+    await pause();
+  }
   const p = compile(req.code, req.setup);
   const start = launcher(p);
+  await pause();
   const warned = (extra: RunError[] = []): Pick<RunResult, "warnings"> => {
     const all = [...extra, ...p.warnings];
     return all.length > 0 ? { warnings: all } : {};
@@ -343,6 +351,7 @@ async function go(req: RunRequest): Promise<RunResult> {
   let mainOut: string | null = null;
   let exprOut = "";
   for (const t of req.tests) {
+    if (tests.length > 0) await pause();
     if (status === "tempo-esgotado") {
       tests.push({
         name: t.name,
@@ -375,7 +384,7 @@ async function go(req: RunRequest): Promise<RunResult> {
       const why = e.error.message
         .replace(/^Linha \d+: /, "")
         .replace(/ Há mais \d+ erros? depois deste.*$/, "");
-      tests.push(fail(t, `o teste não encaixou no seu código: ${why}`));
+      tests.push(fail(t, plain(`o teste não encaixou no seu código: ${why}`)));
       continue;
     }
     const r = await execute(m, [], t.stdin ?? req.stdin ?? "", false, req.signal);
@@ -384,7 +393,7 @@ async function go(req: RunRequest): Promise<RunResult> {
       const got = r.value ?? "null";
       tests.push(got === t.expect ? { name: t.name, pass: true } : fail(t, got));
     } else {
-      tests.push(fail(t, r.error?.message ?? ""));
+      tests.push(fail(t, plain(r.error?.message ?? "")));
       if (status === "ok") {
         status = r.status;
         error = r.error;
@@ -397,6 +406,8 @@ const expected = (t: CodeTest): Partial<TestOutcome> => {
   const e = t.stdout ?? t.expect;
   return { ...(e === undefined ? {} : { expected: e }), ...(t.hint ? { hint: t.hint } : {}) };
 };
+/** A tela mostra o recebido como texto puro: ali as crases apareceriam. */
+const plain = (s: string): string => s.replaceAll("`", "");
 const fail = (t: CodeTest, got: string): TestOutcome => ({
   name: t.name,
   pass: false,
