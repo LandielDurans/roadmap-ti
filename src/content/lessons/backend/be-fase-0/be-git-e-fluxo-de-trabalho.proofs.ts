@@ -96,8 +96,32 @@ export const proofs: LessonProofs = {
           'git commit -m "docs: ramal novo do suporte"',
         ],
       },
+      // Títulos curtos, e um que começa pela palavra ajuste e diz o que ajustou.
+      {
+        answer: [
+          "echo .env > .gitignore",
+          "git add .gitignore",
+          "git commit -m 'Ignora o .env'",
+          "git add LEIAME.txt",
+          "git commit -m 'Troca o ramal'",
+          "git add frete.sh",
+          "git commit -m 'Ajuste do frete grátis: inclui pedidos de 150'",
+        ],
+      },
     ],
     reject: [
+      {
+        why: "título com verbo, e ainda sem dizer o quê",
+        answer: [
+          "echo .env > .gitignore",
+          "git add .gitignore",
+          "git commit -m 'Ignora o .env'",
+          "git add LEIAME.txt",
+          "git commit -m 'Troca o ramal'",
+          "git add frete.sh",
+          "git commit -m 'arrumei umas coisas'",
+        ],
+      },
       {
         why: "um commit só, com a senha dentro",
         answer: ["git add .", 'git commit -m "corrige o frete e o ramal"'],
