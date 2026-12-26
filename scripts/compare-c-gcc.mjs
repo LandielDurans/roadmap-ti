@@ -180,7 +180,7 @@ async function programs(filter) {
   if (!filter.length)
     writeFileSync(
       out,
-      `${JSON.stringify(Object.fromEntries(names.map((n) => [n, judged[n]])), null, 1)}\n`,
+      `${JSON.stringify(Object.fromEntries(names.map((n) => [n, judged[n]])), null, 2)}\n`,
     );
   return bad;
 }
