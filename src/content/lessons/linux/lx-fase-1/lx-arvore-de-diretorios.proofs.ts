@@ -7,7 +7,55 @@ const FATOS = [
   "echo programa=/opt/coletor/bin/coletor >> ~/ficha.txt",
 ];
 
+/** As três linhas do mapa, com o que mudar em cada prova. */
+const mapa = (config: string, log: string, dados: string) => [
+  `printf 'config=${config}\\nlog=${log}\\ndados=${dados}\\n' > ~/mapa.txt`,
+];
+const CONFIG = "/etc/loja/loja.conf";
+const ERROS = "/var/log/loja/erro.log";
+const PEDIDOS = "/var/lib/loja";
+
 export const proofs: LessonProofs = {
+  "em-que-arquivo": {
+    accept: [
+      { answer: mapa(CONFIG, ERROS, `${PEDIDOS}/`) },
+      {
+        answer: [
+          `echo dados=${PEDIDOS} > mapa.txt`,
+          `echo log=${ERROS} >> mapa.txt`,
+          `echo config=${CONFIG} >> mapa.txt`,
+        ],
+      },
+    ],
+    reject: [
+      {
+        why: "aponta o exemplo que vem com o pacote",
+        answer: mapa("/usr/share/doc/loja/loja.conf", ERROS, PEDIDOS),
+      },
+      {
+        why: "aponta a cópia antiga, que o serviço não lê",
+        answer: mapa("/var/backups/loja.conf", ERROS, PEDIDOS),
+      },
+      {
+        why: "anota o registro de visitas no lugar do de erros",
+        answer: mapa(CONFIG, "/var/log/loja/acesso.log", PEDIDOS),
+      },
+      {
+        why: "confunde o cache com os dados",
+        answer: mapa(CONFIG, ERROS, "/var/cache/loja"),
+      },
+      { why: "confunde o site com os dados", answer: mapa(CONFIG, ERROS, "/srv/loja") },
+      {
+        why: "anota o arquivo, e o pedido é a pasta",
+        answer: mapa(CONFIG, ERROS, `${PEDIDOS}/pedidos.db`),
+      },
+      {
+        why: "caminho relativo, que só vale de um lugar",
+        answer: mapa("loja.conf", ERROS, PEDIDOS),
+      },
+      { why: "falta uma das três linhas", answer: [`echo config=${CONFIG} > ~/mapa.txt`] },
+    ],
+  },
   "o-script-na-pasta-dos-pacotes": {
     accept: [
       { answer: ["cd /usr/bin", "sudo mv etiqueta ../local/bin"] },
