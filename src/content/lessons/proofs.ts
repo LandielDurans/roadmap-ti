@@ -12,7 +12,9 @@ export interface ProofAnswer {
   swap?: readonly (readonly [from: string, to: string])[];
   /**
    * A resposta inteira, quando trocar pedaços não basta: código, texto, comandos (`terminal`),
-   * arquivos (`web`; os que faltam vêm do gabarito) ou valor de cada peça (`circuito`).
+   * arquivos (`web`; os que faltam vêm do gabarito), valor de cada peça (`circuito`), uma resposta
+   * por lacuna (`lacunas`), o que se digita (`prever`, `numero`) ou os números das linhas, como
+   * texto (`achar-linha`).
    */
   answer?: string | readonly string[] | Partial<WebFiles> | Readonly<Record<string, number>>;
 }

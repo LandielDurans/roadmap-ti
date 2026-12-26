@@ -5,16 +5,34 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e
 
 ## [Não lançado]
 
+## [2.2.0] - 2026-12-26
+
+Mais 42 aulas completas, que levam o total a 81 tópicos e 733 exercícios, e uma trilha em que se vê de onde
+cada tópico vem e para onde ele leva.
+
 ### Adicionado
 
+- Aulas completas em 42 tópicos: Back-end fases 0 e 1 (Java, menos Git), Cibersegurança fases 0 a 2 e Linux
+  fases 0 a 2. São 393 exercícios novos corrigidos pelo site.
 - Trilha interativa na aba Trilhas: as fases lado a lado, um fio contínuo por trilha, o caminho de
   pré-requisitos aceso ao escolher um tópico e um painel para marcar o andamento e abrir a aula
   ([ADR 0012](docs/adr/0012-trilha-interativa.md)).
+- Exercício de texto livre diz o que não achou e deixa a pessoa confirmar que o texto já faz aquilo.
+- Provas automáticas também para lacunas, previsão, número e revisão de código.
+
+### Alterado
+
+- Motor Java: escolhe a sobrecarga e resolve genéricos como o `javac` 21, recusa o que ele recusa e explica
+  melhor a exceção.
+- Terminal simulado: `sudoedit`, `dpkg -S`, conta vencida no SSH, bits especiais do `chmod`, `StateDirectory=`,
+  `\r` em expressão regular, aspas em `${x+…}` e perfil em `bash -l` seguem o sistema real.
+- No celular, diagrama largo vira lista, e título longo não cobre mais o botão de copiar.
 
 ### Corrigido
 
 - Em Projetos, abrir um tópico a partir de um projeto deixava a janela aberta e invisível, e a página parava
   de responder.
+- No terminal, uma porta declarada sem processo travava a página.
 
 ## [2.1.0] - 2026-12-26
 

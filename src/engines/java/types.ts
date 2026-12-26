@@ -931,6 +931,12 @@ export interface InferFail {
   eq: Type[];
   lo: Type[];
   up: Type[];
+  /**
+   * Falha que não depende do que ainda falta saber: o `javac` também para aqui, antes de olhar o
+   * tipo esperado. `inferred` é o tipo inventado que não pôde ser igual ao outro.
+   */
+  sure?: boolean;
+  inferred?: Type;
 }
 export class ICtx {
   vars: IVar[] = [];
@@ -992,6 +998,138 @@ export class ICtx {
     if (v.inst) return true;
     return v.eq.some(isProper) || v.lo.some(isProper);
   }
+  // ---------- Variáveis em círculo ----------
+  /** Variáveis ainda sem tipo que `v` cita nos limites, direta ou indiretamente. */
+  private reach(v: IVar): Set<IVar> {
+    const seen = new Set<IVar>();
+    const walk = (x: IVar): void => {
+      for (const b of [...x.eq, ...x.lo, ...x.up])
+        anyType(b, (y) => {
+          const w = deref(y);
+          if (w.tag === "ivar" && !seen.has(w)) {
+            seen.add(w);
+            walk(w);
+          }
+          return false;
+        });
+    };
+    walk(v);
+    return seen;
+  }
+  /** As que dependem de `v` e de quem `v` depende: só dá para resolver todas juntas. */
+  private ring(v: IVar): IVar[] {
+    const out = this.reach(v);
+    const all = this.vars.filter((x) => x === v || (out.has(x) && this.reach(x).has(v)));
+    // `a` abaixo de `b` e `b` abaixo de `a`: um tipo inventado seria limite dele mesmo.
+    const loop = all.some((a) => a.up.some((b) => b.tag === "ivar" && b.up.includes(a)));
+    return loop ? [v] : all;
+  }
+  /**
+   * Resolve o círculo como o `javac` (`Infer.GraphSolver`): primeiro pelos limites conhecidos e, se
+   * não fecha, inventa um tipo para cada variável limitada por outra do círculo. Tipos inventados
+   * são sempre diferentes, então duas variáveis que precisam ser iguais fazem a chamada falhar.
+   */
+  private resolveRing(ring: readonly IVar[]): boolean {
+    for (const v of ring)
+      for (const b of [...v.eq, ...v.lo, ...v.up])
+        anyType(b, (x) => {
+          if (x.tag === "ivar" && !x.inst && !x.busy && !ring.includes(x)) x.ctx.resolve(x);
+          return false;
+        });
+    const before = this.fail;
+    const back = this.save();
+    if (this.byBounds(ring)) return true;
+    back();
+    this.fail = before;
+    return this.byInvention(ring);
+  }
+  /** O que os limites de `v` decidem: igualdade, depois os de baixo, depois os de cima. */
+  private pick(v: IVar, steps: 1 | 2 | 3): Type | undefined {
+    const known = (ts: Type[]): Type[] =>
+      ts.filter((t) => t.tag !== "null" && isProper(t)).map(applyInst);
+    const eq = known(v.eq)[0];
+    if (eq || steps === 1) return eq;
+    const lo = known(v.lo);
+    if (lo.length > 0) return lub(lo);
+    if (steps === 2) return undefined;
+    if (v.thrown) return core().RuntimeException.type;
+    const up = known(v.up);
+    if (up.length > 0) return glb(up);
+    return isObject(v.tv.upper) ? core().Object.type : undefined;
+  }
+  private byBounds(ring: readonly IVar[]): boolean {
+    for (;;) {
+      const rest = ring.filter((v) => !v.inst);
+      if (rest.length === 0) return true;
+      let done: [IVar, Type][] = [];
+      for (const steps of [1, 2, 3] as const) {
+        done = rest.flatMap((v): [IVar, Type][] => {
+          const t = this.pick(v, steps);
+          return t ? [[v, t]] : [];
+        });
+        if (done.length > 0) break;
+      }
+      if (done.length === 0) return false;
+      for (const [v, t] of done) v.inst = t;
+      if (!done.every(([v]) => !this.clash(v) && this.checkInst(v))) return false;
+    }
+  }
+  private byInvention(ring: readonly IVar[]): boolean {
+    const cites = (t: Type): boolean =>
+      anyType(t, (x) => x.tag === "ivar" && ring.includes(deref(x) as IVar));
+    const made: [IVar, TVar][] = [];
+    const known: [IVar, Type][] = [];
+    for (const v of ring)
+      if (v.up.some(cites)) made.push([v, new TVar(v.tv.name)]);
+      else known.push([v, v.up.length > 0 ? glb(v.up.map(applyInst)) : core().Object.type]);
+    for (const [v, t] of [...made, ...known]) v.inst = t;
+    // Em dois passos: para simplificar o limite de um, é preciso conhecer o dos outros.
+    for (const [v, t] of made) {
+      const parts = v.up.map(applyInst);
+      t.upper = parts.length > 1 ? { tag: "inter", parts } : (parts[0] as Type);
+    }
+    for (const [v, t] of made) t.upper = glb(v.up.map(applyInst));
+    for (const [v, t] of made)
+      for (const e of v.eq)
+        if (made.some(([w, o]) => w !== v && o === deref(e))) {
+          this.failInst(v, "eq", "eq");
+          if (this.fail) Object.assign(this.fail, { sure: true, inferred: t, eq: [e] });
+          return false;
+        }
+    return ring.every((v) => !this.clash(v) && this.checkInst(v));
+  }
+  /** Nenhum tipo cabe em dois limites que são classes sem parentesco, como `Integer` e `String`. */
+  private clash(v: IVar): boolean {
+    const top = glb(v.up.filter(isProper).map(applyInst));
+    if (top.tag !== "inter") return false;
+    const classes = top.parts.filter((p) =>
+      p.tag === "tvar" ? !p.lower : p.tag === "class" && !p.sym.isInterface,
+    );
+    if (classes.length < 2) return false;
+    this.failInst(v, "up", "up");
+    if (this.fail) this.fail.sure = true;
+    return true;
+  }
+  private checkInst(v: IVar): boolean {
+    const c = v.inst as Type;
+    const { eq, lo, up } = v;
+    for (const e of eq) if (!isSame(c, e)) return this.failInst(v, "eq", "eq");
+    for (const l of lo) if (!isSubtype(l, c)) return this.failInst(v, "eq", "lo");
+    for (const u of up) if (!isSubtypeUnchecked(c, u)) return this.failInst(v, "up", "lo");
+    return true;
+  }
+  /**
+   * O `javac` resolve cada chamada genérica sozinha antes de olhar em volta. Devolve o que falha aí
+   * com certeza: o resto pode ser só limite deste motor, e fica para depois.
+   */
+  deadEnd(): InferFail | undefined {
+    const doubt = (v: IVar): boolean =>
+      !this.hasProperBound(v) && (v.up.length > 1 || v.up.some((b) => !isProper(b)));
+    if (this.fail || !this.vars.some(doubt)) return undefined;
+    for (const v of this.vars) if (!this.resolve(v)) break;
+    const f = this.fail as InferFail | undefined;
+    return f?.sure ? f : undefined;
+  }
   resolve(v: IVar): boolean {
     if (v.inst) return true;
     if (v.busy) return true;
@@ -1018,6 +1156,8 @@ export class ICtx {
         if (lo.length > 0) c = lub(lo.map(applyInst));
       }
       if (!c || c.tag === "null") {
+        const ring = this.ring(v);
+        if (ring.length > 1) return this.resolveRing(ring);
         for (const b of v.up)
           anyType(b, (x) => {
             if (x.tag === "ivar" && !x.inst && !x.busy) x.ctx.resolve(x);
@@ -1034,13 +1174,9 @@ export class ICtx {
           else c = core().Object.type;
         }
       }
-      c = applyInst(c);
-      v.inst = c;
-      const { eq, lo, up } = v;
-      for (const e of eq) if (!isSame(c, e)) return this.failInst(v, "eq", "eq");
-      for (const l of lo) if (!isSubtype(l, c)) return this.failInst(v, "eq", "lo");
-      for (const u of up) if (!isSubtypeUnchecked(c, u)) return this.failInst(v, "up", "lo");
-      return true;
+      if (v.eq.length + v.lo.length === 0 && this.clash(v)) return false;
+      v.inst = applyInst(c);
+      return this.checkInst(v);
     } finally {
       v.busy = false;
     }
@@ -1154,7 +1290,9 @@ export class Printer {
       for (let i = 0; i < this.tvs.length; i++) {
         const v = this.tvs[i] as TVar;
         const up = v.upper.tag === "inter" ? v.upper.parts : [v.upper];
-        lines.push(`    ${tvName(v)} extends ${this.list(up)} declared in ${v.owner}`);
+        lines.push(
+          `    ${tvName(v)} extends ${this.list(up)}${v.owner && ` declared in ${v.owner}`}`,
+        );
       }
       const names = this.tvs.map(tvName).join(",");
       out += `\n  where ${names} ${this.tvs.length > 1 ? "are type-variables" : "is a type-variable"}:\n${lines.join("\n")}`;

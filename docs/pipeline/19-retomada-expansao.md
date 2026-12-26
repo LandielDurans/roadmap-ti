@@ -4,28 +4,20 @@ situacao: rascunho
 
 # Retomada: aulas que faltam, trilha e 14 roadmaps novos
 
-Parado em 2026-12-26 por limite de uso. A 2.1.0 está em `main` e em `develop`. Nada do que segue foi enviado ao GitHub; cada branch tem a própria worktree.
+A rodada 1 fechou em 2026-12-26 e saiu na 2.2.0: 81 aulas, 733 exercícios e a trilha interativa. O trabalho segue em duas frentes que não se misturam: as aulas dos seis roadmaps atuais e a base com os 14 roadmaps novos.
 
 | Branch | Estado | Próximo passo |
 |---|---|---|
-| `feature/aulas-rodada-1` | Texto livre com confirmação, guia com armadilhas, `integrar-aulas.sh` | Recebe os lotes abaixo |
-| `feature/trilha-interativa` | Pronta; lint, tipos e 2.610 testes passam depois do merge da 2.1.0 | Auditoria (interrompida), build e e2e, PR para `develop` |
-| `feature/aulas-lx-fase-0` | 4 aulas, auditadas e corrigidas | Integrar depois do terminal |
-| `feature/aulas-lx-fase-1` | 6 aulas auditadas; correção pela metade | O autor perdeu edições ao restaurar a pasta; o script para reaplicar foi guardado |
-| `feature/aulas-cs-fase-0` | 4 aulas auditadas; correção quase no fim | Conferir achado por achado e rodar o portão |
-| `feature/aulas-cs-fase-1` | 6 aulas auditadas; correção quase no fim | Idem |
-| `feature/aulas-be-fase-0` e `be-fase-1` | 5 e 6 aulas escritas | Auditoria (interrompida) |
-| `feature/aulas-lx-fase-2` e `cs-fase-2` | 6 e 6 aulas escritas | Portão do lote e auditoria |
-| `feature/terminal-ajustes` | Commit `wip`, não conferido | Rodar as provas de todas as aulas; terminar a lista |
-| `feature/areas-sob-demanda` | Fatias 0 a 2 e parte da 3 e da 4, último commit `wip`; ver `18-base-20-areas.md` nela | Conferir, juntar a trilha, parte visual da fatia 1, fatias 5 a 7 |
+| `feature/terminal-ajustes` | Serviços do systemd em refatoração; um teste falha | Terminar antes de Linux fase 3 |
+| `feature/terminal-git` | Comando `git` no terminal: objetos, índice, branches, histórico, stash e merge | Faltam rebase, cherry-pick, revert e remotos; conferir contra o Git real e auditar |
+| `feature/aulas-be-git` | Aula de Git, separada; ainda usa um `git` por script | Trocar pelo comando, rodar as provas e juntar |
+| `feature/areas-sob-demanda` | Base para 20 áreas | Frente dos roadmaps novos |
 
-## Ordem
+## Ordem das aulas que faltam
 
-1. Terminal, porque três aulas de Linux dependem dele. Depois, `git` como parte do terminal: a aula `be-git-e-fluxo-de-trabalho` usa um script no lugar.
-2. Fechar os oito lotes (43 aulas), integrar com `scripts/integrar-aulas.sh`, trilha junto, PR para `develop`, versão 2.2.0 em `main`.
-3. Base para 20 áreas.
-4. As outras 328 aulas dos roadmaps atuais.
-5. Os 14 roadmaps novos, uma branch para cada, com merge em `develop` e depois em `main`. Primeiros: Engenharia de IA e Prompts e engenharia de contexto.
+São 329, com a de Git. Três fases por rodada, das iniciais para as avançadas, com uma versão publicada ao fim de cada uma. Rodada 2: IA fase 0, Hardware fase 0 e Front-end fase 2.
+
+Cada lote passa por autor, auditor que não escreveu, correção e conferência final de quem não corrigiu. A conferência final não é formalidade: nas duas últimas fases da rodada 1 ela achou três defeitos graves criados pela própria correção.
 
 ## Medido nesta rodada
 

@@ -3,7 +3,27 @@ import type { LessonLoaders } from "@/domain/lesson";
 
 /** Aulas de cada fase, baixadas juntas. */
 export const LOADERS: LessonLoaders = {
+  "lx-fase-0": () => import("./lx-fase-0"),
   "lx-fase-1": () => import("./lx-fase-1"),
+  "lx-fase-2": () => import("./lx-fase-2"),
 };
 /** Tópicos que já têm aula. */
-export const TOPICS: readonly string[] = ["lx-permissoes"];
+export const TOPICS: readonly string[] = [
+  "lx-ajuda-e-metodo",
+  "lx-instalacao-e-laboratorio",
+  "lx-o-que-e-linux",
+  "lx-terminal-e-shell",
+  "lx-arquivos-e-links",
+  "lx-arvore-de-diretorios",
+  "lx-editor-de-texto",
+  "lx-permissoes",
+  "lx-permissoes-especiais-e-acl",
+  "lx-root-e-sudo",
+  "lx-usuarios-e-grupos",
+  "lx-ambiente-do-shell",
+  "lx-busca-e-regex",
+  "lx-fluxos-pipes-e-filtros",
+  "lx-scripts-robustos",
+  "lx-sed-awk-e-jq",
+  "lx-shell-script",
+];

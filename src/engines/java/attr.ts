@@ -33,13 +33,14 @@ import {
   type Arg,
   type Cand,
   Infer,
+  type LambdaView,
   overrides,
   type Prep,
   plural,
   Resolver,
   sameParams,
 } from "./resolve";
-import { type Log, Unsupported } from "./source";
+import { Log, Unsupported } from "./source";
 import {
   applyInst,
   arrayT,
@@ -115,6 +116,11 @@ export interface CaptureRef {
   pos: number;
   inner: boolean;
 }
+interface MRefQual {
+  type: Type;
+  isType: boolean;
+  isSuper: boolean;
+}
 type Qual =
   | { t: "expr"; type: Type }
   | { t: "type"; type: Type }
@@ -140,6 +146,13 @@ const strip = (e: Expr): Expr => {
   while (x.k === "Paren") x = x.e;
   return x;
 };
+
+/** Do mais escondido ao mais aberto. */
+const level = (f: number): number =>
+  f & F.PUBLIC ? 3 : f & F.PROTECTED ? 2 : f & F.PRIVATE ? 0 : 1;
+/** O acesso de uma declaração, com a palavra que o `javac` usa. */
+const accessName = (f: number): string =>
+  f & F.PUBLIC ? "public" : f & F.PROTECTED ? "protected" : "package";
 
 export class Attr {
   readonly res: Resolver;
@@ -280,6 +293,14 @@ export class Attr {
       }
     this.bounds(d.ret, env);
     if (!m.auto) this.checkOverride(c, m, env);
+    if (!m.auto && c.kind === "record" && !(m.flags & F.PUBLIC) && m.params.length === 0)
+      if (c.comps.some((f) => f.name === m.name))
+        this.err(
+          env,
+          d.pos,
+          `invalid accessor method in record ${c.name}\n  (accessor method must be public)`,
+          `\`${m.name}()\` é o método de leitura do componente \`${m.name}\`, e num record ele é sempre \`public\`. Escreva \`public\` na frente.`,
+        );
     this.checkBody(m, d, env);
     this.annotations(d.mods, env);
     if (m.isCtor && d.body) this.checkCtorStart(m, d, env);
@@ -317,11 +338,13 @@ export class Attr {
     const call = first?.k === "ExprStmt" && first.e.k === "Call" ? first.e : null;
     if (call && !call.obj && (call.name === "this" || call.name === "super")) return;
     const c = m.owner;
-    if (c.kind === "record" && !d.compact && !m.auto) {
+    if (c.kind === "record" && !m.auto) {
       const canon =
-        m.params.length === c.comps.length &&
-        m.params.every((p, i) => eqT(p, (c.comps[i] as VarSym).type));
-      if (!canon)
+        d.compact ||
+        (m.params.length === c.comps.length &&
+          m.params.every((p, i) => eqT(p, (c.comps[i] as VarSym).type)));
+      if (canon) this.checkCanonical(m, d, env);
+      else
         this.err(
           env,
           d.pos,
@@ -332,6 +355,37 @@ export class Attr {
       return;
     }
     if (c.kind === "class") this.implicitSuper(c, env, (d.body as Block).pos);
+  }
+  /** O construtor principal do record, escrito pela pessoa, tem regras próprias (JLS 8.10.4). */
+  private checkCanonical(m: MethodSym, d: MethodDecl, env: Env): void {
+    const c = m.owner;
+    const bad = (why: string, pt: string): void =>
+      this.err(env, d.pos, `invalid canonical constructor in record ${c.name}\n  (${why})`, pt);
+    if (level(m.flags) < level(c.flags)) {
+      const was = accessName(c.flags);
+      bad(
+        `attempting to assign stronger access privileges; was ${was}`,
+        c.outer?.isInterface
+          ? `tudo que fica dentro de uma interface é \`public\`, inclusive o record \`${c.name}\`, e o construtor principal não pode ser mais escondido que ele. Escreva \`public ${c.name}\`.`
+          : `o construtor principal não pode ser mais escondido que o record: \`${c.name}\` é \`${was}\`${was === "package" ? ", ou seja, visível no pacote, então tire a palavra de acesso do construtor" : `, então escreva \`${was} ${c.name}\``}.`,
+      );
+    }
+    if (d.tparams.length > 0)
+      bad(
+        "canonical constructor must not declare type variables",
+        "o construtor principal de um record não declara tipos genéricos próprios: use os do record.",
+      );
+    if (d.compact) return;
+    if (d.params.some((p, i) => p.name !== c.comps[i]?.name))
+      bad(
+        "invalid parameter names in canonical constructor",
+        `o construtor principal precisa usar os mesmos nomes dos componentes, na mesma ordem: ${c.comps.map((f) => `\`${f.name}\``).join(", ")}.`,
+      );
+    if (d.throws.length > 0)
+      bad(
+        "throws clause not allowed for canonical constructor",
+        "o construtor principal de um record não pode ter `throws`. Lance uma exceção não verificada, como `IllegalArgumentException`.",
+      );
   }
   private implicitSuper(c: ClassSym, env: Env, pos: number): void {
     const sup = c.sup;
@@ -591,9 +645,8 @@ export class Attr {
       );
       return true;
     }
-    const level = (f: number) => (f & F.PUBLIC ? 3 : f & F.PROTECTED ? 2 : f & F.PRIVATE ? 0 : 1);
     if (level(m.flags) < level(o.flags)) {
-      const was = o.flags & F.PUBLIC ? "public" : o.flags & F.PROTECTED ? "protected" : "package";
+      const was = accessName(o.flags);
       fail(
         d.pos,
         `attempting to assign weaker access privileges; was ${was}`,
@@ -1207,6 +1260,7 @@ export class Attr {
     c.lib = env.src.isLib;
     env.scope.classes ??= new Map();
     env.scope.classes.set(d.name, c);
+    if (this.quiet) return;
     this.sealedSubs([c]);
     this.locals.push(c);
     if (c.sup) this.usesLocal(c.sup.sym, classEnv(c).scope.fn);
@@ -3210,6 +3264,7 @@ export class Attr {
     return prep;
   }
   anon(e: NewE, env: Env, t: ClassT, args: Arg[]): Arg {
+    if (this.quiet) return this.errArg(e, t);
     const d = e.body as ClassDecl;
     const c = declare(d, env.cls, env.unit, env.cls.pkg, {
       env,
@@ -3266,6 +3321,52 @@ export class Attr {
   readonly superOf = new Map<MethodSym, MethodSym>();
 
   // ---------- Lambda ----------
+  /** Examinando uma lambda só para escolher o método: nada do que acontece ali fica. */
+  private quiet = false;
+  private readonly views = new WeakMap<Lambda, LambdaView>();
+  /**
+   * Lambda com os tipos escritos (ou sem parâmetros) vista antes de existir um tipo esperado. O que
+   * ela devolve separa, por exemplo, `f(Runnable)` de `f(Supplier<T>)`. Erros do corpo são
+   * relatados depois, quando ele é verificado de verdade.
+   */
+  view(e: Lambda, env: Env): LambdaView {
+    const known = this.views.get(e);
+    if (known) return known;
+    const { log, quiet, lastEnv } = this;
+    const { unit } = env;
+    const unitLog = unit.log;
+    const sizes = [this.captures.length, this.locals.length, this.localUses.length] as const;
+    const names = new Map(this.innerCount);
+    const out: LambdaView = { params: [], rets: [] };
+    this.quiet = true;
+    this.log = new Log();
+    unit.log = this.log;
+    try {
+      out.params = this.lambdaParamTypes(e, env);
+      const lenv = this.lambdaEnv(e, env, out.params);
+      if (e.body.k !== "Block") out.rets.push(this.prep(e.body, lenv));
+      else {
+        lenv.ret = {
+          type: ERR,
+          lambda: e,
+          onReturn: (r, renv) => {
+            if (r.e) out.rets.push(this.prep(r.e, renv));
+          },
+        };
+        this.stmts(e.body.body, lenv);
+      }
+    } finally {
+      this.log = log;
+      unit.log = unitLog;
+      this.quiet = quiet;
+      this.lastEnv = lastEnv;
+      [this.captures.length, this.locals.length, this.localUses.length] = sizes;
+      this.innerCount.clear();
+      for (const [k, n] of names) this.innerCount.set(k, n);
+    }
+    this.views.set(e, out);
+    return out;
+  }
   lambdaParamTypes(e: Lambda, env: Env): Type[] {
     return e.params.map((p) => {
       const t = p.tn ? resolveType(p.tn, env) : ERR;
@@ -3273,9 +3374,9 @@ export class Attr {
       return t;
     });
   }
-  lambdaBody(e: Lambda, env: Env, ptypes: readonly Type[], ret: Type, ctx: Infer): void {
+  private lambdaEnv(e: Lambda, env: Env, ptypes: readonly Type[]): Env {
     const fn: Fn = { parent: env.scope.fn, lambda: e };
-    e.caps ??= new Set();
+    e.caps = new Set();
     const lenv: Env = {
       ...env,
       scope: new Scope(env.scope, fn),
@@ -3296,6 +3397,10 @@ export class Attr {
       this.declareVar(v, lenv, p.pos);
       return v;
     });
+    return lenv;
+  }
+  lambdaBody(e: Lambda, env: Env, ptypes: readonly Type[], ret: Type, ctx: Infer): void {
+    const lenv = this.lambdaEnv(e, env, ptypes);
     const isVoid = ret === VOID;
     if (e.body.k !== "Block") {
       if (isVoid) this.expr(e.body, lenv);
@@ -3355,12 +3460,18 @@ export class Attr {
   }
 
   // ---------- Referência a método ----------
-  private readonly quals = new WeakMap<MRef, { type: Type; isType: boolean; isSuper: boolean }>();
-  mrefQualifier(e: MRef, env: Env): { type: Type; isType: boolean; isSuper: boolean } {
-    const known = this.quals.get(e);
+  /** Por ambiente: a mesma referência pode ser vista na escolha do método e depois para valer. */
+  private readonly quals = new WeakMap<MRef, Map<Env, MRefQual>>();
+  mrefQualifier(e: MRef, env: Env): MRefQual {
+    let byEnv = this.quals.get(e);
+    if (!byEnv) {
+      byEnv = new Map();
+      this.quals.set(e, byEnv);
+    }
+    const known = byEnv.get(env);
     if (known) return known;
     e.env = env;
-    let r: { type: Type; isType: boolean; isSuper: boolean };
+    let r: MRefQual;
     if (e.tn) r = { type: resolveType(e.tn, env), isType: true, isSuper: false };
     else {
       const q = this.qual(e.obj as Expr, env);
@@ -3384,7 +3495,7 @@ export class Attr {
       )
         this.needOuter(r.type.sym, env, e.pos);
     }
-    this.quals.set(e, r);
+    byEnv.set(env, r);
     return r;
   }
 }

@@ -312,7 +312,7 @@ export interface ShellSetup {
   users?: { name: string; uid?: number; groups?: string[]; shell?: string }[];
   processes?: { pid: number; user: string; command: string; cpu?: number; mem?: number }[];
   services?: { name: string; active: boolean; enabled: boolean; log?: string[] }[];
-  ports?: { proto: "tcp" | "udp"; port: number; address?: string; process: string; pid: number }[];
+  ports?: { proto: "tcp" | "udp"; port: number; address?: string; process: string; pid?: number }[];
 }
 export type ShellFile =
   string | { content: string; mode?: string; owner?: string; group?: string; mtime?: string };

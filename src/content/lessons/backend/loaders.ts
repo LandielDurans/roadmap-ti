@@ -3,8 +3,22 @@ import type { LessonLoaders } from "@/domain/lesson";
 
 /** Aulas de cada fase, baixadas juntas. */
 export const LOADERS: LessonLoaders = {
+  "be-fase-0": () => import("./be-fase-0"),
   "be-fase-1": () => import("./be-fase-1"),
   "be-fase-3": () => import("./be-fase-3"),
 };
 /** Tópicos que já têm aula. */
-export const TOPICS: readonly string[] = ["be-colecoes-e-generics", "be-sql-e-modelagem"];
+export const TOPICS: readonly string[] = [
+  "be-como-estudar-back-end",
+  "be-logica-e-pensamento-computacional",
+  "be-redes-e-http",
+  "be-terminal-e-linux",
+  "be-ambiente-java-e-jvm",
+  "be-colecoes-e-generics",
+  "be-excecoes-e-erros",
+  "be-java-moderno",
+  "be-java-sintaxe-e-tipos",
+  "be-lambdas-e-streams",
+  "be-orientacao-a-objetos",
+  "be-sql-e-modelagem",
+];
