@@ -10,6 +10,7 @@ import { lab } from "./lab";
 import { MISC } from "./misc";
 import { NETWORK } from "./network";
 import { PERMS } from "./perms";
+import { PKG } from "./pkg";
 import { PROCS } from "./procs";
 import { REMOTE_TOOLS } from "./remote";
 import { sed } from "./sed";
@@ -28,6 +29,7 @@ export const COMMANDS: Record<string, CommandFn> = {
   ...SERVICES,
   ...NETWORK,
   ...REMOTE_TOOLS,
+  ...PKG,
   grep,
   egrep: grep,
   fgrep: grep,
