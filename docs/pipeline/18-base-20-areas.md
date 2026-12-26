@@ -249,7 +249,7 @@ Vai para o repositório na fatia 0, com `golden.mjs` e `load.mjs`.
 
 ## O que mudou na execução
 
-Fatias 0, 2 e 4 completas; da 1, a parte de conteúdo; da 3, tudo menos a adaptação da trilha e o cartão compacto. Cada mudança abaixo veio de medição ou de teste que falhou.
+Fatias 0 a 7 completas. Cada mudança abaixo veio de medição ou de teste que falhou.
 
 - **Texto da busca inteiro, em vez de palavras soltas.** Em 2.366 buscas de várias palavras, a lista de palavras manteve só 7.539 dos 12.243 resultados de hoje, e 685 buscas perderam resultado. O texto inteiro devolve o mesmo por construção. Custa 551 KB gzip em vez de 379 KB, só para quem usa a busca.
 - **As telas de área também descem sob demanda.** Só com o conteúdo fora, a primeira carga ficou em 524.749 B, acima da meta. `src/components/area/screens.ts` junta as telas num arquivo de 63 KB que vem com a primeira área aberta, e a carga caiu para 463.957 B. Tela nova de área entra ali.
@@ -259,8 +259,10 @@ Fatias 0, 2 e 4 completas; da 1, a parte de conteúdo; da 3, tudo menos a adapta
 - **Vaga reservada não tem `saved-ids.json`**, e despublicar é reverter o merge.
 - **O plano semanal roda só com a área aberta.** Ele precisa de trilha, pré-requisito e ordem, que não estão no índice.
 - **O golden ficou com 142 KB**, no lugar de 2,2 MB: guarda resumos, com equivalência conferida contra a saída completa.
-
-**Falta, para uma área nova passar no `check`:** o tema dela, a cena, o personagem e os títulos curtos do mapa. Hoje isso mora em `globals.css`, `identity.ts` e nas cenas, que são compartilhados. É o resto da fatia 1 e depende da trilha entrar antes.
+- **O tema é TypeScript, não CSS.** `theme.ts` obriga cada cor pelo compilador e vira um `<style>` no HTML; `theme.css` guarda só o enfeite próprio.
+- **A cara de cada área está na pasta dela**, com a trilha interativa já dentro. O teste de CSS aceita classe ou variável do site no `theme.css` só quando o seletor está preso à própria área.
+- **O estado do HTML do build é guardado à parte** (`getInitialState`): a escolha de roadmap hidrata depois de o progresso ser lido, e sem isso o React refazia a tela.
+- **O passo a passo saiu daqui** para o [20-guia-area-nova.md](20-guia-area-nova.md), que vale no lugar da seção 7. Daqui segue valendo a tabela de mínimos e metas.
 
 ## Não verificado na escrita do plano
 - Não rodei testes, lint, tipos nem `npm run check`. O protótipo ignora erros de tipo.
