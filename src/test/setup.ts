@@ -37,3 +37,8 @@ if (typeof Element !== "undefined" && typeof Element.prototype.scrollIntoView !=
 if (typeof window !== "undefined") {
   window.scrollTo = (() => {}) as typeof window.scrollTo;
 }
+
+// O jsdom não mede texto; o editor de código (CodeMirror) pede as medidas ao montar.
+if (typeof Range !== "undefined" && typeof Range.prototype.getClientRects !== "function") {
+  Range.prototype.getClientRects = () => [] as unknown as DOMRectList;
+}

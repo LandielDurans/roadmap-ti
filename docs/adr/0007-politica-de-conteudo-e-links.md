@@ -4,7 +4,7 @@
 
 ## Decisão
 - Links só `https` e só de domínios em `src/content/linkPolicy.ts`: documentação oficial, fabricantes, organismos de norma e governo, instituições educacionais abertas. Ampliar a lista exige justificativa de uma linha no arquivo.
-- Proibido: preços, estatísticas sem fonte, promessas de salário ou emprego, depoimentos, rótulos datados ("Edição 2026") e versões de software fixas no texto.
+- Proibido: preços, estatísticas sem fonte, promessas de salário ou emprego, depoimentos, rótulos datados ("Edição 2026") e versões de software fixas no texto. Exceção: nas aulas, a versão aparece quando explica um comportamento que mudou ou identifica onde uma medida foi feita.
 - Código inline com `backticks`, renderizado sem `innerHTML`.
 - Testes de conteúdo impõem a allowlist, os padrões proibidos e as contagens mínimas. `npm run links:check` (com rede, manual) confere se as URLs respondem.
 
