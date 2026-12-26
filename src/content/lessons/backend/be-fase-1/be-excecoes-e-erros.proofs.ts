@@ -336,4 +336,24 @@ static long le(String linha) {
       { why: "o total é int", swap: [["    long total = 0;", "    int total = 0;"]] },
     ],
   },
+  "avisa-ou-trata": {
+    accept: [
+      { answer: ["throws", "catch", "IOException", "throw", "e", "IllegalStateException"] },
+      { answer: ["throws", "catch", "IOException", "throw", "e", "RuntimeException"] },
+    ],
+    reject: [
+      {
+        why: "a exceção nova é verificada e cobra quem chama",
+        answer: ["throws", "catch", "IOException", "throw", "e", "Exception"],
+      },
+      {
+        why: "a falha original se perde",
+        answer: ["throws", "catch", "IOException", "throw", "null", "RuntimeException"],
+      },
+      {
+        why: "captura mais do que o método avisa",
+        answer: ["throws", "catch", "Exception", "throw", "e", "RuntimeException"],
+      },
+    ],
+  },
 };
