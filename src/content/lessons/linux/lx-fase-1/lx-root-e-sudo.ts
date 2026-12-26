@@ -361,8 +361,9 @@ export const lesson: Lesson = {
               },
               {
                 name: "A bia edita `/etc/loja/site.conf` com `sudoedit`",
-                check: "sudo -l -U bia | grep -Eq 'sudoedit /etc/loja/site\\.conf *(,|$)'",
-                hint: "Dois comandos cabem na mesma regra, separados por vírgula.",
+                check:
+                  "sudo -l -U bia | grep -Eq '^ *[(](root|ALL)[^)]*[)][^()]*sudoedit /etc/loja/site\\.conf *(,|$)'",
+                hint: "Dois comandos cabem na mesma regra, separados por vírgula. O que está entre parênteses, `(root)`, é a conta que grava o arquivo.",
               },
               {
                 name: "Os vizinhos continuam negados",
