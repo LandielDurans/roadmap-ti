@@ -36,6 +36,7 @@ function init(): void {
 
 interface Program {
   classes: ClassSym[];
+  /** Escopo do arquivo em que as expressões de teste são lidas. */
   unit: UnitScope;
   attr: Attr;
   main: MethodSym | null;
@@ -108,16 +109,18 @@ function compile(code: string, setup = ""): Program {
     let host = compact
       ? classes[0]
       : (classes.find((c) => c.name === "Main" && c.kind === "class" && !c.inner) ?? undefined);
+    let scope = unit;
     if (!host) {
       const t = new Source("class $T { }", "Teste.java");
       const d = new Parser(t, log).unit().classes[0];
       if (!d) throw new Error("classe de teste");
-      host = declare(d, null, { ...unit, src: t });
+      scope = { ...unit, src: t };
+      host = declare(d, null, scope);
       setAttr(host, attr);
     }
     return {
       classes,
-      unit,
+      unit: scope,
       attr,
       main: mainClass ? hasMain(mainClass) : null,
       host,

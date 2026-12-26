@@ -179,10 +179,27 @@ function firstDiff(a = "", b = "") {
     ? `linha ${x.length + 1}: a mais no motor: ${JSON.stringify(y[x.length])}`
     : `linha ${i + 1}\n  jdk:   ${JSON.stringify(x[i])}\n  motor: ${JSON.stringify(y[i])}`;
 }
-/** O javac cria métodos-ponte (`next()` que devolve Object), que aparecem repetidos na pilha. */
-const noBridge = (t) => t.replace(/^(\tat [\w$.]+)\(Main\.java:\d+\)\n(?=\1\()/gm, "");
+/**
+ * O javac cria métodos-ponte (`next()` que devolve Object), que aparecem repetidos na pilha com a
+ * linha da declaração da classe. O motor não mostra esses.
+ */
+const noBridge = (t, code) => {
+  const src = code.split("\n");
+  const at = /^(\tat [\w$.]+)\(Main\.java:(\d+)\)$/;
+  let last = "";
+  return t
+    .split("\n")
+    .filter((l) => {
+      const m = at.exec(l);
+      const bridge =
+        m && m[1] === last && /\b(class|record|enum|new)\b/.test(src[Number(m[2]) - 1] ?? "");
+      last = m?.[1] ?? "";
+      return !bridge;
+    })
+    .join("\n");
+};
 /** Diferenças entre a resposta do JDK (`j`) e a do motor (`r`). */
-export function compare(_c, j, r) {
+export function compare(c, j, r) {
   const out = [];
   if (r.status === "nao-suportado")
     return [`não suportado: ${r.error?.message} ${r.error?.original ?? ""}`];
@@ -201,11 +218,7 @@ export function compare(_c, j, r) {
   if (j.error !== undefined) {
     if (r.status === "ok") out.push(`o JDK lança e o motor não:\n${show(j.error)}`);
     const got = userTrace(r.error?.original ?? "");
-    if (
-      got !== j.error &&
-      noBridge(got) !== noBridge(j.error) &&
-      !/StackOverflowError/.test(j.error)
-    )
+    if (got !== j.error && got !== noBridge(j.error, c.code) && !/StackOverflowError/.test(j.error))
       out.push(`exceção: ${firstDiff(j.error, got)}`);
   } else if (r.status !== "ok")
     out.push(`o motor falhou (${r.status}): ${r.error?.original ?? r.error?.message}`);

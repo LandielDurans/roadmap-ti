@@ -412,7 +412,8 @@ export type Stmt =
 // ---------- Declarações ----------
 export interface Modifiers {
   flags: number;
-  annos: { name: string; pos: number }[];
+  /** `pos` é a do `@`; `at`, a do nome. */
+  annos: { name: string; pos: number; at: number }[];
   pos: number;
 }
 export interface TypeParam {

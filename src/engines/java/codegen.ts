@@ -25,6 +25,7 @@ import type {
 import { F } from "./ast";
 import { Attr, outermost } from "./attr";
 import { convPrim, primText } from "./consts";
+import { kids, type Node } from "./flow";
 import {
   type Code,
   type ExcEntry,
@@ -281,8 +282,31 @@ function factoryOf(k: MethodSym): MethodSym | null {
   );
 }
 let lambdaCount = new WeakMap<ClassSym, number>();
+let lambdaNumber = new WeakMap<ClassSym, Map<Node, number>>();
+/** O `javac` numera as lambdas na ordem do arquivo, e as de dentro vêm antes da de fora. */
+function numberLambdas(c: ClassSym): Map<Node, number> {
+  const out = new Map<Node, number>();
+  const visit = (n: Node | undefined): void => {
+    if (!n || n.k === "ClassDecl") return;
+    const ks = n.k === "For" ? [...n.init, n.c, ...n.upd, n.body] : kids(n);
+    for (const k of ks) visit(k);
+    if (n.k === "Lambda" || (n.k === "MRef" && becomesLambda(n))) out.set(n, out.size);
+  };
+  for (const k of c.decl?.consts ?? []) for (const a of k.args) visit(a);
+  for (const m of c.decl?.members ?? [])
+    if (m.k === "FieldDecl") visit(m.init);
+    else if (m.k !== "ClassDecl") visit(m.body);
+  return out;
+}
+/** Referências que o `javac` transforma em lambda; as outras não aparecem no stack trace. */
+const becomesLambda = (e: MRef): boolean =>
+  e.mode === "newarr" ||
+  e.mode === "super" ||
+  e.va === true ||
+  (e.mode === "new" && e.sym !== undefined && (e.sym.owner.inner || e.sym.owner.local));
 export const resetLambdaNames = (): void => {
   lambdaCount = new WeakMap();
+  lambdaNumber = new WeakMap();
 };
 
 export class Gen {
@@ -329,7 +353,7 @@ export class Gen {
       icm: new Array<MethodSym | null>(this.ics).fill(null),
       m,
       native: null,
-      hidden: this.src.isLib,
+      hidden: this.src.isLib || this.name.includes(".::"),
     };
   }
 
@@ -1450,10 +1474,19 @@ export class Gen {
   }
 
   // ---------- Lambda e referência a método ----------
-  private lambdaName(): string {
+  private lambdaName(e: Node): string {
     const top = this.cls;
-    const n = lambdaCount.get(top) ?? 0;
-    lambdaCount.set(top, n + 1);
+    let known = lambdaNumber.get(top);
+    if (!known) {
+      known = numberLambdas(top);
+      lambdaNumber.set(top, known);
+      lambdaCount.set(top, known.size);
+    }
+    let n = known.get(e);
+    if (n === undefined) {
+      n = lambdaCount.get(top) ?? 0;
+      lambdaCount.set(top, n + 1);
+    }
     const m = /\.([^.]+)$/.exec(this.name)?.[1] ?? "x";
     const enc = m.startsWith("lambda$")
       ? (m.split("$")[1] as string)
@@ -1500,7 +1533,7 @@ export class Gen {
     return d;
   }
   private lambda(e: Lambda, dst?: number): number {
-    const g = this.sub(this.lambdaName());
+    const g = this.sub(this.lambdaName(e));
     for (const s of e.syms ?? []) g.bind(s);
     if (e.usesThis) {
       const r = g.tmp();
@@ -1527,7 +1560,7 @@ export class Gen {
     return this.makeLambda(g, e.type as Type, dst);
   }
   private mref(e: MRef, dst?: number): number {
-    const g = this.sub(`${this.cls.bin}.::${e.name}`);
+    const g = this.sub(becomesLambda(e) ? this.lambdaName(e) : `${this.cls.bin}.::${e.name}`);
     const ps = (e.ptypes ?? []).map((t) => {
       const r = g.tmp();
       return { r, t };

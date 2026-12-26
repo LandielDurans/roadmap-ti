@@ -935,3 +935,113 @@ public class Main {
     int y = x.get(0);
   }
 }
+### erro-clas
+public clas Main {
+    public static void main(String[] args) { }
+}
+### erro-chamada-com-tipos
+public class Main {
+    static int soma(int a, int b) { return a + b; }
+    public static void main(String[] args) {
+        System.out.println(soma(int 1, int 2));
+    }
+}
+### erro-var-fora-do-lugar
+public class Main {
+    var x = 1;
+    static var f() { return 1; }
+    static void g(var a) { }
+    static void h(var[] a) { }
+    public static void main(String[] args) { var v; var n = null; var a = {1}; var[] b = new int[1]; var x = 1, y = 2; }
+}
+### erro-ponto-duplo
+public class Main {
+    public static void main(String[] args) {
+        System..out.println("a");
+    }
+}
+### erro-void-sem-parenteses
+public class Main {
+    static void soma { }
+    public static void main(String[] args) { }
+}
+### erro-anotacao-errada
+class A { void f() { } }
+class B extends A { @Overide void f() { } }
+public class Main { public static void main(String[] args) { } }
+### erro-case-double
+public class Main {
+    public static void main(String[] args) {
+        int x = 1;
+        switch (x) { case 1.5: break; }
+        String r = switch (x) { case 1 -> "a"; case 2 -> "b"; };
+        switch (x) { case 1 -> { } case 1 -> { } }
+    }
+}
+### erro-throws-esquecido
+public class Main {
+    static void f() Exception { }
+    public static void main(String[] args) { }
+}
+### erro-ternario-sem-dois-pontos
+public class Main {
+    public static void main(String[] args) {
+        int x = 1;
+        String s = x > 0 ? "a";
+    }
+}
+### erro-type-void
+import java.util.*;
+public class Main {
+    public static void main(String[] args) {
+        List<void> l = null;
+    }
+}
+### erro-duas-publicas
+public class Main { public static void main(String[] args) { } }
+public class Outra { }
+### erro-object-igual-int
+public class Main {
+    public static void main(String[] args) {
+        Object o = 1;
+        System.out.println(o == 1);
+    }
+}
+### erro-heranca-de-interface
+interface Nomeavel { String nome(); }
+class Base { String nome() { return "b"; } }
+class Fim extends Base implements Nomeavel { }
+public class Main { public static void main(String[] args) { new Nomeavel() { String nome() { return ""; } }; } }
+### erro-static-de-interface
+interface A { static void f() { } }
+class B implements A { void g() { f(); this.f(); } }
+public class Main { public static void main(String[] args) { A a = new B(); a.f(); B.f(); } }
+### erro-modificador-invalido
+private class A { }
+public class Main {
+    final abstract void f();
+    abstract private void g();
+    private static class B { protected private int x; transient void h() { } volatile final int y = 1; }
+    static void m(static int x) { }
+    public static void main(String[] args) { public int z = 1; }
+}
+### erro-lambda-tipo-errado
+import java.util.function.*;
+public class Main {
+    static void assina(Consumer<? super String> c) { c.accept("a"); }
+    public static void main(String[] args) {
+        assina((Object o) -> { });
+        assina((Integer o) -> { });
+    }
+}
+### erro-switch-default-sobrando
+public class Main {
+    public static void main(String[] args) {
+        Object o = 1;
+        String r = switch (o) {
+            case Integer i -> "int";
+            case Object x -> "outro";
+            default -> "nunca";
+        };
+    }
+}

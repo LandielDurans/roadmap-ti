@@ -23,7 +23,7 @@ import type {
 } from "./ast";
 import { F } from "./ast";
 import { lex, type Tok } from "./lexer";
-import { FatalDiag, type Log, type Source, Unsupported } from "./source";
+import { closest, FatalDiag, type Log, type Source, Unsupported } from "./source";
 
 const PRIMS = new Set(["int", "long", "double", "float", "boolean", "char", "byte", "short"]);
 const ASSIGN_OPS = new Set([
@@ -185,6 +185,8 @@ export class Parser {
         this.exprMode ? "illegal start of expression" : "<identifier> expected",
         `esperava um nome aqui, mas \`${t.v}\` é palavra reservada da linguagem e não pode ser usada como nome.`,
       );
+    if (t.v === "." && this.at(this.i - 1).v === "." && this.at(this.i - 1).end === t.pos)
+      return this.fail(t.pos, "illegal '.'", "há um ponto sobrando aqui.");
     return this.fail(
       this.prevEnd,
       "<identifier> expected",
@@ -194,6 +196,8 @@ export class Parser {
     );
   }
   private exprMode = false;
+  /** Onde começa o comando que está sendo lido. */
+  private stmtAt = -1;
 
   /** Consome um `>` que pode ter vindo grudado em `>>`, `>>>` ou `>=`. */
   private closeAngle(): void {
@@ -279,20 +283,20 @@ export class Parser {
   }
 
   // ---------- Tipos ----------
-  private annotationsHere(): { name: string; pos: number }[] {
-    const out: { name: string; pos: number }[] = [];
+  private annotationsHere(): Modifiers["annos"] {
+    const out: Modifiers["annos"] = [];
     while (this.is("@") && this.peek().v !== "interface") {
       const pos = this.next().pos;
-      let name = this.ident().v;
+      let id = this.ident();
       while (this.is(".")) {
         this.next();
-        name = this.ident().v;
+        id = this.ident();
       }
       if (this.is("(")) {
         const close = this.match(this.i);
         this.i = Math.min(close + 1, this.toks.length - 1);
       }
-      out.push({ name, pos });
+      out.push({ name: id.v, pos, at: id.pos });
     }
     return out;
   }
@@ -309,6 +313,18 @@ export class Parser {
         return { k: "TVar", pos: t.pos, start: t.pos, end: t.end };
       }
       node = this.className();
+      // Nem `var[] x` nem `var` em campo, parâmetro ou retorno.
+      if (t.v === "var" && node.k === "TName" && node.parts.length === 1 && !node.parts[0]?.args) {
+        const tv: TypeNode = { k: "TVar", pos: t.pos, start: t.pos, end: t.end };
+        const full = this.dims(tv);
+        if (allowVar) return full;
+        this.soft(
+          full.pos,
+          "'var' is not allowed here",
+          "`var` só vale para variável criada dentro de um método, com valor inicial. Em campo, parâmetro e retorno, escreva o tipo por extenso.",
+        );
+        return full;
+      }
     } else if (t.t === "kw" && t.v === "void") {
       this.next();
       node = { k: "TPrim", name: "void", pos: t.pos, start: t.pos, end: t.end };
@@ -428,11 +444,24 @@ export class Parser {
       const t = this.tok;
       if (t.t !== "id" && !(t.t === "kw" && (PRIMS.has(t.v) || t.v === "void")) && !this.is("<"))
         this.badTop();
+      // `clas Main {`: palavra trocada no lugar de `class`.
+      if (t.t === "id" && this.peek().t === "id" && this.peek(2).v === "{") {
+        const near = closest(t.v, ["class", "interface", "enum", "record"]);
+        this.fail(
+          t.pos,
+          TOP_EXPECTED,
+          `esperava \`class\`, \`interface\`, \`enum\` ou \`record\`, mas apareceu \`${t.v}\`.${near ? ` Você quis dizer \`${near}\`?` : ""}`,
+        );
+      }
       if (looseAt < 0) looseAt = start;
       this.member(mods, "Main", "class", loose);
     }
     if (loose.length > 0) {
-      // Arquivo compacto: tudo vira membro de uma classe implícita (JEP 512).
+      // Arquivo compacto: tudo vira membro de uma classe implícita (JEP 512). Sem `main`, é só um
+      // trecho para testar: as classes dele não dependem de um objeto. As do `setup`, também não.
+      const program = loose.some((m) => m.k === "MethodDecl" && m.name === "main");
+      for (const c of u.classes)
+        if (c.kind === "class" && (!program || c.pos < this.boundary)) c.mods.flags |= F.STATIC;
       const main: ClassDecl = {
         k: "ClassDecl",
         kind: "class",
@@ -559,7 +588,7 @@ export class Parser {
     };
     if (kind === "record") {
       this.expect("(");
-      d.comps = this.params();
+      d.comps = this.params(true);
     }
     if (this.eat("extends")) {
       if (kind === "interface") {
@@ -707,6 +736,7 @@ export class Parser {
       out.push(this.methodRest(mods, tparams, tn, id, start));
       return;
     }
+    if (tn.k === "TPrim" && tn.name === "void") this.expect("(");
     if (isRecord && !(mods.flags & F.STATIC))
       this.soft(
         id.pos,
@@ -741,11 +771,27 @@ export class Parser {
     let id = first;
     for (;;) {
       const type = this.dims(tn);
+      if (type.k === "TArray") {
+        let base: TypeNode = type;
+        while (base.k === "TArray") base = base.elem;
+        if (base.k === "TVar")
+          this.soft(
+            base.pos,
+            "'var' is not allowed as an element type of an array",
+            "não dá para usar `var` com `[]`. Escreva o tipo do array, como `int[]`.",
+          );
+      }
       let init: Expr | undefined;
       if (this.eat("=")) init = this.is("{") ? this.arrInit() : this.expr();
       add(type, id, init);
       if (!this.eat(",")) return;
       id = this.ident();
+      if (tn.k === "TVar")
+        this.soft(
+          tn.pos,
+          "'var' is not allowed in a compound declaration",
+          "`var` declara uma variável por vez. Separe em duas linhas.",
+        );
     }
   }
   private methodRest(
@@ -778,19 +824,28 @@ export class Parser {
     else
       this.fail(
         this.prevEnd,
-        "'{' or ';' expected",
+        "';' expected",
         `esperava \`{\` para abrir o corpo do método \`${id.v}\`.`,
       );
     m.end = this.prevEnd;
     return m;
   }
   /** Depois do "(": lê até o ")". */
-  private params(): Param[] {
+  private params(record = false): Param[] {
     const out: Param[] = [];
     if (this.eat(")")) return out;
     do {
       const m = this.modifiers();
       const start = this.tok.pos;
+      const extra = m.flags & ~F.FINAL;
+      if (extra && !record) {
+        const word = Object.entries(MODS).find(([, f]) => f & extra)?.[0] ?? "";
+        this.soft(
+          start,
+          `modifier ${word} not allowed here`,
+          `parâmetro só aceita \`final\` na frente: tire o \`${word}\`.`,
+        );
+      }
       let tn = this.typeNode();
       let varargs = false;
       if (this.is("...")) {
@@ -809,6 +864,12 @@ export class Parser {
         start,
         end: this.prevEnd,
       });
+      if (record && m.flags)
+        this.soft(
+          id.pos,
+          "record components cannot have modifiers",
+          "componente de record é só tipo e nome: ele já vira um campo `private final` com um método de leitura.",
+        );
     } while (this.eat(","));
     if (!this.is(")"))
       this.fail(
@@ -894,6 +955,12 @@ export class Parser {
         out.push({ k: "LocalClass", decl: d, pos: d.pos, start: d.start, end: d.end });
         return;
       }
+      if (mods.flags & ~F.FINAL)
+        this.fail(
+          this.tok.pos,
+          TOP_EXPECTED,
+          "variável dentro de método só aceita `final` na frente. `abstract` vale para classes e métodos.",
+        );
       this.localVars(mods, out);
       this.expect(";");
       return;
@@ -1062,6 +1129,7 @@ export class Parser {
         default:
       }
     }
+    this.stmtAt = this.tok.pos;
     const e = this.expr(true);
     this.checkStmt(e);
     this.expect(";");
@@ -1390,7 +1458,7 @@ export class Parser {
     if (!this.is(":"))
       this.fail(
         this.prevEnd,
-        ": or -> expected",
+        ": expected",
         "o operador `? :` precisa dos dois lados: `condição ? seVerdadeiro : seFalso`.",
       );
     this.next();
@@ -1540,7 +1608,14 @@ export class Parser {
             const id = this.ident();
             params.push({ name: id.v, pos: id.pos });
           } else {
+            const at = this.tok;
             const m = this.modifiers();
+            if (m.flags & ~F.FINAL)
+              this.fail(
+                at.pos,
+                "illegal start of expression",
+                `\`${at.v}\` não vale em parâmetro de lambda.`,
+              );
             let tn = this.typeNode(true);
             if (this.is("...")) {
               const pos = this.next().pos;
@@ -1700,7 +1775,7 @@ export class Parser {
             // `int = 5;` ou `int 1x`: um tipo sozinho.
             this.soft(
               start,
-              this.is(")") || this.is(",") ? "'.class' expected" : "not a statement",
+              start === this.stmtAt ? "not a statement" : "'.class' expected",
               `\`${t.v}\` é um tipo e precisa vir seguido de um nome de variável que comece com letra.`,
             );
             return this.fail(

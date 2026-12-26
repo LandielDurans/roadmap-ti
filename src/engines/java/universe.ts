@@ -4,8 +4,12 @@ import type { ClassDecl, Import, MethodDecl, Param, TName, TypeNode, TypeParam, 
 import { F } from "./ast";
 import { KNOWN_PACKAGES, LIB } from "./lib";
 import { Parser } from "./parser";
-import { Log, Source, Unsupported } from "./source";
+import { closest, Log, Source, Unsupported } from "./source";
+
+export { closest } from "./source";
+
 import {
+  type ArrayT,
   arrayT,
   ClassSym,
   type ClassT,
@@ -218,6 +222,14 @@ export function declare(
   if (c.allT.length > 0) c.type = { tag: "class", sym: c, args: c.allT };
   for (const m of d.members) {
     if (m.k !== "ClassDecl") continue;
+    for (let o: ClassSym | null = c; o; o = o.outer)
+      if (o.name === m.name && !o.lib)
+        unit.log.add(
+          unit.src,
+          m.pos,
+          `class ${m.name} is already defined in package unnamed package`,
+          `\`${m.name}\` já é o nome da classe de fora. Dê outro nome para a de dentro.`,
+        );
     if (c.classes.has(m.name)) {
       unit.log.add(
         unit.src,
@@ -469,6 +481,10 @@ function members(c: ClassSym): void {
       );
       continue;
     }
+    if (f.type === VOID) {
+      noVoid(env, p.tn.pos);
+      f.type = ERR;
+    }
     c.comps.push(f);
     c.fields.set(p.name, f);
   }
@@ -488,10 +504,21 @@ function members(c: ClassSym): void {
         init: m.init !== undefined,
       };
       if (t === VOID) err(env, m.tn.pos, "illegal start of type", "`void` não é tipo de variável.");
+      if (!c.lib)
+        checkFlags(
+          env,
+          m.pos,
+          m.mods.flags,
+          iface
+            ? F.PUBLIC | F.STATIC | F.FINAL
+            : ACCESS | F.FINAL | F.STATIC | F.VOLATILE | F.TRANSIENT,
+          false,
+        );
       m.sym = f;
       addField(f, m.pos);
     } else if (m.k === "MethodDecl") addMethod(c, m, env);
   }
+  if (!c.lib) for (const m of d.members) if (m.k === "ClassDecl") classModifiers(m, env, "membro");
   if (d.kind === "record") recordMembers(c, d);
   if (d.kind === "enum") enumMembers(c);
   if (c.ctors.length === 0 && d.kind !== "interface" && d.kind !== "record" && !c.anon) {
@@ -533,11 +560,16 @@ function addMethod(c: ClassSym, d: MethodDecl, env: Env): void {
   } else {
     m.params = paramTypes(d.params, menv);
     m.pnames = d.params.map((p) => p.name);
+    for (const [i, p] of d.params.entries())
+      if (p.varargs ? (m.params[i] as ArrayT).elem === VOID : m.params[i] === VOID) {
+        noVoid(env, p.tn.pos);
+        m.params[i] = ERR;
+      }
   }
   m.ret = d.ret ? resolveType(d.ret, menv) : VOID;
   m.throws = d.throws.map((t) => resolveType(t, menv));
   for (const v of m.tparams) v.owner = `method <${m.tparams.map(tvName).join(",")}>${sigText(m)}`;
-  if (!c.lib) checkModifiers(d, env);
+  if (!c.lib) methodModifiers(c, d, env);
   if (isCtor) {
     if (c.ctors.some((o) => sameErasedParams(o, m))) {
       err(
@@ -574,19 +606,97 @@ const sameErasedParams = (a: MethodSym, b: MethodSym): boolean =>
   a.params.length === b.params.length &&
   a.params.every((p, i) => eqT(erasure(p), erasure(b.params[i] as Type)));
 
-function checkModifiers(d: MethodDecl, env: Env): void {
-  const f = d.mods.flags;
-  const combo = (a: string, b: string) =>
+const noVoid = (env: Env, pos: number): void =>
+  err(
+    env,
+    pos,
+    "'void' type not allowed here",
+    "`void` quer dizer sem valor, então não serve de tipo para um parâmetro.",
+  );
+/** Bit → palavra, na ordem em que o `javac` lista. */
+const MOD_NAMES: [number, string][] = [
+  [F.PUBLIC, "public"],
+  [F.PRIVATE, "private"],
+  [F.PROTECTED, "protected"],
+  [F.STATIC, "static"],
+  [F.FINAL, "final"],
+  [F.SYNC, "synchronized"],
+  [F.VOLATILE, "volatile"],
+  [F.TRANSIENT, "transient"],
+  [F.NATIVE, "native"],
+  [F.ABSTRACT, "abstract"],
+  [F.STRICTFP, "strictfp"],
+  [F.DEFAULT, "default"],
+  [F.SEALED, "sealed"],
+  [F.NONSEALED, "non-sealed"],
+];
+const ACCESS = F.PUBLIC | F.PRIVATE | F.PROTECTED;
+/** Modificadores que não cabem ali, ou que não combinam entre si (JLS 8 e 9). */
+function checkFlags(env: Env, pos: number, flags: number, mask: number, isType: boolean): void {
+  const names = (f: number) => MOD_NAMES.filter(([b]) => f & b).map(([, n]) => n);
+  const bad = flags & ~mask;
+  if (bad) {
+    const list = names(bad);
     err(
       env,
-      d.pos,
-      `illegal combination of modifiers: ${a} and ${b}`,
-      `\`${a}\` e \`${b}\` não podem aparecer juntos no mesmo método.`,
+      pos,
+      `modifier ${list.join(",")} not allowed here`,
+      `${list.map((n) => `\`${n}\``).join(" e ")} não ${list.length > 1 ? "podem" : "pode"} ser usado neste lugar.`,
     );
-  if (f & F.ABSTRACT && f & F.FINAL) combo("abstract", "final");
-  else if (f & F.ABSTRACT && f & F.PRIVATE) combo("abstract", "private");
-  else if (f & F.ABSTRACT && f & F.STATIC) combo("abstract", "static");
-  else if (f & F.PUBLIC && f & F.PRIVATE) combo("public", "private");
+    return;
+  }
+  const pairs: [number, number][] = [
+    ...(isType
+      ? []
+      : ([
+          [F.ABSTRACT, F.PRIVATE | F.STATIC | F.DEFAULT],
+          [F.STATIC | F.PRIVATE, F.DEFAULT],
+        ] as [number, number][])),
+    [F.ABSTRACT, F.FINAL | F.NATIVE | F.SYNC],
+    [F.PUBLIC, F.PRIVATE | F.PROTECTED],
+    [F.PRIVATE, F.PUBLIC | F.PROTECTED],
+    [F.FINAL, F.VOLATILE],
+    [F.FINAL, F.SEALED | F.NONSEALED],
+    [F.SEALED, F.FINAL | F.NONSEALED],
+  ];
+  for (const [x, y] of pairs) {
+    const a = names(flags & x)[0];
+    const b = names(flags & y)[0];
+    if (!a || !b) continue;
+    err(
+      env,
+      pos,
+      `illegal combination of modifiers: ${a} and ${b}`,
+      a === "abstract" && b === "final"
+        ? "`abstract` pede herança e `final` proíbe: escolha um."
+        : `\`${a}\` e \`${b}\` não podem aparecer juntos.`,
+    );
+    return;
+  }
+}
+/** Classe de topo, membro de outra ou declarada dentro de um método. */
+export function classModifiers(d: ClassDecl, env: Env, where: "topo" | "membro" | "local"): void {
+  let mask: number = F.FINAL | F.ABSTRACT | F.STRICTFP;
+  if (where !== "local") mask |= F.PUBLIC | F.SEALED | F.NONSEALED;
+  if (where === "membro") mask |= ACCESS | F.STATIC;
+  if (d.kind === "enum") mask &= ~(F.ABSTRACT | F.FINAL | F.SEALED | F.NONSEALED);
+  if (d.kind === "record") mask &= ~(F.ABSTRACT | F.SEALED | F.NONSEALED);
+  checkFlags(env, d.pos, d.mods.flags, mask, true);
+}
+function methodModifiers(c: ClassSym, d: MethodDecl, env: Env): void {
+  const f = d.mods.flags;
+  let mask: number;
+  if (!d.ret) mask = c.kind === "enum" ? F.PRIVATE : ACCESS;
+  else if (c.isInterface)
+    mask =
+      f & (F.DEFAULT | F.STATIC | F.PRIVATE)
+        ? F.ABSTRACT | F.PRIVATE | F.STATIC | F.PUBLIC | F.STRICTFP | F.DEFAULT
+        : F.ABSTRACT | F.PUBLIC;
+  else {
+    mask = ACCESS | F.ABSTRACT | F.STATIC | F.SYNC | F.FINAL | F.STRICTFP;
+    if (c.kind !== "record") mask |= F.NATIVE;
+  }
+  checkFlags(env, d.pos, f, mask, false);
   if (f & F.NATIVE) throw new Unsupported("método `native`", env.src, d.pos);
 }
 
@@ -707,7 +817,18 @@ export function enterUnit(
   };
   for (const im of u.imports) enterImport(im, unit);
   const classes: ClassSym[] = [];
+  const open = u.classes.filter((d) => d.mods.flags & F.PUBLIC);
+  const own = open.find((d) => d.name === "Main") ?? open[0];
   for (const d of u.classes) {
+    classModifiers(d, { unit, src } as Env, compact ? "membro" : "topo");
+    // Uma classe pública sozinha dá nome ao arquivo; a segunda precisaria de outro arquivo.
+    if (open.includes(d) && d !== own)
+      log.add(
+        src,
+        d.pos,
+        `${d.kind === "interface" || d.kind === "enum" || d.kind === "record" ? d.kind : "class"} ${d.name} is public, should be declared in a file named ${d.name}.java`,
+        `cada arquivo Java tem no máximo uma classe \`public\`, com o nome do arquivo. Aqui já existe \`${own?.name}\`: tire o \`public\` de \`${d.name}\`.`,
+      );
     if (unit.top.has(d.name)) {
       log.add(
         src,
@@ -843,36 +964,6 @@ export function suggestClass(simple: string): string {
   if (full) return ` O nome certo é \`${full}\`.`;
   const near = closest(simple, libSimple.keys());
   return near ? ` Você quis dizer \`${near}\`?` : "";
-}
-/** Nome mais parecido, para "você quis dizer". */
-export function closest(name: string, options: Iterable<string>): string | null {
-  let best: string | null = null;
-  let bd = Math.min(3, Math.floor(name.length / 3) + 1);
-  const n = name.toLowerCase();
-  for (const o of options) {
-    if (o === name || o.startsWith("$")) continue;
-    const d = o.toLowerCase() === n ? 0 : distance(n, o.toLowerCase(), bd);
-    if (d < bd) {
-      bd = d;
-      best = o;
-    }
-  }
-  return best;
-}
-function distance(a: string, b: string, max: number): number {
-  if (Math.abs(a.length - b.length) > max) return max + 1;
-  let prev = Array.from({ length: b.length + 1 }, (_, i) => i);
-  for (let i = 1; i <= a.length; i++) {
-    const cur = [i];
-    for (let j = 1; j <= b.length; j++)
-      cur[j] = Math.min(
-        (prev[j] as number) + 1,
-        (cur[j - 1] as number) + 1,
-        (prev[j - 1] as number) + (a[i - 1] === b[j - 1] ? 0 : 1),
-      );
-    prev = cur;
-  }
-  return prev[b.length] as number;
 }
 
 // ---------- Nome → classe ----------
