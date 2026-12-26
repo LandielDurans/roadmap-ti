@@ -1,5 +1,5 @@
 // Carga, gravação, backup e reimportação (02 §3.3, 03 §3.6). A chave V1 é SOMENTE leitura.
-import type { ContentBundle } from "@/domain/content";
+import type { ProgressCatalog } from "@/domain/site-index";
 import {
   type AppStateV2,
   createDefaultState,
@@ -85,7 +85,7 @@ export function readCorruptCopies(
 
 function readValidV2(
   storage: SafeStorage,
-  content: ContentBundle,
+  content: ProgressCatalog,
   now: string,
 ): AppStateV2 | null | "corrompida" {
   const r = storage.get(STORAGE_KEY_V2);
@@ -96,7 +96,11 @@ function readValidV2(
   return v.ok ? v.state : "corrompida";
 }
 
-export function loadState(storage: SafeStorage, content: ContentBundle, now: string): LoadOutcome {
+export function loadState(
+  storage: SafeStorage,
+  content: ProgressCatalog,
+  now: string,
+): LoadOutcome {
   const base = { hasV1: false, hasBackup: false, migrateCalled: false };
   if (!storage.available) {
     return { ...base, state: createDefaultState(now), persistence: "memoria", notices: [] };
@@ -235,7 +239,7 @@ export function resetState(
 /** Restaurar backup (S14): troca V2 ↔ V2_BACKUP. */
 export function restoreBackup(
   storage: SafeStorage,
-  content: ContentBundle,
+  content: ProgressCatalog,
   now: string,
 ): { ok: true; state: AppStateV2 } | { ok: false } {
   const b = storage.get(STORAGE_KEY_V2_BACKUP);
@@ -255,7 +259,7 @@ export function restoreBackup(
 /** Prévia (dry-run) de "Trazer progresso da versão anterior" (S12). Não grava nada. */
 export function previewV1Reimport(
   storage: SafeStorage,
-  content: ContentBundle,
+  content: ProgressCatalog,
   now: string,
 ): ImportResult | null {
   const r = storage.get(STORAGE_KEY_V1);

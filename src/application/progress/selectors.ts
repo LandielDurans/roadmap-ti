@@ -1,18 +1,23 @@
 // Seletores puros (02 §3.2). Nenhuma contagem da UI é escrita à mão: tudo sai daqui.
-import type { ContentBundle, Project, Topic } from "@/domain/content";
+import type { Topic } from "@/domain/content";
+import type { ProjectIndex, TopicIndex } from "@/domain/site-index";
 import type { AppStateV2, TopicStatus } from "@/domain/state";
+
+interface Topics<T extends TopicIndex = TopicIndex> {
+  topics: readonly T[];
+}
 
 export function topicStatus(topicId: string, app: AppStateV2): TopicStatus {
   return app.topics[topicId]?.status ?? "todo";
 }
 
-export function checkedCount(topic: Topic, app: AppStateV2): number {
+export function checkedCount(topic: TopicIndex, app: AppStateV2): number {
   const checked = new Set(app.topics[topic.id]?.checked ?? []);
   return topic.subtopics.filter((s) => checked.has(s.id)).length;
 }
 
 /** 1 se concluído; senão a fração de subtópicos marcados. */
-export function topicCompletion(topic: Topic, app: AppStateV2): number {
+export function topicCompletion(topic: TopicIndex, app: AppStateV2): number {
   if (topicStatus(topic.id, app) === "done") return 1;
   if (topic.subtopics.length === 0) return 0;
   return checkedCount(topic, app) / topic.subtopics.length;
@@ -30,7 +35,7 @@ export interface Progress {
 }
 
 /** Progresso ponderado por horas: Σ horas·conclusão / Σ horas. */
-export function progressOf(topics: readonly Topic[], app: AppStateV2): Progress {
+export function progressOf(topics: readonly TopicIndex[], app: AppStateV2): Progress {
   let total = 0;
   let doneHours = 0;
   const counts = { done: 0, doing: 0, todo: 0 };
@@ -49,24 +54,24 @@ export function progressOf(topics: readonly Topic[], app: AppStateV2): Progress 
   };
 }
 
-export const overallProgress = (c: ContentBundle, app: AppStateV2) => progressOf(c.topics, app);
-export const essentialProgress = (c: ContentBundle, app: AppStateV2) =>
+export const overallProgress = (c: Topics, app: AppStateV2) => progressOf(c.topics, app);
+export const essentialProgress = (c: Topics, app: AppStateV2) =>
   progressOf(
     c.topics.filter((t) => t.priority === "essencial"),
     app,
   );
-export const phaseProgress = (c: ContentBundle, app: AppStateV2, phaseId: string) =>
+export const phaseProgress = (c: Topics, app: AppStateV2, phaseId: string) =>
   progressOf(
     c.topics.filter((t) => t.phase === phaseId),
     app,
   );
-export const trackProgress = (c: ContentBundle, app: AppStateV2, trackId: string) =>
+export const trackProgress = (c: Topics<Topic>, app: AppStateV2, trackId: string) =>
   progressOf(
     c.topics.filter((t) => t.track === trackId),
     app,
   );
 
-export function projectCompletion(project: Project, app: AppStateV2): number {
+export function projectCompletion(project: ProjectIndex, app: AppStateV2): number {
   const p = app.projects[project.id];
   if (!p) return 0;
   if (p.status === "done") return 1;
@@ -76,7 +81,7 @@ export function projectCompletion(project: Project, app: AppStateV2): number {
 }
 
 export function projectsProgress(
-  c: ContentBundle,
+  c: { projects: readonly ProjectIndex[] },
   app: AppStateV2,
 ): { completion: number; done: number; total: number } {
   const total = c.projects.length;
@@ -93,8 +98,8 @@ export function estimatedWeeks(remainingHours: number, hoursPerWeek: number): nu
 }
 
 /** Tópico mais recentemente atualizado ainda não concluído ("continuar de onde parei"). */
-export function lastActiveTopic(c: ContentBundle, app: AppStateV2): Topic | null {
-  let best: { t: Topic; at: string } | null = null;
+export function lastActiveTopic<T extends TopicIndex>(c: Topics<T>, app: AppStateV2): T | null {
+  let best: { t: T; at: string } | null = null;
   for (const t of c.topics) {
     const p = app.topics[t.id];
     if (!p || p.status === "done") continue;
