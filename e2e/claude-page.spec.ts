@@ -42,15 +42,15 @@ test.describe("pacote da página do Claude (dist-claude/)", () => {
     await expect(page.getByRole("heading", { level: 1, name: "Roadmap" })).toBeVisible();
     await page.getByRole("button", { name: /Arquitetura de MCUs/ }).click();
     await page.locator('a[href="#topico-c-para-embarcados"]').first().click();
-    const dialog = page.getByRole("dialog");
-    await expect(dialog.locator("code", { hasText: "<stdint.h>" }).first()).toBeVisible();
-    await dialog.getByRole("checkbox").first().check();
+    const topic = page.locator("article.aula");
+    await expect(topic.locator("code", { hasText: "<stdint.h>" }).first()).toBeVisible();
+    await topic.getByRole("checkbox").first().check();
     await page.waitForFunction(() =>
       localStorage.getItem("roadmap_ti_2026_state_v2")?.includes("c-para-embarcados"),
     );
     await page.reload();
     await expect(page.locator("html[data-hydrated='true']")).toHaveCount(1);
-    await expect(page.getByRole("dialog").getByRole("checkbox").first()).toBeChecked();
+    await expect(page.locator("article.aula").getByRole("checkbox").first()).toBeChecked();
     // as fontes self-hosted vieram de assets/ (renomeado de _next/)
     expect(urls.some((u) => /\/pagina\/claude\/assets\/static\/media\/.+\.woff2$/.test(u))).toBe(
       true,
@@ -69,9 +69,9 @@ test.describe("pacote da página do Claude (dist-claude/)", () => {
     await frame.locator('a[href="#hardware-roadmap"]').first().click();
     await frame.getByRole("button", { name: /Arquitetura de MCUs/ }).click();
     await frame.locator('a[href="#topico-c-para-embarcados"]').first().click();
-    const dialog = frame.getByRole("dialog");
-    await dialog.getByRole("checkbox").first().check();
-    await expect(dialog.getByRole("checkbox").first()).toBeChecked();
+    const topic = frame.locator("article.aula");
+    await topic.getByRole("checkbox").first().check();
+    await expect(topic.getByRole("checkbox").first()).toBeChecked();
     expect(underscoreRequests(urls)).toEqual([]);
     expect(errors).toEqual([]);
   });
