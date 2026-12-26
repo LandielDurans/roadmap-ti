@@ -9,6 +9,8 @@ import type { Systemd } from "./systemd";
 
 export type Wait =
   | { t: "run" }
+  /** Passa a vez: os outros processos andam antes. */
+  | { t: "turn" }
   | { t: "sleep"; until: number }
   | { t: "read" | "write"; pipe: Pipe }
   /** Algum destes filhos terminou ou parou. */
@@ -275,7 +277,10 @@ export class Kernel {
     return this.fs.now;
   }
 
+  /** Trabalho feito além dos passos: abrir um processo custa muito mais que um comando interno. */
+  work = 0;
   spawn(parent: Proc | undefined, o: SpawnOptions): Proc {
+    this.work += 100;
     while (this.procs.has(this.nextPid)) this.nextPid++;
     const p = new Proc(this, this.nextPid++, o.argv);
     p.start = this.now;
@@ -500,6 +505,23 @@ export class Kernel {
     for (const p of [...this.procs.values()]) if (p.pgid === pgid) this.signal(p, sig);
   }
 
+  /**
+   * Ctrl+C e Ctrl+Z: vão para o grupo da frente. Se ele acabou de terminar, quem recebe é o shell
+   * que o esperava: sem isso, um laço de comandos rápidos nunca pararia.
+   */
+  keyboard(sig: number) {
+    const group = [...this.procs.values()].filter((p) => p.pgid === this.tty.fg);
+    const live = group.filter((p) => p.state !== "Z");
+    if (live.length > 0) for (const p of live) this.signal(p, sig);
+    else {
+      const sh =
+        this.procs.get(group[0]?.ppid ?? 0) ?? this.procs.get(Math.max(...this.shells.keys()));
+      if (!sh) return;
+      this.tty.fg = sh.pgid;
+      this.signal(sh, sig);
+    }
+  }
+
   // ---------- Agendador ----------
   private ready(p: Proc): boolean {
     if (!p.task || p.running || p.state === "T" || p.state === "Z") return false;
@@ -508,6 +530,7 @@ export class Kernel {
     switch (w?.t) {
       case undefined:
       case "run":
+      case "turn":
         return true;
       case "sleep":
         return this.now >= w.until;
@@ -542,7 +565,7 @@ export class Kernel {
         }
         p.wait = r.value;
         // Pode ter recebido um sinal durante o próprio passo.
-        if ((p.state as string) !== "R") break;
+        if ((p.state as string) !== "R" || p.wait.t === "turn") break;
         p.running = false;
         const go = this.ready(p);
         p.running = true;
@@ -607,6 +630,8 @@ export class Kernel {
   }): "input" | "time" | "screen" | "idle" | "done" {
     const start = this.now;
     let steps = 0;
+    // O que roda em segundo plano divide uma cota: não pode deixar o terminal lento.
+    let spare = 12_000;
     for (const p of this.procs.values()) p.quota = 4000;
     for (;;) {
       if (o.done?.()) return "done";
@@ -614,10 +639,13 @@ export class Kernel {
       for (const p of [...this.procs.values()]) {
         if (!p.task || (o.root !== undefined && !this.under(p, o.root)) || !this.ready(p)) continue;
         const bg = o.root === undefined && p.pgid !== this.tty.fg;
-        if (bg && p.quota <= 0) continue;
-        const n = this.burst(p, bg ? Math.min(500, p.quota) : 2000);
-        if (bg) p.quota -= n;
-        else steps += n;
+        if (bg && (p.quota <= 0 || spare <= 0)) continue;
+        const before = this.work;
+        const n = this.burst(p, bg ? Math.min(500, p.quota) : 2000) + this.work - before;
+        if (bg) {
+          p.quota -= n;
+          spare -= n;
+        } else steps += n;
         ran = true;
         if (steps > o.steps || this.flood) {
           this.flood = false;
@@ -657,7 +685,7 @@ export class Kernel {
     try {
       this.run({
         patience: 7 * 86400_000,
-        steps: 400_000,
+        steps: 120_000,
         root: p.pid,
         done: () => p.state === "Z" || !this.procs.has(p.pid),
       });

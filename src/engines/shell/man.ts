@@ -24,7 +24,7 @@ const FILES = `
 > cd	vai para a sua pasta pessoal
 > cd ..	sobe um nível
 > cd -	alterna entre as duas últimas pastas
-& pwd, pushd
+& pwd
 = pwd|1|mostra o caminho da pasta atual|pwd [-P]
 -P	resolve links simbólicos
 & cd
@@ -86,14 +86,14 @@ q	sai
 -v	mostra o que copiou
 > cp nginx.conf nginx.conf.bak	guarda uma cópia antes de editar
 > cp -a /srv/site /backup/	copia a pasta inteira, fiel ao original
-& mv, rsync, install
+& mv, rsync
 = mv|1|move ou renomeia|mv [opções] origem... destino
 -i	pergunta antes de sobrescrever
 -n	nunca sobrescreve
 -v	mostra o que moveu
 > mv relatorio.txt relatorio-2026.txt	renomeia
 > mv *.log antigos/	move vários para uma pasta
-& cp, rename
+& cp
 = rm|1|apaga arquivos e pastas|rm [opções] arquivo...
 -r	apaga pastas com tudo dentro
 -f	não pergunta e não reclama do que não existe
@@ -137,7 +137,7 @@ Não há lixeira: rode antes um ls com o mesmo padrão para ver o que será apag
 -print0	separa por nulo, para xargs -0
 > find /var/log -name '*.log' -size +10M	registros grandes
 > find / -perm -4000 -type f 2>/dev/null	programas com SUID
-& xargs, locate, grep
+& xargs, grep
 = xargs|1|transforma a entrada em argumentos de um comando|xargs [opções] comando [args...]
 -0	entrada separada por nulo (com find -print0)
 -n N	no máximo N argumentos por vez
@@ -263,7 +263,7 @@ Ctrl+U	cola
 = mktemp|1|cria arquivo ou pasta temporária com nome único|mktemp [-d] [modelo]
 -d	cria uma pasta
 > trap 'rm -rf "$tmp"' EXIT; tmp=$(mktemp -d)	limpa sozinho ao sair do script
-& trap
+& bash
 = sha256sum,md5sum,sha1sum,sha512sum|1|calcula e confere o resumo de arquivos|sha256sum [-c] arquivo...
 -c	confere uma lista gerada antes
 > sha256sum -c SHA256SUMS	confere um download
@@ -601,7 +601,7 @@ Edite sempre com visudo, que confere a sintaxe antes de gravar.
 --system	aplica todos os arquivos
 > sudo sysctl -w vm.swappiness=10	até desligar
 Para valer sempre, grave em /etc/sysctl.d/99-nome.conf.
-& proc
+& lsmod
 = lsmod,modprobe,modinfo|8|módulos do kernel|lsmod | modprobe [-r] nome | modinfo nome
 -r	descarrega
 /etc/modules-load.d	carrega na partida
@@ -611,7 +611,7 @@ Para valer sempre, grave em /etc/sysctl.d/99-nome.conf.
 -r	versão do kernel
 -m	arquitetura
 -a	tudo
-& lsb_release
+& timedatectl
 = timedatectl|1|relógio e fuso horário|timedatectl [set-timezone FUSO]
 list-timezones	nomes aceitos
 set-ntp true	sincroniza pela rede
@@ -650,7 +650,7 @@ complain	só registra
 /texto	busca dentro da página; q sai
 > man 5 crontab	o formato, não o comando
 Estas páginas são resumos em português. O manual completo está em man7.org e manpages.ubuntu.com.
-& apropos, whatis, help
+& apropos, whatis
 `;
 const NETDISK = `
 = ip|8|endereços, interfaces e rotas|ip [-br] [-4|-6] objeto ação
@@ -862,7 +862,7 @@ $?	código de saída do último comando: 0 é sucesso
 $1, $@, $#	argumentos do script
 > bash -n script.sh	antes de rodar pela primeira vez
 Comece scripts com #!/usr/bin/env bash e set -euo pipefail.
-& test, trap, set
+& test
 = test,[|1|testa condições|[ condição ] | [[ condição ]]
 -f, -d, -e	é arquivo, é pasta, existe
 -r, -w, -x	dá para ler, escrever, executar
@@ -871,7 +871,7 @@ Comece scripts com #!/usr/bin/env bash e set -euo pipefail.
 -eq, -ne, -lt, -le, -gt, -ge	compara números
 > if [ -f /etc/nginx/nginx.conf ]; then echo tem; fi	os espaços são obrigatórios
 & bash
-= sleep,timeout,watch|1|tempo|sleep N | timeout N comando | watch comando
+= sleep,timeout,watch|1|espera, limita o tempo ou repete um comando|sleep N | timeout N comando | watch comando
 sleep 0.5	espera meio segundo; aceita m, h e d
 timeout 5	encerra se passar de 5 segundos (código 124)
 watch -n 2	repete a cada 2 segundos

@@ -1,0 +1,313 @@
+import { describe, expect, it } from "vitest";
+import type { ShellSetup } from "@/domain/lesson";
+import { COMMANDS } from "./commands";
+import { createMachine, type Machine } from "./index";
+import { KNOWN } from "./known";
+import { MANUALS, manual } from "./man";
+import { PACKAGES } from "./packages";
+
+const boot = (setup: ShellSetup = {}) => createMachine(setup);
+const out = (m: Machine, line: string) => m.exec(line).stdout.trimEnd();
+const err = (m: Machine, line: string) => m.exec(line).stderr.trimEnd();
+const holds = (m: Machine, check: string) => m.check([{ name: "x", check }])[0]?.pass;
+
+describe("sessão", () => {
+  it("abre como uma sessão SSH comum e mostra o prompt do Ubuntu", () => {
+    const m = boot();
+    expect(m.prompt()).toBe("ana@lab:~$");
+    expect(out(m, "id")).toBe("uid=1000(ana) gid=1000(ana) groups=1000(ana),4(adm),27(sudo)");
+    m.exec("cd /etc/ssh");
+    expect(m.prompt()).toBe("ana@lab:/etc/ssh$");
+  });
+  it("guarda variável, pasta, função e código de saída entre os comandos", () => {
+    const m = boot();
+    m.exec('n=3; f() { echo "$1:$n"; }');
+    expect(out(m, "f oi")).toBe("oi:3");
+    m.exec("false");
+    expect(out(m, "echo $?")).toBe("1");
+  });
+  it("espera a continuação de um comando aberto e aceita várias linhas coladas", () => {
+    const m = boot();
+    m.exec("for i in 1 2; do");
+    expect(m.mode()).toBe("more");
+    expect(m.prompt()).toBe(">");
+    m.exec("echo $i");
+    expect(out(m, "done")).toBe("1\n2");
+    expect(m.mode()).toBe("prompt");
+    expect(out(m, "cat <<FIM\num\ndois\nFIM\necho fim")).toBe("um\ndois\nfim");
+  });
+  it("Ctrl+C abandona a linha e encerra o programa da frente; Ctrl+Z congela", () => {
+    const m = boot();
+    m.exec("echo 'aberta");
+    m.key("c");
+    expect(m.mode()).toBe("prompt");
+    m.exec("tail -f /var/log/syslog");
+    expect(m.mode()).toBe("running");
+    expect(m.key("z").stderr).toContain("[1]+  Stopped");
+    expect(out(m, "jobs")).toContain("Stopped");
+    m.exec("fg");
+    expect(m.key("c").stdout).toContain("^C");
+    expect(m.mode()).toBe("prompt");
+    expect(out(m, "echo $?")).toBe("130");
+  });
+  it("exit fecha e o próximo comando abre outra sessão", () => {
+    const m = boot();
+    m.exec("exit");
+    expect(m.mode()).toBe("closed");
+    expect(out(m, "whoami")).toBe("ana");
+  });
+  it("completa comandos, caminhos e variáveis", () => {
+    const m = boot({ files: { "/home/ana/relatorio final.txt": "x" } });
+    const tab = (l: string) => m.complete(l, l.length);
+    expect(tab("system").options).toContain("systemctl");
+    expect(tab("cat /etc/hostn")).toEqual({ start: 4, options: ["/etc/hostname"] });
+    expect(tab("cd /et").options).toEqual(["/etc/"]);
+    expect(tab("cat rel").options.join()).toMatch(/relatorio\\ final\.txt/);
+    expect(tab("echo $HOM").options.join()).toContain("$HOME");
+  });
+  it("avisa quando a tela deve ser limpa", () => {
+    expect(boot().exec("clear").clear).toBe(true);
+  });
+});
+
+describe("comandos que a máquina não tem", () => {
+  it("nome que não existe recebe a resposta do bash, e não é aviso do simulador", () => {
+    const m = boot();
+    const r = m.exec("lss -la");
+    expect(r.stderr).toMatch(/lss: command not found/);
+    expect(r.code).toBe(127);
+    expect(r.unsupported).toBeUndefined();
+  });
+  it("programa que existe no Linux explica o que faz e o que usar aqui", () => {
+    const m = boot();
+    const r = m.exec("vim /etc/hosts");
+    expect(r.unsupported).toBe(true);
+    expect(r.stderr).toContain("[simulador]");
+    expect(r.stderr).toContain("nano");
+  });
+  it("programa que só falta instalar diz de que pacote vem", () => {
+    const m = boot();
+    expect(err(m, "tree")).toContain("sudo apt install tree");
+    m.exec("sudo apt-get install -y tree");
+    expect(m.exec("tree -L 1 /etc/ssh").code).toBe(0);
+  });
+  it("opção que existe e não foi simulada não vira erro da pessoa", () => {
+    expect(boot().exec("lscpu -J").unsupported).toBe(true);
+    const real = boot().exec("ls --nada");
+    expect(real.unsupported).toBeUndefined();
+    expect(real.stderr).toContain("ls: unrecognized option '--nada'");
+  });
+  it("todo programa simulado vem de algum pacote, e todo programa instalado responde algo", () => {
+    const shipped = new Set(PACKAGES.flatMap((p) => [...p.bins, ...p.sbins]));
+    const own = ["lab", "rsyslog-rotate"];
+    expect(Object.keys(COMMANDS).filter((n) => !shipped.has(n) && !own.includes(n))).toEqual([]);
+    expect([...shipped].filter((n) => !COMMANDS[n] && !KNOWN[n])).toEqual([]);
+  });
+  it("nenhuma explicação aponta para um comando que não existe aqui", () => {
+    const words = Object.values(KNOWN).flatMap(([, use]) =>
+      [...(use ?? "").matchAll(/(?:use|com|confira com) `(?:sudo )?([a-z][\w.-]*)/g)].map(
+        (m) => m[1],
+      ),
+    );
+    expect(words.filter((w) => w && !COMMANDS[w] && !manual(w))).toEqual([]);
+  });
+});
+
+describe("permissões e usuários", () => {
+  it("nega leitura, escrita e entrada conforme dono, grupo e outros", () => {
+    const m = boot({
+      users: [{ name: "beto" }],
+      files: { "/srv/x/plano.txt": { content: "segredo\n", mode: "0640", owner: "beto" } },
+      dirs: [{ path: "/srv/fechada", mode: "0700", owner: "beto" }],
+    });
+    expect(err(m, "cat /srv/x/plano.txt")).toBe("cat: /srv/x/plano.txt: Permission denied");
+    expect(err(m, "cd /srv/fechada")).toContain("Permission denied");
+    expect(err(m, "echo a >> /etc/hosts")).toBe("bash: /etc/hosts: Permission denied");
+    expect(out(m, "sudo cat /srv/x/plano.txt")).toBe("segredo");
+    m.exec("sudo setfacl -m u:ana:r /srv/x/plano.txt");
+    expect(out(m, "cat /srv/x/plano.txt")).toBe("segredo");
+  });
+  it("cria conta, pede senha e troca de usuário", () => {
+    const m = boot();
+    m.exec("sudo useradd -m -s /bin/bash joana; echo 'joana:Abc12345x' | sudo chpasswd");
+    m.exec("su - joana");
+    expect(m.mode()).toBe("secret");
+    m.exec("errada");
+    expect(m.mode()).toBe("prompt");
+    m.exec("su - joana");
+    m.exec("Abc12345x");
+    expect(m.prompt()).toBe("joana@lab:~$");
+    expect(err(m, "sudo -n true")).toMatch(/password is required/);
+    expect(m.history()).not.toContain("Abc12345x");
+  });
+  it("respeita as regras de sudo escritas pela aula", () => {
+    const m = boot({
+      users: [{ name: "beto" }],
+      user: "beto",
+      files: {
+        "/etc/sudoers.d/beto": {
+          content: "beto ALL=(root) NOPASSWD: /usr/bin/systemctl restart cron\n",
+          mode: "0440",
+        },
+      },
+    });
+    expect(m.exec("sudo systemctl restart cron").code).toBe(0);
+    expect(out(m, "sudo -l")).toContain("(root) NOPASSWD: /usr/bin/systemctl restart cron");
+    m.exec("sudo cat /etc/shadow");
+    expect(m.mode()).toBe("secret");
+    m.exec("lab");
+    expect(m.exec("echo $?").stdout.trim()).toBe("1");
+  });
+  it("SUID roda com a identidade do dono", () => {
+    const m = boot();
+    expect(m.exec("ls -l /usr/bin/passwd").stdout).toMatch(/^-rwsr-xr-x/);
+    expect(out(m, "find / -perm -4000 -type f 2>/dev/null")).toContain("/usr/bin/sudo");
+  });
+});
+
+describe("serviços, tempo e registros", () => {
+  it("sobe um serviço de verdade a partir da unidade e registra o que ele escreve", () => {
+    const m = boot({
+      files: {
+        "/opt/app/run.sh": { content: "#!/bin/bash\necho pronto\nsleep 900\n", mode: "0755" },
+        "/etc/systemd/system/app.service":
+          "[Unit]\nDescription=App\n[Service]\nExecStart=/opt/app/run.sh\n[Install]\nWantedBy=multi-user.target\n",
+      },
+    });
+    expect(m.exec("systemctl is-active app").stdout.trim()).toBe("inactive");
+    m.exec("sudo systemctl enable --now app");
+    expect(out(m, "systemctl is-active app; systemctl is-enabled app")).toBe("active\nenabled");
+    expect(out(m, "journalctl -u app -o cat")).toContain("pronto");
+    m.exec("sudo pkill -f run.sh");
+    expect(m.exec("systemctl is-active app").code).not.toBe(0);
+  });
+  it("máquina padrão não tem serviço com falha", () => {
+    expect(out(boot(), "systemctl --failed --no-legend")).toBe("");
+  });
+  it("o cron roda no horário e só na máquina que está passando o tempo", () => {
+    const m = boot();
+    m.exec("echo '*/5 * * * * date >> /tmp/marca' | crontab -");
+    expect(holds(m, "test -e /tmp/marca")).toBe(false);
+    m.exec("sleep 600");
+    expect(out(m, "wc -l < /tmp/marca")).toBe("2");
+  });
+  it("a porta declarada pela aula aparece no ss e some quando o processo morre", () => {
+    const m = boot({ ports: [{ proto: "tcp", port: 4444, process: "nc", pid: 2100 }] });
+    expect(out(m, "sudo ss -tlnp")).toMatch(/:4444 .*"nc",pid=2100/);
+    m.exec("sudo kill 2100");
+    expect(out(m, "sudo ss -tlnp")).not.toContain("4444");
+  });
+});
+
+describe("rede, pacotes e discos", () => {
+  it("nada sai do navegador: endereço de fora não finge resposta", () => {
+    const r = boot().exec("curl -s https://site-que-nao-existe-aqui.com.br");
+    expect(r.unsupported).toBe(true);
+    expect(boot().exec("ping -c1 nada.invalid").stderr).toContain("Name or service not known");
+  });
+  it("instala o nginx, serve um site e nota o erro de configuração", () => {
+    const m = boot();
+    m.exec("sudo apt-get install -y nginx");
+    m.exec("echo ola | sudo tee /var/www/html/index.html");
+    expect(out(m, "curl -s http://localhost")).toBe("ola");
+    m.exec(
+      "sudo sed -i 's/listen 80 default_server;/listen 80 default_server/' /etc/nginx/sites-available/default",
+    );
+    expect(m.exec("sudo nginx -t").code).toBe(1);
+  });
+  it("chave SSH só entra com permissão certa", () => {
+    const m = boot();
+    m.exec("ssh-keygen -q -t ed25519 -N '' -f ~/.ssh/id_ed25519");
+    m.exec("cat ~/.ssh/id_ed25519.pub >> ~/.ssh/authorized_keys");
+    m.exec("chmod 600 ~/.ssh/authorized_keys");
+    const ssh = "ssh -o StrictHostKeyChecking=no -o BatchMode=yes ana@localhost hostname";
+    expect(out(m, ssh)).toBe("lab");
+    m.exec("chmod 644 ~/.ssh/id_ed25519");
+    expect(err(m, ssh)).toContain("UNPROTECTED PRIVATE KEY FILE");
+  });
+  it("particiona, formata e monta o disco livre", () => {
+    const m = boot();
+    m.exec("sudo parted -s /dev/sdb mklabel gpt mkpart dados ext4 1MiB 100%");
+    m.exec("sudo mkfs.ext4 -q /dev/sdb1 && sudo mkdir /dados && sudo mount /dev/sdb1 /dados");
+    expect(out(m, "findmnt -no FSTYPE /dados")).toBe("ext4");
+    expect(holds(m, "mountpoint -q /dados")).toBe(true);
+  });
+});
+
+describe("conferência dos objetivos", () => {
+  it("roda como root numa cópia: não muda nada na máquina", () => {
+    const m = boot({ files: { "/root/a": { content: "1", mode: "0600" } } });
+    const before = out(m, "ls -la /tmp; ps -e | wc -l; systemctl is-active cron");
+    expect(holds(m, "cat /root/a && touch /tmp/x && systemctl stop cron && rm -rf /home")).toBe(
+      true,
+    );
+    expect(out(m, "ls -la /tmp; ps -e | wc -l; systemctl is-active cron")).toBe(before);
+    expect(out(m, "pwd; ls -d /home/ana")).toBe("/home/ana\n/home/ana");
+  });
+  it("enxerga o shell da pessoa pelo `lab`", () => {
+    const m = boot();
+    m.exec("export COR=azul; alias ll='ls -l'; cd /tmp; ls /etc | wc -l");
+    expect(holds(m, '[ "$(lab var COR)" = azul ] && lab exported COR')).toBe(true);
+    expect(holds(m, "lab alias ll && [ $(lab cwd) = /tmp ]")).toBe(true);
+    expect(holds(m, "lab ran 'ls .*\\| *wc'")).toBe(true);
+    expect(holds(m, "lab ran 'grep'")).toBe(false);
+    expect(m.exec("lab").code).toBe(127);
+  });
+  it("conferência com erro ou sem fim conta como não cumprida", () => {
+    const m = boot();
+    expect(holds(m, "if then")).toBe(false);
+    expect(holds(m, "while true; do :; done")).toBe(false);
+  });
+});
+
+describe("segurança do próprio simulador", () => {
+  it.each([
+    "while true; do :; done",
+    "yes",
+    "f() { f | f & }; f",
+    ":(){ :|:& };:",
+    "cat /dev/zero",
+  ])("para sozinho: %s", (line) => {
+    const m = boot();
+    m.exec(line);
+    if (m.mode() !== "prompt") m.key("c");
+    expect(m.mode()).toBe("prompt");
+    expect(out(m, "echo vivo")).toBe("vivo");
+  });
+  it("a mesma sequência dá sempre a mesma saída", () => {
+    const steps = [
+      "date; echo $$ $RANDOM; mktemp; uuidgen",
+      "ssh-keygen -q -t ed25519 -N '' -f /tmp/k; cat /tmp/k.pub",
+      "sudo useradd -m bia; ls -la --full-time /home/bia; ps aux",
+    ];
+    const run = () => {
+      const m = boot();
+      return steps.map((s) => m.exec(s));
+    };
+    expect(run()).toEqual(run());
+  });
+  it("sobrevive a apagar tudo", () => {
+    const m = boot();
+    m.exec("sudo rm -rf --no-preserve-root /");
+    expect(m.exec("echo ainda").stdout).toContain("ainda");
+    expect(() => m.check([{ name: "x", check: "test -d /etc" }])).not.toThrow();
+  });
+});
+
+describe("manual", () => {
+  it("cada página tem resumo e sinopse, sem travessão nem sobra de formato", () => {
+    for (const [name, brief] of MANUALS) {
+      const text = manual(name) ?? "";
+      expect(brief.length, name).toBeGreaterThan(8);
+      expect(text, name).toContain("SINOPSE");
+      expect(text, name).not.toMatch(/—|\t|undefined/);
+    }
+  });
+  it("cita só o que existe na seção de veja também", () => {
+    const names = MANUALS.flatMap(([n]) =>
+      ((manual(n) ?? "").split("VEJA TAMBÉM\n")[1] ?? "").split(/[,\s]+/).filter(Boolean),
+    );
+    const known = (n: string) => manual(n) ?? manual(n, "5") ?? COMMANDS[n] ?? KNOWN[n];
+    expect([...new Set(names)].filter((n) => !known(n))).toEqual([]);
+  });
+});
