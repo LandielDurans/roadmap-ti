@@ -324,7 +324,11 @@ export const lesson: Lesson = {
           head: ["Código", "O que aconteceu", "O que fazer"],
           rows: [
             ["401", "Faltou provar quem está pedindo", "Fazer login e repetir"],
-            ["403", "Identidade aceita, permissão negada", "Pedir acesso a quem cuida dele"],
+            [
+              "403",
+              "Identidade aceita, permissão negada",
+              "Pedir a permissão. Repetir não muda nada",
+            ],
             ["409", "O pedido bate de frente com o estado atual", "Consultar de novo e decidir"],
             ["422", "O formato está certo, e o conteúdo não faz sentido", "Corrigir o dado"],
             ["503", "O serviço não atende por enquanto", "Esperar e repetir"],
