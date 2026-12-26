@@ -247,7 +247,7 @@ public class Main {
             id: "totais-por-cliente",
             title: "O fechamento por cliente",
             prompt:
-              "Complete os dois métodos. `totalPorCliente` devolve a soma de `centavos` de cada cliente. `pedidosPorCliente` devolve os números dos pedidos de cada cliente, na ordem em que chegaram. O registro já existe: `record Pedido(int numero, String cliente, int centavos)`. Lista vazia devolve mapa vazio.",
+              "Complete os dois métodos. `totalPorCliente` devolve a soma de `centavos` de cada cliente. `pedidosPorCliente` devolve os números dos pedidos de cada cliente, na ordem em que chegaram. O registro já existe: `record Pedido(int numero, String cliente, int centavos)`. Lista vazia devolve mapa vazio. Num projeto seu, estes métodos ficariam dentro de uma classe; aqui o editor cuida dessa parte.",
             level: "pratica",
             setup: "record Pedido(int numero, String cliente, int centavos) { }",
             starter: `import java.util.*;
@@ -392,7 +392,7 @@ public class Main {
             {
               from: 8,
               to: 11,
-              text: "Falta o `hashCode`. O que vem de `Object` é diferente para cada objeto criado.",
+              text: "Falta o `hashCode`. O que vem de `Object` identifica cada objeto criado, e não olha os dados dele.",
             },
             {
               from: 14,
@@ -700,7 +700,7 @@ public class Main {
           notes: [
             {
               from: 6,
-              text: "A linha do erro é a do `for`, e não a do `remove`. A falha aparece quando o laço pede o próximo item.",
+              text: "A linha do erro é a do `for`, e não a do `remove`. A falha aparece quando o laço pede o próximo item. No seu computador vêm também linhas `at java.base/...`, de dentro do Java: procure a que tem o nome do seu arquivo.",
             },
           ],
           output: `Exception in thread "main" java.util.ConcurrentModificationException
@@ -881,7 +881,7 @@ public class Main {
     }
 }`,
           output:
-            "Main.java:12: error: incompatible types: List<Integer> cannot be converted to List<Number>",
+            "Main.java:12: error: incompatible types: List<Integer> cannot be converted to List<Number>\n        System.out.println(soma(quantidades));\n                                ^",
         },
         {
           k: "texto",
