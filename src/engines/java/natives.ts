@@ -1094,6 +1094,8 @@ export const NATIVES: NativeTable = {
   // ---------- Throwable ----------
   "java.lang.Throwable.$fill": (o: Obj) => {
     current.fillTrace(o);
+    const t = o.x as Trace;
+    t.own = t.codes[0] !== undefined && !t.codes[0].cls.lib;
   },
   "java.lang.Throwable.$trace": (o: Obj, over: Obj | null) => {
     const f = frames(o);
