@@ -541,7 +541,7 @@ print(entrega_gratis(80, 5, False))
           k: "codigo",
           lang: "python",
           title: "Uma data existe? Três perguntas, três funções",
-          code: "def bissexto(ano):\n    return (ano % 4 == 0 and ano % 100 != 0) or ano % 400 == 0\n\ndef dias_do_mes(mes, ano):\n    if mes == 2:\n        return 29 if bissexto(ano) else 28\n    if mes in [4, 6, 9, 11]:\n        return 30\n    return 31\n\ndef data_valida(dia, mes, ano):\n    if mes < 1 or mes > 12:\n        return False\n    return dia >= 1 and dia <= dias_do_mes(mes, ano)\n\nprint(data_valida(29, 2, 2024), data_valida(29, 2, 2023), data_valida(31, 4, 2024))",
+          code: "def bissexto(ano):\n    return (ano % 4 == 0 and ano % 100 != 0) or ano % 400 == 0\n\ndef dias_do_mes(mes, ano):\n    if mes == 2:\n        if bissexto(ano):\n            return 29\n        return 28\n    if mes in [4, 6, 9, 11]:\n        return 30\n    return 31\n\ndef data_valida(dia, mes, ano):\n    if mes < 1 or mes > 12:\n        return False\n    return dia >= 1 and dia <= dias_do_mes(mes, ano)\n\nprint(data_valida(29, 2, 2024), data_valida(29, 2, 2023), data_valida(31, 4, 2024))",
           output: "True False False",
           notes: [
             {
@@ -549,8 +549,8 @@ print(entrega_gratis(80, 5, False))
               text: "`%` dá o resto da divisão. Resto 0 por 4 quer dizer múltiplo de 4. Os anos terminados em 00 só contam se forem múltiplos de 400.",
             },
             {
-              from: 11,
-              to: 14,
+              from: 13,
+              to: 16,
               text: "Aqui não se fala em bissexto nem em abril. Cada função responde a uma pergunta e confia na de baixo.",
             },
           ],
@@ -765,6 +765,12 @@ print("alerta:", precisa_de_alerta(semana, -18, False))
         hint: "Rode o teste de mesa com a maior no começo e depois no meio.",
         expr: "[maior([-2, -9, -5]), maior([-9, 12, -5]), maior([-4]), maior([-95, -80])]",
         expect: "[-2, 12, -4, -80]",
+      },
+      {
+        name: "acerta até com um sensor quebrado, que manda números absurdos de tão baixos",
+        hint: "Um começo inventado, como -100, sempre perde para alguma lista. Comece por um valor que está nela.",
+        expr: "maior([-2000000000, -1000000000])",
+        expect: "-1000000000",
       },
       {
         name: "sem leitura nenhuma, a resposta é None",

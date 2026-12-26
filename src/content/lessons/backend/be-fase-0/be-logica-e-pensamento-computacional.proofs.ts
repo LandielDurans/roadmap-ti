@@ -92,11 +92,21 @@ export const proofs: LessonProofs = {
           ],
         ],
       },
+      // Menos infinito perde para qualquer número: esse começo é correto.
+      { swap: [["campeao = leituras[0]", 'campeao = float("-inf")']] },
     ],
     reject: [
       {
         why: "o campeão ainda começa num número inventado",
         swap: [["campeao = leituras[0]", "campeao = -20"]],
+      },
+      {
+        why: "o número inventado é baixo, e um sensor quebrado manda outro ainda menor",
+        swap: [["campeao = leituras[0]", "campeao = -999"]],
+      },
+      {
+        why: "o começo inventado passa por temperatura possível",
+        swap: [["campeao = leituras[0]", "campeao = -100"]],
       },
       {
         why: "a lista vazia devolve 0",
