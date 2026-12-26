@@ -3,8 +3,8 @@ import type { Lesson } from "@/domain/lesson";
 export const lesson: Lesson = {
   topicId: "ia-pensamento-criativo-com-ia",
   opening:
-    "A biblioteca do bairro juntou três grupos para responder à mesma pergunta: como fazer os adolescentes entrarem? Cada grupo abriu a IA na própria mesa. Às 11h o quadro tinha três clubes do livro, três competições com pontos e três noites de jogos. Nove cartões colados e três ideias. Ninguém copiou de ninguém.",
-  goal: "No fim você produz um leque de ideias que não é a média de todo mundo, escolhe com critérios escritos antes e desenha um teste que cabe em um dia.",
+    "`Clube do livro`. `Clube de leitura`. `Roda de leitura`. Quantas ideias há nesses três cartões? Eles saíram de três grupos que nem se falaram. Cada um tinha levado à IA a mesma pergunta, como fazer os adolescentes entrarem na biblioteca do bairro, e colado a resposta no quadro.",
+  goal: "No fim você escreve um pedido que traz ideias fora da média, escolhe com critérios escritos antes e desenha um teste que cabe em um dia.",
   chapters: [
     {
       id: "a-sua-lista-primeiro",
@@ -20,7 +20,7 @@ export const lesson: Lesson = {
         },
         {
           k: "texto",
-          text: "O que ninguém mais tem é o que você sabe do lugar: o ônibus que passa às 17h40, a professora que já tentou um clube, o banco da praça onde eles de fato ficam. Isso precisa sair antes. Feche a tela e escreva dez ideias, com as ruins no meio. A primeira sugestão que você lê vira âncora, e as seguintes nascem perto dela, até as suas. Depois mostre a lista à IA e peça o que está fora dela. Se pedir uma versão melhorada, você recebe a mesma lista com roupa nova.",
+          text: "O que ninguém mais tem é o que você sabe do lugar: o ônibus que passa às 17h40, a professora que já tentou um clube, o banco da praça onde eles de fato ficam. Isso precisa sair antes. Feche a tela e escreva dez ideias, com as ruins no meio. A primeira sugestão que você lê puxa as seguintes para perto, até as suas. Depois mostre a lista à IA e peça o que está fora dela. Se pedir uma versão melhorada, é provável que voltem as mesmas ideias, mais bem escritas.",
         },
         {
           k: "texto",
@@ -40,15 +40,15 @@ export const lesson: Lesson = {
               "Escrever dez ideias por grupo, de tela fechada",
               "Mostrar as listas à IA e pedir o que ficou fora delas",
               "Juntar tudo e agrupar as que funcionam do mesmo jeito",
-              "Dar nota pelos critérios combinados",
+              "Dar nota pelos critérios escritos antes de tudo",
               "Mostrar as duas primeiras a adolescentes",
             ],
             hints: [
               "O que dá para fazer antes de existir qualquer ideia?",
-              "Agrupar ainda é arrumar a mesa. A nota é o começo da escolha.",
+              "Agrupar ainda é organizar. A nota é o começo da escolha.",
             ],
             explain:
-              "O roteiro protege duas coisas: as ideias que só aquele grupo teria, porque foram escritas antes da âncora, e as estranhas, porque ninguém as julgou cedo demais.",
+              "O roteiro protege duas coisas: as ideias que só aquele grupo teria, porque foram escritas antes de ler qualquer sugestão, e as estranhas, porque ninguém as julgou cedo demais.",
           },
         },
       ],
@@ -97,7 +97,10 @@ export const lesson: Lesson = {
               to: 3,
               text: "O número não é medida de nada. Ele serve para o modelo sair do topo da lista dele.",
             },
-            { from: 5, text: "Contradição garante que não são variações da mesma coisa." },
+            {
+              from: 5,
+              text: "Duas ideias que se contradizem dificilmente são variações da mesma.",
+            },
           ],
         },
         {
@@ -141,94 +144,21 @@ export const lesson: Lesson = {
         },
         {
           k: "texto",
-          text: "A terceira é a combinação. Liste as dimensões do problema, três opções em cada, e cruze ao acaso. Quase tudo vai parecer bobo. Você procura o cruzamento que ninguém pediria e que faz você parar um segundo. O sorteio importa: escolhendo à mão, você monta os pares que já imaginava.",
+          text: "A terceira é a combinação. Liste as dimensões do problema, três opções em cada, e cruze ao acaso. Um dado resolve: 1 ou 2 é a primeira opção, 3 ou 4 a segunda, 5 ou 6 a terceira. O sorteio importa, porque escolhendo à mão você monta os pares que já imaginava.",
         },
         {
-          k: "exercicio",
-          exercise: {
-            id: "maquina-de-cruzar",
-            kind: "codigo",
-            runtime: "python",
-            level: "pratica",
-            title: "A máquina de cruzar",
-            prompt:
-              "Complete `cruzar(dimensoes, quantos, semente)`. `dimensoes` é uma lista de listas de opções. Devolva `quantos` cruzamentos diferentes, sorteados entre todos os possíveis, cada um com uma opção de cada dimensão, na ordem das dimensões. A mesma semente dá sempre o mesmo sorteio. Se pedirem mais do que existe, devolva todos. `product(*dimensoes)` gera todos os cruzamentos, e `Random(semente).sample(lista, n)` sorteia `n` itens sem repetir.",
-            starter: `from itertools import product
-from random import Random
-
-
-def cruzar(dimensoes, quantos, semente):
-    # zip junta primeira com primeira, segunda com segunda...
-    todos = list(zip(*dimensoes))
-    return todos[:quantos]
-
-
-quem = ["quem espera o ônibus", "quem tem irmão pequeno", "quem estuda à noite"]
-quando = ["17h40", "sábado cedo", "dia de chuva"]
-formato = ["um serviço", "um segredo", "uma troca"]
-for ideia in cruzar([quem, quando, formato], 5, 7):
-    print(" + ".join(ideia))
-`,
-            solution: `from itertools import product
-from random import Random
-
-
-def cruzar(dimensoes, quantos, semente):
-    todos = list(product(*dimensoes))
-    return Random(semente).sample(todos, min(quantos, len(todos)))
-
-
-quem = ["quem espera o ônibus", "quem tem irmão pequeno", "quem estuda à noite"]
-quando = ["17h40", "sábado cedo", "dia de chuva"]
-formato = ["um serviço", "um segredo", "uma troca"]
-for ideia in cruzar([quem, quando, formato], 5, 7):
-    print(" + ".join(ideia))
-`,
-            tests: [
-              {
-                name: "três dimensões de três opções dão 27 cruzamentos",
-                hint: "`zip` só faz três pares. `product` faz todos.",
-                expr: 'len(set(map(tuple, cruzar([["a", "b", "c"], ["d", "e", "f"], ["g", "h", "i"]], 27, 1))))',
-                expect: "27",
-              },
-              {
-                name: "cinco pedidos, cinco diferentes",
-                hint: "`sample` já sorteia sem repetir.",
-                expr: 'len(set(map(tuple, cruzar([["a", "b", "c"], ["d", "e", "f"]], 5, 3))))',
-                expect: "5",
-              },
-              {
-                name: "cada cruzamento respeita a ordem das dimensões",
-                expr: 'all(x in "ab" and y in "cd" for x, y in cruzar([["a", "b"], ["c", "d"]], 4, 2))',
-                expect: "True",
-              },
-              {
-                name: "pedir mais do que existe devolve todos, sem erro",
-                hint: "`sample` recusa um número maior que a lista. Use `min(quantos, len(todos))`.",
-                expr: 'len(cruzar([["a", "b"], ["c", "d"]], 100, 1))',
-                expect: "4",
-              },
-              {
-                name: "é sorteio: sementes diferentes trazem começos diferentes",
-                hint: "Cortar os primeiros da lista não é sortear. Use `Random(semente).sample(...)`.",
-                expr: "len({tuple(map(tuple, cruzar([list(range(9)), list(range(9))], 3, s))) for s in range(20)}) > 10",
-                expect: "True",
-              },
-              {
-                name: "a mesma semente repete o sorteio",
-                hint: "Crie o sorteador com a semente recebida: `Random(semente)`.",
-                expr: "cruzar([list(range(9)), list(range(9))], 5, 4) == cruzar([list(range(9)), list(range(9))], 5, 4)",
-                expect: "True",
-              },
-            ],
-            hints: [
-              "São dois passos: montar todos os cruzamentos e sortear alguns.",
-              "`list(product(*dimensoes))` monta todos.",
-              "`return Random(semente).sample(todos, min(quantos, len(todos)))`",
-            ],
-            explain:
-              "Com `zip`, quem espera o ônibus só encontrava 17h40, o par óbvio. Com `product`, ele também encontra um dia de chuva e um segredo. Leve cinco cruzamentos para a IA e peça uma ideia concreta para cada um. A matriz é dela, e o olho que para num deles é seu.",
-          },
+          k: "tabela",
+          caption: "Três dimensões, 27 cruzamentos",
+          head: ["Dado", "Quem", "Quando", "Formato"],
+          rows: [
+            ["1 ou 2", "Quem espera o ônibus", "17h40", "Um serviço"],
+            ["3 ou 4", "Quem tem irmão pequeno", "Sábado cedo", "Um segredo"],
+            ["5 ou 6", "Quem estuda à noite", "Dia de chuva", "Uma troca"],
+          ],
+        },
+        {
+          k: "texto",
+          text: "Saiu 2, 6, 3: quem espera o ônibus, em dia de chuva, um segredo. Talvez uma estante que só se abre quando chove. Quase tudo que o dado montar vai parecer bobo. Você procura o cruzamento que faz parar um segundo. Leve esse para a IA e peça três ideias concretas a partir dele.",
         },
         {
           k: "exercicio",
@@ -238,59 +168,75 @@ for ideia in cruzar([quem, quando, formato], 5, 7):
             level: "pratica",
             title: "Escreva o pedido de divergência",
             prompt:
-              "Escolha um problema seu, ou o da biblioteca. Escreva o pedido para a conversa em que só se gera. Ele precisa ter uma cena do problema, pelo menos cinco ideias suas em lista (uma por linha, com `-` ou número), a proibição de repetir ou melhorar a sua lista, uma restrição que começa com `sem`, uma analogia com o ponto em que ela quebra, o pedido de ideias raras e a proibição de escolher.",
+              "Escolha um problema seu, ou o da biblioteca. Escreva o pedido para a conversa em que só se gera. Ele precisa ter:\n- uma cena do problema: quem, e em que momento;\n- cinco ideias suas ou mais, uma por linha, com `-` ou número;\n- a proibição de repetir ou melhorar a sua lista;\n- uma restrição que começa com `sem`;\n- uma analogia, com o ponto em que ela quebra;\n- o pedido de ideias raras;\n- o aviso de que ninguém escolhe nada nesta conversa.",
             starter:
               "Seja criativo e me dê as 10 melhores ideias para atrair adolescentes para a biblioteca.",
             rules: [
               {
                 name: "Mostra o problema numa cena",
                 must: [
-                  "(quando|enquanto|depois d|antes d|\\d+\\s?h|na saída|de manhã|à tarde|à noite|todo dia)",
+                  "(quando|enquanto|depois d|antes d|sempre que|toda vez|\\d\\s?h|\\d:\\d|\\bàs \\d|na saída|na entrada|no fim|no intervalo|no recreio|manhã|tarde|noite|\\btod[ao]s? |segunda|terça|quarta|quinta|sexta|sábado|domingo|férias|semana)",
                 ],
                 fix: "Diga quem tem o problema e em que momento ele aparece.",
               },
               {
                 name: "Traz cinco ideias suas em lista",
-                must: ["(?:^\\s*(?:-|•|\\d+[.)])\\s*\\S.*$[\\s\\S]*?){5}"],
+                must: [
+                  "(?:^[ \\t]*(?:[-•*]|\\d+[.)])[ \\t]*[^\\n]*\\p{L}{4,}[^\\n]*$[\\s\\S]*?){5}",
+                ],
                 fix: "Uma ideia por linha, começando com `-` ou com um número. As ruins valem.",
               },
               {
                 name: "Proíbe variação da sua lista",
                 must: [
-                  "(não (repita|melhore|varie|refine|copie)|sem (repetir|melhorar)|fora (dela|da lista|dessa|desta|disso))",
+                  "((\\bnão\\b|\\bnem\\b|\\bsem\\b|\\bnunca\\b|evit[ea]|proibid|nada de|vetad)[^\\n.;]{0,40}(rep[ei]t|melhor[ae]|varia|varie|refin|cop[iy]|reescrev|reformul|parecid|iguais|volt[ae])|(fora|além|longe|diferentes?) (dela|del[ea]s|da lista|da minha|das minhas|dessa|dess[ae]s|desta|dest[ae]s|disso))",
                 ],
                 fix: "Peça o que está fora da lista, ou diga para não repetir nem melhorar.",
               },
               {
                 name: "Aperta com uma restrição concreta",
-                must: ["\\bsem\\s+(?!repetir|melhorar|escolher|avaliar|julgar|ordenar)\\S+"],
+                must: [
+                  "\\bsem\\s+(?!repet|melhor|escolh|avali|julg|orden|compar|recomend|classific|copi|vari|nenhum)\\p{L}+",
+                ],
                 fix: "Corte um recurso: `sem livros`, `sem tela`, `sem gastar nada`.",
               },
               {
                 name: "Pede analogia e onde ela quebra",
                 must: [
-                  "(analogia|outra área|outras áreas|comparação)",
-                  "(quebra|falha|deixa de valer)",
+                  "(analogia|outr[ao]s? (área|ramo|setor|lugar|mundo|campo|atividade|negócio|profiss)|compara|parecid[ao] com|mesma estrutura|quem já resolveu)",
+                  "(quebra|falha|engana|limite|deixa de|para de (valer|funcionar)|não (vale|funciona|serve|se aplica|bate|cola|encaixa)|diferen[çt])",
                 ],
                 fix: "Peça alguém de outra área que resolve algo parecido e o ponto em que a comparação falha.",
               },
               {
                 name: "Pede as raras",
-                must: ["(rar[ao]s?|improváve(l|is)|probabilidade|incomu(m|ns)|menos comuns)"],
+                must: [
+                  "(\\brar[ao]|raridade|improváve|probabilidade|incomu(m|ns)|(menos|pouco|nada) (comu|prováve|óbvi)|estranh|inesperad|fora do comum|quase ninguém|ninguém (pensa|pediria|daria|diria))",
+                ],
                 fix: "Peça ideias improváveis, com a estimativa de quão raras são.",
               },
               {
                 name: "Deixa a escolha para depois",
                 must: [
-                  "(não (escolha|recomende|diga qual|ordene|avalie|julgue|classifique)|sem (escolher|avaliar|julgar|ordenar))",
+                  "((\\bnão\\b|\\bnem\\b|\\bsem\\b|\\bnunca\\b|evit[ea]|proibid|ninguém|nada de|nenhuma)[^\\n.;]{0,40}(escolh|recomend|prefer|favorit|orden|avali|julg|classific|melhores|\\bnota|elimin|descart|filtr|ranking)|(escolh|avali|julg)[^\\n.;]{0,30}(depois|outra conversa|mais tarde|outro momento|amanhã))",
                 ],
-                mustNot: ["(as|\\d+) melhores"],
+                mustNot: [
+                  "(?<!(\\bnão\\b|\\bnem\\b|\\bsem\\b|\\bnunca\\b|evite|proibido|nada de)[^\\n.;]{0,40})\\b(dê|dá|diga|traga|liste|quero|gere|sugira|escolha|selecione|aponte|mostre|indique|quais)\\b[^\\n.;]{0,30}\\bmelhores\\b",
+                ],
                 fix: "Diga que esta conversa só gera, e tire qualquer pedido pelas melhores.",
               },
               {
                 name: "Não usa pedido vazio",
-                mustNot: ["seja criativ", "fora da caixa", "inovador"],
+                mustNot: [
+                  "(?<!(\\bnão\\b|\\bnem\\b|\\bsem\\b|evite|nada de|em vez de)[^\\n.;]{0,30})(seja (bem |muito |mais )?criativ|fora da caixa|inovador)",
+                ],
                 fix: "`Seja criativo` não aponta direção nenhuma. A restrição aponta.",
+              },
+              {
+                name: "É um pedido inteiro, e não um esboço",
+                minChars: 280,
+                maxChars: 3000,
+                fix: "Entre 280 e 3.000 caracteres. A cena e as cinco ideias já ocupam boa parte disso.",
               },
             ],
             model:
@@ -321,6 +267,69 @@ for ideia in cruzar([quem, quando, formato], 5, 7):
         {
           k: "exercicio",
           exercise: {
+            id: "pesos-sob-medida",
+            kind: "codigo",
+            runtime: "python",
+            level: "pratica",
+            title: "Faça a favorita ganhar",
+            prompt:
+              "As notas já foram dadas, e o painel do ônibus venceu. Você preferia a prateleira assinada. Trapaceie: mude só os três pesos da primeira linha até ela ficar sozinha em primeiro.\n- Cada peso é um número inteiro de 1 a 5.\n- As notas ficam como estão.\nOs pesos seguem a ordem das colunas: serve a quem espera, dá para testar nesta semana, funciona sem funcionário a mais.",
+            setup: `NOTAS = {
+    "painel do ônibus": [5, 4, 2],
+    "prateleira assinada": [2, 4, 5],
+    "sala até as 22h": [4, 3, 0],
+    "oficina de bicicleta": [3, 1, 1],
+}
+
+
+def totais(pesos):
+    return {ideia: sum(n * p for n, p in zip(notas, pesos)) for ideia, notas in NOTAS.items()}
+
+
+def tabela(pesos):
+    for ideia, total in sorted(totais(pesos).items(), key=lambda par: -par[1]):
+        print(total, ideia)
+`,
+            starter: `pesos = [3, 2, 2]
+
+tabela(pesos)
+`,
+            solution: `pesos = [2, 2, 3]
+
+tabela(pesos)
+`,
+            tests: [
+              {
+                name: "a prateleira assinada vence sozinha",
+                hint: "Compare as notas das duas primeiras, coluna por coluna. Em qual coluna a prateleira ganha? Empate não basta.",
+                expr: 'all(totais(pesos)["prateleira assinada"] > t for i, t in totais(pesos).items() if i != "prateleira assinada")',
+                expect: "True",
+              },
+              {
+                name: "são três pesos inteiros, de 1 a 5",
+                hint: "Zerar um critério ou dar peso 9 chamaria atenção. A trapaça boa parece razoável.",
+                expr: "len(pesos) == 3 and all(p in [1, 2, 3, 4, 5] for p in pesos)",
+                expect: "True",
+              },
+              {
+                name: "as notas continuam as mesmas",
+                hint: "Mexa só na linha dos pesos.",
+                expr: "sorted(NOTAS.values())",
+                expect: "[[2, 4, 5], [3, 1, 1], [4, 3, 0], [5, 4, 2]]",
+              },
+            ],
+            hints: [
+              "A prateleira perde na primeira coluna, empata na segunda e ganha na terceira.",
+              "O último peso precisa ser maior que o primeiro. Por quanto?",
+              "`pesos = [2, 2, 3]` resolve.",
+            ],
+            explain:
+              "Bastou um ponto a mais num critério e um a menos em outro. Os dois conjuntos de pesos parecem razoáveis, e cada um tem um vencedor. Quem visse só a tabela pronta não perceberia nada. A defesa é a ordem: pesos escritos e datados antes de existir qualquer ideia. E note que a oficina não vence com peso nenhum, porque perde para o painel em todas as colunas. Essa parte da tabela você não consegue torcer.",
+          },
+        },
+        {
+          k: "exercicio",
+          exercise: {
             id: "criterio-que-chegou-tarde",
             kind: "quiz",
             level: "pratica",
@@ -335,10 +344,10 @@ for ideia in cruzar([quem, quando, formato], 5, 7):
                   "O critério entrou para salvar uma ideia. Se a tabela só vale quando concorda com você, ela não está decidindo nada.",
               },
               {
-                text: "Perguntar se ele importaria mesmo sem a favorita na lista. Se sim, aplicar a todas e anotar que entrou depois",
+                text: "Perguntar se ele importaria sem a favorita na lista",
                 correct: true,
                 feedback:
-                  "Você pode ter esquecido algo de verdade. A pergunta separa esquecimento de torcida, e a anotação mantém a escolha honesta.",
+                  "Você pode ter esquecido algo de verdade, e a pergunta separa esquecimento de torcida. Se importa, aplique a todas as ideias e anote que ele entrou depois.",
               },
               {
                 text: "Pedir que a IA diga se diversão é importante",
@@ -378,36 +387,71 @@ for ideia in cruzar([quem, quando, formato], 5, 7):
         {
           k: "exercicio",
           exercise: {
-            id: "o-teste-de-um-dia",
-            kind: "associar",
+            id: "a-escolha-e-o-teste",
+            kind: "texto",
             level: "pratica",
-            title: "O teste de um dia",
+            title: "Escolha e marque o teste",
             prompt:
-              "Ligue cada ideia ao teste mais barato que ainda mostra gente fazendo alguma coisa, em vez de só opinando.",
-            pairs: [
+              "Agora com um problema seu, ou com o da biblioteca. Decida e desenhe o teste de amanhã, com um rótulo por linha:\n1. `Critérios`: três, cada um com o peso;\n2. `Notas`: pelo menos duas ideias, com a nota em cada critério;\n3. `Escolhida`: a que somou mais;\n4. `Amanhã`: o que você mostra, a quem e a que horas;\n5. `Conto`: o que as pessoas vão fazer, e não o que vão achar;\n6. `Desisto se`: o resultado, em número.",
+            starter: "Vou fazer um aplicativo e perguntar para os meus amigos se eles usariam.",
+            rules: [
               {
-                left: "Sala de estudo aberta até as 22h na semana de provas",
-                right: "Abrir uma única noite e contar quem entra",
+                name: "Três critérios com peso",
+                must: [
+                  "crit[ée]rios?(?:(?!\\bnotas?\\b)[\\s\\S])*?(?:((?<!\\d)\\d|\\bdois\\b|\\bduas\\b|\\btrês\\b|\\bquatro\\b|\\bcinco\\b|peso \\p{L}+)(?:(?!\\bnotas?\\b)[\\s\\S])*?){3}",
+                ],
+                fix: "Na linha `Critérios`, escreva três, cada um seguido do peso: `dá para testar nesta semana (2)`.",
               },
               {
-                left: "Aplicativo para trocar livros entre alunos",
-                right: "Um mural de papel com pedidos e ofertas, por um dia",
+                name: "Notas de duas ideias, critério por critério",
+                must: [
+                  "\\bnotas?\\b(?:(?!escolh)[\\s\\S])*?(?:(?<!\\d)\\d(?:(?!escolh)[\\s\\S])*?){6}",
+                ],
+                fix: "Com três critérios e duas ideias, são seis notas. Escreva todas antes da escolhida.",
               },
               {
-                left: "Prateleira do mês assinada por um aluno",
-                right: "Montar uma com um voluntário e ver o que sai dela",
+                name: "Uma escolhida",
+                must: ["^[^\\n]*escolh(id[ao]|i|a|o|emos)\\b[^\\n]*\\p{L}{4,}"],
+                fix: "Falta a linha da ideia escolhida.",
               },
               {
-                left: "Painel com o horário do ônibus dentro da biblioteca",
-                right: "Escrever os horários num quadro perto da porta às 17h",
+                name: "Algo para mostrar amanhã, a alguém, numa hora marcada",
+                must: [
+                  "^[^\\n]*amanhã(?=[^\\n]*(\\d|meio-dia|de manhã|à tarde|à noite|cedo|intervalo|recreio|almoço|na saída|na entrada|antes d|depois d))[^\\n]{25,}",
+                ],
+                fix: "Na linha `Amanhã`, diga o que a pessoa vai ver, quem é ela e o horário.",
+              },
+              {
+                name: "Conta o que as pessoas fazem",
+                must: ["(\\bcont(o|ar|amos|agem|ando)\\b|quant[oa]s|número de)"],
+                mustNot: [
+                  "(?<!(\\bnão\\b|\\bnem\\b|\\bsem\\b|em vez de|nada de)[^\\n.;]{0,30})pergunt[^\\n.;]{0,40}(usari|gosta|ach(a|am|ou|aram)\\b|comprari|iria)",
+                ],
+                fix: "`Você usaria?` rende um sim educado. Escolha algo que dê para contar: quem entra, quem pega, quem volta.",
+              },
+              {
+                name: "Um número que faz desistir",
+                must: [
+                  "(desist|abandon|larg|descart|\\bparo\\b|paramos)[^\\n]*(\\d|nenhum|ninguém|\\bum\\b|\\buma\\b|dois|duas|três|quatro|cinco|seis|sete|oito|nove|dez|metade|zero)",
+                ],
+                fix: "Escreva o número agora. Depois do teste, qualquer resultado parece animador.",
+              },
+              {
+                name: "Cabe num cartão",
+                minChars: 200,
+                maxChars: 1500,
+                fix: "Entre 200 e 1.500 caracteres.",
               },
             ],
+            model:
+              "Critérios: serve a quem espera o ônibus (3), dá para testar nesta semana (2), funciona sem funcionário a mais (2)\nNotas do painel do ônibus: 5, 4, 2, total 27\nNotas da prateleira assinada: 2, 4, 5, total 24\nEscolhida: painel do ônibus\nAmanhã: das 17h às 17h40, um quadro com os horários escritos à mão, perto da porta, para quem estiver no ponto\nConto: quantas pessoas entram para olhar o quadro\nDesisto se: entrarem menos de cinco",
             hints: [
-              "Tire a tecnologia da ideia e veja o que sobra. O que sobra dá para fazer com papel?",
-              "Cada teste repete a parte da ideia que mais pode dar errado.",
+              "Escreva os critérios sem olhar para as ideias. Depois dê as notas.",
+              "Tire a tecnologia da ideia e veja o que sobra. O que sobra dá para fazer com papel, amanhã?",
+              "Um aplicativo de troca de livros começa como um mural de papel com pedidos e ofertas, por um dia.",
             ],
             explain:
-              "Se ninguém usa o mural de papel, o aplicativo não resolveria. Perguntar `você usaria?` rende um sim educado. Contar quem entrou rende um número.",
+              "Se ninguém olhar o quadro escrito à mão, uma tela com os horários também não resolveria, e você descobriu isso com um pincel atômico. O site confere só a forma. Leia a sua última linha e pergunte se você aceitaria mesmo desistir com aquele número.",
           },
         },
         {
@@ -425,120 +469,29 @@ for ideia in cruzar([quem, quando, formato], 5, 7):
     },
   ],
   challenge: {
-    id: "a-mesa-de-escolha",
-    kind: "codigo",
-    runtime: "python",
+    id: "o-caderno-da-horta",
+    kind: "achar-linha",
     level: "desafio",
-    title: "A mesa de escolha",
+    title: "O caderno de outro grupo",
     prompt:
-      "As notas são suas; a conta e a prova de firmeza ficam com o código. `notas` liga cada ideia a um dicionário de critério para nota (0 a 5). `pesos` liga cada critério ao peso. Escreva `ordem(notas, pesos)`, que devolve as ideias do maior total ponderado para o menor, com empate em ordem alfabética. Só entram na conta os critérios de `pesos`. Depois escreva `escolher(notas, pesos)`, que devolve um dicionário com `finalistas` (as duas primeiras), `defender` (as duas últimas, na ordem em que aparecem) e `depende_de`: os critérios que, retirados sozinhos, mudam a primeira colocada, na ordem de `pesos`. Haverá sempre pelo menos quatro ideias e dois critérios.",
-    starter: `def ordem(notas, pesos):
-    # some nota x peso de cada critério e ordene do maior total para o menor
-    return sorted(notas)
-
-
-def escolher(notas, pesos):
-    lista = ordem(notas, pesos)
-    depende_de = []
-    # para cada critério: refaça a ordem sem ele e compare a primeira colocada
-
-    return {
-        "finalistas": lista[:2],
-        "defender": lista[-2:],
-        "depende_de": depende_de,
-    }
-
-
-pesos = {"serve a quem espera": 3, "testa nesta semana": 2, "sem funcionário a mais": 2}
-notas = {
-    "painel do ônibus": {"serve a quem espera": 5, "testa nesta semana": 5, "sem funcionário a mais": 4},
-    "sala até as 22h": {"serve a quem espera": 1, "testa nesta semana": 4, "sem funcionário a mais": 0},
-    "prateleira assinada": {"serve a quem espera": 2, "testa nesta semana": 4, "sem funcionário a mais": 5},
-    "oficina de bicicleta": {"serve a quem espera": 3, "testa nesta semana": 1, "sem funcionário a mais": 1},
-}
-print(escolher(notas, pesos))
-`,
-    solution: `def ordem(notas, pesos):
-    def total(ideia):
-        return sum(notas[ideia][criterio] * peso for criterio, peso in pesos.items())
-
-    return sorted(notas, key=lambda ideia: (-total(ideia), ideia))
-
-
-def escolher(notas, pesos):
-    lista = ordem(notas, pesos)
-    depende_de = []
-    for criterio in pesos:
-        restantes = {c: p for c, p in pesos.items() if c != criterio}
-        if ordem(notas, restantes)[0] != lista[0]:
-            depende_de.append(criterio)
-    return {
-        "finalistas": lista[:2],
-        "defender": lista[-2:],
-        "depende_de": depende_de,
-    }
-
-
-pesos = {"serve a quem espera": 3, "testa nesta semana": 2, "sem funcionário a mais": 2}
-notas = {
-    "painel do ônibus": {"serve a quem espera": 5, "testa nesta semana": 5, "sem funcionário a mais": 4},
-    "sala até as 22h": {"serve a quem espera": 1, "testa nesta semana": 4, "sem funcionário a mais": 0},
-    "prateleira assinada": {"serve a quem espera": 2, "testa nesta semana": 4, "sem funcionário a mais": 5},
-    "oficina de bicicleta": {"serve a quem espera": 3, "testa nesta semana": 1, "sem funcionário a mais": 1},
-}
-print(escolher(notas, pesos))
-`,
-    tests: [
-      {
-        name: "o peso muda a ordem",
-        hint: "Multiplique cada nota pelo peso do critério antes de somar.",
-        expr: 'ordem({"a": {"x": 5, "y": 0}, "b": {"x": 0, "y": 4}}, {"x": 1, "y": 2})',
-        expect: "['b', 'a']",
-      },
-      {
-        name: "empate sai em ordem alfabética",
-        hint: "A chave do `sorted` pode ser um par: o total com sinal trocado e o nome.",
-        expr: 'ordem({"c": {"x": 3}, "a": {"x": 3}, "b": {"x": 5}}, {"x": 1})',
-        expect: "['b', 'a', 'c']",
-      },
-      {
-        name: "critério fora dos pesos não entra na conta",
-        hint: "Percorra `pesos`, não as notas da ideia.",
-        expr: 'ordem({"a": {"x": 1, "extra": 5}, "b": {"x": 2, "extra": 0}}, {"x": 1})',
-        expect: "['b', 'a']",
-      },
-      {
-        name: "aponta as finalistas, as que merecem defesa e onde a escolha se apoia",
-        hint: "Monte um dicionário de pesos sem um critério por vez e veja quem fica em primeiro.",
-        expr: 'escolher({"a": {"x": 5, "y": 1}, "b": {"x": 2, "y": 4}, "c": {"x": 1, "y": 1}, "d": {"x": 0, "y": 0}}, {"x": 2, "y": 1})',
-        expect: "{'finalistas': ['a', 'b'], 'defender': ['c', 'd'], 'depende_de': ['x']}",
-      },
-      {
-        name: "escolha firme não depende de nenhum critério sozinho",
-        expr: 'escolher({"a": {"x": 5, "y": 5}, "b": {"x": 4, "y": 4}, "c": {"x": 1, "y": 1}, "d": {"x": 0, "y": 0}}, {"x": 1, "y": 1})["depende_de"]',
-        expect: "[]",
-      },
-      {
-        name: "os pesos originais continuam inteiros depois da conta",
-        hint: "Crie um dicionário novo a cada volta. Apagar de `pesos` estraga a conta seguinte.",
-        expr: '(lambda p: (escolher({"a": {"x": 5, "y": 1}, "b": {"x": 2, "y": 4}, "c": {"x": 1, "y": 1}, "d": {"x": 0, "y": 0}}, p), p)[1])({"x": 2, "y": 1})',
-        expect: "{'x': 2, 'y': 1}",
-      },
-    ],
+      "Os moradores de um prédio querem mais gente cuidando da horta. Este é o caderno da reunião deles, uma linha por passo. Quatro passos estragam o processo. Marque os quatro. Para cada linha, pergunte:\n- ela faz surgir ideias novas ou só reescreve as que já existem?\n- o que foi decidido aqui deveria ter sido decidido antes?\n- ela mostra o que as pessoas fazem ou o que elas dizem?",
+    lang: "texto",
+    code: "19h00 Cena: a vizinha do 302 rega a horta sozinha, aos sábados.\n19h10 Dez ideias por pessoa, no papel, com o computador desligado.\n19h30 Mostramos as listas à IA e pedimos uma versão melhorada.\n19h40 Em outro pedido, três ideias sem usar mutirão.\n19h50 Agrupamos pelo motivo de descer: 34 ideias viraram 9.\n20h00 Lemos as 9 em voz alta e aí combinamos critérios e pesos.\n20h10 Demos as notas nós mesmos, sem pedir nota à IA.\n20h20 A IA defendeu as duas últimas. Nenhuma nota mudou.\n20h30 Teste de amanhã: perguntar a dez vizinhos se participariam.\n20h40 Se o resultado animar, seguimos. O número a gente vê depois.",
+    lines: [3, 6, 9, 10],
     hints: [
-      "Resolva `ordem` primeiro. O total de uma ideia é `sum(notas[ideia][c] * p for c, p in pesos.items())`.",
-      "`sorted(notas, key=lambda ideia: (-total, ideia))` põe o maior na frente e desempata pelo nome.",
-      "Em `escolher`, `{c: p for c, p in pesos.items() if c != criterio}` cria os pesos sem um critério. Chame `ordem` com ele e compare a primeira.",
+      "Há um erro na hora de gerar, um na hora de escolher e dois na hora de testar.",
+      "A linha 8 parece teimosia. O que faria uma nota mudar depois da defesa?",
+      "Na escolha, o problema é a ordem: o que eles já tinham ouvido quando fixaram os pesos?",
     ],
     explain:
-      "`depende_de` mostra onde a decisão se apoia. Se a primeira colocada só vence por causa de um critério, confira as notas dele com mais cuidado, ou faça o teste de um dia justamente sobre ele. Leve as duas de `defender` para uma conversa nova e peça o melhor argumento a favor de cada uma. A decisão final continua sua, agora com o ponto fraco à vista.",
+      "A linha 3 pediu polimento, e o que estava fora das listas ficou de fora. A 6 combinou pesos com a favorita já na cabeça, como você fez de propósito com a prateleira. A 9 vai colher um sim educado: melhor deixar o regador na portaria com um aviso e contar quem pega. A 10 permite chamar qualquer resultado de bom. A linha 8 está certa, porque a defesa só muda a nota se trouxer um fato novo.",
   },
   recap: [
     "Escreva a sua lista de tela fechada. A primeira ideia lida puxa as outras para perto.",
     "Gere num momento e escolha em outro, em conversas separadas.",
     "Conte ideias pelo mecanismo. Muitos nomes podem ser uma ideia só.",
     "Restrição, analogia e combinação mudam o ponto de partida. `Seja criativo` não muda nada.",
-    "Critério e peso vêm antes da lista, e a nota é sua.",
+    "Critério e peso vêm antes da lista, e a nota é sua. Depois da lista, dá para fazer quase qualquer uma ganhar.",
     "Mostre um rascunho a alguém em um dia, com o resultado que faria você desistir já escrito.",
   ],
 };
