@@ -699,8 +699,9 @@ print(buscar(pergunta, acervo, 1, 3))
               },
               {
                 name: "empate no cosseno sai em ordem alfabética",
-                expr: 'buscar([1, 1], {"y": [2, 2], "x": [3, 3]}, 2, 2)',
-                expect: "['x', 'y']",
+                hint: "Não conte com a ordem que veio da primeira etapa: ponha o id na chave da segunda.",
+                expr: 'buscar([1, 0], {"z": [1, -1], "a": [1, 1]}, 2, 2)',
+                expect: "['a', 'z']",
               },
               {
                 name: "acervo vazio devolve lista vazia",
@@ -878,6 +879,12 @@ print(buscar((0, 0), INDICE, {"cliente": "aurora"}, 2, 1))
         name: "quando o acervo acaba, devolve o que existe",
         expr: 'buscar((0, 0), INDICE, {"cliente": "aurora"}, 10, 1)',
         expect: "(['p3', 'm1', 'm2', 't1'], 3)",
+      },
+      {
+        name: "pedir mais gavetas do que existem conta só as abertas",
+        hint: "Conte cada gaveta na hora de abrir. O índice de teste tem três.",
+        expr: 'buscar((0, 0), INDICE, {"cliente": "aurora"}, 1, 50)',
+        expect: "(['p3'], 3)",
       },
       {
         name: "empate sai em ordem alfabética",
