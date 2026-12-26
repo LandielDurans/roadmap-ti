@@ -131,7 +131,7 @@ export const lesson: Lesson = {
         {
           k: "diagrama",
           caption:
-            "Cada par de setas é uma ida e volta, e na rua cada uma pode custar mais de 100 milissegundos.",
+            "Cada par de setas é uma ida e volta, e o navegador espera cada uma terminar para começar a próxima.",
           diagram: {
             type: "sequencia",
             actors: ["Navegador", "DNS", "Servidor"],
