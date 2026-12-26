@@ -383,7 +383,7 @@ void USART2_IRQHandler(void) {
               "O primeiro byte é 0111 0100. Com o bit 7 em 1 ele vira 1111 0100.",
             ],
             explain:
-              "`0xF4` é o registrador `ctrl_meas`, e `0x27` liga temperatura e pressão em medição contínua. `MISO` não muda porque o sensor não tem nada a responder em uma escrita. O mesmo registrador aparece como `0x74` ou `0xF4` no fio conforme a direção, e esquecer esse bit faz o driver ler quando queria gravar.",
+              "`0xF4` é o registrador `ctrl_meas`, e `0x27` liga temperatura e pressão em medição contínua. `MISO` fica em 1 nos dois bytes porque o sensor não tem nada a responder em uma escrita. O mesmo registrador aparece como `0x74` ou `0xF4` no fio conforme a direção, e esquecer esse bit faz o driver ler quando queria gravar.",
           },
         },
         {
