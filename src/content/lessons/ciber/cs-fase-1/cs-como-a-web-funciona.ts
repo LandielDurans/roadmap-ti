@@ -108,7 +108,7 @@ export const lesson: Lesson = {
       blocks: [
         {
           k: "texto",
-          text: "Campo escondido, botão desabilitado, `maxlength`, validação em JavaScript: tudo isso ajuda quem usa a página direito. Quem não usa a página nem vê. A regra que importa mora no servidor, e o melhor jeito de não acreditar num valor é não pedir. O navegador diz qual item e quantos. O preço, o servidor já sabe.",
+          text: "Campo escondido, botão desabilitado, `maxlength`, validação em JavaScript: tudo isso ajuda quem usa a página direito. Quem não usa a página nem vê. A regra que importa mora no servidor, e o melhor jeito de não acreditar num valor é não pedir. O navegador diz qual item e quantos. O preço, o servidor já sabe. Se ainda assim chegar um preço no corpo, ignore o valor e registre: é alguém testando.",
         },
         {
           k: "codigo",
