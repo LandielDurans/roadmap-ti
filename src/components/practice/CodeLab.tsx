@@ -30,11 +30,18 @@ import type { LabProps } from "./types";
 
 const FILE: Readonly<Record<CodeRuntime, { name: string; engine: string }>> = {
   java: { name: "Main.java", engine: "Java" },
-  c: { name: "main.c", engine: "C, placa simulada" },
+  c: { name: "main.c", engine: "C" },
   js: { name: "programa.js", engine: "JavaScript" },
   python: { name: "programa.py", engine: "Python" },
   sql: { name: "consulta.sql", engine: "SQLite" },
 };
+/** O mesmo critério do motor C (docs/motores/c.md): exercício com placa, ou código que pede uma. */
+const usesBoard = (e: CodeExercise) =>
+  e.runtime === "c" &&
+  (Boolean(e.board) ||
+    /#include\s*[<"](?:fsk32|Arduino)\.h[>"]|\bvoid\s+loop\s*\(/.test(
+      `${e.setup ?? ""}\n${e.starter}`,
+    ));
 const ERROR_TITLE: Readonly<Record<Exclude<RunStatus, "ok">, string>> = {
   "erro-compilacao": "O código não foi aceito",
   "erro-execucao": "O programa parou com erro",
@@ -138,7 +145,8 @@ export default function CodeLab({
   const neutral = result?.status === "nao-suportado" || result?.status === "indisponivel";
   const goTo = (at: EditorMark) => editor.current?.goTo(at);
   const showInput = e.runtime !== "sql" && (firstInput !== undefined || readsInput);
-  const { name, engine } = FILE[e.runtime];
+  const { name } = FILE[e.runtime];
+  const engine = usesBoard(e) ? "C, placa simulada" : FILE[e.runtime].engine;
 
   return (
     // biome-ignore lint/a11y/noStaticElementInteractions: só ouve o atalho Ctrl+Enter vindo de dentro

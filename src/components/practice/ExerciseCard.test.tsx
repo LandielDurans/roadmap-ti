@@ -269,6 +269,35 @@ describe("ExerciseCard", () => {
     expect(button("git stash")).toBeInTheDocument();
   });
 
+  it("texto: ponto não achado pode ser confirmado, e a confirmação volta com o rascunho", async () => {
+    const t = await open(text);
+    const box = screen.getByLabelText("Seu texto");
+    await t.user.type(box, "Aja como revisor de acessibilidade em React.");
+    expect(screen.queryByRole("checkbox")).toBeNull();
+    await t.user.click(button("Verificar"));
+    expect(result()).toHaveTextContent("Não achei um ponto: Comece pelo papel.");
+    await t.user.click(
+      screen.getByRole("checkbox", { name: /Meu texto já faz isso: Diz o papel/ }),
+    );
+    t.state();
+    t.close();
+    const again = await open(text, t.mem);
+    await again.user.click(button("Verificar"));
+    expect(result()).toHaveTextContent("Certo");
+    expect(solvedIn(again.state())).toEqual(["texto"]);
+  });
+
+  it("texto: tamanho não se confirma, e rascunho antigo (só o texto) continua valendo", async () => {
+    const mem = createMemoryStorage();
+    const items = { [`${TOPIC}/texto`]: { text: JSON.stringify("Atue como revisor."), at: 1 } };
+    mem.setItem(STORAGE_KEY_DRAFTS, JSON.stringify({ version: 1, items }));
+    const t = await open(text, mem);
+    expect(screen.getByLabelText("Seu texto")).toHaveValue("Atue como revisor.");
+    await t.user.click(button("Verificar"));
+    expect(result()).toHaveTextContent("Está curto.");
+    expect(screen.queryByRole("checkbox")).toBeNull();
+  });
+
   it("rascunho de outra versão do exercício é ignorado", async () => {
     const mem = createMemoryStorage();
     const items = { [`${TOPIC}/quiz`]: { text: "[9]", at: 1 } };
