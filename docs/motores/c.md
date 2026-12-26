@@ -523,7 +523,7 @@ Função dentro de função, que é uma extensão do `gcc`, dá erro de compila�
 ## Como conferir
 
 ```bash
-# 219 programas compilados com gcc -std=c11 -fsanitize=address,undefined e comparados
+# 225 programas compilados com gcc -std=c11 -fsanitize=address,undefined e comparados
 node scripts/compare-c-gcc.mjs
 
 # programas sorteados (inteiros, deslocamentos, conversões)
