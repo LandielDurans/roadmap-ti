@@ -718,7 +718,7 @@
     "stdout": "",
     "tipo": "ub",
     "line": 4,
-    "msg": "load of misaligned address 0x7b81a98f0021 for type 'const uint32_t', which requires 4 byte alignment"
+    "msg": "load of misaligned address 0x7b87798f0021 for type 'const uint32_t', which requires 4 byte alignment"
   },
   "ub-div-zero": {
     "stdout": "",
@@ -835,7 +835,7 @@
     "msg": "heap-buffer-overflow"
   },
   "ub-malloc-sem-valor": {
-    "stdout": "97740\n",
+    "stdout": "97668\n",
     "tipo": "ub",
     "line": 7,
     "msg": "'n' may be used uninitialized [-Wmaybe-uninitialized]"
@@ -870,7 +870,7 @@
     "msg": "SEGV"
   },
   "ub-printf-falta": {
-    "stdout": "1 62941624\n",
+    "stdout": "1 -809405144\n",
     "tipo": "ub",
     "line": 3,
     "msg": "format '%d' expects a matching 'int' argument [-Wformat=]"
@@ -888,7 +888,7 @@
     "msg": "SEGV"
   },
   "ub-printf-tipo": {
-    "stdout": "1764371384\n",
+    "stdout": "-1416401816\n",
     "tipo": "ub",
     "line": 3,
     "msg": "format '%d' expects argument of type 'int', but argument 2 has type 'double' [-Wformat=]"
@@ -896,7 +896,7 @@
   "ub-recursao-infinita": {
     "stdout": "",
     "tipo": "ub",
-    "line": 2,
+    "line": 3,
     "msg": "stack-overflow"
   },
   "ub-scanf-sem-e": {
@@ -907,7 +907,7 @@
     "msg": "SEGV"
   },
   "ub-sem-return": {
-    "stdout": "1573219816\n",
+    "stdout": "-18518552\n",
     "tipo": "ub",
     "line": 2,
     "msg": "control reaches end of non-void function [-Wreturn-type]"
@@ -1026,7 +1026,7 @@
     "tipo": "ok"
   },
   "vetor-valor-a-mais": {
-    "stdout": "",
+    "stdout": "2 2\n",
     "tipo": "ok"
   }
 }
