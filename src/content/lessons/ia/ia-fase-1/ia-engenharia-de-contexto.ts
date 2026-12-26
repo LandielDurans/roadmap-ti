@@ -195,7 +195,7 @@ mostrar("Horário", recortar("portões", margem_horario))
         },
         {
           k: "texto",
-          text: "Como saber se o corte ajudou ou tirou algo que fazia falta? Escolha seis perguntas cuja resposta você já conferiu no edital. Faça as seis com o edital inteiro e depois só com as páginas escolhidas, em conversas novas. Se o recorte acerta igual ou mais, ele está bom. Se ela diz que os trechos não respondem, faltou uma página, e agora você sabe qual pergunta sentiu a falta.",
+          text: "Como saber se o corte ajudou ou tirou algo que fazia falta? Escolha seis perguntas cuja resposta você já conferiu no edital. Faça as seis com o edital inteiro e depois só com as páginas escolhidas, em conversas novas. Se o recorte acerta igual ou mais, ele está bom. Se o modelo diz que os trechos não respondem, faltou uma página, e agora você sabe qual pergunta sentiu a falta.",
         },
       ],
     },
@@ -299,13 +299,13 @@ mostrar("Horário", recortar("portões", margem_horario))
             level: "pratica",
             title: "Escreva a passagem de bastão",
             prompt:
-              "Outra conversa longa, sobre a reforma da sua cozinha. Escreva a nota para continuar numa conversa nova, separando o que é certo do que não é. Isto é tudo o que aconteceu:\n- ficou decidido o piso cinza, porque o branco mancha;\n- a bancada tem 2,40 m, medida com trena;\n- você acha que o fogão tem 76 cm, mas não mediu;\n- passar o fio pela laje foi tentado e não deu;\n- falta escolher a torneira.",
+              "Outra conversa longa, sobre a reforma da sua cozinha. Escreva a nota para continuar numa conversa nova. Comece pelo objetivo e separe o que é certo do que não é. Isto é tudo o que aconteceu:\n- ficou decidido o piso cinza, porque o branco mancha;\n- a bancada tem 2,40 m, medida com trena;\n- você acha que o fogão tem 76 cm, mas não mediu;\n- passar o fio pela laje foi tentado e não deu;\n- falta escolher a torneira.\nA nota cabe em meia página, de 200 a 1.200 caracteres.",
             starter: "Estamos reformando a cozinha, já decidimos várias coisas e falta pouco.",
             rules: [
               {
                 name: "Abre com o objetivo",
                 must: [
-                  "(objetivo|\\bmeta\\b|queremos|quero|precisamos|preciso|falta decidir|terminar|concluir|fechar|acabar|finalizar|escolher)",
+                  "(?<![\\s\\S])\\s*(?:[^\\n]*\\n\\s*)?[^\\n]*(objetivo|\\bmeta\\b|queremos|quero|precisamos|preciso|falta decidir|terminar|concluir|fechar|acabar|finalizar|escolher)",
                 ],
                 fix: "Comece dizendo aonde a conversa nova precisa chegar.",
               },
