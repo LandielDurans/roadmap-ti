@@ -288,7 +288,7 @@ export function explainPython(e: PythonFail): string {
 
 /** Bibliotecas de fora da instalação padrão que uma aula ou um tutorial podem citar. */
 const PACKAGES = new Set(
-  "aiohttp anthropic bs4 chromadb cv2 django dotenv faiss fastapi flask httpx keras langchain langgraph llama_index matplotlib mcp neo4j networkx nltk numpy openai pandas PIL plotly psycopg psycopg2 pydantic pymongo pytest redis requests rich scipy seaborn sentence_transformers sklearn spacy sqlalchemy sympy tensorflow tiktoken tokenizers torch tqdm transformers uvicorn yaml".split(
+  "aiohttp anthropic boto3 bs4 chromadb cv2 django docling docx dotenv elasticsearch faiss fastapi fitz flask httpx joblib keras langchain langgraph llama_index lxml markitdown matplotlib mcp neo4j networkx nltk numpy openai openpyxl opensearchpy pandas pdfminer pdfplumber pgvector PIL plotly psycopg psycopg2 pydantic pymongo pypdf PyPDF2 pytesseract pytest qdrant_client rank_bm25 redis requests rich scipy seaborn sentence_transformers sklearn spacy sqlalchemy sympy tensorflow tiktoken tokenizers torch tqdm transformers unstructured uvicorn weaviate yaml".split(
     " ",
   ),
 );

@@ -175,6 +175,7 @@ describe("erros", () => {
   it("biblioteca que não vem com o Python, thread e rede não contam como erro", async () => {
     for (const code of [
       "import numpy as np",
+      "from pypdf import PdfReader",
       "import threading\nthreading.Thread(target=print).start()",
     ])
       expect((await run(code)).status, code).toBe("nao-suportado");
