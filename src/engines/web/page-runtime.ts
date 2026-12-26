@@ -159,6 +159,10 @@ export function pageRuntime(inspector: Inspector, opts: { hasJs: boolean; loopMs
   });
   addEventListener("submit", (e) => {
     if (e.defaultPrevented) return;
+    // `method="dialog"` só fecha a janela: não recarrega nada.
+    const method =
+      e.submitter?.getAttribute("formmethod") ?? (e.target as Element).getAttribute("method");
+    if (method?.toLowerCase() === "dialog") return;
     e.preventDefault();
     say("aviso", "O formulário ia recarregar a página. Trate o evento e chame preventDefault().");
   });
@@ -310,7 +314,8 @@ export function pageRuntime(inspector: Inspector, opts: { hasJs: boolean; loopMs
         addEventListener("resize", () => ok(), { once: true }),
       );
       send({ type: "width", px });
-      await Promise.race([done, wait(1_000)]);
+      // Com a máquina cheia, o aviso de mudança de largura demora.
+      await Promise.race([done, wait(4_000)]);
     }
     await wait(30);
   };

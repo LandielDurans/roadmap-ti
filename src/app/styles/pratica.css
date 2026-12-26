@@ -98,8 +98,22 @@
     color: var(--color-success);
   }
   .ex-prompt {
+    display: grid;
+    gap: 0.75em;
     max-width: 68ch;
-    white-space: pre-line;
+  }
+  .ex-prompt :is(ul, ol) {
+    display: grid;
+    gap: 0.4em;
+    padding-left: 1.4em;
+    list-style: disc;
+  }
+  .ex-prompt ol {
+    list-style: decimal;
+  }
+  .ex-prompt li::marker {
+    color: var(--color-primary);
+    font-weight: 600;
   }
   .ex-note {
     margin-bottom: 10px;

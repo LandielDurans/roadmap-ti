@@ -119,7 +119,10 @@ interface ExerciseBase {
   /** Slug único na aula. Fica salvo no progresso: nunca muda (ADR 0004). */
   id: string;
   title: string;
-  /** O que fazer. Tudo o que a pessoa precisa saber está aqui ou no capítulo. */
+  /**
+   * O que fazer. Tudo o que a pessoa precisa saber está aqui ou no capítulo. Com três pedidos ou
+   * mais, use lista: `\n- item` ou `\n1. item`.
+   */
   prompt: string;
   level: ExerciseLevel;
   /** 1 a 3 dicas, da mais leve à mais direta. A última quase entrega. */
@@ -329,7 +332,7 @@ export type CircuitSpec =
    *  Escolhe `r` e `c`. */
   | { model: "rc-passa-baixa"; vin: number; probeHz: number }
   /** Medidas: `riseTime` (ns, 30% a 70%), `sink` (mA). Escolhe `r`. */
-  | { model: "pull-up"; vdd: number; busPf: number }
+  | { model: "pull-up"; vdd: number; busPf: number; /** Nome no desenho. Padrão: "SDA ou SCL". */ line?: string }
   /** Medidas: `ic`, `ib`, `vce`, `saturation` (Ib real sobre Ib mínimo), `pq`. Escolhe `rb`. */
   | { model: "transistor-chave"; vdrive: number; vcc: number; loadOhms: number; beta: number };
 
