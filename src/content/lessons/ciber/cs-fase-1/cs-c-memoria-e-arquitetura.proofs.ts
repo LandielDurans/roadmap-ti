@@ -41,6 +41,25 @@ export const proofs: LessonProofs = {
         ],
       },
       {
+        why: "só abre, nunca fecha: errar depois de acertar continua dentro",
+        swap: [
+          ["    s->liberado = 0;\n", ""],
+          [
+            '    s->liberado = strcmp(s->senha, "girafa") == 0;\n    return s->liberado;\n',
+            '    if (strcmp(s->senha, "girafa") == 0)\n        s->liberado = 1;\n    return s->liberado != 0;\n',
+          ],
+        ],
+      },
+      {
+        why: "marca como liberado quando a cópia é recusada",
+        swap: [
+          [
+            "    if (guarda_senha(s, digitada) != 0)\n        return 0;\n",
+            "    if (guarda_senha(s, digitada) != 0) {\n        s->liberado = 1;\n        return 0;\n    }\n",
+          ],
+        ],
+      },
+      {
         why: "limpa a senha antes de conferir o tamanho",
         swap: [
           [
@@ -76,6 +95,11 @@ export const proofs: LessonProofs = {
     ],
     reject: [
       { why: "falta o byte do zero", swap: [["strlen(texto) + 1", "strlen(texto)"]] },
+      { why: "reserva um tamanho fixo que parece grande", swap: [["strlen(texto) + 1", "64"]] },
+      {
+        why: "reserva o dobro por garantia",
+        swap: [["strlen(texto) + 1", "strlen(texto) * 2 + 1"]],
+      },
       {
         why: "libera o antigo antes de copiar o novo",
         swap: [
@@ -154,6 +178,16 @@ export const proofs: LessonProofs = {
           ],
         ],
       },
+      // O tamanho num inteiro com sinal, lido de um byte sem sinal.
+      {
+        swap: [
+          ["    size_t n = msg[*pos];\n", "    int n = msg[*pos];\n"],
+          ["n > restam", "(size_t)n > restam"],
+          ["n >= cabe", "(size_t)n >= cabe"],
+          ["*pos += 1 + n", "*pos += 1 + (size_t)n"],
+          ["return (int)n", "return n"],
+        ],
+      },
       // Copia byte a byte, depois das conferências.
       {
         swap: [
@@ -174,6 +208,24 @@ export const proofs: LessonProofs = {
         swap: [["tam - *pos - 1", "tam - *pos"]],
       },
       { why: "esquece o lugar do zero", swap: [["n >= cabe", "n > cabe"]] },
+      {
+        why: "guarda o tamanho num `char` com sinal",
+        swap: [
+          ["    size_t n = msg[*pos];\n", "    char lido = (char)msg[*pos];\n    int n = lido;\n"],
+          ["n > restam", "n > (int)restam"],
+          ["n >= cabe", "n >= (int)cabe"],
+        ],
+      },
+      {
+        why: "esvazia `saida` antes de recusar",
+        swap: [
+          ["    size_t n = msg[*pos];\n", "    size_t n = msg[*pos];\n    saida[0] = '\\0';\n"],
+        ],
+      },
+      {
+        why: "recusa todo campo com mais de sete letras",
+        swap: [["n >= cabe", "n >= cabe || n > 7"]],
+      },
       {
         why: "corta o campo para caber",
         swap: [
