@@ -3182,5 +3182,220 @@
         "code": 0
       }
     ]
+  },
+  {
+    "name": "permissão numérica, links e barra no fim",
+    "files": {
+      "a": "um\n",
+      "b": "dois\n",
+      "c1": "x",
+      "v2/app.txt": "app\n"
+    },
+    "cases": [
+      {
+        "line": "umask 022; mkdir p; chmod 2775 p; stat -c %a p; for m in 0755 755 02755 g-s 2775 =755 6777 0777 00755; do chmod $m p; echo $m $(stat -c %a p); done",
+        "out": "2775\n0755 2755\n755 2755\n02755 2755\ng-s 755\n2775 2775\n=755 755\n6777 6777\n0777 6777\n00755 755\n",
+        "err": "",
+        "code": 0
+      },
+      {
+        "line": "touch s; chmod 6755 s; chmod 0755 s; stat -c %a s; chmod 08 s; echo $?; chmod 77777 s; echo $?",
+        "out": "755\n1\n1\n",
+        "err": "chmod: invalid mode: ‘08’\nTry 'chmod --help' for more information.\nchmod: invalid mode: ‘77777’\nTry 'chmod --help' for more information.\n",
+        "code": 0
+      },
+      {
+        "line": "mkdir -m 0755 q; stat -c %a q; chmod g+s q; install -d -m 755 q; stat -c %a q",
+        "out": "755\n2755\n",
+        "err": "",
+        "code": 0
+      },
+      {
+        "line": "cp a nova/; echo $?; mv a nova/; echo $?; cp a a/; echo $?; ln a nova/; echo $?; ln -s a nova/; echo $?; touch nova/; echo $?; cp a b nova/; echo $?; ls",
+        "out": "1\n1\n1\n1\n1\n1\n1\na\nb\nc1\np\nq\ns\nv2\n",
+        "err": "cp: cannot create regular file 'nova/': Not a directory\nmv: cannot move 'a' to 'nova/': Not a directory\ncp: cannot stat 'a/': Not a directory\nln: failed to create hard link 'nova/' => 'a': No such file or directory\nln: failed to create symbolic link 'nova/': No such file or directory\ntouch: setting times of 'nova/': No such file or directory\ncp: target 'nova/': No such file or directory\n",
+        "code": 0
+      },
+      {
+        "line": "echo x > zz/; echo $?",
+        "out": "1\n",
+        "err": "bash: zz/: Is a directory\n",
+        "code": 0
+      },
+      {
+        "line": "touch ./-x; rm -x; echo $?; rm -rascunho; echo $?; rm ./-x; ls",
+        "out": "1\n1\na\nb\nc1\np\nq\ns\nv2\n",
+        "err": "rm: invalid option -- 'x'\nTry 'rm ./-x' to remove the file '-x'.\nTry 'rm --help' for more information.\nrm: invalid option -- 'a'\nTry 'rm --help' for more information.\n",
+        "code": 0
+      },
+      {
+        "line": "ln -s v2 atual; du -sh atual; ls -l atual | cut -c1-10; rmdir atual; echo $?; rmdir atual/; echo $?; rm atual/; echo $?",
+        "out": "0\tatual\nlrwxrwxrwx\n1\n1\n1\n",
+        "err": "rmdir: failed to remove 'atual': Not a directory\nrmdir: failed to remove 'atual/': Symbolic link not followed\nrm: cannot remove 'atual/': Is a directory\n",
+        "code": 0
+      },
+      {
+        "line": "rm -r atual/; echo $?; ls -A v2; rm -rf atual/; echo $?; rm atual; ls -d v2",
+        "out": "1\n0\nv2\n",
+        "err": "rm: cannot remove 'atual/': Not a directory\n",
+        "code": 0
+      },
+      {
+        "line": "file a c1; file -i c1; file -b c1",
+        "out": "a:  ASCII text\nc1: very short file (no magic)\nc1: application/octet-stream; charset=binary\nvery short file (no magic)\n",
+        "err": "",
+        "code": 0
+      },
+      {
+        "line": "ln a dura; ln -s a mole; chmod 640 a; sed -i 's/um/UM/' a; cat a dura mole; stat -c '%h %a' a dura; sed -i 's/UM/tres/' mole; cat mole a; stat -c %F mole",
+        "out": "UM\num\nUM\n1 640\n1 640\ntres\nUM\nregular file\n",
+        "err": "",
+        "code": 0
+      },
+      {
+        "line": "sed -i.bak 's/dois/2/' b; cat b b.bak; chmod 500 v2; mkdir -p r; echo z > r/f; chmod 500 r; sed -i s/z/y/ r/f; echo $?; cat r/f; chmod 700 r",
+        "out": "2\ndois\n4\nz\n",
+        "err": "sed: couldn't open temporary file r/sedXXXXXX: Permission denied\n",
+        "code": 0
+      },
+      {
+        "line": "cp --remove-destination b mole; cat mole a; stat -c %F mole",
+        "out": "2\nUM\nregular file\n",
+        "err": "",
+        "code": 0
+      }
+    ]
+  },
+  {
+    "name": "programa que mudou de lugar",
+    "files": {
+      "um/prog": "#!/bin/bash\necho um\n",
+      "dois/prog": "#!/bin/bash\necho dois\n",
+      "tres/so-aqui": "#!/bin/bash\necho aqui\n"
+    },
+    "cases": [
+      {
+        "line": "hash; chmod +x um/prog dois/prog; PATH=$PWD/um:$PWD/dois:$PATH; hash; prog; prog; hash",
+        "out": "hash: hash table empty\nhash: hash table empty\num\num\nhits\tcommand\n   2\t/home/ana/t/um/prog\n",
+        "err": "",
+        "code": 0
+      },
+      {
+        "line": "hash -t prog; type prog; mv um/prog um/outro; type prog; prog; echo $?; command -v prog",
+        "out": "/home/ana/t/um/prog\nprog is hashed (/home/ana/t/um/prog)\nprog is hashed (/home/ana/t/um/prog)\n127\n/home/ana/t/um/prog\n",
+        "err": "bash: /home/ana/t/um/prog: No such file or directory\n",
+        "code": 0
+      },
+      {
+        "line": "hash -r; prog; hash -t prog; hash -l; hash -d prog; hash -t prog; echo $?; hash naotem; echo $?",
+        "out": "dois\n/home/ana/t/dois/prog\nbuiltin hash -p /home/ana/t/dois/prog prog\n1\n1\n",
+        "err": "bash: hash: prog: not found\nbash: hash: naotem: not found\n",
+        "code": 0
+      },
+      {
+        "line": "hash -p /usr/bin/true prog; prog; echo $?; hash -t prog; PATH=$PATH; prog",
+        "out": "0\n/usr/bin/true\ndois\n",
+        "err": "",
+        "code": 0
+      },
+      {
+        "line": "chmod +x tres/so-aqui; type so-aqui; echo $?; command -v so-aqui; echo $?; PATH=$PATH:$PWD/tres; type so-aqui; type -a so-aqui; type -P so-aqui; type -p so-aqui; type -t so-aqui; command -v so-aqui; command -V so-aqui; so-aqui; which so-aqui",
+        "out": "1\n1\nso-aqui is /home/ana/t/tres/so-aqui\nso-aqui is /home/ana/t/tres/so-aqui\n/home/ana/t/tres/so-aqui\n/home/ana/t/tres/so-aqui\nfile\n/home/ana/t/tres/so-aqui\nso-aqui is /home/ana/t/tres/so-aqui\naqui\n/home/ana/t/tres/so-aqui\n",
+        "err": "bash: type: so-aqui: not found\n",
+        "code": 0
+      }
+    ]
+  },
+  {
+    "name": "armadilha de saída e sinal",
+    "files": {
+      "a.sh": "#!/bin/bash\nset -euo pipefail\ntrap 'echo limpo $?' EXIT\necho inicio\nsleep 5\necho nunca\n",
+      "b.sh": "#!/bin/bash\ntrap 'echo limpo $?' EXIT\necho inicio\nsleep 5\necho nunca\n",
+      "c.sh": "#!/bin/bash\nset -e\ntmp=$(mktemp -d)\ntrap 'rm -rf \"$tmp\"; echo apagou' EXIT\necho \"$tmp\" > onde\ntrap 'echo termo; exit 7' TERM\nsleep 0.6\n",
+      "d.sh": "#!/bin/bash\nset -e\ntrap 'echo saiu $?' EXIT\nfalse\necho nunca\n"
+    },
+    "cases": [
+      {
+        "line": "timeout 0.4 bash a.sh; echo $?",
+        "out": "inicio\nlimpo 0\n124\n",
+        "err": "",
+        "code": 0
+      },
+      {
+        "line": "timeout 0.4 bash b.sh; echo $?",
+        "out": "inicio\nlimpo 0\n124\n",
+        "err": "",
+        "code": 0
+      },
+      {
+        "line": "bash c.sh & sleep 0.3; kill $!; wait $!; echo $?; ls -d \"$(cat onde)\" 2> /dev/null; echo $?",
+        "out": "termo\napagou\n7\n2\n",
+        "err": "",
+        "code": 0
+      },
+      {
+        "line": "timeout -s INT 0.4 bash a.sh; echo $?; timeout -s HUP 0.4 bash a.sh; echo $?",
+        "out": "inicio\nlimpo 0\n124\ninicio\nlimpo 0\n124\n",
+        "err": "",
+        "code": 0
+      },
+      {
+        "line": "bash d.sh; echo $?",
+        "out": "saiu 1\n1\n",
+        "err": "",
+        "code": 0
+      },
+      {
+        "line": "bash a.sh & sleep 0.3; kill $!; wait $!; echo $?",
+        "out": "inicio\nlimpo 0\n143\n",
+        "err": "",
+        "code": 0
+      }
+    ]
+  },
+  {
+    "name": "caractere escapado no sed e no awk",
+    "files": {
+      "w.txt": "a\tb\r\nbar\r\nx.y^z\n",
+      "s.sh": "#!/bin/bash\r\necho oi\r\n"
+    },
+    "cases": [
+      {
+        "line": "sed 's/\\r$//' w.txt | od -c; sed -i 's/\\r$//' s.sh; bash s.sh; grep -c $'\\r' s.sh",
+        "out": "0000000   a  \\t   b  \\n   b   a   r  \\n   x   .   y   ^   z  \\n\n0000016\noi\n0\n",
+        "err": "",
+        "code": 1
+      },
+      {
+        "line": "sed 's/[\\t]/T/;s/\\r//' w.txt | od -c; sed 's/r\\r/X/' w.txt | od -c; sed -n '/\\r$/p' w.txt | wc -l",
+        "out": "0000000   a   T   b  \\n   b   a   r  \\n   x   .   y   ^   z  \\n\n0000016\n0000000   a  \\t   b  \\r  \\n   b   a   X  \\n   x   .   y   ^   z  \\n\n0000017\n2\n",
+        "err": "",
+        "code": 0
+      },
+      {
+        "line": "sed 's/\\o141/A/;s/\\d098/B/;s/\\x0d//' w.txt | od -c; sed 's/x/\\x41\\o102\\d067\\r/' w.txt | tail -1 | od -c",
+        "out": "0000000   A  \\t   B  \\n   B   A   r  \\n   x   .   y   ^   z  \\n\n0000016\n0000000   A   B   C  \\r   .   y   ^   z  \\n\n0000011\n",
+        "err": "",
+        "code": 0
+      },
+      {
+        "line": "sed 'y/\\t\\r/TR/' w.txt; sed '1a a\\tb\\rc' w.txt | od -c; sed -E 's/(\\r)?$/|/' w.txt; sed 's/[\\\\r]/_/g' w.txt | od -c",
+        "out": "aTbR\nbarR\nx.y^z\n0000000   a  \\t   b  \\r  \\n   a  \\t   b  \\r   c  \\n   b   a   r  \\r  \\n\n0000020   x   .   y   ^   z  \\n\n0000026\na\tb|\nbar|\nx.y^z|\n0000000   a  \\t   b  \\r  \\n   b   a   _  \\r  \\n   x   .   y   ^   z  \\n\n0000020\n",
+        "err": "",
+        "code": 0
+      },
+      {
+        "line": "awk '{sub(/\\r$/,\"\")}1' w.txt | od -c; awk '{gsub(/[\\t\\r]/,\"<>\")}1' w.txt; awk '/\\r/{n++}END{print n}' w.txt; awk '{gsub(/\\015/,\"#\")}1' w.txt; awk -F'\\r' '{print NF}' w.txt",
+        "out": "0000000   a  \\t   b  \\n   b   a   r  \\n   x   .   y   ^   z  \\n\n0000016\na<>b<>\nbar<>\nx.y^z\n2\na\tb#\nbar#\nx.y^z\n2\n2\n1\n",
+        "err": "",
+        "code": 0
+      },
+      {
+        "line": "grep -c '\\t' w.txt; grep -cE '\\r$' w.txt; grep -cP '\\r$' w.txt; [[ t =~ \\t ]]; echo $?; expr atb : '.*\\t'",
+        "out": "0\n0\n2\n0\n2\n",
+        "err": "grep: warning: stray \\ before t\ngrep: warning: stray \\ before r\n",
+        "code": 0
+      }
+    ]
   }
 ]

@@ -1,11 +1,12 @@
 // Instala e remove pacotes: programas, arquivos de configuração, unidade do serviço e registro do dpkg.
+import { basename } from "./fs";
 import type { Builder } from "./image";
 import { installFiles } from "./image";
 import type { Kernel } from "./kernel";
 import { NGINX_FILES } from "./nginx";
 import { type Pkg, pkgByName } from "./packages";
-import { strftime } from "./time";
-import { DAEMONS, serviceFile } from "./units";
+import { strftime, ZONES } from "./time";
+import { DAEMONS, serviceFile, unitFiles } from "./units";
 
 /** Arquivos de cada pacote além dos programas. Os de /etc são configuração: só somem com purge. */
 export const EXTRA_FILES: Record<string, Record<string, string>> = {
@@ -107,12 +108,57 @@ export function installPackage(k: Kernel, b: Builder, p: Pkg, auto = false) {
   k.sys.packages.set(p.name, { version: p.version, auto });
   k.sys.loaded.clear();
 }
+/** Arquivos da imagem que não estão no PATH, com o dono da lista oficial de cada pacote. */
+const EXTRA_PATHS: Record<string, string[]> = {
+  dbus: ["/usr/lib/dbus-1.0/dbus-daemon-launch-helper"],
+  "dbus-daemon": ["/usr/bin/dbus-daemon"],
+  "libpam-modules-bin": ["/usr/sbin/unix_chkpwd"],
+  "openssh-client": ["/usr/lib/openssh/ssh-keysign"],
+  rsyslog: ["/usr/lib/rsyslog/rsyslog-rotate"],
+  systemd: [
+    "/usr/lib/systemd/systemd",
+    "/usr/lib/systemd/systemd-journald",
+    "/usr/lib/systemd/systemd-logind",
+    "/usr/lib/systemd/systemd-networkd",
+  ],
+  "systemd-resolved": ["/usr/lib/systemd/systemd-resolved"],
+  "systemd-timesyncd": ["/usr/lib/systemd/systemd-timesyncd"],
+  tzdata: ZONES.map((z) => `/usr/share/zoneinfo/${z}`),
+  udev: ["/usr/lib/systemd/systemd-udevd"],
+  "util-linux": ["/usr/sbin/getty"],
+};
+/** Unidades da imagem que não são do pacote `systemd`. As de `Pkg.service` já têm dono. */
+const UNIT_OWNER: Record<string, RegExp> = {
+  apt: /^apt-daily/,
+  dbus: /^dbus\./,
+  dpkg: /^dpkg-db-backup\./,
+  logrotate: /^logrotate\./,
+  "man-db": /^man-db\./,
+  "openssh-server": /^ssh\./,
+  apparmor: /^apparmor\./,
+  cron: /^cron\./,
+  rsyslog: /^rsyslog\./,
+  "systemd-resolved": /^systemd-resolved\./,
+  "systemd-timesyncd": /^systemd-timesyncd\./,
+  udev: /^systemd-udevd\./,
+  ufw: /^ufw\./,
+  "unattended-upgrades": /^unattended-upgrades\./,
+  "util-linux": /^fstrim\./,
+};
+const UNITS = new Map<string, string[]>();
+for (const path of Object.keys(unitFiles())) {
+  const name = basename(path);
+  const owner = Object.entries(UNIT_OWNER).find(([, re]) => re.test(name))?.[0] ?? "systemd";
+  UNITS.set(owner, [...(UNITS.get(owner) ?? []), path]);
+}
 /** Caminhos que pertencem a um pacote, para `dpkg -L` e a remoção. */
 export function filesOf(p: Pkg): string[] {
   const out = [
     ...p.bins.map((x) => `/usr/bin/${x}`),
     ...p.sbins.map((x) => `/usr/sbin/${x}`),
     ...Object.keys(EXTRA_FILES[p.name] ?? {}),
+    ...(EXTRA_PATHS[p.name] ?? []),
+    ...(UNITS.get(p.name) ?? []),
   ];
   if (p.service) out.push(`/usr/lib/systemd/system/${p.service}.service`);
   if (p.name === "openssh-server")
@@ -124,7 +170,7 @@ export function filesOf(p: Pkg): string[] {
   if (p.name === "cron") out.push("/etc/crontab", "/usr/lib/systemd/system/cron.service");
   if (p.name === "sudo") out.push("/etc/sudoers", "/etc/sudoers.d/README", "/etc/pam.d/sudo");
   if (p.name === "passwd") out.push("/etc/login.defs", "/etc/default/useradd");
-  return out.concat(`/usr/share/doc/${p.name}`);
+  return [...new Set(out), `/usr/share/doc/${p.name}`];
 }
 function wipe(b: Builder, path: string) {
   const n = b.files.look(path, false);

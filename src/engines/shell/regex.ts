@@ -8,9 +8,28 @@ interface Opts {
   icase?: boolean;
   global?: boolean;
   multiline?: boolean;
-  /** awk: `\` dentro de colchetes também é escape. */
+  /**
+   * awk: `\` dentro de colchetes também é escape, e `\t`, `\r` e `\015` são o caractere. No resto
+   * (`grep`, `find`, `expr`, `[[ =~ ]]`) `\t` é um "t"; o `sed` troca os dele antes de chegar aqui.
+   */
   awk?: boolean;
 }
+/** Escapes de caractere do awk, dentro e fora de colchetes. */
+const AWK_CHAR: Record<string, string> = {
+  n: "\\n",
+  t: "\\t",
+  r: "\\r",
+  f: "\\f",
+  v: "\\v",
+  a: "\\x07",
+};
+/** `\015`: devolve a expressão e quantos dígitos usou. */
+const octal = (s: string, at: number): { re: string; len: number } | undefined => {
+  const m = /^[0-7]{1,3}/.exec(s.slice(at));
+  return m
+    ? { re: inClass(String.fromCharCode(Number.parseInt(m[0], 8) & 255)), len: m[0].length }
+    : undefined;
+};
 const W = "[\\p{L}\\p{N}_]";
 const cache = new Map<string, RegExp>();
 
@@ -118,7 +137,12 @@ function translate(src: string, o: Opts): string {
           continue;
         }
       }
-      if (/[1-9]/.test(n)) {
+      const code = o.awk ? octal(src, i) : undefined;
+      if (code) {
+        emit(code.re);
+        i += code.len - 1;
+      } else if (o.awk && AWK_CHAR[n]) emit(AWK_CHAR[n]);
+      else if (/[1-9]/.test(n)) {
         if (Number(n) > groups) throw new RegexError("Invalid back reference");
         emit(`(?:\\${n})`);
       } else if (n === "<") emit(`(?<!${W})(?=${W})`);
@@ -131,8 +155,6 @@ function translate(src: string, o: Opts): string {
       else if (n === "S") emit("\\S");
       else if (n === "`") emit("(?<![^])");
       else if (n === "'") emit("(?![^])");
-      else if (n === "n") emit("\\n");
-      else if (n === "t") emit("\\t");
       else if (o.awk && n === "/") emit("\\/");
       else if (o.awk && n === '"') emit('"');
       else if (o.awk && n === "y") emit(`(?:(?<!${W})(?=${W})|(?<=${W})(?!${W}))`);
@@ -235,7 +257,9 @@ function bracketAwk(s: string, i: number): { re: string; end: number } | null {
     const c = body[k] as string;
     if (c === "\\") {
       const n = body[++k] ?? "\\";
-      out += n === "n" ? "\\n" : n === "t" ? "\\t" : inClass(n);
+      const code = octal(body, k);
+      out += code?.re ?? AWK_CHAR[n] ?? inClass(n);
+      if (code) k += code.len - 1;
     } else if (c === "[" && body[k + 1] === ":") {
       const b = bracket(`[${body.slice(k, body.indexOf(":]", k) + 2)}]`, 0, false);
       out += b?.re.slice(1, -1) ?? "";

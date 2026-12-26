@@ -51,6 +51,15 @@ export class Cmd {
     this.err(`Try '${this.name} --help' for more information.\n`);
     throw new Quit(this.usageCode);
   }
+  /** Dica do comando para opção errada, entre o erro e o `Try` (só o `rm` tem). */
+  tip?: () => string | undefined;
+  private wrong(s: string): never {
+    const tip = this.tip?.();
+    if (tip === undefined) return this.usage(s);
+    this.warn(s);
+    this.err(`${tip}\nTry '${this.name} --help' for more information.\n`);
+    throw new Quit(this.usageCode);
+  }
   /** Existe no Linux, mas o simulador não faz: explica e não conta como erro da pessoa. */
   unsupported(what: string, does: string, instead?: string): never {
     this.k.unsupported = true;
@@ -238,19 +247,19 @@ export class Cmd {
           else if (others.length > 0 && near.length === 0)
             notHere(others.includes(`--${name}`) ? `--${name}` : (others[0] as string));
           else if (near.length > 1) {
-            this.usage(
+            this.wrong(
               `option '--${name}' is ambiguous; possibilities: ${near.map(([k]) => `'--${k}'`).join(" ")}`,
             );
           }
         }
-        if (!hit) this.usage(`unrecognized option '--${name}'`);
+        if (!hit) this.wrong(`unrecognized option '--${name}'`);
         let value = eq < 0 ? undefined : a.slice(eq + 1);
         if (hit.need === 1 && value === undefined) {
           value = this.args[++i];
-          if (value === undefined) this.usage(`option '--${name}' requires an argument`);
+          if (value === undefined) this.wrong(`option '--${name}' requires an argument`);
         }
         if (hit.need === 0 && value !== undefined)
-          this.usage(`option '--${name}' doesn't allow an argument`);
+          this.wrong(`option '--${name}' doesn't allow an argument`);
         list.push({ name: hit.to, value });
         continue;
       }
@@ -267,7 +276,7 @@ export class Cmd {
         const n = need.get(ch);
         if (n === undefined) {
           if (missingShort.includes(ch)) notHere(`-${ch}`);
-          this.usage(`invalid option -- '${ch}'`);
+          this.wrong(`invalid option -- '${ch}'`);
         }
         if (n === 0) {
           list.push({ name: ch });
@@ -275,7 +284,7 @@ export class Cmd {
         }
         let value: string | undefined = a.slice(j + 1);
         if (value === "") value = n === 1 ? this.args[++i] : undefined;
-        if (n === 1 && value === undefined) this.usage(`option requires an argument -- '${ch}'`);
+        if (n === 1 && value === undefined) this.wrong(`option requires an argument -- '${ch}'`);
         list.push({ name: ch, value });
         break;
       }

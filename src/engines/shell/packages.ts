@@ -52,6 +52,9 @@ login|1:4.13+dfsg1-4ubuntu3|admin|888|system login tools|faillog lastlog login n
 sudo|1.9.15p5-3ubuntu5|admin|3492|Provide limited super user privileges to specific users|sudo sudoedit sudoreplay|visudo
 libc-bin|2.39-0ubuntu8|libs|2027|GNU C Library: Binaries|getconf getent iconv ldd locale localedef tzselect|ldconfig
 systemd|255.4-1ubuntu8|admin|11112|system and service manager|busctl hostnamectl journalctl localectl loginctl networkctl systemctl systemd-analyze systemd-cat systemd-notify systemd-cgls systemd-cgtop systemd-escape systemd-resolve systemd-run systemd-tmpfiles timedatectl|halt init poweroff reboot runlevel shutdown telinit
+dbus|1.14.10-4ubuntu4|admin|154|simple interprocess messaging system (system message bus)|
+dbus-daemon|1.14.10-4ubuntu4|admin|402|simple interprocess messaging system (reference message bus)|
+libpam-modules-bin|1.5.3-5ubuntu5|admin|212|Pluggable Authentication Modules for PAM - helper binaries|
 systemd-resolved|255.4-1ubuntu8|admin|758|systemd DNS resolver|resolvectl
 systemd-timesyncd|255.4-1ubuntu8|admin|205|minimalistic service to synchronize local time with NTP servers|
 udev|255.4-1ubuntu8|admin|11564|/dev/ and hotplug management daemon|udevadm
@@ -99,7 +102,8 @@ time|1.9-0.2build1|utils|129|GNU time program for measuring CPU resource usage|t
 lsof|4.95.0-1build3|utils|460|utility to list open files|lsof
 bash-completion|1:2.11-8|shells|1478|programmable completion for the bash shell|
 python3|3.12.3-0ubuntu1|python|91|interactive high-level object-oriented language (default python3 version)|py3versions python3
-python3.12|3.12.3-1|python|645|Interactive high-level object-oriented language (version 3.12)|python3.12
+python3.12|3.12.3-1|python|645|Interactive high-level object-oriented language (version 3.12)|
+python3.12-minimal|3.12.3-1|python|9240|Minimal subset of the Python language (version 3.12)|python3.12
 perl-base|5.38.2-3.2build2|perl|7785|minimal Perl system|perl
 git|1:2.43.0-1ubuntu7|vcs|21979|fast, scalable, distributed revision control system|git
 xxd|2:9.1.0016-1ubuntu7|editors|65|tool to make (or reverse) a hex dump|xxd
