@@ -467,6 +467,11 @@ export async function describeLessons(area: AreaId) {
   const selected = lessons.filter((l) => !ONLY || ONLY.includes(l.lesson.topicId));
 
   describe(`aulas: ${area}`, () => {
+    it.skipIf(!ONLY)("toda aula pedida em TOPIC foi encontrada", () => {
+      const found = selected.map((l) => l.lesson.topicId);
+      const lost = (ONLY ?? []).filter((id) => topics.has(id) && !found.includes(id));
+      expect(lost, "rode npm run lessons:index antes").toEqual([]);
+    });
     it("toda aula é de um tópico desta fase", () => {
       for (const { lesson, phase } of lessons)
         expect(topics.get(lesson.topicId)?.phase, lesson.topicId).toBe(phase);
