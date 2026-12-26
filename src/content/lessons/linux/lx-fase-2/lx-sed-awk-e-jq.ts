@@ -152,7 +152,7 @@ export const lesson: Lesson = {
               {
                 name: "`alunos.txt` continua como veio",
                 check:
-                  '[ "$(head -n 2 /home/ana/alunos.txt)" = "$(printf \'Lima, Ana\\nda Silva Prado, Maria Rita\')" ]',
+                  '[ "$(cat /home/ana/alunos.txt)" = "$(printf \'Lima, Ana\\nda Silva Prado, Maria Rita\\nReis, Caio\\nIracema\\nMelo Costa, Ivo\')" ]',
                 hint: "O `sed` sem `-i` só escreve na tela. Leve a saída para outro arquivo.",
               },
             ],
@@ -222,7 +222,7 @@ export const lesson: Lesson = {
             level: "pratica",
             title: "O banco mudou de endereço",
             prompt:
-              "Refaça a troca da abertura, sem derrubar a fila. Em todos os `.conf` de `~/conf`, o endereço `10.0.0.5` vira `10.0.0.9`:\n- só nas linhas ativas; comentário, mesmo com espaço ou tab na frente, fica como está;\n- também quando vem seguido de porta ou vírgula, e quando aparece duas vezes na linha;\n- nenhum outro endereço muda.\nCada arquivo que mudar fica com uma cópia do conteúdo antigo ao lado, terminada em `.bak`. Ensaie na tela antes de gravar.",
+              "Refaça a troca da abertura, sem derrubar a fila. Em todos os `.conf` de `~/conf`, o endereço `10.0.0.5` vira `10.0.0.9`:\n- só nas linhas ativas; comentário, mesmo com espaço ou tab na frente, fica como está;\n- também quando vem seguido de porta ou vírgula, e quando aparece duas vezes na linha;\n- nenhum outro endereço muda.\nCada arquivo que mudar fica com uma cópia do conteúdo antigo ao lado, com `.bak` depois do nome inteiro, como `loja.conf.bak`. Ensaie na tela antes de gravar.",
             setup: {
               files: {
                 "/home/ana/conf/loja.conf": LOJA,
