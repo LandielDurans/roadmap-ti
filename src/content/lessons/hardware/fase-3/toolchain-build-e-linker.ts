@@ -101,7 +101,7 @@ export const lesson: Lesson = {
         {
           k: "codigo",
           lang: "bash",
-          title: "Um arquivo para um Cortex-M4 com unidade de ponto flutuante",
+          title: "Para um Cortex-M4 com FPU",
           code: `arm-none-eabi-gcc \\
   -mcpu=cortex-m4 -mthumb \\
   -mfpu=fpv4-sp-d16 -mfloat-abi=hard \\

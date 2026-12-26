@@ -132,17 +132,21 @@ Addi separa(uint32_t instrucao) {
         {
           k: "codigo",
           lang: "texto",
-          title: "`return soma / n;` em três alvos, saída do clang",
-          code: `RV32I                    RV32IMC                  Cortex-M4
-tail __udivsi3           divu a0, a0, a1          udiv r0, r0, r1
-                         ret                      bx   lr
+          title: "`return soma / n;` em três alvos",
+          code: `RV32I: 8 bytes
+    tail __udivsi3
 
-8 bytes, mais a          6 bytes                  6 bytes
-função da biblioteca`,
+RV32IMC: 6 bytes
+    divu a0, a0, a1
+    ret
+
+Cortex-M4: 6 bytes
+    udiv r0, r0, r1
+    bx   lr`,
           notes: [
             {
               from: 2,
-              text: "Sem `M` não há instrução de divisão: o compilador chama uma função de biblioteca, que divide com somas e deslocamentos.",
+              text: "Sem `M` não há instrução de divisão: o compilador chama uma função de biblioteca, que divide com somas e deslocamentos. Ela ocupa mais espaço à parte.",
             },
           ],
         },
