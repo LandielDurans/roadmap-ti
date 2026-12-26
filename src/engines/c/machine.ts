@@ -139,7 +139,7 @@ export class Machine {
   // Entrada e saída
   private out: Uint8Array = new Uint8Array(4096);
   outLen = 0;
-  outMax = 1 << 20;
+  outMax = 200 << 10;
   /** Mostra também o que foi para `stderr` (quando não há teste comparando a saída). */
   showErr = false;
   stdin = new Uint8Array(0);
@@ -456,6 +456,11 @@ export class Machine {
 
   /** Lê um campo de bits: `pos` é a posição a partir do começo da struct. */
   readBits(addr: number, pos: number, width: number, t: IntT, loc: Loc): number {
+    if (addr >= IO && this.bus) {
+      const v = Math.floor(this.bus.read(addr + (pos >> 5) * 4, 4, loc) / 2 ** (pos & 31));
+      const x = v % 2 ** width;
+      return t.sg && x >= 2 ** (width - 1) ? x - 2 ** width : x;
+    }
     const base = addr + Math.floor(pos / 8);
     const sh = pos % 8;
     const n = Math.ceil((sh + width) / 8);
@@ -466,6 +471,15 @@ export class Machine {
     return t.sg && v >= 2 ** (width - 1) ? v - 2 ** width : v;
   }
   writeBits(addr: number, pos: number, width: number, v: number, loc: Loc) {
+    if (addr >= IO && this.bus) {
+      // Como no ARM: lê a palavra inteira do registrador, troca os bits e grava a palavra.
+      const at = addr + (pos >> 5) * 4;
+      const mask = ((2 ** width - 1) * 2 ** (pos & 31)) >>> 0;
+      const bits = (Number(BigInt.asUintN(32, BigInt(v))) << (pos & 31)) & mask;
+      this.mut++;
+      this.bus.write(at, 4, ((this.bus.read(at, 4, loc) & ~mask) | bits) >>> 0, loc);
+      return;
+    }
     const base = addr + Math.floor(pos / 8);
     const sh = pos % 8;
     const n = Math.ceil((sh + width) / 8);
@@ -650,6 +664,12 @@ export class Machine {
   limits(steps: number) {
     this.limit = this.cyc + steps;
     this.retime();
+  }
+  /** Pula o relógio até `to`: tempo parado não conta como passo. */
+  skip(to: number) {
+    if (to <= this.cyc) return;
+    this.limit += to - this.cyc;
+    this.cyc = to;
   }
   retime() {
     this.horizon = Math.min(
@@ -856,17 +876,19 @@ export class Machine {
       this.epoch++;
       return;
     }
-    if (!this.bus)
+    const to = this.bus
+      ? Math.min(this.wake, this.bus.next(), this.bus.end)
+      : Number.POSITIVE_INFINITY;
+    if (!this.bus || to === Number.POSITIVE_INFINITY)
       throw new Timeout(
         "Laço infinito: uma volta inteira não mudou nenhuma variável, então a condição nunca vai mudar. Confira o que deveria avançar a cada volta.",
         loc,
       );
-    const to = Math.min(this.wake, this.bus.next(), this.bus.end);
     this.wake = Number.POSITIVE_INFINITY;
     this.epoch++;
     if (to <= this.cyc) return;
     const before = watch?.map((w) => w(f));
-    this.cyc = to;
+    this.skip(to);
     this.bus.service();
     this.retime();
     if (watch && before && watch.some((w, i) => w(f) !== before[i]))

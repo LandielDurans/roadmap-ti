@@ -61,8 +61,13 @@ export class Exit extends Error {
 /** Acabou o tempo da simulação da placa. É o fim normal de um firmware. */
 export class SimEnd extends Error {}
 
-/** O cão de guarda reiniciou a placa. */
-export class BoardReset extends Error {}
+/** Reset da placa, pelo cão de guarda ou pedido pelo programa. */
+export class BoardReset extends Error {
+  /** `motive`: bit de `RCC->CSR` que conta o motivo. */
+  constructor(readonly motive: number) {
+    super("reset");
+  }
+}
 
 export interface Warning {
   message: string;
