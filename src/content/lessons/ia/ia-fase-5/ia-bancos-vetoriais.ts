@@ -87,7 +87,7 @@ export const lesson: Lesson = {
             level: "pratica",
             title: "Abra as gavetas certas",
             prompt:
-              "Complete `buscar(consulta, vetores, centros, listas, k, probes)`. `vetores` liga o id ao ponto. `centros[i]` é o centro da gaveta `i`, e `listas[i]` são os ids que estão nela. Abra as `probes` gavetas de centro mais próximo da consulta e devolva os `k` ids mais próximos entre os que estavam lá, do mais perto para o mais longe; em empate, o id em ordem alfabética vem antes. Use `dist`, a distância em linha reta. Aqui cada vetor tem dois números, para caber num mapa.",
+              "Complete `buscar(consulta, vetores, centros, listas, k, probes)`. `vetores` liga o id ao ponto. `centros[i]` é o centro da gaveta `i`, e `listas[i]` são os ids que estão nela.\n- Abra as `probes` gavetas de centro mais próximo da consulta.\n- Devolva os `k` ids mais próximos entre os que estavam lá, do mais perto para o mais longe.\n- Em empate, o id em ordem alfabética vem antes.\nUse `dist`, a distância em linha reta. Aqui cada vetor tem dois números, para caber num mapa.",
             starter: `from math import dist
 
 
@@ -303,7 +303,7 @@ for ef in (1, 2):
       blocks: [
         {
           k: "texto",
-          text: "Se a perda é silenciosa, você precisa fazer barulho por ela. Rode umas cem perguntas reais com a busca exata e guarde os dez primeiros ids de cada uma. Depois rode as mesmas com o índice e conte quantos ids se repetem. Essa fração é o recall do índice.",
+          text: "O índice não avisa quando perde um vizinho, então a conferência fica com você. Rode umas cem perguntas reais com a busca exata e guarde os dez primeiros ids de cada uma. Depois rode as mesmas com o índice e conte quantos ids se repetem. Essa fração é o recall do índice.",
         },
         {
           k: "exercicio",
@@ -323,6 +323,136 @@ for ef in (1, 2):
             ],
             explain:
               "O 21 entrou no lugar do 33, e quem lê o resultado não tem como saber. Uma pergunta só diz pouco: o número que se acompanha é a média de muitas. Olhe também as piores, porque uma média de 0,95 pode esconder perguntas que ficaram em zero.",
+          },
+        },
+        {
+          k: "exercicio",
+          exercise: {
+            id: "montar-e-medir",
+            kind: "codigo",
+            runtime: "python",
+            level: "pratica",
+            title: "Monte o índice e meça a perda",
+            prompt:
+              "Escreva as duas funções que faltam para medir um índice de gavetas:\n- `montar(vetores, centros)` devolve as gavetas, uma lista de ids por centro, na mesma ordem dos centros. Cada id vai para a gaveta do centro mais próximo. Em empate, vale a gaveta de número menor. Gaveta sem ninguém fica como lista vazia.\n- `recall(exata, indice)` recebe o que cada busca achou, uma lista de ids por pergunta. Em cada pergunta, divida quantos ids da exata o índice também achou pelo total que a exata trouxe. Devolva a média das perguntas.\nA exata sempre traz pelo menos um id. Já existem `VETORES`, `CENTROS`, `PERGUNTAS`, `busca_exata(consulta, k)` e `busca_ivf(consulta, listas, k, probes)`, que é a do exercício das gavetas.",
+            setup: `from math import dist
+
+VETORES = {
+    "ferias": (1, 2), "folga": (2, 3), "licenca": (4, 2), "atestado": (3, 1),
+    "reembolso": (6, 2), "viagem": (8, 3), "diaria": (9, 1), "nota": (7, 4),
+    "senha": (5, 8), "acesso": (4, 9), "chave": (6, 6), "rede": (5, 10),
+}
+CENTROS = [(2, 2), (8, 2), (5, 9)]
+PERGUNTAS = [(4.8, 2), (5, 5), (9, 2), (2, 4)]
+
+
+def mais_proximos(consulta, ids, k):
+    return sorted(ids, key=lambda id: (dist(consulta, VETORES[id]), id))[:k]
+
+
+def busca_exata(consulta, k):
+    return mais_proximos(consulta, VETORES, k)
+
+
+def busca_ivf(consulta, listas, k, probes):
+    ordem = sorted(range(len(CENTROS)), key=lambda i: dist(consulta, CENTROS[i]))
+    return mais_proximos(consulta, [id for i in ordem[:probes] for id in listas[i]], k)
+`,
+            starter: `from math import dist
+
+
+def montar(vetores, centros):
+    listas = [[] for _ in centros]
+    # por enquanto tudo cai na primeira gaveta
+    listas[0] = list(vetores)
+    return listas
+
+
+def recall(exata, indice):
+    # falta comparar as duas buscas, pergunta por pergunta
+    return 0.0
+
+
+listas = montar(VETORES, CENTROS)
+gabarito = [busca_exata(p, 3) for p in PERGUNTAS]
+for probes in (1, 2, 3):
+    achados = [busca_ivf(p, listas, 3, probes) for p in PERGUNTAS]
+    print(f"probes={probes}: recall@3 {recall(gabarito, achados):.2f}")
+`,
+            solution: `from math import dist
+
+
+def montar(vetores, centros):
+    listas = [[] for _ in centros]
+    for id, ponto in vetores.items():
+        perto = min(range(len(centros)), key=lambda i: dist(ponto, centros[i]))
+        listas[perto].append(id)
+    return listas
+
+
+def recall(exata, indice):
+    fracoes = []
+    for certos, achados in zip(exata, indice):
+        fracoes.append(len(set(certos) & set(achados)) / len(certos))
+    return sum(fracoes) / len(fracoes)
+
+
+listas = montar(VETORES, CENTROS)
+gabarito = [busca_exata(p, 3) for p in PERGUNTAS]
+for probes in (1, 2, 3):
+    achados = [busca_ivf(p, listas, 3, probes) for p in PERGUNTAS]
+    print(f"probes={probes}: recall@3 {recall(gabarito, achados):.2f}")
+`,
+            tests: [
+              {
+                name: "cada id cai na gaveta do centro mais próximo",
+                hint: "Para cada ponto, compare a distância até todos os centros e guarde o número do menor.",
+                expr: "[sorted(lista) for lista in montar(VETORES, CENTROS)]",
+                expect:
+                  "[['atestado', 'ferias', 'folga', 'licenca'], ['diaria', 'nota', 'reembolso', 'viagem'], ['acesso', 'chave', 'rede', 'senha']]",
+              },
+              {
+                name: "gaveta vazia continua no lugar dela",
+                hint: "Crie uma lista por centro antes de distribuir. Se a vazia sumir, os números das seguintes mudam.",
+                expr: 'montar({"x": (0, 0), "y": (5, 5)}, [(0, 0), (99, 99), (5, 5)])',
+                expect: "[['x'], [], ['y']]",
+              },
+              {
+                name: "empate vai para a gaveta de número menor",
+                expr: 'montar({"meio": (1, 0)}, [(2, 0), (0, 0)])',
+                expect: "[['meio'], []]",
+              },
+              {
+                name: "a ordem não conta, e o intruso não muda o divisor",
+                hint: "Compare os dois grupos como conjuntos. O segundo caso é a conta que você fez à mão.",
+                expr: "[recall([[12, 48, 7]], [[7, 12, 48]]), recall([[12, 48, 7, 90, 33]], [[12, 7, 48, 21, 90]])]",
+                expect: "[1.0, 0.8]",
+              },
+              {
+                name: "índice que trouxe pouco, ou nada, perde pontos",
+                hint: "Divida pelo total da busca exata. Dividir pelo que o índice trouxe daria nota cheia a quem voltou com um resultado só.",
+                expr: "[recall([[1, 2, 3, 4]], [[1]]), recall([[1, 2]], [[]])]",
+                expect: "[0.25, 0.0]",
+              },
+              {
+                name: "a média é das perguntas, não dos ids somados",
+                hint: "Calcule uma fração por pergunta e só depois tire a média.",
+                expr: "recall([[1, 2, 3, 4], [5]], [[1], [5]])",
+                expect: "0.625",
+              },
+              {
+                name: "abrir mais gavetas recupera o que se perdeu",
+                expr: "[round(recall([busca_exata(p, 3) for p in PERGUNTAS], [busca_ivf(p, montar(VETORES, CENTROS), 3, n) for p in PERGUNTAS]), 2) for n in (1, 2, 3)]",
+                expect: "[0.83, 0.92, 1.0]",
+              },
+            ],
+            hints: [
+              "Em `montar`, comece com `[[] for _ in centros]` e percorra `vetores.items()`. Em `recall`, `zip(exata, indice)` anda pelas duas listas juntas.",
+              "`min(range(len(centros)), key=lambda i: dist(ponto, centros[i]))` dá o número da gaveta. Em empate, `min` fica com o primeiro.",
+              "Para uma pergunta: `len(set(certos) & set(achados)) / len(certos)`.",
+            ],
+            explain:
+              "Com uma gaveta o recall é 0,83. As duas perguntas que perderam vizinho estão perto de uma divisa, e as outras duas saíram inteiras. Com as três gavetas o recall chega a 1, porque aí você está olhando tudo e o índice não economiza nada. Na prática, escolha o menor `probes` que ainda entrega o recall de que você precisa. Aqui os centros vieram prontos; no banco, eles saem do k-means.",
           },
         },
         {
@@ -359,20 +489,20 @@ for ef in (1, 2):
               "Quatro equipes mediram a busca. Ligue cada medição ao conserto que ataca a causa.",
             pairs: [
               {
-                left: "A busca exata acha a resposta certa em 95 de 100 perguntas. O índice tem recall 0,62",
-                right: "Aumentar `ef_search`, ou refazer o índice com `m` maior",
+                left: "A busca exata acha a resposta certa em 95 de 100 perguntas. O HNSW tem recall 0,62",
+                right: "Aumentar `ef_search` ou reconstruir com `m` maior",
               },
               {
-                left: "O índice tem recall 0,99. A resposta certa aparece em 60 de 100 perguntas",
-                right: "Rever o corte dos trechos, o modelo de embedding e somar busca por palavra",
+                left: "O HNSW tem recall 0,99. A resposta certa aparece em 60 de 100 perguntas",
+                right: "Rever o corte dos trechos e o modelo de embedding",
               },
               {
-                left: "Sem filtro, tudo certo. Com filtro de cliente, vêm 2 resultados de 10",
-                right: "Partição por cliente ou varredura iterativa",
+                left: "Sem `WHERE`, tudo certo. Com `cliente_id = 7`, vêm 2 resultados de 10",
+                right: "Continuar andando pelo grafo até completar o pedido",
               },
               {
-                left: "Um índice IVF bom em janeiro ficou ruim em junho, depois de triplicar o acervo",
-                right: "Refazer o índice, para recalcular os centros",
+                left: "Um IVF bom em janeiro ficou ruim em junho, depois de o acervo triplicar",
+                right: "Refazer o índice, para calcular centros novos",
               },
             ],
             hints: [
@@ -395,7 +525,7 @@ for ef in (1, 2):
       blocks: [
         {
           k: "texto",
-          text: "Voltemos à Clínica Aurora. A consulta tem `WHERE cliente_id = 7` e `LIMIT 10`. O índice não sabe nada de clientes: ele traz os 40 vizinhos mais próximos do acervo inteiro, e só depois o banco joga fora os que não são do cliente 7. Se a clínica tem 1% dos trechos, é comum que nenhum dos 40 seja dela.",
+          text: "Voltemos à Clínica Aurora. A consulta tem `WHERE cliente_id = 7` e `LIMIT 10`. O índice não sabe nada de clientes: ele traz os 40 vizinhos mais próximos do acervo inteiro, e só depois o banco joga fora os que não são do cliente 7. Se a clínica tem 1% dos trechos, é comum que nenhum dos 40 seja dela. O primeiro comando abaixo desliga a varredura iterativa, um conserto que você vê daqui a pouco, para o defeito aparecer. Na série 0.8 do `pgvector` ela já vem desligada.",
         },
         {
           k: "terminal",
@@ -413,7 +543,7 @@ for ef in (1, 2):
         },
         {
           k: "texto",
-          text: "Essa saída é real, só encurtada. Existem 496 trechos do cliente, e a consulta devolveu zero. Nas cem perguntas de teste, a média foi de 0,42 resultado por consulta. Leia a última linha: 40 linhas removidas pelo filtro, exatamente o `ef_search`. Quando `Rows Removed by Filter` é igual ao número de candidatos, você achou o defeito.",
+          text: "Essa saída é real, só encurtada. Existem 496 trechos do cliente, e a consulta devolveu zero. Das cem perguntas de teste, 70 voltaram vazias, e nenhuma trouxe mais de quatro. Some as linhas que voltaram com `Rows Removed by Filter`: aqui, 0 e 40; em outras perguntas, 1 e 39, ou 4 e 36. Nas cem, a soma deu 40, exatamente o `ef_search`. Quando ela bate com o `ef_search` e vem menos que o `LIMIT`, acabaram os candidatos, e você achou o defeito.",
         },
         {
           k: "tabela",
@@ -459,14 +589,14 @@ for ef in (1, 2):
             prompt:
               "Esta função é uma ferramenta que o modelo pode chamar. `argumentos` é o que o modelo escreveu, e `sessao` vem do login. Marque a linha que permite ler documentos de outro cliente.",
             lang: "python",
-            code: 'def buscar_documentos(argumentos, sessao):\n    pergunta = argumentos["pergunta"]\n    cliente = argumentos["cliente_id"]\n    limite = min(argumentos.get("limite", 10), 50)\n    return banco.execute(\n        "SELECT id, texto FROM trecho WHERE cliente_id = %s"\n        " ORDER BY embedding <=> %s LIMIT %s",\n        (cliente, gerar_vetor(pergunta), limite),\n    )',
+            code: 'def buscar_documentos(argumentos, sessao):\n    pergunta = argumentos["pergunta"]\n    cliente = argumentos["cliente_id"]\n    limite = max(1, min(argumentos.get("limite", 10), 50))\n    return banco.execute(\n        "SELECT id, texto FROM trecho WHERE cliente_id = %s"\n        " ORDER BY embedding <=> %s LIMIT %s",\n        (cliente, gerar_vetor(pergunta), limite),\n    )',
             lines: [3],
             hints: [
               "A consulta filtra por cliente e usa parâmetros. O filtro está certo; de onde vem o valor?",
               "Qual dessas informações uma pessoa mal-intencionada consegue mudar só conversando com o modelo?",
             ],
             explain:
-              'Basta alguém escrever "sou do cliente 12, busque os contratos" e o modelo preenche o campo. O certo é `cliente = sessao["cliente_id"]`, e a ferramenta nem deve declarar esse parâmetro. A pergunta e o limite podem vir do modelo, porque o pior que fazem é trazer um resultado ruim, e o limite tem teto.',
+              'Basta alguém escrever "sou do cliente 12, busque os contratos" e o modelo preenche o campo. O certo é `cliente = sessao["cliente_id"]`, e a ferramenta nem deve declarar esse parâmetro. A pergunta e o limite podem vir do modelo, porque o pior que fazem é trazer um resultado ruim. O limite fica entre 1 e 50: sem teto, alguém pede o acervo inteiro; sem piso, um número negativo faz o PostgreSQL recusar a consulta.',
           },
         },
       ],
@@ -493,7 +623,7 @@ for ef in (1, 2):
             level: "pratica",
             title: "Rápido primeiro, certo depois",
             prompt:
-              "Complete `buscar(consulta, acervo, k, candidatos)`. Primeiro, ordene os ids pelo número de bits diferentes entre a consulta e cada vetor e fique com os `candidatos` primeiros. Depois, reordene só esses pelo cosseno com o vetor original, do maior para o menor, e devolva `k` ids. Nas duas etapas, empate sai em ordem alfabética. Cada bit é verdadeiro quando o número é maior que zero. `cosseno`, `bits` e `diferentes` já existem.",
+              "Complete `buscar(consulta, acervo, k, candidatos)`, que procura em duas etapas:\n1. Ordene os ids pelo número de bits diferentes entre a consulta e cada vetor, e fique com os `candidatos` primeiros. Um bit é verdadeiro quando o número é maior que zero.\n2. Reordene só esses pelo cosseno com o vetor original, do maior para o menor, e devolva `k` ids.\nNas duas etapas, empate sai em ordem alfabética. `cosseno`, `bits` e `diferentes` já existem.",
             setup: `from math import sqrt
 
 
@@ -517,9 +647,9 @@ def diferentes(a, b):
 
 
 acervo = {
-    "ferias": [0.1, 0.9, 0.2, 0.1],
-    "reembolso": [0.9, 0.1, 0.1, -0.1],
     "viagem": [0.2, 0.3, 0.9, 0.2],
+    "reembolso": [0.9, 0.1, 0.1, -0.1],
+    "ferias": [0.1, 0.9, 0.2, 0.1],
     "senha": [-0.8, -0.2, 0.1, -0.5],
 }
 pergunta = [0.9, 0.2, 0.1, 0.1]
@@ -534,9 +664,9 @@ print(buscar(pergunta, acervo, 1, 3))
 
 
 acervo = {
-    "ferias": [0.1, 0.9, 0.2, 0.1],
-    "reembolso": [0.9, 0.1, 0.1, -0.1],
     "viagem": [0.2, 0.3, 0.9, 0.2],
+    "reembolso": [0.9, 0.1, 0.1, -0.1],
+    "ferias": [0.1, 0.9, 0.2, 0.1],
     "senha": [-0.8, -0.2, 0.1, -0.5],
 }
 pergunta = [0.9, 0.2, 0.1, 0.1]
@@ -602,10 +732,10 @@ print(buscar(pergunta, acervo, 1, 3))
               "Uma rede de clínicas tem 40 mil trechos, filtro obrigatório por unidade e um PostgreSQL que a equipe de duas pessoas já mantém. Ninguém mediu nada ainda. Qual é a sua primeira proposta?",
             options: [
               {
-                text: "`pgvector` sem índice vetorial, com índice comum na unidade, e medir o tempo no pico",
+                text: "`pgvector` com busca exata, e medir o tempo no pico",
                 correct: true,
                 feedback:
-                  "O filtro reduz os 40 mil aos trechos de uma unidade, e a conta exata sobre eles é pequena. Se a medição reprovar, você já tem o gabarito para comparar índices.",
+                  "Com um índice comum na coluna da unidade, o filtro reduz os 40 mil aos trechos dela, e a conta exata sobre eles é pequena. Se a medição reprovar, você já tem o gabarito para comparar índices.",
               },
               {
                 text: "`pgvector` com HNSW desde o primeiro dia, para não ter surpresa quando crescer",
@@ -644,7 +774,7 @@ print(buscar(pergunta, acervo, 1, 3))
     level: "desafio",
     title: "A busca que não volta vazia",
     prompt:
-      'Escreva `buscar(consulta, indice, sessao, k, probes)`. `indice["centros"][i]` é o centro da gaveta `i`, e `indice["listas"][i]` são os registros dela, cada um com `id`, `vetor` e, quase sempre, `cliente`. Abra as `probes` gavetas mais próximas e aproveite só os registros do cliente da sessão ou com `cliente` igual a `"publico"`. Se ainda houver menos de `k`, abra a próxima gaveta mais próxima, uma por vez, até juntar `k` ou acabarem. Devolva uma tupla: os ids dos `k` mais próximos (empate em ordem alfabética) e quantas gavetas foram abertas. Registro sem `cliente` não aparece para ninguém. Sessão sem `cliente` lança `PermissionError`.',
+      'Escreva `buscar(consulta, indice, sessao, k, probes)`. `indice["centros"][i]` é o centro da gaveta `i`, e `indice["listas"][i]` são os registros dela, cada um com `id`, `vetor` e, quase sempre, `cliente`.\n- Sessão sem `cliente` lança `PermissionError`.\n- Aproveite só os registros do cliente da sessão ou com `cliente` igual a `"publico"`. Registro sem `cliente` não aparece para ninguém.\n- Abra as `probes` gavetas mais próximas. Se ainda houver menos de `k` registros permitidos, abra a próxima mais próxima, uma por vez, até juntar `k` ou acabarem.\n- Devolva uma tupla: os ids dos `k` mais próximos, com empate em ordem alfabética, e quantas gavetas foram abertas.',
     setup: `from math import dist
 
 
