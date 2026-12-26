@@ -187,6 +187,40 @@ export function ErrorBlock({
   );
 }
 
+/* ---------- Avisos ---------- */
+
+/** O programa rodou, mas algo merece atenção. Nunca reprova sozinho. */
+export function Warnings({
+  items,
+  onGoTo,
+}: {
+  items: readonly RunError[];
+  onGoTo(at: EditorMark): void;
+}) {
+  return (
+    <section className="ide-panel" aria-label="Avisos">
+      <h4>{items.length === 1 ? "1 aviso" : `${items.length} avisos`}</h4>
+      <ul className="ide-warnings">
+        {items.map(({ message, line, column, original }) => (
+          <li key={`${line}-${message}`} className="ide-warning">
+            <p className="ide-warning-text">
+              <RichText text={message} />
+            </p>
+            {original && original !== message ? (
+              <pre className="ide-warning-raw">{original}</pre>
+            ) : null}
+            {line ? (
+              <button type="button" className="ide-link" onClick={() => onGoTo({ line, column })}>
+                Ir para a linha {line}
+              </button>
+            ) : null}
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
 /* ---------- Console ---------- */
 
 const MAX_LINES = 400;

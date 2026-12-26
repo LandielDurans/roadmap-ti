@@ -1,0 +1,1072 @@
+{
+  "alg-bits-uart": {
+    "stdout": "01010101001 0 5D -3\n00000000001 0 08 -3\n01110000011 0 0F -3\n00111111111 0 F6 -3\n138\n-0.08%\n",
+    "tipo": "ok"
+  },
+  "alg-calculadora": {
+    "stdout": "1 + 2 * 3 = 7\n(1+2)*3 - -4 = 13\n10 / 4 / 5 = 0.5\n2*(3+(4-1))*.5 = 6\n",
+    "tipo": "ok"
+  },
+  "alg-data": {
+    "stdout": "1010 5\n1970-01-01 00:00:00\n2000-02-29 00:00:00\n2025-12-31 23:59:59\n",
+    "tipo": "ok"
+  },
+  "alg-hash": {
+    "stdout": "0 33 7 -1\n3744085044\n",
+    "tipo": "ok"
+  },
+  "alg-matriz-lcd": {
+    "stdout": ".#............##\n..##........##..\n....##....##....\n......####......\n......####......\n....##....##....\n..##........##..\n##............##\n",
+    "tipo": "ok"
+  },
+  "alg-nmea": {
+    "stdout": "1\n14 GGA 48.1173 N\n0;1;4;9\n",
+    "tipo": "ok"
+  },
+  "alg-palavras-stdin": {
+    "stdin": "um dois  tres\n quatro\ncinco",
+    "stdout": "2 5 27\n",
+    "tipo": "ok"
+  },
+  "alg-pid": {
+    "stdout": "9 60.352 17.957\n19 60.160 17.488\n29 60.047 17.496\n39 60.013 17.499\n49 60.004 17.500\n59 60.001 17.500\n",
+    "tipo": "ok"
+  },
+  "alg-pid-q16": {
+    "stdout": "20.824\n21.538\n22.180\n22.755\n23.265\n23.717\n24.115\n24.461\n",
+    "tipo": "ok"
+  },
+  "alg-primos": {
+    "stdout": "303 277050 1999\n",
+    "tipo": "ok"
+  },
+  "alg-protothread": {
+    "stdout": "inicio\nt1 t2 t3 tres\nt4 t5 cinco\n",
+    "tipo": "ok"
+  },
+  "alg-qsort": {
+    "stdout": "22 22 31 40 ana bia leo rui \n3 1\n",
+    "tipo": "ok"
+  },
+  "alg-rand": {
+    "stdout": "83 86 77 15 93 \n71876166 708592740 1483128881 907283241 442951012 \n71876166 2147483647\n",
+    "tipo": "ok"
+  },
+  "alg-texto-stdin": {
+    "stdin": "3 10 -4 7\nbomba 3.75\numa linha inteira\n\nfim",
+    "stdout": "soma 13\n2\nbomba 3.8\n[uma linha inteira]17 []0 [fim]3 1\n",
+    "tipo": "ok"
+  },
+  "alg-xmacro-lista": {
+    "stdout": "OK: tudo certo\nTIMEOUT: demorou\nCRC: soma errada\n3 2 1 \n",
+    "tipo": "ok"
+  },
+  "alg-xorshift": {
+    "stdout": "723471715 2497366906 2064144800 2008045182 \nbdd732262feb6e95 28efe333b266f103 47526757130f9f52 \n1033 971 982 1008 1014 992 \n",
+    "tipo": "ok"
+  },
+  "bits-bcd": {
+    "stdout": "0=00 13=13 26=26 39=39 52=52 \n59\n86398\n",
+    "tipo": "ok"
+  },
+  "bits-contagem": {
+    "stdout": "0 16 32\n80 78\n0110100010\n78563412\n8 1\n",
+    "tipo": "ok"
+  },
+  "bits-crc8": {
+    "stdout": "A2 CDC5\nCBF43926\n",
+    "tipo": "ok"
+  },
+  "bits-mascaras": {
+    "stdout": "0xA0 1 0\n0x000004A0\n0xA7FFFFFF\n192\nbit 4 apagado\n",
+    "tipo": "ok"
+  },
+  "bits-union-float": {
+    "stdout": "c0c80000 1 129 4718592\n3f8ccccd\n97 1\n1\n7812 78563412\n1e6a2c48\n",
+    "tipo": "ok"
+  },
+  "c11-argv": {
+    "stdout": "1 1\n",
+    "tipo": "ok"
+  },
+  "c11-digrafos": {
+    "stdout": "6 ação\n",
+    "tipo": "ok"
+  },
+  "cont-define-funcao-longa": {
+    "stdout": "falhou: 2 * 2 == 5\n1\n",
+    "tipo": "ok"
+  },
+  "cont-heranca": {
+    "stdout": "2 uart\n1 adc\n",
+    "tipo": "ok"
+  },
+  "cont-memset-struct": {
+    "stdout": "0\n3 244 1\n255 65535\n0\n16843009\n",
+    "tipo": "ok"
+  },
+  "conv-char": {
+    "stdout": "-23 233\n0\n7 8\nC 67 0x43\nHi\n-128 -128 128\n1\n-128\n",
+    "tipo": "ok"
+  },
+  "conv-misto": {
+    "stdout": "2.800000 4.500000 -35 4294967294\n1 17\n2.333\n-2\n18446744073709551611\n-6\n-10 4294967286\n1\n4294967286.000000\n4294967295\n-12\n-28672\n0 1099511627776.000000\n",
+    "tipo": "ok"
+  },
+  "conv-ponteiro-inteiro": {
+    "stdout": "8\n7 8\n4\n1\n1\n3\n",
+    "tipo": "ok"
+  },
+  "conv-u64-double": {
+    "stdout": "18446744073709551616.0 -9223372036854775808.0\n18446744073709551616.0\n10000000000000000000 -1000000000000000000\n1 1\n15\n1234567881 481481622\n9710478858155731897\n2112454933 -32491\n9235311403993729935 1\nverdadeiro\n0\n",
+    "tipo": "ok"
+  },
+  "enum-typedef": {
+    "stdout": "3 5 4\n16 4\n0 8\n8\n",
+    "tipo": "ok"
+  },
+  "es-hexdump": {
+    "stdout": "0000  42 6f 6f 74 20 76 31 2e 32 0d 0a 43 52 43 20 6f  |Boot v1.2..CRC o|\n0010  6b 01 02 ff 20 66 69 6d 00                       |k... fim.|\n",
+    "tipo": "ok"
+  },
+  "es-printf-inteiros": {
+    "stdout": "[0][    0][0    ][00000][+0][ 0][000][     000][0][0][0][0][0][0]\n[1][    1][1    ][00001][+1][ 1][001][     001][1][0x1][1][01][1][1]\n[-1][   -1][-1   ][-0001][-1][-1][-001][    -001][ffffffff][0xffffffff][37777777777][037777777777][FFFFFFFF][4294967295]\n[42][   42][42   ][00042][+42][ 42][042][     042][2a][0x2a][52][052][2A][42]\n[2147483647][2147483647][2147483647][2147483647][+2147483647][ 2147483647][2147483647][2147483647][7fffffff][0x7fffffff][17777777777][017777777777][7FFFFFFF][2147483647]\n[-2147483648][-2147483648][-2147483648][-2147483648][-2147483648][-2147483648][-2147483648][-2147483648][80000000][0x80000000][20000000000][020000000000][80000000][2147483648]\n44 44 4464 4464\n-5 5 -5 5 9 -9\n    42|42    |\n%|x|    y|z  |\n[abc][     abc][abc     ][ab][      ab]\n0000CAFE 0x0000cafe\nabc\n(nil) 4\nacentuação ok é ã\n",
+    "tipo": "ok"
+  },
+  "float-basico": {
+    "stdout": "0\n0.1000000015 0.1000000000\n0\n0.30000000000000004441\n3\n-3\n3.500000 3.000000\n",
+    "tipo": "ok"
+  },
+  "float-conversao": {
+    "stdout": "1.6504\n0 1650\n1650402\n25.7\n16777216\n3000000000.0 3000000000.0\n9007199254740992\n",
+    "tipo": "ok"
+  },
+  "float-especial": {
+    "stdout": "1 1 0\ninf -inf\n1.79769e+308 3.40282e+38\n1.19209e-07\n100958.343750\n1\n1\n",
+    "tipo": "ok"
+  },
+  "float-formatos": {
+    "stdout": "0.000000|0|0.000000e+00|0|0|      0.00|0.0e+00   |+0\n1.000000|1|1.000000e+00|1|1|      1.00|1.0e+00   |+1\n-1.000000|-1|-1.000000e+00|-1|-1|     -1.00|-1.0e+00  |-1\n0.500000|0|5.000000e-01|0.5|0.5|      0.50|5.0e-01   |+0.5\n1.500000|2|1.500000e+00|1.5|1.5|      1.50|1.5e+00   |+1.5\n2.500000|2|2.500000e+00|2.5|2.5|      2.50|2.5e+00   |+2.5\n0.000010|0|1.000000e-05|1e-05|1e-05|      0.00|1.0e-05   |+1e-05\n123456789.000000|123456789|1.234568e+08|1.23457e+08|1.23e+08|123456789.00|1.2e+08   |+1.23457e+08\n1000000000000000.000000|1000000000000000|1.000000e+15|1e+15|1e+15|1000000000000000.00|1.0e+15   |+1e+15\n10000000000000000.000000|10000000000000000|1.000000e+16|1e+16|1e+16|10000000000000000.00|1.0e+16   |+1e+16\n10000000000000000159028911097599180468360808563945281389781327557747838772170381060813469985856815104.000000|10000000000000000159028911097599180468360808563945281389781327557747838772170381060813469985856815104|1.000000e+100|1e+100|1e+100|10000000000000000159028911097599180468360808563945281389781327557747838772170381060813469985856815104.00|1.0e+100  |+1e+100\n3.141593|3|3.141593e+00|3.14159|3.14|      3.14|3.1e+00   |+3.14159\n0.000100|0|1.000000e-04|0.0001|0.0001|      0.00|1.0e-04   |+0.0001\n0.000012|0|1.234000e-05|1.234e-05|1.23e-05|      0.00|1.2e-05   |+1.234e-05\n99999.950000|100000|9.999995e+04|99999.9|1e+05|  99999.95|1.0e+05   |+99999.9\n999999.500000|1000000|9.999995e+05|1e+06|1e+06| 999999.50|1.0e+06   |+1e+06\n0 2 2 4\n1.00 2.67 0.2\n3. 1.00000 002.5  1.50\n1E-10 1.234568E+04\n0.667\n",
+    "tipo": "ok"
+  },
+  "float-math": {
+    "stdout": "1.4142 1024.0000 1.4142\n0.5000 1.0000 1.0000\n2.7183 2.3026 3.0000\n-3 -2 -3 -2\n3 2\n1 -1\n2.3562 5.0000\n2 1 4\n1.73205078\n3 0.75\n3\n",
+    "tipo": "ok"
+  },
+  "fluxo-goto": {
+    "stdout": "0 -1 -1\n0 1 2 \n",
+    "tipo": "ok"
+  },
+  "fluxo-lacos": {
+    "stdout": "1\n2\nFizz\n4\nBuzz\nFizz\n7\n8\nFizz\nBuzz\n11\nFizz\n13\n14\nFizzBuzz\n111\n3 9 12 \n0-10 1-9 2-8 3-7 4-6 \n00 02 10 12 \n",
+    "tipo": "ok"
+  },
+  "fluxo-switch": {
+    "stdout": "parado andando erro ? 11\n365\num dois \n42\nb\n",
+    "tipo": "ok"
+  },
+  "fluxo-ternario": {
+    "stdout": "maior\n1\nsim\n2\n12 6\n0 1 1\n0\n0\n8\n",
+    "tipo": "ok"
+  },
+  "fn-estado-devolve-estado": {
+    "stdout": "off on on on off on 3\nok\n",
+    "tipo": "ok"
+  },
+  "func-callback-contexto": {
+    "stdout": "14 9\n42\n15\n",
+    "tipo": "ok"
+  },
+  "func-inline-protos": {
+    "stdout": "0 255 77\n5 2.50\n32.5\n8\nmain\n",
+    "tipo": "ok"
+  },
+  "func-ponteiro": {
+    "stdout": "10 4 21 3 5\nsoma=13 mul=42 ok\n12 1\n",
+    "tipo": "ok"
+  },
+  "func-recursao": {
+    "stdout": "2432902008176640000 21 1023 13 0\n100101\n",
+    "tipo": "ok"
+  },
+  "func-static": {
+    "stdout": "102\n7 42\n11 21 31 \n9 7\n",
+    "tipo": "ok"
+  },
+  "func-variadica": {
+    "stdout": "10 2.50\n[ERRO] sensor 3 leu 27.4 C\nx 5 1.500000\n",
+    "tipo": "ok"
+  },
+  "fw-agenda-timer": {
+    "stdout": "-1\n5:1 7:10 9:20 15:2 25:3 \n",
+    "tipo": "ok"
+  },
+  "fw-atomicos": {
+    "stdout": "5\n9 0\npronto\n1 100\n0 100\n1 0\n100\n7\n15\n",
+    "tipo": "ok"
+  },
+  "fw-c11": {
+    "stdout": "int unsigned float texto outro\n8 8\n6\n5\nsaindo\n",
+    "tipo": "ok"
+  },
+  "fw-debounce": {
+    "stdout": "aperto em 18\naperto em 136\n2\n",
+    "tipo": "ok"
+  },
+  "fw-fila-circular": {
+    "stdout": "7 7\n0 10 20 6\n30 40 50 60 200 201 0\n",
+    "tipo": "ok"
+  },
+  "fw-filtro": {
+    "stdout": "25/100 51/101 75/100 1099/1098 1099/849 1098/661 1099/522 100/416 101/337 100/277 \n100 104 101 101 101 100 102 100 \n",
+    "tipo": "ok"
+  },
+  "fw-i2c-sensor": {
+    "stdout": "27504 26435 -1000 25.08\n0\n",
+    "tipo": "ok"
+  },
+  "fw-maquina-estados": {
+    "stdout": "6:ok 11:erro 13:erro 17:ok \n",
+    "tipo": "ok"
+  },
+  "fw-ponto-fixo": {
+    "stdout": "212992 -98304\n-4.8750 1.6250\n-200 -12.50\n",
+    "tipo": "ok"
+  },
+  "fw-pool-memoria": {
+    "stdout": "4 1\n0 0\n2 24\n",
+    "tipo": "ok"
+  },
+  "fw-registrador-ram": {
+    "stdout": "F7FFF7FF\n2000\n0000\n",
+    "tipo": "ok"
+  },
+  "fw-serializa": {
+    "stdout": "BE EF FE ED FA CE FF EE\nBEEF FEEDFACE\n-100\n",
+    "tipo": "ok"
+  },
+  "fw-tabela-funcoes": {
+    "stdout": "led=1\nuso: led on|off\n42\ncomando desconhecido: reset\nled=0\n",
+    "tipo": "ok"
+  },
+  "fw-tarefas": {
+    "stdout": "b em 40\n10 3\n",
+    "tipo": "ok"
+  },
+  "fw-watchdog-soft": {
+    "stdout": "1\ntarefa 0 travou tarefa 2 travou 0\n",
+    "tipo": "ok"
+  },
+  "heap-pilha": {
+    "stdout": "14 14\n",
+    "tipo": "ok"
+  },
+  "heap-vetor": {
+    "stdout": "20 32 57\n0\nCopia\n3 4\n",
+    "tipo": "ok"
+  },
+  "ini-estaticos": {
+    "stdout": "0 0 0\n13 13 3 4\n4 0.25 4 13 nome\n",
+    "tipo": "ok"
+  },
+  "ini-listas": {
+    "stdout": "1 ab 1 2 0 4\n5 0 3 9\n4 x0y\na 1 c\n3 0 7 8\n4 3\n4\noitu\n",
+    "tipo": "ok"
+  },
+  "ini-volatile": {
+    "stdout": "3\n4\n2\n",
+    "tipo": "ok"
+  },
+  "int-64bits": {
+    "stdout": "18446744073709551613\n6148914691236517205\n5\n7ffffffffffff\n3000000000000000\n-1285714285714285714\n-2\n-1125000000000000000\n0\n123456789ABCDEF0\n12345678 9ABCDEF0\n13921891751422695884\n",
+    "tipo": "ok"
+  },
+  "int-deslocamento": {
+    "stdout": "80000000\n08000000\nf8000000\n03\n10100101\n16\n1\n",
+    "tipo": "ok"
+  },
+  "int-largura": {
+    "stdout": "-56 -25536 -1294967296\n0 65535 4294967295 18446744073709551615\n1 2 4 8\n1 2 4\n4\n8\ndeadbeefcafebabe\n-128 32767 4294967295\n-9223372036854775808\n",
+    "tipo": "ok"
+  },
+  "int-literais": {
+    "stdout": "8 31 65 10\n4294967295\n2147483648\n4 8 4\n1\n65 65\n32\n1000 0.5 3\njuntado aqui\n4\n",
+    "tipo": "ok"
+  },
+  "int-promocao": {
+    "stdout": "300 44\n-201\n55\n200\n8\n-1 4294967295\n0\n1\n4294836225\n65536\n",
+    "tipo": "ok"
+  },
+  "int-sinal": {
+    "stdout": "soma vira positiva\ncomparacao com cast\n-2 sem sinal e enorme\n4294967295\n-3\n-1\n1\n-4\n2147483644\n1\n0\n1\n",
+    "tipo": "ok"
+  },
+  "lib-math-expoente": {
+    "stdout": "-0.65625 4 -10.5\n4.94066e-324 8.98847e+307 0\n9.999999995e-10 1.0000000005e-09 0.88137358702 1.31695789692 0.549306144334\n",
+    "tipo": "ok"
+  },
+  "lib-texto-posix": {
+    "stdout": "11 tempe\n7 abcde 1\n0 0 1\n7 0 -9007199254740993\n",
+    "tipo": "ok"
+  },
+  "macro-avancado": {
+    "stdout": "0=certo 1=tempo 2=soma \n40000c00 3 1\n3 15\n4\n",
+    "tipo": "ok"
+  },
+  "macro-basico": {
+    "stdout": "12.57 9 5\nLED 13 alto\n6 5 2\n[main:30] sem nada\n[main:31] x=3 ok\n33\n",
+    "tipo": "ok"
+  },
+  "nc-arg-struct": {
+    "tipo": "nao-compila",
+    "line": 5,
+    "msg": "incompatible type for argument 1 of 'f'"
+  },
+  "nc-aspas": {
+    "tipo": "nao-compila",
+    "line": 3,
+    "msg": "missing terminating \" character"
+  },
+  "nc-assinatura-diferente": {
+    "tipo": "nao-compila",
+    "line": 3,
+    "msg": "conflicting types for 'soma'; have 'int(int)'"
+  },
+  "nc-atribui-numero": {
+    "tipo": "nao-compila",
+    "line": 3,
+    "msg": "lvalue required as left operand of assignment"
+  },
+  "nc-atribui-vetor": {
+    "tipo": "nao-compila",
+    "line": 3,
+    "msg": "assignment to expression with array type"
+  },
+  "nc-bool-sem-include": {
+    "tipo": "nao-compila",
+    "line": 2,
+    "msg": "unknown type name 'bool'",
+    "difere": "o gcc recusa com -std=c11, mas aceita no padrão atual dele (C23), que é o que a pessoa usa em casa"
+  },
+  "nc-break-fora": {
+    "tipo": "nao-compila",
+    "line": 4,
+    "msg": "break statement not within loop or switch"
+  },
+  "nc-cabecalho-errado": {
+    "tipo": "nao-compila",
+    "line": 1,
+    "msg": "stdoi.h: No such file or directory"
+  },
+  "nc-campo": {
+    "tipo": "nao-compila",
+    "line": 4,
+    "msg": "'struct P' has no member named 'y'"
+  },
+  "nc-case-repetido": {
+    "tipo": "nao-compila",
+    "line": 5,
+    "msg": "duplicate case value"
+  },
+  "nc-case-variavel": {
+    "tipo": "nao-compila",
+    "line": 4,
+    "msg": "case label does not reduce to an integer constant"
+  },
+  "nc-chamada-nao-funcao": {
+    "tipo": "nao-compila",
+    "line": 3,
+    "msg": "called object 'x' is not a function or function pointer"
+  },
+  "nc-char-texto": {
+    "tipo": "nao-compila",
+    "line": 2,
+    "msg": "initialization of 'char' from 'char *' makes integer from pointer without a cast [-Wint-conversion]"
+  },
+  "nc-chave-aberta": {
+    "tipo": "nao-compila",
+    "line": 6,
+    "msg": "expected declaration or statement at end of input"
+  },
+  "nc-comentario-aberto": {
+    "tipo": "nao-compila",
+    "line": 2,
+    "msg": "unterminated comment"
+  },
+  "nc-const": {
+    "tipo": "nao-compila",
+    "line": 4,
+    "msg": "assignment of read-only variable 'a'"
+  },
+  "nc-const-parametro": {
+    "tipo": "nao-compila",
+    "line": 2,
+    "msg": "assignment of read-only location '*p'"
+  },
+  "nc-constante-global": {
+    "tipo": "nao-compila",
+    "line": 2,
+    "msg": "initializer element is not constant"
+  },
+  "nc-continue-fora": {
+    "tipo": "nao-compila",
+    "line": 2,
+    "msg": "continue statement not within a loop"
+  },
+  "nc-define-ponto-virgula": {
+    "tipo": "nao-compila",
+    "line": 2,
+    "msg": "expected ']' before ';' token"
+  },
+  "nc-deref-int": {
+    "tipo": "nao-compila",
+    "line": 3,
+    "msg": "invalid type argument of unary '*' (have 'int')"
+  },
+  "nc-do-while": {
+    "tipo": "nao-compila",
+    "line": 3,
+    "msg": "expected ';' before 'return'"
+  },
+  "nc-else-solto": {
+    "tipo": "nao-compila",
+    "line": 5,
+    "msg": "'else' without a previous 'if'"
+  },
+  "nc-endereco-de-literal": {
+    "tipo": "nao-compila",
+    "line": 2,
+    "msg": "lvalue required as unary '&' operand"
+  },
+  "nc-enum-repetido": {
+    "tipo": "nao-compila",
+    "line": 2,
+    "msg": "redeclaration of enumerator 'A'"
+  },
+  "nc-erro-diretiva": {
+    "tipo": "nao-compila",
+    "line": 3,
+    "msg": "#error \"use 16 MHz\""
+  },
+  "nc-for-virgula": {
+    "tipo": "nao-compila",
+    "line": 3,
+    "msg": "expected '=', ',', ';', 'asm' or '__attribute__' before '<' token"
+  },
+  "nc-goto-sem-rotulo": {
+    "tipo": "nao-compila",
+    "line": 2,
+    "msg": "label 'fim' used but not defined"
+  },
+  "nc-if-sem-endif": {
+    "tipo": "nao-compila",
+    "msg": "unterminated #ifdef"
+  },
+  "nc-incompleto-soma": {
+    "tipo": "nao-compila",
+    "line": 2,
+    "msg": "expected expression before ';' token"
+  },
+  "nc-int-recebe-texto": {
+    "tipo": "nao-compila",
+    "line": 4,
+    "msg": "assignment to 'int' from 'char *' makes integer from pointer without a cast [-Wint-conversion]"
+  },
+  "nc-mod-float": {
+    "tipo": "nao-compila",
+    "line": 3,
+    "msg": "invalid operands to binary % (have 'double' and 'int')"
+  },
+  "nc-muitos-args": {
+    "tipo": "nao-compila",
+    "line": 3,
+    "msg": "too many arguments to function 'dobro'; expected 1, have 2"
+  },
+  "nc-nao-declarado": {
+    "tipo": "nao-compila",
+    "line": 3,
+    "msg": "'soma' undeclared (first use in this function)"
+  },
+  "nc-nome-trocado": {
+    "tipo": "nao-compila",
+    "line": 5,
+    "msg": "implicit declaration of function 'prinft'; did you mean 'printf'? [-Wimplicit-function-declaration]"
+  },
+  "nc-numero-errado": {
+    "tipo": "nao-compila",
+    "line": 2,
+    "msg": "invalid suffix 'abc' on integer constant"
+  },
+  "nc-octal-errado": {
+    "tipo": "nao-compila",
+    "line": 2,
+    "msg": "invalid digit '9' in octal constant"
+  },
+  "nc-parentese": {
+    "tipo": "nao-compila",
+    "line": 3,
+    "msg": "expected ')' before '{' token"
+  },
+  "nc-parentese-extra": {
+    "tipo": "nao-compila",
+    "line": 3,
+    "msg": "expected ';' before ')' token"
+  },
+  "nc-ponteiro-recebe-int": {
+    "tipo": "nao-compila",
+    "line": 3,
+    "msg": "initialization of 'int *' from 'int' makes pointer from integer without a cast [-Wint-conversion]"
+  },
+  "nc-ponteiro-tipo": {
+    "tipo": "nao-compila",
+    "line": 5,
+    "msg": "assignment to 'float *' from incompatible pointer type 'int *' [-Wincompatible-pointer-types]"
+  },
+  "nc-ponto-em-ponteiro": {
+    "tipo": "nao-compila",
+    "line": 3,
+    "msg": "'p' is a pointer; did you mean to use '->'?"
+  },
+  "nc-ponto-virgula-chamada": {
+    "tipo": "nao-compila",
+    "line": 5,
+    "msg": "expected ';' before '}' token"
+  },
+  "nc-ponto-virgula-decl": {
+    "tipo": "nao-compila",
+    "line": 4,
+    "msg": "expected ',' or ';' before 'printf'"
+  },
+  "nc-ponto-virgula-return": {
+    "tipo": "nao-compila",
+    "line": 3,
+    "msg": "expected ';' before '}' token"
+  },
+  "nc-ponto-virgula-struct": {
+    "tipo": "nao-compila",
+    "line": 2,
+    "msg": "expected ';', identifier or '(' before 'int'"
+  },
+  "nc-poucos-args": {
+    "tipo": "nao-compila",
+    "line": 4,
+    "msg": "too few arguments to function 'soma'; expected 2, have 1"
+  },
+  "nc-quase-nome": {
+    "tipo": "nao-compila",
+    "line": 3,
+    "msg": "'clas' undeclared (first use in this function); did you mean 'class'?"
+  },
+  "nc-redeclara": {
+    "tipo": "nao-compila",
+    "line": 3,
+    "msg": "redefinition of 'i'"
+  },
+  "nc-redefine-funcao": {
+    "tipo": "nao-compila",
+    "line": 2,
+    "msg": "redefinition of 'f'"
+  },
+  "nc-return-struct": {
+    "tipo": "nao-compila",
+    "line": 2,
+    "msg": "incompatible types when returning type 'struct P' but 'int' was expected"
+  },
+  "nc-return-valor-void": {
+    "tipo": "nao-compila",
+    "line": 2,
+    "msg": "'return' with a value, in function returning void [-Wreturn-mismatch]"
+  },
+  "nc-return-vazio": {
+    "tipo": "nao-compila",
+    "line": 2,
+    "msg": "'return' with no value, in function returning non-void [-Wreturn-mismatch]"
+  },
+  "nc-sem-corpo": {
+    "tipo": "nao-compila",
+    "msg": "ld returned 1 exit status"
+  },
+  "nc-sem-include": {
+    "tipo": "nao-compila",
+    "line": 2,
+    "msg": "implicit declaration of function 'printf' [-Wimplicit-function-declaration]"
+  },
+  "nc-seta-em-struct": {
+    "tipo": "nao-compila",
+    "line": 4,
+    "msg": "invalid type argument of '->' (have 'struct P')"
+  },
+  "nc-shift-float": {
+    "tipo": "nao-compila",
+    "line": 3,
+    "msg": "invalid operands to binary << (have 'float' and 'int')"
+  },
+  "nc-static-assert": {
+    "tipo": "nao-compila",
+    "line": 3,
+    "msg": "static assertion failed: \"layout do registrador\""
+  },
+  "nc-struct-soma": {
+    "tipo": "nao-compila",
+    "line": 4,
+    "msg": "invalid operands to binary + (have 'struct P' and 'struct P')"
+  },
+  "nc-tipo-sem-include": {
+    "tipo": "nao-compila",
+    "line": 2,
+    "msg": "unknown type name 'uint8_t'"
+  },
+  "nc-typedef-incompleto": {
+    "tipo": "nao-compila",
+    "line": 3,
+    "msg": "storage size of 'n' isn't known"
+  },
+  "nc-vetor-global-variavel": {
+    "tipo": "nao-compila",
+    "line": 2,
+    "msg": "variably modified 'v' at file scope"
+  },
+  "nc-virgula-param": {
+    "tipo": "nao-compila",
+    "line": 1,
+    "msg": "unknown type name 'b'"
+  },
+  "nc-void-usado": {
+    "tipo": "nao-compila",
+    "line": 3,
+    "msg": "void value not ignored as it ought to be"
+  },
+  "ord-avaliacao": {
+    "stdout": "1 2 3 = 7\n5 4 4 5\nL1 9 \n1 L1 10\n0 1 1 7 0 1 7\n3 1 1 2 1\n",
+    "tipo": "ok"
+  },
+  "ord-compostas": {
+    "stdout": "4 255 254 252 1\n-56 -18 -3 -2\n15 37 36\n3.30000019\n4294967295 2147483647 647\n4611686018427387904\nc\n5 -1 2 2\n1 1\n",
+    "tipo": "ok"
+  },
+  "ord-curto-circuito": {
+    "stdout": "a b = 0\na b c = 1\nvazio\n1\ne d t = 5\ncond corpo0 pos cond corpo1 pos cond \n",
+    "tipo": "ok"
+  },
+  "ord-precedencia": {
+    "stdout": "11 16 0\n0 1\n20 0\n1 -2 10\n1\n7 4\n2 2\n3 1\n2 2\n-1\n2\n1\n",
+    "tipo": "ok"
+  },
+  "ord-stmtexpr": {
+    "stdout": "3 5\n10\n",
+    "tipo": "ok"
+  },
+  "ptr-aritmetica": {
+    "stdout": "44 33 22 11 88 77 66 55 \n3 4\n3344 1122\nd c def\n1\n54321\n",
+    "tipo": "ok"
+  },
+  "ptr-arvore": {
+    "stdout": "10 20 30 40 50 60 70 80 \n4\n",
+    "tipo": "ok"
+  },
+  "ptr-basico": {
+    "stdout": "4 4\n9 4\n3 2\n-1\n77 4\n10 20 20 22 30\n2\n1 1\n",
+    "tipo": "ok"
+  },
+  "ptr-const": {
+    "stdout": "2 5\n2 15\n15\n",
+    "tipo": "ok"
+  },
+  "ptr-duplo": {
+    "stdout": "66\nalocado\nzeta alfa b\n2\n",
+    "tipo": "ok"
+  },
+  "ptr-lista": {
+    "stdout": "25 -> 16 -> 9 -> 4 -> 1 -> NULL\n1 -> 4 -> 9 -> 16 -> 25 -> NULL\n4 -> 16 -> 25 -> NULL\n",
+    "tipo": "ok"
+  },
+  "str-basico": {
+    "stdout": "Ola, mundo 10 32\n1 1 0\n0 1\nmundo undo\n1 1\nxxxxxxx\n0 0 x\n1234\n11234\n1\n3 3\n<um><dois><tres>\nOla, mundo!!\n",
+    "tipo": "ok"
+  },
+  "str-manual": {
+    "stdout": "FIRMWARE EMBARCADO\n1 0\n3\nabc def\n-1233\ni4 m1 p2 s4 \n",
+    "tipo": "ok"
+  },
+  "str-numeros": {
+    "stdout": "42 -7 0\n31 [z]\n63 0 5\n1 1\n3.142 2500.00\nxyz\n-255\nff\n-2147483648\n4294967295\n",
+    "tipo": "ok"
+  },
+  "str-parser": {
+    "stdout": "1 00\n6:$GPGLL 7:4916.45 1:N 8:12311.12 1:W 6:225444 \n",
+    "tipo": "ok"
+  },
+  "str-snprintf": {
+    "stdout": "14 [temperatu] 1\n5 [07:05]\n0,11,22,33,44\n6\n   ab|cd   |xy\n12 bomba\n2\n255 2.25\n",
+    "tipo": "ok"
+  },
+  "struct-alinhamento": {
+    "stdout": "12 8 6 24 7 4\n4 8 1 20\n1 1 2 3 4 9 \n4030202\n4 4\n",
+    "tipo": "ok"
+  },
+  "struct-aninhado": {
+    "stdout": "1 4 5 z 7\n6 36 0\n81\n11 11\n3 8 3\n",
+    "tipo": "ok"
+  },
+  "struct-basico": {
+    "stdout": "5 7 1\n15 -3\nBia Caio 8.5 3\n3\n99 28\n1 2\n",
+    "tipo": "ok"
+  },
+  "struct-bits": {
+    "stdout": "beef008d 4\n8d 00 ef be\n5 beef002d\n-8 0 -1\n1 3 0 1234\n",
+    "tipo": "ok"
+  },
+  "struct-bits-longe": {
+    "stdout": "1 0 300 0 0 2748 -1\n7 0 0 5 9 1 12\n8 1 511 1\n45 00 3C00 FA 6\n",
+    "tipo": "ok"
+  },
+  "struct-uniao": {
+    "stdout": "int 7\nfloat 2.50\ntexto abc\n3f800000\n3.14159\n1 128 0\nlittle endian\n",
+    "tipo": "ok"
+  },
+  "ub-args-sequencia": {
+    "stdout": "",
+    "tipo": "ub",
+    "line": 4,
+    "msg": "operation on 'i' may be undefined "
+  },
+  "ub-array-param": {
+    "stdout": "",
+    "tipo": "ub",
+    "line": 4,
+    "msg": "stack-buffer-overflow"
+  },
+  "ub-assert": {
+    "stdout": "",
+    "tipo": "ub",
+    "line": 4,
+    "msg": "assert"
+  },
+  "ub-byte-24": {
+    "stdout": "",
+    "tipo": "ub",
+    "line": 6,
+    "msg": "left shift of 240 by 24 places cannot be represented in type 'int'"
+  },
+  "ub-campo-nulo": {
+    "stdout": "",
+    "tipo": "ub",
+    "line": 4,
+    "msg": "member access within null pointer of type 'struct N'"
+  },
+  "ub-desalinhado": {
+    "stdout": "",
+    "tipo": "ub",
+    "line": 4,
+    "msg": "load of misaligned address 0x7b05d78f0021 for type 'const uint32_t', which requires 4 byte alignment"
+  },
+  "ub-div-zero": {
+    "stdout": "",
+    "tipo": "ub",
+    "line": 3,
+    "msg": "division by zero"
+  },
+  "ub-escopo-bloco": {
+    "stdout": "",
+    "tipo": "ub",
+    "line": 8,
+    "msg": "stack-use-after-scope"
+  },
+  "ub-escreve-literal": {
+    "stdout": "",
+    "tipo": "ub",
+    "line": 3,
+    "msg": "SEGV"
+  },
+  "ub-escrita-endereco-zero": {
+    "stdout": "",
+    "tipo": "ub",
+    "line": 5,
+    "msg": "store to null pointer of type 'volatile int'"
+  },
+  "ub-estouro-inc": {
+    "stdout": "",
+    "tipo": "ub",
+    "line": 4,
+    "msg": "signed integer overflow: 2147483647 + 1 cannot be represented in type 'int'"
+  },
+  "ub-fatorial-estouro": {
+    "stdout": "",
+    "tipo": "ub",
+    "line": 4,
+    "msg": "signed integer overflow: 13 * 479001600 cannot be represented in type 'int'"
+  },
+  "ub-free-duplo": {
+    "stdout": "",
+    "tipo": "ub",
+    "line": 4,
+    "msg": "attempting"
+  },
+  "ub-free-local": {
+    "stdout": "",
+    "tipo": "ub",
+    "line": 5,
+    "msg": "attempting"
+  },
+  "ub-free-meio": {
+    "stdout": "",
+    "tipo": "ub",
+    "line": 5,
+    "msg": "attempting"
+  },
+  "ub-global-estouro": {
+    "stdout": "",
+    "tipo": "ub",
+    "line": 6,
+    "msg": "global-buffer-overflow"
+  },
+  "ub-heap-estouro": {
+    "stdout": "",
+    "tipo": "ub",
+    "line": 3,
+    "msg": "heap-buffer-overflow"
+  },
+  "ub-indice": {
+    "stdout": "",
+    "tipo": "ub",
+    "line": 4,
+    "msg": "index 3 out of bounds for type 'int [3]'"
+  },
+  "ub-indice-negativo": {
+    "stdout": "",
+    "tipo": "ub",
+    "line": 6,
+    "msg": "index -1 out of bounds for type 'int [4]'"
+  },
+  "ub-int-min": {
+    "stdout": "",
+    "tipo": "ub",
+    "line": 5,
+    "msg": "negation of -2147483648 cannot be represented in type 'int'; cast to an unsigned type to negate this value to itself"
+  },
+  "ub-int-min-div": {
+    "stdout": "",
+    "tipo": "ub",
+    "line": 5,
+    "msg": "division of -2147483648 by -1 cannot be represented in type 'int'"
+  },
+  "ub-lista-apos-free": {
+    "stdout": "",
+    "tipo": "ub",
+    "line": 8,
+    "msg": "heap-use-after-free"
+  },
+  "ub-local-morta": {
+    "stdout": "",
+    "tipo": "ub",
+    "line": 4,
+    "msg": "load of null pointer of type 'int'"
+  },
+  "ub-longo": {
+    "stdout": "",
+    "tipo": "ub",
+    "line": 6,
+    "msg": "signed integer overflow: 2432902008176640000 * 21 cannot be represented in type 'long int'"
+  },
+  "ub-malloc-pequeno": {
+    "stdout": "",
+    "tipo": "ub",
+    "line": 7,
+    "msg": "heap-buffer-overflow"
+  },
+  "ub-malloc-sem-valor": {
+    "stdout": "97950\n",
+    "tipo": "ub",
+    "line": 7,
+    "msg": "'n' may be used uninitialized [-Wmaybe-uninitialized]"
+  },
+  "ub-matriz-coluna": {
+    "stdout": "",
+    "tipo": "ub",
+    "line": 5,
+    "msg": "index 3 out of bounds for type 'int [3]'"
+  },
+  "ub-memcpy-sobreposto": {
+    "stdout": "",
+    "tipo": "ub",
+    "line": 6,
+    "msg": "memcpy-param-overlap:"
+  },
+  "ub-mod-zero": {
+    "stdout": "",
+    "tipo": "ub",
+    "line": 5,
+    "msg": "division by zero"
+  },
+  "ub-nulo": {
+    "stdout": "",
+    "tipo": "ub",
+    "line": 3,
+    "msg": "store to null pointer of type 'int'"
+  },
+  "ub-ponteiro-funcao-nulo": {
+    "stdout": "",
+    "tipo": "ub",
+    "msg": "SEGV"
+  },
+  "ub-printf-falta": {
+    "stdout": "1 -1906260312\n",
+    "tipo": "ub",
+    "line": 3,
+    "msg": "format '%d' expects a matching 'int' argument [-Wformat=]"
+  },
+  "ub-printf-float-int": {
+    "stdout": "0.00\n",
+    "tipo": "ub",
+    "line": 4,
+    "msg": "format '%f' expects argument of type 'double', but argument 2 has type 'int' [-Wformat=]"
+  },
+  "ub-printf-string-int": {
+    "stdout": "",
+    "tipo": "ub",
+    "line": 5,
+    "msg": "SEGV"
+  },
+  "ub-printf-tipo": {
+    "stdout": "-118526456\n",
+    "tipo": "ub",
+    "line": 3,
+    "msg": "format '%d' expects argument of type 'int', but argument 2 has type 'double' [-Wformat=]"
+  },
+  "ub-recursao-infinita": {
+    "stdout": "",
+    "tipo": "ub",
+    "line": 2,
+    "msg": "stack-overflow"
+  },
+  "ub-scanf-sem-e": {
+    "stdin": "5\n",
+    "stdout": "",
+    "tipo": "ub",
+    "line": 4,
+    "msg": "SEGV"
+  },
+  "ub-sem-return": {
+    "stdout": "1713729000\n",
+    "tipo": "ub",
+    "line": 2,
+    "msg": "control reaches end of non-void function [-Wreturn-type]"
+  },
+  "ub-sem-valor": {
+    "stdout": "a\n",
+    "tipo": "ub",
+    "line": 3,
+    "msg": "this 'if' clause does not guard... [-Wmisleading-indentation]"
+  },
+  "ub-sequencia": {
+    "stdout": "",
+    "tipo": "ub",
+    "line": 3,
+    "msg": "operation on 'i' may be undefined "
+  },
+  "ub-shift-31": {
+    "stdout": "",
+    "tipo": "ub",
+    "line": 5,
+    "msg": "left shift of 1 by 31 places cannot be represented in type 'int'"
+  },
+  "ub-shift-32": {
+    "stdout": "",
+    "tipo": "ub",
+    "line": 5,
+    "msg": "shift exponent 32 is too large for 32-bit type 'unsigned int'"
+  },
+  "ub-shift-negativo": {
+    "stdout": "",
+    "tipo": "ub",
+    "line": 4,
+    "msg": "left shift of negative value -3"
+  },
+  "ub-shift-qtd-negativa": {
+    "stdout": "",
+    "tipo": "ub",
+    "line": 4,
+    "msg": "shift exponent -1 is negative"
+  },
+  "ub-soma-indices": {
+    "stdout": "",
+    "tipo": "ub",
+    "line": 4,
+    "msg": "signed integer overflow: 2000000000 + 2100000000 cannot be represented in type 'int'"
+  },
+  "ub-strcat-curto": {
+    "stdout": "",
+    "tipo": "ub",
+    "line": 5,
+    "msg": "stack-buffer-overflow"
+  },
+  "ub-strcpy-curto": {
+    "stdout": "",
+    "tipo": "ub",
+    "line": 4,
+    "msg": "stack-buffer-overflow"
+  },
+  "ub-string-sem-fim": {
+    "stdout": "",
+    "tipo": "ub",
+    "line": 7,
+    "msg": "stack-buffer-overflow"
+  },
+  "ub-swap-xor": {
+    "stdout": "",
+    "tipo": "ub",
+    "line": 4,
+    "msg": "operation on 'a' may be undefined "
+  },
+  "ub-tabela-enum": {
+    "stdout": "",
+    "tipo": "ub",
+    "line": 5,
+    "msg": "index 3 out of bounds for type 'char *[3]'"
+  },
+  "ub-u16-vezes-u16": {
+    "stdout": "",
+    "tipo": "ub",
+    "line": 6,
+    "msg": "signed integer overflow: 65535 * 65535 cannot be represented in type 'int'"
+  },
+  "ub-uso-apos-free": {
+    "stdout": "",
+    "tipo": "ub",
+    "line": 5,
+    "msg": "heap-use-after-free"
+  },
+  "vaza-memoria": {
+    "stdout": "oi\n",
+    "tipo": "ok",
+    "vaza": true
+  },
+  "vet-basico": {
+    "stdout": "6 42\n42 23 16 15 8 4 \n2 0\n00560090\n16 23\n",
+    "tipo": "ok"
+  },
+  "vet-deslocamentos": {
+    "stdout": "4 5 1 2 3 | 3: 3 1 2\na ==\nb ===\nc =\nd =====\ne =\n",
+    "tipo": "ok"
+  },
+  "vet-matriz": {
+    "stdout": "22 28 49 64\n  1  2  3\n  4  5  6\n24 12 4\n6 5\n6\num,dois,tres,\n",
+    "tipo": "ok"
+  },
+  "vet-ordenacao": {
+    "stdout": "-5 0 3 9 10 27 27 38 43 82 \n-5 0 3 9 10 27 27 38 43 82 \n-5 0 3 9 10 27 27 38 43 82 \n8 -1\n",
+    "tipo": "ok"
+  },
+  "vet-param-tamanho": {
+    "stdout": "#####\n36\n456\n",
+    "tipo": "ok"
+  },
+  "vet-vla": {
+    "stdout": "30 20\n*\n**\n***\n",
+    "tipo": "ok"
+  },
+  "vetor-valor-a-mais": {
+    "stdout": "2 2\n",
+    "tipo": "ok"
+  }
+}

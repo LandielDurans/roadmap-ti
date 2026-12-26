@@ -7,6 +7,13 @@ import { AREAS, CONTENT } from "@/content";
 import { AREA_VIEW_IDS, type Course, type SiteContent } from "@/domain/content";
 import { inputText } from "@/test/fixtures/migration";
 
+// As telas daqui são as do guia do tópico. A página com aula tem os testes dela (TopicPage.test.tsx
+// e e2e), e assim uma aula nova não muda o que este arquivo confere.
+vi.mock("@/content/lessons", async (original) => ({
+  ...(await original<typeof import("@/content/lessons")>()),
+  hasLesson: () => false,
+}));
+
 async function go(hash: string) {
   await act(async () => {
     window.location.hash = hash;

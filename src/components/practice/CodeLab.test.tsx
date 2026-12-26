@@ -61,6 +61,20 @@ const good = (r: RunRequest): RunResult => ({
 });
 
 describe("CodeLab", () => {
+  it("mostra os avisos do compilador sem reprovar por causa deles", async () => {
+    const user = userEvent.setup();
+    const { onSolved } = setup((r) => ({
+      ...good(r),
+      warnings: [{ message: "`x` nunca é usada.", line: 2, original: "unused variable 'x'" }],
+    }));
+    await user.click(screen.getByRole("button", { name: /^Verificar/ }));
+    const box = await screen.findByRole("region", { name: "Avisos" });
+    expect(box).toHaveTextContent("1 aviso");
+    expect(box).toHaveTextContent("unused variable 'x'");
+    expect(screen.getByRole("button", { name: "Ir para a linha 2" })).toBeVisible();
+    expect(onSolved).toHaveBeenCalledOnce();
+  });
+
   it("abre com o rascunho e só o grava depois de uma edição de verdade", async () => {
     const lab = setup(good, "int meu = 1;");
     expect(lab.editor.state.doc.toString()).toBe("int meu = 1;");
