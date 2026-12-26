@@ -632,13 +632,18 @@ const wget: CommandFn = function* (c: Cmd): Co {
 
 // ---------- SSH ----------
 interface Target {
-  /** Como a pessoa escreveu: aparece nas mensagens. */
   name: string;
   host: string;
   port: number;
   user: string;
   ids: string[];
   strict?: string;
+  /** BatchMode: nunca pergunta nada. */
+  batch: boolean;
+  /** Jeitos de entrar que o cliente aceita tentar. */
+  key: boolean;
+  password: boolean;
+  tries: number;
 }
 function sshTarget(
   c: Cmd,
@@ -654,6 +659,10 @@ function sshTarget(
     port: 0,
     user: at < 0 ? "" : spec.slice(0, at),
     ids: [...o.ids],
+    batch: false,
+    key: true,
+    password: true,
+    tries: 3,
   };
   const cfg = new Map<string, string>();
   for (const x of o.opts) {
@@ -663,8 +672,7 @@ function sshTarget(
   for (const f of [`${home}/.ssh/config`, "/etc/ssh/ssh_config"]) {
     if (!c.fs.can(f, 4) || c.fs.isDir(f)) continue;
     if (f.startsWith(home)) {
-      const n = c.fs.stat(f);
-      if (n.mode & 0o022) {
+      if (!isSafe(c, c.fs.stat(f), c.p.uid)) {
         c.err(`Bad owner or permissions on ${f}\n`);
         throw new Quit(255);
       }
@@ -700,13 +708,32 @@ function sshTarget(
       else if (!cfg.has(key)) cfg.set(key, value);
     }
   }
+  // Mensagens e `known_hosts` usam o endereço do `HostName`, e não o apelido.
   t.host = cfg.get("hostname") ?? name;
+  t.name = t.host;
   t.port = Number(o.port ?? cfg.get("port") ?? 22);
   t.user = o.user ?? (t.user || (cfg.get("user") ?? c.k.accounts.userName(c.p.uid)));
   t.strict = cfg.get("stricthostkeychecking");
+  const no = (k: string) => cfg.get(k)?.toLowerCase() === "no";
+  const order = cfg.get("preferredauthentications")?.split(",");
+  t.batch = cfg.get("batchmode")?.toLowerCase() === "yes";
+  t.key = !no("pubkeyauthentication") && (order?.includes("publickey") ?? true);
+  t.password = !t.batch && !no("passwordauthentication") && (order?.includes("password") ?? true);
+  t.tries = Number(cfg.get("numberofpasswordprompts") ?? 3);
   t.ids = t.ids.map((x) => x.replace(/^~(?=\/)/, home));
   if (t.ids.length === 0) t.ids = ["rsa", "ecdsa", "ed25519"].map((k) => `${home}/.ssh/id_${k}`);
   return t;
+}
+/** O SSH do Debian aceita `g+w` quando o grupo é só do dono, que é o caso com a umask 0002. */
+function isSafe(c: Cmd, n: { mode: number; uid: number; gid: number }, uid: number): boolean {
+  if ((n.uid !== uid && n.uid !== 0) || n.mode & 0o002) return false;
+  if (!(n.mode & 0o020)) return true;
+  const { accounts } = c.k;
+  const who = [
+    ...accounts.users().filter((u) => u.gid === n.gid),
+    ...(accounts.group(n.gid)?.members ?? []).map((m) => accounts.user(m)),
+  ];
+  return who.length > 0 && who.every((u) => u?.uid === n.uid);
 }
 const hostKey = (c: Cmd): SshKey | undefined => {
   const f = "/etc/ssh/ssh_host_ed25519_key.pub";
@@ -763,6 +790,10 @@ function* connect(c: Cmd, t: Target, tool: string): Co<User | number> {
       c.err(
         `No ED25519 host key is known for ${t.name} and you have requested strict checking.\nHost key verification failed.\n`,
       );
+      return 255;
+    }
+    if (t.batch && t.strict !== "no" && t.strict !== "accept-new") {
+      c.err("Host key verification failed.\n");
       return 255;
     }
     if (t.strict !== "no" && t.strict !== "accept-new") {
@@ -839,7 +870,7 @@ function* connect(c: Cmd, t: Target, tool: string): Co<User | number> {
     );
     return u as User;
   };
-  for (const id of pub ? t.ids : []) {
+  for (const id of pub && t.key ? t.ids : []) {
     if (!c.fs.look(id)) continue;
     const n = c.fs.stat(id);
     if (!c.fs.can(id, 4)) {
@@ -875,7 +906,7 @@ function* connect(c: Cmd, t: Target, tool: string): Co<User | number> {
     if (get("strictmodes", "yes") === "yes") {
       const bad = [path, dirname(path), u.home].find((x) => {
         const s = fs.look(x);
-        return s && ((s.mode & 0o022) !== 0 || (s.uid !== u.uid && s.uid !== 0));
+        return s && !isSafe(c, s, u.uid);
       });
       if (bad) {
         log(
@@ -886,7 +917,7 @@ function* connect(c: Cmd, t: Target, tool: string): Co<User | number> {
     }
     if (k.locked) {
       let ok = false;
-      for (let i = 0; i < 3 && !ok; i++) {
+      for (let i = 0; i < 3 && !ok && !t.batch; i++) {
         const a = yield* askTty(c, `Enter passphrase for key '${id}': `);
         if (a === null || a === "") break;
         ok = k.opens(a);
@@ -895,8 +926,8 @@ function* connect(c: Cmd, t: Target, tool: string): Co<User | number> {
     }
     return open(`publickey`);
   }
-  if (pass) {
-    for (let i = 0; i < 3; i++) {
+  if (pass && t.password) {
+    for (let i = 0; i < t.tries; i++) {
       const a = yield* askTty(c, `${t.user}@${t.name}'s password: `);
       if (a === null) break;
       if (
@@ -911,7 +942,7 @@ function* connect(c: Cmd, t: Target, tool: string): Co<User | number> {
         `Failed password for ${u && !blocked ? "" : "invalid user "}${t.user} from ${from} port ${port} ssh2`,
       );
       sys.failures.push({ user: t.user, from, at: c.now });
-      if (i < 2) c.err("Permission denied, please try again.\n");
+      if (i < t.tries - 1) c.err("Permission denied, please try again.\n");
     }
   }
   log(
@@ -949,11 +980,16 @@ const ssh: CommandFn = function* (c: Cmd): Co {
   }
   let port = o.get("p");
   const ids = o.all("i");
-  while (/^-[pi]$/.test(o.rest[0] ?? "")) {
-    const f = o.rest.shift();
-    const v = o.rest.shift() ?? "";
-    if (f === "-p") port = v;
-    else ids.push(v);
+  const opts = o.all("o");
+  let as = o.get("l");
+  for (let m = /^-(?:([piol])(.*)|[vqtT]+)$/.exec(o.rest[0] ?? ""); m; ) {
+    o.rest.shift();
+    const v = m[1] ? m[2] || (o.rest.shift() ?? "") : "";
+    if (m[1] === "p") port = v;
+    else if (m[1] === "i") ids.push(v);
+    else if (m[1] === "o") opts.push(v);
+    else if (m[1] === "l") as = v;
+    m = /^-(?:([piol])(.*)|[vqtT]+)$/.exec(o.rest[0] ?? "");
   }
   if (port !== undefined && !(Number(port) > 0 && Number(port) < 65536)) {
     c.err(`Bad port '${port}'\n`);
@@ -965,9 +1001,9 @@ const ssh: CommandFn = function* (c: Cmd): Co {
   const url = /^ssh:\/\/([^:/]+)(?::(\d+))?$/.exec(host);
   const t = sshTarget(c, url ? (url[1] as string) : host, {
     port: url?.[2] ?? port,
-    user: o.get("l"),
+    user: as,
     ids,
-    opts: o.all("o"),
+    opts,
   });
   if (o.has("G")) {
     c.say(
