@@ -167,6 +167,16 @@ export const proofs: LessonProofs = {
         ],
       },
       {
+        why: "escreveu o recibo à mão, sem rodar o programa",
+        answer: [
+          "cd ~/plantao",
+          "rm -- -rf",
+          "mv 'relatorio antigo.txt' ~/'arquivo morto'",
+          "mv 'custo$HOME.txt' custo.txt",
+          "echo 'enviado: relatorio e custo.txt' > recibo.txt",
+        ],
+      },
+      {
         why: "o arquivo -rf só mudou de pasta",
         answer: [
           "cd ~/plantao",
