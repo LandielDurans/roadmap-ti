@@ -2,6 +2,7 @@
 import { act, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { OVERDUE_MS } from "@/components/ui/useOverdue";
 import { AREAS, CONTENT } from "@/content";
 import { AREA_LOADERS } from "@/content/areas/loaders";
 import type { AreaContent } from "@/domain/content";
@@ -87,8 +88,32 @@ describe("área ainda não baixada", () => {
     expect(within(alert).getByRole("button", { name: "Recarregar a página" })).toBeVisible();
     await user.click(within(alert).getByRole("button", { name: "Tentar de novo" }));
     expect(main.queryByRole("alert")).toBeNull();
+    // O botão sumiu com o foco nele: o teclado continua no título, e não no começo da página.
+    expect(h1()).toHaveFocus();
     await net.arrive();
+    expect(h1()).toHaveFocus();
     expect(screen.getByLabelText("Priorizar trilha (opcional)")).toBeInTheDocument();
+  });
+
+  it("download que não termina nem falha: avisa, oferece recarregar e abre se chegar", async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    try {
+      const net = hold("linux");
+      await open("#linux-glossario");
+      const main = within(screen.getByRole("main"));
+      await act(() => vi.advanceTimersByTimeAsync(OVERDUE_MS - 1000));
+      expect(main.getByRole("status")).toHaveTextContent("Carregando");
+      expect(main.queryByRole("alert")).toBeNull();
+      await act(() => vi.advanceTimersByTimeAsync(1500));
+      const alert = main.getByRole("alert");
+      expect(alert).toHaveTextContent("demorando mais que o normal");
+      within(alert).getByRole("button", { name: "Recarregar a página" }).focus();
+      await net.arrive();
+      expect(main.queryByRole("alert")).toBeNull();
+      expect(h1()).toHaveFocus();
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it("link direto de tópico baixa só a área dele, uma vez, e abre o tópico", async () => {
@@ -110,15 +135,21 @@ describe("área ainda não baixada", () => {
       );
     await go("#sobre");
     expect(h1()).toHaveTextContent("Sobre e como usar");
-    await user.click(screen.getAllByRole("button", { name: /^Dados/ })[0] as HTMLElement);
+    await user.click(screen.getAllByRole("button", { name: /^Backup/ })[0] as HTMLElement);
     for (const load of Object.values(AREA_LOADERS)) expect(load).not.toHaveBeenCalled();
   });
 
-  it("apontar para um roadmap já pede o conteúdo dele", async () => {
+  it("parar o ponteiro num roadmap já pede o conteúdo dele; passar por cima ou rolar com o dedo, não", async () => {
     const user = userEvent.setup();
     await open("#inicio");
-    await user.hover(screen.getByRole("link", { name: area("ciber").area.label }));
-    expect(loader("ciber")).toHaveBeenCalledOnce();
+    const link = (id: AreaId) => screen.getByRole("link", { name: area(id).area.label });
+    await user.hover(link("linux"));
+    await user.hover(link("ciber"));
+    await waitFor(() => expect(loader("ciber")).toHaveBeenCalledOnce());
+    const touch = new Event("pointerover", { bubbles: true });
+    link("backend").dispatchEvent(Object.assign(touch, { pointerType: "touch" }));
+    await act(() => new Promise((r) => setTimeout(r, 250)));
+    expect(loader("backend")).not.toHaveBeenCalled();
     expect(loader("linux")).not.toHaveBeenCalled();
   });
 });

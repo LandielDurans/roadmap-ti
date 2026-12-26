@@ -128,6 +128,10 @@ export function recentAreas<T extends Pick<AreaIndex, "topics">>(
     .map((x) => x.area);
 }
 
+/** Inteiro de 0 a 100. Só diz 0 para quem não começou e 100 para quem terminou. */
 export function percent(fraction: number): number {
-  return Math.round(Math.max(0, Math.min(1, fraction)) * 100);
+  if (fraction <= 0) return 0;
+  // A soma de horas pode parar um fio antes de 1.
+  if (fraction > 1 - 1e-9) return 100;
+  return Math.max(1, Math.min(99, Math.round(fraction * 100)));
 }

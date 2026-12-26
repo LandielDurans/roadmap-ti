@@ -222,9 +222,13 @@ export function validateState(
     }
   }
 
+  /** O que cada lista de `orphaned.subtopics` já tem: procurar na lista trava com milhares de itens. */
+  const seen = new Map<string, Set<string>>();
   const orphanSub = (key: string, id: string) => {
     const list = orphaned.subtopics[key] ?? [];
-    if (!list.includes(id)) list.push(id);
+    const has = seen.get(key) ?? new Set(list);
+    if (!has.has(id)) list.push(id);
+    seen.set(key, has.add(id));
     orphaned.subtopics[key] = list;
   };
 

@@ -90,6 +90,23 @@ export function importLoss(
     .filter((l) => l.topics + l.exercises + l.notes + l.projects + l.questions + l.checklist > 0);
 }
 
+/**
+ * Quantos itens guardados à parte (`orphaned`) o arquivo não traz: progresso de um roadmap fora do ar
+ * ou de id que mudou. Não aparece em nenhuma tela, então só este aviso conta que ele vai sair.
+ */
+export function storedLoss(now: AppStateV2, next: AppStateV2): number {
+  const lost = (a: object, b: object) => Object.keys(a).filter((k) => !Object.hasOwn(b, k)).length;
+  const subtopics = Object.entries(now.orphaned.subtopics).reduce((sum, [key, ids]) => {
+    const kept = new Set(next.orphaned.subtopics[key]);
+    return sum + ids.filter((id) => !kept.has(id)).length;
+  }, 0);
+  return (
+    lost(now.orphaned.topics, next.orphaned.topics) +
+    lost(now.orphaned.checklist, next.orphaned.checklist) +
+    subtopics
+  );
+}
+
 const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
 
 /** "3 tópicos, 1 anotação e 2 perguntas" */

@@ -5,8 +5,11 @@ import type { SiteIndex } from "@/domain/site-index";
 import { loadTexts, readyTexts } from "./searchPack";
 
 export interface SearchTexts {
-  /** Cresce a cada texto que chega: refaz a busca. */
-  version: number;
+  /**
+   * Quantas áreas ainda estão sem texto: quando muda, a busca precisa ser refeita. O texto chega pelo
+   * arquivo da busca ou por a área ter sido aberta, e o segundo caminho não avisa ninguém.
+   */
+  missing: number;
   /** Áreas cujo texto ainda está a caminho. */
   waiting: readonly AreaId[];
   /** Áreas em que a busca ficou só nos títulos, porque o texto não chegou. */
@@ -16,7 +19,7 @@ export interface SearchTexts {
 
 /** Pede o texto de todas as áreas quando `wanted` vira verdadeiro. */
 export function useSearchTexts(site: SiteIndex, wanted: boolean): SearchTexts {
-  const [version, arrived] = useReducer((n: number) => n + 1, 0);
+  const [, arrived] = useReducer((n: number) => n + 1, 0);
   const [failed, setFailed] = useState<readonly AreaId[]>([]);
   const missing = site.areas.filter(({ area }) => !readyTexts(area.id));
   useEffect(() => {
@@ -35,7 +38,7 @@ export function useSearchTexts(site: SiteIndex, wanted: boolean): SearchTexts {
   }, [site, wanted, failed]);
   const ids = missing.map(({ area }) => area.id);
   return {
-    version,
+    missing: missing.length,
     waiting: wanted ? ids.filter((id) => !failed.includes(id)) : [],
     failed: ids.filter((id) => failed.includes(id)),
     retry: () => setFailed([]),

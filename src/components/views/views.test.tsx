@@ -201,7 +201,11 @@ describe("views", () => {
     const filter = panel.getByRole("searchbox", { name: "Filtrar por nome ou assunto" });
     await user.type(filter, "zzz");
     expect(links()).toEqual([]);
-    expect(panel.getByText("Nenhum roadmap com esse nome.")).toBeInTheDocument();
+    expect(panel.getByText("Nenhum roadmap com esse nome ou assunto.")).toBeInTheDocument();
+    await user.clear(filter);
+    // "ia" não é "engenharia": Enter abre IA & Claude, o primeiro da lista.
+    await user.type(filter, "ia");
+    expect(links()[0]).toBe("#ia-plano");
     await user.clear(filter);
     // Sem acento, e pelo nome da família também.
     await user.type(filter, "maquinas ciber");
@@ -248,15 +252,15 @@ describe("views", () => {
       const nav = bottom();
       return [...nav.getAllByRole("link"), ...nav.getAllByRole("button")].map((e) => e.textContent);
     };
-    expect(items()).toEqual(["Roadmaps", "Sobre", "Buscar", "Dados"]);
+    expect(items()).toEqual(["Roadmaps", "Sobre", "Buscar", "Backup"]);
     expect(bottom().getByRole("link", { name: "Roadmaps" })).toHaveAttribute(
       "aria-current",
       "page",
     );
     await user.click(bottom().getByRole("button", { name: "Buscar" }));
     expect(screen.getByRole("combobox")).toHaveFocus();
-    await user.click(bottom().getByRole("button", { name: "Dados" }));
-    expect(screen.getByRole("dialog", { name: "Dados: exportar e importar" })).toBeInTheDocument();
+    await user.click(bottom().getByRole("button", { name: "Backup" }));
+    expect(screen.getByRole("dialog", { name: "Backup: exportar e importar" })).toBeInTheDocument();
     await go("#sobre");
     expect(bottom().getByRole("link", { name: "Sobre" })).toHaveAttribute("aria-current", "page");
     await go("#frontend");

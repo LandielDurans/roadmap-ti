@@ -265,6 +265,13 @@ describe("seletores", () => {
     expect(lastActiveTopic(content, s)?.id).toBe("b");
   });
 
+  it("porcentagem: 100 só para quem terminou, 0 só para quem não começou", () => {
+    expect([0, 0.0001, 0.004, 0.5, 0.996, 0.9999, 1].map(percent)).toEqual([
+      0, 1, 1, 50, 99, 99, 100,
+    ]);
+    expect([-1, 2, 0.1 + 0.2 + 0.7, 0.9999999999999].map(percent)).toEqual([0, 100, 100, 100]);
+  });
+
   it("áreas recentes: a última em que a pessoa mexeu vem primeiro, e a intocada fica fora", () => {
     const area = (id: string) => ({ id, topics: [topic(`${id}1`, 1, "essencial")] });
     const areas = [area("a"), area("b"), area("c"), area("d")];

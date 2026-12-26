@@ -1,12 +1,11 @@
 // O que o site faz com o progresso de quem já usa, escrito como dado para comparar com a gravação.
 //   ids.json       ids publicados na 2.1.0. Tudo aqui é montado a partir deles.
 //   trava.json     permanente: progresso, importação, exportação, perda, rotas e plano. Só ids e números.
-//   migracao.json  provisório: textos e busca. Serve só à passagem para as 20 áreas (docs/pipeline/18).
 // Corrigir um texto não mexe na trava. Regravar: ver o cabeçalho de `golden.test.ts`.
 import { createHash } from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
-import { buildWeeklyPlan, planToText } from "@/application/plan/weeklyPlan";
+import { buildWeeklyPlan } from "@/application/plan/weeklyPlan";
 import { importLoss } from "@/application/progress/importLoss";
 import {
   essentialProgress,
@@ -17,7 +16,7 @@ import {
 } from "@/application/progress/selectors";
 import { areaHref, formatRoute, parseHash, routeLookup } from "@/application/routing/hashRoute";
 import { type AreaTexts, createSiteSearch } from "@/components/layout/siteSearch";
-import type { AreaContent, ContentBundle, SiteContent } from "@/domain/content";
+import type { SiteContent } from "@/domain/content";
 import { AREA_VIEW_IDS } from "@/domain/content";
 import type { AreaId } from "@/domain/ids";
 import type { AreaIndex, SiteIndex } from "@/domain/site-index";
@@ -326,17 +325,12 @@ export function plans(site: SiteContent) {
   );
 }
 
-// ---------- provisório: textos e busca ----------
+// ---------- busca ----------
 
 const QUERIES =
   "mutex,idempotência,docker,transação,RAG,flexbox,acessibilidade,permissões,systemd,ssh,sql injection,volatile,uart,prompt,embedding,kafka,índice,deadlock,kubernetes,threat,phishing,grid,react,java,ansible,cache,log,ci,git,currículo,teste,dns,tls,backup,agente,claude,quantização,i2c,container queries,zzz".split(
     ",",
   );
-const KINDS = [
-  ...["tracks", "phases", "topics", "projects", "questions", "glossary", "roles"],
-  ...["checklist", "courses"],
-] as (keyof ContentBundle & keyof AreaContent)[];
-
 /** 280 consultas: 40 palavras em cada área e fora delas. Só nas áreas gravadas: as novas não entram. */
 export function searches(site: Pick<SiteIndex, "areas">, texts: AreaTexts) {
   const search = createSiteSearch({ areas: site.areas.filter((a) => a.area.id in GOLDEN) });
@@ -351,19 +345,4 @@ export function searches(site: Pick<SiteIndex, "areas">, texts: AreaTexts) {
         .join(" "),
     ]),
   );
-}
-
-export function migration(site: SiteContent) {
-  const areas = site.areas.filter((a) => a.area.id in GOLDEN);
-  return {
-    textos: Object.fromEntries(
-      areas.map((a) => [a.area.id, Object.fromEntries(KINDS.map((k) => [k, digest(a[k])]))]),
-    ),
-    plano: Object.fromEntries(
-      areas.map((a) => [
-        a.area.id,
-        digest(planToText(buildWeeklyPlan(a, B, PLAN), a, a.area.label)),
-      ]),
-    ),
-  };
 }
