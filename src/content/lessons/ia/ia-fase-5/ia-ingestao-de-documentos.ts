@@ -143,10 +143,16 @@ print(limpar([
                 expect: "'após a decisão final.'",
               },
               {
-                name: "`NR-` seguido de número não é palavra partida",
+                name: "espaço sobrando e linha vazia saem, mesmo no meio da palavra",
+                hint: "Limpe cada linha com `strip` antes de tudo. Um espaço depois do hífen impede a junção.",
+                expr: 'limpar(["  Espere.  \\n\\n   \\n Após a deci- \\n são, ligue."])',
+                expect: "'Espere.\\nApós a decisão, ligue.'",
+              },
+              {
+                name: "hífen antes de número ou de maiúscula não é palavra partida",
                 hint: "Só junte quando a próxima linha começa com letra minúscula.",
-                expr: 'limpar(["Vale a NR-\\n12 e a anti-\\nderrapante."])',
-                expect: "'Vale a NR-\\n12 e a antiderrapante.'",
+                expr: 'limpar(["Vale a NR-\\n12 e a anti-\\nderrapante da Anglo-\\nBrasileira."])',
+                expect: "'Vale a NR-\\n12 e a antiderrapante da Anglo-\\nBrasileira.'",
               },
               {
                 name: "a segunda metade da palavra pode começar com acento",
@@ -347,8 +353,8 @@ for texto in descrever("Prazos", ["Pedido", "Tipo", "Prazo"], tabela):
               },
               {
                 name: "célula mesclada repete o valor de cima, por quantas linhas for",
-                hint: "Guarde o último valor da primeira coluna fora do laço.",
-                expr: '[t.split(" | ")[1] for t in descrever("P", ["Pedido", "Tipo"], [["A", "x"], ["", "y"], ["", "z"], ["B", "x"], ["", "y"]])]',
+                hint: "Guarde o último valor da primeira coluna fora do laço. Célula só com espaços também está vazia.",
+                expr: '[t.split(" | ")[1] for t in descrever("P", ["Pedido", "Tipo"], [["A", "x"], ["", "y"], ["  ", "z"], ["B", "x"], ["", "y"]])]',
                 expect: "['Pedido: A', 'Pedido: A', 'Pedido: A', 'Pedido: B', 'Pedido: B']",
               },
               {
@@ -587,7 +593,8 @@ print("prazo" in limpo, len(limpo))`,
     title: "A ingestão que pode rodar toda noite",
     prompt:
       "Escreva `ingerir(indice, doc, extrator)` e `excluir(indice, id)`. `doc` tem `id`, `texto` e `leitores`. O índice tem três dicionários: `documentos` (id para registro), `trechos` (chave para trecho) e `cache` (pergunta para resposta, com a lista `fontes`).\n- `ingerir` segue a tabela do último capítulo e devolve a situação. A ordem dos leitores não importa.\n- Documento sem leitores não entra. Se já estava no índice, sai de lá por inteiro.\n- Cada trecho é gravado com a chave `id#1`, `id#2`, e assim por diante, e tem `documento`, `texto`, `vetor` e `leitores`.\n- Toda mudança num documento descarta do cache as respostas que o citam.\n- Se `vetor` lançar um erro, deixe o erro subir e o índice como estava.\n- `excluir` apaga registro, trechos e respostas do cache, e devolve quantos trechos apagou.\nJá existem `cortar(texto)`, `vetor(texto)` e `resumo(texto)`, que dá o hash.",
-    setup: `from hashlib import sha256
+    setup: `from copy import deepcopy
+from hashlib import sha256
 
 CHAMADAS = []
 
@@ -626,13 +633,14 @@ def textos(indice):
     return sorted((k, t["texto"]) for k, t in indice["trechos"].items())
 
 
-def acao(indice, f):
-    """Executa f(indice), engolindo o RuntimeError, e devolve o índice."""
+def falha(indice, f):
+    """Executa f(indice) e diz se o RuntimeError subiu e se o índice ficou como estava."""
+    antes, subiu = deepcopy(indice), False
     try:
         f(indice)
     except RuntimeError:
-        pass
-    return indice
+        subiu = True
+    return subiu, indice == antes
 
 
 def com_cache(indice):
@@ -733,6 +741,12 @@ print(excluir(indice, "n1"), len(indice["trechos"]))
         expect: "('permissao', [['rh'], ['rh']], 2)",
       },
       {
+        name: "mudaram o texto e os leitores juntos: troca tudo",
+        hint: "`permissao` vale quando o texto e o extrator são os mesmos.",
+        expr: '(lambda r: (r[1][1], textos(r[0]), [t["leitores"] for t in r[0]["trechos"].values()]))(rodar(doc("n1", "10 dias", "rh"), doc("n1", "15 dias", "ti")))',
+        expect: "('atualizado', [('n1#1', '15 dias')], [['ti']])",
+      },
+      {
         name: "extrator novo refaz o documento, mesmo com o texto igual",
         expr: '(lambda i: (ingerir(i, doc("n1", "a", "rh"), "v2"), ingerir(i, doc("n1", "a", "rh"), "v2")))(rodar(doc("n1", "a", "rh"))[0])',
         expect: "('atualizado', 'igual')",
@@ -773,10 +787,10 @@ print(excluir(indice, "n1"), len(indice["trechos"]))
         expect: "[('atualizado', ['quem aprova?']), ('permissao', ['quem aprova?'])]",
       },
       {
-        name: "se o vetor falhar, a versão antiga continua inteira",
-        hint: "Monte todos os trechos novos antes de apagar qualquer antigo.",
-        expr: '(lambda i: (textos(i), i["documentos"]["n1"]["hash"] == resumo("a\\n\\nb"), len(i["cache"])))(acao(com_cache(rodar(doc("n1", "a\\n\\nb", "rh"))[0]), lambda i: ingerir(i, doc("n1", "novo\\n\\nILEGÍVEL", "rh"), "v1")))',
-        expect: "([('n1#1', 'a'), ('n1#2', 'b')], True, 2)",
+        name: "se o vetor falhar, o erro sobe e a versão antiga continua inteira",
+        hint: "Monte todos os trechos novos antes de apagar qualquer antigo. Não capture o erro: quem chamou precisa saber.",
+        expr: 'falha(com_cache(rodar(doc("n1", "a\\n\\nb", "rh"))[0]), lambda i: ingerir(i, doc("n1", "novo\\n\\nILEGÍVEL", "rh"), "v1"))',
+        expect: "(True, True)",
       },
       {
         name: "excluir um id que não existe devolve 0 e não quebra",
