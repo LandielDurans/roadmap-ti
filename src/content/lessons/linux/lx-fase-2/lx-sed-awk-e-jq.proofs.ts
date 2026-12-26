@@ -30,6 +30,13 @@ export const proofs: LessonProofs = {
         answer: ["sed -nE 's/(.*), (.*)/\\2 \\1/p' alunos.txt > cracha.txt"],
       },
       {
+        why: "mexeu na última linha do arquivo de origem",
+        answer: [
+          "sed -E 's/^(.*), (.*)$/\\2 \\1/' alunos.txt > cracha.txt",
+          "sed -i '$s/, / /' alunos.txt",
+        ],
+      },
+      {
         why: "mudou o arquivo de origem",
         answer: ["sed -i -E 's/(.*), (.*)/\\2 \\1/' alunos.txt", "cp alunos.txt cracha.txt"],
       },
