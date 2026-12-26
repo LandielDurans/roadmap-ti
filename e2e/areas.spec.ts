@@ -60,14 +60,14 @@ test.describe("conteúdo sob demanda", () => {
     };
     await open("topico-cs-active-directory");
     await expect(heading(page)).toContainText("Active Directory");
-    await expect(page.locator("article.aula .further")).toBeAttached();
+    await expect(page.locator("article.aula")).toBeVisible();
     await open("projeto-lx-p01-laboratorio-e-caderno");
     await expect(page.getByRole("dialog")).toBeVisible();
     await open("termo-lx-acl");
-    await expect(page.locator("#termo-lx-acl, [id$='lx-acl']").first()).toBeVisible();
+    await expect(page.locator("#termo-lx-acl")).toBeInViewport();
     await open("pergunta-be-chamadas-em-paralelo");
     await expect(page.locator("html")).toHaveAttribute("data-area", "backend");
-    await expect(page.locator("details[open]").first()).toBeVisible();
+    await expect(page.locator("#pergunta-be-chamadas-em-paralelo")).toBeInViewport();
     await open("frontend-plano");
     await expect(heading(page)).toBeVisible();
     await expect(page.locator("html")).toHaveAttribute("data-area", "frontend");

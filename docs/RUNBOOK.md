@@ -59,7 +59,7 @@ Abra `http://localhost:3210/` e encerre com `Ctrl+C`.
 ```bash
 npm run check
 ```
-O `check` roda, em ordem e parando no primeiro erro, `check-env → lint → typecheck → test → verify:web → build → verify:lessons → verify:export → package:claude → verify:claude → test:e2e` (`package.json`, script `check`). O que cada etapa prova:
+O `check` roda, em ordem e parando no primeiro erro, `check-env → lint → typecheck → test → verify:web → build → verify:size → verify:lessons → verify:export → package:claude → verify:claude → test:e2e` (`package.json`, script `check`). O que cada etapa prova:
 
 | Etapa | Comando | Prova | Saída esperada (real, 2026-12-26) |
 |---|---|---|---|
@@ -69,6 +69,7 @@ O `check` roda, em ordem e parando no primeiro erro, `check-env → lint → typ
 | test | `vitest run` | Migração v1→v2, persistência (S1–S15), importação segura, integridade do conteúdo das áreas publicadas, aulas e provas dos exercícios, motores (ids, deps, 120/120 `legacyRef`, allowlist de links), ids salvos que não podem sumir (`src/content/areas/<área>/saved-ids.json`), plano semanal, perda na importação, tokens de a11y, views, provider, relativização e empacotador do Claude (com controle negativo). | `Test Files 66 passed (66)` / `Tests 2480 passed (2480)` |
 | verify:web | `node scripts/verify-web-lessons.mjs` | Roda no Chromium os exercícios de HTML, CSS e JavaScript, com as provas de cada um, e confere o isolamento da moldura (laço infinito, rede, saída da página). Com ids, só as aulas pedidas. | `verify:web: 40 exercício(s) web · Total 591 · OK 591 · Falhas 0` |
 | build | `next build && node scripts/relativize-export.mjs` | Gera `out/` e reescreve `/_next/` absoluto (HTML, payload RSC, `TURBOPACK_CHUNK_BASE_PATH`, `url()` de CSS) para relativo. | `✓ Generating static pages using 5 workers (4/4)` … `relativize: 69 arquivos analisados, 13 alterados em …/out`. `out/` fica com 24 MB (`du -sh out`); quase tudo são os motores, baixados só no uso. |
+| verify:size | `node scripts/verify-size.mjs` | Mede em `out/` o que a página baixa ao abrir (gzip) e reprova acima de 430.000 + 13.500 B por área publicada, com texto de área nos arquivos iniciais ou com uma área acima de 340.000 B. | `463.957  total · teto 511.000 com 6 áreas` … `verify:size: OK` |
 | verify:lessons | `node scripts/verify-lessons.mjs` | Abre `out/` no Chromium com CSP e resolve os exercícios de código, web e terminal como uma pessoa faria: a partida reprova, a solução passa. `-- --capturas <pasta>` grava as telas; `-- --url <endereço>` confere um site já no ar. | `verify:lessons: 38 aula(s) · 105 de 105 exercício(s) conferido(s) · problemas 0` |
 | verify:export | `node scripts/verify-export.mjs` | Varredura estática (sem `/_next` absoluto, sem asset externo, sem Google Fonts) e servidor real só sob `/x/y/`, onde toda referência precisa resolver com 200. | `verify-export: Total 296 · OK 296 · Falhas 0` / `0 referências absolutas, 0 assets externos, 100% dos assets resolvidos sob /x/y/ e /x/y/index.html` |
 | package:claude | `node scripts/package-claude-page.mjs` | Gera `dist-claude/` a partir de `out/`: só `index.html` e o que ele referencia (fecho transitivo), com `_next/` renomeado para `assets/`. Sai com erro se sobrar caminho ou referência com segmento iniciado por `_`. | `package:claude: 70 arquivos, 23408.8 KiB em dist-claude/ · descartados 16 de out/: 404.html, 404/index.html, __next.__PAGE__.txt, …` |
@@ -296,7 +297,9 @@ Se o amigo continuou usando a v1 depois da migração e o progresso ainda está 
 | `Executable doesn't exist at …/ms-playwright/…` no e2e | Chromium do Playwright não instalado. | `npx playwright install chromium`. |
 | `links:check` com 403 | Sites oficiais bloqueiam robôs. | Esperado. O script é manual e fica fora do `check`. |
 | `links:check` sai com 1 e lista Espressif, GNU ou MISRA como `QUEBRADO` | Esses sites oscilam entre rodadas. | Repetir só os arquivos citados, com menos concorrência (§3.2). |
-| Primeira abertura lenta em rede ruim | O roteiro das seis áreas vai num arquivo só. Aulas e motores são baixados depois, sob demanda. | Esperado. Tempos medidos e melhoria sugerida no [ADR 0010](adr/0010-multiplas-areas.md). |
+| `verify:size` falha em "primeira carga passou do teto" | Um texto longo de área, uma tela ou uma biblioteca entrou no que a página baixa ao abrir. | A saída lista os arquivos do maior para o menor. Conteúdo de área só entra por `src/content/areas/loaders.ts`; telas de área, por `src/components/area/screens.ts`. |
+| "O conteúdo deste roadmap não chegou" ao abrir uma área | Rede caiu, ou a aba estava aberta durante uma publicação e o arquivo antigo não existe mais. | **Tentar de novo**; se for a segunda causa, **Recarregar a página**. |
+| A busca mostra "Busca só por título em: …" | O arquivo `busca/<área>.<hash>.js` não chegou. | **Tentar de novo** na própria busca. Se for sempre, confira se a hospedagem serve a pasta `busca/`. |
 | Erro de render mostra a tela "Algo deu errado nesta tela" | Boundary próprio (`src/app/error.tsx`, `global-error.tsx`) com link `./#inicio`. Ainda há a string `location.href="/"` no chunk do framework, que não é mais renderizado (auditoria #20). | Recarregar. Se o erro se repetir, abrir issue com o passo a passo, **sem** colar o JSON pessoal. |
 
 ## 8. Conteúdo que envelhece
