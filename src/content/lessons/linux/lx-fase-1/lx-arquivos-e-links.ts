@@ -180,10 +180,10 @@ export const lesson: Lesson = {
                 hint: "`mkdir -p` cria as duas pastas de uma vez. Confira o curinga com `ls` antes do `mv`: ele pega só os CSV?",
               },
               {
-                name: "Os `.tmp` e o `-teste.csv` foram apagados",
+                name: "Não sobrou `.tmp` nem `-teste.csv`",
                 check:
-                  "[ -d /home/ana/entrada ] && [ -z \"$(find /home/ana -name '*.tmp' -o -name '-teste.csv')\" ]",
-                hint: "Se o `rm` respondeu `invalid option`, o nome com traço foi lido como opção.",
+                  "[ -d /home/ana/entrada ] && [ -z \"$(find /home/ana/entrada /home/ana/arquivo -name '*.tmp' -o -name '-teste.csv')\" ]",
+                hint: "`ls -A ~/entrada` mostra o que sobrou. Se o `rm` respondeu `invalid option`, o nome com traço foi lido como opção.",
               },
               {
                 name: "A nota se chama `nota-88.pdf` e tem o mesmo conteúdo",
@@ -230,11 +230,11 @@ export const lesson: Lesson = {
           k: "terminal",
           title: "A ficha de um arquivo",
           lines: [
-            { cmd: "ls -i ofertas.csv" },
-            { out: "993 ofertas.csv" },
-            { cmd: "stat ofertas.csv" },
+            { cmd: "ls -i precos.csv" },
+            { out: "993 precos.csv" },
+            { cmd: "stat precos.csv" },
             {
-              out: "  File: ofertas.csv\n  Size: 19        \tBlocks: 8          IO Block: 4096   regular file\nDevice: 8,2\tInode: 993         Links: 1\nAccess: (0664/-rw-rw-r--)  Uid: ( 1000/     ana)   Gid: ( 1000/     ana)\nAccess: 2026-03-10 14:32:17.464000000 +0000\nModify: 2026-03-10 14:32:14.391000000 +0000\nChange: 2026-03-10 14:32:16.360000000 +0000\n Birth: 2026-03-10 14:32:14.391000000 +0000",
+              out: "  File: precos.csv\n  Size: 19        \tBlocks: 8          IO Block: 4096   regular file\nDevice: 8,2\tInode: 993         Links: 1\nAccess: (0664/-rw-rw-r--)  Uid: ( 1000/     ana)   Gid: ( 1000/     ana)\nAccess: 2026-03-10 14:32:17.464000000 +0000\nModify: 2026-03-10 14:32:14.391000000 +0000\nChange: 2026-03-10 14:32:16.360000000 +0000\n Birth: 2026-03-10 14:32:14.391000000 +0000",
             },
           ],
         },
@@ -323,7 +323,7 @@ export const lesson: Lesson = {
             { cmd: "ln -s precos.csv atalho.csv" },
             { cmd: "ls -li *.csv" },
             {
-              out: "994 lrwxrwxrwx 1 ana ana 10 Mar 10 14:32 atalho.csv -> precos.csv\n993 -rw-rw-r-- 2 ana ana 10 Mar 10 14:32 ofertas.csv\n993 -rw-rw-r-- 2 ana ana 10 Mar 10 14:32 precos.csv",
+              out: "994 lrwxrwxrwx 1 ana ana 10 Mar 10 14:32 atalho.csv -> precos.csv\n993 -rw-rw-r-- 2 ana ana 19 Mar 10 14:32 ofertas.csv\n993 -rw-rw-r-- 2 ana ana 19 Mar 10 14:32 precos.csv",
             },
           ],
         },
