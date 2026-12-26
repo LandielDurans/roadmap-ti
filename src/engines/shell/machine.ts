@@ -5,6 +5,7 @@ import { strip } from "./ansi";
 import { applySetup, bare, powerOn } from "./boot";
 import { complete } from "./complete";
 import { Cron } from "./cron";
+import type { Inode } from "./fs";
 import { type Builder, builder, elf, NOW } from "./image";
 import { syslogTo } from "./journal";
 import { Kernel, Proc, Runaway, type Screen, SIG } from "./kernel";
@@ -94,6 +95,7 @@ function copy(k: Kernel): { k: Kernel; b: Builder } {
   n.accounts = new Accounts(fs);
   n.sys = k.sys.clone(n);
   n.nextPid = k.nextPid;
+  const gone = new Map<Inode, Inode>();
   for (const p of k.procs.values()) {
     const q = new Proc(n, p.pid, [...p.argv]);
     const {
@@ -139,6 +141,19 @@ function copy(k: Kernel): { k: Kernel; b: Builder } {
       service,
       env: new Map(p.env),
     });
+    // Os arquivos abertos vão junto: o `lsof` e o `df` da cópia dependem deles.
+    for (const [fd, f] of p.fds) {
+      const same = f.node && (fs.inodes.get(f.node.ino) ?? gone.get(f.node) ?? { ...f.node });
+      if (same && f.node) gone.set(f.node, same);
+      n.put(q, fd, {
+        r: f.r,
+        w: f.w,
+        append: f.append,
+        node: same,
+        dev: f.dev,
+        sink: f.pipe || f.sink || f.text !== undefined ? { buf: "" } : undefined,
+      });
+    }
     n.procs.set(p.pid, q);
   }
   // O /proc da cópia nasce de novo, ligado aos processos dela.

@@ -1,7 +1,8 @@
 // Processos, memória e carga: ps, pgrep, pkill, top, free, lsof e companhia.
 import { type Cmd, type CommandFn, lpad, pad } from "../cmd";
+import type { Inode } from "../fs";
 import { type Co, type Proc, Quit, SIG, SIGNALS, signalNumber } from "../kernel";
-import { cmdline, exeOf, load, MEM, memory, pathOf, stateOf } from "../proc";
+import { cmdline, exeOf, load, MEM, memory, openPath, pathOf, stateOf } from "../proc";
 import { strftime } from "../time";
 import { page } from "./screen";
 import { uptimeLine } from "./users";
@@ -1075,12 +1076,21 @@ const lsof: CommandFn = (c: Cmd) => {
   const plus = o.rest.findIndex((x) => /^\+[dD]$/.test(x));
   let under: string | undefined;
   if (plus >= 0) under = o.rest.splice(plus, 2)[1];
+  // `+L` mostra a coluna de links; `+L1` fica só com quem tem menos de 1, os apagados em uso.
+  const links = o.rest.findIndex((x) => /^\+L\d*$/.test(x));
+  const below = links >= 0 ? Number(o.rest.splice(links, 1)[0]?.slice(2) || 0) : undefined;
+  for (const [k, does] of [
+    ["F", "Escreve campo por campo, para outro programa ler."],
+    ["R", "Mostra também o PID do pai."],
+  ] as const)
+    if (o.has(k)) c.unsupported(`\`lsof -${k}\``, does, "Aqui, use `lsof -t` para ter só os PIDs.");
   interface Row {
     p: Proc;
     fd: string;
     type: string;
     dev: string;
     size: string;
+    links: string;
     node: string;
     name: string;
   }
@@ -1091,8 +1101,8 @@ const lsof: CommandFn = (c: Cmd) => {
   for (const p of all(c)) {
     if (kthread(p) || p.state === "Z") continue;
     if (!mine(p)) continue;
-    const file = (fd: string, path: string) => {
-      const n = c.k.fs.root && p.files.look(path);
+    const file = (fd: string, path: string, open?: Inode) => {
+      const n = open ?? p.files.look(path);
       if (!n) return;
       const type =
         n.kind === "d" ? "DIR" : n.kind === "c" ? "CHR" : n.kind === "p" ? "FIFO" : "REG";
@@ -1102,6 +1112,7 @@ const lsof: CommandFn = (c: Cmd) => {
         type,
         dev: n.kind === "c" ? (n.rdev?.join(",") ?? "1,3") : nodev,
         size: n.kind === "c" ? "0t0" : String(c.k.fs.size(n)),
+        links: String(Math.max(0, n.nlink)),
         node: String(n.ino),
         name: path,
       });
@@ -1110,8 +1121,8 @@ const lsof: CommandFn = (c: Cmd) => {
     file("rtd", "/");
     const exe = exeOf(p);
     if (exe) file("txt", exe);
-    if (p.task) {
-      for (const [fd, f] of p.fds) {
+    if (p.fds.size > 0) {
+      for (const [fd, f] of [...p.fds].sort(([a], [b]) => a - b)) {
         const how = f.r && f.w ? "u" : f.w ? "w" : "r";
         if (f.dev === "tty")
           rows.push({
@@ -1120,6 +1131,7 @@ const lsof: CommandFn = (c: Cmd) => {
             type: "CHR",
             dev: "136,0",
             size: "0t0",
+            links: "1",
             node: "3",
             name: `/dev/${p.tty === "?" ? "pts/0" : p.tty}`,
           });
@@ -1131,10 +1143,11 @@ const lsof: CommandFn = (c: Cmd) => {
             type: "FIFO",
             dev: "0,14",
             size: "0t0",
+            links: "1",
             node: String(31000 + p.pid),
             name: "pipe",
           });
-        else if (f.node) file(`${fd}${how}`, pathOf(c.k, f.node.ino) ?? "/ (deleted)");
+        else if (f.node) file(`${fd}${how}`, openPath(c.k, f.node), f.node);
       }
     } else {
       file("0r", "/dev/null");
@@ -1153,6 +1166,7 @@ const lsof: CommandFn = (c: Cmd) => {
         type: v6 ? "IPv6" : "IPv4",
         dev: String(20000 + s.port),
         size: "0t0",
+        links: "",
         node: s.proto.toUpperCase(),
         name: `${host}:${port}${s.proto === "tcp" ? " (LISTEN)" : ""}`,
       });
@@ -1193,6 +1207,22 @@ const lsof: CommandFn = (c: Cmd) => {
     const names = users.replace(/^\^/, "").split(",");
     tests.push((r) => names.includes(c.k.accounts.userName(r.p.uid)) !== not);
   }
+  if (below) tests.push((r) => r.links !== "" && Number(r.links) < below);
+  const only = o.get("d");
+  if (only !== undefined) {
+    const not = only.startsWith("^");
+    const want = only.replace(/\^/g, "").split(",");
+    tests.push((r) => {
+      const name = r.fd.replace(/(\d)[urw]$/, "$1");
+      const hit = want.some((w) => {
+        const [from, to] = w.split("-").map(Number);
+        return (
+          w === name || (to !== undefined && Number(name) >= Number(from) && Number(name) <= to)
+        );
+      });
+      return hit !== not;
+    });
+  }
   if (o.has("p"))
     tests.push((r) => (o.get("p") as string).split(",").map(Number).includes(r.p.pid));
   if (o.has("c")) tests.push((r) => r.p.comm.startsWith(o.get("c") as string));
@@ -1223,33 +1253,30 @@ const lsof: CommandFn = (c: Cmd) => {
     c.say([...new Set(shown.map((r) => r.p.pid))].join("\n"));
     return 0;
   }
+  const name = (r: Row) => (o.has("l") ? String(r.p.uid) : c.k.accounts.userName(r.p.uid));
+  // As larguras do lsof 4.95: comando à esquerda, o resto à direita, tipo do acesso colado no número.
   const w = (get: (r: Row) => string, min: number) =>
     Math.max(min, ...shown.map((r) => get(r).length));
-  const name = (r: Row) => c.k.accounts.userName(r.p.uid);
-  const [wu, wf, wd, ws, wn] = [
+  const comm = (r: Row) => r.p.comm.slice(0, 9);
+  const [wc, wp, wu, wt, wd, ws, wn] = [
+    w(comm, 7),
+    w((r) => String(r.p.pid), 3),
     w(name, 4),
-    w((r) => r.fd, 3) + 1,
+    w((r) => r.type, 4),
     w((r) => r.dev, 6),
     w((r) => r.size, 8),
     w((r) => r.node, 4),
   ];
-  const line = (
-    a: string,
-    b: string,
-    u: string,
-    f: string,
-    t: string,
-    d: string,
-    s: string,
-    n: string,
-    nm: string,
-  ) =>
+  const nlink = (s: string) => (below === undefined ? "" : ` ${lpad(s, 5)}`);
+  c.say(
+    `${pad("COMMAND", wc)} ${lpad("PID", wp)} ${lpad("USER", wu)}   FD   ${lpad("TYPE", wt)} ${lpad("DEVICE", wd)} ${lpad("SIZE/OFF", ws)}${nlink("NLINK")} ${lpad("NODE", wn)} NAME`,
+  );
+  for (const r of shown) {
+    const [, fd = r.fd, how = " "] = /^(\d+)([urw])$/.exec(r.fd) ?? [];
     c.say(
-      `${pad(a.slice(0, 9), 9)} ${lpad(b, 5)} ${lpad(u, wu)} ${/\D$/.test(f) && /^\d/.test(f) ? lpad(f, wf) : lpad(f, wf - 1).concat(" ")} ${lpad(t, 6)} ${lpad(d, wd)} ${lpad(s, ws)} ${lpad(n, wn)} ${nm}`,
+      `${pad(comm(r), wc)} ${lpad(String(r.p.pid), wp)} ${lpad(name(r), wu)} ${lpad(fd, 4)}${how}  ${lpad(r.type, wt)} ${lpad(r.dev, wd)} ${lpad(r.size, ws)}${nlink(r.links)} ${lpad(r.node, wn)} ${r.name}`,
     );
-  line("COMMAND", "PID", "USER", "FD", "TYPE", "DEVICE", "SIZE/OFF", "NODE", "NAME");
-  for (const r of shown)
-    line(r.p.comm, String(r.p.pid), name(r), r.fd, r.type, r.dev, r.size, r.node, r.name);
+  }
   return 0;
 };
 /** Registros que cada serviço mantém abertos. */

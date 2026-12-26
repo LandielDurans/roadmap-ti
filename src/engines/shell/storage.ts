@@ -156,6 +156,8 @@ export function usage(k: Kernel, m: Mount) {
   };
   const top = k.fs.inodes.get(m.root);
   if (top) walk(top);
+  // Apagar o nome não libera o espaço enquanto um programa mantém o arquivo aberto.
+  for (const n of k.orphans()) if (k.fs.mountOf(n.was ?? "/").root === m.root) walk(n);
   const b = deviceOf(k, m.source);
   if (!b) {
     const size = /size=(\d+)k/.exec(m.opts);

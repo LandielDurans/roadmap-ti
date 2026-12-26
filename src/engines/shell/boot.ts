@@ -2,6 +2,7 @@
 import type { ShellFile, ShellSetup } from "@/domain/lesson";
 import { Accounts } from "./accounts";
 import { digest, seedOf } from "./bytes";
+import { loadUfw } from "./firewall";
 import { dirname, Fs } from "./fs";
 import {
   BOOT,
@@ -338,7 +339,7 @@ export function powerOn(k: Kernel, b: Builder, sd: Systemd) {
     { tty: "tty1", service: "getty@tty1.service", rss: 1900, vsz: 6100, pgid: 834 },
   );
   fs.now = BOOT + 6100;
-  sys.log("systemd", `Startup finished in 2.114s (kernel) + 3.986s (userspace) = 6.100s.`, {
+  sys.log("systemd", `Startup finished in 3.412s (kernel) + 9.871s (userspace) = 13.284s.`, {
     pid: 1,
   });
 
@@ -445,6 +446,8 @@ export function applySetup(
       0o440,
     );
   for (const [path, f] of Object.entries(setup.files ?? {})) addFile(k, b, path, f, when);
+  if (Object.keys(setup.files ?? {}).some((p) => /^\/etc\/(ufw\/|default\/ufw$)/.test(p)))
+    loadUfw(b.files, sys.ufw);
 
   // Processos declarados existem antes dos serviços, que podem adotar um deles.
   for (const p of setup.processes ?? []) {
@@ -549,7 +552,7 @@ function addFile(k: Kernel, b: Builder, path: string, f: ShellFile, when: number
     user: own.user,
     group: k.accounts.groupName(k.accounts.user(own.user)?.gid ?? 0),
   });
-  const big = /^@tamanho:(\d+)([KMG]?)$/.exec(o.content);
+  const big = /^@tamanho:(\d+)([KMG]?)(?:\n([\s\S]*))?$/.exec(o.content);
   const fallback = /^\/etc\/(sudoers|shadow|gshadow)/.test(path)
     ? path.startsWith("/etc/sudoers")
       ? 0o440
@@ -560,7 +563,7 @@ function addFile(k: Kernel, b: Builder, path: string, f: ShellFile, when: number
   if (path.startsWith("/var/log/") && b.files.look(path)) b.files.unlink(path);
   const n = b.put(
     path,
-    big ? "" : o.content,
+    big ? (big[3] ?? "") : o.content,
     mode(o.mode, fallback, path),
     own.user,
     own.group,
@@ -584,6 +587,8 @@ export function addUser(
   if (u.name === "root") return;
   if (acc.user(u.name)) return;
   let uid = u.uid ?? 1000;
+  const taken = u.uid === undefined ? undefined : acc.user(u.uid);
+  if (taken) throw new Error(`setup: o uid ${uid} de "${u.name}" já é de "${taken.name}"`);
   if (u.uid === undefined) while (acc.user(uid) || acc.group(uid)) uid++;
   const system = uid < 1000;
   if (!acc.group(u.name))
