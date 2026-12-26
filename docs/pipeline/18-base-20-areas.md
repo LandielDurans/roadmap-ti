@@ -29,31 +29,19 @@ Escrito em 2026-12-26 sobre a 2.1.0.
 ## 1. Conteúdo por área sob demanda (ADR 0013)
 
 ### 1.1 Decisão
-`src/app/page.tsx` importa o conteúdo inteiro no build e passa `packSiteIndex(CONTENT)` como texto para `<App index={…}>`. Não há gerador nem arquivo commitado, então o índice nunca fica desatualizado.
+`src/app/page.tsx` importa o conteúdo inteiro no build e passa `packSiteIndex(CONTENT, …)` para `<App index={…}>`, em listas compactas. Não há gerador nem arquivo commitado, então o índice nunca fica desatualizado.
 
 O cliente nunca usa `fetch`: ele falhou em `file://` e em iframe sem CORS. `import()` e `<script>` funcionaram nos dois.
 
 ### 1.2 Contratos
-```ts
-// src/domain/site-index.ts
-interface AreaIndex {
-  area: Area;                                            // completa: a casca aparece na hora
-  phases: Pick<Phase, "id"|"order"|"code"|"title">[];
-  topics: (Pick<Topic, "id"|"title"|"hours"|"phase"|"priority"> & { subtopics: { id: string }[]; hasLesson: boolean })[];
-  projects: { id; title; deliverables: { id }[] }[];
-  questions: { id; question }[];
-  glossary: { id; term; expansion? }[];
-  checklist: { id }[];  tracks: { id }[];
-  searchFile: string;                                    // busca/<área>.<hash>.js
-}
-interface SiteIndex { revision: string; allowedDomains: number; areas: AreaIndex[] /* + somas planas como SiteContent */ }
-// O que validação, migração e perda usam. SiteContent e SiteIndex são atribuíveis a ele.
-type ProgressCatalog = Pick<SiteIndex, "areas"|"topics"|"projects"|"questions"|"checklist"|"tracks">;
+Os tipos valem no código; aqui fica só onde cada um mora.
 
-// src/application/content/loadArea.ts
-type AreaLoad = { status: "loading" } | { status: "error"; retry(): void } | { status: "ready"; content: AreaContent; visual: AreaVisual };
-loadArea(id: AreaId): Promise<{ content; visual }>       // cache que se apaga na falha, como loadLesson
-```
+- `src/domain/site-index.ts`: `AreaIndex`, `SiteIndex` (áreas, somas planas, `allowedDomains`, `searchFiles`), `PackedSiteIndex`, `packSiteIndex`, `unpackSiteIndex`.
+- `ProgressCatalog`, no mesmo arquivo: o que validação, migração e perda usam. `SiteContent` e `SiteIndex` são atribuíveis a ele.
+- `src/application/content/loadArea.ts`: conteúdo de uma área, com cache que se apaga na falha.
+- `src/components/area/openArea.ts`: abrir uma área é baixar o conteúdo dela e, uma vez só, as telas (`screens.ts`).
+- `src/components/area/AreaGate.tsx`: o portão. Abaixo dele `useContent()` sempre tem conteúdo.
+- `src/application/search/searchPack.ts`: formato, leitura e download do texto da busca.
 - `useSite()` devolve o índice. `useContent()` só vale dentro do portão da área.
 - `validateState`, `migrateV1`, `importLoss`, `loadState`, `restoreBackup` e os seletores mudam só a assinatura, não a lógica.
 
@@ -64,12 +52,12 @@ loadArea(id: AreaId): Promise<{ content; visual }>       // cache que se apaga n
 - **Busca em três camadas:**
   1. Títulos de tudo, imediatos.
   2. Texto inteiro das áreas já abertas.
-  3. Pacote de palavras das demais, `busca/<área>.<hash>.js`, por `<script>`, pedido no primeiro uso da busca.
+  3. Texto das demais, `busca/<área>.<hash>.js`, por `<script>`, pedido quando a pessoa começa a digitar.
 
-  Só títulos não basta: mantém 59% dos resultados de hoje, e "transação" cai de 20 para 0. Com os pacotes, 273 de 280 consultas saíram idênticas. A fatia 4 deve chegar a 280: a falha é não juntar título e corpo em busca de várias palavras (ex.: "sql injection"). Custo: 379 KB gzip nas 6 áreas, sob demanda.
+  Só títulos não basta: mantém 59% dos resultados de hoje, e "transação" cai de 20 para 0. O arquivo leva o texto normalizado inteiro, não uma lista de palavras (ver "O que mudou na execução"). São 549 KB gzip nas 6 áreas, só para quem usa a busca.
 - **Carregando:** cabeçalho, abas e título da área aparecem já; o corpo mostra esqueleto com `aria-busy`.
 - **Falha de rede:** "Tentar de novo" e "Recarregar a página". O segundo cobre aba antiga depois de um deploy. Em modo memória, avisar para exportar antes. No export atual, repetir um `import()` que falhou funcionou.
-- **Link direto:** área e aula são pedidas em paralelo e antes da hidratação. Pré-carregar no foco ou ponteiro do cartão, e a última área ativa em ociosidade.
+- **Link direto:** área e aula são pedidas em paralelo, na primeira renderização do cliente. Pré-carregar no foco ou ponteiro do cartão, e a última área ativa em ociosidade.
 - **Vazamentos a fechar:** `src/components/views/AboutView.tsx` importa `linkPolicy` (cursos e domínios de todas as áreas) e `CareerView.tsx` importa o checklist de Hardware. O lint `noRestrictedImports` passa a barrar `@/content` no cliente.
 
 ### 1.4 Meta e tempos
@@ -100,12 +88,12 @@ Um índice gerado e commitado conflitaria em cada um dos 14 merges, porque as li
 
 ```ts
 // src/domain/areas.ts: escrito uma vez, com as 20 áreas; AreaId, prefixos, PhaseId e QuestionCategory derivam dele
-AREA_CATALOG = [{ id: "linux", prefix: "lx-", family: "maquinas", order: 6, accent: "#facc15" }, …]
+AREA_CATALOG = [{ id: "linux", prefix: "lx-", family: "maquinas", accent: "#facc15" }, …]  // a ordem é a posição
 ```
 
 | Dono: a branch da área | Conteúdo |
 |---|---|
-| `src/content/areas/<id>/` | Os arquivos que Linux já tem, mais `spec.ts` (totais, `DOMAINS`, `COURSE_DOMAINS`), `bridges.ts` e `saved-ids.json`. `index.ts` exporta `AREA_CONTENT: AreaContent \| null` |
+| `src/content/areas/<id>/` | Os arquivos que Linux já tem, mais `spec.ts` (totais, `DOMAINS`, `COURSE_DOMAINS`), `bridges.ts` (fatia 6) e `saved-ids.json` (criado por `ids:freeze`). `index.ts` exporta `AREA_CONTENT: AreaContent \| null` |
 | `src/components/areas/<id>/` | `index.tsx` com `AREA_VISUAL: AreaVisual \| null` (ilustração, cena, desenho da aula, trilho, ícones, vocabulário); `Companion.tsx`; `theme.css` |
 | `src/content/lessons/<id>/` e `<id>.test.ts` | Aulas; `loaders.ts` gerado **por área** |
 
@@ -232,7 +220,7 @@ Vai para o repositório na fatia 0, com `golden.mjs` e `load.mjs`.
 
 **Volta atrás:**
 - Reverter o merge é seguro para o progresso, porque o formato salvo segue `version: 2`.
-- Para despublicar uma área, `AREA_CONTENT = null`: o progresso dela vai para `orphaned` e volta quando ela for republicada.
+- Para despublicar uma área, reverta o merge dela: o progresso vai para `orphaned` e volta quando ela for republicada. Trocar só `AREA_CONTENT` por `null` reprova em `saved-ids.test.ts`, de propósito: seria apagar ids publicados sem querer.
 
 ## 7. Receita de área nova
 

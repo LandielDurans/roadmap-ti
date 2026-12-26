@@ -59,6 +59,13 @@ describe("claude-page-lib", () => {
     ]);
   });
 
+  it("collectRefs acha o texto da busca, no índice com aspas escapadas e sem elas", () => {
+    const html = String.raw`[1,"{\"searchFiles\":{\"linux\":\"busca/linux.0a1b2c3d4e.js\"}}"]`;
+    expect(collectRefs(html, "index.html")).toEqual(["busca/linux.0a1b2c3d4e.js"]);
+    expect(collectRefs('{"ia":"busca/ia.00ff.js"}', "index.html")).toEqual(["busca/ia.00ff.js"]);
+    expect(collectRefs('"a busca/por.nome"', "index.html")).toEqual([]);
+  });
+
   it("controle negativo: underscoreRefs acusa caminhos com _", () => {
     expect(underscoreRefs('"./_next/x.js"').length).toBeGreaterThan(0);
     expect(underscoreRefs('"./assets/_priv/x.js"').length).toBeGreaterThan(0);

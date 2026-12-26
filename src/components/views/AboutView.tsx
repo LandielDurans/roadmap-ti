@@ -14,7 +14,6 @@ import { CopyButton } from "@/components/ui/CopyButton";
 import { ConfirmDialog } from "@/components/ui/Dialog";
 import { Icon } from "@/components/ui/icons";
 import { useToast } from "@/components/ui/Toaster";
-import { ALLOWED_DOMAINS } from "@/content/linkPolicy";
 import { CONTENT_REVISION, CONTENT_REVISION_LABEL } from "@/content/meta";
 import { STORAGE_KEY_V1 } from "@/domain/state";
 import { isFramed } from "@/infrastructure/browser/environment";
@@ -300,7 +299,7 @@ export function AboutView() {
           <li>Sem preços, promessas de salário, depoimentos ou estatísticas sem fonte.</li>
           <li>
             Links só para documentação oficial, fabricantes, normas e cursos reconhecidos (
-            {ALLOWED_DOMAINS.length} domínios permitidos). Versões de ferramentas não são fixadas no
+            {site.allowedDomains} domínios permitidos). Versões de ferramentas não são fixadas no
             texto: confira sempre a versão estável vigente.
           </li>
           <li>Normas pagas aparecem marcadas como tal, com o que dá para estudar de graça.</li>
