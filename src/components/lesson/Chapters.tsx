@@ -111,6 +111,8 @@ export function ChapterScene({
             <button
               type="button"
               className="text-btn"
+              // O editor de código também tem um "Desfazer".
+              aria-label="Desfazer a conclusão do capítulo"
               onClick={() => progress.setChapterDone(chapter, false)}
             >
               Desfazer

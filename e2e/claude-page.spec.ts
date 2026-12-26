@@ -44,13 +44,19 @@ test.describe("pacote da página do Claude (dist-claude/)", () => {
     await page.locator('a[href="#topico-c-para-embarcados"]').first().click();
     const topic = page.locator("article.aula");
     await expect(topic.locator("code", { hasText: "<stdint.h>" }).first()).toBeVisible();
-    await topic.getByRole("checkbox").first().check();
+    // O material de apoio fica recolhido em "Para ir além".
+    const openFold = () =>
+      topic.locator(".fold > summary", { hasText: "Subtópicos, um a um" }).click();
+    const subtopic = topic.locator(".further").getByRole("checkbox").first();
+    await openFold();
+    await subtopic.check();
     await page.waitForFunction(() =>
       localStorage.getItem("roadmap_ti_2026_state_v2")?.includes("c-para-embarcados"),
     );
     await page.reload();
     await expect(page.locator("html[data-hydrated='true']")).toHaveCount(1);
-    await expect(page.locator("article.aula").getByRole("checkbox").first()).toBeChecked();
+    await openFold();
+    await expect(subtopic).toBeChecked();
     // as fontes self-hosted vieram de assets/ (renomeado de _next/)
     expect(urls.some((u) => /\/pagina\/claude\/assets\/static\/media\/.+\.woff2$/.test(u))).toBe(
       true,
@@ -70,8 +76,10 @@ test.describe("pacote da página do Claude (dist-claude/)", () => {
     await frame.getByRole("button", { name: /Arquitetura de MCUs/ }).click();
     await frame.locator('a[href="#topico-c-para-embarcados"]').first().click();
     const topic = frame.locator("article.aula");
-    await topic.getByRole("checkbox").first().check();
-    await expect(topic.getByRole("checkbox").first()).toBeChecked();
+    await topic.locator(".fold > summary", { hasText: "Subtópicos, um a um" }).click();
+    const subtopic = topic.locator(".further").getByRole("checkbox").first();
+    await subtopic.check();
+    await expect(subtopic).toBeChecked();
     expect(underscoreRequests(urls)).toEqual([]);
     expect(errors).toEqual([]);
   });

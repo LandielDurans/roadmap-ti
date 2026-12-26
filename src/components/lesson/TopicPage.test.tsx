@@ -3,7 +3,7 @@ import { act, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { App } from "@/components/App";
-import { loadLesson } from "@/content/lessons";
+import { hasLesson, loadLesson } from "@/content/lessons";
 import { LESSONS } from "@/content/lessons/frontend/fe-fase-0";
 import type { Block, Diagram as DiagramData, Lesson } from "@/domain/lesson";
 import { STORAGE_KEY_V2 } from "@/domain/state";
@@ -11,12 +11,18 @@ import { splitOpening } from "./TopicPage";
 
 vi.mock("@/content/lessons", async (original) => {
   const real = await original<typeof import("@/content/lessons")>();
-  return { ...real, loadLesson: vi.fn(real.loadLesson) };
+  return { ...real, hasLesson: vi.fn(real.hasLesson), loadLesson: vi.fn(real.loadLesson) };
 });
 
 const PILOT = "fe-como-usar-este-roadmap";
 const lesson = LESSONS.find((l) => l.topicId === PILOT) as Lesson;
 const real = vi.mocked(loadLesson).getMockImplementation() as typeof loadLesson;
+const realHas = vi.mocked(hasLesson).getMockImplementation() as typeof hasLesson;
+/** Qualquer tópico serve: o que vale é o catálogo dizer que ele ainda não tem aula. */
+const openWithoutLesson = () => {
+  vi.mocked(hasLesson).mockReturnValue(false);
+  return open("c-para-embarcados");
+};
 
 async function open(topicId = PILOT) {
   window.history.replaceState(null, "", `/#topico-${topicId}`);
@@ -30,6 +36,7 @@ const saved = () => JSON.parse(localStorage.getItem(STORAGE_KEY_V2) ?? "{}");
 beforeEach(() => {
   localStorage.clear();
   vi.mocked(loadLesson).mockReset().mockImplementation(real);
+  vi.mocked(hasLesson).mockReset().mockImplementation(realHas);
 });
 
 it("a pergunta que fecha a abertura ganha destaque; sem pergunta no fim, nada é separado", () => {
@@ -95,7 +102,9 @@ describe("tópico com aula", () => {
     expect(
       within(page).getByRole("button", { name: "Continuar no capítulo 2" }),
     ).toBeInTheDocument();
-    await user.click(within(page).getByRole("button", { name: "Desfazer" }));
+    await user.click(
+      within(page).getByRole("button", { name: "Desfazer a conclusão do capítulo" }),
+    );
     expect(within(page).getByRole("button", { name: "Começar" })).toBeInTheDocument();
   });
 
@@ -121,7 +130,7 @@ describe("tópico com aula", () => {
 });
 
 it("tópico sem aula: diz que é um guia e deixa tudo aberto", async () => {
-  const { page } = await open("c-para-embarcados");
+  const { page } = await openWithoutLesson();
   expect(page).toHaveTextContent("ainda está sendo escrita");
   expect(within(page).queryByText("Para ir além")).toBeNull();
   for (const name of ["O que estudar", "Mini-desafio", "Confira se aprendeu", "Estude com IA"])
@@ -132,7 +141,7 @@ it("tópico sem aula: diz que é um guia e deixa tudo aberto", async () => {
 });
 
 it("modo foco tira menu e busca; Esc num campo não sai, fora dele sai", async () => {
-  const { user, page } = await open("c-para-embarcados");
+  const { user, page } = await openWithoutLesson();
   const search = () => screen.queryByRole("combobox");
   expect(search()).not.toBeNull();
   await user.click(within(page).getByRole("button", { name: "Modo foco" }));

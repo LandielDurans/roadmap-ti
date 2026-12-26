@@ -2388,6 +2388,24 @@
   .ide .ide-error .btn {
     justify-self: start;
   }
+  .ide .ide-warnings {
+    display: grid;
+    gap: 12px;
+  }
+  .ide .ide-warning {
+    padding-left: 12px;
+    border-left: 2px solid var(--color-warning);
+  }
+  .ide .ide-warning-text {
+    max-width: 65ch;
+  }
+  .ide .ide-warning-raw {
+    margin-top: 2px;
+    font-size: var(--text-xs);
+    color: var(--color-text-muted);
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
   .ide .ide-original {
     font-size: var(--text-xs);
     color: var(--color-text-muted);

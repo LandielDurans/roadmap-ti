@@ -3,7 +3,7 @@
 // identidade de cada área (ADR 0010).
 import fs from "node:fs";
 import path from "node:path";
-import { expect, type FrameLocator, type Page, test } from "@playwright/test";
+import { expect, type FrameLocator, type Locator, type Page, test } from "@playwright/test";
 
 const BASE = "/x/y/";
 const V1_KEY = "roadmap_ti_2026_state_v1";
@@ -59,6 +59,9 @@ async function hydrated(page: Page) {
 
 /** Página do tópico aberto. A lista fica montada atrás, escondida, para a volta ser no mesmo ponto. */
 const topicPage = (root: Page | FrameLocator) => root.locator("article.aula");
+/** Na página com aula, o material de apoio fica recolhido em "Para ir além". */
+const openFold = (topic: Locator, title: string) =>
+  topic.locator(".fold > summary", { hasText: title }).click();
 /** No mapa, os tópicos de uma fase aparecem ao abrir a estação dela. */
 const station = (root: Page | FrameLocator, title: RegExp) =>
   root.locator(".map").getByRole("button", { name: title });
@@ -238,7 +241,9 @@ test.describe("subdiretório /x/y/", () => {
       /C moderna para embarcados/,
     );
     await expect(topic.locator("code", { hasText: "<stdint.h>" }).first()).toBeVisible();
-    await topic.getByRole("checkbox").first().check();
+    await openFold(topic, "Subtópicos, um a um");
+    const subtopic = topic.locator(".further").getByRole("checkbox").first();
+    await subtopic.check();
     await expect(topic.getByRole("radio", { name: "Em andamento" })).toHaveAttribute(
       "aria-checked",
       "true",
@@ -249,7 +254,8 @@ test.describe("subdiretório /x/y/", () => {
     );
     await page.reload();
     await hydrated(page);
-    await expect(topic.getByRole("checkbox").first()).toBeChecked();
+    await openFold(topic, "Subtópicos, um a um");
+    await expect(subtopic).toBeChecked();
     // Link direto: não há lista para voltar, então o caminho é o mapa da área.
     await topic.getByRole("link", { name: "Roadmap" }).click();
     await expect(topic).toHaveCount(0);
@@ -326,15 +332,18 @@ test.describe("subdiretório /x/y/", () => {
     const page = await context.newPage();
     await page.goto(`${BASE}#topico-c-para-embarcados`);
     await hydrated(page);
-    const area = topicPage(page).getByLabel("Minhas anotações");
-    await area.pressSequentially("nota rapida");
+    await topicPage(page).getByRole("button", { name: "Anotar" }).click();
+    await page.getByRole("dialog").getByLabel("Minhas anotações").pressSequentially("nota rapida");
     await page.close({ runBeforeUnload: true }); // sem esperar debounce nenhum
     const again = await context.newPage();
     await again.goto(`${BASE}#topico-c-para-embarcados`);
     await hydrated(again);
     const saved = await again.evaluate((k) => localStorage.getItem(k), V2_KEY);
     expect(JSON.parse(saved ?? "{}").topics?.["c-para-embarcados"]?.notes).toBe("nota rapida");
-    await expect(topicPage(again).getByLabel("Minhas anotações")).toHaveValue("nota rapida");
+    await topicPage(again).getByRole("button", { name: "Anotar" }).click();
+    await expect(again.getByRole("dialog").getByLabel("Minhas anotações")).toHaveValue(
+      "nota rapida",
+    );
   });
 
   test("sair do tópico pelo link e apertar Voltar não reabre o tópico (auditoria #14)", async ({
@@ -538,9 +547,12 @@ test.describe("iframe sandbox (origem opaca)", () => {
     await frame.locator('a[href="#topico-c-para-embarcados"]').first().click();
     const topic = topicPage(frame);
     await expect(topic.locator("code", { hasText: "<stdint.h>" }).first()).toBeVisible();
-    await topic.getByRole("checkbox").first().check();
-    await expect(topic.getByRole("checkbox").first()).toBeChecked();
+    await openFold(topic, "Subtópicos, um a um");
+    const subtopic = topic.locator(".further").getByRole("checkbox").first();
+    await subtopic.check();
+    await expect(subtopic).toBeChecked();
     // Copiar no sandbox: sem permissão de clipboard, cai no fallback.
+    await openFold(topic, "Estudar com IA");
     await topic.getByRole("button", { name: "Copiar prompt" }).click();
     await expect(frame.getByLabel("Texto para copiar")).toBeVisible();
     expect(errors).toEqual([]);
