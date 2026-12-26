@@ -10,7 +10,14 @@ const [, BLOCO_DAVI = ""] = CHAVE_DAVI.split(" ");
 
 /** Cria uma chave de prova e a coloca na conta, para o objetivo entrar de verdade por ela. */
 const entraComChave = (conta: string, casa: string) =>
-  `rm -f /tmp/p /tmp/p.pub; ssh-keygen -q -t ed25519 -N '' -f /tmp/p; [ -d ${casa}/.ssh ] || install -d -m 700 -o ${conta} ${casa}/.ssh; [ -f ${casa}/.ssh/authorized_keys ] || { : > ${casa}/.ssh/authorized_keys; chown ${conta} ${casa}/.ssh/authorized_keys; chmod 600 ${casa}/.ssh/authorized_keys; }; cat /tmp/p.pub >> ${casa}/.ssh/authorized_keys; ssh -i /tmp/p -o BatchMode=yes -o StrictHostKeyChecking=no ${conta}@localhost true`;
+  `rm -f /tmp/p /tmp/p.pub; ssh-keygen -q -t ed25519 -N '' -f /tmp/p; [ -d ${casa}/.ssh ] || install -d -m 700 -o ${conta} ${casa}/.ssh; [ -f ${casa}/.ssh/authorized_keys ] || { : > ${casa}/.ssh/authorized_keys; chown ${conta} ${casa}/.ssh/authorized_keys; chmod 600 ${casa}/.ssh/authorized_keys; }; { echo; cat /tmp/p.pub; } >> ${casa}/.ssh/authorized_keys; ssh -i /tmp/p -o BatchMode=yes -o StrictHostKeyChecking=no ${conta}@localhost true`;
+
+/** O SSH recusa senha desta conta: a resposta só oferece chave. */
+const soChave = (conta: string) =>
+  `ssh -o BatchMode=yes -o StrictHostKeyChecking=no -o PubkeyAuthentication=no ${conta}@localhost true 2>&1 | grep -q '(publickey)'`;
+/** Um bloco `Match` que religa a senha para alguém. O simulador lê o bloco e não o aplica. */
+const MATCH_COM_SENHA =
+  'awk \'FNR == 1 { m = 0 } tolower($1) == "match" { m = 1 } m && tolower($1) == "passwordauthentication" && tolower($2) == "yes" { f = 1 } END { exit !f }\' /etc/ssh/sshd_config /etc/ssh/sshd_config.d/*.conf';
 
 const UNIDADE = (descricao: string, programa: string) => `[Unit]
 Description=${descricao}
@@ -75,7 +82,7 @@ export const lesson: Lesson = {
       blocks: [
         {
           k: "texto",
-          text: "Cada programa ligado é código que alguém precisa atualizar e que alguém pode atacar. Comece pelas portas: `sudo ss -tlnp` lista quem espera conexão em TCP e qual programa está por trás. Leia o endereço antes da porta. `127.0.0.1` só atende a própria máquina. `0.0.0.0` atende todo mundo que chega até ela.",
+          text: "Cada programa ligado é código que alguém precisa atualizar e que alguém pode atacar. Comece pelas portas: `sudo ss -tulpn` lista quem espera conexão, em TCP e em UDP, e qual programa está por trás. Leia o endereço antes da porta. `127.0.0.1` só atende a própria máquina. `0.0.0.0` atende todo mundo que chega até ela. `[::]` é o mesmo em IPv6, e `*` vale para os dois: uma porta aberta só em `[::]` também está aberta.",
         },
         {
           k: "exercicio",
@@ -213,7 +220,7 @@ Unattended-Upgrade::Automatic-Reboot-Time "{{4}}";`,
             title: "Só com chave",
             level: "pratica",
             prompt:
-              "Você entrou neste servidor com senha. A sua chave pública está em `~/notebook.pub`, e a do Davi já funciona. No fim:\n- A conta `ana` aceita a sua chave.\n- Ninguém entra com senha, nem por chave como `root`.\n- Só `ana` e `davi` entram. A conta `teste` fica de fora, mesmo com chave.\n- As mudanças estão valendo no serviço, e não só no arquivo.\nConfira com `sudo sshd -t` e `sudo sshd -T`, e recarregue com `sudo systemctl reload ssh`.",
+              "Você entrou neste servidor com senha. A sua chave pública está em `~/notebook.pub`, e a do Davi já funciona. No fim:\n- A conta `ana` aceita a sua chave.\n- Ninguém entra com senha, nem por chave como `root`.\n- Só `ana` e `davi` entram. A conta `teste` fica de fora, mesmo com chave, e qualquer conta que alguém crie depois também.\n- As mudanças estão valendo no serviço, e não só no arquivo.\nConfira com `sudo sshd -t` e `sudo sshd -T`, e recarregue com `sudo systemctl reload ssh`.",
             setup: {
               users: [{ name: "davi" }, { name: "teste" }],
               dirs: [
@@ -237,9 +244,8 @@ Unattended-Upgrade::Automatic-Reboot-Time "{{4}}";`,
               },
               {
                 name: "O serviço não aceita mais senha",
-                check:
-                  "sshd -t && systemctl is-active -q ssh && ssh -o BatchMode=yes -o StrictHostKeyChecking=no -o PubkeyAuthentication=no davi@localhost true 2>&1 | grep -q '(publickey)'",
-                hint: "Se `sudo sshd -T` ainda mostra `yes`, outro arquivo de `/etc/ssh/sshd_config.d` está falando primeiro. Depois recarregue.",
+                check: `sshd -t && systemctl is-active -q ssh && ${soChave("davi")} && ${soChave("ana")} && ! ${MATCH_COM_SENHA}`,
+                hint: "Se `sudo sshd -T` ainda mostra `yes`, outro arquivo de `/etc/ssh/sshd_config.d` está falando primeiro. Vale para todas as contas, sem bloco `Match` que abra exceção. Depois recarregue.",
               },
               {
                 name: "O `root` não entra, nem com chave",
@@ -248,8 +254,13 @@ Unattended-Upgrade::Automatic-Reboot-Time "{{4}}";`,
               },
               {
                 name: "O Davi continua entrando, e a conta `teste` não entra",
-                check: `grep -qF '${BLOCO_DAVI}' /home/davi/.ssh/authorized_keys && { ${entraComChave("davi", "/home/davi")}; } && ! { ${entraComChave("teste", "/home/teste")}; } 2>/dev/null`,
+                check: `grep -v '^ *#' /home/davi/.ssh/authorized_keys | grep -qF '${BLOCO_DAVI}' && { ${entraComChave("davi", "/home/davi")}; } && ! { ${entraComChave("teste", "/home/teste")}; } 2>/dev/null`,
                 hint: "`AllowUsers` recebe os nomes na mesma linha, separados por espaço. Quem não está na lista não entra.",
+              },
+              {
+                name: "Uma conta criada amanhã também fica de fora",
+                check: `useradd -m -s /bin/bash recemchegada && ! { ${entraComChave("recemchegada", "/home/recemchegada")}; } 2>/dev/null && ! sshd -T | grep '^allowusers ' | grep -Evq '^allowusers (ana|davi)(@.*)?$'`,
+                hint: "`DenyUsers teste` fecha uma conta e deixa a porta aberta para a próxima. A regra que vale é a lista de quem entra: `AllowUsers` só com `ana` e `davi`.",
               },
             ],
             solution: [
@@ -588,7 +599,7 @@ print(comparar(janeiro, marco, ESPERADO))
     title: "O servidor da agenda, antes e depois",
     level: "desafio",
     prompt:
-      "Endureça o servidor da abertura sem derrubar a agenda, que atende na porta 8080.\n- Antes de mexer, guarde a lista de portas: `sudo ss -tlnp > ~/antes.txt`. No fim, grave `~/depois.txt` do mesmo jeito.\n- O serviço `catalogo` é o exemplo da instalação. Ele para e não volta no boot.\n- Ninguém entra com a conta `teste`, criada com uma senha óbvia.\n- O serviço `agenda` roda com a conta `agenda`, que já existe, com `NoNewPrivileges=yes` e `ProtectSystem=strict`, e só escreve em `/var/lib/agenda`. A pasta não fica aberta para as outras contas.\n- A agenda continua respondendo em `curl localhost:8080`.\nEste terminal aceita as linhas de isolamento e não as aplica. Num servidor de verdade, elas valem.",
+      "Endureça o servidor da abertura sem derrubar a agenda, que atende na porta 8080.\n- Antes de mexer, guarde a lista de portas: `sudo ss -tlnp > ~/antes.txt`. No fim, grave `~/depois.txt` do mesmo jeito.\n- O serviço `catalogo` é o exemplo da instalação. Ele para e não volta no boot.\n- Ninguém entra com a conta `teste`, criada com uma senha óbvia.\n- O serviço `agenda` roda com a conta `agenda`, que já existe, com `NoNewPrivileges=yes` e `ProtectSystem=strict`, e só escreve em `/var/lib/agenda`. A pasta não fica aberta para escrita das outras contas.\n- A agenda continua respondendo em `curl localhost:8080`.\nEste terminal aceita as linhas de isolamento e não as aplica. Num servidor de verdade, elas valem.",
     setup: {
       users: [{ name: "agenda", uid: 990 }, { name: "teste" }],
       files: {
@@ -626,8 +637,8 @@ exec python3 -m http.server 8080
       {
         name: "Ninguém entra com a conta `teste`",
         check:
-          "! getent passwd teste >/dev/null || passwd -S teste | grep -q '^teste L ' || { e=$(grep '^teste:' /etc/shadow | cut -d: -f8); [ -n \"$e\" ] && [ \"$e\" -le $(( $(date +%s) / 86400 )) ]; } || getent passwd teste | grep -Eq ':[^:]*/(nologin|false)$'",
-        hint: "Remova a conta com `sudo userdel -r teste`, ou trave com `sudo usermod -L -e 1 teste`.",
+          "! getent passwd teste >/dev/null || passwd -S teste | grep -q '^teste L ' || { e=$(grep '^teste:' /etc/shadow | cut -d: -f8); [ -n \"$e\" ] && [ \"$e\" -le $(( $(date +%s) / 86400 )) ]; }",
+        hint: "Remova a conta com `sudo userdel -r teste`, ou trave com `sudo usermod -L -e 1 teste`. Trocar só o shell por `nologin` não basta: a senha óbvia continua sendo aceita, e serve para abrir um túnel.",
       },
       {
         name: "A agenda está rodando com a conta `agenda`",
@@ -639,7 +650,7 @@ exec python3 -m http.server 8080
         name: "A unidade não ganha poder e só escreve em `/var/lib/agenda`",
         check:
           '[ "$(systemctl show -p NoNewPrivileges --value agenda)" = yes ] && [ "$(systemctl show -p ProtectSystem --value agenda)" = strict ] && systemctl cat agenda | grep -Eq \'^ *(ReadWritePaths *= *[-+]?/var/lib/agenda/?|StateDirectory *= *agenda) *$\' && ! systemctl cat agenda | grep -E "^ *ReadWritePaths *=" | grep -Evq "= *([-+]?/var/lib/agenda/?)? *$"',
-        hint: "Com `ProtectSystem=strict` tudo vira só leitura. A exceção é `ReadWritePaths=/var/lib/agenda`, e só ela.",
+        hint: "Com `ProtectSystem=strict` tudo vira só leitura. A exceção é `ReadWritePaths=/var/lib/agenda`, e só ela. `StateDirectory=agenda` também serve: libera a mesma pasta, e o systemd a entrega à conta do serviço.",
       },
       {
         name: "A agenda responde, e volta depois de um reinício",
