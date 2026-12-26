@@ -22,7 +22,7 @@ O terminal simula um servidor Ubuntu inteiro dentro do navegador: arquivos com d
 
 ## O que ele garante
 
-- **Resposta igual à do Linux.** O `bash` e os utilitários GNU desta máquina são o juiz: 524 linhas (2.186 comandos) dão a mesma saída, a mesma mensagem de erro e o mesmo código de saída nos dois. O que não dá para comparar aqui (o que exige root, `systemctl`, `apt`, `ufw`, `sudo`) segue o formato do Ubuntu 24.04.
+- **Resposta igual à do Linux.** O `bash` e os utilitários GNU desta máquina são o juiz: 548 linhas (2.331 comandos) dão a mesma saída, a mesma mensagem de erro e o mesmo código de saída nos dois. O que não dá para comparar aqui (o que exige root, `systemctl`, `apt`, `ufw`, `sudo`) segue o formato do Ubuntu 24.04.
 - **Comando certo nunca é "errado".** O que existe no Linux e não foi simulado responde que não foi simulado, com uma sugestão, e isso não conta contra a pessoa.
 - **Conferir não muda nada.** Cada objetivo roda numa cópia da máquina.
 - **Sempre o mesmo resultado.** Relógio, PIDs, UUIDs e "aleatórios" partem do mesmo ponto toda vez.
@@ -108,7 +108,7 @@ drwxr-x---  2 root   adm             4096 Feb  3 11:04 unattended-upgrades
 
 **O relógio só anda com comando.** Cada linha digitada toma um ou dois segundos. Para o tempo passar, a pessoa usa `sleep 60`, `watch` ou `tail -f`, e nada disso faz ela esperar de verdade. Timers, `cron`, `Restart=` e certificados seguem esse relógio.
 
-**A sessão é uma conexão SSH.** O shell é de login: lê `/etc/profile` e `~/.profile`, `$0` é `-bash` e as mensagens saem como `-bash: …`. Um `bash` digitado, ou um script, responde `bash: …`. `exit` encerra a sessão, e o próximo comando entra de novo.
+**A sessão é uma conexão SSH.** O shell é de login: lê `/etc/profile` e `~/.profile`, `$0` é `-bash` e as mensagens saem como `-bash: …`. Um `bash` digitado, ou um script, responde `bash: …`. Script não lê perfil nenhum, a não ser com `bash -l script` ou `#!/bin/bash -l`. `exit` encerra a sessão, e o próximo comando entra de novo.
 
 **Nomes e endereços que respondem:**
 
@@ -315,6 +315,7 @@ São mais de 350 comandos, fora os internos do `bash`. As opções aceitas estã
 - `ps` aceita os três estilos (`aux`, `-ef`, `-o campo,campo --sort=-%cpu`), sem threads.
 - `systemctl`: `start stop restart reload try-restart reload-or-restart kill enable disable reenable mask unmask is-active is-enabled is-failed is-system-running status show cat edit help list-units list-unit-files list-timers list-sockets list-dependencies list-jobs daemon-reload reset-failed get-default set-default isolate`. Não: `--user`, `-H` e `-M`.
 - O systemd executa os scripts das unidades, com `Type=` (`simple`, `exec`, `oneshot`, `forking`, `notify`), `User=`, `WorkingDirectory=`, `Environment=`, `EnvironmentFile=`, `ExecStartPre=`, `ExecStartPost=`, `ExecReload=`, `ExecStop=`, `Restart=`, `RestartSec=` e o limite de tentativas. Mudou o arquivo, precisa de `daemon-reload`.
+- `StateDirectory=`, `RuntimeDirectory=`, `CacheDirectory=`, `LogsDirectory=` e `ConfigurationDirectory=` criam a pasta e a variável (`$STATE_DIRECTORY`). Se a pasta já existe com outro dono, ela e tudo o que está dentro passam para a conta de `User=`, como no systemd: quem usa `StateDirectory=` não precisa de `chown`. A de `RuntimeDirectory=` some quando o serviço para.
 - **As diretivas de proteção e de limite** (`ProtectSystem=`, `NoNewPrivileges=`, `MemoryMax=`, `CPUQuota=`…) são aceitas, aparecem no `show` e passam no `verify`, mas **não têm efeito**. Confira que foram escritas, não o que fariam.
 - Timers e `cron` disparam quando o relógio passa: `sleep 90` basta para um `* * * * *`.
 - `poweroff`, `reboot` e `halt` respondem `[simulador]`: para conferir o boot, use `is-enabled` e `mount -a`.
