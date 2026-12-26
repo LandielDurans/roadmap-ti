@@ -191,7 +191,7 @@ export const lesson: Lesson = {
       blocks: [
         {
           k: "texto",
-          text: "Aberta a conexão segura, começa o HTTP. A mensagem é texto que dá para ler. A primeira linha do pedido traz o método, o caminho e a versão. A da resposta traz a versão e o código de status. Depois vêm os cabeçalhos, um por linha, com nome, dois pontos e valor. Uma linha vazia avisa que eles acabaram, e o resto é o corpo.",
+          text: "Aberta a conexão segura, começa o HTTP. Na versão 1.1, a mensagem é texto que dá para ler. A primeira linha do pedido traz o método, o caminho e a versão. A da resposta traz a versão e o código de status. Depois vêm os cabeçalhos, um por linha, com nome, dois pontos e valor. Uma linha vazia avisa que eles acabaram, e o resto é o corpo.",
         },
         {
           k: "tabela",
@@ -233,7 +233,7 @@ export const lesson: Lesson = {
               "Criar é `POST`, e o código de criado fica na casa dos 200. O endereço do que nasceu vai num cabeçalho da tabela.",
             ],
             explain:
-              "Com o `Location`, o cliente sabe onde consultar a reserva sem montar o endereço na mão. O nome do cabeçalho não diferencia maiúsculas, e o método diferencia: `post` não é `POST`. Rode `curl -v` em qualquer site e você verá estas mesmas peças, com `>` no que saiu e `<` no que voltou.",
+              "Com o `Location`, o cliente sabe onde consultar a reserva sem montar o endereço na mão. O nome do cabeçalho não diferencia maiúsculas, e o método diferencia: `post` não é `POST`. Rode `curl -v` em qualquer site e você verá estas mesmas peças, com `>` no que saiu e `<` no que voltou. Se o site falar HTTP/2, a primeira linha da resposta é só `HTTP/2 200`, sem a palavra depois do número.",
           },
         },
       ],
@@ -312,11 +312,32 @@ export const lesson: Lesson = {
         },
         {
           k: "texto",
-          text: "A resposta começa por um número, e o primeiro algarismo já diz de quem é a vez. Na casa dos 200, deu certo: 200 com corpo, 201 criado, 204 sem nada a dizer. Nos 300, vá a outro lugar (301) ou use a cópia que você já tem (304). Nos 400, o pedido precisa mudar. Nos 500, o pedido estava bom e o problema é aqui dentro.",
+          text: "A resposta começa por um número, e o primeiro algarismo já diz de quem é a vez. Na casa dos 200, deu certo: 200 com corpo, 201 criado, 204 sem nada a dizer. Nos 300, vá a outro lugar (301) ou use a cópia que você já tem (304). Nos 400, repetir igual não adianta: algo precisa mudar no pedido. Nos 500, o pedido estava bom e o problema é aqui dentro.",
         },
         {
           k: "texto",
-          text: "Escolher bem ajuda quem está do outro lado a decidir o que fazer. Pedido malformado é 400. Limite de uso estourado é 429. E nunca devolva 200 com `erro` no corpo: o monitoramento vai mostrar tudo verde enquanto ninguém consegue comprar.",
+          text: "Escolher bem ajuda quem está do outro lado a decidir o que fazer. Pedido malformado é 400. Limite de uso estourado é 429, a exceção da casa: o pedido está certo, e basta esperar. Os que mais se confundem são estes:",
+        },
+        {
+          k: "tabela",
+          caption: "Seis códigos, e o próximo passo de quem recebe",
+          head: ["Código", "O que aconteceu", "O que fazer"],
+          rows: [
+            ["401", "Faltou provar quem está pedindo", "Fazer login e repetir"],
+            ["403", "Identidade aceita, permissão negada", "Pedir acesso a quem cuida dele"],
+            ["409", "O pedido bate de frente com o estado atual", "Consultar de novo e decidir"],
+            ["422", "O formato está certo, e o conteúdo não faz sentido", "Corrigir o dado"],
+            ["503", "O serviço não atende por enquanto", "Esperar e repetir"],
+            [
+              "504",
+              "Um intermediário ficou sem resposta a tempo",
+              "Conferir se foi executado antes de repetir",
+            ],
+          ],
+        },
+        {
+          k: "texto",
+          text: "E nunca devolva 200 com `erro` no corpo: o monitoramento vai mostrar tudo verde enquanto ninguém consegue comprar.",
         },
         {
           k: "exercicio",
@@ -332,7 +353,7 @@ export const lesson: Lesson = {
               { left: "409", right: "A poltrona F12 foi vendida a outra pessoa um segundo antes" },
               { left: "422", right: "O JSON está bem escrito, mas a data pedida é do ano passado" },
               { left: "503", right: "Em manutenção: volte daqui a dez minutos" },
-              { left: "504", right: "O proxy cansou de esperar a aplicação" },
+              { left: "504", right: "A aplicação levou 90 segundos, e o limite do nginx era 60" },
             ],
             hints: [
               "Separe primeiro por casa: em quais a culpa é do pedido, e em quais é do lado de cá?",
@@ -446,11 +467,11 @@ export const lesson: Lesson = {
         },
         {
           k: "texto",
-          text: "Cada um deles recebe o pedido e abre outro, em nome próprio. Consequência: para a sua aplicação, todo mundo parece vir do endereço do proxy. O endereço original chega num cabeçalho, em geral `X-Forwarded-For`, e só merece confiança a parte escrita por um proxy seu. O resto qualquer cliente inventa. E a resposta também pode nascer no meio: um 502 diz que o proxy tentou falar com a aplicação e não conseguiu, e o log da aplicação não terá nada.",
+          text: "Cada um deles recebe o pedido e abre outro, em nome próprio. Consequência: para a sua aplicação, todo mundo parece vir do endereço do proxy. O endereço original chega num cabeçalho, em geral `X-Forwarded-For`, e só merece confiança a parte escrita por um proxy seu. O resto qualquer cliente inventa. E a resposta também pode nascer no meio: um 502 diz que o proxy procurou a aplicação e não recebeu dela uma resposta que servisse. Ela pode estar parada, caso em que o log dela não terá nada, ou ter caído no meio do pedido. Leia primeiro o log do proxy, depois o da aplicação.",
         },
         {
           k: "texto",
-          text: "As versões do HTTP mudam o transporte, e tudo o que você viu até aqui vale em todas. Na 1.1, cada conexão atende um pedido por vez. A 2 mistura vários pedidos na mesma conexão TCP, mas um pacote perdido faz todos esperarem. A 3 troca o TCP pelo QUIC, que roda sobre UDP, e aí a perda atrasa só o pedido dono do pacote. Método, status e cabeçalho são os mesmos, e o seu código quase nunca percebe.",
+          text: "As versões do HTTP mudam o jeito de transportar a mensagem. Na 1.1, cada conexão atende um pedido por vez. A 2 troca o texto por blocos binários e mistura vários pedidos na mesma conexão TCP, mas um pacote perdido faz todos esperarem. A 3 troca o TCP pelo QUIC, que roda sobre UDP, e aí a perda atrasa só o pedido dono do pacote. Método, status e cabeçalho são os mesmos, e o seu código quase nunca percebe.",
         },
         {
           k: "exercicio",
@@ -460,7 +481,7 @@ export const lesson: Lesson = {
             title: "Onde foi que parou?",
             level: "pratica",
             prompt:
-              "`~/enderecos.txt` tem cinco endereços que não funcionam. Rode `curl -v` em cada um e crie `~/diagnostico.txt` com uma linha por endereço: a letra, um espaço e a camada em que ele parou.\n- `dns`: o nome não virou endereço\n- `conexao`: ninguém atende naquela porta\n- `tls`: a conversa segura não começou\n- `rota`: o servidor atendeu, e o caminho não existe\n- `proxy`: o proxy atendeu, e a aplicação atrás dele não\nDepois conserte o D. O serviço se chama `pagamentos`.",
+              "`~/enderecos.txt` tem cinco endereços que não funcionam. Rode `curl -v` em cada um e crie `~/diagnostico.txt` com uma linha por endereço: a letra, um espaço e a camada em que ele parou.\n- `dns`: o nome não virou endereço\n- `conexao`: ninguém atende naquela porta\n- `tls`: a conversa segura não começou\n- `rota`: o servidor atendeu, e o caminho não existe\n- `proxy`: o proxy atendeu, e a aplicação atrás dele não\nDepois conserte o D: a aplicação dele é o serviço `pagamentos`, e ele precisa voltar a rodar.",
             setup: {
               cwd: "/home/ana",
               files: {
@@ -510,10 +531,10 @@ export const lesson: Lesson = {
                 hint: "O endereço começa com `https`, e a porta 80 atende HTTP puro. Quem reclama no erro?",
               },
               {
-                name: "O D voltou a responder 200",
+                name: "O serviço `pagamentos` voltou, e o D responde 200",
                 check:
-                  "[ \"$(curl -s -o /dev/null -w '%{http_code}' http://api.ingressos.test/pagamentos)\" = 200 ]",
-                hint: "`systemctl status pagamentos` mostra como ele está. O `start` precisa de `sudo`.",
+                  "systemctl is-active -q pagamentos && [ \"$(curl -s -o /dev/null -w '%{http_code}' http://api.ingressos.test/pagamentos)\" = 200 ]",
+                hint: "`systemctl status pagamentos` mostra como ele está. O `start` precisa de `sudo`. Outro programa na porta 9090 não conta.",
               },
             ],
             solution: [
@@ -553,6 +574,21 @@ export const lesson: Lesson = {
         {
           k: "texto",
           text: "Os dois limites contam coisas diferentes. Se a conexão nem abriu, o pedido não saiu, e repetir é seguro. Se a leitura estourou, você ficou sem saber. O servidor pode não ter recebido, pode estar trabalhando agora, pode ter terminado e a resposta se perdeu.",
+        },
+        {
+          k: "tabela",
+          caption: "O Python que falta para este capítulo",
+          head: ["Você vê", "Leia assim"],
+          rows: [
+            ["`cobrancas.append(71)`", "Ponha 71 no fim da lista"],
+            ["`resposta is None`", "Pergunta: não veio resposta nenhuma?"],
+            ["`is not None`", "Pergunta: veio alguma resposta?"],
+            ['`f"pagamento-{pedido}"`', "Um texto com o valor de `pedido` dentro: `pagamento-71`"],
+            [
+              "`def cobrar(pedido, enviar):`",
+              "`enviar` pode ser uma função. Dentro de `cobrar`, `enviar(pedido)` chama a que veio",
+            ],
+          ],
         },
         {
           k: "exercicio",
@@ -662,7 +698,7 @@ export const lesson: Lesson = {
     "Latência é tempo de viagem. Reaproveitar conexões economiza viagens.",
     "Certificado com problema se conserta no servidor. Desligar a conferência aceita qualquer um no meio.",
     "`GET`, `PUT` e `DELETE` podem ser repetidos. `POST` e `PATCH` não prometem isso.",
-    "400 pede que o pedido mude, 500 é problema de quem respondeu, e 502 e 504 falam da aplicação atrás do proxy.",
+    "400 pede que o pedido mude, 429 pede que espere, 500 é problema de quem respondeu, e 502 e 504 falam da aplicação atrás do proxy.",
     "Todo cliente tem limite de conexão e de leitura. Tempo esgotado quer dizer `não sei`, e quem repete leva a mesma chave.",
   ],
 };
