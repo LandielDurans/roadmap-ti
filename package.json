@@ -19,11 +19,12 @@
     "package:claude": "node scripts/package-claude-page.mjs",
     "verify:claude": "node scripts/verify-claude.mjs",
     "verify:web": "node scripts/verify-web-lessons.mjs",
+    "verify:lessons": "node scripts/verify-lessons.mjs",
     "test:e2e": "node scripts/package-claude-page.mjs && playwright test",
     "links:check": "node scripts/check-links.mjs",
     "lessons:index": "node scripts/lessons-index.mjs && biome format --write src/content/lessons",
     "ids:freeze": "FREEZE_IDS=1 vitest run src/content/saved-ids.test.ts",
-    "check": "node scripts/check-env.mjs && npm run lint && npm run typecheck && npm run test && npm run verify:web && npm run build && npm run verify:export && npm run package:claude && npm run verify:claude && npm run test:e2e"
+    "check": "node scripts/check-env.mjs && npm run lint && npm run typecheck && npm run test && npm run verify:web && npm run build && npm run verify:lessons && npm run verify:export && npm run package:claude && npm run verify:claude && npm run test:e2e"
   },
   "dependencies": {
     "@codemirror/autocomplete": "6.20.4",
