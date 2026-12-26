@@ -11,6 +11,30 @@ const gravar = (linhas: string[]) => [`printf '${linhas.join("\\n")}\\n' > ${VER
 const trocando = (i: number, linha: string) => gravar(CERTOS.map((l, n) => (n === i ? linha : l)));
 
 export const proofs: LessonProofs = {
+  "quanto-dura-a-senha": {
+    accept: [
+      { answer: "208,827064576" },
+      { answer: "208.8" },
+      { answer: "209" },
+      { answer: "208" },
+    ],
+    reject: [
+      { why: "multiplica 26 por 8 em vez de elevar", answer: "0,000000208" },
+      { why: "conta 26 elevado a 7", answer: "8,03" },
+      { why: "responde em minutos, e a pergunta é em segundos", answer: "3,48" },
+    ],
+  },
+  "revise-antes-de-aprovar": {
+    accept: [{ answer: ["22", "18", "11", "7", "4"] }],
+    reject: [
+      {
+        why: "acusa o `secrets.token_urlsafe`, que é o certo, e deixa passar o `random`",
+        answer: ["4", "7", "14", "18", "22"],
+      },
+      { why: "deixa passar a comparação com ==", answer: ["4", "7", "11", "18"] },
+      { why: "marca também o sal, que está certo", answer: ["4", "7", "11", "17", "18", "22"] },
+    ],
+  },
   "o-aviso-de-pagamento": {
     accept: [
       {
@@ -53,13 +77,15 @@ def aviso_autentico(corpo, assinatura, segredo):
       },
       {
         why: "compara com ==, que para no primeiro caractere errado",
-        swap: [["hmac.compare_digest(esperado, assinatura)", "esperado == assinatura"]],
+        swap: [
+          ["hmac.compare_digest(esperado.encode(), assinatura.encode())", "esperado == assinatura"],
+        ],
       },
       {
         why: "aceita a assinatura sem o começo combinado",
         swap: [
           ['"sha256=" + hmac.new', "hmac.new"],
-          ["(esperado, assinatura)", '(esperado, assinatura.removeprefix("sha256="))'],
+          ["assinatura.encode()", 'assinatura.removeprefix("sha256=").encode()'],
         ],
       },
       {
@@ -70,7 +96,7 @@ def aviso_autentico(corpo, assinatura, segredo):
         why: "nega tudo, mesmo comparando em tempo constante",
         swap: [
           [
-            "return hmac.compare_digest(esperado, assinatura)",
+            "return hmac.compare_digest(esperado.encode(), assinatura.encode())",
             'return hmac.compare_digest(esperado, "x")',
           ],
         ],
@@ -103,6 +129,26 @@ def precisa_refazer(registro, minimo):
     return int(registro.split("$")[1]) < minimo
 `,
       },
+      {
+        // A chamada da documentação do Python, com o tamanho pedido.
+        swap: [["senha.encode(), sal, voltas)", "senha.encode(), sal, voltas, dklen=32)"]],
+      },
+      {
+        // Argumentos com nome, como na documentação do Python.
+        swap: [
+          [
+            '"sha256", senha.encode(), sal, voltas)',
+            'hash_name="sha256", password=senha.encode(), salt=sal, iterations=voltas)',
+          ],
+        ],
+      },
+      { swap: [["secrets.token_bytes(16)", "bytes.fromhex(secrets.token_hex(16))"]] },
+      {
+        swap: [
+          ["import secrets\n", "import random\n"],
+          ["secrets.token_bytes(16)", "random.SystemRandom().randbytes(16)"],
+        ],
+      },
     ],
     reject: [
       {
@@ -110,6 +156,20 @@ def precisa_refazer(registro, minimo):
         swap: [
           ["    sal = secrets.token_bytes(16)\n", "    sal = SAL\n"],
           ["import secrets\n", 'import secrets\n\nSAL = b"clinica-sal-2026"\n'],
+        ],
+      },
+      {
+        why: "sorteia o sal com `random`, que é previsível",
+        swap: [
+          ["import secrets\n", "import random\n"],
+          ["secrets.token_bytes(16)", "random.randbytes(16)"],
+        ],
+      },
+      {
+        why: "sorteia o sal com `random` e semente fixa: reiniciou, repetiu",
+        swap: [
+          ["import secrets\n", "import random\n\nSORTEIO = random.Random(7)\n"],
+          ["secrets.token_bytes(16)", "SORTEIO.randbytes(16)"],
         ],
       },
       { why: "sal de 8 bytes", swap: [["token_bytes(16)", "token_bytes(8)"]] },
@@ -249,6 +309,7 @@ def revelar(cifrado1, cifrado2, conhecido1):
           "FIM",
         ],
       },
+      { answer: gravar(CERTOS.map((l) => `/srv/certs/${l}`)) },
     ],
     reject: [
       {
@@ -317,6 +378,20 @@ def trocar_chave(nome, pacote):
     ],
     reject: [
       { why: "nonce fixo", swap: [["nonce = os.urandom(12)", 'nonce = b"clinica-2026"']] },
+      {
+        why: "sorteia o nonce com `random`, que é previsível",
+        swap: [
+          ["import os\n", "import random\n"],
+          ["nonce = os.urandom(12)", "nonce = random.randbytes(12)"],
+        ],
+      },
+      {
+        why: "conta o nonce em memória: reiniciou, voltou ao zero e repetiu",
+        swap: [
+          ["import os\n", "import itertools\n\nCONTADOR = itertools.count()\n"],
+          ["nonce = os.urandom(12)", 'nonce = next(CONTADOR).to_bytes(12, "big")'],
+        ],
+      },
       {
         why: "o nome fica fora do selo",
         swap: [
