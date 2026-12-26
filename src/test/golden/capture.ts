@@ -20,6 +20,7 @@ import { createSiteSearch } from "@/components/layout/siteSearch";
 import type { AreaContent, ContentBundle, SiteContent } from "@/domain/content";
 import { AREA_VIEW_IDS } from "@/domain/content";
 import type { AreaId } from "@/domain/ids";
+import type { AreaIndex, SiteIndex } from "@/domain/site-index";
 import { type AppStateV2, createDefaultState, type PlanState } from "@/domain/state";
 import { exportStateJson } from "@/infrastructure/transfer/exportState";
 import { importState } from "@/infrastructure/transfer/importState";
@@ -185,7 +186,7 @@ export const VALID_STATES = { A, B, vazio: EMPTY };
  * As áreas originais só com o que existia na gravação: tópico ou área nova não muda a conta de
  * ninguém. Mudar horas, prioridade, fase ou pré-requisito muda, e é para aparecer mesmo.
  */
-function onlyRecorded(site: SiteContent): AreaContent[] {
+function onlyRecorded<A extends AreaIndex>(site: { areas: A[] }): A[] {
   return GOLDEN_AREAS.map((g) => {
     const a = site.areas.find((x) => x.area.id === g.id);
     if (!a) throw new Error(`a área publicada "${g.id}" sumiu do site`);
@@ -193,12 +194,7 @@ function onlyRecorded(site: SiteContent): AreaContent[] {
     const projects = new Map(g.projects.map((p) => [p.id, new Set(p.deliverables)]));
     return {
       ...a,
-      phases: a.phases
-        .filter((p) => g.phases.includes(p.id))
-        .map((p) => ({
-          ...p,
-          milestoneProjectIds: p.milestoneProjectIds.filter((id) => projects.has(id)),
-        })),
+      phases: a.phases.filter((p) => g.phases.includes(p.id)),
       topics: a.topics
         .filter((t) => topics.has(t.id))
         .map((t) => ({ ...t, subtopics: t.subtopics.filter((s) => topics.get(t.id)?.has(s.id)) })),
@@ -223,7 +219,7 @@ const HASHES = [
 ];
 
 /** Rotas das telas e dos endereços que não existem. As de detalhe o teste confere uma a uma. */
-export function routes(site: SiteContent) {
+export function routes(site: SiteIndex | SiteContent) {
   const lookup = routeLookup(site);
   return Object.fromEntries(
     HASHES.map((h) => {
@@ -233,11 +229,11 @@ export function routes(site: SiteContent) {
   );
 }
 
-export function progress(site: SiteContent) {
+export function progress(site: SiteIndex | SiteContent) {
   const areas = onlyRecorded(site);
   const topics = areas.flatMap((a) => a.topics);
   const of = (s: AppStateV2) => ({
-    ultimoDoSite: lastActiveTopic({ topics } as ContentBundle, s)?.id ?? null,
+    ultimoDoSite: lastActiveTopic({ topics }, s)?.id ?? null,
     areas: Object.fromEntries(
       areas.map((a) => [
         a.area.id,
@@ -254,7 +250,7 @@ export function progress(site: SiteContent) {
   return { A: of(A), B: of(B), vazio: of(EMPTY) };
 }
 
-export function validation(site: SiteContent) {
+export function validation(site: SiteIndex | SiteContent) {
   return Object.fromEntries(
     Object.entries(CASES).map(([name, s]) => {
       const v = validateState(s, site, NOW);
@@ -264,14 +260,14 @@ export function validation(site: SiteContent) {
   );
 }
 
-export function exports(site: SiteContent) {
+export function exports(site: { revision: string }) {
   return {
     A: digest(exportStateJson(A, NOW, site.revision)),
     B: digest(exportStateJson(B, NOW, site.revision)),
   };
 }
 
-export function imports(site: SiteContent) {
+export function imports(site: SiteIndex | SiteContent) {
   const files = fs
     .readdirSync(FIXTURE_DIR)
     .filter((f) => f.includes(".input."))
@@ -295,7 +291,7 @@ export function imports(site: SiteContent) {
   };
 }
 
-export function losses(site: SiteContent) {
+export function losses(site: SiteIndex | SiteContent) {
   // Sem o rótulo: é texto da área, e pode ser corrigido.
   const of = (now: AppStateV2, next: AppStateV2) =>
     importLoss(site, now, next).map(({ label: _label, ...loss }) => Object.values(loss).join(" "));
@@ -313,15 +309,20 @@ const PLAN = {
 /** O plano por ids e horas. O texto copiado, com os títulos, fica em `migration`. */
 export function plans(site: SiteContent) {
   return Object.fromEntries(
-    onlyRecorded(site).flatMap((a) =>
-      Object.entries({ vazio: EMPTY, B }).map(([name, s]) => {
-        const p = buildWeeklyPlan(a, s, PLAN);
+    onlyRecorded(site).flatMap((a) => {
+      const projects = new Set(a.projects.map((p) => p.id));
+      const phases = a.phases.map((p) => ({
+        ...p,
+        milestoneProjectIds: p.milestoneProjectIds.filter((id) => projects.has(id)),
+      }));
+      return Object.entries({ vazio: EMPTY, B }).map(([name, s]) => {
+        const p = buildWeeklyPlan({ ...a, phases }, s, PLAN);
         return [
           `${a.area.id} ${name}`,
           `${p.weeks.length} semanas, ${p.totalStudyHours} h, ${p.skippedDone} fora: ${digest(p)}`,
         ];
-      }),
-    ),
+      });
+    }),
   );
 }
 
