@@ -250,7 +250,7 @@ export const lesson: Lesson = {
         },
         {
           k: "texto",
-          text: "A clínica dificilmente interessa ao último da tabela. Os três primeiros batem na porta toda semana. Gastar o mês pensando no espião e deixar a conta da ex-funcionária ativa é um erro de prioridade, e ele é comum.",
+          text: "A clínica dificilmente interessa ao último da tabela. São os três primeiros que ela precisa esperar. Passar o mês pensando no espião e deixar a conta da ex-funcionária ativa é um erro de prioridade.",
         },
         {
           k: "exercicio",
