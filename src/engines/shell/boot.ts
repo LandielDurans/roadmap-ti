@@ -60,7 +60,9 @@ const KTHREADS: [number, number, string][] = [
 const SYSCTL: Record<string, string> = {
   "fs.file-max": "9223372036854775807",
   "fs.inotify.max_user_watches": "14866",
+  "fs.protected_fifos": "1",
   "fs.protected_hardlinks": "1",
+  "fs.protected_regular": "2",
   "fs.protected_symlinks": "1",
   "fs.suid_dumpable": "2",
   "kernel.dmesg_restrict": "1",

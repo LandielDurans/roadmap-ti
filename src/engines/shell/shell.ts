@@ -146,7 +146,11 @@ export class Shell {
   /** `eval` em andamento: não encerra o script em erro de sintaxe, mas `return` não vale. */
   evals = 0;
   sub = 0;
-  hashed = new Set<string>();
+  /** Tabela do `hash`: onde cada programa já usado foi achado. Só o `hash -r` ou outro PATH esquece. */
+  hashed = new Map<string, { path: string; hits: number }>();
+  private hashedFor?: string;
+  /** Nome da máquina quando este shell abriu: o prompt só muda numa sessão nova. */
+  private host = "";
   private inTrap = false;
   private temps: number[] = [];
   private later: { body: List; node: Inode; depth: number }[] = [];
@@ -223,6 +227,7 @@ export class Shell {
         put("PATH", "/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin");
       return;
     }
+    this.host = this.k.sys.hostname;
     put("UID", String(this.proc.ruid), { r: true });
     put("EUID", String(this.proc.uid), { r: true });
     put("HOSTNAME", this.k.sys.hostname);
@@ -656,9 +661,9 @@ export class Shell {
         case "u":
           return user;
         case "h":
-          return this.k.sys.hostname.split(".")[0] ?? "";
+          return this.host.split(".")[0] ?? "";
         case "H":
-          return this.k.sys.hostname;
+          return this.host;
         case "w":
           return short;
         case "W":
@@ -783,6 +788,9 @@ export class Shell {
     const s = new Shell(this.k, p);
     s.vars = this.vars.clone();
     s.wire();
+    s.host = this.host;
+    s.hashedFor = this.hashedFor;
+    s.hashed = new Map([...this.hashed].map(([k, v]) => [k, { ...v }]));
     s.funcs = new Map(this.funcs);
     s.sharedFuncs = new Set(this.sharedFuncs);
     s.aliases = new Map(this.aliases);
@@ -1572,9 +1580,22 @@ export class Shell {
   hasBuiltin(name: string): boolean {
     return BUILTINS[name] !== undefined && !(this.dash && NOT_IN_DASH.has(name));
   }
-  /** Caminho do programa, pelo PATH atual. */
+  /** Caminho do programa: o que o `hash` lembra ou, na primeira vez, o PATH atual. */
   findProgram(name: string): string | undefined {
-    return searchPath(this.proc.files, this.vars.get("PATH") ?? "", name)[0];
+    // `export PATH=…`, `unset PATH` e parentes também zeram a tabela.
+    const now = this.vars.get("PATH");
+    if (now !== this.hashedFor) this.hashed.clear();
+    this.hashedFor = now;
+    const known = this.hashed.get(name);
+    if (known) {
+      known.hits++;
+      return known.path;
+    }
+    const path = searchPath(this.proc.files, now ?? "", name)[0];
+    // O dash procura de novo quando o programa some; o bash guarda até o `hash -r`.
+    if (path?.startsWith("/") && !this.dash && !name.includes("/"))
+      this.hashed.set(name, { path, hits: 1 });
+    return path;
   }
 
   private *external(
@@ -1586,11 +1607,13 @@ export class Shell {
   ): Co<void> {
     const full = this.environment();
     for (const [k, v] of env) full.set(k, v);
-    const path = (argv[0] as string).includes("/")
-      ? (argv[0] as string)
-      : searchPath(this.proc.files, full.get("PATH") ?? "", argv[0] as string)[0];
+    const typed = argv[0] as string;
+    const path = typed.includes("/")
+      ? typed
+      : env.has("PATH")
+        ? searchPath(this.proc.files, full.get("PATH") ?? "", typed)[0]
+        : this.findProgram(typed);
     if (path && !this.dash) full.set("_", path);
-    if (path && !argv[0]?.includes("/")) this.hashed.add(argv[0] as string);
     if (tail) {
       this.proc.argv = argv;
       this.proc.env = full;
@@ -1616,7 +1639,9 @@ export class Shell {
     } catch (e) {
       return this.redirError(p, e);
     }
-    const name = argv[0] as string;
+    // Achado pelo `hash`, o erro mostra o caminho lembrado.
+    const name =
+      !this.dash && path && this.hashed.get(argv[0] as string) ? path : (argv[0] as string);
     if (!path && !p.env.get("PATH") && !this.dash) {
       this.errTo(p, `${this.where()}${name}: No such file or directory`);
       return 127;
