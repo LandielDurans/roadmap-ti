@@ -16,10 +16,14 @@ export function useCardHeights(root: RefObject<HTMLElement | null>): ReadonlyMap
     const cards = [...el.querySelectorAll<HTMLElement>("[data-topic]")];
     const read = () => {
       // Tela escondida ou sem layout (testes): valem as medidas que já existem.
+      // Com a fração: arredondada, a diferença se soma na coluna e o fio sai do centro da marca.
       const next = new Map(
         cards
-          .filter((c) => c.offsetHeight > 0)
-          .map((c) => [c.dataset.topic as string, c.offsetHeight]),
+          .map((c): [string, number] => [
+            c.dataset.topic as string,
+            c.getBoundingClientRect().height,
+          ])
+          .filter(([, height]) => height > 0),
       );
       if (next.size === 0) return;
       setHeights((old) =>
