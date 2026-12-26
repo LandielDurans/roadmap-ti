@@ -1421,6 +1421,19 @@ const rsync: CommandFn = function* (c: Cmd): Co {
   return code;
 };
 
+/** Cria as chaves do servidor que faltam em /etc/ssh. */
+export function regenerateHostKeys(c: Cmd): KeyType[] {
+  const missing = (["rsa", "ecdsa", "ed25519"] as KeyType[]).filter(
+    (k) => !c.fs.look(`/etc/ssh/ssh_host_${k}_key`),
+  );
+  for (const k of missing) {
+    const bits = k === "rsa" ? 3072 : 256;
+    const made = makeKey(k, bits, `root@${c.k.sys.hostname}`, "", `host-${k}-${c.now}`);
+    c.fs.write(`/etc/ssh/ssh_host_${k}_key`, made.priv, 0o600);
+    c.fs.write(`/etc/ssh/ssh_host_${k}_key.pub`, publicLine(made.key), 0o644);
+  }
+  return missing;
+}
 const keygen: CommandFn = function* (c: Cmd): Co {
   const o = c.opts("t:b:C:f:N:P:qylpR:F:E:Aa:cBeim:HoVvs:I:n:kLQ:z:D:G:M:O:r:T:w:Y:Zgh", {});
   const home = c.k.accounts.user(c.p.uid)?.home ?? "/";
@@ -1463,20 +1476,7 @@ const keygen: CommandFn = function* (c: Cmd): Co {
       c.err("Could not save your private key in /etc/ssh/ssh_host_rsa_key: Permission denied\n");
       return 1;
     }
-    const missing = (["rsa", "ecdsa", "ed25519"] as KeyType[]).filter(
-      (k) => !c.fs.look(`/etc/ssh/ssh_host_${k}_key`),
-    );
-    for (const k of missing) {
-      const made = makeKey(
-        k,
-        k === "rsa" ? 3072 : 256,
-        `root@${c.k.sys.hostname}`,
-        "",
-        `host-${k}-${c.now}`,
-      );
-      c.fs.write(`/etc/ssh/ssh_host_${k}_key`, made.priv, 0o600);
-      c.fs.write(`/etc/ssh/ssh_host_${k}_key.pub`, publicLine(made.key), 0o644);
-    }
+    const missing = regenerateHostKeys(c);
     if (missing.length > 0)
       c.say(
         `ssh-keygen: generating new host keys: ${missing.map((k) => k.toUpperCase()).join(" ")} `,

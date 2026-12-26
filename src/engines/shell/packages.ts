@@ -22,6 +22,7 @@ export interface Pkg {
 /** nome|versão|seção|kB|descrição|bins|sbins|dependências */
 const BASE = `
 bash|5.2.21-2ubuntu4|shells|1864|GNU Bourne Again SHell|bash rbash
+dash|0.5.12-6ubuntu5|shells|210|POSIX-compliant shell|dash sh
 coreutils|9.4-3ubuntu6|utils|7232|GNU core utilities|[ arch b2sum base32 base64 basename cat chgrp chmod chown cksum comm cp csplit cut date dd df dir dircolors dirname du echo env expand expr factor false fmt fold groups head hostid id install join link ln logname ls md5sum mkdir mkfifo mknod mktemp mv nice nl nohup nproc numfmt od paste pathchk pinky pr printenv printf ptx pwd readlink realpath rm rmdir seq sha1sum sha224sum sha256sum sha384sum sha512sum shred shuf sleep sort split stat stdbuf stty sum sync tac tail tee test timeout touch tr true truncate tsort tty uname unexpand uniq unlink users vdir wc who whoami yes|chroot
 grep|3.11-4build1|utils|496|GNU grep, egrep and fgrep|egrep fgrep grep
 sed|4.9-2build1|utils|792|GNU stream editor for filtering/transforming text|sed
@@ -30,10 +31,10 @@ findutils|4.9.0-5build1|utils|768|utilities for finding files--find, xargs|find 
 diffutils|1:3.10-1build1|utils|1639|File comparison utilities|cmp diff diff3 sdiff
 patch|2.7.6-7build3|vcs|246|Apply a diff file to an original|patch
 tar|1.35+dfsg-3build1|utils|3180|GNU version of the tar archiving utility|tar
-gzip|1.12-1ubuntu3|utils|252|GNU compression utilities|gunzip gzip zcat zgrep zless
+gzip|1.12-1ubuntu3|utils|252|GNU compression utilities|gunzip gzip zcat zgrep zless zmore
 bzip2|1.0.8-5.1build0.1|utils|117|high-quality block-sorting file compressor - utilities|bunzip2 bzcat bzip2
 xz-utils|5.6.1+really5.4.5-1build0.1|utils|612|XZ-format compression utilities|unxz xz xzcat
-util-linux|2.39.3-9ubuntu6|utils|4520|miscellaneous system utilities|chrt dmesg findmnt flock getopt ionice last lastb logger lsblk lscpu lsfd lsipc lslocks lslogins lsmem lsns mcookie more mountpoint namei renice rev setpriv setsid su taskset unshare uuidgen wdctl whereis|agetty blkdiscard blkid blockdev fdisk findfs fsck fsfreeze fstrim hwclock losetup mkfs mkswap nologin pivot_root runuser sfdisk sulogin swaplabel swapoff swapon switch_root wipefs zramctl
+util-linux|2.39.3-9ubuntu6|utils|4520|miscellaneous system utilities|chrt fallocate dmesg findmnt flock getopt ionice last lastb logger lsblk lscpu lsfd lsipc lslocks lslogins lsmem lsns mcookie more mountpoint namei renice rev setpriv setsid su taskset unshare uuidgen wdctl whereis|agetty blkdiscard blkid blockdev fdisk findfs fsck fsfreeze fstrim hwclock losetup mkfs mkswap nologin pivot_root runuser sfdisk sulogin swaplabel swapoff swapon switch_root wipefs zramctl
 mount|2.39.3-9ubuntu6|admin|396|tools for mounting and manipulating filesystems|mount umount
 bsdextrautils|2.39.3-9ubuntu6|utils|375|extra utilities from 4.4BSD-Lite|col colcrt colrm column hd hexdump look ul
 bsdutils|1:2.39.3-9ubuntu6|utils|336|basic utilities from 4.4BSD-Lite|script wall
@@ -129,7 +130,13 @@ strace|6.8-0ubuntu2|utils|2184|System call tracer|strace
 tmux|3.4-1build1|admin|1128|terminal multiplexer|tmux
 docker.io|24.0.7-0ubuntu4|universe/admin|105324|Linux container runtime|docker
 ansible|9.2.0+dfsg-0ubuntu5|universe/admin|189834|Configuration management, deployment, and task execution system|ansible ansible-playbook
-build-essential|12.10ubuntu1|devel|21|Informational list of build-essential packages|gcc make
+build-essential|12.10ubuntu1|devel|21|Informational list of build-essential packages|
+gcc|4:13.2.0-7ubuntu1|devel|51|GNU C compiler|gcc
+g++|4:13.2.0-7ubuntu1|devel|14|GNU C++ compiler|g++
+make|4.3-4.1build2|devel|412|utility for directing compilation|make
+ssl-cert|1.1.2ubuntu1|misc|65|simple debconf wrapper for OpenSSL|
+mysql-server-8.0|8.0.39-0ubuntu0.24.04.2|database|1668|MySQL database server binaries and system database setup|
+postgresql-16|16.4-0ubuntu0.24.04.2|database|44823|The World's Most Advanced Open Source Relational Database|
 nodejs|18.19.1+dfsg-6ubuntu5|universe/javascript|209|evented I/O for V8 javascript - runtime executable|node
 certbot|2.9.0-1|universe/web|51|automatically configure HTTPS using Let's Encrypt|certbot
 sysstat|12.6.1-2|admin|1519|system performance tools for Linux|iostat mpstat pidstat sar
@@ -149,7 +156,7 @@ const DEPS: Record<string, string[]> = {
   apache2: ["ssl-cert"],
   "mysql-server": ["mysql-server-8.0"],
   postgresql: ["postgresql-16"],
-  "build-essential": ["g++", "gcc"],
+  "build-essential": ["gcc", "g++", "make"],
 };
 const NEWER: Record<string, string> = {
   curl: "8.5.0-2ubuntu10.4",
