@@ -108,4 +108,48 @@ export const proofs: LessonProofs = {
       },
     ],
   },
+  "duas-recomendacoes": {
+    accept: [
+      {
+        answer: [
+          "rocky 10",
+          "31 de maio de 2035",
+          "yum",
+          "Alma 9",
+          "/usr/lib/os-release",
+          "o Fedora",
+          "treze",
+        ],
+      },
+      {
+        answer: ["Rocky Linux 10", "2035", "dnf", "AlmaLinux 9", "/etc/os-release", "Fedora", "13"],
+      },
+    ],
+    reject: [
+      {
+        why: "Debian 13 para em 2030, antes do prazo da clínica",
+        answer: ["Debian 13", "2030", "apt", "AlmaLinux 9", "/etc/os-release", "Fedora", "13"],
+      },
+      {
+        why: "AlmaLinux 9 termina um mês antes do prazo",
+        answer: ["AlmaLinux 9", "2032", "dnf", "Rocky Linux 10", "/etc/os-release", "Fedora", "13"],
+      },
+      {
+        why: "gerenciador da outra família",
+        answer: ["Rocky Linux 10", "2035", "apt", "AlmaLinux 9", "/etc/os-release", "Fedora", "13"],
+      },
+      {
+        why: "o LTS não traz os programas mais recentes ao estudante",
+        answer: [
+          "Rocky Linux 10",
+          "2035",
+          "dnf",
+          "AlmaLinux 9",
+          "/etc/os-release",
+          "Ubuntu 26.04 LTS",
+          "13",
+        ],
+      },
+    ],
+  },
 };
