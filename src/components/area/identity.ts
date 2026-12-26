@@ -10,6 +10,7 @@ export const PHASE_STATE_LABEL: Record<AreaId, Record<TopicStatus, string>> = {
   frontend: { todo: "rascunho", doing: "em edição", done: "publicado" },
   ia: { todo: "Inativa", doing: "Ativando", done: "Ativa" },
   ciber: { todo: "A liberar", doing: "Em curso", done: "Liberado" },
+  linux: { todo: "À frente", doing: "No caminho", done: "Atravessada" },
 };
 
 /**

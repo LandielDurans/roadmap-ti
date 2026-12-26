@@ -43,6 +43,7 @@ describe("busca do site inteiro", () => {
       "Tópico · Back-end",
       "Tópico · Front-end",
       "Tópico · IA & Claude",
+      "Tópico · Linux",
     ]);
   });
 
@@ -54,6 +55,7 @@ describe("busca do site inteiro", () => {
       "frontend",
       "ia",
       "ciber",
+      "linux",
     ]);
     expect(find("r", null)).toEqual([]);
   });

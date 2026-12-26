@@ -123,6 +123,12 @@ describe("destaques próprios de cada área", () => {
     for (const bg of surfaces("frontend")) expect(contrast(handle, bg)).toBeGreaterThanOrEqual(3);
     expect(hexVar("frontend", "--focus-ring")).not.toBe(handle);
   });
+
+  it("Linux: o texto escuro se lê no amarelo cheio, normal e com o ponteiro em cima", () => {
+    const on = hexVar("linux", "--on-primary");
+    expect(contrast(on, hexVar("linux", "--color-primary"))).toBeGreaterThanOrEqual(4.5);
+    expect(contrast(on, hexVar("linux", "--color-primary-text"))).toBeGreaterThanOrEqual(4.5);
+  });
 });
 
 describe("cores das trilhas legíveis como texto de chip", () => {

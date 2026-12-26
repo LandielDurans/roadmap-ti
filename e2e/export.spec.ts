@@ -36,6 +36,7 @@ const AREAS = [
     timeline: "Camadas do aprendizado",
   },
   { id: "ciber", h1: /Cibersegurança/, art: /Radar/, timeline: "Níveis de acesso" },
+  { id: "linux", h1: /Linux/, art: /Iceberg/, timeline: "Etapas da travessia" },
 ] as const;
 const AREA_VIEWS = ["", "-roadmap", "-trilhas", "-projetos", "-carreira", "-glossario", "-plano"];
 
@@ -136,7 +137,7 @@ test.describe("subdiretório /x/y/", () => {
     await page.goto(`${BASE}#backend-plano`);
     await hydrated(page);
     const colors = new Set<string>();
-    for (const id of ["ciber", "ia", "frontend", "hardware", "backend"]) {
+    for (const id of ["linux", "ciber", "ia", "frontend", "hardware", "backend"]) {
       await page.locator(`.sidebar .area-switch a[data-area="${id}"]`).click();
       await expect(page).toHaveURL(new RegExp(`#${id}-plano$`));
       await expect(page.locator("html")).toHaveAttribute("data-area", id);
@@ -150,28 +151,40 @@ test.describe("subdiretório /x/y/", () => {
     expect(colors.size).toBe(AREAS.length);
   });
 
-  test("celular: cinco roadmaps na barra inferior e no seletor, cada nome inteiro na sua coluna", async ({
+  test("celular: seis roadmaps na barra inferior e no seletor, cada nome inteiro na sua coluna", async ({
     page,
   }) => {
-    await page.setViewportSize({ width: 360, height: 800 });
-    for (const [hash, selector] of [
-      ["inicio", ".bottom-nav a"],
-      ["frontend", "header .area-pill"],
-    ]) {
+    // Linhas esperadas por largura: onde seis nomes não cabem lado a lado, viram três e três.
+    for (const [width, hash, selector, rows] of [
+      [320, "inicio", ".bottom-nav a", 2],
+      [360, "inicio", ".bottom-nav a", 1],
+      [320, "frontend", "header .area-pill", 2],
+      [360, "frontend", "header .area-pill", 2],
+      [390, "frontend", "header .area-pill", 1],
+    ] as const) {
+      const at = `${hash} em ${width}px`;
+      await page.setViewportSize({ width, height: 800 });
       await page.goto(`${BASE}#${hash}`);
       await hydrated(page);
-      const items = page.locator(selector as string);
+      const items = page.locator(selector);
       await expect(items).toHaveCount(AREAS.length);
       const boxes = await items.evaluateAll((els) =>
         els.map((el) => {
           const label = Array.from(el.querySelectorAll("span")).find((s) => s.offsetWidth > 0);
-          const { top, left, right } = el.getBoundingClientRect();
+          const { top, left, right, width, height } = el.getBoundingClientRect();
           const text = label?.getBoundingClientRect();
-          return { top, free: Math.min((text?.left ?? 0) - left, right - (text?.right ?? 0)) };
+          return {
+            top,
+            side: Math.min(width, height),
+            free: Math.min((text?.left ?? 0) - left, right - (text?.right ?? 0)),
+          };
         }),
       );
-      expect(new Set(boxes.map((b) => Math.round(b.top))).size, `${hash}: uma linha só`).toBe(1);
-      for (const b of boxes) expect(b.free, `${hash}: folga lateral`).toBeGreaterThanOrEqual(2);
+      expect(new Set(boxes.map((b) => Math.round(b.top))).size, `${at}: linhas`).toBe(rows);
+      for (const b of boxes) {
+        expect(b.free, `${at}: folga lateral`).toBeGreaterThanOrEqual(2);
+        expect(b.side, `${at}: alvo de toque`).toBeGreaterThanOrEqual(44);
+      }
     }
   });
 

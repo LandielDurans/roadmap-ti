@@ -17,11 +17,11 @@ const mono = JetBrains_Mono({
 
 const TITLE = `${APP_NAME}: ${APP_SUBTITLE}`;
 const SEARCH_SUMMARY =
-  "Cinco roadmaps interativos em português, do zero ao avançado: hardware e sistemas embarcados; back-end com Java e IA; front-end com IA; IA na prática com Claude, skills, RAG, GraphRAG, agentes e modelos do zero; e cibersegurança. Cada um tem fases, trilhas, tópicos com subtópicos marcáveis, projetos de portfólio, perguntas de entrevista, glossário, cursos recomendados e plano semanal, com o progresso salvo no próprio navegador. Visual escuro, com cores e abas próprias em cada roadmap.";
+  "Seis roadmaps interativos em português, do zero ao avançado: hardware e sistemas embarcados; back-end com Java e IA; front-end com IA; IA na prática com Claude, skills, RAG, GraphRAG, agentes e modelos do zero; cibersegurança; e administração de servidores Linux. Cada um tem fases, trilhas, tópicos com subtópicos marcáveis, projetos de portfólio, perguntas de entrevista, glossário, cursos recomendados e plano semanal, com o progresso salvo no próprio navegador. Visual escuro, com cores e abas próprias em cada roadmap.";
 
 export const metadata: Metadata = {
   description:
-    "Cinco roadmaps interativos em português: hardware e embarcados, back-end com Java e IA, front-end com IA, IA na prática com Claude, RAG e GraphRAG, e cibersegurança. Progresso salvo no navegador.",
+    "Seis roadmaps interativos em português: hardware e embarcados, back-end com Java e IA, front-end com IA, IA na prática com Claude, RAG e GraphRAG, cibersegurança e Linux. Progresso salvo no navegador.",
 };
 
 export const viewport: Viewport = {

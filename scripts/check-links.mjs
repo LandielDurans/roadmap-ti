@@ -39,6 +39,12 @@ if (targets.length > 0 && urls.size === 0) {
   process.exit(2);
 }
 
+/** O site respondeu 200, mas em uma página bem mais rasa que a pedida: costuma ser a capa. */
+function strayed(url, final) {
+  const parts = (u) => new URL(u).pathname.split("/").filter(Boolean);
+  return parts(url).length - parts(final).length >= 2;
+}
+
 async function probe(url) {
   for (const method of ["HEAD", "GET"]) {
     const ctrl = new AbortController();
@@ -51,7 +57,8 @@ async function probe(url) {
         headers: { "user-agent": UA, accept: "text/html,application/pdf,*/*" },
       });
       clearTimeout(t);
-      if (r.ok) return { url, status: r.status, ok: true };
+      if (r.ok)
+        return { url, status: r.status, ok: true, final: strayed(url, r.url) ? r.url : null };
       if (method === "GET") return { url, status: r.status, ok: false };
     } catch (e) {
       clearTimeout(t);
@@ -80,7 +87,12 @@ for (const r of broken)
   console.log(`QUEBRADO ${r.status} ${r.url} (${urls.get(r.url)?.join(", ")})`);
 for (const r of blocked)
   console.log(`BLOQUEIO ${r.status} ${r.url} (provável bloqueio de robô; conferir no navegador)`);
+const stray = results.filter((r) => r.final).sort((a, b) => a.url.localeCompare(b.url));
+for (const r of stray)
+  console.log(
+    `DESVIO ${r.url} → ${r.final} (respondeu, mas em outra página; conferir no navegador)`,
+  );
 console.log(
-  `links:check: ${results.length} URLs únicas · OK ${results.length - failed.length} · bloqueio de robô ${blocked.length} · a revisar ${broken.length}`,
+  `links:check: ${results.length} URLs únicas · OK ${results.length - failed.length} · bloqueio de robô ${blocked.length} · a revisar ${broken.length} · desvio ${stray.length}`,
 );
 process.exit(broken.length > 0 ? 1 : 0);

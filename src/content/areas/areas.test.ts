@@ -15,6 +15,8 @@ import { FE_PROJECTS, FE_TOPICS } from "./frontend/blueprint";
 import { TOPICS_BY_FILE as FE_FILES } from "./frontend/topics";
 import { IA_PROJECTS, IA_TOPICS } from "./ia/blueprint";
 import { TOPICS_BY_FILE as IA_FILES } from "./ia/topics";
+import { LX_PROJECTS, LX_TOPICS } from "./linux/blueprint";
+import { TOPICS_BY_FILE as LX_FILES } from "./linux/topics";
 
 const ONLY = process.env.AREA;
 const STRICT = process.env.AREA_PARTIAL !== "1";
@@ -37,6 +39,7 @@ const TOTALS = {
   frontend: { topics: 54, hours: 652 },
   ia: { topics: 87, hours: 1166 },
   ciber: { topics: 68, hours: 1215 },
+  linux: { topics: 64, hours: 809 },
 } as const;
 
 const SPECS: Record<
@@ -47,6 +50,7 @@ const SPECS: Record<
   frontend: { topics: FE_TOPICS, projects: FE_PROJECTS, files: FE_FILES },
   ia: { topics: IA_TOPICS, projects: IA_PROJECTS, files: IA_FILES },
   ciber: { topics: CS_TOPICS, projects: CS_PROJECTS, files: CS_FILES },
+  linux: { topics: LX_TOPICS, projects: LX_PROJECTS, files: LX_FILES },
 };
 const NEW_AREAS = AREAS.filter(
   (a): a is AreaContent & { area: { id: keyof typeof SPECS } } =>
@@ -67,8 +71,10 @@ function dupes(ids: readonly string[]): string[] {
   return [...out];
 }
 
-const FORBIDDEN: { re: RegExp; why: string }[] = [
-  { re: /R\$|US\$|€|\$\s?\d/, why: "preço" },
+const FORBIDDEN: { re: RegExp; why: string; outsideCode?: true }[] = [
+  { re: /R\$|US\$|€/, why: "preço" },
+  // Dentro da crase, `$1` é parâmetro de script ou campo do awk, não valor.
+  { re: /\$\s?\d/, why: "preço", outsideCode: true },
   { re: /\p{Extended_Pictographic}/u, why: "emoji" },
   { re: /100\s?%\s*gratuito/i, why: "afirmação '100% gratuito'" },
   { re: /\bsal[aá]rio/i, why: "promessa de salário" },
@@ -79,11 +85,16 @@ const FORBIDDEN: { re: RegExp; why: string }[] = [
   { re: /\bclaude-(?:opus|sonnet|haiku|fable|\d)[\w.-]*\d/i, why: "id fixo de modelo" },
   { re: /\blorem ipsum\b|\bTODO\b|\bTBD\b/, why: "texto provisório" },
 ];
+/** Motivos pelos quais um texto é recusado. Vazio quando está limpo. */
+function forbiddenIn(s: string): string[] {
+  const prose = s.replace(/`[^`]*`/g, "``");
+  return FORBIDDEN.filter((f) => f.re.test(f.outsideCode ? prose : s)).map((f) => f.why);
+}
 function checkText(label: string, value: unknown) {
   for (const { at, s } of strings(value)) {
     expect(s.trim().length, `${label} ${at} vazio`).toBeGreaterThan(0);
     expect((s.match(/`/g) ?? []).length % 2, `${label} ${at} crase desbalanceada: ${s}`).toBe(0);
-    for (const f of FORBIDDEN) expect(f.re.test(s), `${label} ${at}: ${f.why}: ${s}`).toBe(false);
+    expect(forbiddenIn(s), `${label} ${at}: ${s}`).toEqual([]);
   }
 }
 
@@ -92,6 +103,21 @@ describe("áreas", () => {
   it("AREA é uma área nova válida e AREA_PARTIAL só vale com AREA", () => {
     if (ONLY !== undefined) expect(Object.keys(SPECS)).toContain(ONLY);
     if (!STRICT) expect(ONLY, "AREA_PARTIAL=1 exige AREA=<área>").toBeDefined();
+  });
+
+  it("controle: preço é recusado, parâmetro de shell na crase não", () => {
+    for (const s of [
+      "custa $5",
+      "custa $ 5",
+      "R$ 10",
+      "`R$ 10`",
+      "US$ 3",
+      "€ 9",
+      "use $1 no script",
+    ])
+      expect(forbiddenIn(s), s).toContain("preço");
+    for (const s of ["`$1` é o primeiro argumento", "`awk '{print $1}'` mostra a coluna"])
+      expect(forbiddenIn(s), s).toEqual([]);
   });
 
   it("todas as áreas na ordem do domínio, com todas as abas", () => {
