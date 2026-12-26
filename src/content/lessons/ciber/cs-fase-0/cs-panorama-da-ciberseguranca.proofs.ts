@@ -126,7 +126,7 @@ e causa um caixa parado no sábado
         answer: padaria({
           risco: "Risco: um cliente curioso usa a rede única do Wi-Fi e lê as vendas do caixa",
           previne: "Previne: rede de visitantes separada",
-          detecta: "Detecta: câmera no balcão e uma olhada semanal nos aparelhos conectados",
+          detecta: "Detecta: e-mail quando um aparelho novo entra na rede",
           primeiro: "Primeiro porque: o caixa está na mesma rede de todo cliente",
           vazia: "Função vazia: identificar",
         }),
