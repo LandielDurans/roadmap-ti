@@ -3,12 +3,13 @@ import type { Lesson } from "@/domain/lesson";
 // Conferido em: especificações da RISC-V International (RV32I, privilegiada: mtvec, mcause, mtime e
 // mtimecmp; nomes de ISA; ABI; ACLINT; PLIC), manuais do ESP32-C3, do ESP32-C6 e do RP2350,
 // devicetrees do Zephyr (GD32VF103 e CH32V003) e código da máquina `virt` do QEMU (endereços).
-// O assembly e os tamanhos são saída real do clang e do llvm-size, com -O2.
+// O assembly e os tamanhos são saída real do clang e do llvm-size, com -O2. O driver do último
+// capítulo foi compilado para ATmega328P: `int` tem 2 bytes e as duas contas saem em 16 bits.
 export const lesson: Lesson = {
   topicId: "risc-v-e-outras-arquiteturas",
   opening:
     "O RP2350 tem quatro núcleos e usa dois. Na partida, você escolhe: o par Cortex-M33 ou o par RISC-V. Os periféricos são os mesmos, os endereços também, e quase todo o seu C compila para os dois sem mudar uma linha. O pouco que não compila é o assunto desta aula: como o núcleo é avisado de uma interrupção, quem guarda os registradores e como se volta.",
-  goal: "No fim você lê o nome de um núcleo RISC-V e sabe o que ele executa, calcula para onde vai cada interrupção, programa o temporizador padrão sem alarme falso e escreve o tratador de traps de um sistema pequeno.",
+  goal: "No fim você lê o nome de um núcleo RISC-V e sabe o que ele executa, calcula para onde vai cada interrupção, programa o temporizador padrão sem alarme falso, acha o que quebra num driver que muda de arquitetura e escreve o tratador de traps de um sistema pequeno.",
   chapters: [
     {
       id: "um-contrato-aberto",
@@ -49,7 +50,7 @@ export const lesson: Lesson = {
             id: "desmonta-um-addi",
             title: "Desmonte uma instrução",
             prompt:
-              "Um `addi` soma uma constante a um registrador. Nos 32 bits dele, o destino fica nos bits 7 a 11, a origem nos bits 15 a 19 e a constante nos bits 20 a 31, com sinal. Escreva `separa`, a parte de um desmontador que tira os três campos. O número `0xFC010113` é `addi sp, sp, -64`, a primeira instrução de muita função.",
+              "Um `addi` soma uma constante a um registrador. Escreva `separa`, a parte de um desmontador que tira os três campos dos 32 bits:\n- `destino`, nos bits 7 a 11;\n- `origem`, nos bits 15 a 19;\n- `constante`, nos bits 20 a 31, com sinal.\nO número `0xFC010113` é `addi sp, sp, -64`, a primeira instrução de muita função.",
             level: "aquecimento",
             starter: `#include <stdint.h>
 
@@ -108,6 +109,12 @@ Addi separa(uint32_t instrucao) {
                 name: "li a0, 5 é um addi a partir do x0",
                 expr: "({ Addi a = separa(0x00500513u); a.destino * 100 + a.origem * 10 + a.constante; })",
                 expect: "1005",
+              },
+              {
+                name: "addi t3, s11, -1: registradores acima do x15",
+                expr: "({ Addi a = separa(0xFFFD8E13u); a.destino == 28 && a.origem == 27 && a.constante == -1; })",
+                expect: "1",
+                hint: "São 32 registradores: o campo tem 5 bits, e não 4.",
               },
             ],
             hints: [
@@ -316,7 +323,7 @@ Cortex-M4: 6 bytes
             id: "para-onde-o-pc-vai",
             title: "Para onde o PC vai",
             prompt:
-              "Escreva `destino`, que recebe `mtvec` e `mcause` e devolve o endereço para onde o núcleo salta. No modo 1, só as interrupções são espalhadas. Ela serve para conferir a sua tabela de vetores no computador, antes de gravar.",
+              "Escreva `destino`, que recebe `mtvec` e `mcause` e devolve o endereço para onde o núcleo salta. Trate os modos 0 e 1. No modo 1, só as interrupções são espalhadas. Ela serve para conferir a sua tabela de vetores no computador, antes de gravar.",
             level: "pratica",
             starter: `#include <stdint.h>
 
@@ -398,7 +405,7 @@ uint32_t destino(uint32_t mtvec, uint32_t mcause) {
             id: "alarme-sem-alarme-falso",
             title: "Sem alarme falso",
             prompt:
-              "`escreve_cmp(0, v)` grava a metade baixa de `mtimecmp`, e `escreve_cmp(1, v)`, a alta. Depois de cada escrita, o simulador compara com o relógio e soma um em `falsos` se o alarme disparar antes da hora. Corrija `arma` para que nenhum valor do meio do caminho dispare, qualquer que seja o alarme antigo.",
+              "`escreve_cmp(0, v)` grava a metade baixa de `mtimecmp`, e `escreve_cmp(1, v)`, a alta. Depois de cada escrita, o simulador compara com o relógio e soma um em `falsos` se o alarme disparar antes da hora. Corrija `arma`: no fim, `mtimecmp` vale `quando`, e nenhum valor do meio do caminho dispara, qualquer que seja o alarme antigo.",
             level: "pratica",
             setup: `#include <stdint.h>
 static uint64_t mtime_;
@@ -452,8 +459,8 @@ void arma(uint64_t quando) {
               },
               {
                 name: "caso comum: mesma metade alta",
-                expr: "({ cena(5000, 6000); arma(7000); falsos; })",
-                expect: "0",
+                expr: "({ cena(5000, 6000); arma(7000); falsos == 0 && cmp_final() == 7000; })",
+                expect: "1",
               },
             ],
             hints: [
@@ -605,11 +612,50 @@ dtc -I dtb -O dts virt.dtb`,
           ],
         },
         {
-          k: "pense",
-          question:
-            "Um driver de sensor I2C lê um `int`, multiplica por 100 e divide por 256. Ele funciona no ESP32-C3 e erra no ATmega328P com temperaturas acima de um certo valor. O que você olha primeiro?",
-          answer:
-            "O tamanho do `int`. No AVR ele tem 16 bits, e a multiplicação por 100 estoura a partir de 328. Com `int32_t` no resultado do meio, o driver passa a valer nos dois. O tipo de largura fixa é o que deixa um driver mudar de arquitetura.",
+          k: "texto",
+          text: "No AVR e no MSP430 o `int` tem 16 bits, e C faz a conta no tamanho do `int`, seja qual for o tipo que recebe o resultado. O tipo da variável à esquerda do `=` não salva uma multiplicação que já estourou à direita.",
+        },
+        {
+          k: "exercicio",
+          exercise: {
+            kind: "achar-linha",
+            id: "o-driver-que-encolheu",
+            title: "O driver que encolheu",
+            prompt:
+              "Este driver foi escrito e testado num ESP32-C3. No ATmega328P ele compila sem aviso, mas a temperatura sai errada acima de 20 °C, e o tempo volta para trás depois de um minuto. Marque as duas linhas em que a conta estoura.",
+            level: "pratica",
+            lang: "c",
+            code: `#include <stdint.h>
+
+int16_t junta(uint8_t alto, uint8_t baixo) {
+    return (int16_t)(((uint16_t)alto << 8) | baixo);
+}
+
+// O sensor mede em 1/16 de grau.
+int16_t centesimos(int16_t bruto) {
+    int conta = bruto * 100;
+    return conta / 16;
+}
+
+uint8_t confere(const uint8_t *p, uint8_t n) {
+    uint8_t soma = 0;
+    for (uint8_t i = 0; i < n; i++) {
+        soma += p[i];
+    }
+    return soma;
+}
+
+uint32_t em_ms(uint16_t segundos) {
+    return segundos * 1000;
+}`,
+            lines: [9, 22],
+            hints: [
+              "Procure multiplicações. Qual é o maior valor que cabe em 16 bits, com e sem sinal?",
+              "20,5 °C chegam como 328, e 328 vezes 100 passa de 32767. Um minuto e seis segundos vezes 1000 passa de 65535.",
+            ],
+            explain:
+              "`(int32_t)bruto * 100` e `(uint32_t)segundos * 1000` fazem a conta em 32 bits nos dois chips. Devolver `uint32_t` não ajudou: a conversão só acontece depois da conta. `junta` e `confere` já usavam tipos de largura fixa do começo ao fim, e por isso mudaram de chip sem defeito.",
+          },
         },
         {
           k: "texto",
@@ -624,16 +670,23 @@ dtc -I dtb -O dts virt.dtb`,
     id: "tratador-de-traps",
     title: "O tratador de traps de um sistema pequeno",
     prompt:
-      "O código de entrada, em assembly, já salvou os 32 registradores em `x` e chama `trata_trap`. O valor devolvido vai para `mepc`. Trate cinco casos. Temporizador (interrupção 7): some 1 em `ticks` e `PERIODO` em `mtimecmp`. Externa (interrupção 11): chame `plic_claim()` até ela devolver 0 e, para cada número, chame `atende(n)` e `plic_complete(n)`. `ecall` do modo `U` (exceção 8): o serviço vem em `a7`; o 1 devolve `ticks` em `a0`, qualquer outro devolve `0xFFFFFFFF`. Nos três, o programa continua: só o `ecall` volta na instrução seguinte. Outra exceção: chame `panico(mcause, mepc)` e volte ao mesmo lugar. Outra interrupção: ignore.",
+      "O código de entrada, em assembly, já salvou os 32 registradores em `x` e chama `trata_trap`. O valor devolvido vai para `mepc`. Trate estes casos:\n- Temporizador (interrupção 7): some 1 em `ticks` e `PERIODO` em `mtimecmp`.\n- Externa (interrupção 11): chame `plic_claim()` até ela devolver 0. Para cada número, chame `atende(n)` e só depois `plic_complete(n)`.\n- `ecall` do modo `U` (exceção 8): o serviço vem em `a7`. O 1 devolve `ticks` em `a0`; qualquer outro devolve `0xFFFFFFFF`.\n- Outra exceção: chame `panico(mcause, mepc)`.\n- Outra interrupção: ignore.\nSó o `ecall` volta na instrução seguinte. Todos os outros voltam ao mesmo lugar.",
     level: "desafio",
     setup: `#include <stdint.h>
+#include <stdio.h>
+#include <string.h>
 static uint32_t ticks;
 static uint64_t mtimecmp = 1000;
-static uint32_t fila_[4], n_fila_, atendidos_, soma_, completos_, panicos_;
+static uint32_t fila_[4], n_fila_, panicos_, panico_pc_;
+static char diario_[80];
+static void anota_(char c, uint32_t n) {
+    char *p = diario_ + strlen(diario_);
+    sprintf(p, "%s%c%u", p == diario_ ? "" : " ", c, (unsigned)n);
+}
 uint32_t plic_claim(void) { return n_fila_ ? fila_[--n_fila_] : 0; }
-void plic_complete(uint32_t n) { completos_ += n; }
-void atende(uint32_t n) { atendidos_++; soma_ += n; }
-void panico(uint32_t mcause, uint32_t mepc) { (void)mepc; panicos_ = mcause; }
+void plic_complete(uint32_t n) { anota_('c', n); }
+void atende(uint32_t n) { anota_('a', n); }
+void panico(uint32_t mcause, uint32_t mepc) { panicos_ = mcause; panico_pc_ = mepc; }
 static uint32_t regs_[32];
 `,
     starter: `#include <stdint.h>
@@ -704,14 +757,21 @@ uint32_t trata_trap(uint32_t mcause, uint32_t mepc, uint32_t x[32]) {
       },
       {
         name: "temporizador: o próximo alarme parte do anterior",
-        expr: "({ mtimecmp = 4000; trata_trap(0x80000007u, 0, regs_); mtimecmp == 5000; })",
+        expr: "({ mtimecmp = 4000; trata_trap(0x80000007u, 0, regs_); int a = mtimecmp == 5000; mtimecmp = 0xFFFFFF00ull; trata_trap(0x80000007u, 0, regs_); a && mtimecmp == 0x1000002E8ull; })",
         expect: "1",
+        hint: "Some `PERIODO` ao próprio `mtimecmp`, que tem 64 bits.",
       },
       {
-        name: "externa: atende todos os pedidos da fila",
-        expr: "({ fila_[0] = 10; fila_[1] = 3; fila_[2] = 8; n_fila_ = 3; atendidos_ = soma_ = completos_ = 0; trata_trap(0x8000000Bu, 0, regs_); atendidos_ * 100 + completos_; })",
-        expect: "321",
-        hint: "Repita o claim até vir 0, e avise o complete com o mesmo número.",
+        name: "externa: atende cada pedido e depois avisa que terminou",
+        expr: "({ fila_[0] = 10; fila_[1] = 3; fila_[2] = 8; n_fila_ = 3; diario_[0] = 0; trata_trap(0x8000000Bu, 0, regs_); diario_; })",
+        expect: "a8 c8 a3 c3 a10 c10",
+        hint: "`a8` é `atende(8)` e `c8` é `plic_complete(8)`. Repita o claim até vir 0, e use o número que ele devolveu.",
+      },
+      {
+        name: "externa: volta ao mesmo lugar, mesmo sem pedido na fila",
+        expr: "({ n_fila_ = 0; diario_[0] = 0; trata_trap(0x8000000Bu, 0x80004000u, regs_) == 0x80004000u && diario_[0] == 0; })",
+        expect: "1",
+        hint: "Uma interrupção chega entre duas instruções. Só o `ecall` avança o `mepc`.",
       },
       {
         name: "ecall, serviço 1: ticks em a0",
@@ -726,15 +786,28 @@ uint32_t trata_trap(uint32_t mcause, uint32_t mepc, uint32_t x[32]) {
         hint: "`mepc` aponta para o próprio `ecall`. Voltar nele repete o pedido para sempre.",
       },
       {
-        name: "ecall, serviço desconhecido",
-        expr: "({ regs_[17] = 99; trata_trap(8, 0, regs_); regs_[10] == 0xFFFFFFFFu; })",
+        name: "ecall, serviço desconhecido: responde e também avança",
+        expr: "({ regs_[17] = 99; regs_[10] = 0; uint32_t r = trata_trap(8, 0x80002000u, regs_); regs_[10] == 0xFFFFFFFFu && r == 0x80002004u; })",
         expect: "1",
+        hint: "Responder não basta: sem o `+ 4`, a tarefa repete o mesmo `ecall`.",
       },
       {
         name: "exceção 7 não é o temporizador",
         expr: "({ ticks = 0; panicos_ = 0; uint32_t r = trata_trap(7, 0x80003000u, regs_); ticks == 0 && panicos_ == 7 && r == 0x80003000u; })",
         expect: "1",
         hint: "Exceção 7 é uma escrita que falhou. Só o bit 31 separa os dois casos.",
+      },
+      {
+        name: "o pânico recebe o motivo e o endereço",
+        expr: "({ panicos_ = panico_pc_ = 0; trata_trap(2, 0x80003010u, regs_); panicos_ == 2 && panico_pc_ == 0x80003010u; })",
+        expect: "1",
+        hint: "Sem o `mepc`, ninguém acha a instrução que falhou.",
+      },
+      {
+        name: "exceção 11 não é a interrupção externa",
+        expr: "({ panicos_ = 0; fila_[0] = 5; n_fila_ = 1; diario_[0] = 0; trata_trap(11, 0x100, regs_); panicos_ == 11 && diario_[0] == 0; })",
+        expect: "1",
+        hint: "É um `ecall` vindo do modo `M`. Compare `mcause` inteiro.",
       },
       {
         name: "interrupção sem tratador não vira pânico",
