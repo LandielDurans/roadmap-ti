@@ -63,15 +63,3 @@ export function proofAnswer(e: Exercise, p: ProofAnswer): NonNullable<ProofAnswe
   if (base === null || !p.swap?.length) throw new Error("a prova precisa de `answer` ou `swap`");
   return p.swap.reduce((text, [from, to]) => swapOnce(text, from, to), base);
 }
-
-/**
- * Aulas escritas antes das provas. A lista só diminui: a aula sai daqui quando ganha o arquivo
- * `.proofs.ts` e passa nas regras de forma (`shape`).
- */
-export const BEFORE_PROOFS: ReadonlySet<string> = new Set([
-  "fe-css-fundamentos",
-  "fe-css-moderno",
-  "fe-formularios",
-  "fe-html-semantico",
-  "fe-responsivo-e-container-queries",
-]);
