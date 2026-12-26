@@ -181,7 +181,7 @@ export function HeroCanvas({ className = "" }: { className?: string }) {
         strokeWidth="2"
         strokeDasharray="7 5"
         fill="none"
-        className="flow"
+        className="wire-flow"
       />
       <path d="M308 292 h14 l-7 -10 z" fill={ROSE} />
       <text x="8" y="352" fill={MUTED} fontSize="14">

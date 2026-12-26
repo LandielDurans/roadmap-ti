@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { ContentBundle, Project, Topic } from "@/domain/content";
-import { createDefaultState, planOf } from "@/domain/state";
+import { type AppStateV2, createDefaultState, planOf } from "@/domain/state";
 import { appReducer, initialStoreState, storeReducer } from "./reducer";
 import {
   essentialProgress,
@@ -187,6 +187,57 @@ describe("reducer", () => {
     expect(store.getState()).toMatchObject({ hydrated: true, persistence: "memoria" });
     store.dispatch({ type: "SET_PACE", area: "hardware", hoursPerWeek: 999, now: T1 });
     expect(calls).toBe(1);
+  });
+});
+
+describe("reducer: aulas", () => {
+  const solve = (s: AppStateV2, exerciseId: string, now = T1) =>
+    appReducer(s, { type: "SOLVE_EXERCISE", topicId: "a", exerciseId, now });
+  const chapter = (s: AppStateV2, list: string[], checked: boolean) =>
+    appReducer(s, {
+      type: "SET_SUBTOPICS",
+      topicId: "b",
+      ids: list,
+      checked,
+      subtopicIds: ids(B),
+      now: T1,
+    });
+
+  it("o primeiro exercício põe o tópico em andamento e guarda o que foi resolvido", () => {
+    const s = solve(createDefaultState(T0), "soma");
+    expect(s.lessons).toEqual({ a: { solved: ["soma"], updatedAt: T1 } });
+    expect(s.topics.a).toMatchObject({ status: "doing", startedAt: T1, checked: [] });
+    expect(solve(s, "laco").lessons?.a?.solved).toEqual(["laco", "soma"]);
+  });
+
+  it("resolver de novo não muda nada, nem a data; tópico concluído continua concluído", () => {
+    const s = solve(createDefaultState(T0), "soma", T0);
+    expect(solve(s, "soma", T1)).toBe(s);
+    const done = appReducer(s, { type: "SET_TOPIC_STATUS", topicId: "a", status: "done", now: T0 });
+    expect(solve(done, "laco").topics.a).toMatchObject({ status: "done", completedAt: T0 });
+  });
+
+  it("voltar o tópico para 'a fazer' não apaga exercícios; o próximo põe em andamento de novo", () => {
+    let s = solve(createDefaultState(T0), "soma");
+    s = appReducer(s, { type: "SET_TOPIC_STATUS", topicId: "a", status: "todo", now: T1 });
+    expect(s.lessons?.a?.solved).toEqual(["soma"]);
+    expect(solve(s, "laco").topics.a?.status).toBe("doing");
+  });
+
+  it("capítulo concluído marca os subtópicos dele; o último capítulo conclui o tópico", () => {
+    const first = chapter(createDefaultState(T0), ["b--s0", "b--s1"], true);
+    expect(first.topics.b).toMatchObject({ status: "doing", checked: ["b--s0", "b--s1"] });
+    expect(chapter(first, ["b--s0", "b--s1"], true)).toBe(first);
+    const all = chapter(first, ["b--s2", "b--s3"], true);
+    expect(all.topics.b).toMatchObject({ status: "done", completedAt: T1 });
+  });
+
+  it("reabrir um capítulo desmarca só os subtópicos dele e reabre o tópico", () => {
+    const all = chapter(createDefaultState(T0), ids(B), true);
+    const s = chapter(all, ["b--s2"], false);
+    expect(s.topics.b).toMatchObject({ status: "doing", checked: ["b--s0", "b--s1", "b--s3"] });
+    expect(s.topics.b?.completedAt).toBeUndefined();
+    expect(chapter(s, ["b--s2"], false)).toBe(s);
   });
 });
 
