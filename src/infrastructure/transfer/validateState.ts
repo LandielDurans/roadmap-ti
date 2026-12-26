@@ -6,6 +6,7 @@ import {
   AREA_PREFIX,
   type AreaId,
   DEFAULT_AREA,
+  isSlug,
   TRACK_IDS,
   type TrackId,
 } from "@/domain/ids";
@@ -14,6 +15,7 @@ import {
   CONFIDENCE_LEVELS,
   type Confidence,
   DEFAULT_PLAN,
+  type LessonState,
   type MigratedFrom,
   PACE_MAX,
   PACE_MIN,
@@ -29,6 +31,7 @@ import {
 import { truncateNotes } from "@/infrastructure/migration/migrateV1";
 import { type ImportIssue, IssueList, joinPath } from "./issues";
 import { isPlainObject } from "./safeJson";
+import { LESSON_ORPHAN_PREFIX } from "./savedForm";
 
 export type ValidateResult =
   { ok: true; state: AppStateV2; warnings: ImportIssue[] } | { ok: false; errors: ImportIssue[] };
@@ -253,6 +256,45 @@ export function validateState(value: unknown, content: ContentBundle, now: strin
     topics[id] = entry;
   }
 
+  // Aulas: o campo `lessons` e a cópia em `orphaned` se somam (ver savedForm.ts). A lista de
+  // exercícios de cada aula é baixada sob demanda, então aqui só dá para conferir a forma do id.
+  const lessons: Record<string, LessonState> = {};
+  if (value.lessons !== undefined && !isPlainObject(value.lessons))
+    issues.add("lessons", "tipo_invalido");
+  const rawLessons: [string, unknown, string][] = Object.entries(record(value.lessons)).map(
+    ([id, raw]) => [id, raw, joinPath("lessons", id)],
+  );
+  for (const [key, raw] of Object.entries(orphaned.topics)) {
+    if (!key.startsWith(LESSON_ORPHAN_PREFIX)) continue;
+    const id = key.slice(LESSON_ORPHAN_PREFIX.length);
+    if (!topicsById.has(id) || !isPlainObject(raw)) continue;
+    rawLessons.push([id, raw, joinPath("orphaned.topics", key)]);
+    delete orphaned.topics[key];
+  }
+  for (const [id, raw, path] of rawLessons) {
+    const orphanKey = LESSON_ORPHAN_PREFIX + id;
+    if (!topicsById.has(id) || !isPlainObject(raw)) {
+      orphaned.topics[orphanKey] ??= raw;
+      issues.add(path, topicsById.has(id) ? "tipo_invalido" : "id_desconhecido");
+      continue;
+    }
+    const known = lessons[id];
+    const solved = [...(known?.solved ?? [])];
+    for (const e of readStringArray(raw.solved, joinPath(path, "solved"), issues)) {
+      if (isSlug(e)) solved.push(e);
+      else {
+        orphanSub(orphanKey, e);
+        issues.add(joinPath(path, `solved:${e}`), "id_desconhecido");
+      }
+    }
+    if (solved.length === 0) continue;
+    const at = date(raw.updatedAt, joinPath(path, "updatedAt"));
+    lessons[id] = {
+      solved: sortedUnique(solved),
+      updatedAt: known && known.updatedAt > at ? known.updatedAt : at,
+    };
+  }
+
   // projetos
   const projects: Record<string, ProjectProgress> = {};
   if (value.projects !== undefined && !isPlainObject(value.projects))
@@ -345,7 +387,8 @@ export function validateState(value: unknown, content: ContentBundle, now: strin
     orphaned,
     migratedFrom,
   };
-  // Campo opcional: só existe se houver algum plano (arquivo antigo continua idêntico).
+  // Campos opcionais: só existem se tiverem algo (arquivo antigo continua idêntico).
   if (Object.keys(areaPlans).length > 0) state.areaPlans = areaPlans;
+  if (Object.keys(lessons).length > 0) state.lessons = lessons;
   return { ok: true, state, warnings: issues.items };
 }

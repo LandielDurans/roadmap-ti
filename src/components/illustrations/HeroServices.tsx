@@ -76,10 +76,10 @@ export function HeroServices({ className = "" }: { className?: string }) {
 
       {/* ligações entre os serviços */}
       <g fill="none" stroke="#fdba74" strokeWidth="2.5" strokeDasharray="7 5">
-        <path d="M456 98 V140" className="flow" />
-        <path d="M456 204 V240" className="flow" />
-        <path d="M372 283 H348" className="flow" />
-        <path d="M190 283 H166" className="flow" />
+        <path d="M456 98 V140" className="wire-flow" />
+        <path d="M456 204 V240" className="wire-flow" />
+        <path d="M372 283 H348" className="wire-flow" />
+        <path d="M190 283 H166" className="wire-flow" />
       </g>
       <g fill="#fdba74">
         <path d="M449 139 h14 l-7 11 z" />
@@ -154,7 +154,7 @@ export function HeroServices({ className = "" }: { className?: string }) {
         stroke="#fd9e61"
         strokeWidth="3"
         strokeDasharray="7 5"
-        className="flow"
+        className="wire-flow"
       />
       {STAGES.map(([label, done], i) => {
         const x = 70 + i * 140;

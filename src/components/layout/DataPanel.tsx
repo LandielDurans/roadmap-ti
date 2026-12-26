@@ -137,7 +137,8 @@ export function DataPanel() {
           Exportar
         </h3>
         <p className="text-sm text-text-muted">
-          Gera um JSON com status, subtópicos marcados, anotações, projetos, checklist e plano. Ele
+          Gera um JSON com status, subtópicos marcados, exercícios resolvidos, anotações, projetos,
+          checklist e plano. O rascunho do código das aulas fica só neste navegador. O arquivo
           contém suas anotações pessoais: guarde-o e não compartilhe.
         </p>
         <div className="flex flex-wrap gap-3">

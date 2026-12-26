@@ -12,6 +12,8 @@ import { COURSE_DOMAINS as FRONTEND_COURSES } from "./areas/frontend/courses";
 import { DOMAINS as FRONTEND_DOMAINS } from "./areas/frontend/domains";
 import { COURSE_DOMAINS as IA_COURSES } from "./areas/ia/courses";
 import { DOMAINS as IA_DOMAINS } from "./areas/ia/domains";
+import { COURSE_DOMAINS as LINUX_COURSES } from "./areas/linux/courses";
+import { DOMAINS as LINUX_DOMAINS } from "./areas/linux/domains";
 
 const BASE_DOMAINS: readonly string[] = [
   // --- Anthropic (usada por mais de uma área) ---
@@ -185,12 +187,19 @@ export const ALLOWED_DOMAINS: readonly string[] = [
     ...FRONTEND_DOMAINS,
     ...IA_DOMAINS,
     ...CIBER_DOMAINS,
+    ...LINUX_DOMAINS,
   ]),
 ];
 
 /** Sites de quem oferece os cursos recomendados: valem só na lista de cursos. */
 export const COURSE_ONLY_DOMAINS: readonly string[] = [
-  ...new Set([...BACKEND_COURSES, ...FRONTEND_COURSES, ...IA_COURSES, ...CIBER_COURSES]),
+  ...new Set([
+    ...BACKEND_COURSES,
+    ...FRONTEND_COURSES,
+    ...IA_COURSES,
+    ...CIBER_COURSES,
+    ...LINUX_COURSES,
+  ]),
 ];
 
 /** Verdadeiro se a URL é https e o host está na lista (ou é subdomínio de um item). */

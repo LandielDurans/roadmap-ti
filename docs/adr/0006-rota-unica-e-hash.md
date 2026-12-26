@@ -1,6 +1,6 @@
 # ADR 0006 — Rota única e navegação por `#hash`
 
-- Status: aceito · Data: 2026-12-18
+- Status: aceito · Data: 2026-12-18 · Substituído em parte pelo [ADR 0011](0011-aulas-sob-demanda-e-pratica.md): `import()` está liberado para aulas e motores, e o tópico virou página
 
 ## Decisão
 - Só existe `app/page.tsx` (`/`). As views são escolhidas por hash simples (`#roadmap`, `#topico-<id>`, `#projeto-<id>`, `#termo-<id>`); nunca `#/x` nem query.

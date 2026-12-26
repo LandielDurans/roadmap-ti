@@ -1,6 +1,6 @@
 # 13 · Fechamento da ampliação: cinco roadmaps (Agente 8, dev-concluido)
 
-Data: 2026-12-25 · Situação: rascunho · Branch `feature/multi-roadmaps`, sem commit. Só o humano promove para validada.
+Data: 2026-12-25 · Situação: rascunho · Branch `feature/multi-roadmaps`, integrada em `develop` e `main` no mesmo dia. Só o humano promove para validada.
 
 **Status: 🟢.** Verificação final completa em 25/12/2026 (seção 4). Falta a validação humana.
 

@@ -147,7 +147,7 @@ export const IA_FASE_05: Topic[] = [
       },
       {
         id: "ia-bancos-vetoriais--filtros-e-recall",
-        text: "Filtro por metadados: filtrar depois da busca aproximada pode devolver menos resultados que o pedido ou nenhum; saídas possíveis são filtro integrado ao índice, índice parcial, particionamento e varredura iterativa",
+        text: "Filtro por metadados: filtrar depois da busca aproximada pode devolver menos resultados que o pedido ou nenhum; saídas possíveis são filtro integrado ao índice, índice parcial, particionamento e varredura iterativa (no `pgvector`, já vem ligada para HNSW desde a versão 1.0)",
       },
       {
         id: "ia-bancos-vetoriais--quantizacao",
@@ -221,7 +221,7 @@ export const IA_FASE_05: Topic[] = [
         question:
           "A consulta pede 10 resultados com o filtro `cliente_id = 7` e devolve só 2, mas existem centenas de trechos desse cliente. O que aconteceu?",
         answer:
-          "O índice aproximado buscou os vizinhos mais próximos no conjunto inteiro e o filtro foi aplicado depois, sobre essa lista pequena; sobraram os 2 que eram do cliente 7. As correções possíveis: indexar a coluna do filtro e deixar o banco fazer busca exata quando ele seleciona poucas linhas, usar índice parcial ou particionamento por cliente, ativar a varredura iterativa do `pgvector` ou usar um banco cujo índice considera o filtro durante a navegação.",
+          "O índice aproximado buscou os vizinhos mais próximos no conjunto inteiro e o filtro foi aplicado depois, sobre essa lista pequena; sobraram os 2 que eram do cliente 7. As correções possíveis: indexar a coluna do filtro e deixar o banco fazer busca exata quando ele seleciona poucas linhas, usar índice parcial ou particionamento por cliente, usar a varredura iterativa do `pgvector` (ligada por padrão para HNSW desde a versão 1.0; antes disso, precisa ativar) ou usar um banco cujo índice considera o filtro durante a navegação.",
       },
       {
         question:
