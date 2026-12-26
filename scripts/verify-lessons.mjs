@@ -98,7 +98,11 @@ async function run({ lesson, todo }) {
     viewport: { width: 1280, height: 900 },
     colorScheme: "dark",
   });
-  page.on("pageerror", (err) => problems.push(`${lesson.topicId}: erro na página: ${err.message}`));
+  page.on("pageerror", (err) => {
+    // Dentro da prévia o erro é do código do exercício, às vezes de propósito.
+    if (err.stack?.includes("about:srcdoc")) return;
+    problems.push(`${lesson.topicId}: erro na página: ${err.message}`);
+  });
   await page.goto(`${origin}${BASE}#topico-${lesson.topicId}`);
   await page.locator("html[data-hydrated='true']").waitFor();
   for (const e of todo) {

@@ -17,7 +17,11 @@ export const LESSON_LOADERS: Readonly<Record<string, Loader>> = {
 export const LESSON_TOPICS: ReadonlySet<string> = new Set([
   "be-colecoes-e-generics",
   "be-sql-e-modelagem",
+  "fe-como-o-navegador-monta-a-tela",
   "fe-como-usar-este-roadmap",
+  "fe-pensamento-critico",
+  "fe-processo-criativo",
+  "fe-repertorio-e-referencias",
   "fe-layout-flex-e-grid",
   "c-para-embarcados",
   "protocolos-de-comunicacao-embarcada",
