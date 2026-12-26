@@ -806,7 +806,7 @@ export const GLOSSARY: GlossaryTerm[] = [
     term: "UID",
     expansion: "User ID",
     definition:
-      "Número que identifica o usuário para o kernel; o nome é só um apelido. O zero é o root. Copiar arquivos entre máquinas com números diferentes troca os donos.",
+      "Número que identifica o usuário para o kernel; o nome é só um apelido. O zero é o root. Num disco levado para outra máquina ou no NFS comum, vale o número, e o dono pode virar outra pessoa; o `rsync` como root e o `tar` tentam casar pelo nome.",
     topicIds: ["lx-usuarios-e-grupos"],
     seeAlso: ["lx-shadow", "lx-permissoes", "lx-nfs"],
   },
