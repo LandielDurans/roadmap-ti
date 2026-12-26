@@ -250,7 +250,7 @@ const TEXT: Record<string, string> = {
   "/etc/logrotate.d/ufw":
     "/var/log/ufw.log\n{\n\trotate 4\n\tweekly\n\tmissingok\n\tnotifempty\n\tcompress\n\tdelaycompress\n}\n",
   "/etc/rsyslog.conf":
-    '# /etc/rsyslog.conf configuration file for rsyslog\n\nmodule(load="imuxsock") # provides support for local system logging\nmodule(load="imklog" permitnonkernelfacility="on")\n\n# Use traditional timestamp format.\n$ActionFileDefaultTemplate RSYSLOG_TraditionalFileFormat\n\n$FileOwner syslog\n$FileGroup adm\n$FileCreateMode 0640\n$DirCreateMode 0755\n$Umask 0022\n\n$WorkDirectory /var/spool/rsyslog\n\n$IncludeConfig /etc/rsyslog.d/*.conf\n',
+    '# /etc/rsyslog.conf configuration file for rsyslog\n\nmodule(load="imuxsock") # provides support for local system logging\nmodule(load="imklog" permitnonkernelfacility="on")\n\n$FileOwner syslog\n$FileGroup adm\n$FileCreateMode 0640\n$DirCreateMode 0755\n$Umask 0022\n\n$WorkDirectory /var/spool/rsyslog\n\n$IncludeConfig /etc/rsyslog.d/*.conf\n',
   "/etc/rsyslog.d/50-default.conf":
     "#  Default rules for rsyslog.\n\nauth,authpriv.*\t\t\t/var/log/auth.log\n*.*;auth,authpriv.none\t\t-/var/log/syslog\n#cron.*\t\t\t\t/var/log/cron.log\nkern.*\t\t\t\t-/var/log/kern.log\nmail.*\t\t\t\t-/var/log/mail.log\n",
   "/etc/apt/sources.list":

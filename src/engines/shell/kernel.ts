@@ -351,7 +351,7 @@ export class Kernel {
       this.tty.write(text, fd === 2 ? 2 : 1);
       if (this.tty.size > 600_000) this.flood = true;
     } else if (f.sink) {
-      if (f.sink.buf.length + text.length > FILE_CAP) throw new FsError("ENOSPC", "write error");
+      if (f.sink.buf.length + text.length > FILE_CAP) throw new Runaway();
       f.sink.buf += text;
     } else if (f.pipe) {
       if (f.pipe.readers <= 0) throw new Killed(SIG.PIPE);
@@ -416,10 +416,9 @@ export class Kernel {
       const s = yield* this.read(p, fd);
       if (s === null) return out;
       out += s;
-      if (out.length > FILE_CAP) throw new FsError("ENOSPC", "");
+      if (out.length > FILE_CAP) throw new Runaway();
     }
   }
-  /** Uma linha, com o separador; o que sobra fica para o próximo leitor. */
   /** Devolve ao descritor o que foi lido a mais. */
   unread(p: Proc, fd: number, rest: string) {
     const f = p.fds.get(fd);
@@ -436,6 +435,7 @@ export class Kernel {
           return true;
     return false;
   }
+  /** Uma linha, com o separador; o que sobra fica para o próximo leitor. */
   *readLine(p: Proc, fd: number, delim = "\n"): Co<string | null> {
     let out = "";
     for (;;) {
