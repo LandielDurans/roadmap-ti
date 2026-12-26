@@ -100,6 +100,7 @@ const MACROS: Record<string, string | ((tg: Target) => string)> = {
   "stdlib.h":
     "#define NULL ((void *)0)\n#define EXIT_SUCCESS 0\n#define EXIT_FAILURE 1\n#define RAND_MAX 2147483647\n",
   "string.h": "#define NULL ((void *)0)\n",
+  "strings.h": "",
   "stddef.h": "#define NULL ((void *)0)\n#define offsetof(t, m) __builtin_offsetof(t, m)\n",
   "stdbool.h": "#define bool _Bool\n#define true 1\n#define false 0\n",
   "stdint.h": stdint,
@@ -183,6 +184,7 @@ export const headerMacros = (h: string, tg: Target): string => {
 };
 /** Cabeçalhos que outros trazem junto. */
 export const HEADER_USES: Record<string, string[]> = {
+  "string.h": ["strings.h"],
   "inttypes.h": ["stdint.h"],
   "Arduino.h": ["stdint.h", "stdbool.h", "stdlib.h", "string.h", "math.h", "stddef.h", "stdio.h"],
   "fsk32.h": ["stdint.h", "stddef.h"],

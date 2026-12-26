@@ -15,9 +15,14 @@ function distance(a: string, b: string): number {
 }
 
 /** Nome mais parecido, para o "você quis dizer". */
-export function near(name: string, options: Iterable<string>): string | undefined {
+export function near(
+  name: string,
+  options: Iterable<string>,
+  most = Number.POSITIVE_INFINITY,
+): string | undefined {
   let best: string | undefined;
   let min = name.length <= 3 ? 1.5 : name.length <= 6 ? 2.5 : 3.5;
+  min = Math.min(min, most + 0.5);
   for (const o of options) {
     if (o === name || Math.abs(o.length - name.length) > 3) continue;
     const d = o.toLowerCase() === name.toLowerCase() ? 0.5 : distance(name, o);
