@@ -629,7 +629,7 @@ int main(void) {
             id: "contador-de-64-bits",
             title: "E se o contador tiver 64 bits?",
             prompt:
-              "Num Cortex-M3, a interrupção soma 1 a `static volatile uint64_t us;` a cada microssegundo. O `main` faz `uint64_t agora = us;`. De vez em quando, um registro sai com o horário errado por mais de uma hora. O que resolve?",
+              "Num microcontrolador de 32 bits, a interrupção soma 1 a `static volatile uint64_t us;` a cada microssegundo. O `main` faz `uint64_t agora = us;`. De vez em quando, um registro sai com o horário errado por mais de uma hora. O que resolve?",
             level: "pratica",
             options: [
               {
@@ -659,7 +659,7 @@ int main(void) {
             ],
             hints: ["Quantas leituras de memória uma CPU de 32 bits faz para copiar 64 bits?"],
             explain:
-              "Quando a metade baixa dá a volta entre as duas leituras, o erro é de 2 elevado a 32 microssegundos, cerca de 71 minutos. Guarde o estado das interrupções, desligue, copie e restaure. Outra saída é ler a metade alta antes e depois, e repetir se ela mudou.",
+              "Quando a metade baixa dá a volta entre as duas leituras, o erro é de 2 elevado a 32 microssegundos, cerca de 71 minutos. Guarde o estado das interrupções, desligue, copie e restaure. Outra saída é ler a metade alta antes e depois, e repetir se ela mudou. Há chips em que uma instrução só lê o par e recomeça se for interrompida, e o defeito some. Não conte com isso: a linguagem não promete.",
           },
         },
       ],
@@ -851,7 +851,7 @@ int main(void) {
             template:
               "gcc -std={{1}} -Wall {{2}} {{3}} -g \\\n    -fsanitize={{4}},undefined quadro.c teste.c -o teste",
             blanks: [
-              { accept: ["c17", "c18", "iso9899:2017"] },
+              { accept: ["c17", "c18", "iso9899:2017", "iso9899:2018"] },
               { accept: ["-Wextra"] },
               { accept: ["-Werror"] },
               { accept: ["address"] },
