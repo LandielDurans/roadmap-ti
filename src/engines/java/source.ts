@@ -118,3 +118,33 @@ export function toRunError(diags: readonly Diag[], simplified = false): RunError
     original: `${diags.map(render).join("\n")}\n${note}${n} ${n === 1 ? "error" : "errors"}`,
   };
 }
+/** Nome mais parecido, para "você quis dizer". */
+export function closest(name: string, options: Iterable<string>): string | null {
+  let best: string | null = null;
+  let bd = Math.min(3, Math.floor(name.length / 3) + 1);
+  const n = name.toLowerCase();
+  for (const o of options) {
+    if (o === name || o.startsWith("$")) continue;
+    const d = o.toLowerCase() === n ? 0 : distance(n, o.toLowerCase(), bd);
+    if (d < bd) {
+      bd = d;
+      best = o;
+    }
+  }
+  return best;
+}
+function distance(a: string, b: string, max: number): number {
+  if (Math.abs(a.length - b.length) > max) return max + 1;
+  let prev = Array.from({ length: b.length + 1 }, (_, i) => i);
+  for (let i = 1; i <= a.length; i++) {
+    const cur = [i];
+    for (let j = 1; j <= b.length; j++)
+      cur[j] = Math.min(
+        (prev[j] as number) + 1,
+        (cur[j - 1] as number) + 1,
+        (prev[j - 1] as number) + (a[i - 1] === b[j - 1] ? 0 : 1),
+      );
+    prev = cur;
+  }
+  return prev[b.length] as number;
+}
