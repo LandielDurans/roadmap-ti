@@ -203,6 +203,11 @@ export function wire(k: Kernel, netIno: number) {
       d.kids?.set("net", netIno);
     }
   };
+  fs.opened = (key) => {
+    const m = /^pid:(\d+):fd:(\d+)$/.exec(key);
+    const f = m && k.procs.get(Number(m[1]))?.fds.get(Number(m[2]));
+    return f?.sub ? f.node : undefined;
+  };
   fs.dynamic = (key, who) => {
     const [kind = "", ...rest] = key.split(":");
     switch (kind) {
@@ -392,7 +397,7 @@ function ofProcess(k: Kernel, p: Proc, [what = "", arg = ""]: string[]): string 
             : `socket:[${20000 + p.pid}]`;
       if (f.dev === "tty") return "/dev/pts/0";
       if (f.dev) return `/dev/${f.dev}`;
-      if (f.pipe || f.sink) return `pipe:[${31000 + p.pid}]`;
+      if (f.pipe || f.sink || f.sub) return `pipe:[${31000 + p.pid}]`;
       return f.node ? (pathOf(k, f.node.ino) ?? "/ (deleted)") : "/tmp/sh-thd (deleted)";
     }
     case "loginuid":

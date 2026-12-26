@@ -78,7 +78,7 @@ export function expand(kind: Kind, s: string): string {
 
 const SUFFIX: Record<Kind, string> = { gzip: ".gz", bzip2: ".bz2", xz: ".xz" };
 const packer: CommandFn = function* (c: Cmd): Co {
-  const kind: Kind = /bz/.test(c.name) ? "bzip2" : /xz/.test(c.name) ? "xz" : "gzip";
+  const kind: Kind = /^(bz|bunzip)/.test(c.name) ? "bzip2" : /xz/.test(c.name) ? "xz" : "gzip";
   const o = c.opts(
     "dkcvlfrtqnN123456789S:T:ez",
     {

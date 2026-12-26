@@ -90,6 +90,10 @@ export class Accounts {
       .map((g) => g.gid);
     return [u.gid, ...extra];
   }
+  /** O `pam_umask`: quem tem grupo próprio cria arquivo que o grupo pode mudar. */
+  umaskOf(u: User): number {
+    return u.uid !== 0 && this.groupName(u.gid) === u.name ? 0o002 : 0o022;
+  }
   /** Reescreve um dos arquivos de conta, linha a linha. */
   edit(path: string, change: (lines: string[]) => string[]) {
     const n = this.file(path);

@@ -130,6 +130,8 @@ export interface OpenFile {
   text?: string;
   /** Captura em memória. */
   sink?: { buf: string };
+  /** Canal de `<(…)`: o arquivo só existe por este descritor. */
+  sub?: boolean;
 }
 
 export class Proc implements Who {

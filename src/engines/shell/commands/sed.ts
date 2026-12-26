@@ -431,7 +431,7 @@ export const sed: CommandFn = function* (c: Cmd): Co {
     const s = o.rest.shift();
     if (s === undefined) {
       c.err("Usage: sed [OPTION]... {script-only-if-no-other-script} [input-file]...\n\n");
-      c.help();
+      c.err("Veja: man sed\n");
       return 1;
     }
     parts.push(s);
@@ -565,8 +565,8 @@ export const sed: CommandFn = function* (c: Cmd): Co {
       const cur = current as NonNullable<typeof current> | null;
       if (!cur) return null;
       if (cur.tty) {
-        const s = ahead;
-        if (s === null || s === undefined) {
+        const s: string | null = ahead === undefined ? yield* c.line(D) : ahead;
+        if (s === null) {
           current = null;
           continue;
         }

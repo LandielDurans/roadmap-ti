@@ -447,7 +447,7 @@ function* copyOne(c: Cmd, from: string, to: string, o: CopyOptions, top = true):
   }
   if (dst && o.noClobber) return true;
   if (dst && o.update && dst.mtime >= src.mtime) return true;
-  if (dst && o.ask && !(yield* confirm(c, `overwrite ${q(to)}?`))) return true;
+  if (dst && o.ask && !(yield* confirm(c, `overwrite ${q(to)}?`))) return false;
   try {
     if (o.link === "hard") c.fs.link(from, to);
     else if (o.link === "soft") c.fs.symlink(from, to);
@@ -758,7 +758,10 @@ const mv: CommandFn = function* (c: Cmd): Co {
         asked === "i"
           ? `overwrite ${q(to)}?`
           : `replace ${q(to)}, overriding mode ${octal(dst.mode & 0o7777)} (${permString(dst.mode)})?`;
-      if (!(yield* confirm(c, how))) continue;
+      if (!(yield* confirm(c, how))) {
+        ok = false;
+        continue;
+      }
     }
     try {
       c.fs.rename(from, to);
@@ -1007,7 +1010,7 @@ const stat: CommandFn = (c: Cmd) => {
       n = c.fs.stat(path, o.has("L"));
     } catch (e) {
       c.warn(
-        `${o.has("f") ? "cannot read file system information for" : "cannot stat"} ${q(path)}: ${c.why(e)}`,
+        `${o.has("f") ? "cannot read file system information for" : "cannot statx"} ${q(path)}: ${c.why(e)}`,
       );
       code = 1;
       continue;
@@ -1239,8 +1242,10 @@ const du: CommandFn = (c: Cmd) => {
 };
 
 /** O que o `file` diz de um conteúdo. */
-export function describeContent(s: string): string {
-  if (s === "") return "empty";
+export function describeContent(full: string): string {
+  if (full === "") return "empty";
+  const s = full.replace(/\0+$/, "");
+  if (s === "") return "data";
   if (s.startsWith("\x7fELF"))
     return "ELF 64-bit LSB pie executable, x86-64, version 1 (SYSV), dynamically linked, interpreter /lib64/ld-linux-x86-64.so.2, for GNU/Linux 3.2.0, stripped";
   const b = toBytes(s.slice(0, 600));
@@ -1327,7 +1332,7 @@ const file: CommandFn = (c: Cmd) => {
     else if (n.kind === "s") text = "socket";
     else {
       try {
-        text = `${n.mode & 0o4000 ? "setuid " : ""}${n.mode & 0o2000 ? "setgid " : ""}${n.mode & 0o1000 ? "sticky " : ""}${n.size !== undefined && n.data === "" ? "data" : describeContent(c.fs.read(path))}`;
+        text = `${n.mode & 0o4000 ? "setuid, " : ""}${n.mode & 0o2000 ? "setgid, " : ""}${n.mode & 0o1000 ? "sticky, " : ""}${n.size !== undefined && n.data === "" ? "data" : describeContent(c.fs.read(path))}`;
       } catch (e) {
         text = `cannot open \`${path}' (${c.why(e)})`
           .replace(/^cannot open/, "regular file, no read permission")
