@@ -354,7 +354,9 @@ p {
               },
               {
                 name: "Não usa adjetivo de gosto",
-                mustNot: ["(bonit|limp[oa]|elegant|modern|feio|legal|lind[oa]|minimalist)"],
+                mustNot: [
+                  "(?<![a-zà-ú])(bonit|elegant|modern|minimalist|(limp[oa]|fei[oa]|lind[oa]|legal)s?(?![a-zà-ú]))",
+                ],
                 fix: "Troque o adjetivo pela decisão que causou essa impressão.",
               },
             ],
