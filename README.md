@@ -88,6 +88,8 @@ todos os roadmaps, com o atual primeiro, inclusive digitando sem acento.
 
 - **Aula:** abra um tópico pelo mapa. Exercício resolvido fica salvo, e o rascunho do código também, mas o
   rascunho não entra na exportação.
+- **Trilhas:** as fases ficam lado a lado e cada trilha é um fio. Escolha uma trilha para acender o fio, ou um
+  tópico para ver o que vem antes e o que ele libera. No teclado, as setas andam entre os tópicos.
 - **Progresso:** marque os subtópicos e o status de cada tópico (a fazer, em andamento, concluído) e escreva
   anotações. Tudo fica salvo **só neste navegador, neste endereço**, no `localStorage`. Não há conta nem
   envio de dados. Aba anônima, outro navegador ou outro endereço começam do zero. Se o navegador bloquear
