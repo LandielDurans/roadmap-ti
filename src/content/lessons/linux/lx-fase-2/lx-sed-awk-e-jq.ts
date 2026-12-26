@@ -200,7 +200,7 @@ export const lesson: Lesson = {
         },
         {
           k: "texto",
-          text: 'E com trinta arquivos? O mesmo ensaio, em todos, dentro de um laço: `for f in *.conf; do sed \'…\' "$f" | diff -u "$f" -; done`. O `-u` escreve o nome do arquivo em cima de cada mudança, e o arquivo que não muda não aparece. Leu a lista inteira? Então grave em todos.',
+          text: 'E com trinta arquivos? O mesmo ensaio, em todos, dentro de um laço: `for f in *.conf; do sed \'…\' "$f" | diff -u "$f" -; done`. O `for` repete a linha para cada arquivo, e `$f` é o nome da vez. O `-u` escreve o nome do arquivo em cima de cada mudança, e o arquivo que não muda não aparece. Leu a lista inteira? Então grave em todos.',
         },
         {
           k: "texto",
@@ -822,7 +822,7 @@ diff {{8}} conf/loja.conf.bak conf/loja.conf`,
   },
   recap: [
     "`sed` sem `-i` só mostra. Compare com `diff arquivo -`, e só então grave com `-i.bak`.",
-    "Um endereço antes do `s` escolhe as linhas; uma cerca depois do valor impede `10.0.0.5` de casar com `10.0.0.50`.",
+    "Um endereço antes do `s` escolhe as linhas; uma cerca dos dois lados impede `10.0.0.5` de casar com `10.0.0.50` e `110.0.0.5`.",
     "No `awk`, condição e ação formam pares, `END` fecha a conta e `n[$3]++` agrupa. Programa entre aspas simples.",
     "`91%` é texto: some zero antes de comparar.",
     "`jq -r` tira aspas, `select` filtra, `@tsv` vira tabela, e `-e` acusa a chave que não existe.",

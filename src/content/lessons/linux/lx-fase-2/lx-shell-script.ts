@@ -315,7 +315,7 @@ export const lesson: Lesson = {
         },
         {
           k: "texto",
-          text: "E há comandos com mais de duas respostas. O `grep` devolve 0 quando acha, 1 quando não acha e 2 quando não conseguiu ler. O `if` junta o 1 e o 2, e um log que sumiu passa por log limpo. Quando a diferença importa, guarde o número na linha seguinte, com `resposta=$?`, antes que outro comando o troque, e depois compare.",
+          text: 'E há comandos com mais de duas respostas. O `grep` devolve 0 quando acha, 1 quando não acha e 2 quando não conseguiu ler. O `if` junta o 1 e o 2, e um log que sumiu passa por log limpo. Quando a diferença importa, guarde o número na linha seguinte, com `resposta=$?`, antes que outro comando o troque, e depois compare: `if [[ $resposta -eq 1 ]]; then`. Nome de arquivo também engana o `grep`: `--` diz que as opções acabaram, e com `grep -q -- ERRO "$1"` um arquivo chamado `-x.log` é lido como arquivo.',
         },
         {
           k: "exercicio",

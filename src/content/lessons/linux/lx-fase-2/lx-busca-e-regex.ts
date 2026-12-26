@@ -356,7 +356,7 @@ export const lesson: Lesson = {
               {
                 name: "Casa com os horários de 08:00 a 17:59, em qualquer lugar da linha",
                 check:
-                  "r=/home/ana/horario.regex; [ -s $r ] && [ \"$(printf '10/03 08:00 a\\n10/03 08:59 a\\n09:41 b\\n10/03 10:05 c\\n10/03 12:30 c\\n13:00\\n10/03 15:09 d\\nsaida 16:45\\n10/03 17:59 e\\nchegou as 10:05, saiu\\n(14:00) cafe\\nfim=17:30;\\n' | grep -cEf $r)\" = 12 ]",
+                  "r=/home/ana/horario.regex; [ -s $r ] && [ \"$(printf '10/03 08:00 a\\n10/03 08:59 a\\n09:41 b\\n10/03 10:05 c\\n10/03 12:30 c\\n13:00\\n10/03 15:09 d\\nsaida 16:45\\n10/03 17:59 e\\nchegou as 10:05, saiu\\n(14:00) cafe\\n(saiu 17:30)\\n' | grep -cEf $r)\" = 12 ]",
                 hint: "A hora tem duas formas: `08` ou `09`, e de `10` a `17`. O horário também pode estar no começo ou no fim da linha, ou colado em vírgula e parêntese: a cerca diz o que não pode encostar, e não o que precisa haver.",
               },
               {
