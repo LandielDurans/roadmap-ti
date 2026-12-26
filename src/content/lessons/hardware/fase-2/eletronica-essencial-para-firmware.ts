@@ -281,7 +281,7 @@ export const lesson: Lesson = {
               "Um solenoide de 24 V e 48 Ω vai do `+24V` ao `DRENO` de um AO3400A, que aguenta 30 V. Preencha a ficha de projeto do diodo de retorno. Na gaveta há três:\n- 1N4148: 100 V de tensão reversa e 300 mA contínuos.\n- 1N5817: 20 V de tensão reversa e 1 A.\n- 1N4007: 1000 V de tensão reversa e 1 A.\nPara a última linha, conte 1 V de queda no diodo conduzindo. Nas ligações, use os nomes `+24V`, `DRENO` e `GND`.",
             lang: "texto",
             template:
-              "corrente que o diodo\nassume no corte, em mA: {{1}}\n\ntensao reversa nele com o\ntransistor ligado, em V: {{2}}\n\npeca escolhida: {{3}}\nanodo em:       {{4}}\ncatodo em:      {{5}}\n\ntensao no DRENO logo\napos o corte, em V: {{6}}",
+              "corrente que o diodo\nassume no corte, em mA:\n{{1}}\n\ntensao reversa nele com o\ntransistor ligado, em V:\n{{2}}\n\npeca escolhida:\n{{3}}\n\nanodo em:\n{{4}}\n\ncatodo em:\n{{5}}\n\ntensao no DRENO logo\napos o corte, em V:\n{{6}}",
             blanks: [
               { accept: ["500", "500 mA", "500mA", "0,5 A", "0.5 A"], ignoreCase: true },
               { accept: ["24", "24 V", "24V"], ignoreCase: true },
