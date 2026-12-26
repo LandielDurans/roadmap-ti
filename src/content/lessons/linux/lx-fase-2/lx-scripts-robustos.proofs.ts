@@ -219,6 +219,20 @@ export const proofs: LessonProofs = {
         ),
       },
       {
+        why: "o rascunho foi para a sua casa, e a interrupção o deixa lá",
+        answer: script(
+          "relatorio.sh",
+          '#!/bin/bash\ntmp="$2.parte.$$"\nif ! sort "$1" > "$tmp"; then rm -f "$tmp"; exit 1; fi\nsleep 3\nuniq -c "$tmp" > "$2"\nrm -f "$tmp"',
+        ),
+      },
+      {
+        why: "sem a entrada, o script de hoje falha, e este termina com 0",
+        answer: script(
+          "relatorio.sh",
+          '#!/bin/bash\ntmp=$(mktemp)\ntrap \'rm -f "$tmp"\' EXIT\nsort "$1" > "$tmp"\nsleep 3\nuniq -c "$tmp" > "$2"',
+        ),
+      },
+      {
         why: "tirou a consulta para não ter o que interromper",
         answer: script(
           "relatorio.sh",
@@ -398,6 +412,18 @@ export const proofs: LessonProofs = {
       {
         why: "o registro não traz os bytes",
         answer: faxina("bytes=%d", "total=%d"),
+      },
+      {
+        why: "cada execução apaga o registro da anterior",
+        answer: faxina('>> "$HOME/faxina.log"', '> "$HOME/faxina.log"'),
+      },
+      {
+        why: "conta minutos em vez de dias completos, e leva quem tem 30 dias e meio",
+        answer: faxina('-mtime "+$2"', '-mmin "+$(($2 * 1440))"'),
+      },
+      {
+        why: "`pwd` sem `-P` não resolve o link que aponta para a sua casa",
+        answer: faxina("pwd -P", "pwd"),
       },
       {
         why: "só as pastas de cima: os velhos das subpastas ficam",

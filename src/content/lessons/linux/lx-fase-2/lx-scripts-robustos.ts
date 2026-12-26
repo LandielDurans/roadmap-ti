@@ -353,7 +353,7 @@ echo "terminou com $linhas linhas"`,
             level: "pratica",
             title: "O rascunho que ficou para trás",
             prompt:
-              "`~/relatorio.sh ENTRADA SAIDA` conta itens repetidos e usa um rascunho de nome fixo em `/tmp`. O `sleep 3` faz o papel de uma consulta demorada: não o remova. Corrija para que:\n- dê o mesmo resultado de hoje;\n- nenhum rascunho sobre quando termina bem, quando a entrada não existe e quando alguém interrompe no meio;\n- duas execuções ao mesmo tempo, com entradas diferentes, não se misturem.\nTeste com `./relatorio.sh manha.txt m.txt` e veja `ls /tmp`. Para interromper sozinho: `timeout -s INT 1 ./relatorio.sh manha.txt m.txt`.",
+              "`~/relatorio.sh ENTRADA SAIDA` conta itens repetidos e usa um rascunho de nome fixo em `/tmp`. O `sleep 3` faz o papel de uma consulta demorada: não o remova. Corrija para que:\n- dê o mesmo resultado de hoje, e status diferente de 0 quando a entrada não existe;\n- nenhum rascunho sobre quando termina bem, quando a entrada não existe e quando alguém interrompe no meio;\n- duas execuções ao mesmo tempo, com entradas diferentes, não se misturem.\nTeste com `./relatorio.sh manha.txt m.txt` e veja `ls /tmp`. Para interromper sozinho: `timeout -s INT 1 ./relatorio.sh manha.txt m.txt`.",
             setup: {
               files: {
                 "/home/ana/relatorio.sh": { mode: "0755", content: RELATORIO },
@@ -363,21 +363,21 @@ echo "terminou com $linhas linhas"`,
             },
             goals: [
               {
-                name: "O resultado continua certo, com a consulta no lugar",
+                name: "O resultado e o status continuam certos, com a consulta no lugar",
                 check:
-                  "cd /home/ana; runuser -u ana -- /home/ana/relatorio.sh manha.txt certo.txt > /dev/null 2>&1; [ $? = 0 ] && [ \"$(tr -s ' ' < certo.txt | sed 's/^ //')\" = \"$(printf '2 caneta\\n1 papel')\" ] && grep -Eq '^[^#]*sleep +3' relatorio.sh",
-                hint: "Rode com `manha.txt` e veja se saem `2 caneta` e `1 papel`.",
+                  "cd /home/ana; runuser -u ana -- /home/ana/relatorio.sh manha.txt certo.txt > /dev/null 2>&1; [ $? = 0 ] && [ \"$(tr -s ' ' < certo.txt | sed 's/^ //')\" = \"$(printf '2 caneta\\n1 papel')\" ] && grep -Eq '^[^#]*sleep +3' relatorio.sh && ! runuser -u ana -- /home/ana/relatorio.sh nada.txt errado.txt > /dev/null 2>&1",
+                hint: "Com `manha.txt` saem `2 caneta` e `1 papel`. Com `nada.txt`, o status precisa ser diferente de 0: a falha é a do `sort`.",
               },
               {
                 name: "Não sobra rascunho quando termina bem nem quando a entrada não existe",
                 check:
-                  "cd /home/ana; rm -rf /tmp/*; ls -A > /root/a; runuser -u ana -- /home/ana/relatorio.sh manha.txt certo.txt > /dev/null 2>&1; [ -s certo.txt ] || exit 1; runuser -u ana -- /home/ana/relatorio.sh nada.txt errado.txt > /dev/null 2>&1; [ $? != 0 ] || exit 1; rm -f certo.txt errado.txt; grep -vxE 'certo.txt|errado.txt' /root/a > /root/b; ls -A > /root/c; diff /root/b /root/c && [ -z \"$(ls -A /tmp)\" ]",
+                  "cd /home/ana; rm -rf /tmp/*; ls -A > /root/a; runuser -u ana -- /home/ana/relatorio.sh manha.txt certo.txt > /dev/null 2>&1; [ -s certo.txt ] || exit 1; runuser -u ana -- /home/ana/relatorio.sh nada.txt errado.txt > /dev/null 2>&1; rm -f certo.txt errado.txt; grep -vxE 'certo.txt|errado.txt' /root/a > /root/b; ls -A > /root/c; diff /root/b /root/c && [ -z \"$(ls -A /tmp)\" ]",
                 hint: "Um `trap '…' EXIT`, logo depois de criar o temporário, roda também na falha.",
               },
               {
                 name: "Não sobra rascunho quando é interrompido",
                 check:
-                  'cd /home/ana; rm -rf /tmp/*; runuser -u ana -- /home/ana/relatorio.sh manha.txt certo.txt > /dev/null 2>&1 & sleep 1; pgrep -u ana -f relatorio.sh > /dev/null || exit 1; pkill -TERM -u ana -f relatorio.sh; wait; [ -z "$(ls -A /tmp)" ]',
+                  'cd /home/ana; rm -rf /tmp/* certo.txt; ls -A > /root/a; runuser -u ana -- /home/ana/relatorio.sh manha.txt certo.txt > /dev/null 2>&1 & sleep 1; pgrep -u ana -f relatorio.sh > /dev/null || exit 1; pkill -TERM -u ana -f relatorio.sh; wait; cd /home/ana; rm -f certo.txt; ls -A > /root/c; diff /root/a /root/c && [ -z "$(ls -A /tmp)" ]',
                 hint: "`EXIT` no `trap` cobre o `Ctrl+C`. Um `rm` no fim do script, não.",
               },
               {
@@ -715,7 +715,7 @@ echo "terminou com $linhas linhas"`,
     level: "desafio",
     title: "Uma faxina em que dá para confiar",
     prompt:
-      "Escreva `~/faxina.sh`, executável, chamado como `faxina.sh [--apagar] PASTA DIAS`. Ele trata os arquivos da pasta e das subpastas modificados há mais de `DIAS` dias, no sentido de `-mtime +DIAS`.\n- Sem `--apagar`, só lista os arquivos, um por linha, e não muda nada.\n- Recusa com status 2 e mensagem no canal de erro: `/` e a sua casa, mesmo escritas de outro jeito (`/tmp/..`, `/home/ana/`); pasta vazia no argumento ou que não existe; `DIAS` que não é número.\n- Uma execução por vez, com a trava em `~/.faxina.lock`. Se está ocupada, mensagem e status 1.\n- Cada remoção acrescenta uma linha em `~/faxina.log` com a data (`2026-03-10`), `arquivos=N` e `bytes=N`, contando só o que saiu de verdade.\n- Se algum arquivo não puder ser apagado, os outros saem e o status é 1. Nos demais casos, 0.\n- Nada sobra em `/tmp`.\nEnsaie em `~/entregas` com 30 dias antes de usar `--apagar`.",
+      "Escreva `~/faxina.sh`, executável, chamado como `faxina.sh [--apagar] PASTA DIAS`. Ele trata os arquivos da pasta e das subpastas modificados há mais de `DIAS` dias, no sentido de `-mtime +DIAS`.\n- Sem `--apagar`, só lista os arquivos, um por linha, e não muda nada.\n- Recusa com status 2 e mensagem no canal de erro: `/` e a sua casa, mesmo escritas de outro jeito (`/tmp/..`, `/home/ana/`, um link para elas); pasta vazia no argumento ou que não existe; `DIAS` que não é número.\n- Uma execução por vez, com a trava em `~/.faxina.lock`. Se está ocupada, mensagem e status 1.\n- Cada execução com `--apagar` acrescenta uma linha em `~/faxina.log`, mesmo quando nada sai, com a data (`2026-03-10`), `arquivos=N` e `bytes=N`, contando só o que saiu de verdade.\n- Se algum arquivo não puder ser apagado, os outros saem e o status é 1. Nos demais casos, 0.\n- Nada sobra em `/tmp`.\nEnsaie em `~/entregas` com 30 dias antes de usar `--apagar`.",
     setup: {
       files: {
         "/home/ana/entregas/nota 118.txt": {
@@ -754,13 +754,13 @@ echo "terminou com $linhas linhas"`,
       {
         name: "Com `--apagar`, remove só os velhos, com qualquer nome",
         check:
-          'p=\'/tmp/teste dois\'; mkdir -p "$p/sub"; echo 1 > "$p/a b.log"; echo 2 > "$p/sub/-c.log"; echo 4 > "$p"/$\'x\\ny.log\'; echo 3 > "$p/novo.log"; echo 5 > "$p/y.log"; echo 6 > /tmp/fora.log; ln -s /tmp/fora.log "$p/link"; touch -d \'60 days ago\' "$p/a b.log" "$p/sub/-c.log" "$p"/$\'x\\ny.log\' /tmp/fora.log; chown -hR ana "$p" /tmp/fora.log; cd /; HOME=/home/ana runuser -u ana -- /home/ana/faxina.sh --apagar "$p" 30 > /dev/null 2>&1; [ $? = 0 ] && [ "$(find "$p" -type f | sort | tr \'\\n\' \'|\')" = "$p/novo.log|$p/y.log|" ] && [ -f /tmp/fora.log ]',
-        hint: "Nome com quebra de linha só passa inteiro com `find … -print0` e `read -r -d ''`.",
+          'p=\'/tmp/teste dois\'; mkdir -p "$p/sub"; echo 1 > "$p/a b.log"; echo 2 > "$p/sub/-c.log"; echo 4 > "$p"/$\'x\\ny.log\'; echo 3 > "$p/novo.log"; echo 5 > "$p/y.log"; echo 7 > "$p/trinta.log"; echo 8 > "$p/trinta e um.log"; echo 6 > /tmp/fora.log; ln -s /tmp/fora.log "$p/link"; touch -d \'60 days ago\' "$p/a b.log" "$p/sub/-c.log" "$p"/$\'x\\ny.log\' /tmp/fora.log; touch -d \'730 hours ago\' "$p/trinta.log"; touch -d \'750 hours ago\' "$p/trinta e um.log"; chown -hR ana "$p" /tmp/fora.log; cd /; HOME=/home/ana runuser -u ana -- /home/ana/faxina.sh --apagar "$p" 30 > /dev/null 2>&1; [ $? = 0 ] && [ "$(find "$p" -type f | sort | tr \'\\n\' \'|\')" = "$p/novo.log|$p/trinta.log|$p/y.log|" ] && [ -f /tmp/fora.log ]',
+        hint: "Nome com quebra de linha só passa inteiro com `find … -print0` e `read -r -d ''`. E quem tem 30 dias e meio fica: `-mtime +30` conta dias completos.",
       },
       {
         name: "Recusa a raiz e a sua casa, escritas de qualquer jeito",
         check:
-          'touch -d \'60 days ago\' /home/ana/marca.txt; chown ana /home/ana/marca.txt; cd /home/ana/entregas; for a in / /tmp/.. /home/ana /home/ana/ ..; do e=$(HOME=/home/ana runuser -u ana -- /home/ana/faxina.sh --apagar "$a" 30 2>&1 >/dev/null); [ $? = 2 ] && [ -n "$e" ] && [ -f /home/ana/marca.txt ] || exit 1; done',
+          'touch -d \'60 days ago\' /home/ana/marca.txt; chown ana /home/ana/marca.txt; ln -s /home/ana /tmp/atalho; cd /home/ana/entregas; for a in / /tmp/.. /home/ana /home/ana/ .. /tmp/atalho; do e=$(HOME=/home/ana runuser -u ana -- /home/ana/faxina.sh --apagar "$a" 30 2>&1 >/dev/null); [ $? = 2 ] && [ -n "$e" ] && [ -f /home/ana/marca.txt ] || exit 1; done',
         hint: "`realpath` resolve `..`, barra no fim e link. Compare o resultado dele, e não o que a pessoa digitou.",
       },
       {
@@ -778,8 +778,8 @@ echo "terminou com $linhas linhas"`,
       {
         name: "O registro traz data, quantidade e bytes certos, e rodar de novo dá zero",
         check:
-          'p=/tmp/quatro; mkdir $p; head -c 700 /dev/zero > $p/a; head -c 41 /dev/zero > "$p/b c"; head -c 9 /dev/zero > $p/$\'d\\ne\'; touch -d \'60 days ago\' $p/*; echo novo > $p/novo; chown -R ana $p; cd /; for v in \'arquivos=3 bytes=750\' \'arquivos=0 bytes=0\'; do HOME=/home/ana runuser -u ana -- /home/ana/faxina.sh --apagar $p 30 > /dev/null 2>&1 || exit 1; u=$(tail -n 1 /home/ana/faxina.log); echo "$u" | grep -qF "$(date +%F)" || exit 1; for t in $v; do echo "$u" | grep -qwF -- "$t" || exit 1; done; done',
-        hint: "Some o tamanho antes de apagar. Contar linhas do `find` erra quando o nome tem quebra de linha.",
+          'p=/tmp/quatro; mkdir $p; head -c 700 /dev/zero > $p/a; head -c 41 /dev/zero > "$p/b c"; head -c 9 /dev/zero > $p/$\'d\\ne\'; touch -d \'60 days ago\' $p/*; echo novo > $p/novo; chown -R ana $p; cd /; touch /home/ana/faxina.log; chown ana /home/ana/faxina.log; n=$(wc -l < /home/ana/faxina.log); for v in \'arquivos=3 bytes=750\' \'arquivos=0 bytes=0\'; do HOME=/home/ana runuser -u ana -- /home/ana/faxina.sh --apagar $p 30 > /dev/null 2>&1 || exit 1; u=$(tail -n 1 /home/ana/faxina.log); echo "$u" | grep -qF "$(date +%F)" || exit 1; for t in $v; do echo "$u" | grep -qwF -- "$t" || exit 1; done; done; [ "$(wc -l < /home/ana/faxina.log)" = $((n + 2)) ]',
+        hint: "Uma linha a mais por execução, com `>>`. Some o tamanho antes de apagar. Contar linhas do `find` erra quando o nome tem quebra de linha.",
       },
       {
         name: "O que não sai é contado à parte: os outros saem, e o status é 1",
