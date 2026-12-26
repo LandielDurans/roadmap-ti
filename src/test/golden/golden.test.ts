@@ -30,7 +30,9 @@ import {
 
 const FILE = path.join(import.meta.dirname, "trava.json");
 /** O site conhece todas as áreas pelo índice; o conteúdo inteiro só existe no build e nos testes. */
-const INDEX = unpackSiteIndex(JSON.parse(JSON.stringify(packSiteIndex(CONTENT, 0))));
+const INDEX = unpackSiteIndex(
+  JSON.parse(JSON.stringify(packSiteIndex(CONTENT, { allowedDomains: 0, searchFiles: {} }))),
+);
 const capture = (site: SiteContent | SiteIndex) => ({
   rotas: routes(site),
   validar: validation(site),

@@ -6,6 +6,7 @@ import { ProgressProvider } from "@/application/progress/ProgressProvider";
 import { CONTENT } from "@/content";
 import type { CircuitExercise, RegisterExercise, SignalExercise } from "@/domain/lesson";
 import { createMemoryStorage, createSafeStorage } from "@/infrastructure/storage/safeStorage";
+import { SITE } from "@/test/site";
 import CircuitLab from "../CircuitLab";
 import { ExerciseCard } from "../ExerciseCard";
 import RegisterLab from "../RegisterLab";
@@ -197,7 +198,7 @@ describe("moldura", () => {
   it("no cartão real: solução só depois de mexer, enunciado uma vez, explicação ao resolver", async () => {
     render(
       <ProgressProvider
-        content={CONTENT}
+        content={SITE}
         storageFactory={() => createSafeStorage(createMemoryStorage)}
       >
         <ExerciseCard

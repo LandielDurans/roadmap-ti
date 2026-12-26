@@ -3,28 +3,47 @@
 // com a área no rótulo e a área ativa primeiro.
 import { useId, useMemo, useRef, useState } from "react";
 import { normalize } from "@/application/search/normalize";
+import { readyTexts } from "@/application/search/searchPack";
+import { useSearchTexts } from "@/application/search/useSearchTexts";
 import { Icon } from "@/components/ui/icons";
-import type { SiteContent } from "@/domain/content";
 import type { AreaId } from "@/domain/ids";
-import { createSiteSearch } from "./siteSearch";
+import type { SiteIndex } from "@/domain/site-index";
+import { createSiteSearch, type SiteSearchResult } from "./siteSearch";
+
+const keyOf = (r: SiteSearchResult) => `${r.kind}-${r.id}`;
 
 export function GlobalSearch({
   site,
   area,
   onNavigate,
 }: {
-  site: SiteContent;
+  site: SiteIndex;
   /** Área ativa: os resultados dela vêm primeiro. */
   area: AreaId | null;
   onNavigate: (href: string) => void;
 }) {
-  const searchSite = useMemo(() => createSiteSearch(site), [site]);
   const [query, setQuery] = useState("");
   const [open, setOpen] = useState(false);
-  const [active, setActive] = useState(0);
+  /** Item destacado pelas setas ou pelo ponteiro. Pelo id: a lista cresce quando um texto chega. */
+  const [picked, setPicked] = useState<string | null>(null);
   const listId = useId();
   const inputRef = useRef<HTMLInputElement>(null);
-  const results = useMemo(() => searchSite(query, area), [searchSite, query, area]);
+  const searchSite = useMemo(() => createSiteSearch(site), [site]);
+  const texts = useSearchTexts(site, query !== "");
+  // biome-ignore lint/correctness/useExhaustiveDependencies: `version` muda quando chega o texto de uma área
+  const results = useMemo(
+    () => searchSite(query, area, readyTexts),
+    [searchSite, query, area, texts.version],
+  );
+  const active = Math.max(
+    0,
+    results.findIndex((r) => keyOf(r) === picked),
+  );
+  const move = (step: 1 | -1) => {
+    const next = results[(active + step + results.length) % results.length];
+    if (next) setPicked(keyOf(next));
+  };
+  const shortOf = (id: AreaId) => site.areas.find((a) => a.area.id === id)?.area.short;
   const show = open && normalize(query).length >= 2;
 
   const go = (href: string) => {
@@ -54,7 +73,7 @@ export function GlobalSearch({
         value={query}
         onChange={(e) => {
           setQuery(e.target.value);
-          setActive(0);
+          setPicked(null);
           setOpen(true);
         }}
         onFocus={() => setOpen(true)}
@@ -63,10 +82,10 @@ export function GlobalSearch({
           if (e.key === "ArrowDown") {
             e.preventDefault();
             setOpen(true);
-            setActive((a) => (results.length ? (a + 1) % results.length : 0));
+            move(1);
           } else if (e.key === "ArrowUp") {
             e.preventDefault();
-            setActive((a) => (results.length ? (a - 1 + results.length) % results.length : 0));
+            move(-1);
           } else if (e.key === "Enter") {
             const r = results[active];
             if (show && r) {
@@ -89,14 +108,14 @@ export function GlobalSearch({
           {results.map((r, i) => (
             // biome-ignore lint/a11y/useKeyWithClickEvents: teclado tratado no combobox (aria-activedescendant)
             <div
-              key={`${r.kind}-${r.id}`}
+              key={keyOf(r)}
               id={`${listId}-opt-${i}`}
               role="option"
               tabIndex={-1}
               aria-selected={i === active}
               className="search-option"
               onMouseDown={(e) => e.preventDefault()}
-              onMouseEnter={() => setActive(i)}
+              onMouseEnter={() => setPicked(keyOf(r))}
               onClick={() => go(r.href)}
             >
               <span className="min-w-0 truncate" title={r.title}>
@@ -106,10 +125,27 @@ export function GlobalSearch({
             </div>
           ))}
         </div>
-        {results.length === 0 ? (
+        {texts.waiting.length > 0 ? (
+          <p className="px-3 py-3 text-sm text-text-muted">Procurando também no texto…</p>
+        ) : results.length === 0 ? (
           <p className="px-3 py-3 text-sm text-text-muted">
             Nada encontrado. Tente outro termo (a busca ignora acentos).
           </p>
+        ) : null}
+        {texts.failed.length > 0 ? (
+          <div className="grid justify-items-start gap-2 px-3 py-3 text-sm text-text-muted">
+            <p>
+              Busca só por título em: {texts.failed.map(shortOf).join(", ")}. O texto não chegou.
+            </p>
+            <button
+              type="button"
+              className="btn"
+              onMouseDown={(e) => e.preventDefault()}
+              onClick={texts.retry}
+            >
+              Tentar de novo
+            </button>
+          </div>
         ) : null}
       </div>
       <p className="sr-only" aria-live="polite">

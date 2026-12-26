@@ -4,7 +4,7 @@ import { CONTENT } from "@/content";
 import type { ContentBundle } from "@/domain/content";
 import { createDefaultState } from "@/domain/state";
 import { normalize } from "./normalize";
-import { buildSearchIndex, search } from "./searchIndex";
+import { buildSearchIndex, search as find, searchTexts } from "./searchIndex";
 
 const t = (id: string, title: string, extra: Partial<Record<string, unknown>> = {}) => ({
   id,
@@ -44,13 +44,18 @@ const content = {
   questions: [],
 } as unknown as ContentBundle;
 
+/** Índice com o texto já disponível. */
+const withTexts = (c: ContentBundle) => ({ index: buildSearchIndex(c), texts: searchTexts(c) });
+const search = ({ index, texts }: ReturnType<typeof withTexts>, query: string) =>
+  find(index, query, (e) => texts[e.at]);
+
 describe("busca", () => {
   it("normalize remove acentos e caixa", () => {
     expect(normalize("  Eletrônica   ANALÓGICA ")).toBe("eletronica analogica");
   });
 
   it("pontua título exato acima de prefixo e corpo", () => {
-    const idx = buildSearchIndex(content);
+    const idx = withTexts(content);
     expect(search(idx, "uart")[0]).toMatchObject({ kind: "termo", href: "#termo-uart" });
     expect(search(idx, "eletronica")[0]?.id).toBe("eletronica");
     expect(search(idx, "mascaras").map((r) => r.id)).toEqual(["ponteiros", "eletronica"]);
@@ -75,7 +80,7 @@ describe("busca", () => {
 
 describe("busca no conteúdo real", () => {
   it("<stdint.h> e termos sem acento são encontrados", () => {
-    const idx = buildSearchIndex(CONTENT);
+    const idx = withTexts(CONTENT);
     expect(search(idx, "stdint.h").map((r) => r.id)).toContain("c-para-embarcados");
     expect(search(idx, "eletronica").length).toBeGreaterThan(0);
     expect(search(idx, "i2c")[0]?.kind).toBe("termo");

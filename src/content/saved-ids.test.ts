@@ -48,6 +48,8 @@ const missing = (a: Saved, b: Saved) =>
 if (process.env.FREEZE_IDS === "1")
   for (const area of AREA_IDS.filter((id) => AREA_CONTENTS[id])) {
     const old = read(area);
+    // Lista em dia não é regravada: uma branch de área só mexe na lista dela.
+    if (missing(currentOf(area), old).length === 0) continue;
     const union = Object.fromEntries(
       Object.entries(currentOf(area)).map(([kind, ids]) => [
         kind,

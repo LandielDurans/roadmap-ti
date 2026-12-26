@@ -68,5 +68,47 @@
         "organizeImports": "on"
       }
     }
-  }
+  },
+  "overrides": [
+    {
+      "includes": [
+        "src/components/**",
+        "src/application/**",
+        "src/infrastructure/**",
+        "src/engines/**",
+        "!**/*.test.ts",
+        "!**/*.test.tsx"
+      ],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "paths": {
+                  "next/link": "Rota única + hash: ver ADR 0006.",
+                  "next/image": "Rota única + hash: ver ADR 0006.",
+                  "next/dynamic": "Rota única + hash: ver ADR 0006.",
+                  "next/script": "Rota única + hash: ver ADR 0006.",
+                  "next/navigation": "Rota única + hash: ver ADR 0006.",
+                  "@/content": "Poria o texto das áreas na primeira carga: use useSite(), useContent() ou src/application/content (docs/pipeline/18)."
+                },
+                "patterns": [
+                  {
+                    "group": [
+                      "@/content/**",
+                      "!@/content/meta",
+                      "!@/content/lessons",
+                      "!@/content/areas/loaders"
+                    ],
+                    "message": "Poria o texto das áreas na primeira carga: use useSite(), useContent() ou src/application/content (docs/pipeline/18)."
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
 }

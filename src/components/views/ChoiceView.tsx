@@ -13,10 +13,10 @@ import { Icon } from "@/components/ui/icons";
 import { ProgressBar } from "@/components/ui/Progress";
 import { plain, RichText } from "@/components/ui/RichText";
 import { CONTENT_REVISION_LABEL } from "@/content/meta";
-import type { AreaContent } from "@/domain/content";
+import type { AreaIndex } from "@/domain/site-index";
 import { formatHours } from "./shared";
 
-function AreaCard({ content }: { content: AreaContent }) {
+function AreaCard({ content }: { content: AreaIndex }) {
   const { app, hydrated } = useProgress();
   const { area } = content;
   const prog = overallProgress(content, app);

@@ -79,6 +79,11 @@ for (const { area, topics } of AREAS) {
   if (size > AREA_MAX) problems.push(`${area.id}: ${size} bytes, acima de ${AREA_MAX}`);
 }
 
+// ---------- texto da busca: só informa, desce quando a pessoa digita ----------
+const packs = fs.readdirSync(path.join(out, "busca"));
+const packed = packs.reduce((n, f) => n + gzip(fs.readFileSync(path.join(out, "busca", f))), 0);
+console.log(`${kb(packed)}  texto da busca (${packs.length} arquivos)`);
+
 for (const p of problems) console.error(`  ✗ ${p}`);
 console.log(problems.length ? `verify:size: ${problems.length} falha(s)` : "verify:size: OK");
 process.exit(problems.length ? 1 : 0);

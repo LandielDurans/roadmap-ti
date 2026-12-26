@@ -16,7 +16,7 @@ import {
   projectsProgress,
 } from "@/application/progress/selectors";
 import { areaHref, formatRoute, parseHash, routeLookup } from "@/application/routing/hashRoute";
-import { createSiteSearch } from "@/components/layout/siteSearch";
+import { type AreaTexts, createSiteSearch } from "@/components/layout/siteSearch";
 import type { AreaContent, ContentBundle, SiteContent } from "@/domain/content";
 import { AREA_VIEW_IDS } from "@/domain/content";
 import type { AreaId } from "@/domain/ids";
@@ -337,15 +337,15 @@ const KINDS = [
   ...["checklist", "courses"],
 ] as (keyof ContentBundle & keyof AreaContent)[];
 
-type Search = ReturnType<typeof createSiteSearch>;
-/** 280 consultas: 40 palavras em cada área e fora delas. */
-export function searches(search: Search) {
+/** 280 consultas: 40 palavras em cada área e fora delas. Só nas áreas gravadas: as novas não entram. */
+export function searches(site: Pick<SiteIndex, "areas">, texts: AreaTexts) {
+  const search = createSiteSearch({ areas: site.areas.filter((a) => a.area.id in GOLDEN) });
   return Object.fromEntries(
     QUERIES.map((q) => [
       q,
       [null, ...GOLDEN_AREAS.map((a) => a.id)]
         .map((area) => {
-          const found = search(q, area).map((r) => `${r.kind}:${r.id}`);
+          const found = search(q, area, texts).map((r) => `${r.kind}:${r.id}`);
           return `${found.length}:${digest(found).slice(0, 8)}`;
         })
         .join(" "),
@@ -365,6 +365,5 @@ export function migration(site: SiteContent) {
         digest(planToText(buildWeeklyPlan(a, B, PLAN), a, a.area.label)),
       ]),
     ),
-    busca: searches(createSiteSearch(site)),
   };
 }
