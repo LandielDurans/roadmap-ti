@@ -1,10 +1,9 @@
 // E2E do conteúdo sob demanda (ADR 0013): cada área e o texto da busca chegam quando são precisos,
 // também por `file://` e no pacote do Claude; sem rede, a tela diz e a segunda tentativa funciona.
-import fs from "node:fs";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
 import { expect, type Page, test } from "@playwright/test";
-import { AREA_CATALOG } from "../src/domain/areas";
+import { PUBLISHED, RESERVED } from "./published";
 
 const BASE = "/x/y/";
 const CLAUDE = "http://127.0.0.1:3212/pagina/claude/";
@@ -14,11 +13,6 @@ const JS = /\.js(\?|$)/;
 const SEARCH_FILE = /\/busca\/[a-z]+\.[0-9a-f]+\.js$/;
 /** Está no texto das áreas e em nenhum título: só o arquivo da busca a encontra. */
 const ONLY_IN_TEXT = "raramente";
-/** Só área publicada tem lista de ids gravados. Derivado: área nova não mexe neste arquivo. */
-const published = (id: string) =>
-  fs.existsSync(path.resolve(__dirname, `../src/content/areas/${id}/saved-ids.json`));
-const PUBLISHED = AREA_CATALOG.map((a) => a.id).filter(published);
-const RESERVED = AREA_CATALOG.map((a) => a.id).filter((id) => !published(id));
 
 async function hydrated(page: Page) {
   await expect(page.locator("html[data-hydrated='true']")).toHaveCount(1);

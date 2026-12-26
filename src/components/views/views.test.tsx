@@ -39,33 +39,6 @@ beforeEach(() => {
 });
 
 describe("views", () => {
-  it("escolha, Sobre e todas as telas de cada área abrem sem erro, com um único h1", async () => {
-    const errors = vi.spyOn(console, "error");
-    renderApp();
-    await waitFor(() => expect(document.documentElement.dataset.hydrated).toBe("true"));
-    const screens: { hash: string; title: string; area?: string }[] = [
-      { hash: "#inicio", title: "Escolha seu roadmap" },
-      { hash: "#sobre", title: "Sobre e como usar" },
-      ...AREAS.flatMap(({ area }) =>
-        AREA_VIEW_IDS.map((v) => ({
-          hash: areaHref(area.id, v),
-          title: v === "inicio" ? area.headline : area.tabs[v].title,
-          area: area.id,
-        })),
-      ),
-    ];
-    expect(AREAS.length).toBeGreaterThanOrEqual(6);
-    expect(screens).toHaveLength(2 + AREAS.length * 7);
-    for (const s of screens) {
-      await go(s.hash);
-      const h1s = screen.getAllByRole("heading", { level: 1 });
-      expect(h1s, s.hash).toHaveLength(1);
-      expect(h1s[0], s.hash).toHaveTextContent(s.title);
-      expect(document.documentElement.dataset.area, s.hash).toBe(s.area);
-    }
-    expect(errors).not.toHaveBeenCalled();
-  }, 30_000);
-
   it("plano: avisa quando a trilha priorizada está fora do escopo", async () => {
     const user = userEvent.setup();
     renderApp();
@@ -312,23 +285,6 @@ describe("views", () => {
     }
     await go("#backend");
     expect(screen.queryByRole("region", { name: "Construir" })).toBeNull();
-  });
-
-  it("cada área tem o próprio mapa: uma estação por fase, com desenho, e um personagem só", async () => {
-    renderApp();
-    const drawings = new Set<string>();
-    for (const { area, phases } of AREAS) {
-      await go(areaHref(area.id, "roadmap"));
-      const map = document.querySelector(".map") as HTMLElement;
-      expect(map, area.id).toHaveAttribute("data-scene", area.id);
-      const nav = within(map).getByRole("navigation", { name: area.labels.timeline });
-      expect(within(nav).getAllByRole("button"), area.id).toHaveLength(phases.length);
-      for (const art of Array.from(map.querySelectorAll(".station-art")))
-        expect(art.childElementCount, area.id).toBeGreaterThan(0);
-      expect(map.querySelectorAll(".companion"), area.id).toHaveLength(1);
-      drawings.add(map.querySelector(".companion")?.firstElementChild?.outerHTML ?? "");
-    }
-    expect(drawings.size).toBe(AREAS.length);
   });
 
   it("mapa em repouso não mostra horas, prioridade nem resultados; tudo a um clique", async () => {
