@@ -21,7 +21,7 @@ import {
 } from "@/engines/web/downloads";
 import CodeEditor, { type EditorHandle, type EditorMark } from "./editor/CodeEditor";
 import { PinScope } from "./editor/PinScope";
-import { Console, DataTable, ErrorBlock, scoreText, TestList } from "./editor/Results";
+import { Console, DataTable, ErrorBlock, scoreText, TestList, Warnings } from "./editor/Results";
 import { RunBar } from "./editor/RunBar";
 import { SchemaPanel } from "./editor/SchemaPanel";
 import { useDraftSaver } from "./editor/useDraftSaver";
@@ -258,6 +258,9 @@ export default function CodeLab({
             outcomes={outcome?.action === "verificar" ? outcome.result.tests : []}
           />
         </section>
+        {result?.warnings && result.warnings.length > 0 ? (
+          <Warnings items={result.warnings} onGoTo={goTo} />
+        ) : null}
         {result?.pins && result.pins.length > 0 ? (
           <PinScope key={outcome?.id} pins={result.pins} board={e.board} />
         ) : null}
