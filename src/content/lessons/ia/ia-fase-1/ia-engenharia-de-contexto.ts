@@ -3,12 +3,12 @@ import type { Lesson } from "@/domain/lesson";
 export const lesson: Lesson = {
   topicId: "ia-engenharia-de-contexto",
   opening:
-    "Mensagem 40 da mesma conversa. De manhã a IA montou o seu plano de estudos a partir do edital do concurso. À tarde saiu uma retificação: a prova passou de 12 para 26 de abril. Você avisou, ela agradeceu e refez o plano. Duas mensagens depois, o cronograma volta a terminar no dia 12. Você corrige de novo, e ele volta de novo.",
-  goal: "No fim você sabe dizer o que está ocupando a janela de uma conversa, escolhe o que fica, escreve uma passagem de bastão confiável e programa um montador de contexto que respeita um limite.",
+    "Você digita doze palavras: `a prova mudou para o dia 26, refaça o cronograma até lá`. Antes de chegar nelas, o modelo lê o edital inteiro do concurso, que fala em dia 12, os dois cronogramas que terminam no dia 12 e as 40 mensagens em que vocês discutiram isso. Quantas vezes ele encontrou cada data?",
+  goal: "No fim você calcula o que ocupa a janela de uma conversa, escolhe o que entra nela e escreve uma passagem de bastão confiável.",
   chapters: [
     {
-      id: "a-mesa-de-trabalho",
-      title: "A mesa de trabalho",
+      id: "o-que-ele-le-antes",
+      title: "O que ele lê antes de você",
       covers: [
         "ia-engenharia-de-contexto--o-que-ocupa-a-janela",
         "ia-engenharia-de-contexto--degradacao",
@@ -16,11 +16,11 @@ export const lesson: Lesson = {
       blocks: [
         {
           k: "texto",
-          text: "O modelo não guarda a conversa em algum canto da memória. A cada mensagem sua, ele recebe tudo de novo, do começo, e escreve a partir daquilo. Esse conjunto é a janela de contexto: uma mesa de trabalho com tudo o que ele enxerga naquele momento. Na sua mesa, `12 de abril` aparece no edital, no primeiro plano, no segundo e nos cronogramas errados. `26 de abril` aparece em duas mensagens.",
+          text: "O modelo não guarda a conversa em algum canto da memória. A cada mensagem sua, ele recebe tudo de novo, do começo, e escreve a partir daquilo. Pense numa mesa de trabalho: só existe para ele o que está em cima dela. O nome técnico é janela de contexto. Na sua, `12 de abril` aparece no edital, nos dois cronogramas e em boa parte das mensagens. `26 de abril` aparece em duas. Você corrige, ele agradece, e daí a pouco o cronograma volta a terminar no dia 12.",
         },
         {
           k: "diagrama",
-          caption: "O que divide a mesa numa conversa com arquivos",
+          caption: "O que divide a janela numa conversa com arquivos",
           diagram: {
             type: "camadas",
             layers: [
@@ -52,33 +52,33 @@ export const lesson: Lesson = {
             tolerance: 0,
             unit: "tokens",
             hints: [
-              "Some tudo o que está na mesa: instruções, edital, os dez pares antigos e a pergunta nova.",
+              "Some tudo o que está na janela: instruções, edital, os dez pares antigos e a pergunta nova.",
               "1.000 mais 30.000 mais 10 vezes 600 mais 100.",
             ],
             explain:
-              "A sua pergunta é menos de 1% do que chega. O edital ocupa quatro quintos da mesa em todas as mensagens, mesmo quando a dúvida é sobre outra coisa. Quando a mesa enche, alguns aplicativos resumem ou descartam o começo da conversa, e quem escolhe o que some não é você.",
+              "A sua pergunta é menos de 1% do que chega. O edital ocupa quatro quintos da janela em todas as mensagens, mesmo quando a dúvida é sobre outra coisa. Quando ela enche, alguns aplicativos resumem ou descartam o começo da conversa, e quem escolhe o que some não é você.",
           },
         },
         {
           k: "texto",
-          text: "Dá para olhar a mesa. No Claude Code, o comando `/context` mostra quanto cada parte ocupa. Num aplicativo de chat, faça a lista de memória: que arquivos anexei, quantas idas e vindas já houve, que ferramentas estão ligadas. Se você se espantar com a lista, o modelo também está lendo tudo aquilo.",
+          text: "Dá para olhar o que está lá. No Claude Code, o comando `/context` mostra quanto cada parte ocupa. Num aplicativo de chat, faça a lista de memória: que arquivos anexei, quantas idas e vindas já houve, que ferramentas estão ligadas. Se você se espantar com a lista, o modelo também está lendo tudo aquilo.",
         },
         {
           k: "texto",
-          text: "Mesa cheia trabalha pior, e isso começa muito antes do limite. Conforme o contexto cresce, cai a precisão para achar e usar uma informação que está ali. A Anthropic chama o efeito de context rot, o apodrecimento do contexto. Ele aparece em todos os modelos, em uns mais que em outros, e vem aos poucos, sem mensagem de erro. O lugar também influencia: num estudo com modelos de 2023, a informação do começo e do fim era bem usada, e a do meio se perdia.",
+          text: "Encher a janela piora a resposta, e isso começa antes do limite. Conforme o contexto cresce, cai a precisão para achar e usar uma informação que está ali. A Anthropic chama o efeito de context rot, em português algo como deterioração do contexto. Ele aparece em todos os modelos, em uns mais que em outros, e vem aos poucos, sem mensagem de erro. O lugar também influencia: num estudo com modelos de 2023, a informação do começo e do fim era bem usada, e a do meio se perdia.",
         },
         {
           k: "pense",
           question:
             "A sua conversa usa 37 mil tokens, e o modelo aceita centenas de milhares. Dá para descartar o contexto como causa do cronograma errado?",
           answer:
-            "Não. Falta de espaço é só um dos problemas. O seu é outro: a mesa tem duas datas para a mesma prova, e a errada aparece mais vezes. Uma janela maior guardaria a contradição com mais conforto.",
+            "Não. Falta de espaço é só um dos problemas. O seu é outro: há duas datas para a mesma prova, e a errada aparece mais vezes. Uma janela maior receberia as mesmas duas datas.",
         },
       ],
     },
     {
-      id: "o-que-sobe-para-a-mesa",
-      title: "O que sobe para a mesa",
+      id: "o-que-entra-na-janela",
+      title: "O que entra na janela",
       covers: [
         "ia-engenharia-de-contexto--sinal-e-ruido",
         "ia-engenharia-de-contexto--organizacao",
@@ -90,7 +90,7 @@ export const lesson: Lesson = {
         },
         {
           k: "texto",
-          text: "A meta é o menor conjunto que resolve a tarefa. Menor não quer dizer curto. Se a decisão depende de 40 páginas, são 40. Mas o log de 4.000 linhas em que o erro ocupa uma vira vinte linhas ao redor dele. Isso é tão comum que vale ter uma função.",
+          text: "A meta é o menor conjunto que resolve a tarefa. Menor não quer dizer curto. Se a decisão depende de 40 páginas, são 40. Mas o log de 4.000 linhas em que o erro ocupa uma vira vinte linhas ao redor dele. Cortar demais também engana. A regra que responde pode ter uma exceção logo abaixo, e o modelo não avisa sobre a linha que não recebeu.",
         },
         {
           k: "exercicio",
@@ -99,77 +99,90 @@ export const lesson: Lesson = {
             kind: "codigo",
             runtime: "python",
             level: "pratica",
-            title: "Só as linhas em volta",
+            title: "A exceção mora perto",
             prompt:
-              "Complete `recortar(linhas, alvo, margem)`. Ela procura a primeira linha que contém `alvo` e devolve essa linha com até `margem` linhas antes e `margem` depois. Se o alvo não aparece, devolve lista vazia. O código de partida já funciona no meio do arquivo e falha numa das pontas.",
-            starter: `def recortar(linhas, alvo, margem):
-    for i, linha in enumerate(linhas):
+              "O programa procura uma frase no edital e recorta só a linha dela. Com esse recorte, a resposta às duas perguntas sai errada, porque o que muda cada regra está algumas linhas antes ou depois. Aumente as duas margens, uma de cada vez, até o recorte trazer o que faltava, e pare aí:\n- `margem_documento`: posso levar só o documento digital?\n- `margem_horario`: moro no Acre; a que horas os portões fecham no meu relógio?\nA margem é o número de linhas antes e depois da linha encontrada.",
+            setup: `EDITAL = [
+    "9.1 Os horários deste capítulo seguem o relógio de Brasília.",
+    "9.2 Leve caneta azul ou preta.",
+    "9.3 Não é permitido usar boné.",
+    "9.4 Os portões fecham às 8h.",
+    "9.5 Vale o documento digital, aberto no aplicativo oficial.",
+    "9.6 Cópia do documento não vale.",
+    "9.7 Nos prédios sem internet, só vale o documento em papel.",
+    "9.8 A prova dura quatro horas.",
+    "9.9 Quem sair antes de uma hora de prova é eliminado.",
+    "9.10 O caderno de questões fica com o fiscal.",
+]
+
+
+def recortar(alvo, margem):
+    for i, linha in enumerate(EDITAL):
         if alvo in linha:
-            return linhas[i - margem : i + margem + 1]
+            return EDITAL[max(0, i - margem) : i + margem + 1]
     return []
 
 
-log = ["início", "lendo inscrição", "ERRO: CPF vazio", "tentando de novo", "fim"]
-print(recortar(log, "ERRO", 1))
-print(recortar(log, "lendo", 3))
+def mostrar(titulo, linhas):
+    print(titulo, "-", len(linhas), "de", len(EDITAL), "linhas")
+    for linha in linhas:
+        print("  ", linha)
 `,
-            solution: `def recortar(linhas, alvo, margem):
-    for i, linha in enumerate(linhas):
-        if alvo in linha:
-            comeco = max(0, i - margem)
-            return linhas[comeco : i + margem + 1]
-    return []
+            starter: `margem_documento = 0
+margem_horario = 0
 
+mostrar("Documento", recortar("documento digital", margem_documento))
+mostrar("Horário", recortar("portões", margem_horario))
+`,
+            solution: `margem_documento = 2
+margem_horario = 3
 
-log = ["início", "lendo inscrição", "ERRO: CPF vazio", "tentando de novo", "fim"]
-print(recortar(log, "ERRO", 1))
-print(recortar(log, "lendo", 3))
+mostrar("Documento", recortar("documento digital", margem_documento))
+mostrar("Horário", recortar("portões", margem_horario))
 `,
             tests: [
               {
-                name: "no meio do arquivo, pega os dois lados",
-                expr: 'recortar(["a", "b", "ERRO", "c", "d"], "ERRO", 1)',
-                expect: "['b', 'ERRO', 'c']",
+                name: "o recorte do documento traz a condição que muda a resposta",
+                hint: "Aumente `margem_documento` de um em um. Pare quando aparecer uma linha que limita o documento digital.",
+                expr: 'any("em papel" in linha for linha in recortar("documento digital", margem_documento))',
+                expect: "True",
               },
               {
-                name: "erro logo no começo não some",
-                hint: "Quanto dá `i - margem` quando o erro está na linha 0? Em Python, índice negativo conta a partir do fim.",
-                expr: 'recortar(["ERRO", "a", "b", "c", "d"], "ERRO", 2)',
-                expect: "['ERRO', 'a', 'b']",
+                name: "e nenhuma linha além do necessário",
+                hint: "A condição já tinha aparecido com uma margem menor.",
+                expr: 'len(recortar("documento digital", margem_documento)) <= 5',
+                expect: "True",
               },
               {
-                name: "erro na última linha traz o que veio antes",
-                expr: 'recortar(["a", "b", "c", "ERRO"], "ERRO", 2)',
-                expect: "['b', 'c', 'ERRO']",
+                name: "o recorte do horário diz de que relógio se fala",
+                hint: "Aumente `margem_horario` até aparecer o nome de uma cidade.",
+                expr: 'any("Brasília" in linha for linha in recortar("portões", margem_horario))',
+                expect: "True",
               },
               {
-                name: "vale a primeira ocorrência",
-                expr: 'recortar(["a", "ERRO 1", "b", "ERRO 2"], "ERRO", 0)',
-                expect: "['ERRO 1']",
-              },
-              {
-                name: "sem o alvo, lista vazia",
-                expr: 'recortar(["a", "b"], "ERRO", 5)',
-                expect: "[]",
+                name: "e o do horário também para na hora certa",
+                hint: "Assim que a cidade aparece, não precisa de mais linhas.",
+                expr: 'len(recortar("portões", margem_horario)) <= 7',
+                expect: "True",
               },
             ],
             hints: [
-              "Rode e olhe a segunda linha impressa. O alvo existe, e o recorte vem vazio.",
-              "O começo do recorte nunca pode ser menor que 0.",
-              "`max(0, i - margem)` devolve o maior dos dois.",
+              "Troque o primeiro 0 por 1, rode e leia o recorte. A resposta à pergunta mudou?",
+              "As duas margens são diferentes, e nenhuma passa de 3.",
+              "`margem_documento = 2` e `margem_horario = 3`.",
             ],
             explain:
-              "Vinte linhas em volta do erro costumam trazer a causa, porque ela aconteceu logo antes. Se não bastar, aumente a margem. É melhor crescer aos poucos do que começar com o arquivo inteiro e torcer para o modelo achar.",
+              "Com a linha 9.5 sozinha, a resposta seria `pode levar só o digital`, e quem fizesse a prova num prédio sem internet ficaria de fora. Cresça o recorte aos poucos, até a resposta parar de mudar. É mais barato que mandar o edital inteiro, e mais seguro que mandar uma linha.",
           },
         },
         {
           k: "texto",
-          text: "O que ficou precisa de etiqueta. Cada documento com nome, data e origem; material longo primeiro, pergunta por último; e um pedido para copiar o trecho usado. O trecho obriga o modelo a localizar a passagem antes de responder, e dá a você um lugar para conferir.",
+          text: "O que ficou precisa de etiqueta. Cada documento com nome, data e origem; material longo primeiro, pergunta por último; e o pedido do trecho usado, que você já conhece do tópico sobre formato. A novidade aqui é a data: é ela que decide qual documento vale quando dois discordam.",
         },
         {
           k: "codigo",
           lang: "texto",
-          title: "A mesa arrumada",
+          title: "A janela arrumada",
           code: '<documento nome="retificacao-1.pdf" data="2 de março">\n(página 2, com a nova data da prova)\n</documento>\n<documento nome="edital.pdf" data="3 de fevereiro">\n(páginas 41 a 43, sobre o dia da prova)\n</documento>\n\nA retificação vale mais que o edital quando os dois discordam.\nCopie o trecho que responde e diga de qual documento ele veio.\nSe os trechos não responderem, diga isso.\n\nQue documento eu levo no dia da prova?',
           notes: [
             { from: 1, text: "Nome e data permitem dizer qual vale quando há conflito." },
@@ -182,7 +195,7 @@ print(recortar(log, "lendo", 3))
         },
         {
           k: "texto",
-          text: "Como saber se o corte ajudou ou tirou algo que fazia falta? Escolha seis perguntas cuja resposta você já conferiu no edital. Faça as seis com o edital inteiro e depois só com as páginas escolhidas, em conversas novas. Se a mesa menor acerta igual ou mais, o corte está bom. Se ela diz que os trechos não respondem, faltou uma página, e agora você sabe qual pergunta sentiu a falta.",
+          text: "Como saber se o corte ajudou ou tirou algo que fazia falta? Escolha seis perguntas cuja resposta você já conferiu no edital. Faça as seis com o edital inteiro e depois só com as páginas escolhidas, em conversas novas. Se o recorte acerta igual ou mais, ele está bom. Se ela diz que os trechos não respondem, faltou uma página, e agora você sabe qual pergunta sentiu a falta.",
         },
       ],
     },
@@ -196,7 +209,7 @@ print(recortar(log, "lendo", 3))
       blocks: [
         {
           k: "texto",
-          text: "Volte à mensagem 40. Cada correção sua acrescentou texto à mesa e não tirou nada. Continuam lá o plano errado, a sua bronca, o pedido de desculpas e o plano errado seguinte. Um erro aceito no começo vira premissa de tudo o que vem depois. Isso se chama contexto envenenado, e discutir com ele só aumenta a dose.",
+          text: "Volte à conversa do cronograma, já com 40 mensagens. Cada correção sua acrescentou texto e não tirou nada. Continuam lá o plano errado, a sua bronca, o pedido de desculpas e o plano errado seguinte. Um erro aceito no começo vira premissa de tudo o que vem depois. Isso se chama contexto envenenado, e discutir com ele só acrescenta mais texto sobre o erro.",
         },
         {
           k: "exercicio",
@@ -212,7 +225,7 @@ print(recortar(log, "lendo", 3))
                 text: "Corrigir de novo, em maiúsculas: `A PROVA É DIA 26`",
                 correct: false,
                 feedback:
-                  "Seria a terceira menção ao assunto numa mesa em que o dia 12 continua em maioria. O volume não apaga o que está escrito antes.",
+                  "Seria mais uma menção ao dia 26 numa conversa em que o dia 12 continua em maioria. Repetir não apaga o que está escrito antes.",
               },
               {
                 text: "Perguntar por que ele insiste no erro",
@@ -221,10 +234,10 @@ print(recortar(log, "lendo", 3))
                   "Vem uma explicação plausível e mais texto sobre o dia 12. O cronograma continua errado.",
               },
               {
-                text: "Abrir uma conversa nova, com a data certa e a regra que faltava",
+                text: "Abrir uma conversa nova, já com a data certa",
                 correct: true,
                 feedback:
-                  "A mesa nova só tem uma data. E o pedido fica melhor, porque você já sabe onde ele tropeça.",
+                  "A conversa nova só tem uma data. E o pedido fica melhor, porque você já sabe onde ele tropeça e pode incluir a regra que faltava.",
               },
               {
                 text: "Trocar por um modelo com janela maior",
@@ -237,7 +250,7 @@ print(recortar(log, "lendo", 3))
               "A documentação do Claude Code sugere o mesmo depois de duas correções sem sucesso.",
             ],
             explain:
-              "Se o aplicativo deixa editar uma mensagem antiga, voltar ao ponto do erro e reescrever dali também funciona: o que vinha depois sai da mesa. O princípio é o mesmo nos dois casos, remover em vez de discutir.",
+              "Se o aplicativo deixa editar uma mensagem antiga, voltar ao ponto do erro e reescrever dali também funciona: o que vinha depois sai da janela. O princípio é o mesmo nos dois casos, remover em vez de discutir.",
           },
         },
         {
@@ -286,37 +299,40 @@ print(recortar(log, "lendo", 3))
             level: "pratica",
             title: "Escreva a passagem de bastão",
             prompt:
-              "Outra conversa longa, sobre a reforma da sua cozinha. Ficou decidido o piso cinza, porque o branco mancha. A bancada tem 2,40 m, medida com trena. Você acha que o fogão tem 76 cm, mas não mediu. Passar o fio pela laje foi tentado e não deu. Falta escolher a torneira. Escreva a nota para continuar numa conversa nova, separando o que é certo do que não é.",
+              "Outra conversa longa, sobre a reforma da sua cozinha. Escreva a nota para continuar numa conversa nova, separando o que é certo do que não é. Isto é tudo o que aconteceu:\n- ficou decidido o piso cinza, porque o branco mancha;\n- a bancada tem 2,40 m, medida com trena;\n- você acha que o fogão tem 76 cm, mas não mediu;\n- passar o fio pela laje foi tentado e não deu;\n- falta escolher a torneira.",
             starter: "Estamos reformando a cozinha, já decidimos várias coisas e falta pouco.",
             rules: [
               {
                 name: "Abre com o objetivo",
                 must: [
-                  "(objetivo|meta|queremos|precisamos|falta decidir|terminar|concluir|fechar)",
+                  "(objetivo|\\bmeta\\b|queremos|quero|precisamos|preciso|falta decidir|terminar|concluir|fechar|acabar|finalizar|escolher)",
                 ],
                 fix: "Comece dizendo aonde a conversa nova precisa chegar.",
               },
               {
                 name: "Leva a decisão com o motivo",
-                must: ["cinza", "(porque|\\bpois\\b|já que|mancha)"],
+                must: ["cinza", "(porque|\\bpois\\b|já que|por causa|mancha|encard|suja)"],
                 fix: "Sem o motivo, alguém vai sugerir o piso branco de novo.",
               },
               {
                 name: "Copia a medida da bancada como ela é, com a origem",
-                must: ["2,40", "(trena|medid|medimos|medi\\b)"],
-                fix: "Escreva 2,40 m, sem arredondar, e diga que foi medido.",
+                must: [
+                  "^(?=[^\\n]*(2[,.]40?\\s?m|240))[^\\n]*(trena|medid|medimos|\\bmedi\\b|conferid)",
+                ],
+                fix: "Escreva 2,40 m, sem arredondar, e diga na mesma linha que foi medido.",
               },
               {
-                name: "Marca o fogão como não confirmado",
+                name: "Marca os 76 cm do fogão como não confirmados",
                 must: [
-                  "76",
-                  "(a confirmar|confirmar|não (foi )?(medi|conferi|confirma)|sem medir|falta medir|suposição)",
+                  "^(?=[^\\n]*76)[^\\n]*(a confirmar|palpite|ach(o|amos|ei|ava)\\s|estima|incert|talvez|provavel|supo(nho|si|st)|(não|ninguém) (foi |está |foram )?(medi|conferi|confirm|verific|cheq)|sem (medi|conferi|confirma)|(falta|precis[aeo]|tem que|temos de|temos que) (medir|conferir|confirmar|checar)|\\b(medir|conferir|checar|verificar)\\b|mais ou menos|cerca de|aproximad|parece|deve ter|teria|chute|de cabeça|de memória|dúvida|\\?)",
                 ],
-                fix: "Os 76 cm são um palpite. Diga isso na nota.",
+                fix: "Os 76 cm são um palpite. Diga isso na mesma linha do número.",
               },
               {
                 name: "Registra o que não deu certo",
-                must: ["laje"],
+                must: [
+                  "^(?=[^\\n]*laje)[^\\n]*(não|nem|sem|tent|falh|impossível|descart|inviável)",
+                ],
                 fix: "Se a tentativa da laje não estiver na nota, ela volta como sugestão.",
               },
               {
@@ -332,7 +348,7 @@ print(recortar(log, "lendo", 3))
               },
             ],
             model:
-              "Objetivo: terminar as escolhas da cozinha para fazer o pedido de material.\nDecidido: piso cinza, porque o branco mancha.\nFato: a bancada tem 2,40 m, medida com trena.\nA confirmar: o fogão teria 76 cm. Ninguém mediu ainda.\nTentado sem sucesso: passar o fio pela laje. Não sugerir de novo.\nPendente: escolher a torneira. Próximo passo: comparar duas opções.\nAnexar: a foto da parede da pia.",
+              "Objetivo: terminar as escolhas da reforma da cozinha.\nDecidido: piso cinza, porque o branco mancha.\nFato: a bancada tem 2,40 m, medida com trena.\nA confirmar: o fogão teria 76 cm. Ninguém mediu ainda, então nada depende desse número.\nTentado sem sucesso: passar o fio pela laje. Não sugerir de novo.\nPendente: escolher a torneira. É o próximo passo, junto com medir o fogão.",
             hints: [
               "Uma linha para cada coisa: objetivo, decisão, fato, dúvida, tentativa, pendência.",
               "A nota do exercício anterior tem a forma certa. Troque o conteúdo.",
@@ -353,7 +369,7 @@ print(recortar(log, "lendo", 3))
       blocks: [
         {
           k: "texto",
-          text: "Repetir as mesmas regras em toda conversa cansa, e a tentação é despejar tudo nas instruções permanentes. Só que elas ocupam a mesa sempre, até quando não servem. A pergunta que separa é quando aquilo importa.",
+          text: "Repetir as mesmas regras em toda conversa cansa, e a tentação é despejar tudo nas instruções permanentes. Só que elas ocupam a janela sempre, até quando não servem. A pergunta que separa é quando aquilo importa.",
         },
         {
           k: "tabela",
@@ -375,15 +391,15 @@ print(recortar(log, "lendo", 3))
         },
         {
           k: "texto",
-          text: "A documentação do Claude Code sugere manter cada `CLAUDE.md` com menos de 200 linhas, porque arquivo longo gasta contexto e é menos obedecido. Quando uma seção vira passo a passo, ela muda para uma skill, cujo texto só entra na mesa quando é usado. Em outro assistente os nomes mudam, e a separação vale igual.",
+          text: "A documentação do Claude Code sugere manter cada `CLAUDE.md` com menos de 200 linhas, porque arquivo longo gasta contexto e é menos obedecido. Quando uma seção vira passo a passo, ela muda para uma skill, cujo texto só entra na janela quando é usado. Em outro assistente os nomes mudam, e a separação vale igual.",
         },
         {
           k: "texto",
-          text: "Dá para ir mais longe e não carregar nem o que talvez sirva. Em vez de pôr 300 questões de provas antigas na mesa, você diz onde elas estão e deixa o modelo buscar as cinco de que precisa. Quem trabalha com código faz isso o tempo todo: o agente lê a lista de arquivos, abre dois e fecha. A busca em documentos chamada RAG segue a mesma ideia.",
+          text: "Dá para ir mais longe e não carregar nem o que talvez sirva. Em vez de pôr 300 questões de provas antigas na janela, você diz onde elas estão e deixa o modelo buscar as cinco de que precisa. Quem trabalha com código faz isso o tempo todo: o agente lê a lista de arquivos, abre dois e fecha. A busca em documentos chamada RAG segue a mesma ideia.",
         },
         {
           k: "diagrama",
-          caption: "Só o trecho chega à mesa. O acervo fica do lado de fora.",
+          caption: "Só o trecho chega à janela. O acervo fica do lado de fora.",
           diagram: {
             type: "sequencia",
             actors: ["Você", "Modelo", "Acervo"],
@@ -414,7 +430,7 @@ print(recortar(log, "lendo", 3))
               },
               {
                 left: "O roteiro de doze passos para corrigir uma redação",
-                right: "Uma skill, que entra quando há redação para corrigir",
+                right: "Uma skill, aberta só quando o assunto aparece",
               },
               {
                 left: "Hoje estou com dor de cabeça, quero algo leve",
@@ -422,7 +438,7 @@ print(recortar(log, "lendo", 3))
               },
               {
                 left: "Mil páginas de provas antigas",
-                right: "Uma pasta com busca, de onde vem o trecho",
+                right: "Fora da janela, com um jeito de buscar",
               },
             ],
             hints: [
@@ -437,118 +453,22 @@ print(recortar(log, "lendo", 3))
     },
   ],
   challenge: {
-    id: "montador-de-contexto",
-    kind: "codigo",
-    runtime: "python",
+    id: "o-que-fica-de-fora",
+    kind: "achar-linha",
     level: "desafio",
-    title: "O montador de contexto",
+    title: "O que fica de fora",
     prompt:
-      'Escreva duas funções. `escolher(documentos, espaco)` recebe dicionários com `nome`, `versao`, `relevancia` (de 0 a 1) e `texto`, e devolve a lista dos que entram: só a maior versão de cada nome; nada com relevância 0; do mais relevante para o menos. Um documento entra se couber no espaço que resta; se não couber, pule para o próximo. `montar(instrucoes, documentos, pergunta, limite)` devolve o texto final: os documentos escolhidos, cada um passado por `etiquetar(doc)`, depois as instruções, depois a pergunta, tudo separado por `"\\n"`. O espaço dos documentos é o limite menos o tamanho das instruções e da pergunta. `tamanho(texto)` já conta as palavras, que aqui fazem o papel dos tokens. As etiquetas não entram na conta.',
-    setup: `def tamanho(texto):
-    return len(texto.split())
-
-
-def etiquetar(doc):
-    return f'<documento nome="{doc["nome"]}" versao="{doc["versao"]}">{doc["texto"]}</documento>'
-
-
-def documento(nome, versao, relevancia, texto):
-    return {"nome": nome, "versao": versao, "relevancia": relevancia, "texto": texto}
-`,
-    starter: `def escolher(documentos, espaco):
-    # 1. fique só com a maior versão de cada nome
-    # 2. tire os de relevância 0
-    # 3. do mais relevante para o menos, inclua o que couber
-    return documentos
-
-
-def montar(instrucoes, documentos, pergunta, limite):
-    # documentos primeiro, pergunta por último
-    partes = [pergunta, instrucoes]
-    return "\\n".join(partes)
-
-
-docs = [
-    documento("edital", 1, 0.9, "A prova será em 12 de abril"),
-    documento("edital", 2, 0.9, "A prova será em 26 de abril"),
-    documento("cantina", 1, 0, "O café abre às 7h"),
-]
-print(montar("Cite a fonte.", docs, "Quando é a prova?", 50))
-`,
-    solution: `def escolher(documentos, espaco):
-    atuais = {}
-    for doc in documentos:
-        guardado = atuais.get(doc["nome"])
-        if guardado is None or doc["versao"] > guardado["versao"]:
-            atuais[doc["nome"]] = doc
-    uteis = [doc for doc in atuais.values() if doc["relevancia"] > 0]
-    uteis.sort(key=lambda doc: doc["relevancia"], reverse=True)
-    escolhidos = []
-    for doc in uteis:
-        if tamanho(doc["texto"]) <= espaco:
-            escolhidos.append(doc)
-            espaco = espaco - tamanho(doc["texto"])
-    return escolhidos
-
-
-def montar(instrucoes, documentos, pergunta, limite):
-    espaco = limite - tamanho(instrucoes) - tamanho(pergunta)
-    partes = [etiquetar(doc) for doc in escolher(documentos, espaco)]
-    partes.append(instrucoes)
-    partes.append(pergunta)
-    return "\\n".join(partes)
-
-
-docs = [
-    documento("edital", 1, 0.9, "A prova será em 12 de abril"),
-    documento("edital", 2, 0.9, "A prova será em 26 de abril"),
-    documento("cantina", 1, 0, "O café abre às 7h"),
-]
-print(montar("Cite a fonte.", docs, "Quando é a prova?", 50))
-`,
-    tests: [
-      {
-        name: "a versão antiga nunca entra, em qualquer ordem",
-        hint: "Guarde um dicionário de nome para documento e troque só quando a versão for maior.",
-        expr: '[[d["versao"] for d in escolher(l, 99)] for l in ([documento("e", 1, 1, "x"), documento("e", 2, 1, "y")], [documento("e", 2, 1, "y"), documento("e", 1, 1, "x")])]',
-        expect: "[[2], [2]]",
-      },
-      {
-        name: "relevância 0 fica de fora mesmo com espaço sobrando",
-        hint: "Caber na mesa não é motivo para subir nela.",
-        expr: '[d["nome"] for d in escolher([documento("a", 1, 0, "x"), documento("b", 1, 0.2, "y")], 99)]',
-        expect: "['b']",
-      },
-      {
-        name: "o mais relevante vem primeiro",
-        expr: '[d["nome"] for d in escolher([documento("a", 1, 0.3, "x"), documento("b", 1, 0.9, "y"), documento("c", 1, 0.5, "z")], 99)]',
-        expect: "['b', 'c', 'a']",
-      },
-      {
-        name: "o que não cabe é pulado, e o próximo ainda tem chance",
-        hint: "Não pare no primeiro que não couber. Desconte do espaço só o que entrou.",
-        expr: '[d["nome"] for d in escolher([documento("a", 1, 0.9, "um dois"), documento("b", 1, 0.8, "um dois três quatro"), documento("c", 1, 0.1, "um")], 3)]',
-        expect: "['a', 'c']",
-      },
-      {
-        name: "documentos no começo e pergunta no fim",
-        expr: 'montar("Cite.", [documento("e", 2, 1, "dia 26")], "Quando?", 10)',
-        expect: '\'<documento nome="e" versao="2">dia 26</documento>\\nCite.\\nQuando?\'',
-      },
-      {
-        name: "instruções e pergunta têm lugar garantido",
-        hint: "Desconte o tamanho das duas do limite antes de escolher os documentos.",
-        expr: 'montar("Cite a fonte.", [documento("e", 1, 1, "um dois três")], "Quando é?", 7)',
-        expect: "'Cite a fonte.\\nQuando é?'",
-      },
-    ],
+      "Conversa nova, com o pedido `monte o cronograma das três últimas semanas até a prova, com os temas que faltam`. Estes dez itens podem ir para a janela, e o tamanho de cada um está em tokens. Marque os quatro que ficam de fora. Antes de decidir, pergunte de cada um:\n- ele responde a este pedido?\n- ele traz uma data vencida?\n- outra linha já diz o mesmo com menos?\n- ele pode ficar fora e ser buscado?",
+    lang: "texto",
+    code: "Regra do projeto: citar a página do edital em toda resposta (50)\nEdital completo, 90 páginas, de fevereiro (30.000)\nEdital, páginas 60 a 64: conteúdo da prova (2.000)\nRetificação 1, página 2: a prova passa para 26 de abril (300)\nAs 40 mensagens da conversa antiga (18.000)\nNota de passagem: decisões com motivo, pendências e origem de cada fato (400)\nÚltimo cronograma da conversa antiga, que termina em 12 de abril (1.500)\nTemas que faltam e horas livres por semana (300)\nTrezentas questões de provas antigas, por tema (90.000)\nO pedido (30)",
+    lines: [2, 5, 7, 9],
     hints: [
-      "Faça `escolher` em três passos, com uma variável para cada resultado, e confira cada um com `print`.",
-      'Para as versões: `guardado = atuais.get(doc["nome"])` e troque se for `None` ou se a versão nova for maior.',
-      'Para ordenar: `uteis.sort(key=lambda doc: doc["relevancia"], reverse=True)`. No laço final, tire de `espaco` o tamanho de cada um que entrou.',
+      "Compare o edital completo com as páginas 60 a 64. O que ele traz a mais, e com que data?",
+      "A nota de passagem existe para substituir uma das linhas.",
+      "O cronograma velho termina no dia errado, e as questões podem ser buscadas por tema quando você for treinar.",
     ],
     explain:
-      "Com a versão antiga fora da mesa, o erro da abertura não tem de onde vir. Num sistema real, a relevância sai de uma busca, e o tamanho vem da contagem de tokens do fornecedor, porque palavra e token não são a mesma coisa. O resto é igual: escolher, descartar o vencido, respeitar o limite e deixar a pergunta por último.",
+      "Ficam pouco mais de 3 mil tokens dos 142 mil, com uma data só para a prova. O edital completo traria o dia 12 de volta. O cronograma antigo também, com cara de decisão tomada. A nota faz o papel das 40 mensagens, e as questões esperam do lado de fora até alguém pedir cinco sobre crase. Se a resposta sair fraca, acrescente um item por vez e veja qual fazia falta.",
   },
   recap: [
     "O modelo relê tudo a cada mensagem: instruções, arquivos, histórico e ferramentas.",
