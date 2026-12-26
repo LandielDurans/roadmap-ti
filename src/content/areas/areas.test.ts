@@ -280,6 +280,10 @@ describe.each(NEW_AREAS)("área %s", (areaId, c, spec) => {
     if (STRICT) expect(c.courses.length).toBeGreaterThanOrEqual(8);
   });
 
+  it("pontes com texto limpo", () => {
+    checkText(`pontes ${areaId}`, c.bridges);
+  });
+
   it("carreira: cargos e checklist", () => {
     for (const r of c.roles) {
       expect(r.id.startsWith(prefix) && SLUG_RE.test(r.id), r.id).toBe(true);

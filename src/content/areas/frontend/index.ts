@@ -1,6 +1,7 @@
 import type { AreaContent } from "@/domain/content";
 import { CONTENT_REVISION } from "../../meta";
 import { AREA } from "./area";
+import { BRIDGES } from "./bridges";
 import { QUESTION_CATEGORIES } from "./categories";
 import { CHECKLIST } from "./checklist";
 import { COURSES } from "./courses";
@@ -24,5 +25,6 @@ export const AREA_CONTENT: AreaContent = {
   roles: ROLES,
   checklist: CHECKLIST,
   courses: COURSES,
+  bridges: BRIDGES,
   revision: CONTENT_REVISION,
 };
