@@ -5,6 +5,39 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e
 
 ## [Não lançado]
 
+O site fica pronto para 20 roadmaps: abre mais rápido, organiza os roadmaps por família e deixa cada um entrar
+sem mexer nos outros. O conteúdo dos seis roadmaps e o progresso salvo não mudam.
+
+### Adicionado
+
+- Roadmaps agrupados em cinco famílias na tela de escolha, com endereço próprio (`#familia-<nome>`).
+- **Trocar de roadmap** abre uma lista com os recentes, as famílias e um filtro por nome ou assunto, e mantém a
+  tela em que a pessoa está.
+- Pontes entre roadmaps: um tópico mostra o que o prepara ou o aprofunda em outro.
+- A busca acha o próprio roadmap pelo nome.
+- Aviso quando um roadmap ou uma aula demora demais para chegar, com a saída de recarregar.
+- `npm run verify:size` reprova se a primeira carga crescer demais ou levar texto de um roadmap junto;
+  `npm run readme:contagens` refaz a tabela do README.
+
+### Alterado
+
+- O conteúdo de cada roadmap é baixado quando a pessoa o abre
+  ([ADR 0013](docs/adr/0013-conteudo-por-area-sob-demanda.md)). A primeira carga caiu de cerca de 1,9 MB para
+  0,46 MB comprimidos; em 4G lento simulado, a página de um roadmap aparece em 5 s, e não em 13 s.
+- O texto da busca só desce quando a pessoa digita. Até ele chegar, a busca acha pelos títulos.
+- As 20 áreas já têm vaga no código, e um roadmap novo entra só com as pastas dele
+  ([ADR 0014](docs/adr/0014-area-em-vaga-reservada.md), [guia](docs/pipeline/20-guia-area-nova.md)).
+- O botão **Dados** passa a se chamar **Backup**: "Dados" agora é uma família de roadmaps.
+- A tela de escolha diz que as aulas completas chegam por fase.
+- Porcentagem: 100% só para quem terminou, 0% só para quem não começou.
+
+### Corrigido
+
+- Voltar para a tela de escolha devolve a pessoa ao cartão que ela abriu.
+- Na busca, as setas trazem o item escolhido à vista, e o Tab chega ao "Tentar de novo".
+- Importar um arquivo avisa também quando ele não traz progresso guardado de conteúdo fora do ar.
+- Importar um arquivo com dezenas de milhares de itens desconhecidos travava a página.
+
 ## [2.2.0] - 2026-12-26
 
 Mais 42 aulas completas, que levam o total a 81 tópicos e 733 exercícios, e uma trilha em que se vê de onde
