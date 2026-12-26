@@ -159,6 +159,7 @@ function copy(k: Kernel): { k: Kernel; b: Builder } {
   // O /proc da cópia nasce de novo, ligado aos processos dela.
   const b = builder(fs);
   shareNginx(k, n);
+  n.whole = true;
   return { k: n, b };
 }
 

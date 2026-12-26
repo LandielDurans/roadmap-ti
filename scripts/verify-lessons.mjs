@@ -54,9 +54,7 @@ const jobs = lessons
   .filter((j) => j.todo.length > 0);
 const total = jobs.reduce((n, j) => n + j.todo.length, 0);
 
-const server = live
-  ? null
-  : createServer({ root: path.join(root, "out"), base: BASE, csp: true });
+const server = live ? null : createServer({ root: path.join(root, "out"), base: BASE, csp: true });
 if (server) await new Promise((ok) => server.listen(0, "127.0.0.1", ok));
 const site = live?.href ?? `http://127.0.0.1:${server.address().port}${BASE}`;
 const browser = await chromium.launch();
@@ -81,7 +79,10 @@ async function solved(card, e) {
 
 /** Digita a solução na linha de comando e espera cada comando terminar. */
 async function runTerminal(page, card, e) {
-  const line = card.getByRole("textbox", { name: /^(Linha de comando|Continuação do comando)/ });
+  // Programa que pergunta (senha, confirmação) troca o nome do campo enquanto espera a resposta.
+  const line = card.getByRole("textbox", {
+    name: /^(Linha de comando|Continuação do comando|Senha|Resposta para o programa)/,
+  });
   await line.waitFor({ timeout: 20_000 });
   if ((await card.getByText("Resolvido").count()) > 0) return "já começa resolvido";
   for (const typed of e.solution.flatMap((cmd) => cmd.split("\n"))) {

@@ -10,14 +10,14 @@ import type { CodeTest } from "@/domain/lesson";
 import { Attr } from "./attr";
 import { checked, findMethod, resetLambdaNames, setAttr, setNatives } from "./codegen";
 import { explain } from "./explain";
-import { flowClass } from "./flow";
+import { flowClass, flowMethod } from "./flow";
 import { NATIVES, userFrames } from "./natives";
 import { Parser } from "./parser";
 import { FatalDiag, Log, Source, toRunError, Unsupported } from "./source";
 import { type ClassSym, core, type MethodSym, type VarSym } from "./types";
 import { addMethods, boot, declare, enterUnit, type UnitScope } from "./universe";
 import { initBoxes, JStr, type Obj, type Value } from "./values";
-import { ExitSignal, LimitSignal, Uncaught, VM } from "./vm";
+import { ExitSignal, LimitSignal, type Trace, Uncaught, VM } from "./vm";
 import { findWarnings } from "./warnings";
 
 /** Passos de uma execução. Um laço infinito para em cerca de 1 a 2 segundos. */
@@ -89,7 +89,7 @@ function compile(code: string, setup = ""): Program {
   };
   resetLambdaNames();
   try {
-    const tree = new Parser(src, log, hidden.length).unit();
+    const tree = new Parser(src, log, hidden.length).unit(true);
     stop();
     const { unit, classes } = enterUnit(tree, src, log);
     const attr = new Attr(unit, log);
@@ -155,6 +155,7 @@ function testMethod(p: Program, expr: string): MethodSym {
   p.attr.log = log;
   p.unit.log = log;
   p.unit.auto = true;
+  const from = p.attr.captures.length;
   const stop = (): void => {
     if (log.diags.length > 0) throw new CompileError(toRunError(log.diags));
   };
@@ -165,6 +166,9 @@ function testMethod(p: Program, expr: string): MethodSym {
       checked(m);
       p.attr.attribMethod(m);
     }
+    stop();
+    // As mesmas conferências do código da pessoa: um `switch` que não cobre tudo não compila.
+    for (const m of ms) if (m.decl) flowMethod(m.decl, log, src, p.attr.captures.slice(from));
     stop();
     p.attr.closeCaptures();
     return ms.at(-1) as MethodSym;
@@ -271,7 +275,8 @@ async function describe(ex: Obj, vm: VM): Promise<RunError> {
   } catch {
     original = `Exception in thread "main" ${cls}${msg === null ? "" : `: ${msg}`}`;
   }
-  const text = explain(cls, msg, !ex.c.lib);
+  // Lançada de propósito pela pessoa: o que vale é a mensagem dela, não a causa mais comum.
+  const text = explain(cls, msg, !ex.c.lib || (ex.x as Trace | undefined)?.own === true);
   return {
     message: line ? `Linha ${line}: ${text}` : `${text[0]?.toUpperCase()}${text.slice(1)}`,
     ...(line ? { line } : {}),

@@ -46,8 +46,8 @@ Contagens da revisão de conteúdo `2026-12` (`src/content/meta.ts`), tiradas do
 | Cursos e certificações          |        0 |       14 |        21 |    35 |    26 |    18 |   114 |
 | Cargos descritos                |        8 |        7 |         8 |     8 |     8 |     8 |    47 |
 | Itens do checklist de carreira  |       21 |       20 |        20 |    19 |    19 |    20 |   119 |
-| Aulas completas                 |       14 |        2 |        11 |    11 |     0 |     1 |    39 |
-| Exercícios corrigidos pelo site |      133 |       18 |        97 |    84 |     0 |     8 |   340 |
+| Aulas completas                 |       14 |       12 |        11 |    11 |    16 |    17 |    81 |
+| Exercícios corrigidos pelo site |      133 |      114 |        97 |    84 |   146 |   159 |   733 |
 
 Cada tópico traz:
 
@@ -88,6 +88,8 @@ todos os roadmaps, com o atual primeiro, inclusive digitando sem acento.
 
 - **Aula:** abra um tópico pelo mapa. Exercício resolvido fica salvo, e o rascunho do código também, mas o
   rascunho não entra na exportação.
+- **Trilhas:** as fases ficam lado a lado e cada trilha é um fio. Escolha uma trilha para acender o fio, ou um
+  tópico para ver o que vem antes e o que ele libera. No teclado, as setas andam entre os tópicos.
 - **Progresso:** marque os subtópicos e o status de cada tópico (a fazer, em andamento, concluído) e escreva
   anotações. Tudo fica salvo **só neste navegador, neste endereço**, no `localStorage`. Não há conta nem
   envio de dados. Aba anônima, outro navegador ou outro endereço começam do zero. Se o navegador bloquear

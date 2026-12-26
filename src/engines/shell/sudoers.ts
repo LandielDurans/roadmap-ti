@@ -308,6 +308,8 @@ export interface Verdict {
   known: boolean;
   nopasswd: boolean;
   setenv: boolean;
+  /** A regra que decidiu traz o caminho do programa, e não `ALL`. */
+  byPath: boolean;
 }
 /** Quem decide é a última regra que casa. */
 export function judge(
@@ -337,7 +339,13 @@ export function judge(
         : v.startsWith("#")
           ? Number(v.slice(1)) === u.uid
           : v === u.name;
-  const verdict: Verdict = { allowed: false, known: false, nopasswd: false, setenv: false };
+  const verdict: Verdict = {
+    allowed: false,
+    known: false,
+    nopasswd: false,
+    setenv: false,
+    byPath: false,
+  };
   for (const spec of s.specs) {
     if (!has(spec.users, isUser(who, groups))) continue;
     if (!has(spec.hosts, (v) => v === host || v === "localhost" || globMatch(v, host))) continue;
@@ -363,6 +371,7 @@ export function judge(
     const cmd = matchCommand(s, spec.cmnd, run.path, run.args, 0);
     if (cmd === undefined) continue;
     verdict.allowed = cmd;
+    verdict.byPath = spec.cmnd.v !== "ALL";
     verdict.nopasswd = spec.tags.has("NOPASSWD");
     verdict.setenv =
       spec.tags.has("SETENV") || (spec.cmnd.v === "ALL" && !spec.tags.has("NOSETENV"));

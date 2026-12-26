@@ -2,6 +2,7 @@
 @import "./styles/aula.css";
 @import "./styles/pratica.css";
 @import "./styles/mapa.css";
+@import "./styles/trilha.css";
 
 /* Design system (02 §6, ADR 0003). Tema escuro. Nada abaixo de 13px.
    Cada área (ADR 0010) troca tokens e formas em [data-area="…"]; o padrão é o do site. */
@@ -708,6 +709,14 @@
     background: var(--color-primary-strong);
     color: #fff;
   }
+  @media (forced-colors: active) {
+    .segmented > button[aria-checked="true"] {
+      /* Sem isto o navegador põe um fundo atrás do texto, da mesma cor dele. */
+      forced-color-adjust: none;
+      background: Highlight;
+      color: HighlightText;
+    }
+  }
 
   .tabs {
     display: flex;
@@ -734,7 +743,8 @@
 
   /* Diálogos (<dialog> nativo). 100dvh, nunca 100vh. */
   dialog.modal,
-  dialog.drawer {
+  dialog.drawer,
+  dialog.sheet {
     padding: 0;
     border: 1px solid var(--color-line-strong);
     background: var(--color-surface);
@@ -776,12 +786,62 @@
   dialog.modal .dialog-body {
     max-height: calc(100dvh - 24px);
   }
+  /* Painel que deixa ver a página: sobe de baixo no celular e fica ao lado em telas largas. */
+  dialog.sheet {
+    margin: 0;
+    inset: auto 0 0;
+    width: 100vw;
+    border-width: 1px 0 0;
+    border-radius: var(--radius-2xl) var(--radius-2xl) 0 0;
+  }
+  dialog.sheet .dialog-body {
+    max-height: 62dvh;
+  }
+  /* Véu leve: a trilha continua à vista, e se vê que ela espera o painel fechar. */
+  dialog.sheet::backdrop {
+    background: rgba(4, 3, 8, 0.3);
+  }
+  @media (min-width: 768px) {
+    /* Aqui quase toda a trilha fica à vista: o véu não pode apagar o texto dela. */
+    dialog.sheet::backdrop {
+      background: rgba(4, 3, 8, 0.15);
+    }
+    dialog.sheet {
+      inset: 0 0 0 auto;
+      width: 440px;
+      height: 100dvh;
+      border-width: 0 0 0 1px;
+      border-radius: 0;
+    }
+    dialog.sheet .dialog-body {
+      max-height: 100dvh;
+    }
+  }
   .dialog-scroll {
     overflow-y: auto;
     overscroll-behavior: contain;
     padding: 20px;
     flex: 1 1 auto;
     min-height: 0;
+  }
+  /* Tela muito baixa (celular deitado, zoom alto): o painel rola inteiro, com o cabeçalho junto. */
+  @media (max-height: 480px) {
+    dialog.sheet {
+      overflow-y: auto;
+    }
+    dialog.sheet .dialog-body {
+      display: block;
+      height: auto;
+      max-height: none;
+    }
+    dialog.sheet .dialog-scroll {
+      overflow: visible;
+    }
+  }
+  @media (max-width: 767px) and (max-height: 480px) {
+    dialog.sheet {
+      max-height: 82dvh;
+    }
   }
   .dialog-head {
     display: flex;
@@ -1663,6 +1723,20 @@
   }
 }
 @media (prefers-reduced-motion: no-preference) {
+  dialog.sheet[open] {
+    animation: sheet-in 240ms var(--ease-out-soft) both;
+  }
+  @keyframes sheet-in {
+    from {
+      transform: var(--sheet-from, translateY(40%));
+      opacity: 0;
+    }
+  }
+  @media (min-width: 768px) {
+    dialog.sheet {
+      --sheet-from: translateX(40px);
+    }
+  }
   .fade-in {
     animation: fade-in 400ms var(--ease-out-soft) both;
   }

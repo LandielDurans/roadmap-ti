@@ -1,7 +1,8 @@
 // Estado da máquina que não é arquivo nem processo: serviços, registro, rede, discos, pacotes.
 import { rng, seedOf } from "./bytes";
+import { Files } from "./fs";
 import type { Kernel, Proc } from "./kernel";
-import { tzOffset } from "./time";
+import { tzOffset, validZone } from "./time";
 
 export interface LogEntry {
   at: number;
@@ -99,7 +100,6 @@ export class System {
   hostname = "lab";
   /** Instante da partida. */
   boot = 0;
-  timezone = "UTC";
   ntp = true;
   journal: LogEntry[] = [];
   units = new Map<string, UnitState>();
@@ -143,12 +143,14 @@ export class System {
   sshd?: Map<string, string[]>;
   private seed: number;
   private draws = 0;
+  private files: Files;
 
   constructor(
     private k: Kernel,
     seed: number,
   ) {
     this.seed = seed;
+    this.files = new Files(k.fs, () => ({ cwd: "/", uid: 0, gid: 0, groups: [], umask: 0o022 }));
     this.next = rng(seed);
   }
   private next: () => number;
@@ -160,8 +162,8 @@ export class System {
 
   clone(k: Kernel): System {
     const s = new System(k, this.seed + this.draws);
-    const { hostname, boot, timezone, ntp, aptFresh, target } = this;
-    Object.assign(s, { hostname, boot, timezone, ntp, aptFresh, target });
+    const { hostname, boot, ntp, aptFresh, target } = this;
+    Object.assign(s, { hostname, boot, ntp, aptFresh, target });
     for (const key of [
       "journal",
       "units",
@@ -186,6 +188,20 @@ export class System {
     ] as const)
       (s as unknown as Record<string, unknown>)[key] = structuredClone(this[key]);
     return s;
+  }
+
+  /** Fuso que o `/etc/localtime` escolhe pelo nome do alvo, como o `timedatectl` lê. */
+  get zoneLink(): string | undefined {
+    const n = this.files.look("/etc/localtime", false);
+    const at = n?.kind === "l" ? n.data : "";
+    const name = /^(?:\/|\.\.\/)usr\/share\/zoneinfo\/(.+)$/.exec(at)?.[1];
+    return name && validZone(name) ? name : undefined;
+  }
+  /** Fuso de quem não definiu `TZ`: sai do `/etc/localtime`, seja link ou cópia. Sem ele, UTC. */
+  get timezone(): string {
+    const data = this.files.look("/etc/localtime")?.data ?? "";
+    const name = /^TZif\d\0+(\S+)\n$/.exec(data)?.[1] ?? this.zoneLink ?? "UTC";
+    return name === "Etc/UTC" ? "UTC" : name;
   }
 
   tzOffset(tz?: string): number {
