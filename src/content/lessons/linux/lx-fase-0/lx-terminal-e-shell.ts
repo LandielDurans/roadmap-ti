@@ -8,6 +8,7 @@ if [ -e ./-rf ] || [ -e 'relatorio antigo.txt' ] || [ ! -s custo.txt ] || [ ! -s
   exit 1
 fi
 echo "enviado: relatorio e custo.txt" > recibo.txt
+echo "protocolo: $(cat relatorio custo.txt | cksum | cut -d' ' -f1)" >> recibo.txt
 cat recibo.txt
 `;
 
@@ -125,7 +126,9 @@ export const lesson: Lesson = {
             { cmd: "ls" },
             { out: "-x  notas.txt" },
             { cmd: "rm -x" },
-            { out: "rm: invalid option -- 'x'\nTry 'rm --help' for more information." },
+            {
+              out: "rm: invalid option -- 'x'\nTry 'rm ./-x' to remove the file '-x'.\nTry 'rm --help' for more information.",
+            },
             { cmd: "rm -- -x" },
             { cmd: "ls" },
             { out: "notas.txt" },
@@ -133,7 +136,7 @@ export const lesson: Lesson = {
         },
         {
           k: "texto",
-          text: "Os dois traços sozinhos, `--`, avisam que as opções acabaram e que o resto é argumento. A maioria dos programas entende. Outra saída é escrever o caminho, `rm ./-x`: o ponto é a pasta atual, e o pedaço deixa de começar por traço.",
+          text: "Os dois traços sozinhos, `--`, avisam que as opções acabaram e que o resto é argumento. A maioria dos programas entende. Outra saída é a que o próprio `rm` sugeriu na mensagem, `rm ./-x`: o ponto é a pasta atual, e o pedaço deixa de começar por traço. Ler o erro até o fim costuma poupar uma busca.",
         },
         {
           k: "exercicio",
@@ -242,6 +245,10 @@ export const lesson: Lesson = {
             explain:
               "Os colchetes mostram onde cada argumento começa e termina, e o `echo` esconde justamente isso. Quando um comando com nome de arquivo se comporta de um jeito estranho, troque o programa por `printf '[%s]\\n'` e leia o que ele teria recebido.",
           },
+        },
+        {
+          k: "texto",
+          text: "Ao listar uma pasta com nomes assim, o `ls` escreve `'nota fiscal.txt'`, entre aspas. Elas não fazem parte do nome. O `ls` as põe na tela para você ver onde o nome começa e termina, e para poder copiar o pedaço já protegido.",
         },
         {
           k: "exercicio",
@@ -662,7 +669,8 @@ export const lesson: Lesson = {
       },
       {
         name: "O `enviar.sh` rodou e deixou o recibo",
-        check: "grep -q '^enviado: relatorio' /home/ana/plantao/recibo.txt",
+        check:
+          "cd /home/ana/plantao && grep -qx \"protocolo: $(cat relatorio custo.txt | cksum | cut -d' ' -f1)\" recibo.txt",
         hint: "`command not found`? A pasta atual não está no `PATH`. Se ele disser que a pasta não está pronta, volte aos passos de cima.",
       },
       {
@@ -687,7 +695,7 @@ export const lesson: Lesson = {
       "`mv 'relatorio antigo.txt' ~/'arquivo morto'` move o antigo. O programa da pasta se chama com `./enviar.sh`.",
     ],
     explain:
-      "O arquivo `-rf` parece piada, e já apagou muita pasta. Com ele ali, um simples `rm *` vira `rm -rf custo… enviar.sh relatorio…`, porque o shell troca o `*` pelos nomes e o `rm` lê o primeiro como opção. Tudo some, sem pergunta, menos o próprio `-rf`. Por isso, em pasta desconhecida, escreva `rm -- *` ou `rm ./*`, e só depois de ver a lista com `ls`.",
+      "O arquivo `-rf` parece piada, e já apagou muita pasta. Com ele ali, um simples `rm *` vira `rm` seguido de todos os nomes da pasta, com o `-rf` entre eles. O `rm` aceita opção em qualquer posição da linha e lê `-rf` como ordem. Tudo some, sem pergunta, menos o próprio `-rf`. Por isso, em pasta desconhecida, escreva `rm -- *` ou `rm ./*`, e só depois de ver a lista com `ls`.",
   },
   recap: [
     "O terminal mostra, o shell interpreta e o programa trabalha. O programa recebe argumentos já cortados e trocados.",
