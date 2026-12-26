@@ -524,7 +524,7 @@ const number = (sh: Shell, c: Cmd, s: string | undefined, or: number): number =>
   return Number(s);
 };
 
-function describe(sh: Shell, c: Cmd, name: string, all: boolean): string[] {
+function describe(sh: Shell, name: string, all: boolean): string[] {
   const out: string[] = [];
   const alias = sh.aliases.get(name);
   if (alias !== undefined) out.push(`${name} is aliased to \`${alias}'`);
@@ -533,7 +533,8 @@ function describe(sh: Shell, c: Cmd, name: string, all: boolean): string[] {
   if (BUILTINS[name]) out.push(`${name} is a shell builtin`);
   if (out.length === 0 && sh.hashed.has(name) && !all)
     return [`${name} is hashed (${sh.findProgram(name)})`];
-  if (out.length === 0 || all) for (const p of c.which(name, all)) out.push(`${name} is ${p}`);
+  if (out.length === 0 || all)
+    for (const p of sh.search(name).slice(0, all ? undefined : 1)) out.push(`${name} is ${p}`);
   return all ? out : out.slice(0, 1);
 }
 
@@ -996,7 +997,7 @@ export const BUILTINS: Record<string, Builtin> = {
               ? "function"
               : sh.hasBuiltin(n)
                 ? "builtin"
-                : c.which(n).length > 0
+                : sh.search(n).length > 0
                   ? "file"
                   : "";
         if (kind) c.say(kind);
@@ -1006,12 +1007,12 @@ export const BUILTINS: Record<string, Builtin> = {
       if (/p/i.test(flags)) {
         const hidden =
           !flags.includes("P") && (sh.aliases.has(n) || sh.funcs.has(n) || sh.hasBuiltin(n));
-        const p = hidden ? undefined : c.which(n)[0];
+        const p = hidden ? undefined : sh.search(n)[0];
         if (p) c.say(p);
         else if (!hidden) code = 1;
         continue;
       }
-      const lines = describe(sh, c, n, flags.includes("a"));
+      const lines = describe(sh, n, flags.includes("a"));
       if (lines.length === 0) {
         c.err(`${sh.where()}type: ${n}: not found\n`);
         code = 1;
@@ -1025,7 +1026,7 @@ export const BUILTINS: Record<string, Builtin> = {
     if (c.args[0] === "-v" || verbose) {
       let code = 1;
       for (const n of c.args.slice(1)) {
-        const lines = verbose ? describe(sh, c, n, false) : [];
+        const lines = verbose ? describe(sh, n, false) : [];
         const alias = sh.aliases.get(n);
         const s = verbose
           ? lines[0]
@@ -1033,7 +1034,7 @@ export const BUILTINS: Record<string, Builtin> = {
             ? `alias ${n}='${alias}'`
             : isKeyword(n) || sh.funcs.has(n) || sh.hasBuiltin(n)
               ? n
-              : (sh.hashed.get(n)?.path ?? c.which(n)[0]);
+              : (sh.hashed.get(n)?.path ?? sh.search(n)[0]);
         if (s) {
           c.say(s);
           code = 0;
@@ -1452,7 +1453,7 @@ export const BUILTINS: Record<string, Builtin> = {
         if (!sh.hashed.delete(n)) lost(n);
       } else if (path !== undefined) sh.hashed.set(n, { path, hits: 0 });
       else if (!n.includes("/") && !BUILTINS[n] && !sh.funcs.has(n)) {
-        const at = c.which(n)[0];
+        const at = sh.search(n)[0];
         if (at) sh.hashed.set(n, { path: at, hits: 0 });
         else lost(n);
       }
