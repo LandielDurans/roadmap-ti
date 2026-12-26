@@ -140,11 +140,50 @@ test("de um projeto aberto para o tópico: a página responde", async ({ page })
   await expect(page.locator("article.aula")).toBeVisible();
   await expect(page.locator("dialog[open]")).toHaveCount(0);
   await expect(page).toHaveURL(/#topico-/);
+  await expect(page.getByRole("heading", { level: 1 }), "o foco entra na tela nova").toBeFocused();
   await page.getByRole("radio", { name: "Em andamento" }).first().click();
   await expect(page.getByRole("radio", { name: "Em andamento" }).first()).toBeChecked();
   await page.goBack();
   await expect(panel(page), "e na volta o projeto continua aberto").toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(panel(page)).toHaveCount(0);
+  await expect(page.locator('main a[href^="#projeto-"]').first()).toBeFocused();
 });
+
+test("clicar fora fecha o painel e mantém o caminho aceso", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await open(page, "ia-trilhas");
+  await cards(page).first().click();
+  await expect(panel(page)).toBeVisible();
+  await page.mouse.click(420, 700);
+  await expect(panel(page)).toHaveCount(0);
+  await expect(page.locator("li[data-role='eu']")).toHaveCount(1);
+});
+
+for (const width of [360, 1440])
+  test(`${width} px: o fio passa pelo centro da marca de cada tópico`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 900 });
+    for (const area of AREAS) {
+      await open(page, `${area}-trilhas`);
+      const off = await cards(page).evaluateAll((els) => {
+        const thread = (el: Element) => (el as HTMLElement).style.getPropertyValue("--thread");
+        const paths = [...document.querySelectorAll<SVGPathElement>(".trilha-fio")];
+        return els.flatMap((el) => {
+          const li = el.closest("li");
+          const path = paths.find((p) => li && thread(p) === thread(li));
+          const matrix = path?.getScreenCTM()?.inverse();
+          const bead = el.querySelector(".trilha-bead")?.getBoundingClientRect();
+          if (!path || !matrix || !bead) return [`${(el as HTMLElement).dataset.topic}: sem fio`];
+          const center = new DOMPoint(bead.x + bead.width / 2, bead.y + bead.height / 2);
+          // Traço de 2 px: dentro dele, a distância até a linha é de no máximo 1 px.
+          return path.isPointInStroke(center.matrixTransform(matrix))
+            ? []
+            : [(el as HTMLElement).dataset.topic];
+        });
+      });
+      expect(off, area).toEqual([]);
+    }
+  });
 
 test("teclado: um Tab chega à trilha, as setas andam e trazem o tópico à vista", async ({
   page,
@@ -177,6 +216,19 @@ test("teclado: um Tab chega à trilha, as setas andam e trazem o tópico à vist
       return (box?.x ?? 0) + (box?.width ?? 0);
     })
     .toBeLessThanOrEqual(left);
+});
+
+test("teclado: a faixa é atalho, e o Tab seguinte fica na etapa escolhida", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await open(page, "hardware-trilhas");
+  const steps = page.getByRole("navigation", { name: "Etapas" }).getByRole("button");
+  await steps.nth(6).focus();
+  await page.keyboard.press("Enter");
+  await expect.poll(() => shown(page, ".trilha-stage:nth-of-type(7) header")).toBeGreaterThan(0.95);
+  await page.locator(".trilha-scroll").focus();
+  await page.keyboard.press("Tab");
+  await expect(page.locator(".trilha-stage").nth(6).locator(".trilha-card").first()).toBeFocused();
+  expect(await shown(page, ".trilha-stage:nth-of-type(7) header")).toBeGreaterThan(0.95);
 });
 
 test("escolher uma trilha acende o fio inteiro e leva até ele", async ({ page }) => {
@@ -250,10 +302,33 @@ test("360 px: uma etapa por vez, encaixada, e o painel sobe de baixo", async ({ 
     .toBe(800);
   const box = await sheet.boundingBox();
   expect(box?.width).toBe(360);
-  expect(box?.y, "a trilha continua à vista em cima").toBeGreaterThan(60);
   await expect(sheet.getByRole("link", { name: /^Abrir/ })).toBeInViewport({ ratio: 1 });
   expect(await pageOverflow(page)).toBeLessThanOrEqual(0);
 });
+
+for (const height of [640, 800])
+  test(`360×${height}: o cartão escolhido fica inteiro acima do painel`, async ({ page }) => {
+    await page.setViewportSize({ width: 360, height });
+    await open(page, "backend-trilhas");
+    const stage = page.locator(".trilha-stage").nth(1).locator(".trilha-card");
+    await page.getByRole("navigation", { name: "Etapas" }).getByRole("button").nth(1).click();
+    // O primeiro, um do meio e o último, que não tem mais página embaixo para rolar.
+    for (const at of [0, 3, (await stage.count()) - 1]) {
+      const chosen = stage.nth(at);
+      await chosen.click();
+      await expect(panel(page)).toBeVisible();
+      await expect(async () => {
+        const card = await chosen.boundingBox();
+        const top = (await panel(page).boundingBox())?.y ?? 0;
+        expect(card?.y ?? -1, `cartão ${at}: topo`).toBeGreaterThanOrEqual(0);
+        expect((card?.y ?? 0) + (card?.height ?? 0), `cartão ${at}: base`).toBeLessThanOrEqual(top);
+        expect(await shown(page, "li[data-role='eu'] .trilha-card")).toBeGreaterThan(0.95);
+      }).toPass({ timeout: 4000 });
+      await page.keyboard.press("Escape");
+      await expect(panel(page)).toHaveCount(0);
+      await expect(chosen).toBeInViewport({ ratio: 1 });
+    }
+  });
 
 for (const width of [768, 1440])
   test(`${width} px: a página não rola de lado, nem com o painel aberto`, async ({ page }) => {
@@ -312,4 +387,13 @@ test("com menos movimento, nada se anima: nem o fio, nem as ligações, nem o pa
   await expect(page.locator(".trilha-elo").first()).toBeAttached();
   await expect(panel(page)).toBeVisible();
   expect(await running()).toBe(0);
+  await page.keyboard.press("Escape");
+  // A rolagem também chega de uma vez: logo depois do clique, já está no lugar.
+  const jump = await page.evaluate(() => {
+    const board = document.querySelector(".trilha-scroll");
+    document.querySelectorAll<HTMLElement>(".trilha-step")[6]?.click();
+    const stage = document.querySelectorAll(".trilha-stage")[6];
+    return (stage?.getBoundingClientRect().left ?? 0) - (board?.getBoundingClientRect().left ?? 0);
+  });
+  expect(Math.abs(jump)).toBeLessThan(2);
 });

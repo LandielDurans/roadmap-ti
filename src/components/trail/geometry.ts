@@ -242,7 +242,19 @@ export function layoutTrail({ stages, threads, heights, pitch, card }: LayoutInp
   };
 }
 
-/** Ligação de pré-requisito: entre etapas, uma curva deitada; na mesma etapa, uma volta à esquerda. */
+/** Alturas livres de uma etapa: acima do primeiro cartão, entre os cartões e abaixo do último. */
+function gapsAt(layout: TrailLayout, x: number): number[] {
+  const own = [...layout.cards.values()].filter((c) => Math.abs(c.x - x) < 1);
+  if (own.length === 0) return [0];
+  const over = Math.min(...own.map((c) => c.top - (c.named ? NAME : 0))) - GAP / 2;
+  const under = own.map((c) => c.top + c.height + GAP / 2);
+  return over < 0 ? under : [over, ...under];
+}
+
+/**
+ * Ligação de pré-requisito. Entre etapas, curvas deitadas que passam pelos vãos das etapas do meio, sem
+ * riscar cartão nenhum; na mesma etapa, uma volta à esquerda.
+ */
 export function linkPath(layout: TrailLayout, link: Pick<TrailLink, "from" | "to">): Path | null {
   const a = layout.cards.get(link.from);
   const b = layout.cards.get(link.to);
@@ -250,7 +262,18 @@ export function linkPath(layout: TrailLayout, link: Pick<TrailLink, "from" | "to
   const to = { x: b.x - BEAD, y: b.y };
   if (a.x !== b.x) {
     const from = { x: a.x + layout.card, y: a.y };
-    return { from, steps: [sway(from, to)] };
+    const steps: Step[] = [];
+    let at = from;
+    const middle: number[] = [];
+    for (let x = a.x + layout.pitch; x < b.x - 1; x += layout.pitch) middle.push(x);
+    const gaps = middle.map((x) => gapsAt(layout, x));
+    smoothest(from.y, to.y, gaps).forEach((k, i) => {
+      const enter = { x: middle[i] ?? 0, y: gaps[i]?.[k] ?? 0 };
+      steps.push(sway(at, enter));
+      at = { x: enter.x + layout.card, y: enter.y };
+      steps.push({ to: at });
+    });
+    return { from, steps: [...steps, sway(at, to)] };
   }
   const from = { x: a.x - BEAD, y: a.y };
   // Quanto mais longe, mais aberta: as voltas ficam uma dentro da outra.

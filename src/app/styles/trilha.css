@@ -297,10 +297,6 @@
   overflow: visible;
   pointer-events: none;
 }
-.trilha-elos {
-  position: relative;
-  z-index: 2;
-}
 .trilha-fios path,
 .trilha-elos path {
   fill: none;
@@ -337,10 +333,6 @@
 .trilha-stage li[data-role="fora"] .trilha-bead {
   --on: color-mix(in srgb, var(--thread) 40%, var(--color-bg));
   --bead: var(--on);
-}
-.trilha-stage
-  li:is([data-role="eu"], [data-role="antes"], [data-role="depois"], [data-role="fio"]) {
-  z-index: 3;
 }
 .trilha-stage li:is([data-role="eu"], [data-role="antes"], [data-role="fio"]) .trilha-card {
   background: var(--color-surface-3);
@@ -416,6 +408,10 @@
 }
 
 @media (max-width: 767px) {
+  /* Espaço para o último cartão subir acima do painel. */
+  .trilha-canvas[data-panel] {
+    padding-bottom: 62dvh;
+  }
   .trilha-picker {
     flex-wrap: nowrap;
     overflow-x: auto;
@@ -487,7 +483,7 @@
   }
   /* Ao fechar o painel, o espaço dele some aos poucos: a rolagem não dá um salto. */
   .trilha-canvas:not([data-panel]) {
-    transition: padding-right 260ms var(--ease-out-soft);
+    transition: padding 260ms var(--ease-out-soft);
   }
   @keyframes trilha-acende {
     from {
@@ -496,5 +492,18 @@
     to {
       stroke-dashoffset: 0;
     }
+  }
+}
+
+/* Alto contraste do sistema: fundo e sombra somem, então o papel do cartão vira contorno. */
+@media (forced-colors: active) {
+  .trilha-stage li[data-role="eu"] .trilha-card {
+    border: 3px solid Highlight;
+  }
+  .trilha-stage li:is([data-role="antes"], [data-role="fio"]) .trilha-card {
+    border-bottom: 3px solid;
+  }
+  .trilha-stage li[data-role="depois"] .trilha-card {
+    border-bottom: 1px solid;
   }
 }
