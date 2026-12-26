@@ -8,6 +8,24 @@ export interface Place {
   el: HTMLElement | null;
 }
 
+/**
+ * O link que a pessoa abriu, na tela de volta. Trocar de tela a desmonta, e na volta o link é outro
+ * elemento com o mesmo endereço. Só vale para link do conteúdo: menu e painel não contam.
+ */
+export function linkAgain(main: HTMLElement | null, el: HTMLElement | null): HTMLElement | null {
+  if (!main || !el) return null;
+  if (el.isConnected) return main.contains(el) ? el : null;
+  const href = el.getAttribute("href");
+  if (!href || !cameFromMain.has(el)) return null;
+  const same = [...main.querySelectorAll<HTMLElement>("a[href]")].filter(
+    (a) => a.getAttribute("href") === href && !a.closest("[hidden]"),
+  );
+  // Dois links para o mesmo lugar: fica o de mesmo texto.
+  return same.find((a) => a.textContent === el.textContent) ?? same[0] ?? null;
+}
+/** Depois de desmontado, o elemento não diz mais onde estava: anota-se no clique. */
+const cameFromMain = new WeakSet<HTMLElement>();
+
 const hashNow = () => {
   try {
     return window.location.hash;
@@ -77,6 +95,7 @@ export function useScrollMemory(): ScrollMemory {
     };
     const onClick = (e: MouseEvent) => {
       const a = e.target instanceof Element ? e.target.closest<HTMLElement>('a[href^="#"]') : null;
+      if (a?.closest("main")) cameFromMain.add(a);
       pending.current = a ? { hash: a.getAttribute("href") ?? "", el: a } : null;
     };
     // O roteador lê o hash a cada renderização, então a tela pode trocar antes de `hashchange`:
