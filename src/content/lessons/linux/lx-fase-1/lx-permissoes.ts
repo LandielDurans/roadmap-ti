@@ -602,7 +602,7 @@ export const lesson: Lesson = {
     level: "desafio",
     title: "Quatro defeitos, três papéis",
     prompt:
-      "Em `/srv/projeto/docs` há dois documentos, `plano.txt` e `orcamento.txt`, e três pessoas. A bia edita os dois e cria arquivos na pasta. O caio só lê. O davi não entra. Bia e caio participam do grupo `projeto`, davi não. Alguém mexeu e deixou quatro defeitos entre as pastas e os arquivos. Encontre cada um com `sudo namei -l`, `sudo ls -l` e testes com `sudo -u`, e corrija sem abrir nada além disso.",
+      "Três pessoas usam `/srv/projeto/docs`, onde estão `plano.txt` e `orcamento.txt`:\n- a bia edita os dois e cria arquivos na pasta;\n- o caio só lê;\n- o davi não entra.\nBia e caio participam do grupo `projeto`, davi não. Alguém mexeu e deixou quatro defeitos entre as pastas e os arquivos. Encontre cada um com `sudo namei -l`, `sudo ls -l` e testes com `sudo -u`, e corrija sem abrir nada além disso.",
     setup: {
       users: [
         { name: "bia", groups: ["projeto"] },
@@ -654,8 +654,14 @@ export const lesson: Lesson = {
       {
         name: "O davi não entra",
         check:
-          "[ -s /srv/projeto/docs/plano.txt ] && ! runuser -u davi -- ls /srv/projeto > /dev/null 2>&1 && ! runuser -u davi -- cat /srv/projeto/docs/plano.txt > /dev/null 2>&1 && ! runuser -u davi -- cat /srv/projeto/docs/orcamento.txt > /dev/null 2>&1",
+          "[ -s /srv/projeto/docs/plano.txt ] && ! runuser -u davi -- test -r /srv/projeto && ! runuser -u davi -- test -x /srv/projeto && ! runuser -u davi -- cat /srv/projeto/docs/plano.txt > /dev/null 2>&1 && ! runuser -u davi -- cat /srv/projeto/docs/orcamento.txt > /dev/null 2>&1",
         hint: "Os outros não precisam de nenhuma letra na primeira pasta.",
+      },
+      {
+        name: "Os dois documentos não viraram programas",
+        check:
+          '[ -s /srv/projeto/docs/plano.txt ] && [ -s /srv/projeto/docs/orcamento.txt ] && [ -z "$(find /srv/projeto -type f -perm /111)" ]',
+        hint: "Um número só com `-R` serve para as pastas e põe `x` nos arquivos.",
       },
     ],
     solution: [
