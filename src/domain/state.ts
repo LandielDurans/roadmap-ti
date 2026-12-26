@@ -14,6 +14,8 @@ export const STORAGE_KEY_V2_BACKUP = "roadmap_ti_2026_state_v2_backup";
 export const STORAGE_KEY_V2_CORRUPT = "roadmap_ti_2026_state_v2_corrupt";
 /** Somente leitura: nunca escrita nem removida pela v2. */
 export const STORAGE_KEY_V1 = "roadmap_ti_2026_state_v1";
+/** Rascunhos dos exercícios (ADR 0011): fora do estado, da exportação e do backup. */
+export const STORAGE_KEY_DRAFTS = "roadmap_ti_2026_rascunhos";
 
 export type TopicStatus = "todo" | "doing" | "done";
 export const TOPIC_STATUSES: readonly TopicStatus[] = ["todo", "doing", "done"];
@@ -41,6 +43,13 @@ export interface ProjectProgress {
   status: TopicStatus;
   deliverables: string[];
   notes: string;
+  updatedAt: string;
+}
+
+/** Exercícios resolvidos na aula de um tópico (ADR 0011). */
+export interface LessonState {
+  /** Conjunto ordenado de ids de exercício. Só cresce: refazer não tira ninguém daqui. */
+  solved: string[];
   updatedAt: string;
 }
 
@@ -75,6 +84,8 @@ export interface AppStateV2 {
   areaPlans?: Partial<Record<Exclude<AreaId, "hardware">, PlanState>>;
   /** Só entradas tocadas (sem criação preguiçosa no render). */
   topics: Record<TopicId, TopicProgress>;
+  /** Progresso nas aulas, por tópico. Ausente até a pessoa resolver o primeiro exercício. */
+  lessons?: Record<TopicId, LessonState>;
   projects: Record<ProjectId, ProjectProgress>;
   checklist: Record<ChecklistItemId, boolean>;
   questions: Record<QuestionId, Confidence>;
