@@ -17,7 +17,7 @@ import { ROLES } from "./roles";
 import { TOPICS } from "./topics";
 import { TRACKS } from "./tracks";
 
-export const AREA_CONTENT: AreaContent | null = {
+export const AREA_CONTENT: AreaContent = {
   area: AREA,
   tracks: TRACKS,
   phases: PHASES,

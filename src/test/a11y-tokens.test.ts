@@ -3,7 +3,10 @@
 import fs from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
+import type { AreaTheme } from "@/components/area/visual";
+import { THEMES } from "@/components/areas/themes";
 import { AREAS } from "@/content";
+import type { AreaId } from "@/domain/ids";
 
 const PUBLISHED = AREAS.map((a) => a.area.id);
 const ROOT = path.resolve(__dirname, "../..");
@@ -21,23 +24,50 @@ function walk(dir: string, exts: string[]): string[] {
 
 const HEX = /#[0-9a-fA-F]{6}/;
 
-/** Declarações do tema: o padrão do site ou o bloco `[data-area="…"]` da área. */
-function themeBlock(theme: string): string {
-  if (theme === "site") return CSS;
-  const m = new RegExp(`\\n\\[data-area="${theme}"\\] \\{([^}]*)\\}`).exec(CSS);
-  if (!m?.[1]) throw new Error(`tema ${theme} ausente`);
-  return m[1];
-}
+/** Folhas de estilo do site: as gerais e a de cada área. */
+const SHEETS = walk(path.join(ROOT, "src"), [".css"]).map(
+  (f) => [path.relative(ROOT, f), fs.readFileSync(f, "utf8")] as const,
+);
 
-/** Valor de uma variável no tema; o que a área não redefine vem do padrão. */
-function cssVar(theme: string, name: string): string {
-  const re = new RegExp(`${name}:\\s*([^;]+);`);
-  const v = re.exec(themeBlock(theme))?.[1] ?? re.exec(CSS)?.[1];
+function siteVar(name: string): string {
+  const v = new RegExp(`${name}:\\s*([^;]+);`).exec(CSS)?.[1];
   if (!v) throw new Error(`${name} ausente`);
   return v;
 }
+/** Valor de uma variável no tema; o que não é do tema das áreas vem do padrão do site. */
+function cssVar(theme: AreaId | "site", name: string): string {
+  const own = theme === "site" ? undefined : THEMES[theme]?.[name as keyof AreaTheme];
+  return own ?? siteVar(name);
+}
+/** Variável que só uma área usa, no `theme.css` dela. */
+function ownVar(area: AreaId, name: string): string {
+  const css = SHEETS.find(([f]) => f.endsWith(path.join("areas", area, "theme.css")))?.[1] ?? "";
+  const v = new RegExp(`${name}:\\s*(#[0-9a-fA-F]{6});`).exec(css)?.[1];
+  if (!v) throw new Error(`${name} ausente em ${area}`);
+  return v;
+}
 
-function hexVar(theme: string, name: string): string {
+/** Declarações da folha, cada uma com os blocos em que está (`@media …`, `.seletor`). */
+function declarations(css: string): { blocks: string[]; text: string }[] {
+  const out: { blocks: string[]; text: string }[] = [];
+  const blocks: string[] = [];
+  let from = 0;
+  const src = css.replace(/\/\*[\s\S]*?\*\//g, "").replace(/"[^"]*"/g, '""');
+  for (let i = 0; i < src.length; i++) {
+    const c = src[i];
+    if (c !== "{" && c !== "}" && c !== ";") continue;
+    const text = src.slice(from, i).trim();
+    from = i + 1;
+    if (c === "{") blocks.push(text);
+    else {
+      if (text) out.push({ blocks: [...blocks], text });
+      if (c === "}") blocks.pop();
+    }
+  }
+  return out;
+}
+
+function hexVar(theme: AreaId | "site", name: string): string {
   const m = HEX.exec(cssVar(theme, name));
   if (!m) throw new Error(`${name} sem cor hex em ${theme}`);
   return m[0];
@@ -66,7 +96,7 @@ it("cada área tem tema próprio (controle: as cores não caem todas no padrão)
   expect(new Set(PUBLISHED.map((a) => hexVar(a, "--color-bg"))).size).toBe(PUBLISHED.length);
 });
 
-describe.each(["site", ...PUBLISHED])("contraste do tema %s", (theme) => {
+describe.each(["site" as const, ...PUBLISHED])("contraste do tema %s", (theme) => {
   const token = (name: string) => hexVar(theme, `--color-${name}`);
   const backgrounds = ["bg", "bg-2", "surface", "surface-2", "surface-3"].map(token);
   const texts = ["text", "text-muted", "primary-text", "blue-text", "success", "warning", "danger"];
@@ -103,12 +133,14 @@ describe.each(["site", ...PUBLISHED])("contraste do tema %s", (theme) => {
 });
 
 describe("destaques próprios de cada área", () => {
-  const surfaces = (theme: string) =>
+  const surfaces = (theme: AreaId) =>
     ["bg", "bg-2", "surface", "surface-2"].map((b) => hexVar(theme, `--color-${b}`));
 
   it("IA: as três camadas são cores diferentes e legíveis como texto", () => {
     const layers = [1, 2, 3].map((n) => {
-      const m = new RegExp(`\\[data-layer="${n}"\\] \\{\\s*--layer: (#[0-9a-f]{6});`).exec(CSS);
+      const m = new RegExp(`\\[data-layer="${n}"\\] \\{\\s*--layer: (#[0-9a-f]{6});`).exec(
+        SHEETS.map(([, css]) => css).join("\n"),
+      );
       if (!m?.[1]) throw new Error(`camada ${n} sem cor`);
       return m[1];
     });
@@ -118,14 +150,14 @@ describe("destaques próprios de cada área", () => {
   });
 
   it("Front-end: contorno e alças da seleção ≥ 3:1, e o foco não se confunde com eles", () => {
-    const handle = hexVar("frontend", "--handle");
+    const handle = ownVar("frontend", "--handle");
     expect(handle).toBe(hexVar("frontend", "--color-primary"));
     for (const bg of surfaces("frontend")) expect(contrast(handle, bg)).toBeGreaterThanOrEqual(3);
     expect(hexVar("frontend", "--focus-ring")).not.toBe(handle);
   });
 
   it("Linux: o texto escuro se lê no amarelo cheio, normal e com o ponteiro em cima", () => {
-    const on = hexVar("linux", "--on-primary");
+    const on = ownVar("linux", "--on-primary");
     expect(contrast(on, hexVar("linux", "--color-primary"))).toBeGreaterThanOrEqual(4.5);
     expect(contrast(on, hexVar("linux", "--color-primary-text"))).toBeGreaterThanOrEqual(4.5);
   });
@@ -239,10 +271,27 @@ describe("regras proibidas (02 §7.1)", () => {
   });
 
   it("animações só dentro de prefers-reduced-motion: no-preference e sem scale", () => {
-    const idx = CSS.indexOf("@media (prefers-reduced-motion: no-preference)");
-    expect(idx).toBeGreaterThan(0);
-    const before = CSS.slice(0, idx);
-    expect(before).not.toMatch(/animation:/);
-    expect(CSS).not.toMatch(/@keyframes[^}]*scale/);
+    const calm = (d: { blocks: string[] }) =>
+      d.blocks.some((b) => /^@media .*prefers-reduced-motion: no-preference/.test(b));
+    const animates = (d: { text: string }) => /^animation(-name)?:(?! none$)/.test(d.text);
+    const control = declarations("@media print { .a { animation: x 1s } } .b { color: red; }");
+    expect(control.filter((d) => animates(d) && !calm(d))).toHaveLength(1);
+    let seen = 0;
+    for (const [file, css] of SHEETS) {
+      const all = declarations(css);
+      seen += all.filter(animates).length;
+      expect(
+        all.filter((d) => animates(d) && !calm(d)),
+        file,
+      ).toEqual([]);
+      // Fora do laboratório (pratica.css), onde a peça que surge é o resultado do exercício.
+      if (file.endsWith("pratica.css")) continue;
+      const inKeyframes = all.filter((d) => d.blocks.some((b) => b.startsWith("@keyframes")));
+      expect(
+        inKeyframes.filter((d) => /scale/.test(d.text)),
+        file,
+      ).toEqual([]);
+    }
+    expect(seen).toBeGreaterThan(20);
   });
 });

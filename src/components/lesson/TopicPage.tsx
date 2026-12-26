@@ -9,7 +9,7 @@ import {
 } from "@/application/progress/ProgressProvider";
 import { topicStatus } from "@/application/progress/selectors";
 import { type LessonProgress, useLessonProgress } from "@/application/progress/useLessonProgress";
-import type { CompanionMood } from "@/components/area/Companion";
+import type { CompanionMood } from "@/components/area/visual";
 import { PRIORITY_LABEL } from "@/components/ui/Chips";
 import { Dialog } from "@/components/ui/Dialog";
 import { Icon } from "@/components/ui/icons";

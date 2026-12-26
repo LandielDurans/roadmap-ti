@@ -32,6 +32,8 @@ export interface Phase {
   /** "FASE 0" */
   code: string;
   title: string;
+  /** Título que cabe embaixo da estação do mapa (até 25 letras); o leitor de tela lê o `title`. */
+  short: string;
   /** Exibida na UI (na v1 nunca era renderizada). */
   description: string;
   /** 3–5 frases do tipo "ao final você consegue…". */

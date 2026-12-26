@@ -1,0 +1,116 @@
+/* Linux: noite glacial. O amarelo é a luz do abrigo: marca só onde a pessoa está ou deve tocar.
+   Amarelo com texto branco não se lê, então o que é cheio usa `--on-primary`. */
+
+/* Texto sobre o amarelo cheio. */
+[data-area="linux"] {
+  --on-primary: #1c1503;
+}
+[data-scene="linux"] .ribbon {
+  fill: none;
+  stroke: color-mix(in srgb, var(--color-success) 40%, transparent);
+  stroke-width: 10;
+  opacity: 0.4;
+}
+[data-scene="linux"] .piece .fill {
+  fill: var(--ink);
+}
+[data-scene="linux"] .piece .edge {
+  fill: var(--color-surface);
+}
+.map[data-scene="linux"] {
+  --map-halo: 0 0 5px #0a1c36, 0 0 9px #0a1c36;
+}
+/* Sob a água, a construção é só um contorno. */
+.lx-ghost * {
+  fill: none;
+  stroke: #7fc4d8;
+  stroke-width: 2.2;
+}
+.lx-ghost[data-strong] * {
+  fill: #cfe9f7;
+  stroke: #2f6f93;
+}
+.lx-glint {
+  position: absolute;
+  width: 30px;
+  height: 16px;
+  margin: -8px -15px;
+  border-radius: 50%;
+  background: radial-gradient(
+    closest-side,
+    #fff8d6 0 24%,
+    rgba(255, 212, 59, 0.6) 45%,
+    transparent
+  );
+}
+@media (prefers-reduced-motion: no-preference) {
+  .lx-aurora-a {
+    animation: lx-drift 15s ease-in-out infinite;
+  }
+  .lx-aurora-b {
+    animation: lx-drift 21s ease-in-out -8s infinite reverse;
+  }
+  .lx-lamp,
+  .lx-ripple {
+    animation: c-breathe 3.4s ease-in-out infinite;
+  }
+  .map[data-scene="linux"] .companion .c-body {
+    animation: c-hop 3.6s ease-in-out infinite;
+  }
+  @keyframes lx-drift {
+    0%,
+    100% {
+      opacity: 0.75;
+      transform: translateX(-3%);
+    }
+    50% {
+      opacity: 1;
+      transform: translateX(4%);
+    }
+  }
+}
+@layer components {
+  :root[data-area="linux"]
+    :is(.btn-primary, .skip-link, .segmented > button[aria-checked="true"], .view-icon),
+  :root[data-area="linux"] .side-tab[aria-current="page"],
+  :root[data-area="linux"] .check-row:has(input:checked) .check-box {
+    background: var(--color-primary);
+    color: var(--on-primary);
+  }
+  :root[data-area="linux"] .check-row:has(input:checked) .check-box {
+    border-color: var(--color-primary);
+  }
+  :root[data-area="linux"] .btn-primary:hover {
+    background: var(--color-primary-text);
+  }
+  /* Lasca de gelo: dois cantos inteiros e dois quebrados. */
+  :root[data-area="linux"] :is(.side-tab, .view-icon, .btn-primary) {
+    border-radius: 14px 5px;
+  }
+  :root[data-area="linux"] .btn-cta {
+    clip-path: none;
+  }
+  :root[data-area="linux"] .side-tab[aria-current="page"] .side-hint {
+    color: inherit;
+  }
+  :root[data-area="linux"] .view-icon {
+    border: 0;
+    box-shadow: 0 0 32px rgba(250, 204, 21, 0.28);
+  }
+  :root[data-area="linux"] .card {
+    border-top-color: rgba(201, 223, 247, 0.34);
+  }
+  :root[data-area="linux"] .view-eyebrow::before {
+    content: "";
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    margin-right: 10px;
+    background: var(--color-primary);
+    transform: rotate(45deg);
+  }
+  :root[data-area="linux"] .bottom-nav [aria-current="page"] {
+    color: var(--color-primary-text);
+    box-shadow: inset 0 3px 0 var(--color-primary);
+  }
+}
