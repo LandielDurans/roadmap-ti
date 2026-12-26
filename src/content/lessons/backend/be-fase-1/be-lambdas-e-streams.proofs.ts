@@ -38,6 +38,14 @@ static Predicate<Venda> entre(int minimo, int maximo) {
         swap: [["venda.regiao().equals(regiao)", "venda.regiao() == regiao"]],
       },
       {
+        why: "aceita região que só começa igual",
+        swap: [["venda.regiao().equals(regiao)", "venda.regiao().startsWith(regiao)"]],
+      },
+      {
+        why: "ignora maiúsculas na região",
+        swap: [["venda.regiao().equals(regiao)", "venda.regiao().equalsIgnoreCase(regiao)"]],
+      },
+      {
         why: "exclui a ponta de baixo",
         swap: [["venda.centavos() >= minimo", "venda.centavos() > minimo"]],
       },
@@ -282,6 +290,54 @@ static String relatorio(List<Venda> vendas) {
         .filter(nome -> vendas.stream()
             .filter(venda -> venda.vendedor().equals(nome))
             .allMatch(venda -> venda.centavos() <= limite))
+`,
+          ],
+        ],
+      },
+      // O desempate com referência a método, nas quatro formas mais comuns.
+      {
+        swap: [["thenComparing(Map.Entry.comparingByKey())", "thenComparing(Map.Entry::getKey)"]],
+      },
+      {
+        swap: [
+          [
+            "    Comparator<Map.Entry<String, Long>> porTotal = Map.Entry.comparingByValue();\n",
+            "",
+          ],
+          [
+            "porTotal.reversed().thenComparing(Map.Entry.comparingByKey())",
+            "Map.Entry.<String, Long>comparingByValue().reversed().thenComparing(Map.Entry::getKey)",
+          ],
+        ],
+      },
+      {
+        swap: [
+          [
+            "    Comparator<Map.Entry<String, Long>> porTotal = Map.Entry.comparingByValue();\n",
+            "",
+          ],
+          [
+            "porTotal.reversed().thenComparing(Map.Entry.comparingByKey())",
+            "Comparator.comparing((Map.Entry<String, Long> par) -> par.getValue()).reversed().thenComparing(Map.Entry::getKey)",
+          ],
+        ],
+      },
+      {
+        swap: [
+          [
+            `    Comparator<Map.Entry<String, Long>> porTotal = Map.Entry.comparingByValue();
+    return totais.entrySet().stream()
+        .sorted(porTotal.reversed().thenComparing(Map.Entry.comparingByKey()))
+        .toList();
+}
+`,
+            `    record Total(String nome, long centavos) {}
+    return totais.entrySet().stream()
+        .map(par -> new Total(par.getKey(), par.getValue()))
+        .sorted(Comparator.comparing(Total::centavos, Comparator.reverseOrder()).thenComparing(Total::nome))
+        .map(total -> Map.entry(total.nome(), total.centavos()))
+        .toList();
+}
 `,
           ],
         ],
