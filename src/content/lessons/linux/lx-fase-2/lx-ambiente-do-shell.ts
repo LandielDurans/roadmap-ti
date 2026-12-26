@@ -561,61 +561,39 @@ export const lesson: Lesson = {
     },
   ],
   challenge: {
-    kind: "texto",
-    id: "o-diagnostico-da-conferencia",
+    kind: "prever",
+    id: "tres-rodadas-da-conferencia",
     level: "desafio",
-    title: "O diagnóstico da conferência noturna",
+    title: "Três rodadas da conferência noturna",
     prompt:
-      "`~/conferencia.sh` ordena os lotes, compara com `clientes.txt` e funciona na sua sessão. No cron ele falha. Os fatos:\n- na sessão, o `PATH` inclui `/home/ana/.local/bin` e `LANG` é `pt_BR.UTF-8`;\n- no cron, `PATH=/usr/bin:/bin` e nenhuma variável de idioma;\n- o registro do cron diz `baixar-lotes: command not found` e `comm: file 1 is not in sorted order`;\n- `baixar-lotes` mora em `/home/ana/.local/bin`, e `clientes.txt` foi ordenado à tarde, na sessão.\nEscreva o diagnóstico em cinco linhas, uma ideia em cada, com estes começos:\n1. `Causa 1:` por que o programa não é achado, citando a variável.\n2. `Causa 2:` por que o `comm` reclama, citando a ordem ou o idioma.\n3. `Reproduzir:` o comando que imita o cron na sua sessão.\n4. `Correção:` o que muda dentro do script para as duas causas.\n5. `Conferir:` como você prova que funcionou, antes de esperar a madrugada.",
-    starter: "Causa 1: o cron está com problema\nCausa 2:\nReproduzir:\nCorreção:\nConferir:",
-    rules: [
-      {
-        name: "Causa 1 liga o `PATH` ao cron",
-        must: ["^[\\W\\d]{0,8}causa 1\\s*:(?=.*\\bPATH\\b)(?=.*(cron|agenda|madrugada|noite))"],
-        fix: "Diga qual variável é diferente e em qual dos dois contextos. O programa existe: quem não o encontra?",
-      },
-      {
-        name: "Causa 2 fala da ordem que muda com o idioma",
-        must: [
-          "^[\\W\\d]{0,8}causa 2\\s*:(?=.*(ord[ei]|sort|collate))(?=.*(idioma|LANG|LC_|locale|portugu[êe]s|pt_BR|\\bC\\b))",
-        ],
-        fix: "As duas listas foram ordenadas em contextos diferentes. O que define a ordem de cada uma?",
-      },
-      {
-        name: "Reproduzir traz o comando com ambiente vazio e o `PATH` do cron",
-        must: [
-          "^[\\W\\d]{0,8}reproduzir\\s*:.*env\\s+(-i|-|--ignore-environment)\\s.*PATH=[\"']?(/usr/bin:/bin|/bin:/usr/bin)[\"']?\\s.*conferencia\\.sh",
-        ],
-        fix: "Escreva o comando inteiro: ambiente vazio, o `PATH` dos fatos e o script.",
-      },
-      {
-        name: "Correção resolve o caminho e o idioma, no script",
-        must: [
-          "^[\\W\\d]{0,8}corre[çc][ãa]o\\s*:(?=.*\\.local/bin)(?=.*(LC_ALL|LC_COLLATE|LANG)\\s*=\\s*[\"']?(C|pt_BR))",
-        ],
-        mustNot: [
-          "^[\\W\\d]{0,8}corre[çc][ãa]o\\s*:(?!.*(\\$PATH|\\$\\{PATH\\}|/usr/bin)).*\\bPATH\\s*=",
-          "^[\\W\\d]{0,8}corre[çc][ãa]o\\s*:(?!.*\\b(n[ãa]o|nem|sem|nunca|vez)\\b).*(bashrc|\\.profile|bash_profile)",
-        ],
-        fix: "São duas linhas no começo do script: a pasta do programa, sem perder o resto do `PATH`, e o idioma fixo. Arquivo de perfil não ajuda, o cron não lê.",
-      },
-      {
-        name: "Conferir diz o que será rodado ou olhado",
-        must: [
-          "^[\\W\\d]{0,8}conferir\\s*:(?=.{25,})(?=.*(env\\s|status|\\$\\?|log|registro|sa[íi]da|erro|crontab|cron|comm|mensage|resultado))",
-        ],
-        fix: "Diga o que você executa e o que espera ver. Vale repetir o comando que reproduziu a falha.",
-      },
+      "`conferencia.sh` funciona na sessão da ana e falha no cron. As três últimas linhas o rodam assim: na sessão, com o ambiente do cron, e de novo com o ambiente do cron depois que alguém corrigiu o `PATH`. Escreva as seis linhas que aparecem, na ordem.",
+    lang: "bash",
+    code: `export LOJA=centro
+TURNO=noite
+mkdir -p bin
+cat > bin/vendedor <<'FIM'
+#!/bin/bash
+echo "vendedor em [$LOJA]"
+FIM
+chmod +x bin/vendedor
+cat > conferencia.sh <<'FIM'
+echo "$1 [$LOJA] [$TURNO]"
+vendedor 2> /dev/null || echo "sem vendedor"
+FIM
+
+PATH="$PWD/bin:$PATH" bash conferencia.sh sessao
+env -i PATH=/usr/bin:/bin bash conferencia.sh cron
+env -i PATH="$PWD/bin:/usr/bin:/bin" bash conferencia.sh corrigido`,
+    accept: [
+      "sessao [centro] []\nvendedor em [centro]\ncron [] []\nsem vendedor\ncorrigido [] []\nvendedor em []",
     ],
-    model:
-      'Causa 1: o PATH do cron é /usr/bin:/bin e não inclui /home/ana/.local/bin, onde baixar-lotes mora; na sessão, o perfil acrescenta essa pasta.\nCausa 2: clientes.txt foi ordenado em pt_BR.UTF-8 e os lotes são ordenados sem idioma definido, que equivale a C; as duas ordens diferem em acento e maiúscula.\nReproduzir: env -i PATH=/usr/bin:/bin bash /home/ana/conferencia.sh\nCorreção: no começo do script, export PATH="/home/ana/.local/bin:$PATH" e export LC_ALL=C, e ordenar de novo clientes.txt ali dentro, antes do comm.\nConferir: rodar o mesmo env -i, ver status 0 e nenhuma linha no erro, e comparar a saída com a da sessão.',
     hints: [
-      "As duas mensagens do registro têm causas diferentes. Procure nos fatos a variável que explica cada uma.",
-      "Para reproduzir, `env -i` com o `PATH` do cron e o script. O mesmo comando serve para conferir depois.",
-      "A correção mora no script, porque ele é a única coisa que os dois contextos leem: uma linha de `PATH`, que preserva o valor anterior, e uma de `LC_ALL`.",
+      "Para cada rodada, faça duas perguntas: que variáveis chegam ao script? A pasta `bin` está no `PATH`?",
+      "`TURNO` nunca foi exportada, então não chega nem na sessão. `env -i` apaga também o que foi exportado.",
+      "Na terceira rodada, `vendedor` é achado. Ele escreve `$LOJA`, e quem entregou essa variável a ele?",
     ],
     explain:
-      "A plataforma confere só a forma; a prova é outra pessoa conseguir repetir o seu diagnóstico lendo as cinco linhas. Fixar o idioma sem refazer `clientes.txt` deixaria metade do defeito: a lista antiga continua na ordem do português. E nenhuma das correções passa por perfil, porque o cron não lê nenhum.",
+      "A terceira rodada é a perigosa. Na segunda, a falta do programa apareceria no registro. Na terceira nada falha, o status é 0, e a conferência sai sem loja. Por isso, ao corrigir uma tarefa agendada, compare a saída com a da sessão. Ausência de erro prova pouco. O conserto completo põe no próprio script as duas coisas de que ele depende: o `PATH` e a `LOJA`.",
   },
   recap: [
     "O ambiente é uma cópia que só desce: `export` põe na cópia, e o filho não muda o pai.",
