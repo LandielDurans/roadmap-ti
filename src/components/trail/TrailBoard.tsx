@@ -25,8 +25,8 @@ import { motion, useBoardScroll, useCardHeights } from "./useBoard";
 export type Lit = { kind: "fio"; id: string } | { kind: "topico"; focus: TrailFocus } | null;
 
 export interface BoardHandle {
-  /** Mostra o tópico com o painel aberto, que cobre `covered` pixels da direita. */
-  showBeside: (id: string, covered: number) => void;
+  /** Mostra o tópico com o painel aberto, que cobre `covered` pixels da direita ou de baixo. */
+  showBeside: (id: string, covered: { right: number; bottom: number }) => void;
   /** Leva à etapa, se nenhuma das listadas estiver à vista. */
   showStage: (stage: number, unless: readonly number[]) => void;
   focus: (id: string) => void;
@@ -87,7 +87,16 @@ export function TrailBoard({
     own.find((id) => nodes.get(id)?.ready) ??
     own[0] ??
     stages.find((s) => s.nodes.length > 0)?.nodes[0];
-  const tabStop = stop ?? suggested;
+  // Se a etapa dela saiu da vista (pela faixa, por uma trilha), a parada vai para a que está à vista:
+  // o Tab não desfaz a rolagem.
+  const inView = (id: string | null | undefined) => {
+    const stage = nodes.get(id ?? "")?.stage;
+    return stage !== undefined && stage >= view.first && stage <= view.last;
+  };
+  const tabStop =
+    [stop, suggested].find(inView) ??
+    stages.slice(view.first, view.last + 1).flatMap((s) => s.nodes)[0] ??
+    suggested;
 
   const card = (id: string) =>
     scroller.current?.querySelector<HTMLElement>(`[data-topic="${id}"]`) ?? null;
@@ -105,12 +114,14 @@ export function TrailBoard({
       const el = card(id);
       const box = el?.getBoundingClientRect();
       // Só na vertical: na horizontal quem decide é o espaço que o painel deixa.
-      if (box && (box.top < 80 || box.bottom > window.innerHeight - 80))
+      const free = window.innerHeight - covered.bottom;
+      const margin = covered.bottom > 0 ? 12 : 80;
+      if (box && (box.top < margin || box.bottom > free - margin))
         window.scrollBy?.({
-          top: box.top - window.innerHeight / 3,
+          top: box.top - Math.max(margin, (free - box.height) / 3),
           behavior: motion(),
         });
-      goBeside(node.stage, covered);
+      goBeside(node.stage, covered.right);
     },
     showStage: (stage, unless) => {
       if (!unless.some((s) => s >= view.first && s <= view.last)) goTo(stage);

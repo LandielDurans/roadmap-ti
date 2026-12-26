@@ -1,7 +1,7 @@
 "use client";
 // <dialog> nativo com showModal(): fundo inerte, Esc nativo, foco inicial no título e devolução
 // do foco ao gatilho ao fechar (02 §6.3).
-import { type ReactNode, useEffect, useId, useRef } from "react";
+import { type ReactNode, useEffect, useId, useLayoutEffect, useRef } from "react";
 import { Icon } from "./icons";
 
 export function Dialog({
@@ -36,8 +36,9 @@ export function Dialog({
   returnFocusRef.current = returnFocus;
   const titleId = useId();
 
-  // Vem antes do efeito que abre: ao sair da tela, para de ouvir e só então o diálogo fecha.
-  useEffect(() => {
+  // Os dois são de layout: ao trocar de tela, o diálogo fecha antes de o App pôr o foco no título novo.
+  // Este vem antes do que abre: ao sair da tela, para de ouvir e só então o diálogo fecha.
+  useLayoutEffect(() => {
     const d = ref.current;
     if (!d) return;
     const handleClose = () => {
@@ -57,12 +58,13 @@ export function Dialog({
     return () => d.removeEventListener("close", handleClose);
   }, []);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     const d = ref.current;
     if (!d) return;
     if (open && !d.open) {
       const active = document.activeElement;
-      returnTo.current = active instanceof HTMLElement && active !== document.body ? active : null;
+      // Na volta para a tela, ele reabre sem ninguém em foco: vale quem o abriu da primeira vez.
+      if (active instanceof HTMLElement && active !== document.body) returnTo.current = active;
       try {
         d.showModal();
       } catch {
