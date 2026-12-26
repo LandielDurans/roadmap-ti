@@ -360,7 +360,7 @@ export function grid(
 }
 
 // ---------- Cópia, movimento e remoção ----------
-export function* confirm(c: Cmd, question: string): Co<boolean> {
+export function* askYes(c: Cmd, question: string): Co<boolean> {
   const a = yield* c.ask(`${c.name}: ${question} `);
   return a !== null && /^[yYsS]/.test(a);
 }
@@ -447,7 +447,7 @@ function* copyOne(c: Cmd, from: string, to: string, o: CopyOptions, top = true):
   }
   if (dst && o.noClobber) return true;
   if (dst && o.update && dst.mtime >= src.mtime) return true;
-  if (dst && o.ask && !(yield* confirm(c, `overwrite ${q(to)}?`))) return false;
+  if (dst && o.ask && !(yield* askYes(c, `overwrite ${q(to)}?`))) return false;
   try {
     if (o.link === "hard") c.fs.link(from, to);
     else if (o.link === "soft") c.fs.symlink(from, to);
@@ -619,13 +619,13 @@ function* removeTree(
         return false;
       }
     }
-    if (o.ask && names.length > 0 && !(yield* confirm(c, `descend into directory ${q(path)}?`)))
+    if (o.ask && names.length > 0 && !(yield* askYes(c, `descend into directory ${q(path)}?`)))
       return true;
     let ok = true;
     if (o.recursive)
       for (const name of names) if (!(yield* removeTree(c, join(path, name), o))) ok = false;
     if (!ok) return false;
-    if (o.ask && !(yield* confirm(c, `remove directory ${q(path)}?`))) return true;
+    if (o.ask && !(yield* askYes(c, `remove directory ${q(path)}?`))) return true;
     try {
       c.fs.rmdir(path);
       if (o.verbose) c.say(`removed directory ${q(path)}`);
@@ -638,7 +638,7 @@ function* removeTree(
   const locked = n.kind === "f" && !c.k.fs.allowed(n, c.p, 2);
   if (!o.force && (o.ask || (locked && c.tty(0)))) {
     const what = `${locked ? "write-protected " : ""}${kindName(n)}`;
-    if (!(yield* confirm(c, `remove ${what} ${q(path)}?`))) return true;
+    if (!(yield* askYes(c, `remove ${what} ${q(path)}?`))) return true;
   }
   try {
     c.fs.unlink(path);
@@ -671,7 +671,7 @@ const rm: CommandFn = function* (c: Cmd): Co {
   if (lastAsk?.name === "I" && (o.rest.length > 3 || recursive)) {
     const n = o.rest.length;
     if (
-      !(yield* confirm(
+      !(yield* askYes(
         c,
         `remove ${n} argument${n === 1 ? "" : "s"}${recursive ? " recursively" : ""}?`,
       ))
@@ -758,7 +758,7 @@ const mv: CommandFn = function* (c: Cmd): Co {
         asked === "i"
           ? `overwrite ${q(to)}?`
           : `replace ${q(to)}, overriding mode ${octal(dst.mode & 0o7777)} (${permString(dst.mode)})?`;
-      if (!(yield* confirm(c, how))) {
+      if (!(yield* askYes(c, how))) {
         ok = false;
         continue;
       }
@@ -971,7 +971,7 @@ const ln: CommandFn = function* (c: Cmd): Co {
         }
       }
       if (c.fs.look(path, false)) {
-        if (o.has("i") && !(yield* confirm(c, `replace ${q(path)}?`))) continue;
+        if (o.has("i") && !(yield* askYes(c, `replace ${q(path)}?`))) continue;
         if (o.has("f") || o.has("i")) c.fs.unlink(path);
       }
       const target = o.has("r")

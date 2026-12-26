@@ -48,6 +48,7 @@ interface Saved {
 const MAX_STEPS = 150;
 const MAX_CHARS = 40_000;
 const MAX_ENTRIES = 400;
+const MAX_OUTPUT = 20_000;
 /** Senha das contas da máquina: pública, pode ficar no rascunho. */
 const LAB_PASSWORD = "lab";
 
@@ -171,8 +172,10 @@ export class Session {
   note(text: string) {
     this.emit({ entries: this.push([{ id: this.seq++, kind: "note", text }]) });
   }
-  private push(more: Entry[]): Entry[] {
-    const all = [...this.view.entries, ...more];
+  /** `replace`: quantas das últimas entradas dão lugar às novas. */
+  private push(more: Entry[], replace = 0): Entry[] {
+    const { entries } = this.view;
+    const all = [...entries.slice(0, entries.length - replace), ...more];
     return all.length > MAX_ENTRIES ? all.slice(-MAX_ENTRIES) : all;
   }
 
@@ -185,13 +188,19 @@ export class Session {
     // Um pedaço de linha só fica aberto se a digitação continua nele; em execução, também.
     const body = tail && !echo ? tail + text.slice(0, cut) : text.slice(0, cut);
     const added: Entry[] = echo ? [echo] : [];
-    if (cut > 0 && body !== "") added.push({ id: this.seq++, kind: "out", text: body });
+    const last = view.entries[view.entries.length - 1];
+    // O mesmo programa continua escrevendo: cresce a mesma saída.
+    const grow = !echo && !r.clear && last?.kind === "out" && last.text.length < MAX_OUTPUT;
+    if (cut > 0 && body !== "")
+      added.push(
+        grow ? { ...last, text: last.text + body } : { id: this.seq++, kind: "out", text: body },
+      );
     const goals = machine.check(this.exercise.goals);
     this.emit({
       entries: r.clear
         ? added.filter((e) => e.kind === "out")
         : added.length > 0
-          ? this.push(added)
+          ? this.push(added, grow ? 1 : 0)
           : view.entries,
       tail: cut > 0 || echo ? text.slice(cut) : tail + text,
       mode,
