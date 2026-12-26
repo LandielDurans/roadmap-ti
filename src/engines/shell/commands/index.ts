@@ -7,6 +7,7 @@ import { DISK } from "./disk";
 import { FILES } from "./files";
 import { find, xargs } from "./find";
 import { grep } from "./grep";
+import { HOST } from "./host";
 import { lab } from "./lab";
 import { LVM } from "./lvm";
 import { MISC } from "./misc";
@@ -35,6 +36,7 @@ export const COMMANDS: Record<string, CommandFn> = {
   ...REMOTE_TOOLS,
   ...PKG,
   ...DISK,
+  ...HOST,
   ...PARTITIONS,
   ...MKFS,
   ...LVM,
