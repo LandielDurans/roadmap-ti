@@ -128,7 +128,7 @@ export const lesson: Lesson = {
             { cmd: "ls -l caixa" },
             { out: "total 4\n-r--r--r-- 1 ana ana 14 Mar  9 18:32 bilhete.txt" },
             { cmd: "echo mais >> caixa/bilhete.txt" },
-            { out: "bash: caixa/bilhete.txt: Permission denied" },
+            { out: "-bash: caixa/bilhete.txt: Permission denied" },
             { cmd: "rm -f caixa/bilhete.txt" },
             { cmd: "ls -l caixa" },
             { out: "total 0" },

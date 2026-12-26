@@ -23,6 +23,8 @@ export interface ParamPart {
   op?: string;
   arg?: Word;
   arg2?: Word;
+  /** `${x!y}`: o que dizer quando chegar a vez dela. */
+  bad?: string;
 }
 
 export interface Assign {
@@ -69,6 +71,8 @@ export type Node = Base &
 export interface Pipeline {
   neg: boolean;
   timed: boolean;
+  /** `time -p`: três linhas, em segundos. */
+  plain?: boolean;
   cmds: Node[];
   /** `|&`: o erro vai junto para o próximo. */
   both: boolean[];
@@ -230,7 +234,7 @@ export class Parser {
       const c = this.ch;
       if (c === " " || c === "\t") this.pos++;
       else if (c === "\\" && this.src[this.pos + 1] === "\n") this.pos += 2;
-      else if (c === "#" && (this.pos === 0 || /[\s;&|()]/.test(this.src[this.pos - 1] ?? ""))) {
+      else if (c === "#" && (this.pos === 0 || /[ \t\n;&|()]/.test(this.src[this.pos - 1] ?? ""))) {
         while (this.pos < this.src.length && this.ch !== "\n") this.pos++;
       } else return;
     }
@@ -253,7 +257,7 @@ export class Parser {
         : /^(\n|;;&|;;|;&|&&|\|\||\|&|&>>|&>|<<<|<<|>>|[;&|()<>])/
     ).exec(this.src.slice(this.pos));
     if (m) return m[0] === "\n" ? "newline" : m[0];
-    return /^[^\s;&|()<>]+/.exec(this.src.slice(this.pos))?.[0] ?? "";
+    return /^[^ \t\n;&|()<>]+/.exec(this.src.slice(this.pos))?.[0] ?? "";
   }
   private unexpected(): never {
     const t = this.token();
@@ -265,7 +269,7 @@ export class Parser {
   /** Palavra reservada na posição atual, sem consumir. */
   private reserved(): string {
     this.blank();
-    const m = /^(?:[a-z]+|[{}!]|\[\[)(?=[\s;&|()<>]|$)/.exec(
+    const m = /^(?:[a-z]+|[{}!]|\[\[)(?=[ \t\n;&|()<>]|$)/.exec(
       this.src.slice(this.pos, this.pos + 12),
     );
     return m && !(this.dash && BASH_ONLY.has(m[0])) ? m[0] : "";
@@ -333,6 +337,7 @@ export class Parser {
     this.blank();
     let neg = false;
     let timed = false;
+    let plain = false;
     const start = this.pos;
     for (;;) {
       const r = this.reserved();
@@ -342,7 +347,10 @@ export class Parser {
       this.pos += r.length;
       if (r === "time") {
         this.blank();
-        if (/^-p\s/.test(this.src.slice(this.pos))) this.pos += 2;
+        if (/^-p[ \t\n]/.test(this.src.slice(this.pos))) {
+          this.pos += 2;
+          plain = true;
+        }
       }
     }
     const cmds = [this.command()];
@@ -357,7 +365,7 @@ export class Parser {
       if (this.pos >= this.src.length) throw new Incomplete(this.line);
       cmds.push(this.command());
     }
-    return { neg, timed, cmds, both, src: this.src.slice(start, this.pos).trim() };
+    return { neg, timed, plain, cmds, both, src: this.src.slice(start, this.pos).trim() };
   }
 
   private command(): Node {
@@ -494,7 +502,7 @@ export class Parser {
           const start = this.pos;
           this.pos += 8;
           this.blank();
-          const name = /^[^\s()]+/.exec(this.src.slice(this.pos))?.[0];
+          const name = /^[^ \t\n()]+/.exec(this.src.slice(this.pos))?.[0];
           if (!name) this.unexpected();
           this.pos += name.length;
           this.blank();
@@ -521,7 +529,7 @@ export class Parser {
         default:
       }
     }
-    const fn = /^([^\s()<>;&|"'`$\\=]+)[ \t]*\([ \t]*\)/.exec(
+    const fn = /^([^ \t\n()<>;&|"'`$\\=]+)[ \t]*\([ \t]*\)/.exec(
       this.src.slice(this.pos, this.pos + 200),
     );
     if (fn?.[1]) {
@@ -590,7 +598,7 @@ export class Parser {
   /** Troca o apelido no próprio texto, uma vez por nome. */
   private expandAlias() {
     if (this.pos >= this.aliasEnd) this.seenAlias.clear();
-    const m = /^[^\s;&|()<>"'`$\\=]+(?=[\s;&|()<>]|$)/.exec(this.src.slice(this.pos));
+    const m = /^[^ \t\n;&|()<>"'`$\\=]+(?=[ \t\n;&|()<>]|$)/.exec(this.src.slice(this.pos));
     const name = m?.[0];
     if (!name || this.seenAlias.has(name)) return;
     const value = this.aliases?.(name);
@@ -712,7 +720,7 @@ export class Parser {
   }
   private condNot(): Cond {
     this.condBlank();
-    if (this.ch === "!" && /\s|\(/.test(this.src[this.pos + 1] ?? "")) {
+    if (this.ch === "!" && /[ \t\n]|\(/.test(this.src[this.pos + 1] ?? "")) {
       this.pos++;
       return { c: "not", a: this.condNot() };
     }
@@ -733,7 +741,7 @@ export class Parser {
       return { c: "un", op: a.raw, a: b };
     }
     if (this.at("]]") || this.at("&&") || this.at("||") || this.at(")")) return { c: "word", a };
-    const op = /^(=~|==|=|!=|<|>|-[a-z]{2})(?=\s)/.exec(this.src.slice(this.pos))?.[1];
+    const op = /^(=~|==|=|!=|<|>|-[a-z]{2})(?=[ \t\n])/.exec(this.src.slice(this.pos))?.[1];
     if (!op || !BINARY.has(op)) {
       const t = this.token();
       throw new SyntaxFail(
@@ -754,13 +762,13 @@ export class Parser {
     let depth = 0;
     while (this.pos < this.src.length) {
       const c = this.ch;
-      if (/\s/.test(c) && depth === 0) break;
+      if (/[ \t\n]/.test(c) && depth === 0) break;
       if (c === "(") depth++;
       if (c === ")") {
         if (depth === 0) break;
         depth--;
       }
-      if (/[()|<>&;\s]/.test(c)) {
+      if (/[()|<>&; \t\n]/.test(c)) {
         push(parts, c);
         this.pos++;
       } else if (c === "\\") {
@@ -779,7 +787,7 @@ export class Parser {
     const parts: Part[] = [];
     while (this.pos < this.src.length) {
       const c = this.ch;
-      if (/[\s;&|]/.test(c)) break;
+      if (/[ \t\n;&|]/.test(c)) break;
       if (c === "<" || c === ">") {
         if (this.src[this.pos + 1] !== "(") break;
         if (this.dash) {
@@ -936,13 +944,15 @@ export class Parser {
     const start = this.pos;
     this.pos += 2;
     const p: ParamPart = { t: "param", name: "" };
-    const bad = (): never => {
+    // No bash é erro na hora de expandir: os comandos de antes já rodaram.
+    const bad = (): void => {
       if (this.dash) throw new SyntaxFail("Bad substitution", this.line);
       const end = this.src.indexOf("}", start);
-      throw new SyntaxFail(
-        `${this.src.slice(start, end < 0 ? undefined : end + 1)}: bad substitution`,
-        this.line,
-      );
+      if (end < 0) throw new Incomplete(this.line, "}");
+      p.bad = `${this.src.slice(start, end + 1)}: bad substitution`;
+      p.name = "_";
+      this.pos = end + 1;
+      parts.push(p);
     };
     if (this.ch === "#" && !/^#[}:%#/=?+-]/.test(this.src.slice(this.pos))) {
       p.pre = "len";

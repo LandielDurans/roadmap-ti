@@ -56,7 +56,7 @@ function start(k: Kernel, p: Proc, path: string, argv: string[], depth: number):
       return code ?? (c.failed ? 1 : 0);
     })();
   }
-  const bang = /^#!\s*(\S+)(?:[ \t]+([^\n]*?))?[ \t]*(?:\n|$)/.exec(data);
+  const bang = /^#![ \t]*([^ \t\n]+)(?:[ \t]+([^\n]*?))?[ \t]*(?:\n|$)/.exec(data);
   if (bang) {
     if (depth > 3) throw new FsError("ELOOP", path);
     const via = bang[1] as string;

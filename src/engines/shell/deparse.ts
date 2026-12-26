@@ -106,20 +106,31 @@ function node(n: Node, ind: string): string {
       return `function ${n.name} () \n${ind}${node(n.body, ind)}`;
   }
 }
-/** Um trabalho em segundo plano, como o `jobs` mostra. */
-export function describeJob(ao: AndOr): string {
-  const cmd = (p: Pipeline): string =>
-    (p.timed ? "time " : "") +
-    p.cmds
-      .map((c) =>
-        c.k === "group"
-          ? node(c, "").replace(/^\{ [\s\S]*\n\}/, `{ ${inline(c.body, "")}; }`)
-          : node(c, ""),
-      )
-      .join(" | ");
-  return (
-    cmd(ao.first) + ao.rest.map((r) => ` ${r.op} ${r.pipe.neg ? "! " : ""}${cmd(r.pipe)}`).join("")
-  );
+/** Um comando numa linha, como o `$BASH_COMMAND` mostra. */
+export const commandText = (n: Node): string => node(n, "");
+const PIPES = new WeakMap<Pipeline, string>();
+/** Um pipe, como aparece no `jobs` e na mensagem de um sinal. */
+export function pipeText(p: Pipeline): string {
+  let s = PIPES.get(p);
+  if (s === undefined) {
+    s =
+      (p.timed ? "time " : "") +
+      p.cmds
+        .map((c) =>
+          c.k === "group"
+            ? node(c, "").replace(/^\{ [\s\S]*\n\}/, `{ ${inline(c.body, "")}; }`)
+            : node(c, ""),
+        )
+        .join(" | ");
+    PIPES.set(p, s);
+  }
+  return s;
 }
+/** Um trabalho em segundo plano, como o `jobs` mostra. */
+export const describeJob = (ao: AndOr): string =>
+  pipeText(ao.first) +
+  ao.rest.map((r) => ` ${r.op} ${r.pipe.neg ? "! " : ""}${pipeText(r.pipe)}`).join("");
+/** Função exportada com `export -f`, como vai no ambiente. */
+export const exportedText = (f: Extract<Node, { k: "func" }>): string => `() ${node(f.body, "")}`;
 export const deparse = (f: Extract<Node, { k: "func" }>): string =>
   `${f.name} () \n${node(f.body, "")}`;

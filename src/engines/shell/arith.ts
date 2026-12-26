@@ -24,7 +24,8 @@ const LEVELS: string[][] = [
 
 export function arith(src: string, env: ArithEnv, depth = 0): bigint {
   if (depth > 100) throw new ArithError(`${src}: expression recursion level exceeded`);
-  const text = src.trim();
+  // Como no bash, o espaço do fim aparece na mensagem de erro.
+  const text = src.trimStart();
   if (text === "") return 0n;
   const toks: { t: "num" | "name" | "op"; s: string; at: number }[] = [];
   let pos = 0;
@@ -47,9 +48,15 @@ export function arith(src: string, env: ArithEnv, depth = 0): bigint {
   const peek = () => (toks[i]?.t === "op" ? toks[i]?.s : undefined);
   const fail = (what: string): never => {
     const at = toks[Math.min(i, toks.length - 1)]?.at ?? 0;
-    throw new ArithError(`${text}: syntax error: ${what} (error token is "${text.slice(at)}")`);
+    throw new ArithError(`${text}: ${what} (error token is "${text.slice(at)}")`);
   };
-  const num = (s: string): bigint => {
+  /** O bash corta o texto no fim do número que recusou. */
+  const big = (s: string, at: number): never => {
+    throw new ArithError(
+      `${text.slice(0, at)}${s}: value too great for base (error token is "${s}")`,
+    );
+  };
+  const num = (s: string, at: number): bigint => {
     const b = /^(\d+)#(.+)$/.exec(s);
     if (b) {
       const base = BigInt(b[1] as string);
@@ -59,16 +66,14 @@ export function arith(src: string, env: ArithEnv, depth = 0): bigint {
       let n = 0n;
       for (const c of b[2] as string) {
         const d = BigInt(digits.indexOf(base <= 36n ? c.toLowerCase() : c));
-        if (d >= base)
-          throw new ArithError(`${text}: value too great for base (error token is "${s}")`);
+        if (d >= base) big(s, at);
         n = n * base + d;
       }
       return wrap(n);
     }
     if (/^0[xX]/.test(s)) return wrap(BigInt(s));
     if (/^0\d/.test(s)) {
-      if (/[89]/.test(s))
-        throw new ArithError(`${text}: value too great for base (error token is "${s}")`);
+      if (/[89]/.test(s)) big(s, at);
       return wrap(BigInt(`0o${s.slice(1)}`));
     }
     return wrap(BigInt(s));
@@ -125,10 +130,10 @@ export function arith(src: string, env: ArithEnv, depth = 0): bigint {
   };
   const primary = (): bigint => {
     const t = toks[i];
-    if (!t) return fail("operand expected");
+    if (!t) return fail("syntax error: operand expected");
     if (t.t === "num") {
       i++;
-      return num(t.s);
+      return num(t.s, t.at);
     }
     if (t.t === "name") {
       i++;
@@ -164,7 +169,7 @@ export function arith(src: string, env: ArithEnv, depth = 0): bigint {
       i++;
       return v;
     }
-    return fail("operand expected");
+    return fail("syntax error: operand expected");
   };
   const unary = (): bigint => {
     const op = peek();
@@ -242,7 +247,7 @@ export function arith(src: string, env: ArithEnv, depth = 0): bigint {
     fail(
       /^(?:[-+*/%&^|]|<<|>>)?=$/.test(peek() ?? "")
         ? "attempted assignment to non-variable"
-        : "syntax error in expression".replace("syntax error in ", "invalid "),
+        : "syntax error in expression",
     );
   return v;
 }
