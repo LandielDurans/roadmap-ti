@@ -190,7 +190,9 @@ describe("trilha interativa", () => {
     const user = userEvent.setup();
     const { topics, tracks } = backend();
     const opens = (id: string) => topics.filter((t) => t.prerequisites.includes(id)).length;
-    const topic = topics.find((t) => chain(t.id).size > 3 && opens(t.id) > 1);
+    const topic = topics.find(
+      (t) => chain(t.id).size > 3 && opens(t.id) > 1 && opens(t.id) !== chain(t.id).size,
+    );
     if (!topic) throw new Error("sem tópico no meio do caminho");
     const before = [...chain(topic.id)];
     // Feito um só, e não o último: o resto da cadeia continua contando.

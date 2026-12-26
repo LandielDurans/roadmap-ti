@@ -224,11 +224,33 @@ test("teclado: a faixa é atalho, e o Tab seguinte fica na etapa escolhida", asy
   const steps = page.getByRole("navigation", { name: "Etapas" }).getByRole("button");
   await steps.nth(6).focus();
   await page.keyboard.press("Enter");
-  await expect.poll(() => shown(page, ".trilha-stage:nth-of-type(7) header")).toBeGreaterThan(0.95);
+  // A rolagem é suave: só depois que a etapa encosta à esquerda ela terminou.
+  await expect
+    .poll(async () => {
+      const stage = await page.locator(".trilha-stage").nth(6).boundingBox();
+      const board = await page.locator(".trilha-scroll").boundingBox();
+      return Math.abs((stage?.x ?? 0) - (board?.x ?? 0));
+    })
+    .toBeLessThan(2);
   await page.locator(".trilha-scroll").focus();
   await page.keyboard.press("Tab");
   await expect(page.locator(".trilha-stage").nth(6).locator(".trilha-card").first()).toBeFocused();
   expect(await shown(page, ".trilha-stage:nth-of-type(7) header")).toBeGreaterThan(0.95);
+});
+
+test("teclado: a última etapa não encosta à esquerda, e o Tab cai nela mesmo assim", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await open(page, "hardware-trilhas");
+  const steps = page.getByRole("navigation", { name: "Etapas" }).getByRole("button");
+  await steps.last().focus();
+  await page.keyboard.press("Enter");
+  // Sem esperar a rolagem: quem usa teclado também não espera.
+  await page.locator(".trilha-scroll").focus();
+  await page.keyboard.press("Tab");
+  await expect(page.locator(".trilha-stage").last().locator(".trilha-card").first()).toBeFocused();
+  await expect.poll(() => shown(page, ".trilha-card:focus")).toBeGreaterThan(0.95);
 });
 
 test("escolher uma trilha acende o fio inteiro e leva até ele", async ({ page }) => {
