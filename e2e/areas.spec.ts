@@ -3,7 +3,8 @@
 import path from "node:path";
 import { pathToFileURL } from "node:url";
 import { expect, type Page, test } from "@playwright/test";
-import { PUBLISHED, RESERVED } from "./published";
+import { byFamily } from "../src/domain/areas";
+import { AREAS, PUBLISHED, RESERVED } from "./published";
 
 const BASE = "/x/y/";
 const CLAUDE = "http://127.0.0.1:3212/pagina/claude/";
@@ -135,8 +136,9 @@ test.describe("conteúdo sob demanda", () => {
     await page.goto(BASE);
     await hydrated(page);
     const cards = page.locator("article[data-area]");
+    // A escolha agrupa por família; dentro dela, a ordem do catálogo.
     expect(await cards.evaluateAll((els) => els.map((el) => el.getAttribute("data-area")))).toEqual(
-      PUBLISHED,
+      byFamily(AREAS.map((area) => ({ area }))).flatMap((f) => f.areas.map((a) => a.area.id)),
     );
     for (const id of RESERVED) {
       await expect(page.locator(`[data-area="${id}"], a[href^="#${id}"]`)).toHaveCount(0);

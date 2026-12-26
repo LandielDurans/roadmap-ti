@@ -144,13 +144,14 @@ test.describe("subdiretório /x/y/", () => {
   test("celular: barra inferior numa linha, com nome inteiro, e o seletor inteiro na tela", async ({
     page,
   }) => {
+    test.setTimeout(20_000 + 2_000 * AREAS.length);
     for (const width of [320, 390]) {
       await page.setViewportSize({ width, height: 800 });
       for (const [hash, count] of [
         ["inicio", 4],
         ["sobre", 4],
-        ["frontend", 5],
-      ] as const) {
+        ...PUBLISHED.map((id): [string, number] => [id, 5]),
+      ] as [string, number][]) {
         const at = `${hash} em ${width}px`;
         await page.goto(`${BASE}#${hash}`);
         await hydrated(page);
@@ -168,6 +169,8 @@ test.describe("subdiretório /x/y/", () => {
           }),
         );
         expect(new Set(boxes.map((b) => Math.round(b.top))).size, `${at}: linhas`).toBe(1);
+        const bar = await noHorizontalOverflow(page);
+        expect(bar.scroll, `${at}: a barra cabe`).toBeLessThanOrEqual(bar.client);
         for (const b of boxes) {
           expect(b.free, `${at}: folga lateral`).toBeGreaterThanOrEqual(2);
           expect(b.side, `${at}: alvo de toque`).toBeGreaterThanOrEqual(44);

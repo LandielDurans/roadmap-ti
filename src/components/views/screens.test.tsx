@@ -1,5 +1,6 @@
 // Toda tela de toda área abre. Um caso por área: com 20 roadmaps, um laço só passaria do tempo do teste.
 import { act, screen, waitFor, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { areaHref } from "@/application/routing/hashRoute";
 import { AREAS } from "@/content";
@@ -38,6 +39,19 @@ it("escolha e Sobre abrem sem erro", () =>
     { hash: "#inicio", title: "Escolha seu roadmap" },
     { hash: "#sobre", title: "Sobre e como usar" },
   ]));
+
+it("Voltar da área para a escolha põe o foco no cartão aberto, mesmo com a tela refeita", async () => {
+  const user = userEvent.setup();
+  renderApp();
+  await go("#familia-maquinas");
+  const link = () => document.querySelector('article[data-area="linux"] a') as HTMLElement;
+  const before = link();
+  await user.click(before);
+  await waitFor(() => expect(document.documentElement.dataset.area).toBe("linux"));
+  expect(before.isConnected).toBe(false);
+  await act(async () => window.history.back());
+  await waitFor(() => expect(link()).toHaveFocus());
+});
 
 describe.each(AREAS.map((a) => [a.area.id, a] as const))("%s", (id, { area, phases }) => {
   it("as sete telas abrem sem erro, com um único h1", async () => {
