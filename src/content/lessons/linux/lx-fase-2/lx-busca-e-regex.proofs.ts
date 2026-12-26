@@ -6,6 +6,7 @@ const CONTEXTO = "grep -C2 'disco cheio' 'logs/estoque antigo.log' > contexto.tx
 
 const PODA = "find entrada -path entrada/legal -prune -o -type f -name '*.log' -mtime +30";
 const REVISAO = `${PODA} -print > revisao.txt`;
+const GRANDES = "find entrada -type f -size +1M > grandes.txt";
 
 export const proofs: LessonProofs = {
   "onde-esta-o-erro": {
@@ -87,10 +88,9 @@ export const proofs: LessonProofs = {
           "cat > horario.regex <<'FIM'\n(^|[^0-9:])(08|09|10|11|12|13|14|15|16|17):[0-5][0-9]($|[^0-9:])\nFIM",
         ],
       },
-      { answer: ["echo '(^| )(0[8-9]|1[0-7]):[0-5][0-9]( |$)' > horario.regex"] },
       {
         answer: [
-          "echo '(^|[[:space:]])(0[89]|1[0-7]):([0-4][0-9]|5[0-9])([[:space:]]|$)' > ~/horario.regex",
+          "echo '(^|[^[:digit:]:])(0[8-9]|1[0-7]):([0-4][0-9]|5[0-9])($|[^[:digit:]:])' > ~/horario.regex",
         ],
       },
     ],
@@ -110,6 +110,10 @@ export const proofs: LessonProofs = {
       {
         why: "aceita minuto 60 para cima",
         answer: ["echo '(^|[^0-9:])(0[89]|1[0-7]):[0-9]{2}([^0-9:]|$)' > horario.regex"],
+      },
+      {
+        why: "cerca só de espaço: perde `10:05,` e `(14:00)`",
+        answer: ["echo '(^| )(0[89]|1[0-7]):[0-5][0-9]( |$)' > horario.regex"],
       },
       {
         why: "exige espaço dos dois lados, e perde o começo e o fim da linha",
@@ -133,54 +137,92 @@ export const proofs: LessonProofs = {
     accept: [
       {
         answer: [
+          "find ~/entrada -size +1024k -type f | tee ~/grandes.txt",
           "find ~/entrada -type f -name '*.log' -mtime +30 ! -path '*/legal/*' | tee ~/revisao.txt",
-          "find ~/entrada -type f -name '*.log' -mtime +30 ! -path '*/legal/*' -exec mv {} ~/arquivo/ \\;",
+          "find ~/entrada -type f -name '*.log' -mtime +30 ! -path '*/legal/*' -exec mv -n {} ~/arquivo/ \\;",
         ],
       },
       {
         answer: [
+          GRANDES,
           "find entrada -name '*.log' -mtime +30 | grep -v '/legal/' > revisao.txt",
-          "tr '\\n' '\\0' < revisao.txt | xargs -0 mv -t arquivo",
+          "tr '\\n' '\\0' < revisao.txt | xargs -0 mv -n -t arquivo",
+        ],
+      },
+      // O arquivado ganha outro nome antes, e o novo entra com o dele.
+      {
+        answer: [
+          GRANDES,
+          REVISAO,
+          "mv arquivo/estoque.log arquivo/estoque-janeiro.log",
+          `${PODA} -exec mv -t arquivo {} +`,
         ],
       },
     ],
     reject: [
       {
+        why: "o `mv` sem `-n` escreve por cima do estoque de janeiro",
+        answer: [GRANDES, REVISAO, `${PODA} -exec mv -t arquivo {} +`],
+      },
+      {
+        why: "`-size 1M` é 1 MiB certo, e não mais que isso",
+        answer: [
+          "find entrada -type f -size 1M > grandes.txt",
+          REVISAO,
+          `${PODA} -exec mv -n -t arquivo {} +`,
+        ],
+      },
+      {
+        why: "só procura os grandes entre os `.log`",
+        answer: [
+          "find entrada -name '*.log' -size +1M > grandes.txt",
+          REVISAO,
+          `${PODA} -exec mv -n -t arquivo {} +`,
+        ],
+      },
+      {
         why: "moveu a auditoria, que não podia sair",
         answer: [
+          GRANDES,
           "find entrada -type f -name '*.log' -mtime +30 > revisao.txt",
-          "find entrada -type f -name '*.log' -mtime +30 -exec mv -t arquivo {} +",
+          "find entrada -type f -name '*.log' -mtime +30 -exec mv -n -t arquivo {} +",
         ],
       },
       {
         why: "levou os logs recentes junto",
         answer: [
+          GRANDES,
           REVISAO,
-          "find entrada -path entrada/legal -prune -o -type f -name '*.log' -exec mv -t arquivo {} +",
+          "find entrada -path entrada/legal -prune -o -type f -name '*.log' -exec mv -n -t arquivo {} +",
         ],
       },
       {
         why: "o nome com espaço ficou para trás",
-        answer: [REVISAO, `${PODA} -print | xargs mv -t arquivo`],
+        answer: [GRANDES, REVISAO, `${PODA} -print | xargs mv -n -t arquivo`],
       },
       {
         why: "copiou, e a entrada continua cheia",
-        answer: [REVISAO, `${PODA} -exec cp -t arquivo {} +`],
+        answer: [GRANDES, REVISAO, `${PODA} -exec cp -n -t arquivo {} +`],
       },
       {
         why: "não gravou a lista antes de mover",
-        answer: [`${PODA} -exec mv -t arquivo {} +`, REVISAO],
+        answer: [GRANDES, `${PODA} -exec mv -n -t arquivo {} +`, REVISAO],
       },
       {
-        why: "sem o nome, o contrato velho vai junto",
+        why: "sem o nome, a planta e o contrato velhos vão junto",
         answer: [
+          GRANDES,
           REVISAO,
-          "find entrada -path entrada/legal -prune -o -type f -mtime +30 -exec mv -t arquivo {} +",
+          "find entrada -path entrada/legal -prune -o -type f -mtime +30 -exec mv -n -t arquivo {} +",
         ],
       },
       {
         why: "apagou em vez de arquivar",
-        answer: [REVISAO, `${PODA} -delete`],
+        answer: [
+          GRANDES,
+          REVISAO,
+          "find entrada -type f -name '*.log' -mtime +30 ! -path '*/legal/*' -delete",
+        ],
       },
     ],
   },

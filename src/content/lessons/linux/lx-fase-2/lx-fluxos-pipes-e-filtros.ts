@@ -210,7 +210,7 @@ export const lesson: Lesson = {
               "Para a fila: `echo 'Davi Rocha' >> ~/espera.txt`, com dois sinais de maior.",
             ],
             explain:
-              "O `cat` leu o que pôde e reclamou do resto, e cada parte foi para um lugar. Numa tarefa agendada, esse segundo arquivo é o primeiro que você abre de manhã: vazio, correu tudo bem; com linhas, ele diz o que faltou.",
+              "O `cat` leu o que pôde e reclamou do resto, e cada parte foi para um lugar. Numa tarefa agendada, esse segundo arquivo é o primeiro que você abre de manhã: vazio, correu tudo bem; com linhas, ele diz o que faltou. Um limite: `cat` e `>>` colam os bytes e não põem quebra de linha. Se `sexta.txt` acabasse sem ela, o último nome grudaria no primeiro de `sabado.txt`, com status 0. `tail -c 1 sexta.txt | wc -l` responde 0 quando a quebra falta.",
           },
         },
       ],
@@ -588,11 +588,12 @@ export const lesson: Lesson = {
         },
         {
           k: "texto",
-          text: "Por que campo 3, se só há duas palavras? A linha do `uniq -c` começa com espaço. Apertados, os espaços da frente viram um, e antes dele existe um campo 1 vazio. A contagem é o 2 e o endereço é o 3. O `awk`, que vem dois tópicos adiante, dispensa essa ginástica.",
+          text: "Por que campo 3, se só há duas palavras? A linha do `uniq -c` começa com espaço. Apertados, os espaços da frente viram um, e antes dele existe um campo 1 vazio. A contagem é o 2 e o endereço é o 3. Isso vale até 999.999: com um milhão, o número encosta na margem, o espaço da frente some e o endereço vira o campo 2. O `awk`, que vem dois tópicos adiante, conta as colunas do jeito que você lê.",
         },
         {
           k: "lista",
           items: [
+            "`cut -s` descarta a linha que não tem o separador. Sem ele, o `cut` devolve essa linha inteira, e uma linha em branco vira um valor vazio na lista.",
             "`tr a-z A-Z` troca caracteres, `tr -d ';'` apaga. Ele só lê o canal 0: use `<` ou pipe.",
             "`paste -sd,` junta todas as linhas numa só, separadas por vírgula.",
             "`split -l 1000 grande.csv parte-` divide em pedaços de mil linhas: `parte-aa`, `parte-ab` e assim por diante.",
@@ -676,11 +677,11 @@ export const lesson: Lesson = {
             level: "pratica",
             title: "A planilha que nunca bate",
             prompt:
-              "O RH mandou `~/crachas.csv`, exportado no Windows: uma linha de cabeçalho e depois `nome;setor;codigo`. O sistema da portaria recusa os códigos, e na tela eles parecem perfeitos. Grave em `~/codigos.txt` só a coluna do código, sem o cabeçalho, em ordem, sem repetição e sem nenhum caractere invisível além da quebra de linha comum.",
+              "O RH mandou `~/crachas.csv`, exportado no Windows: uma linha de cabeçalho, depois `nome;setor;codigo`, e uma linha em branco no fim. O sistema da portaria recusa os códigos, e na tela eles parecem perfeitos. Grave em `~/codigos.txt` só a coluna do código, sem o cabeçalho, em ordem, sem repetição, sem linha vazia e sem nenhum caractere invisível além da quebra de linha comum.",
             setup: {
               files: {
                 "/home/ana/crachas.csv":
-                  "nome;setor;codigo\r\nRita Alves;caixa;C31\r\nIvo Melo;estoque;A17\r\nNina Costa;caixa;B02\r\nIvo Melo;estoque;A17\r\nOtto Braga;loja;C08\r\nNina Costa;loja;B02\r\n",
+                  "nome;setor;codigo\r\nRita Alves;caixa;C31\r\nIvo Melo;estoque;A17\r\nNina Costa;caixa;B02\r\nIvo Melo;estoque;A17\r\nOtto Braga;loja;C08\r\nNina Costa;loja;B02\r\n\r\n",
               },
             },
             goals: [
@@ -691,22 +692,22 @@ export const lesson: Lesson = {
                 hint: "`cat -A ~/codigos.txt` mostra o que sobrou antes do `$`.",
               },
               {
-                name: "Os quatro códigos aparecem uma vez cada, em ordem, sem o cabeçalho",
+                name: "Os quatro códigos aparecem uma vez cada, em ordem, sem cabeçalho nem linha vazia",
                 check:
                   "[ \"$(tr -d '\\r' < /home/ana/codigos.txt)\" = \"$(printf 'A17\\nB02\\nC08\\nC31')\" ]",
-                hint: "O cabeçalho sai com `tail -n +2`. Para ordenar e tirar repetidos, uma peça só resolve.",
+                hint: "O cabeçalho sai com `tail -n +2`. Para ordenar e tirar repetidos, uma peça só resolve. Uma linha vazia no começo é a linha em branco da planilha: `cut -s` a descarta.",
               },
             ],
             solution: [
-              "tail -n +2 crachas.csv | tr -d '\\r' | cut -d';' -f3 | sort -u > codigos.txt",
+              "tail -n +2 crachas.csv | tr -d '\\r' | cut -s -d';' -f3 | sort -u > codigos.txt",
             ],
             hints: [
               "Confirme a suspeita com `cat -A ~/crachas.csv`. O que aparece antes de cada `$`?",
-              "São quatro peças: pular a primeira linha, apagar o `\\r`, recortar a coluna 3 com `;` e ordenar sem repetir.",
-              "`tail -n +2 crachas.csv | tr -d '\\r' | cut -d';' -f3 | sort -u`. Falta só gravar.",
+              "São quatro peças: pular a primeira linha, apagar o `\\r`, recortar a coluna 3 com `;`, só de quem tem `;`, e ordenar sem repetir.",
+              "`tail -n +2 crachas.csv | tr -d '\\r' | cut -s -d';' -f3 | sort -u`. Falta só gravar.",
             ],
             explain:
-              "O `\\r` fica no fim da linha, então quem o recebe é a última coluna. Se você recortasse só o nome, o defeito nem apareceria. Por isso um arquivo do Windows às vezes funciona por meses e quebra no dia em que alguém muda a ordem das colunas.",
+              'O `\\r` fica no fim da linha, então quem o recebe é a última coluna. Se você recortasse só o nome, o defeito nem apareceria. Por isso um arquivo do Windows às vezes funciona por meses e quebra no dia em que alguém muda a ordem das colunas. O `cut` também não conhece aspas: em `"Souza; Ana";caixa;C31`, ele devolve `caixa`. Planilha com `;` dentro de um campo pede um programa que leia CSV.',
           },
         },
       ],
@@ -797,12 +798,12 @@ export const lesson: Lesson = {
             solution: [
               "find envios -name '*.tmp' > lista.txt",
               "cat lista.txt",
-              "find envios -name '*.tmp' -print0 | xargs -0 rm",
+              "find envios -name '*.tmp' -print0 | xargs -0 -r rm",
             ],
             hints: [
               "Um comando só para listar, `find envios -name '*.tmp'`, com a saída gravada em `lista.txt`.",
               "Ensaie: `find envios -name '*.tmp' -print0 | xargs -0 -n1 echo rm`. Cada linha precisa ser um arquivo inteiro.",
-              "Está certo? Repita a linha sem o `echo`.",
+              "Está certo? Repita a linha sem o `echo` e com `-r`, para o `rm` nem ser chamado quando a lista vier vazia.",
             ],
             explain:
               "A lista gravada antes serve de recibo: se alguém perguntar o que sumiu, você responde. O `find` tem o próprio `-delete`, que dispensa o `xargs`, e o próximo tópico mostra onde ele morde. O par `-print0` e `-0` continua útil para todo programa que recebe nomes.",

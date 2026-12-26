@@ -130,37 +130,49 @@ export const proofs: LessonProofs = {
     accept: [
       {
         answer: [
-          "cut -d';' -f3 crachas.csv | tr -d '\\r' | tail -n +2 | sort | uniq > codigos.txt",
+          "cut -s -d';' -f3 crachas.csv | tr -d '\\r' | tail -n +2 | sort | uniq > codigos.txt",
         ],
       },
       // Limpa a planilha inteira primeiro, em outro arquivo.
       {
         answer: [
           "tr -d '\\r' < crachas.csv > limpo.csv",
-          "awk -F';' 'NR > 1 {print $3}' limpo.csv | sort -u > codigos.txt",
+          "awk -F';' 'NR > 1 && NF == 3 {print $3}' limpo.csv | sort -u > codigos.txt",
+        ],
+      },
+      // Tira a linha vazia depois, com o `grep`.
+      {
+        answer: [
+          "tail -n +2 crachas.csv | tr -d '\\r' | cut -d';' -f3 | grep . | sort -u > codigos.txt",
         ],
       },
     ],
     reject: [
       {
+        why: "a linha em branco do fim vira um código vazio",
+        answer: ["tail -n +2 crachas.csv | tr -d '\\r' | cut -d';' -f3 | sort -u > codigos.txt"],
+      },
+      {
         why: "o `\\r` continua no fim de cada código",
-        answer: ["tail -n +2 crachas.csv | cut -d';' -f3 | sort -u > codigos.txt"],
+        answer: ["tail -n +2 crachas.csv | cut -s -d';' -f3 | sort -u > codigos.txt"],
       },
       {
         why: "o cabeçalho ficou",
-        answer: ["tr -d '\\r' < crachas.csv | cut -d';' -f3 | sort -u > codigos.txt"],
+        answer: ["tr -d '\\r' < crachas.csv | cut -s -d';' -f3 | sort -u > codigos.txt"],
       },
       {
         why: "há códigos repetidos",
-        answer: ["tail -n +2 crachas.csv | tr -d '\\r' | cut -d';' -f3 | sort > codigos.txt"],
+        answer: ["tail -n +2 crachas.csv | tr -d '\\r' | cut -s -d';' -f3 | sort > codigos.txt"],
       },
       {
         why: "tirou repetidos sem ordenar",
-        answer: ["tail -n +2 crachas.csv | tr -d '\\r' | cut -d';' -f3 | uniq > codigos.txt"],
+        answer: ["tail -n +2 crachas.csv | tr -d '\\r' | cut -s -d';' -f3 | uniq > codigos.txt"],
       },
       {
         why: "trocou o `\\r` por espaço",
-        answer: ["tail -n +2 crachas.csv | tr '\\r' ' ' | cut -d';' -f3 | sort -u > codigos.txt"],
+        answer: [
+          "tail -n +2 crachas.csv | tr '\\r' ' ' | cut -s -d';' -f3 | sort -u > codigos.txt",
+        ],
       },
     ],
   },
@@ -174,6 +186,14 @@ export const proofs: LessonProofs = {
       },
       {
         answer: ["cd envios", "ls *.tmp antigos/*.tmp > ../lista.txt", "rm -- *.tmp antigos/*.tmp"],
+      },
+      // Pela segunda vez: a lista já vem vazia, e o `-r` nem chama o `rm`.
+      {
+        answer: [
+          "find envios -type f -name '*.tmp' > lista.txt",
+          "find envios -type f -name '*.tmp' -print0 | xargs -0 -r rm --",
+          "find envios -type f -name '*.tmp' -print0 | xargs -0 -r rm --",
+        ],
       },
       // Usa a própria lista, com um nome por linha.
       {
