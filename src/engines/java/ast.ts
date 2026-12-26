@@ -184,6 +184,8 @@ export interface Lambda extends ExprBase {
 }
 export interface MRef extends ExprBase {
   k: "MRef";
+  /** Posição do `::`. */
+  dots: number;
   obj?: Expr;
   tn?: TypeNode;
   name: string;
@@ -204,6 +206,8 @@ export interface MRef extends ExprBase {
 export interface SwitchE extends ExprBase {
   k: "Switch";
   sel: Expr;
+  /** Posição do parêntese da expressão testada. */
+  selPos: number;
   cases: Case[];
   isExpr: boolean;
   mode?: "int" | "string" | "enum" | "pattern";

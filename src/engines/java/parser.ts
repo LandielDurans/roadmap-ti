@@ -151,6 +151,19 @@ export class Parser {
         "';' expected",
         `falta \`;\` no fim do comando. Em Java, todo comando simples termina com ponto e vírgula.`,
       );
+      // Como no `javac`: o que sobrou do comando é pulado para não virar outro erro.
+      if (got.t !== "id" && got.t !== "kw" && got.t !== "op") {
+        while (
+          this.tok.t !== "eof" &&
+          this.tok.t !== "id" &&
+          this.tok.t !== "kw" &&
+          !this.is("}")
+        ) {
+          const semi = this.is(";");
+          this.next();
+          if (semi) break;
+        }
+      }
       return got;
     }
     const why: Record<string, string> = {
@@ -416,7 +429,7 @@ export class Parser {
       if (t.t !== "id" && !(t.t === "kw" && (PRIMS.has(t.v) || t.v === "void")) && !this.is("<"))
         this.badTop();
       if (looseAt < 0) looseAt = start;
-      this.member(mods, "Main", false, loose);
+      this.member(mods, "Main", "class", loose);
     }
     if (loose.length > 0) {
       // Arquivo compacto: tudo vira membro de uma classe implícita (JEP 512).
@@ -539,7 +552,7 @@ export class Parser {
       comps: [],
       consts: [],
       members: [],
-      pos: mods.flags || mods.annos.length ? mods.pos : kw.pos,
+      pos: kw.pos,
       start: mods.pos,
       end: 0,
       bodyEnd: 0,
@@ -554,7 +567,7 @@ export class Parser {
         while (this.eat(","));
       } else if (kind !== "class")
         this.fail(
-          this.prevEnd - 7,
+          this.prevEnd - 8,
           "'{' expected",
           `\`${kind}\` não pode usar \`extends\`. Ele pode implementar interfaces com \`implements\`.`,
         );
@@ -616,7 +629,7 @@ export class Parser {
           start,
           end: this.prevEnd,
         });
-      } else this.member(mods, d.name, d.kind === "record", d.members);
+      } else this.member(mods, d.name, d.kind, d.members);
     }
     d.bodyEnd = this.tok.pos;
     this.next();
@@ -641,7 +654,8 @@ export class Parser {
     this.classBody(d);
     return d;
   }
-  private member(mods: Modifiers, cls: string, isRecord: boolean, out: Member[]): void {
+  private member(mods: Modifiers, cls: string, kind: ClassDecl["kind"], out: Member[]): void {
+    const isRecord = kind === "record";
     const tparams = this.typeParams();
     const t = this.tok;
     const start = mods.flags || mods.annos.length ? mods.pos : t.pos;
@@ -693,7 +707,19 @@ export class Parser {
       out.push(this.methodRest(mods, tparams, tn, id, start));
       return;
     }
+    if (isRecord && !(mods.flags & F.STATIC))
+      this.soft(
+        id.pos,
+        "field declaration must be static\n  (consider replacing field with record component)",
+        "record não tem campos extras: os dados dele são os componentes entre parênteses.",
+      );
     this.declarators(tn, id, (type, name, init) => {
+      if (kind === "interface" && !init)
+        this.fail(
+          this.prevEnd,
+          "= expected",
+          `campo de interface é sempre uma constante, então \`${name.v}\` precisa de um valor. Se a ideia é guardar um dado, coloque o campo numa classe.`,
+        );
       out.push({
         k: "FieldDecl",
         mods,
@@ -1018,7 +1044,7 @@ export class Parser {
         case "else":
           return this.fail(
             t.pos,
-            "illegal start of type",
+            "'else' without 'if'",
             "este `else` está sem `if`. Confira se as chaves do `if` fecharam no lugar certo ou se há um `;` sobrando.",
           );
         case "catch":
@@ -1181,6 +1207,7 @@ export class Parser {
   }
   private switchE(isExpr: boolean): SwitchE {
     const start = this.next().pos;
+    const selPos = this.tok.pos;
     const sel = this.parExpr();
     this.expect("{");
     const cases: Case[] = [];
@@ -1262,6 +1289,7 @@ export class Parser {
     return {
       k: "Switch",
       sel,
+      selPos,
       cases,
       isExpr,
       pos: start,
@@ -1534,9 +1562,9 @@ export class Parser {
       const id = this.ident();
       params.push({ name: id.v, pos: id.pos });
     }
-    const pos = this.expect("->").pos;
+    this.expect("->");
     const body = this.is("{") ? this.lambdaBlock() : this.expr();
-    return { k: "Lambda", params, explicit, body, pos, start, end: this.prevEnd };
+    return { k: "Lambda", params, explicit, body, pos: start, start, end: this.prevEnd };
   }
   private lambdaBlock(): Block {
     const save = this.exprMode;
@@ -1586,7 +1614,7 @@ export class Parser {
         const digits = t.v.replace(/[_lL]/g, "");
         this.fail(
           t.pos,
-          `integer number too large: ${digits}`,
+          "integer number too large",
           `o número ${digits} não cabe no tipo. Um \`int\` vai até 2147483647; para mais, use \`long\` com \`L\` no fim.`,
         );
       }
@@ -1672,9 +1700,7 @@ export class Parser {
             // `int = 5;` ou `int 1x`: um tipo sozinho.
             this.soft(
               start,
-              this.tok.t === "id" || this.exprDepthIsStmt()
-                ? "not a statement"
-                : "'.class' expected",
+              this.is(")") || this.is(",") ? "'.class' expected" : "not a statement",
               `\`${t.v}\` é um tipo e precisa vir seguido de um nome de variável que comece com letra.`,
             );
             return this.fail(
@@ -1729,9 +1755,6 @@ export class Parser {
     }
     return this.illegalStart();
   }
-  private exprDepthIsStmt(): boolean {
-    return this.is("=") || this.is(";");
-  }
   private switchInExpr(): Expr {
     const save = this.exprMode;
     const save2 = this.noLambda;
@@ -1743,10 +1766,10 @@ export class Parser {
     return s;
   }
   private mref(obj: Expr | undefined, tn: TypeNode | undefined, start: number): Expr {
-    const pos = this.expect("::").pos;
+    const dots = this.expect("::").pos;
     const targs = this.is("<") ? this.typeArgs() : [];
     const name = this.is("new") ? this.next().v : this.ident().v;
-    return { k: "MRef", obj, tn, name, targs, pos, start, end: this.prevEnd };
+    return { k: "MRef", obj, tn, name, targs, pos: start, dots, start, end: this.prevEnd };
   }
   private newExpr(outer: Expr | undefined): Expr {
     const start = this.next().pos;

@@ -2,7 +2,7 @@
 // (JLS 4, 5 e 18, na parte que o subconjunto usa).
 import type { ClassDecl, Const, MethodDecl } from "./ast";
 import { F } from "./ast";
-import type { Source } from "./source";
+import { plainNames, type Source } from "./source";
 
 export type PrimName =
   "int" | "long" | "double" | "float" | "boolean" | "char" | "byte" | "short" | "void";
@@ -1076,6 +1076,20 @@ export class ICtx {
 }
 
 // ---------- Texto dos tipos, como o `javac` escreve ----------
+const tvIds = new WeakMap<TVar, number>();
+let tvCount = 0;
+/**
+ * Nome de uma variável de tipo com uma marca invisível de quem ela é. Quando a mensagem cita duas
+ * diferentes com o mesmo nome, `numberNames` escreve `T#1` e `T#2`, como o `javac`.
+ */
+export function tvName(t: TVar): string {
+  let id = tvIds.get(t);
+  if (id === undefined) {
+    id = ++tvCount;
+    tvIds.set(t, id);
+  }
+  return `${t.name}\u0001${id}\u0002`;
+}
 export class Printer {
   private readonly caps: TVar[] = [];
   private readonly tvs: TVar[] = [];
@@ -1105,11 +1119,11 @@ export class Printer {
           return `CAP#${i + 1}`;
         }
         if (!this.tvs.includes(t)) this.tvs.push(t);
-        return t.name;
+        return tvName(t);
       }
       case "ivar":
         if (!this.tvs.includes(t.tv)) this.tvs.push(t.tv);
-        return t.tv.name;
+        return tvName(t.tv);
       case "class": {
         const n = t.sym.anon ? `<anonymous ${this.anonOf(t.sym)}>` : t.sym.name;
         const own = t.args.slice(0, t.sym.tparams.length);
@@ -1140,9 +1154,9 @@ export class Printer {
       for (let i = 0; i < this.tvs.length; i++) {
         const v = this.tvs[i] as TVar;
         const up = v.upper.tag === "inter" ? v.upper.parts : [v.upper];
-        lines.push(`    ${v.name} extends ${this.list(up)} declared in ${v.owner}`);
+        lines.push(`    ${tvName(v)} extends ${this.list(up)} declared in ${v.owner}`);
       }
-      const names = this.tvs.map((v) => v.name).join(",");
+      const names = this.tvs.map(tvName).join(",");
       out += `\n  where ${names} ${this.tvs.length > 1 ? "are type-variables" : "is a type-variable"}:\n${lines.join("\n")}`;
     }
     if (this.caps.length > 0) {
@@ -1163,4 +1177,4 @@ export class Printer {
     return out;
   }
 }
-export const show = (t: Type): string => new Printer().str(t);
+export const show = (t: Type): string => plainNames(new Printer().str(t));

@@ -151,7 +151,7 @@ class Alive {
       if (!a && !told) {
         told = true;
         this.err(
-          s.k === "LocalVar" ? s.pos : s.k === "ExprStmt" ? s.e.pos : s.pos,
+          s.k === "ExprStmt" ? s.start : s.pos,
           "unreachable statement",
           "esta linha nunca é executada: o comando anterior já saiu (com `return`, `break`, `throw` ou um laço que não termina).",
         );
@@ -597,6 +597,14 @@ class Assign {
   private assign(v: VarSym, pos: number): void {
     const b = this.bits.get(v);
     if (this.lambdaVars && v.kind !== "field" && !this.lambdaVars.has(v)) v.mutated = true;
+    if (v.kind === "param" && v.flags & F.FINAL) {
+      this.err(
+        pos,
+        `final parameter ${v.name} may not be assigned`,
+        `o parâmetro \`${v.name}\` é \`final\` e não pode mudar.`,
+      );
+      return;
+    }
     if (b === undefined) return;
     if ((this.st.u & b) === 0n) {
       if (v.flags & F.FINAL && !v.resource) {
@@ -1405,7 +1413,11 @@ export function flowClass(
 ): void {
   new Alive(log, src).cls(d);
   new Assign(log, src).cls(d);
+  const n = log.diags.length;
   new Exceptions(log, src).cls(d);
+  // O `javac` confere as referências a método antes das outras exceções.
+  const refs = log.diags.slice(n).filter((x) => x.original.startsWith("incompatible thrown"));
+  if (refs.length > 0) log.diags.splice(n, log.diags.length, ...refs);
   for (const c of captures) {
     if (!c.sym.mutated || c.sym.flags & F.FINAL) continue;
     log.add(

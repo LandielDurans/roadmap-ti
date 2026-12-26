@@ -318,5 +318,433 @@
   "arrays-utilitarios": {
     "id": "16725f7459c7",
     "stdout": "[uva, pera, abacaxi][uva, pera, abacaxi]uva+pera+abacaxiuva pera abacaxi\n[5, 2, 3, 4, 1]5falsetrue\ntrue 2 1\n[0, 1, 4, 9, 16]\n[0, 0, 1, 4, 9][0, 0, 1, 4, 9]\naberz3[a, b, e, r, z][1.0, 2.5][false, false]null-10\n2\nfixa\n[2, 4, 6]\n"
+  },
+  "erro-texto-em-int": {
+    "id": "3759a8f4753f",
+    "compile": "Main.java:3: error: incompatible types: String cannot be converted to int\n    int x = \"5\";\n            ^\n1 error"
+  },
+  "erro-perda-de-precisao": {
+    "id": "d29941ef28d8",
+    "compile": "Main.java:4: error: incompatible types: possible lossy conversion from double to int\n    int i = d;\n            ^\nMain.java:6: error: incompatible types: possible lossy conversion from long to int\n    int j = l;\n            ^\nMain.java:7: error: incompatible types: possible lossy conversion from double to float\n    float f = 1.5;\n              ^\n3 errors"
+  },
+  "erro-int-em-byte": {
+    "id": "3d2fb992133c",
+    "compile": "Main.java:3: error: incompatible types: possible lossy conversion from int to byte\n    byte b = 200;\n             ^\nMain.java:5: error: incompatible types: possible lossy conversion from int to byte\n    byte c = i;\n             ^\nMain.java:7: error: incompatible types: possible lossy conversion from int to short\n    s = s + 1;\n          ^\n3 errors"
+  },
+  "erro-variavel-inexistente": {
+    "id": "91816180babc",
+    "compile": "Main.java:4: error: cannot find symbol\n    System.out.println(totall);\n                       ^\n  symbol:   variable totall\n  location: class Main\n1 error"
+  },
+  "erro-nao-inicializada": {
+    "id": "b7089abf375f",
+    "compile": "Main.java:5: error: variable x might not have been initialized\n    System.out.println(x);\n                       ^\n1 error"
+  },
+  "erro-ja-declarada": {
+    "id": "2fa23d792083",
+    "compile": "Main.java:4: error: variable x is already defined in method main(String[])\n    int x = 2;\n        ^\nMain.java:5: error: variable x is already defined in method main(String[])\n    for (int i = 0; i < 2; i++) { int x = 3; }\n                                      ^\n2 errors"
+  },
+  "erro-ponto-e-virgula": {
+    "id": "22bbce809ecc",
+    "compile": "Main.java:3: error: ';' expected\n    int x = 1\n             ^\n1 error"
+  },
+  "erro-chave-faltando": {
+    "id": "f440f84f0717",
+    "compile": "Main.java:6: error: reached end of file while parsing\n}\n ^\n1 error"
+  },
+  "erro-chave-sobrando": {
+    "id": "7ca74481a9b2",
+    "compile": "Main.java:6: error: class, interface, enum, or record expected\n}\n^\n1 error"
+  },
+  "erro-parentese": {
+    "id": "d22bd1fc28df",
+    "compile": "Main.java:3: error: ')' or ',' expected\n    System.out.println(\"a\";\n                          ^\nMain.java:4: error: ')' expected\n    int y = (1 + 2;\n                  ^\n2 errors"
+  },
+  "erro-aspas-abertas": {
+    "id": "5aa4e48080a7",
+    "compile": "Main.java:3: error: unclosed string literal\n    String s = \"abc;\n               ^\n1 error"
+  },
+  "erro-char-longo": {
+    "id": "c9160e741579",
+    "compile": "Main.java:3: error: unclosed character literal\n    char c = 'ab';\n             ^\nMain.java:3: error: unclosed character literal\n    char c = 'ab';\n                ^\nMain.java:3: error: not a statement\n    char c = 'ab';\n               ^\nMain.java:4: error: empty character literal\n    char d = '';\n             ^\n4 errors"
+  },
+  "erro-return-faltando": {
+    "id": "66b600d4559a",
+    "compile": "Main.java:4: error: missing return statement\n  }\n  ^\n1 error"
+  },
+  "erro-return-em-void": {
+    "id": "a306d23d2e00",
+    "compile": "Main.java:3: error: incompatible types: unexpected return value\n    return 1;\n           ^\nMain.java:7: error: incompatible types: void cannot be converted to int\n    int x = f();\n             ^\n2 errors"
+  },
+  "erro-return-vazio": {
+    "id": "ae20649092fd",
+    "compile": "Main.java:3: error: incompatible types: missing return value\n    return;\n    ^\n1 error"
+  },
+  "erro-tipo-do-return": {
+    "id": "c4777f224b91",
+    "compile": "Main.java:3: error: incompatible types: String cannot be converted to int\n    return \"a\";\n           ^\nMain.java:6: error: incompatible types: int cannot be converted to String\n    return 1;\n           ^\n2 errors"
+  },
+  "erro-metodo-inexistente": {
+    "id": "edbd4ee31abc",
+    "compile": "Main.java:4: error: cannot find symbol\n    s.tamanho();\n     ^\n  symbol:   method tamanho()\n  location: variable s of type String\nMain.java:5: error: cannot find symbol\n    s.lenght();\n     ^\n  symbol:   method lenght()\n  location: variable s of type String\nMain.java:6: error: cannot find symbol\n    foo(1);\n    ^\n  symbol:   method foo(int)\n  location: class Main\n3 errors"
+  },
+  "erro-argumentos": {
+    "id": "373b48e8a784",
+    "compile": "Main.java:4: error: incompatible types: String cannot be converted to int\n    f(\"a\");\n      ^\nMain.java:5: error: method f in class Main cannot be applied to given types;\n    f(1, 2);\n    ^\n  required: int\n  found:    int,int\n  reason: actual and formal argument lists differ in length\nMain.java:6: error: method f in class Main cannot be applied to given types;\n    f();\n    ^\n  required: int\n  found:    no arguments\n  reason: actual and formal argument lists differ in length\nNote: Some messages have been simplified; recompile with -Xdiags:verbose to get full output\n3 errors"
+  },
+  "erro-construtor": {
+    "id": "68b802d3bf54",
+    "compile": "Main.java:4: error: constructor Ponto in class Ponto cannot be applied to given types;\n    Ponto p = new Ponto();\n              ^\n  required: int\n  found:    no arguments\n  reason: actual and formal argument lists differ in length\n1 error"
+  },
+  "erro-excecao-verificada": {
+    "id": "7c87e36cff07",
+    "compile": "Main.java:4: error: unreported exception Exception; must be caught or declared to be thrown\n    throw new Exception(\"a\");\n    ^\n1 error"
+  },
+  "erro-excecao-em-metodo": {
+    "id": "b09df90414b9",
+    "compile": "Main.java:4: error: unreported exception IOException; must be caught or declared to be thrown\n  static void a() { le(); }\n                      ^\nMain.java:9: error: exception IOException is never thrown in body of corresponding try statement\n    try { int x = 1; } catch (IOException e) { }\n                       ^\nMain.java:6: error: unreported exception IOException; must be caught or declared to be thrown\n    le();\n      ^\nMain.java:7: error: unreported exception IOException; must be caught or declared to be thrown\n    try { le(); } catch (IllegalArgumentException e) { }\n            ^\n4 errors"
+  },
+  "erro-final": {
+    "id": "f9fdf5eca7ca",
+    "compile": "Main.java:4: error: cannot assign a value to final variable x\n    x = 2;\n    ^\nMain.java:5: error: cannot assign a value to final variable x\n    x++;\n    ^\n2 errors"
+  },
+  "erro-campo-final": {
+    "id": "e31ad4351682",
+    "compile": "Main.java:5: error: cannot assign a value to static final variable LIMITE\n  void f() { LIMITE = 5; nome = \"a\"; }\n             ^\nMain.java:5: error: cannot assign a value to final variable nome\n  void f() { LIMITE = 5; nome = \"a\"; }\n                         ^\nMain.java:6: error: cannot assign a value to static final variable LIMITE\n  public static void main(String[] args) { LIMITE++; }\n                                           ^\n3 errors"
+  },
+  "erro-static": {
+    "id": "1be6e9c5be46",
+    "compile": "Main.java:5: error: non-static variable contador cannot be referenced from a static context\n    contador++;\n    ^\nMain.java:6: error: non-static method soma() cannot be referenced from a static context\n    soma();\n    ^\nMain.java:7: error: non-static variable this cannot be referenced from a static context\n    System.out.println(this.contador);\n                       ^\n3 errors"
+  },
+  "erro-inalcancavel": {
+    "id": "497a5850a14e",
+    "compile": "Main.java:5: error: unreachable statement\n    System.out.println(\"b\");\n    ^\n1 error"
+  },
+  "erro-inalcancavel-laco": {
+    "id": "e414e52b3e6d",
+    "compile": "Main.java:4: error: unreachable statement\n    System.out.println(\"b\");\n    ^\n1 error"
+  },
+  "erro-break-fora": {
+    "id": "2e7bcdcf5508",
+    "compile": "Main.java:4: error: break outside switch or loop\n    if (x == 1) break;\n                ^\nMain.java:5: error: continue outside of loop\n    continue;\n    ^\n2 errors"
+  },
+  "erro-apos-break": {
+    "id": "8c5bdf1bfe17",
+    "compile": "Main.java:5: error: unreachable statement\n      System.out.println(i);\n      ^\n1 error"
+  },
+  "erro-interface": {
+    "id": "0d576fa2e062",
+    "compile": "Main.java:2: error: Quadrado is not abstract and does not override abstract method nome() in Forma\nclass Quadrado implements Forma {\n^\nMain.java:6: error: area() in Circulo cannot implement area() in Forma\n  double area() { return 1; }\n         ^\n  attempting to assign weaker access privileges; was public\nMain.java:9: error: Forma is abstract; cannot be instantiated\npublic class Main { public static void main(String[] args) { Forma f = new Forma(); } }\n                                                                       ^\n3 errors"
+  },
+  "erro-override": {
+    "id": "f75ae4bf8f2f",
+    "compile": "Main.java:8: error: cannot inherit from final Fim\nclass X extends Fim { }\n                ^\nMain.java:3: error: method does not override or implement a method from a supertype\n  @Override String son() { return \"miau\"; }\n  ^\nMain.java:4: error: som() in Gato cannot override som() in Animal\n  @Override int som() { return 1; }\n                ^\n  return type int is not compatible with String\nMain.java:4: error: method does not override or implement a method from a supertype\n  @Override int som() { return 1; }\n  ^\nMain.java:5: error: anda() in Gato cannot override anda() in Animal\n  void anda() { }\n       ^\n  overridden method is final\n5 errors"
+  },
+  "erro-private": {
+    "id": "d62bc6e671d3",
+    "compile": "Main.java:5: error: saldo has private access in Conta\n    c.saldo = 10;\n     ^\nMain.java:6: error: zera() has private access in Conta\n    c.zera();\n     ^\nMain.java:7: error: cannot find symbol\n    System.out.println(c.limite);\n                        ^\n  symbol:   variable limite\n  location: variable c of type Conta\n3 errors"
+  },
+  "erro-super": {
+    "id": "68ba5b299ae0",
+    "compile": "Main.java:2: error: constructor Animal in class Animal cannot be applied to given types;\nclass Gato extends Animal { }\n^\n  required: String\n  found:    no arguments\n  reason: actual and formal argument lists differ in length\nMain.java:4: error: constructor Animal in class Animal cannot be applied to given types;\n  Cao() { System.out.println(\"cao\"); }\n        ^\n  required: String\n  found:    no arguments\n  reason: actual and formal argument lists differ in length\nMain.java:7: error: incompatible types: int cannot be converted to String\n  Boi() { super(1); }\n                ^\nNote: Some messages have been simplified; recompile with -Xdiags:verbose to get full output\n3 errors"
+  },
+  "erro-condicao": {
+    "id": "fb066048f69c",
+    "compile": "Main.java:4: error: incompatible types: int cannot be converted to boolean\n    if (x) { }\n        ^\nMain.java:5: error: incompatible types: int cannot be converted to boolean\n    if (x = 2) { }\n          ^\nMain.java:6: error: incompatible types: int cannot be converted to boolean\n    while (1) { }\n           ^\nMain.java:7: error: bad operand type int for unary operator '!'\n    boolean b = !x;\n                ^\n4 errors"
+  },
+  "erro-operadores": {
+    "id": "f85afa542136",
+    "compile": "Main.java:3: error: bad operand types for binary operator '-'\n    String s = \"a\" - \"b\";\n                   ^\n  first type:  String\n  second type: String\nMain.java:4: error: bad operand types for binary operator '>'\n    boolean b = \"a\" > \"b\";\n                    ^\n  first type:  String\n  second type: String\nMain.java:5: error: bad operand types for binary operator '+'\n    int x = true + 1;\n                 ^\n  first type:  boolean\n  second type: int\nMain.java:6: error: bad operand types for binary operator '&&'\n    boolean c = 1 && 2;\n                  ^\n  first type:  int\n  second type: int\nMain.java:7: error: bad operand types for binary operator '*'\n    int y = \"a\" * 2;\n                ^\n  first type:  String\n  second type: int\n5 errors"
+  },
+  "erro-comparar-tipos": {
+    "id": "b1c77943b778",
+    "compile": "Main.java:5: error: bad operand types for binary operator '=='\n    if (s == x) { }\n          ^\n  first type:  String\n  second type: int\nMain.java:7: error: incomparable types: Integer and String\n    if (i == s) { }\n          ^\n2 errors"
+  },
+  "erro-lista-de-tipo-errado": {
+    "id": "2d4188a4d823",
+    "compile": "Main.java:5: error: incompatible types: String cannot be converted to Integer\n    l.add(\"a\");\n          ^\nMain.java:6: error: incompatible types: List<Integer> cannot be converted to List<String>\n    List<String> s = l;\n                     ^\nMain.java:7: error: incompatible types: Integer cannot be converted to String\n    String t = l.get(0);\n                    ^\nMain.java:8: error: cannot find symbol\n    int n = l.size;\n             ^\n  symbol:   variable size\n  location: variable l of type List<Integer>\nNote: Some messages have been simplified; recompile with -Xdiags:verbose to get full output\n4 errors"
+  },
+  "erro-sem-import": {
+    "id": "7f83cb6c6bbc",
+    "compile": "Main.java:3: error: cannot find symbol\n    List<String> l = new ArrayList<>();\n    ^\n  symbol:   class List\n  location: class Main\nMain.java:3: error: cannot find symbol\n    List<String> l = new ArrayList<>();\n                         ^\n  symbol:   class ArrayList\n  location: class Main\nMain.java:4: error: cannot find symbol\n    Scanner s = new Scanner(System.in);\n    ^\n  symbol:   class Scanner\n  location: class Main\nMain.java:4: error: cannot find symbol\n    Scanner s = new Scanner(System.in);\n                    ^\n  symbol:   class Scanner\n  location: class Main\n4 errors"
+  },
+  "erro-generico-primitivo": {
+    "id": "279cb9c85532",
+    "compile": "Main.java:4: error: unexpected type\n    List<int> l = new ArrayList<>();\n         ^\n  required: reference\n  found:    int\nMain.java:5: error: unexpected type\n    Map<String, double> m = null;\n                ^\n  required: reference\n  found:    double\n2 errors"
+  },
+  "erro-switch-duplicado": {
+    "id": "87759f8f0cc0",
+    "compile": "Main.java:6: error: duplicate case label\n      case 1: break;\n      ^\nMain.java:7: error: incompatible types: String cannot be converted to int\n      case \"a\": break;\n           ^\n2 errors"
+  },
+  "erro-switch-incompleto": {
+    "id": "b3328e4bff45",
+    "compile": "Main.java:8: error: the switch expression does not cover all possible input values\n    int x = switch (c) { case AZUL -> 1; case VERDE -> 2; };\n            ^\nMain.java:10: error: the switch expression does not cover all possible input values\n    String s = switch (f) { case A a -> \"a\"; };\n               ^\nMain.java:11: error: the switch expression does not cover all possible input values\n    int n = switch (x) { case 1 -> 2; };\n            ^\n3 errors"
+  },
+  "erro-switch-dominado": {
+    "id": "f53acf4aa4ba",
+    "compile": "Main.java:6: error: this case label is dominated by a preceding case label\n      case Integer i -> \"i\";\n           ^\n1 error"
+  },
+  "erro-lambda-captura": {
+    "id": "fe494c93a6aa",
+    "compile": "Main.java:4: error: local variables referenced from a lambda expression must be final or effectively final\n    Runnable r = () -> x++;\n                       ^\nMain.java:7: error: local variables referenced from a lambda expression must be final or effectively final\n    Runnable q = () -> System.out.println(y);\n                                          ^\n2 errors"
+  },
+  "erro-lambda-tipo": {
+    "id": "d4e9560e228a",
+    "compile": "Main.java:4: error: incompatible types: bad return type in lambda expression\n    Function<String, Integer> f = s -> s.toUpperCase();\n                                                    ^\n    String cannot be converted to Integer\nMain.java:5: error: incompatible types: incompatible parameter types in lambda expression\n    Runnable r = x -> { };\n                 ^\nMain.java:6: error: incompatible types: bad return type in lambda expression\n    Supplier<String> q = () -> { };\n                         ^\n    missing return value\nMain.java:7: error: incompatible types: Object is not a functional interface\n    Object o = () -> 1;\n               ^\n4 errors"
+  },
+  "erro-var": {
+    "id": "1bad20da721f",
+    "compile": "Main.java:3: error: cannot infer type for local variable x\n    var x;\n        ^\n  (cannot use 'var' on variable without initializer)\nMain.java:4: error: cannot infer type for local variable y\n    var y = null;\n        ^\n  (variable initializer is 'null')\nMain.java:5: error: cannot infer type for local variable z\n    var z = {1, 2};\n        ^\n  (array initializer needs an explicit target-type)\nMain.java:6: error: cannot infer type for local variable f\n    var f = () -> 1;\n        ^\n  (lambda expression needs an explicit target-type)\n4 errors"
+  },
+  "erro-array": {
+    "id": "436184a2aaf7",
+    "compile": "Main.java:3: error: incompatible types: String cannot be converted to int\n    int[] v = {1, \"a\"};\n                  ^\nMain.java:4: error: cannot find symbol\n    int n = v.length();\n             ^\n  symbol:   method length()\n  location: variable v of type int[]\nMain.java:5: error: incompatible types: int cannot be converted to String\n    String s = v[0];\n                ^\nMain.java:6: error: incompatible types: String cannot be converted to int\n    int w = v[\"a\"];\n              ^\nMain.java:8: error: array required, but int found\n    k[0] = 1;\n     ^\nMain.java:9: error: incompatible types: possible lossy conversion from double to int\n    int[] z = new int[2.5];\n                      ^\n6 errors"
+  },
+  "erro-instanceof": {
+    "id": "d263223efb44",
+    "compile": "Main.java:4: error: incompatible types: Integer cannot be converted to String\n    if (i instanceof String) { }\n        ^\nMain.java:5: error: incompatible types: Integer cannot be converted to String\n    String s = (String) i;\n                        ^\nMain.java:7: error: incompatible types: Object cannot be converted to String\n    String t = o;\n               ^\n3 errors"
+  },
+  "erro-enum": {
+    "id": "62a801397c20",
+    "compile": "Main.java:4: error: enum classes may not be instantiated\n    Cor c = new Cor();\n            ^\nMain.java:5: error: cannot find symbol\n    Cor d = Cor.ROXO;\n               ^\n  symbol:   variable ROXO\n  location: class Cor\nMain.java:6: error: incompatible types: String cannot be converted to Cor\n    Cor e = \"AZUL\";\n            ^\n3 errors"
+  },
+  "erro-record": {
+    "id": "85eede127efb",
+    "compile": "Main.java:4: error: constructor P in record P cannot be applied to given types;\n    P p = new P(1);\n          ^\n  required: int,int\n  found:    int\n  reason: actual and formal argument lists differ in length\nMain.java:5: error: cannot assign a value to final variable x\n    p.x = 3;\n     ^\nMain.java:6: error: cannot find symbol\n    System.out.println(p.getX());\n                        ^\n  symbol:   method getX()\n  location: variable p of type P\n3 errors"
+  },
+  "erro-palavra-reservada": {
+    "id": "dbab40ecbc6f",
+    "compile": "Main.java:3: error: not a statement\n    int class = 1;\n    ^\nMain.java:3: error: ';' expected\n    int class = 1;\n       ^\nMain.java:3: error: <identifier> expected\n    int class = 1;\n             ^\n3 errors"
+  },
+  "erro-nome-com-numero": {
+    "id": "21a0ee068f55",
+    "compile": "Main.java:3: error: not a statement\n    int 2x = 1;\n    ^\nMain.java:3: error: ';' expected\n    int 2x = 1;\n       ^\n2 errors"
+  },
+  "erro-else-sem-if": {
+    "id": "20593db47279",
+    "compile": "Main.java:6: error: 'else' without 'if'\n    else\n    ^\n1 error"
+  },
+  "erro-numero-grande": {
+    "id": "9865ab7b7c1b",
+    "compile": "Main.java:3: error: integer number too large\n    int x = 3000000000;\n            ^\nMain.java:4: error: integer number too large\n    long y = 3000000000;\n             ^\n2 errors"
+  },
+  "erro-expressao-solta": {
+    "id": "f64d1ebd5776",
+    "compile": "Main.java:4: error: not a statement\n    x + 1;\n      ^\nMain.java:5: error: not a statement\n    \"a\";\n    ^\n2 errors"
+  },
+  "erro-metodo-dentro-de-metodo": {
+    "id": "7d17548cdc94",
+    "compile": "Main.java:3: error: illegal start of expression\n    void f() { }\n    ^\nMain.java:3: error: ';' expected\n    void f() { }\n          ^\n2 errors"
+  },
+  "erro-string-nao-tem-indice": {
+    "id": "a278ce33da54",
+    "compile": "Main.java:5: error: not a statement\n    s.length;\n     ^\n1 error"
+  },
+  "erro-primitivo-com-metodo": {
+    "id": "d880528dc4bd",
+    "compile": "Main.java:4: error: int cannot be dereferenced\n    x.toString();\n     ^\nMain.java:6: error: double cannot be dereferenced\n    d.equals(2.0);\n     ^\n2 errors"
+  },
+  "erro-metodo-duplicado": {
+    "id": "922220aca546",
+    "compile": "Main.java:3: error: method f(int) is already defined in class Main\n  static int f(int b) { return b; }\n             ^\n1 error"
+  },
+  "erro-classe-duplicada": {
+    "id": "64d9f8ba7592",
+    "compile": "Main.java:2: error: duplicate class: A\nclass A { }\n^\nMain.java:3: error: cannot find symbol\nclass B extends C { }\n                ^\n  symbol: class C\nMain.java:4: error: interface expected here\nclass D implements A { }\n                   ^\nMain.java:5: error: no interface expected here\nclass E extends Runnable { }\n                ^\n4 errors"
+  },
+  "erro-classe-abstrata": {
+    "id": "35d6dcb6286c",
+    "compile": "Main.java:1: error: abstract methods cannot have a body\nabstract class Forma { abstract double area(); void f() { } abstract int g() { return 1; } int h(); }\n                                                                         ^\nMain.java:1: error: missing method body, or declare abstract\nabstract class Forma { abstract double area(); void f() { } abstract int g() { return 1; } int h(); }\n                                                                                               ^\nMain.java:2: error: Q is not abstract and does not override abstract method g() in Forma\nclass Q extends Forma { }\n^\nMain.java:3: error: Forma is abstract; cannot be instantiated\npublic class Main { public static void main(String[] args) { new Forma(); } }\n                                                             ^\n4 errors"
+  },
+  "erro-generico-limite": {
+    "id": "254c7c6a41d6",
+    "compile": "Main.java:7: error: type argument String is not within bounds of type-variable T\n    Caixa<String> c = null;\n          ^\n  where T is a type-variable:\n    T extends Number declared in class Caixa\nMain.java:8: error: method maior in class Main cannot be applied to given types;\n    maior(new Pessoa(), new Pessoa());\n    ^\n  required: T,T\n  found:    Pessoa,Pessoa\n  reason: inference variable T has incompatible bounds\n    upper bounds: Comparable<T>\n    lower bounds: Pessoa\n  where T is a type-variable:\n    T extends Comparable<T> declared in method <T>maior(T,T)\nMain.java:10: error: no suitable method found for sort(List<Pessoa>)\n    Collections.sort(l);\n               ^\n    method Collections.<T#1>sort(List<T#1>) is not applicable\n      (inference variable T#1 has incompatible bounds\n        equality constraints: Pessoa\n        upper bounds: Comparable<? super T#1>)\n    method Collections.<T#2>sort(List<T#2>,Comparator<? super T#2>) is not applicable\n      (cannot infer type-variable(s) T#2\n        (actual and formal argument lists differ in length))\n  where T#1,T#2 are type-variables:\n    T#1 extends Comparable<? super T#1> declared in method <T#1>sort(List<T#1>)\n    T#2 extends Object declared in method <T#2>sort(List<T#2>,Comparator<? super T#2>)\nMain.java:11: error: cannot find symbol\n    T x = null;\n    ^\n  symbol:   class T\n  location: class Main\n4 errors"
+  },
+  "erro-dentro-de-T": {
+    "id": "7490fa8cdcdf",
+    "compile": "Main.java:5: error: non-static type variable T cannot be referenced from a static context\n  static T y;\n         ^\nMain.java:4: error: unexpected type\n  T topo() { T x = new T(); return l.get(0).nome(); }\n                       ^\n  required: class\n  found:    type parameter T\n  where T is a type-variable:\n    T extends Object declared in class Pilha\nMain.java:4: error: cannot find symbol\n  T topo() { T x = new T(); return l.get(0).nome(); }\n                                           ^\n  symbol:   method nome()\n  location: class Object\nMain.java:6: error: bad operand types for binary operator '+'\n  int soma() { int s = 0; for (T t : l) s += t; return s; }\n                                          ^\n  first type:  int\n  second type: T\n  where T is a type-variable:\n    T extends Object declared in class Pilha\nMain.java:8: error: cannot find symbol\npublic class Main { public static void main(String[] args) { Pilha<Integer> p = new Pilha<>(); p.topo().length(); } }\n                                                                                                       ^\n  symbol:   method length()\n  location: class Integer\n5 errors"
+  },
+  "erro-ternario": {
+    "id": "e38b3ad27849",
+    "compile": "Main.java:5: error: not a statement\n    x > 0 ? f() : g();\n          ^\n1 error"
+  },
+  "erro-try": {
+    "id": "050dbeb27fab",
+    "compile": "Main.java:3: error: 'try' without 'catch', 'finally' or resource declarations\n    try { int x = 1; }\n    ^\n1 error"
+  },
+  "erro-catch-ordem": {
+    "id": "3677e2f3f7e7",
+    "compile": "Main.java:5: error: exception NumberFormatException has already been caught\n    catch (NumberFormatException e) { }\n    ^\n1 error"
+  },
+  "erro-foreach": {
+    "id": "c3266618284a",
+    "compile": "Main.java:5: error: for-each not applicable to expression type\n    for (int i : x) { }\n                 ^\n  required: array or java.lang.Iterable\n  found:    int\nMain.java:6: error: incompatible types: String cannot be converted to int\n    for (int s : List.of(\"a\")) { }\n                        ^\nMain.java:7: error: incompatible types: int cannot be converted to String\n    for (String t : new int[2]) { }\n                    ^\n3 errors"
+  },
+  "erro-escopo-do-for": {
+    "id": "2314819388b0",
+    "compile": "Main.java:4: error: cannot find symbol\n    System.out.println(i);\n                       ^\n  symbol:   variable i\n  location: class Main\nMain.java:5: error: cannot find symbol\n    System.out.println(q);\n                       ^\n  symbol:   variable q\n  location: class Main\n2 errors"
+  },
+  "erro-stream": {
+    "id": "579745da8fb1",
+    "compile": "Main.java:5: error: incompatible types: List<String> cannot be converted to List<Integer>\n    List<Integer> r = l.stream().map(s -> s.toUpperCase()).toList();\n                                                                 ^\nMain.java:6: error: incompatible types: possible lossy conversion from long to int\n    int n = l.stream().count();\n                            ^\nMain.java:7: error: cannot find symbol\n    l.stream().map(s -> s.tamanho()).toList();\n                         ^\n  symbol:   method tamanho()\n  location: variable s of type String\nMain.java:8: error: incompatible types: bad return type in lambda expression\n    l.stream().filter(s -> s.length()).toList();\n                                   ^\n    int cannot be converted to boolean\nNote: Some messages have been simplified; recompile with -Xdiags:verbose to get full output\n4 errors"
+  },
+  "erro-optional": {
+    "id": "24f7c5f17172",
+    "compile": "Main.java:4: error: incompatible types: inference variable T has incompatible bounds\n    Optional<String> o = Optional.of(1);\n                                    ^\n    equality constraints: String\n    lower bounds: Integer\n  where T is a type-variable:\n    T extends Object declared in method <T>of(T)\nMain.java:5: error: incompatible types: no instance(s) of type variable(s) T exist so that Optional<T> conforms to String\n    String s = Optional.of(\"a\");\n                          ^\n  where T is a type-variable:\n    T extends Object declared in method <T>of(T)\nMain.java:6: error: incompatible types: String cannot be converted to int\n    int n = Optional.of(\"a\").get();\n                                ^\n3 errors"
+  },
+  "erro-classe-sem-chave": {
+    "id": "06fa358d74fe",
+    "compile": "Main.java:1: error: '{' expected\npublic class Main\n                 ^\nMain.java:2: error: unnamed classes are a preview feature and are disabled by default.\n  public static void main(String[] args) {\n                ^\n  (use --enable-preview to enable unnamed classes)\nMain.java:5: error: class, interface, enum, or record expected\n}\n^\n3 errors"
+  },
+  "erro-maiuscula": {
+    "id": "5d7f69369f64",
+    "compile": "Main.java:2: error: cannot find symbol\n  public static void main(string[] args) {\n                          ^\n  symbol:   class string\n  location: class Main\nMain.java:3: error: package system does not exist\n    system.out.println(\"a\");\n          ^\nMain.java:4: error: cannot find symbol\n    System.out.printn(\"a\");\n              ^\n  symbol:   method printn(String)\n  location: variable out of type PrintStream\nMain.java:5: error: package Sytem does not exist\n    Sytem.out.println(\"a\");\n         ^\n4 errors"
+  },
+  "erro-import": {
+    "id": "5716bfe83c3b",
+    "compile": "Main.java:1: error: cannot find symbol\nimport java.util.Lista;\n                ^\n  symbol:   class Lista\n  location: package java.util\nMain.java:2: error: package java.utl does not exist\nimport java.utl.List;\n               ^\nMain.java:3: error: cannot find symbol\nimport java.util.scanner;\n                ^\n  symbol:   class scanner\n  location: package java.util\n3 errors"
+  },
+  "erro-heranca-ciclica": {
+    "id": "abdfc0339e20",
+    "compile": "Main.java:1: error: cyclic inheritance involving A\nclass A extends B { }\n^\n1 error"
+  },
+  "erro-sealed": {
+    "id": "84b927a8cfee",
+    "compile": "Main.java:3: error: class is not allowed to extend sealed class: F (as it is not listed in its 'permits' clause)\nrecord B() implements F { }\n^\nMain.java:5: error: class is not allowed to extend sealed class: F (as it is not listed in its 'permits' clause)\nclass D extends C implements F { }\n^\n2 errors"
+  },
+  "erro-this-em-static": {
+    "id": "e5a37837c44a",
+    "compile": "Main.java:4: error: non-static variable this cannot be referenced from a static context\n  static void f() { this.nome = \"a\"; Interna i = new Interna(); }\n                    ^\nMain.java:4: error: non-static variable this cannot be referenced from a static context\n  static void f() { this.nome = \"a\"; Interna i = new Interna(); }\n                                                 ^\nMain.java:5: error: non-static method g() cannot be referenced from a static context\n  public static void main(String[] args) { Main.g(); }\n                                               ^\n3 errors"
+  },
+  "erro-metodo-sem-tipo": {
+    "id": "ead350886f01",
+    "compile": "Main.java:2: error: invalid method declaration; return type required\n  static soma(int a, int b) { return a + b; }\n         ^\n1 error"
+  },
+  "erro-inicio-de-expressao": {
+    "id": "24561d1c909a",
+    "compile": "Main.java:3: error: illegal start of expression\n    int x = ;\n            ^\nMain.java:4: error: array dimension missing\n    int[] v = new int[];\n                       ^\nMain.java:5: error: illegal start of expression\n    x = 1 +;\n           ^\n3 errors"
+  },
+  "erro-private-local": {
+    "id": "a74f848fd018",
+    "compile": "Main.java:3: error: illegal start of expression\n    private int x = 1;\n    ^\nMain.java:4: error: <identifier> expected\n    System.out.println(x);\n                      ^\nMain.java:4: error: <identifier> expected\n    System.out.println(x);\n                        ^\nMain.java:6: error: class, interface, enum, or record expected\n}\n^\n4 errors"
+  },
+  "erro-comentario-aberto": {
+    "id": "d2d2338b30bb",
+    "compile": "Main.java:3: error: unclosed comment\n    /* nunca fecha\n    ^\nMain.java:7: error: reached end of file while parsing\n2 errors"
+  },
+  "erro-void-em-println": {
+    "id": "07a890351137",
+    "compile": "Main.java:4: error: 'void' type not allowed here\n    System.out.println(f());\n                        ^\nMain.java:5: error: 'void' type not allowed here\n    String s = \"a\" + f();\n                      ^\n2 errors"
+  },
+  "erro-atribuicao-invalida": {
+    "id": "356de3500421",
+    "compile": "Main.java:5: error: unexpected type\n    x + 1 = 2;\n      ^\n  required: variable\n  found:    value\nMain.java:6: error: unexpected type\n    5 = x;\n    ^\n  required: variable\n  found:    value\nMain.java:7: error: unexpected type\n    f() = 3;\n     ^\n  required: variable\n  found:    value\nMain.java:8: error: unexpected type\n    x++ ++;\n     ^\n  required: variable\n  found:    value\n4 errors"
+  },
+  "erro-laco-for-virgula": {
+    "id": "b5114565a268",
+    "compile": "Main.java:3: error: ';' expected\n    for (int i = 0, i < 3, i++) { }\n                     ^\nMain.java:3: error: illegal start of type\n    for (int i = 0, i < 3, i++) { }\n                        ^\n2 errors"
+  },
+  "erro-integer-em-long": {
+    "id": "d06b1ef9b121",
+    "compile": "Main.java:4: error: incompatible types: Integer cannot be converted to Long\n    Long l = i;\n             ^\nMain.java:5: error: incompatible types: int cannot be converted to Long\n    Long k = 1;\n             ^\nMain.java:6: error: incompatible types: int cannot be converted to Double\n    Double d = 1;\n               ^\nMain.java:9: error: incompatible types: Object cannot be converted to int\n    int z = o;\n            ^\n4 errors"
+  },
+  "erro-inferencia": {
+    "id": "c4cc8f8b5d6b",
+    "compile": "Main.java:4: error: incompatible types: cannot infer type arguments for ArrayList<>\n    List<Integer> a = new ArrayList<>(List.of(\"a\"));\n                                   ^\n    reason: inference variable E#1 has incompatible bounds\n      equality constraints: Integer\n      lower bounds: E#2,String\n  where E#1,E#2 are type-variables:\n    E#1 extends Object declared in class ArrayList\n    E#2 extends Object declared in method <E#2>of(E#2)\nMain.java:5: error: incompatible types: inference variable E has incompatible bounds\n    List<Integer> b = List.of(\"a\", \"b\");\n                             ^\n    equality constraints: Integer\n    lower bounds: String\n  where E is a type-variable:\n    E extends Object declared in method <E>of(E,E)\nMain.java:6: error: incompatible types: inference variable V has incompatible bounds\n    Map<String, Integer> m = Map.of(\"a\", \"b\");\n                                   ^\n    equality constraints: Integer\n    lower bounds: String\n  where V,K are type-variables:\n    V extends Object declared in method <K,V>of(K,V)\n    K extends Object declared in method <K,V>of(K,V)\nMain.java:7: error: incompatible types: no instance(s) of type variable(s) T exist so that Optional<T> conforms to int\n    int n = Optional.of(1);\n                       ^\n  where T is a type-variable:\n    T extends Object declared in method <T>of(T)\nMain.java:8: error: incompatible types: inference variable T has incompatible bounds\n    List<String> c = Arrays.asList(1, 2);\n                                  ^\n    equality constraints: String\n    lower bounds: Integer\n  where T is a type-variable:\n    T extends Object declared in method <T>asList(T...)\nMain.java:9: error: incompatible types: HashSet<String> cannot be converted to Set<Integer>\n    Set<Integer> d = new HashSet<String>();\n                     ^\nMain.java:10: error: incompatible types: String cannot be converted to int\n    int e = List.of(\"a\").get(0);\n                            ^\n7 errors"
+  },
+  "erro-coletor": {
+    "id": "b365079d5267",
+    "compile": "Main.java:6: error: incompatible types: inference variable K has incompatible bounds\n    Map<Integer, List<String>> m = l.stream().collect(Collectors.groupingBy(s -> s));\n                                                     ^\n    equality constraints: Integer\n    lower bounds: String\n  where K,T are type-variables:\n    K extends Object declared in method <T,K>groupingBy(Function<? super T,? extends K>)\n    T extends Object declared in method <T,K>groupingBy(Function<? super T,? extends K>)\nMain.java:7: error: incompatible types: inference variable T has incompatible bounds\n    List<Integer> n = l.stream().collect(Collectors.toList());\n                                        ^\n    equality constraints: Integer\n    lower bounds: String\n  where T is a type-variable:\n    T extends Object declared in method <T>toList()\nMain.java:8: error: incompatible types: int cannot be converted to CharSequence\n    String s = l.stream().collect(Collectors.joining(1));\n                                                     ^\nMain.java:9: error: incompatible types: bad return type in lambda expression\n    int t = l.stream().mapToInt(x -> x).sum();\n                                     ^\n    String cannot be converted to int\nNote: Some messages have been simplified; recompile with -Xdiags:verbose to get full output\n4 errors"
+  },
+  "erro-switch-tipos": {
+    "id": "34c904adb6de",
+    "compile": "Main.java:4: error: incompatible types: int cannot be converted to String\n    switch (s) { case 1: break; }\n                      ^\nMain.java:6: error: constant label of type String is not compatible with switch selector type Object\n    switch (o) { case \"a\": break; default: }\n                      ^\nMain.java:8: error: selector type long is not allowed\n    switch (g) { case 1: break; }\n           ^\nMain.java:10: error: constant expression required\n    switch (k) { case k: break; }\n                      ^\nMain.java:11: error: incompatible types: bad type in switch expression\n    int r = switch (k) { case 1 -> \"a\"; default -> 2; };\n                                   ^\n    String cannot be converted to int\n5 errors"
+  },
+  "erro-comparator": {
+    "id": "57c44c78cab2",
+    "compile": "Main.java:5: error: incompatible types: bad return type in lambda expression\n    l.sort((a, b) -> a.length() > b.length());\n                                ^\n    boolean cannot be converted to int\nMain.java:6: error: cannot find symbol\n    l.sort(Comparator.comparing(x -> x.size()));\n                                      ^\n  symbol:   method size()\n  location: variable x of type String\nMain.java:7: error: no suitable method found for sort(List<String>,(a)->1)\n    Collections.sort(l, (a) -> 1);\n               ^\n    method Collections.<T#1>sort(List<T#1>) is not applicable\n      (cannot infer type-variable(s) T#1\n        (actual and formal argument lists differ in length))\n    method Collections.<T#2>sort(List<T#2>,Comparator<? super T#2>) is not applicable\n      (cannot infer type-variable(s) T#2\n        (argument mismatch; incompatible parameter types in lambda expression))\n  where T#1,T#2 are type-variables:\n    T#1 extends Comparable<? super T#1> declared in method <T#1>sort(List<T#1>)\n    T#2 extends Object declared in method <T#2>sort(List<T#2>,Comparator<? super T#2>)\nMain.java:8: error: invalid method reference\n    l.forEach(System.out::printn);\n              ^\n  cannot find symbol\n    symbol:   method printn(T)\n    location: class PrintStream\n  where T is a type-variable:\n    T extends Object declared in interface Iterable\nMain.java:9: error: incompatible types: bad return type in method reference\n    l.removeIf(String::length);\n               ^\n    int cannot be converted to boolean\nNote: Some messages have been simplified; recompile with -Xdiags:verbose to get full output\n5 errors"
+  },
+  "erro-parametro-final": {
+    "id": "e790c07d0c79",
+    "compile": "Main.java:2: error: final parameter x may not be assigned\n  static void f(final int x) { x = 2; }\n                               ^\nMain.java:5: error: variable s might already have been assigned\n    for (final String s : args) { s = \"\"; }\n                                  ^\n2 errors"
+  },
+  "erro-interface-funcional": {
+    "id": "d54a6fa24b70",
+    "compile": "Main.java:9: error: not a statement\n    Soma t = (a, b) -> { a + b; };\n                           ^\n1 error"
+  },
+  "erro-variavel-de-lambda-repetida": {
+    "id": "7380c18ca83b",
+    "compile": "Main.java:5: error: variable x is already defined in method main(String[])\n    Function<Integer, Integer> f = x -> x + 1;\n                                   ^\nMain.java:6: error: variable x is already defined in method main(String[])\n    Function<Integer, Integer> g = y -> { int x = 2; return y; };\n                                              ^\n2 errors"
+  },
+  "erro-checada-em-lambda": {
+    "id": "a7df0fd127ce",
+    "compile": "Main.java:6: error: incompatible thrown types Exception in functional expression\n    List.of(\"a\").forEach(Main::le);\n                         ^\n1 error"
+  },
+  "erro-this-antes-do-super": {
+    "id": "067379a958a7",
+    "compile": "Main.java:2: error: cannot reference y before supertype constructor has been called\nclass B extends A { int y; B() { super(y); } void f() { super(); } B(int z) { this.y = z; super(z); } }\n                                       ^\nMain.java:2: error: call to super must be first statement in constructor\nclass B extends A { int y; B() { super(y); } void f() { super(); } B(int z) { this.y = z; super(z); } }\n                                                             ^\nMain.java:2: error: constructor A in class A cannot be applied to given types;\nclass B extends A { int y; B() { super(y); } void f() { super(); } B(int z) { this.y = z; super(z); } }\n                                                        ^\n  required: int\n  found:    no arguments\n  reason: actual and formal argument lists differ in length\nMain.java:2: error: call to super must be first statement in constructor\nclass B extends A { int y; B() { super(y); } void f() { super(); } B(int z) { this.y = z; super(z); } }\n                                                                                               ^\n4 errors"
+  },
+  "erro-record-invalido": {
+    "id": "adf9d73aaa80",
+    "compile": "Main.java:1: error: field declaration must be static\nrecord P(int x) { int z; P(int x, int y) { } P { return; } }\n                      ^\n  (consider replacing field with record component)\nMain.java:2: error: '{' expected\nrecord Q(int x) extends Object { }\n               ^\n2 errors"
+  },
+  "erro-record-campo": {
+    "id": "628f5835a549",
+    "compile": "Main.java:1: error: field declaration must be static\nrecord P(int x) { int z; }\n                      ^\n  (consider replacing field with record component)\n1 error"
+  },
+  "erro-acesso-a-interna": {
+    "id": "45d59379eb5e",
+    "compile": "Main.java:5: error: non-static variable v cannot be referenced from a static context\n    A.v = 1;\n     ^\nMain.java:6: error: non-static variable this cannot be referenced from a static context\n    B b = new B();\n          ^\nMain.java:8: error: cannot find symbol\n    a.f();\n     ^\n  symbol:   method f()\n  location: variable a of type A\nMain.java:9: error: cannot find symbol\n    A.g();\n     ^\n  symbol:   method g()\n  location: class A\nMain.java:10: error: cannot find symbol\n    int n = a.v + a.w;\n                   ^\n  symbol:   variable w\n  location: variable a of type A\n5 errors"
+  },
+  "erro-modificador": {
+    "id": "43d4cc18842c",
+    "compile": "Main.java:3: error: repeated modifier\n  static static int y;\n         ^\nMain.java:7: error: illegal start of expression\n  public static void main(String[] args) { static int z = 1; }\n                                           ^\nMain.java:8: error: class, interface, enum, or record expected\n}\n^\n3 errors"
+  },
+  "erro-abstrato-em-concreta": {
+    "id": "f104bb3e0c17",
+    "compile": "Main.java:1: error: Main is not abstract and does not override abstract method f() in Main\npublic class Main {\n       ^\nMain.java:3: error: missing method body, or declare abstract\n  void g();\n       ^\n2 errors"
+  },
+  "erro-interface-corpo": {
+    "id": "8b64d5b64546",
+    "compile": "Main.java:1: error: = expected\ninterface A { int x; void f() { } private void g(); default void h(); }\n                   ^\n1 error"
+  },
+  "erro-default-conflito": {
+    "id": "58d35c46ba61",
+    "compile": "Main.java:3: error: types A and B are incompatible;\nclass C implements A, B { }\n^\n  class C inherits unrelated defaults for f() from types A and B\n1 error"
+  },
+  "erro-throws-menor": {
+    "id": "565afa633b91",
+    "compile": "Main.java:2: error: f() in B cannot override f() in A\nclass B extends A { void f() throws Exception { } void g() { } }\n                         ^\n  overridden method does not throw Exception\nMain.java:2: error: g() in B cannot override g() in A\nclass B extends A { void f() throws Exception { } void g() { } }\n                                                       ^\n  attempting to assign weaker access privileges; was public\nMain.java:3: error: f() in C cannot override f() in A\nclass C extends A { private void f() { } static void g() { } }\n                                 ^\n  attempting to assign weaker access privileges; was package\nMain.java:3: error: g() in C cannot override g() in A\nclass C extends A { private void f() { } static void g() { } }\n                                                     ^\n  overriding method is static\n4 errors"
+  },
+  "erro-fluxo-while": {
+    "id": "31a07e25aac9",
+    "compile": "Main.java:5: error: variable x might not have been initialized\n    System.out.println(x);\n                       ^\nMain.java:8: error: variable y might not have been initialized\n    System.out.println(y);\n                       ^\nMain.java:11: error: variable z might not have been initialized\n    System.out.println(z);\n                       ^\n3 errors"
+  },
+  "erro-duas-entradas": {
+    "id": "f1e4cddeff23",
+    "compile": "Main.java:5: error: incompatible types: String cannot be converted to int\n    int x = sc.nextLine();\n                       ^\nMain.java:6: error: incompatible types: int cannot be converted to String\n    String s = sc.nextInt();\n                         ^\nMain.java:7: error: incompatible types: int cannot be converted to String\n    int y = Integer.parseInt(5);\n                             ^\nMain.java:8: error: incompatible types: String cannot be converted to int\n    String t = Integer.toString(\"5\");\n                                ^\nMain.java:9: error: incompatible types: String cannot be converted to char\n    char c = sc.next();\n                    ^\nMain.java:10: error: incompatible types: String cannot be converted to char\n    char d = \"a\";\n             ^\nMain.java:11: error: incompatible types: char cannot be converted to String\n    String u = 'a';\n               ^\nNote: Some messages have been simplified; recompile with -Xdiags:verbose to get full output\n7 errors"
+  },
+  "erro-println-virgula": {
+    "id": "993e3d1a1a13",
+    "compile": "Main.java:3: error: no suitable method found for println(String,int)\n    System.out.println(\"a\", 1);\n              ^\n    method PrintStream.println() is not applicable\n      (actual and formal argument lists differ in length)\n    method PrintStream.println(boolean) is not applicable\n      (actual and formal argument lists differ in length)\n    method PrintStream.println(char) is not applicable\n      (actual and formal argument lists differ in length)\n    method PrintStream.println(int) is not applicable\n      (actual and formal argument lists differ in length)\n    method PrintStream.println(long) is not applicable\n      (actual and formal argument lists differ in length)\n    method PrintStream.println(float) is not applicable\n      (actual and formal argument lists differ in length)\n    method PrintStream.println(double) is not applicable\n      (actual and formal argument lists differ in length)\n    method PrintStream.println(char[]) is not applicable\n      (actual and formal argument lists differ in length)\n    method PrintStream.println(String) is not applicable\n      (actual and formal argument lists differ in length)\n    method PrintStream.println(Object) is not applicable\n      (actual and formal argument lists differ in length)\nMain.java:4: error: cannot find symbol\n    System.out.printl(\"a\");\n              ^\n  symbol:   method printl(String)\n  location: variable out of type PrintStream\nMain.java:5: error: no suitable method found for print(no arguments)\n    System.out.print();\n              ^\n    method PrintStream.print(boolean) is not applicable\n      (actual and formal argument lists differ in length)\n    method PrintStream.print(char) is not applicable\n      (actual and formal argument lists differ in length)\n    method PrintStream.print(int) is not applicable\n      (actual and formal argument lists differ in length)\n    method PrintStream.print(long) is not applicable\n      (actual and formal argument lists differ in length)\n    method PrintStream.print(float) is not applicable\n      (actual and formal argument lists differ in length)\n    method PrintStream.print(double) is not applicable\n      (actual and formal argument lists differ in length)\n    method PrintStream.print(char[]) is not applicable\n      (actual and formal argument lists differ in length)\n    method PrintStream.print(String) is not applicable\n      (actual and formal argument lists differ in length)\n    method PrintStream.print(Object) is not applicable\n      (actual and formal argument lists differ in length)\nMain.java:6: error: cannot find symbol\n    System.println(\"a\");\n          ^\n  symbol:   method println(String)\n  location: class System\nMain.java:7: error: cannot find symbol\n    out.println(\"a\");\n    ^\n  symbol:   variable out\n  location: class Main\nMain.java:8: error: cannot find symbol\n    println(\"a\");\n    ^\n  symbol:   method println(String)\n  location: class Main\n6 errors"
+  },
+  "erro-igual-atribuicao": {
+    "id": "73eb9f5858cc",
+    "compile": "Main.java:4: error: not a statement\n    if (x == 1) then { }\n                ^\nMain.java:4: error: ';' expected\n    if (x == 1) then { }\n                    ^\nMain.java:5: error: illegal start of expression\n    boolean b = x === 1;\n                    ^\n3 errors"
+  },
+  "erro-faltou-operador": {
+    "id": "0bbb9d838750",
+    "compile": "Main.java:3: error: ';' expected\n    int x = 2 3;\n             ^\nMain.java:4: error: ';' expected\n    int y = (2 + 3) 4;\n                   ^\n2 errors"
+  },
+  "erro-varargs": {
+    "id": "2920cde3fc8d",
+    "compile": "Main.java:5: error: method f in class Main cannot be applied to given types;\n    f(\"a\", 1);\n    ^\n  required: String[]\n  found:    String,int\n  reason: varargs mismatch; int cannot be converted to String\nMain.java:7: error: method g in class Main cannot be applied to given types;\n    g(1, 2);\n    ^\n  required: int,String[]\n  found:    int,int\n  reason: varargs mismatch; int cannot be converted to String\n2 errors"
+  },
+  "erro-ambiguo": {
+    "id": "6b4169b156ad",
+    "compile": "Main.java:7: error: reference to f is ambiguous\n    f(null);\n    ^\n  both method f(String) in Main and method f(Integer) in Main match\nMain.java:8: error: reference to g is ambiguous\n    g(1, 1);\n    ^\n  both method g(int,double) in Main and method g(double,int) in Main match\n2 errors"
+  },
+  "erro-tipos-genericos": {
+    "id": "1714db89f3db",
+    "compile": "Main.java:4: error: wrong number of type arguments; required 2\n    Map<String> m = null;\n       ^\nMain.java:5: error: type String does not take parameters\n    String<Integer> s = null;\n          ^\nMain.java:6: error: incompatible types: ArrayList<Integer> cannot be converted to List<String>\n    List<String> l = new ArrayList<Integer>();\n                     ^\nMain.java:7: error: incompatible types: ArrayList<String> cannot be converted to List<Object>\n    List<Object> o = new ArrayList<String>();\n                     ^\nMain.java:10: error: incompatible types: Object cannot be converted to int\n    int y = x.get(0);\n                 ^\n5 errors"
   }
 }

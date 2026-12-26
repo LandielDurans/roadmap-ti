@@ -315,7 +315,7 @@ export function lex(src: Source): Tok[] {
       if (/[89]/.test(digits))
         fail(
           start,
-          `integer number too large: ${digits}`,
+          "integer number too large",
           "número que começa com zero é lido em base 8, e nela não existem os dígitos 8 e 9. Tire o zero da frente.",
         );
       v = BigInt(`0o${digits}`);
@@ -337,7 +337,7 @@ export function lex(src: Source): Tok[] {
   const tooLarge = (pos: number, digits: string): never =>
     fail(
       pos,
-      `integer number too large: ${digits}`,
+      "integer number too large",
       `o número ${digits} não cabe no tipo. Um \`int\` vai até 2147483647; para mais, use \`long\` com \`L\` no fim, como em \`${digits}L\`.`,
     );
 
