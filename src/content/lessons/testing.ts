@@ -5,7 +5,14 @@ import { existsSync } from "node:fs";
 import { join } from "node:path";
 import { createContext, runInContext } from "node:vm";
 import { describe, expect, it } from "vitest";
-import { checkRules } from "@/application/practice/grading";
+import {
+  checkRules,
+  type Grade,
+  gradeFill,
+  gradeFindLine,
+  gradeNumber,
+  gradePredict,
+} from "@/application/practice/grading";
 import { loadRunner, passed, type RunResult } from "@/application/practice/runner";
 import type { Topic } from "@/domain/content";
 import type { AreaId } from "@/domain/ids";
@@ -362,6 +369,12 @@ async function loadProofs(area: AreaId, phase: string, id: string): Promise<Less
   return ((await import(/* @vite-ignore */ file)) as { proofs: LessonProofs }).proofs;
 }
 
+/** Resposta incompleta é erro da prova: reprovaria sem dizer nada sobre o que é aceito. */
+const verdict = (g: Grade) => {
+  if (g.status === "incompleto") throw new Error(`a prova está incompleta: ${g.message}`);
+  return { pass: g.status === "certo", note: g.message };
+};
+
 /** Aprovado, reprovado ou, em `web`, null: quem roda é `npm run verify:web`. */
 async function judge(
   e: Exercise,
@@ -387,8 +400,22 @@ async function judge(
       const open = checkCircuit(e, answer as Record<string, number>).filter((g) => !g.pass);
       return { pass: open.length === 0, note: JSON.stringify(open) };
     }
-    default:
+    case "lacunas": {
+      const list = answer as readonly string[];
+      if (list.length !== e.blanks.length)
+        throw new Error(`a prova tem ${list.length} respostas para ${e.blanks.length} lacunas`);
+      return verdict(gradeFill(e, list));
+    }
+    case "prever":
+      return verdict(gradePredict(e, answer as string));
+    case "numero":
+      return verdict(gradeNumber(e, answer as string));
+    case "achar-linha":
+      return verdict(gradeFindLine(e, (answer as readonly string[]).map(Number)));
+    case "web":
       return null;
+    default:
+      throw new Error(`provas de "${e.kind}" não são conferidas; tire-as de .proofs.ts`);
   }
 }
 
@@ -467,6 +494,11 @@ export async function describeLessons(area: AreaId) {
   const selected = lessons.filter((l) => !ONLY || ONLY.includes(l.lesson.topicId));
 
   describe(`aulas: ${area}`, () => {
+    it.skipIf(!ONLY)("toda aula pedida em TOPIC foi encontrada", () => {
+      const found = selected.map((l) => l.lesson.topicId);
+      const lost = (ONLY ?? []).filter((id) => topics.has(id) && !found.includes(id));
+      expect(lost, "rode npm run lessons:index antes").toEqual([]);
+    });
     it("toda aula é de um tópico desta fase", () => {
       for (const { lesson, phase } of lessons)
         expect(topics.get(lesson.topicId)?.phase, lesson.topicId).toBe(phase);

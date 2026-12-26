@@ -13,7 +13,10 @@ const nullWhat = (m: string | null): string => {
   return ` Aqui, \`${who}\` vale \`null\`: não aponta para objeto nenhum.`;
 };
 
-/** `cls` é o nome completo da exceção; `m`, a mensagem dela. */
+/**
+ * `cls` é o nome completo da exceção; `m`, a mensagem dela. `user`: a exceção foi criada ou lançada
+ * pela própria pessoa, então a causa mais comum não se aplica.
+ */
 export function explain(cls: string, m: string | null, user: boolean): string {
   const name = cls.slice(cls.lastIndexOf(".") + 1).replace(/^.*\$/, "");
   const said = m ? ` com a mensagem "${m}"` : "";

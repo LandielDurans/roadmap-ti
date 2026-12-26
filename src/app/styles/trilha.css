@@ -1,0 +1,510 @@
+/* Trilha interativa (ADR 0012). Mesmas regras de globals.css: nada abaixo de 13px, AA, 44px.
+   As posições vêm de components/trail/geometry; aqui ficam aparência, estados e movimento.
+   `--thread` é a cor da trilha do conteúdo. O resto sai dos tokens da área. */
+
+/* ---------- Cabeçalho: os fios pelo nome e a frase do que está aceso ---------- */
+.trilha-head {
+  display: grid;
+  gap: 8px 32px;
+}
+.trilha-picker {
+  display: flex;
+  flex-wrap: wrap;
+  margin-inline: -7px;
+}
+.trilha-pick {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 9px;
+  border: 0;
+  border-radius: var(--radius-md);
+  background: none;
+  color: var(--color-text-muted);
+  font: inherit;
+  font-size: var(--text-sm);
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+}
+/* Uma ponta de fio. */
+.trilha-pick::before,
+.trilha-where > p[style]::before {
+  content: "";
+  flex: none;
+  width: 16px;
+  height: 3px;
+  border-radius: 2px;
+  background: var(--thread);
+}
+.trilha-pick:hover {
+  color: var(--color-text);
+}
+.trilha-pick[aria-pressed="true"] {
+  background: var(--color-surface-2);
+  color: var(--color-text);
+}
+.trilha-legend {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  min-height: 44px;
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+  line-height: 1.4;
+}
+.trilha-legend strong {
+  color: var(--color-text);
+}
+.trilha-legend .btn {
+  flex: none;
+}
+
+/* ---------- Faixa das etapas ---------- */
+.trilha {
+  min-width: 0;
+}
+.trilha-strip ol {
+  position: relative;
+  display: flex;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.trilha-strip li {
+  flex: 1 0 44px;
+}
+.trilha-step {
+  display: grid;
+  gap: 8px;
+  width: 100%;
+  min-height: 48px;
+  padding: 8px 2px 0;
+  border: 0;
+  background: none;
+  color: var(--color-text-subtle);
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  line-height: 1.2;
+  text-align: left;
+  cursor: pointer;
+  align-content: start;
+}
+.trilha-strip-bar {
+  display: block;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--color-surface-3);
+  overflow: hidden;
+}
+.trilha-strip-bar > i {
+  display: block;
+  height: 100%;
+  background: var(--color-primary);
+  transform: scaleX(var(--p));
+  transform-origin: left;
+}
+[data-seen] .trilha-strip-bar {
+  background: color-mix(in srgb, var(--color-text-subtle) 60%, var(--color-surface-3));
+}
+[data-seen] .trilha-step,
+.trilha-step:hover {
+  color: var(--color-text);
+}
+.trilha-strip-num[data-here]::after {
+  content: "";
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  margin-left: 6px;
+  border-radius: 50%;
+  background: var(--color-primary-text);
+  vertical-align: 1px;
+}
+.trilha-step:focus-visible {
+  outline-offset: -2px;
+}
+
+/* ---------- Quadro ---------- */
+.trilha-scroll {
+  position: relative;
+  margin-top: 12px;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x proximity;
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-surface-3) transparent;
+  /* Onde há mais trilha para o lado, a borda some aos poucos. */
+  --fade-l: 0px;
+  --fade-r: 0px;
+  mask-image: linear-gradient(
+    90deg,
+    transparent,
+    #000 var(--fade-l),
+    #000 calc(100% - var(--fade-r)),
+    transparent
+  );
+}
+.trilha-scroll[data-before] {
+  --fade-l: 14px;
+}
+.trilha-scroll[data-after] {
+  --fade-r: 40px;
+}
+.trilha-canvas {
+  position: relative;
+  display: grid;
+  grid-template-rows: auto auto;
+  width: max-content;
+  padding-bottom: 28px;
+}
+.trilha-stage {
+  display: grid;
+  grid-row: 1 / span 2;
+  grid-template-rows: subgrid;
+  align-content: start;
+  padding-left: 28px;
+  scroll-snap-align: start;
+}
+.trilha-stage > header {
+  width: var(--card);
+  padding: 12px 0 24px;
+}
+.trilha-stage h2 {
+  font-size: var(--text-base);
+  line-height: 1.3;
+}
+.trilha-order {
+  margin-right: 8px;
+  color: var(--color-primary-text);
+  font-family: var(--font-mono);
+}
+.trilha-stage > header p {
+  margin-top: 2px;
+  color: var(--color-text-subtle);
+  font-size: var(--text-xs);
+  font-variant-numeric: tabular-nums;
+}
+.trilha-stage > header strong {
+  margin-left: 10px;
+  color: var(--color-primary-text);
+  font-weight: 600;
+}
+.trilha-stage li {
+  position: relative;
+  z-index: 1;
+  width: var(--card);
+}
+.trilha-name {
+  display: block;
+  height: 26px;
+  color: var(--thread);
+  font-size: var(--text-xs);
+  font-weight: 700;
+  line-height: 18px;
+  white-space: nowrap;
+}
+
+/* Cartão: uma etiqueta presa ao fio, sem moldura. */
+.trilha-card {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  /* O fio corre rente à borda do cartão, inteiro à vista. */
+  width: calc(100% - 3px);
+  min-height: 48px;
+  margin-left: 3px;
+  padding: 8px 10px 8px 20px;
+  border: 0;
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  scroll-margin: 110px 40px calc(var(--bottom-nav-h) + 24px) 40px;
+}
+.trilha-title {
+  flex: 1;
+  min-width: 0;
+  font-size: var(--text-sm);
+  font-weight: 600;
+  line-height: 1.3;
+  text-wrap: pretty;
+}
+.trilha-note {
+  display: block;
+  margin-top: 2px;
+  color: var(--color-text-muted);
+  font-size: var(--text-xs);
+  font-weight: 500;
+}
+.trilha-note[data-now] {
+  color: var(--color-primary-text);
+}
+.trilha-lesson {
+  flex: none;
+  color: var(--color-text-subtle);
+}
+.trilha-card:hover {
+  background: var(--color-surface-2);
+}
+.trilha-card[data-state="done"] {
+  color: var(--color-text-muted);
+}
+
+.trilha-bead {
+  --on: var(--thread);
+  --bead: color-mix(in srgb, var(--thread) 78%, var(--color-bg));
+  position: absolute;
+  top: 50%;
+  left: var(--bead-x, -3px);
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  margin: -11px;
+  border: 2px solid var(--bead);
+  border-radius: 50%;
+  background: var(--color-bg);
+  color: var(--color-bg);
+}
+.trilha-bead[data-state="ready"]::after {
+  content: "";
+  width: 8px;
+  height: 8px;
+  border-radius: inherit;
+  background: var(--on);
+}
+.trilha-bead:not([data-state="todo"]) {
+  border-color: var(--on);
+}
+.trilha-bead[data-state="doing"] {
+  background: linear-gradient(90deg, var(--color-bg) 50%, var(--on) 50%);
+}
+.trilha-bead[data-state="done"] {
+  background: var(--on);
+}
+
+/* ---------- Fios e ligações ---------- */
+.trilha-fios,
+.trilha-elos {
+  grid-row: 2;
+  grid-column: 1 / -1;
+  overflow: visible;
+  pointer-events: none;
+}
+.trilha-fios path,
+.trilha-elos path {
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.trilha-fio {
+  stroke: color-mix(in srgb, var(--thread) 58%, var(--color-bg));
+  stroke-width: 2;
+}
+.trilha-aceso {
+  stroke: var(--thread);
+  stroke-width: 3.5;
+}
+.trilha-elo {
+  stroke: var(--color-primary-text);
+  stroke-width: 2;
+}
+.trilha-elo[data-kind="depois"] {
+  stroke: var(--color-text-muted);
+}
+
+/* ---------- Aceso ---------- */
+.trilha-canvas[data-lit] .trilha-fio {
+  stroke: color-mix(in srgb, var(--thread) 16%, var(--color-bg));
+}
+/* Apagar é perder o fundo e a cor, sem mudar o peso da letra: o texto não muda de lugar. */
+.trilha-stage li[data-role="fora"] .trilha-card {
+  background: none;
+}
+.trilha-stage li[data-role="fora"] :is(.trilha-card, .trilha-note, .trilha-name) {
+  color: var(--color-text-subtle);
+}
+.trilha-stage li[data-role="fora"] .trilha-bead {
+  --on: color-mix(in srgb, var(--thread) 40%, var(--color-bg));
+  --bead: var(--on);
+}
+.trilha-stage li:is([data-role="eu"], [data-role="antes"], [data-role="fio"]) .trilha-card {
+  background: var(--color-surface-3);
+}
+.trilha-stage li[data-role="depois"] .trilha-card {
+  background: var(--color-bg-2);
+  box-shadow: inset 0 0 0 1px var(--color-text-subtle);
+}
+.trilha-stage li[data-role="eu"] .trilha-card {
+  box-shadow: 0 0 0 2px var(--color-primary-text);
+}
+
+.trilha-stage li:not([data-role="fora"])[data-role] .trilha-bead {
+  --bead: var(--thread);
+}
+
+/* ---------- Painel do tópico ---------- */
+.trilha-where {
+  color: var(--color-text);
+  font-size: var(--text-sm);
+}
+.trilha-where > p[style] {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--color-text-muted);
+}
+.trilha-sheet {
+  display: grid;
+  gap: 20px;
+}
+.trilha-sheet h3 {
+  margin-bottom: 6px;
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+}
+.trilha-sheet .segmented {
+  display: flex;
+  flex-wrap: nowrap;
+  background: var(--color-bg-2);
+}
+.trilha-sheet .segmented > button {
+  flex: 1 1 auto;
+}
+/* Sem o desenho, "Em andamento" cabe numa linha; o estado já está no texto. */
+.trilha-sheet .segmented svg {
+  display: none;
+}
+.trilha-link {
+  --bead-x: 15px;
+  position: relative;
+  display: flex;
+  align-items: center;
+  width: 100%;
+  min-height: 48px;
+  padding: 7px 10px 7px 38px;
+  border: 0;
+  border-radius: var(--radius-md);
+  background: none;
+  color: var(--color-text);
+  font: inherit;
+  font-size: var(--text-sm);
+  font-weight: 600;
+  line-height: 1.3;
+  text-align: left;
+  cursor: pointer;
+}
+.trilha-link:hover {
+  background: var(--color-surface-2);
+}
+.trilha-enter {
+  flex: 1;
+}
+
+@media (max-width: 767px) {
+  /* Espaço para o último cartão subir acima do painel. */
+  .trilha-canvas[data-panel] {
+    padding-bottom: 62dvh;
+  }
+  .trilha-picker {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    margin-inline: calc(var(--gutter) * -1);
+    padding-inline: calc(var(--gutter) - 7px) 36px;
+    scrollbar-width: none;
+    /* A borda some aos poucos: há mais nomes para o lado. */
+    mask-image: linear-gradient(90deg, #000 calc(100% - 36px), transparent);
+  }
+}
+@media (max-width: 559px) {
+  .trilha-scroll {
+    scroll-snap-type: x mandatory;
+  }
+  .trilha-scroll[data-after] {
+    --fade-r: 12px;
+  }
+  .trilha-stage > header {
+    padding: 4px 0 14px;
+  }
+  .trilha-legend .btn {
+    width: 44px;
+    padding: 0;
+  }
+  .trilha-legend .btn > span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+}
+@media (min-width: 768px) {
+  .trilha-head {
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: center;
+  }
+  .trilha-picker {
+    grid-column: 1 / -1;
+  }
+  .trilha-legend {
+    justify-content: flex-end;
+    text-align: right;
+  }
+  /* Espaço para a última etapa sair de trás do painel. */
+  .trilha-canvas[data-panel] {
+    padding-right: 440px;
+  }
+}
+
+/* O movimento explica: o fio se acende do começo ao fim, e o caminho chega ao tópico na ordem em que
+   se estuda. Nada fica em laço. */
+@media (prefers-reduced-motion: no-preference) {
+  .trilha-aceso {
+    stroke-dasharray: 1 1;
+    animation: trilha-acende 900ms cubic-bezier(0.35, 0, 0.2, 1) both;
+  }
+  .trilha-elo {
+    stroke-dasharray: 1 1;
+    animation: trilha-acende 340ms calc(var(--at) * 420ms) ease-out both;
+  }
+  .trilha-fio,
+  .trilha-card {
+    transition: 220ms var(--ease-out-soft);
+    transition-property: stroke, background-color, color;
+  }
+  .trilha-strip-bar > i {
+    transition: transform 420ms var(--ease-out-soft);
+  }
+  /* Ao fechar o painel, o espaço dele some aos poucos: a rolagem não dá um salto. */
+  .trilha-canvas:not([data-panel]) {
+    transition: padding 260ms var(--ease-out-soft);
+  }
+  @keyframes trilha-acende {
+    from {
+      stroke-dashoffset: 1;
+    }
+    to {
+      stroke-dashoffset: 0;
+    }
+  }
+}
+
+/* Alto contraste do sistema: fundo e sombra somem, então o papel do cartão vira contorno. */
+@media (forced-colors: active) {
+  .trilha-stage li[data-role="eu"] .trilha-card {
+    outline: 3px solid Highlight;
+    outline-offset: -3px;
+  }
+  .trilha-stage li:is([data-role="antes"], [data-role="fio"]) .trilha-card {
+    border-bottom: 3px solid;
+  }
+  .trilha-stage li[data-role="depois"] .trilha-card {
+    border-bottom: 1px solid;
+  }
+}

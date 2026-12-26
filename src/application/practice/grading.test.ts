@@ -314,13 +314,26 @@ describe("texto", () => {
     expect(checkRules(e.model, e.rules)).toEqual([true, true, true]);
     expect(checkRules("PARABÉNS", e.rules)).toEqual([false, false, false]);
     expect(checkRules("oi\nVocê é revisora", e.rules)).toEqual([true, true, true]);
-    expect(gradeText(e, e.model).status).toBe("certo");
-    expect(gradeText(e, "Olá, isto é longo o bastante")).toEqual({
+    const grade = (text: string, own: number[] = []) => gradeText(e, { text, own });
+    expect(grade(e.model).status).toBe("certo");
+    expect(grade("Olá, isto é longo o bastante")).toEqual({
       status: "errado",
-      message: "Diga quem revisa.",
+      message: "Não achei um ponto: Diga quem revisa.",
       marks: [false, true, true],
     });
-    expect(gradeText(e, "oi").message).toMatch(/Faltam 2 pontos/);
-    expect(gradeText(e, " ").status).toBe("incompleto");
+    expect(grade("oi").message).toMatch(/Não achei 2 pontos/);
+    expect(grade(" ").status).toBe("incompleto");
+    expect(grade(" Revise. ").status).toBe("incompleto");
+  });
+  it("quem escreveu certo de outro jeito confirma o ponto; o tamanho continua valendo", () => {
+    const text = "Aja como revisora experiente.";
+    expect(gradeText(e, { text, own: [] }).status).toBe("errado");
+    expect(gradeText(e, { text, own: [0] })).toEqual({
+      status: "certo",
+      message: "",
+      marks: [true, true, true],
+    });
+    expect(gradeText(e, { text: "curto", own: [0, 2] }).status).toBe("errado");
+    expect(gradeText(e, { text: "", own: [0, 1, 2] }).status).toBe("incompleto");
   });
 });

@@ -167,7 +167,9 @@ export function FinalChallenge({
                   <span className="gate-n" aria-hidden="true">
                     {i + 1}
                   </span>
-                  <RichText text={c.title} />
+                  <span>
+                    <RichText text={c.title} />
+                  </span>
                 </button>
               </li>
             ))}

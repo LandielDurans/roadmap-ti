@@ -1,7 +1,7 @@
 "use client";
 // <dialog> nativo com showModal(): fundo inerte, Esc nativo, foco inicial no título e devolução
 // do foco ao gatilho ao fechar (02 §6.3).
-import { type ReactNode, useEffect, useId, useRef } from "react";
+import { type ReactNode, useEffect, useId, useLayoutEffect, useRef } from "react";
 import { Icon } from "./icons";
 
 export function Dialog({
@@ -13,45 +13,38 @@ export function Dialog({
   footer,
   subtitle,
   closeLabel = "Fechar",
+  returnFocus,
 }: {
   open: boolean;
   onClose: () => void;
   title: ReactNode;
-  variant?: "modal" | "drawer";
+  /** "sheet": ao lado, com a página à vista; no celular, sobe de baixo. */
+  variant?: "modal" | "drawer" | "sheet";
   children: ReactNode;
   footer?: ReactNode;
   subtitle?: ReactNode;
   closeLabel?: string;
+  /** Quem recebe o foco ao fechar, quando não é mais quem abriu. */
+  returnFocus?: () => HTMLElement | null;
 }) {
   const ref = useRef<HTMLDialogElement>(null);
   const titleRef = useRef<HTMLHeadingElement>(null);
   const returnTo = useRef<HTMLElement | null>(null);
   const onCloseRef = useRef(onClose);
   onCloseRef.current = onClose;
+  const returnFocusRef = useRef(returnFocus);
+  returnFocusRef.current = returnFocus;
   const titleId = useId();
 
-  useEffect(() => {
-    const d = ref.current;
-    if (!d) return;
-    if (open && !d.open) {
-      const active = document.activeElement;
-      returnTo.current = active instanceof HTMLElement && active !== document.body ? active : null;
-      try {
-        d.showModal();
-      } catch {
-        d.setAttribute("open", "");
-      }
-      titleRef.current?.focus();
-    } else if (!open && d.open) {
-      d.close();
-    }
-  }, [open]);
-
-  useEffect(() => {
+  // Os dois são de layout: ao trocar de tela, o diálogo fecha antes de o App pôr o foco no título novo.
+  // Este vem antes do que abre: ao sair da tela, para de ouvir e só então o diálogo fecha.
+  useLayoutEffect(() => {
     const d = ref.current;
     if (!d) return;
     const handleClose = () => {
-      const target = returnTo.current;
+      // O aviso chega depois: se ele já abriu de novo, não há o que fechar.
+      if (d.open) return;
+      const target = returnFocusRef.current?.() ?? returnTo.current;
       returnTo.current = null;
       onCloseRef.current();
       // Depois do re-render (o gatilho pode ter sido recriado pela troca de hash).
@@ -64,6 +57,27 @@ export function Dialog({
     d.addEventListener("close", handleClose);
     return () => d.removeEventListener("close", handleClose);
   }, []);
+
+  useLayoutEffect(() => {
+    const d = ref.current;
+    if (!d) return;
+    if (open && !d.open) {
+      const active = document.activeElement;
+      // Na volta para a tela, ele reabre sem ninguém em foco: vale quem o abriu da primeira vez.
+      if (active instanceof HTMLElement && active !== document.body) returnTo.current = active;
+      try {
+        d.showModal();
+      } catch {
+        d.setAttribute("open", "");
+      }
+      titleRef.current?.focus();
+    }
+    // Fecha também quando a tela em volta some ou é escondida com ele aberto (a lista atrás de um
+    // tópico): invisível, ele deixaria a página inteira sem responder.
+    return () => {
+      if (d.open) d.close();
+    };
+  }, [open]);
 
   return (
     // biome-ignore lint/a11y/useKeyWithClickEvents: clique no backdrop; Esc é nativo do <dialog>
