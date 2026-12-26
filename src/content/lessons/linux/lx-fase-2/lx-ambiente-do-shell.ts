@@ -224,7 +224,7 @@ export const lesson: Lesson = {
             level: "pratica",
             title: "O relatório que só sai à tarde",
             prompt:
-              "O cron roda `~/relatorio.sh` a cada cinco minutos, e o relatório nunca sai. Na sua sessão ele funciona. O registro está em `~/erros-do-cron.log`.\n- Primeiro reproduza a falha na sua sessão, com `env -i` e o `PATH` do cron, `/usr/bin:/bin`.\n- Depois corrija para que o cron gere `~/relatorio.txt` sozinho, com o total certo.\n- O script continua funcionando na sua sessão, e o agendamento continua a cada cinco minutos.\nNão mova nem copie o programa `somar`: outras pessoas usam aquele caminho.",
+              "O cron roda `~/relatorio.sh` a cada cinco minutos, e o relatório nunca sai. Na sua sessão ele funciona. O registro está em `~/erros-do-cron.log`.\n- Primeiro reproduza a falha na sua sessão, com `env -i` e o `PATH` do cron, `/usr/bin:/bin`.\n- Depois corrija para que o cron gere `~/relatorio.txt` sozinho, com o total de `~/vendas.txt`, que muda ao longo do dia.\n- O script continua funcionando na sua sessão, e o agendamento continua a cada cinco minutos.\nNão mova nem copie o programa `somar`: outras pessoas usam aquele caminho.",
             setup: {
               files: {
                 "/home/ana/.profile": `${PERFIL}\nexport PATH="$HOME/ferramentas/bin:$PATH"\n`,
@@ -247,13 +247,14 @@ export const lesson: Lesson = {
             goals: [
               {
                 name: "Você reproduziu a falha com `env -i`",
-                check: "lab ran '(^|[ ;|&(])env +(-i|-|--ignore-environment) .*relatorio\\.sh'",
+                check:
+                  "lab ran '(^|[ ;|&(])env +(-i|-|--ignore-environment) .*(relatorio\\.sh|sh *$)'",
                 hint: "`env -i PATH=/usr/bin:/bin bash ~/relatorio.sh` roda o script como o cron rodaria.",
               },
               {
-                name: "O cron gera o relatório com o total certo",
+                name: "O cron gera o relatório com o total certo, e ele acompanha as vendas",
                 check:
-                  'rm -f /home/ana/relatorio.txt; sleep 301; [ "$(cat /home/ana/relatorio.txt)" = 480 ]',
+                  'rm -f /home/ana/relatorio.txt; sleep 301; [ "$(cat /home/ana/relatorio.txt)" = 480 ] && echo \'leste 20\' >> /home/ana/vendas.txt && sleep 300 && [ "$(cat /home/ana/relatorio.txt)" = 500 ]',
                 hint: "O cron não lê o seu perfil. O caminho de `somar` precisa estar num lugar que ele lê: o próprio script.",
               },
               {
@@ -264,12 +265,13 @@ export const lesson: Lesson = {
               {
                 name: "`somar` não saiu do lugar nem ganhou cópia",
                 check:
-                  "[ -x /home/ana/ferramentas/bin/somar ] && [ -z \"$(find /usr /bin /home /opt -name 'somar*' ! -path /home/ana/ferramentas/bin/somar)\" ]",
+                  "[ -x /home/ana/ferramentas/bin/somar ] && [ ! -L /home/ana/ferramentas/bin/somar ] && [ -z \"$(find /usr /home /opt -type f -name 'somar*' ! -path /home/ana/ferramentas/bin/somar)\" ]",
                 hint: "Ajuste quem procura, e não o lugar do programa.",
               },
               {
                 name: "O agendamento continua a cada cinco minutos",
-                check: "crontab -l -u ana | grep -Eq '^\\*/5 \\* \\* \\* \\* .*relatorio\\.sh'",
+                check:
+                  "crontab -l -u ana | grep -Eq '^\\*/5([[:space:]]+\\*){4}[[:space:]].*relatorio\\.sh'",
               },
             ],
             solution: [
@@ -376,19 +378,19 @@ export const lesson: Lesson = {
               {
                 name: "`novapasta` cria e entra, com espaço no nome",
                 check:
-                  "[ \"$(HOME=/home/ana runuser -u ana -- bash -ic 'cd /home/ana; novapasta \"notas de abril\" && pwd' 2>/dev/null)\" = '/home/ana/notas de abril' ] && [ ! -e /home/ana/de ]",
+                  'd=/home/ana/.ensaio; rm -rf $d; runuser -u ana -- mkdir $d; [ "$(HOME=/home/ana runuser -u ana -- bash -ic "cd $d; novapasta \'notas de abril\' && pwd" 2>/dev/null)" = "$d/notas de abril" ] && [ "$(ls $d)" = \'notas de abril\' ]',
                 hint: 'As aspas em `"$1"` valem nos dois comandos da função, no `mkdir` e no `cd`.',
               },
               {
                 name: "Qualquer conta recebe `LOJA_URL`",
                 check:
-                  "[ \"$(runuser -l bia -c 'printenv LOJA_URL')\" = http://10.0.0.21 ] && [ \"$(runuser -l ana -c 'printenv LOJA_URL')\" = http://10.0.0.21 ] && grep -lq LOJA_URL /etc/profile.d/*.sh",
-                hint: "O arquivo precisa terminar em `.sh`, ser legível para todos e usar `export`.",
+                  "[ \"$(runuser -l bia -c 'printenv LOJA_URL')\" = http://10.0.0.21 ] && [ \"$(runuser -l ana -c 'printenv LOJA_URL')\" = http://10.0.0.21 ] && grep -l LOJA_URL /etc/profile.d/*.sh | grep -qv 01-locale-fix",
+                hint: "O arquivo é novo, termina em `.sh`, pode ser lido por todos e usa `export`.",
               },
               {
                 name: "Os arquivos continuam fazendo o que faziam, sem imprimir nada",
                 check:
-                  "grep -q '\\.bashrc' /home/ana/.profile && [ ! -e /home/ana/.bash_profile ] && [ -z \"$(HOME=/home/ana runuser -u ana -- bash -ic true 2>/dev/null)\" ] && [ -z \"$(runuser -l ana -c true)\" ] && HOME=/home/ana runuser -u ana -- bash -ic 'alias ll' > /dev/null 2>&1",
+                  "grep -q '\\.bashrc' /home/ana/.profile && [ -z \"$(HOME=/home/ana runuser -u ana -- bash -ic true 2>/dev/null)\" ] && [ -z \"$(runuser -l ana -c true)\" ] && HOME=/home/ana runuser -u ana -- bash -ic 'alias ll' > /dev/null 2>&1 && printf '\\nexport SONDA=ok\\n' >> /home/ana/.profile && [ \"$(runuser -l ana -c 'printenv SONDA')\" = ok ]",
                 hint: "Um `>` no lugar de `>>` apaga o arquivo que já existia. E `~/.bash_profile` faria o `~/.profile` ser ignorado.",
               },
             ],
