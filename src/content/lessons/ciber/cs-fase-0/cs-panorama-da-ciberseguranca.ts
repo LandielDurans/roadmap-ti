@@ -11,24 +11,16 @@ ExecStart=/usr/bin/python3 -m http.server ${porta} --bind 0.0.0.0
 WantedBy=multi-user.target
 `;
 
-/** Procura `o` no item que começa com `rotulo:`, até o próximo da lista. Aceita item em várias linhas. */
-const procura = (rotulos: string) => (rotulo: string, o: string) =>
-  `^[^\\p{L}\\n]{0,8}(?:${rotulo})[\\s*]*:(?:(?!\\n[^\\p{L}\\n]{0,8}(?:${rotulos})[\\s*]*:)[\\s\\S])*?(?:${o})`;
-
-const noRisco = procura("ativo|amea[çc]a|vulnerabilidade|impacto|n[íi]vel");
-const naPadaria = procura(
-  "risco\\s*[12]|previne\\s*[12]|detecta\\s*[12]|primeiro|fun[çc][ãa]o vazia",
-);
-const FRASE_DE_RISCO =
-  "\\p{L}[^\\n]{3,160}?\\b(?:explor|aproveit|abus)\\p{L}*[^\\n]{8,240}?\\b(?:caus|provoc|resulta)\\p{L}*[^\\n]{6}";
-const VIGIA =
-  "alert|avis|registr|\\blogs?\\b|confer|conferir|revis|verific|\\blista|monitor|notific|hist[óo]rico|relat[óo]rio|compar|checa|olhar|\\btest|acompanh|sess[ãõo]|conectad|contag|contar|audit|perceb|localiz|rastre|vigi|inspe|procurar|c[âa]mera|alarme|pergunt|confirm|reclam|foto|extrato|contagem";
+const ROTULOS = "risco|previne|detecta|primeiro porque|fun[çc][ãa]o vazia";
+/** Procura `o` no item que começa com `rotulo:`, até o próximo rótulo. Aceita item em várias linhas. */
+const no = (rotulo: string, o: string) =>
+  `^[^\\p{L}\\n]{0,8}(?:${rotulo})[\\s*]*:(?:(?!\\n[^\\p{L}\\n]{0,8}(?:${ROTULOS})[\\s*]*:)[\\s\\S])*?(?:${o})`;
 
 export const lesson: Lesson = {
   topicId: "cs-panorama-da-ciberseguranca",
   opening:
     'Segunda, 8h, na clínica veterinária em que você cuida dos computadores. Três coisas esperam na mesa: a manchete de uma falha "crítica" que está em todos os sites, um alerta de 300 senhas erradas no servidor durante a madrugada e um relatório que pinta de vermelho um computador antigo, desligado no depósito. Até o almoço dá para cuidar de uma. Qual?',
-  goal: "No fim você escreve um risco com ameaça, vulnerabilidade e impacto separados, escolhe um controle que previne e outro que detecta, fecha o que não precisa ficar exposto e põe os problemas em ordem com um motivo.",
+  goal: "No fim você escreve um risco com ameaça, vulnerabilidade e impacto separados, escolhe um controle que previne e outro que detecta, fecha o que não precisa ficar exposto e diz qual problema vem primeiro, com um motivo.",
   chapters: [
     {
       id: "tres-letras",
@@ -255,69 +247,33 @@ export const lesson: Lesson = {
         {
           k: "exercicio",
           exercise: {
-            kind: "texto",
-            id: "complete-o-risco",
+            kind: "associar",
+            id: "pedacos-de-uma-queixa",
             title: "Transforme a queixa em risco",
             level: "pratica",
             prompt:
-              'No relatório da clínica está escrito só isto: "backup ruim". Você foi ver:\n- A cópia da agenda fica num pendrive espetado no próprio servidor.\n- O servidor fica embaixo do balcão, à vista de quem entra.\n- São 40 consultas por dia. Sem a agenda, a recepção passa o dia ligando para remarcar.\nEscreva cinco linhas, cada uma com o rótulo na frente: `Ativo:`, `Ameaça:`, `Vulnerabilidade:`, `Impacto:` e `Nível:`. Na última, escolha alto, médio ou baixo e diga por quê, com um dado da lista.',
-            starter:
-              "Ativo:\nAmeaça: backup ruim\nVulnerabilidade:\nImpacto: prejuízo\nNível: alto",
-            rules: [
+              'No relatório da clínica está escrito só isto: "backup ruim". Você foi ver e voltou com quatro anotações. Ligue cada uma ao pedaço do risco que ela preenche.',
+            pairs: [
+              { left: "A agenda, com 40 consultas marcadas por dia", right: "Ativo" },
               {
-                name: "Ativo: o que se quer proteger",
-                must: [noRisco("ativo", "agenda|consultas|hor[áa]rios|marca[çc]|dados")],
-                fix: "O pendrive é só onde a cópia mora. O que a clínica não pode perder?",
+                left: "Alguém entra na recepção e leva o servidor embora",
+                right: "Ameaça",
               },
               {
-                name: "Ameaça: quem ou o que causa o problema",
-                must: [noRisco("amea[çc]a", "\\p{L}[^\\n]{6,}")],
-                // Repetir a queixa ou o equipamento não diz quem age, a não ser que algo aconteça com ele.
-                mustNot: [
-                  "^[^\\p{L}\\n]{0,8}amea[çc]a[\\s*]*:\\s*(?:(?:o|a|os|as|um|uma) )?(?:backup|pendrive|c[óo]pia|servidor|falta|risco|perigo|preju|perda|seguran)(?![^\\n]*(?:roub|furt|\\blev|queim|\\bca[ií]|molh|quebr|sum[ie]|estrag|apag))[^\\n]{0,60}$",
-                ],
-                fix: "Ameaça é quem ou o que faz acontecer: alguém que leva o servidor, água, um programa que apaga tudo.",
+                left: "A única cópia fica num pendrive espetado no próprio servidor",
+                right: "Vulnerabilidade",
               },
               {
-                name: "Vulnerabilidade: a brecha que você viu",
-                must: [
-                  noRisco(
-                    "vulnerabilidade",
-                    "pendrive|mesm[oa]|junto|pr[óo]prio|espetad|conectad|balc[ãa]o|[àa] vista|exposto|[úu]nic[oa]|sem (?:tranca|outra)|lado|perto|acess[íi]vel|fora da",
-                  ),
-                ],
-                fix: "O que você viu na visita que deixa a cópia cair junto com o original, ou à mão de qualquer um?",
-              },
-              {
-                name: "Impacto: o que a clínica perde",
-                must: [
-                  noRisco(
-                    "impacto",
-                    "remarc|ligar|ligando|telefon|40|quarenta|consulta|agenda|atend|\\bdia|hor[áa]rio",
-                  ),
-                ],
-                fix: '"Prejuízo" serve para qualquer risco. O que acontece na recepção na manhã seguinte?',
-              },
-              {
-                name: "Nível: a escolha e o motivo",
-                must: [
-                  noRisco(
-                    "n[íi]vel",
-                    "(?:alt|m[ée]di|baix)[oa][^\\n]*(?:40|quarenta|pendrive|servidor|balc[ãa]o|agenda|consulta|c[óo]pia|\\bdia|vista|entra|remarc)",
-                  ),
-                ],
-                fix: "Depois de alto, médio ou baixo, use um dado da lista: quantas consultas, onde fica o servidor, onde fica a cópia.",
+                left: "A recepção passa o dia ao telefone para remarcar",
+                right: "Impacto",
               },
             ],
-            model:
-              "Ativo: a agenda da clínica, com 40 consultas por dia.\nAmeaça: alguém que entra e leva o servidor de baixo do balcão.\nVulnerabilidade: a única cópia fica num pendrive espetado no próprio servidor, à vista de todos.\nImpacto: a recepção perde a agenda e passa o dia no telefone para remarcar.\nNível: alto, porque o servidor está à mão de qualquer um e a cópia vai embora junto com ele.",
             hints: [
-              "Comece pelo impacto, que é o mais fácil de enxergar, e volte: o que se perdeu, por quê, por causa de quem?",
-              "A ameaça não está na lista. Imagine duas: uma pessoa e um acidente.",
-              "A brecha é a cópia morar no mesmo lugar que o original.",
+              "Procure primeiro o que se quer proteger e o que acontece na manhã seguinte.",
+              "Das duas que sobram, uma é um acontecimento e a outra é o estado em que as coisas estão hoje.",
             ],
             explain:
-              "Agora o dono entende sem saber o que é backup, e o conserto aparece sozinho: cópia em outro lugar. Médio também seria uma resposta aceitável, com outro motivo. O que decide é o dado ao lado da palavra. A plataforma confere só se os pedaços estão no lugar.",
+              "Leia as quatro em sequência e você tem a frase: um ladrão explora a cópia guardada junto do original e causa um dia inteiro sem agenda. O dono entende sem saber o que é backup, e o conserto aparece sozinho: cópia em outro lugar. Água ou incêndio trocariam só a ameaça, e o conserto seria o mesmo.",
           },
         },
       ],
@@ -351,12 +307,12 @@ export const lesson: Lesson = {
           head: ["Começa com", "Quem consegue tocar"],
           rows: [
             ["`0.0.0.0` ou `[::]`", "Qualquer máquina que alcance este servidor"],
-            ["`127.0.0.1`", "Só programas desta mesma máquina"],
+            ["`127.` alguma coisa, como `127.0.0.1`", "Só programas desta mesma máquina"],
           ],
         },
         {
           k: "texto",
-          text: "A 22 é o SSH, usado para administrar, e a 80 é o site. A 8080 é a agenda, que só o próprio site consulta. A 8000 é um teste de câmera de 2024 que ninguém desligou. Uma pode sair e outra pode encolher.",
+          text: "A 53, em `127.0.0.53`, é o serviço que traduz nomes para esta máquina, e só ela o alcança. A 22 é o SSH, usado para administrar, e a 80 é o site. A 8080 é a agenda, que só o próprio site consulta. A 8000 é um teste de câmera de 2024 que ninguém desligou. Uma pode sair e outra pode encolher.",
         },
         {
           k: "tabela",
@@ -604,7 +560,7 @@ export const lesson: Lesson = {
             title: "Leia a madrugada",
             level: "pratica",
             prompt:
-              "Este é um resumo do log do servidor. A conta `recepcao` é usada na clínica, das 8h às 18h, a partir de `192.168.0.23`. Marque duas linhas: a do acesso inicial e a da persistência.",
+              "Este é um resumo do log do servidor. Você conhece o normal da clínica:\n- a conta `recepcao` trabalha das 8h às 18h, a partir de `192.168.0.23`;\n- a conta `backup` entra toda noite às 2h40, a partir de `192.168.0.40`, e a cópia roda às 3h.\nMarque duas linhas: a do acesso inicial e a da persistência.",
             lang: "texto",
             code: "02:11:04 sshd: Failed password for recepcao from 203.0.113.77\n02:38:51 sshd: Failed password for recepcao from 203.0.113.77\n02:39:07 sshd: Accepted password for recepcao from 203.0.113.77\n02:40:30 sshd: Accepted password for backup from 192.168.0.40\n02:44:12 crontab: (recepcao) REPLACE (recepcao)\n03:00:01 CRON: (backup) CMD (/opt/backup/diario.sh)\n08:01:12 sshd: Accepted password for recepcao from 192.168.0.23",
             lines: [3, 5],
@@ -613,7 +569,7 @@ export const lesson: Lesson = {
               "`crontab` é a lista de tarefas que rodam sozinhas. Quem mexeu nela às 2h44?",
             ],
             explain:
-              "Às 2h39 a senha foi aceita, do mesmo endereço que errava desde as 2h11. Cinco minutos depois, a conta da recepção trocou a própria lista de tarefas. Se você só mudar a senha, a tarefa continua rodando. A linha 4 parece suspeita e é a cópia diária, de dentro da rede. Conhecer o normal é metade da detecção.",
+              "Às 2h39 a senha foi aceita, do mesmo endereço que errava desde as 2h11. Cinco minutos depois, a conta da recepção trocou a própria lista de tarefas. Se você só mudar a senha, a tarefa continua rodando. A linha 4 vem logo depois da invasão e assusta, mas é a rotina de toda noite, na hora e no endereço de sempre. Sem conhecer o normal, você perderia a manhã nela. E se ela viesse de outro endereço, seria sinal de movimento lateral.",
           },
         },
         {
@@ -744,79 +700,64 @@ export const lesson: Lesson = {
     title: "Uma página para a padaria",
     level: "desafio",
     prompt:
-      "Uma padaria fictícia com entrega em casa pede ajuda, e só tem tempo para uma mudança nesta semana. Você visitou e anotou:\n- Os pedidos chegam por mensagem no celular do balcão. Ele não tem senha de tela, e as pessoas dos três turnos usam.\n- Nome, telefone e endereço de 900 clientes estão numa planilha, só no notebook do dono, que vai e volta de ônibus com ele.\n- O Wi-Fi dos clientes é o mesmo do caixa, e a senha do roteador é a de fábrica.\nEscolha dois desses problemas e entregue oito linhas, cada uma com o rótulo na frente:\n1. `Risco 1:` no formato `ameaça explora vulnerabilidade e causa impacto`, com as palavras explora e causa.\n2. `Previne 1:` um controle que impede.\n3. `Detecta 1:` um controle que avisa ou mostra que aconteceu.\n4. `Risco 2:`, `Previne 2:` e `Detecta 2:`, do mesmo jeito, para o outro problema.\n5. `Primeiro:` qual dos dois vem antes, 1 ou 2, e por quê.\n6. `Função vazia:` uma das seis funções do NIST CSF em que os seus controles não puseram nada.",
+      "Uma padaria fictícia com entrega em casa pede ajuda, e só tem tempo para uma mudança nesta semana. Você visitou e anotou:\n- Os pedidos chegam por mensagem no celular do balcão. Ele não tem senha de tela, e as pessoas dos três turnos usam.\n- Nome, telefone e endereço de 900 clientes estão numa planilha, só no notebook do dono, que vai e volta de ônibus com ele.\n- O Wi-Fi dos clientes é o mesmo do caixa, e a senha do roteador é a de fábrica.\nEscolha o problema que vem primeiro e escreva cinco itens sobre ele, cada um com o rótulo na frente:\n1. `Risco:` no formato ameaça explora vulnerabilidade e causa impacto.\n2. `Previne:` um controle que impede.\n3. `Detecta:` um controle que avisa ou mostra que aconteceu.\n4. `Primeiro porque:` o motivo, com um dado da visita.\n5. `Função vazia:` uma das seis funções do NIST CSF em que os seus dois controles não puseram nada.",
     starter:
-      "Risco 1: celular sem senha\nPrevine 1: colocar senha\nDetecta 1: colocar senha\nRisco 2: hackers\nPrevine 2:\nDetecta 2:\nPrimeiro: o mais urgente\nFunção vazia:",
+      "Risco: hackers\nPrevine: tomar mais cuidado\nDetecta: tomar mais cuidado\nPrimeiro porque: é o mais urgente\nFunção vazia: nenhuma",
     rules: [
       {
-        name: "Risco 1: ameaça, vulnerabilidade e impacto na mesma frase",
-        must: [naPadaria("risco\\s*1", FRASE_DE_RISCO)],
-        fix: "Quem ou o quê, explora o quê, e causa o quê? Os três pedaços precisam aparecer, com as palavras explora e causa.",
-      },
-      {
-        name: "Risco 2: outra frase completa, sobre outro problema",
-        must: [naPadaria("risco\\s*2", FRASE_DE_RISCO)],
-        fix: "O segundo risco pede os mesmos três pedaços. Escolha outro item da visita.",
-      },
-      {
-        name: "Os riscos falam do que você viu na padaria",
+        name: "Risco: quem, por onde e o que a padaria perde",
         must: [
-          naPadaria(
-            "risco\\s*1",
-            "celular|mensage|pedido|planilha|notebook|cliente|endere[çc]o|wi-?fi|roteador|caixa|rede",
-          ),
-          naPadaria(
-            "risco\\s*2",
-            "celular|mensage|pedido|planilha|notebook|cliente|endere[çc]o|wi-?fi|roteador|caixa|rede",
-          ),
+          no("risco", "explor|aproveit|abus|\\bus[ae]|por causa|encontr|pega|leva"),
+          no("risco", "caus|provoc|perd|vaz|par[ao]|roub|troc|l[êe]|expõe|fica sem"),
+          no("risco", "celular|mensage|pedido|planilha|notebook|client|wi-?fi|roteador|caixa|rede"),
         ],
-        fix: "Risco genérico serve para qualquer lugar. Cite o celular, a planilha, o notebook ou o Wi-Fi.",
+        fix: "São três pedaços na mesma frase: a ameaça explora qual brecha da visita, e causa o quê?",
       },
       {
-        name: "Previne: um controle que impede, para cada risco",
+        name: "Previne: um controle que impede",
         must: [
-          naPadaria("previne\\s*1", "\\p{L}[^\\n]{9,}"),
-          naPadaria("previne\\s*2", "\\p{L}[^\\n]{9,}"),
+          no(
+            "previne",
+            "senha|pin\\b|biometr|bloque|cifr|criptogr|separ|c[óo]pia|backup|nuvem|troc|atualiz|limit|tir|guard|deix|cri|configur|segundo fator|dois fatores|conta",
+          ),
         ],
         fix: "Diga o que muda na padaria para aquilo não acontecer: senha de tela, disco cifrado, rede separada.",
       },
       {
-        name: "Detecta: um controle que avisa ou mostra, para cada risco",
-        must: [naPadaria("detecta\\s*1", VIGIA), naPadaria("detecta\\s*2", VIGIA)],
-        mustNot: [
-          "^[^\\p{L}\\n]{0,8}previne\\s*1[\\s*]*:\\s*([^\\n]{6,})\\n[^\\p{L}\\n]{0,8}detecta\\s*1[\\s*]*:\\s*\\1",
-          "^[^\\p{L}\\n]{0,8}previne\\s*2[\\s*]*:\\s*([^\\n]{6,})\\n[^\\p{L}\\n]{0,8}detecta\\s*2[\\s*]*:\\s*\\1",
-        ],
-        fix: "Se a prevenção falhar, como o dono fica sabendo? Um aviso, uma lista para conferir, um registro para olhar toda semana.",
-      },
-      {
-        name: "Primeiro: qual, e por quê",
+        name: "Detecta: como o dono fica sabendo",
         must: [
-          naPadaria(
-            "primeiro",
-            "(?:\\b[12]\\b|\\bum\\b|dois|primeiro|segundo|celular|planilha|notebook|wi-?fi|roteador)[^\\n]{0,80}(?:porque|\\bpor\\b|pois|j[áa] que|uma vez que|visto que|dado que|afinal|\\bcomo\\b|\\bpq\\b)[^\\n]{8,}",
+          no(
+            "detecta",
+            "alert|avis|mostr|mensagem|notific|registr|hist[óo]rico|\\blog|confer|verific|revis|olh|compar|monitor|localiz|rastre|c[âa]mera|alarme|relat[óo]rio|test|pergunt|conectad|acompanh",
           ),
         ],
-        fix: 'Diga 1 ou 2 e complete com porque. "O mais urgente" ainda não é um motivo.',
+        fix: "Se a prevenção falhar ontem à noite, o que ele olha hoje? Um aviso, um histórico, uma lista de aparelhos.",
+      },
+      {
+        name: "Primeiro porque: um dado da visita",
+        must: [
+          no(
+            "primeiro porque",
+            "900|novecent|client|turno|[ôo]nibus|\\brua\\b|todo dia|todos os dias|[úu]nic|f[áa]brica|caixa|celular|notebook|planilha|wi-?fi|senha|c[óo]pia|pedido|roteador|qualquer (?:um|pessoa)",
+          ),
+        ],
+        fix: '"Mais urgente" repete a pergunta. Use algo que você viu: quantos clientes, quem alcança, o que é único.',
       },
       {
         name: "Função vazia: uma que os seus controles não cobrem",
-        must: [naPadaria("fun[çc][ãa]o vazia", "govern|identific|respon|recuper")],
-        mustNot: [
-          "^[^\\p{L}\\n]{0,8}fun[çc][ãa]o vazia[\\s*]*:\\s*(?:a |as )?(?:fun[çc][ãa]o )?(?:de )?[\"'`]?(?:prote[gjç]|detec)",
-        ],
-        fix: "Você escreveu controles que previnem e que detectam, então essas duas têm algo. Olhe as outras quatro.",
+        must: [no("fun[çc][ãa]o vazia", "govern|identific|respo[ns]|recuper")],
+        fix: "Você escreveu um controle que protege e um que detecta. Olhe as outras quatro funções.",
       },
     ],
     model:
-      "Risco 1: um ladrão no ônibus explora o notebook sem disco cifrado e sem cópia e causa o vazamento e a perda dos dados de 900 clientes.\nPrevine 1: cifrar o disco do notebook e pôr senha para entrar.\nDetecta 1: registro de acessos da conta da planilha, conferido toda sexta, e localização do aparelho ligada.\nRisco 2: alguém no Wi-Fi dos clientes explora a senha de fábrica do roteador e causa a parada do caixa no horário de pico.\nPrevine 2: trocar a senha do roteador e criar uma rede separada para os clientes.\nDetecta 2: lista mensal dos aparelhos conectados, comparada com a lista dos que são da padaria.\nPrimeiro: 1, porque o notebook sai para a rua todo dia e leva a única cópia de 900 endereços.\nFunção vazia: recuperar. Se o notebook sumir hoje, não há cópia de onde voltar.",
+      "Risco: um ladrão no ônibus explora o notebook sem disco cifrado e sem cópia e causa o vazamento e a perda dos dados de 900 clientes.\nPrevine: cifrar o disco do notebook e pôr senha para entrar.\nDetecta: aviso por mensagem quando a conta da planilha for aberta num aparelho novo, e localização do notebook ligada.\nPrimeiro porque: o notebook sai para a rua todo dia com a única cópia de 900 endereços. O celular e o Wi-Fi atrapalham um dia de trabalho; este atinge os clientes.\nFunção vazia: recuperar. Se o notebook sumir hoje, não há cópia de onde voltar.",
     hints: [
-      "Comece pelos riscos. Para cada item da visita, complete: quem explora isso, e o que a padaria perde?",
+      "Para cada item da visita, complete em voz alta: quem explora isso, e o que a padaria perde? Escolha o que mais incomoda.",
       "Em Detecta, imagine que a prevenção falhou ontem à noite. O que o dono olharia hoje para descobrir?",
       "Na última linha, escreva as seis funções num papel e risque as que os seus controles tocam.",
     ],
     explain:
-      "Não há um primeiro certo: o notebook ganha pelo tamanho do estrago, e o celular pode ganhar porque o problema acontece todo dia. O que convence o dono é o motivo com um dado da visita. A plataforma confere se os pedaços estão no lugar; para testar o conteúdo, leia em voz alta para alguém que não é da área e veja se a pessoa entende o que perderia.",
+      "Não há um primeiro certo: o notebook ganha pelo tamanho do estrago, e o celular pode ganhar porque o problema acontece todo dia. O que convence o dono é o motivo com um dado da visita. Confira você mesmo duas coisas que a plataforma não julga: se a detecção avisa em vez de impedir, e se alguém de fora da área entenderia o que a padaria perde. Depois faça a mesma página para os outros dois problemas.",
   },
   recap: [
     "Diga o que se perdeu com três palavras: confidencialidade, integridade ou disponibilidade.",
