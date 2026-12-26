@@ -4032,5 +4032,26 @@
     "sec",
     "sinais"
   ],
-  "exercises": []
+  "exercises": [
+    "be-sql-e-modelagem/coluna-no-lugar-errado",
+    "be-sql-e-modelagem/not-in-com-nulo",
+    "be-sql-e-modelagem/pagamento-que-se-defende",
+    "be-sql-e-modelagem/relatorio-da-oficina",
+    "be-sql-e-modelagem/tipos-da-oficina",
+    "be-sql-e-modelagem/todos-os-clientes",
+    "be-sql-e-modelagem/ultima-ordem",
+    "fe-layout-flex-e-grid/barra-do-topo",
+    "fe-layout-flex-e-grid/grade-que-se-ajusta",
+    "fe-layout-flex-e-grid/item-que-nao-encolhe",
+    "fe-layout-flex-e-grid/largura-do-terceiro",
+    "fe-layout-flex-e-grid/quem-pode-inverter",
+    "fe-layout-flex-e-grid/vitrine",
+    "ia-embeddings/busca-com-nota",
+    "ia-embeddings/cosseno-na-mao",
+    "ia-embeddings/escreva-o-cosseno",
+    "ia-embeddings/mesma-ordem",
+    "ia-embeddings/o-que-recalcular",
+    "ia-embeddings/papel-trocado",
+    "ia-embeddings/qual-ela-erra"
+  ]
 }
