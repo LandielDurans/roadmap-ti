@@ -275,7 +275,7 @@ print("Estampa Boa:", entrega(pedido, 15, estampa_boa))
             level: "pratica",
             title: "Divida este problema",
             prompt:
-              "Você quer alugar um apartamento e tem três anúncios. Cada um diz, espalhados no texto, o aluguel e o condomínio por mês e o IPTU por ano. O limite é de 1.600 reais por mês, somando tudo. Divida a escolha em etapas, uma por linha, no formato `etapa | o que sai dela | como confiro`:\n- pelo menos quatro etapas, na ordem em que acontecem;\n- uma que copia os dados dos anúncios;\n- uma que põe todos os valores na mesma unidade;\n- uma conta feita fora do modelo, dizendo onde;\n- a decisão no fim, dizendo quem decide.",
+              "Você quer alugar um apartamento e tem três anúncios. Cada um diz, espalhados no texto, o aluguel e o condomínio por mês e o IPTU por ano. O limite é de 1.600 reais por mês, somando tudo. Divida a escolha em etapas, uma por linha, no formato `etapa | o que sai dela | como confiro`:\n- pelo menos quatro etapas, na ordem em que acontecem;\n- uma que copia os dados dos anúncios;\n- uma que põe todos os valores na mesma unidade;\n- uma conta feita fora do modelo, dizendo onde;\n- a decisão no fim, dizendo quem decide.\nPerguntar ao modelo se está certo não conta como conferência.",
             starter:
               "Pedir para a IA ler os três anúncios e dizer qual é o melhor apartamento para mim.",
             rules: [
@@ -296,16 +296,17 @@ print("Estampa Boa:", entrega(pedido, 15, estampa_boa))
               {
                 name: "Uma etapa põe tudo na mesma unidade",
                 must: [
-                  "(\\b12\\b|doze|mensal|mensais|por mês|ao mês|mesma (unidade|medida|base)|normaliz)",
+                  "(\\b12\\b|doze|mesma (unidade|medida|base)|normaliz|convert|^(?=[^\\n]*(iptu|anua(l|is)|por ano|ao ano|tudo|todos os))[^\\n]*(mensal|mensais|por mês|ao mês|para o mês))",
                 ],
                 fix: "O IPTU vem por ano e o resto por mês. Que etapa resolve isso?",
               },
               {
                 name: "A conta é feita fora do modelo",
                 must: [
-                  "^(?=[^\\n]*(som|calcul|conta|total))[^\\n]*(código|planilha|script|programa|calculadora|excel|fórmula|python|no papel|à mão)",
+                  "^(?=[^\\n]*(\\bsom|calcul(ar|o|e|amos)\\b|cálculo|\\bconta|total))[^\\n]*(código|planilha|script|programa|calculadora|excel|fórmula|python|no papel|à mão)",
+                  "(extra|copi|tir[ao]|anot|list|levant|\\bler\\b|leitura|leio|peg|separ|colet|localiz|transcre|junt)[^\\n]*\\n[\\s\\S]*(código|planilha|script|programa|calculadora|excel|fórmula|python|no papel|à mão)",
                 ],
-                fix: "Na linha da conta, diga onde ela é feita: planilha, calculadora ou código.",
+                fix: "Na linha da conta, diga onde ela é feita: planilha, calculadora ou código. Ela vem depois de copiar os dados.",
               },
               {
                 name: "A decisão vem depois da conta e tem dono",
