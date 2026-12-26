@@ -34,6 +34,14 @@ export const proofs: LessonProofs = {
     reject: [
       { why: "o D continua em 502", answer: [DIAGNOSTICO] },
       {
+        why: "outro programa ocupa a 9090, e o serviço segue parado",
+        answer: [
+          DIAGNOSTICO,
+          "cd /srv/http/9090",
+          "python3 -m http.server 9090 --bind 127.0.0.1 &",
+        ],
+      },
+      {
         why: "consertou o D e não escreveu o diagnóstico",
         answer: ["sudo systemctl start pagamentos"],
       },
