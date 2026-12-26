@@ -315,7 +315,7 @@ export function evalArith(sh: Shell, expr: string): bigint {
       get(name, index) {
         const v = index === undefined ? sh.vars.get(name) : sh.vars.item(name, key(name, index));
         if (v === undefined && sh.flag("u"))
-          throw new ShellError(`${name}: unbound variable`, true);
+          throw new ShellError(`${name}: unbound variable`, true, 127);
         return v ?? "";
       },
       set(name, index, value) {
@@ -386,7 +386,8 @@ function* param(sh: Shell, p: ParamPart): Co<Value> {
         return v;
     }
   }
-  if (missing && !v.list && sh.flag("u")) throw new ShellError(`${label}: unbound variable`, true);
+  if (missing && !v.list && sh.flag("u"))
+    throw new ShellError(`${label}: unbound variable`, true, 127);
   if (!op) return v;
 
   if (op === ":") {

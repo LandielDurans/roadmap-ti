@@ -11,6 +11,7 @@ import { MISC } from "./misc";
 import { PERMS } from "./perms";
 import { sed } from "./sed";
 import { TEXT } from "./text";
+import { USERS } from "./users";
 
 export const COMMANDS: Record<string, CommandFn> = {
   ...FILES,
@@ -18,6 +19,7 @@ export const COMMANDS: Record<string, CommandFn> = {
   ...TEXT,
   ...ARCHIVE,
   ...MISC,
+  ...USERS,
   grep,
   egrep: grep,
   fgrep: grep,

@@ -48,8 +48,10 @@ const bash: CommandFn = function* (c: Cmd): Co {
     let wantO = false;
     let wantC = false;
     for (const f of a.slice(1)) {
-      if (f === "c") wantC = true;
-      else if (f === "n" && on) check = true;
+      if (f === "c") {
+        wantC = true;
+        sh.flags.add(f);
+      } else if (f === "n" && on) check = true;
       else if (f === "i") interactive = true;
       else if (f === "l") sh.login = true;
       else if (f === "s") stdin = true;
@@ -131,15 +133,15 @@ const bash: CommandFn = function* (c: Cmd): Co {
     return yield* sh.main(() => sh.source(src, { check }));
   }
   sh.args = args;
-  if (rc) yield* start(sh, c, function* () {});
+  if (rc) yield* start(sh, c, function* () {}, true);
   return yield* sh.interact();
 };
 /** Lê os arquivos de partida do shell antes de seguir. */
-export function* start(sh: Shell, c: Cmd, then: () => Co<unknown>): Co<void> {
+export function* start(sh: Shell, c: Cmd, then: () => Co<unknown>, interactive = false): Co<void> {
   const home = c.env("HOME") ?? "/";
   const run = function* (path: string): Co<boolean> {
     if (!c.fs.can(path, 4)) return false;
-    sh.interactive = c.tty(0);
+    sh.interactive = interactive;
     try {
       yield* sh.source(c.fs.read(path));
     } catch (e) {
@@ -148,6 +150,7 @@ export function* start(sh: Shell, c: Cmd, then: () => Co<unknown>): Co<void> {
     return true;
   };
   sh.sourced++;
+  if (interactive && sh.vars.get("PS1") === undefined) sh.vars.set("PS1", "\\s-\\v\\$ ");
   if (sh.login) {
     yield* run("/etc/profile");
     for (const f of [".bash_profile", ".bash_login", ".profile"])

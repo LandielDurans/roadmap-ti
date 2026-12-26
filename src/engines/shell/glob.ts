@@ -177,8 +177,7 @@ export function pathGlob(
         if (files.look(p, false)) next.push(p);
       } else {
         const re = globRe(seg, opts.nocase);
-        const names = seg.startsWith(".") ? [".", "..", ...list(dir)] : list(dir);
-        for (const name of names) {
+        for (const name of list(dir)) {
           if (name.startsWith(".") && !opts.dot && !/^\\?\./.test(seg)) continue;
           if (!re.test(name)) continue;
           const p = add(dir, name);

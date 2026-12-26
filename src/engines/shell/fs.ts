@@ -102,6 +102,8 @@ export class Fs {
   dynamic: (key: string, who?: Who) => string = () => "";
   onDynWrite: (key: string, data: string) => void = () => {};
   refresh: () => void = () => {};
+  /** Arquivo alcançado só por um descritor aberto (`/dev/fd/63`). */
+  opened: (key: string) => Inode | undefined = () => undefined;
 
   constructor() {
     const root = this.make("d", 0o755, 0, 0);
@@ -243,6 +245,11 @@ export class Fs {
       let node = this.get(ino);
       if (node.kind === "l" && (!last || follow || slash)) {
         if (++links > 40) throw new FsError("ELOOP", path);
+        const open = node.dyn ? this.opened(node.dyn) : undefined;
+        if (open) {
+          stack.push({ node: open, name });
+          continue;
+        }
         const target = node.dyn ? this.dynamic(node.dyn, who) : node.data;
         if (target.startsWith("/")) stack.length = 1;
         todo.unshift(...target.split("/"));

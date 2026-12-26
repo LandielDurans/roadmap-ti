@@ -135,7 +135,9 @@ export class Parser {
     private src: string,
     readonly firstLine = 1,
     readonly aliases?: (name: string) => string | undefined,
+    private readonly extglob: () => boolean = () => true,
   ) {}
+  private inCond = false;
 
   get line(): number {
     return this.lineAt(this.pos);
@@ -471,7 +473,9 @@ export class Parser {
           throw new NotHere("`coproc` abre um processo ligado ao shell por dois canais.");
         case "[[": {
           this.pos += 2;
+          this.inCond = true;
           const expr = this.condOr();
+          this.inCond = false;
           this.condBlank();
           if (!this.at("]]")) this.condFail();
           this.pos += 2;
@@ -746,7 +750,8 @@ export class Parser {
       if (c === "(") {
         // extglob: ?(…) *(…) +(…) @(…) !(…)
         const last = parts[parts.length - 1];
-        if (last?.t !== "lit" || !/[?*+@!]$/.test(last.s)) break;
+        if (last?.t !== "lit" || !/[?*+@!]$/.test(last.s) || !(this.inCond || this.extglob()))
+          break;
         const end = this.closing(this.pos);
         if (end < 0) throw new Incomplete(this.line, ")");
         last.s += this.src.slice(this.pos, end + 1);

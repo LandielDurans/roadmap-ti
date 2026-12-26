@@ -125,7 +125,7 @@ export class Vars {
     return v.lower ? value.toLowerCase() : v.upper ? value.toUpperCase() : value;
   }
   check(name: string) {
-    if (this.find(name)?.readonly) throw new ShellError(`${name}: readonly variable`, true);
+    if (this.find(name)?.readonly) throw new ShellError(`${name}: readonly variable`);
   }
   set(
     name: string,

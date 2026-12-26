@@ -99,11 +99,24 @@ function big(v: string | number | bigint): bigint {
 }
 /** `toFixed` exato: arredonda pelo valor binário real, como a glibc. */
 export function fixed(n: number, p: number): string {
-  if (n < 1e21 && p <= 100) return n.toFixed(p);
+  if (n < 1e21 && p <= 100) return even(n.toFixed(p), n, p, (x, q) => x.toFixed(q));
   return BigInt(n).toString() + (p > 0 ? `.${"0".repeat(p)}` : "");
 }
+/** Empate exato (2.25 com uma casa) vai para o algarismo par; o JavaScript sobe. */
+function even(s: string, n: number, p: number, to: (n: number, p: number) => string): string {
+  if (p > 60) return s;
+  const [digits = "", tail = ""] = to(n, 100).split(/(?=e)/);
+  const cut = digits.length - (100 - p);
+  const rest = digits.slice(cut).replace(".", "");
+  if (!/^50*$/.test(rest)) return s;
+  const low = digits.slice(0, cut).replace(/\.$/, "");
+  return /[02468]$/.test(low) ? low + tail : s;
+}
 const expo = (n: number, p: number) =>
-  n.toExponential(Math.min(100, p)).replace(/e([+-])(\d)$/, "e$10$2");
+  even(n.toExponential(Math.min(100, p)), n, p, (x, q) => x.toExponential(q)).replace(
+    /e([+-])(\d)$/,
+    "e$10$2",
+  );
 
 /** Escapes de `echo -e` e `printf`. `stop` marca `\c`. */
 export function escapes(
