@@ -86,6 +86,8 @@ function rounded(points: readonly Point[], radius: number): string {
 export interface EdgeOptions {
   /** Com nome nas setas, o traço vira cotovelo: sobra um trecho reto para o texto. */
   elbow?: boolean;
+  /** Várias setas com nome chegam ao mesmo nó: a dobra fica perto dele, e o nome, perto da saída. */
+  merge?: boolean;
   /** Há um vizinho entre o nó e a faixa de fora: o traço contorna em vez de atravessar. */
   blocked?: { from: boolean; to: boolean };
 }
@@ -96,7 +98,7 @@ export function edgePath(
   horizontal: boolean,
   lane: Lane,
   size: { w: number; h: number },
-  { elbow = false, blocked = { from: false, to: false } }: EdgeOptions = {},
+  { elbow = false, merge = false, blocked = { from: false, to: false } }: EdgeOptions = {},
 ): EdgePath {
   // Calcula como se fosse horizontal; na vertical, troca os eixos no fim.
   const flip = (r: Box): Box => (horizontal ? r : { x: r.y, y: r.x, w: r.h, h: r.w });
@@ -111,12 +113,16 @@ export function edgePath(
     const [x2, y2] = [t.x - 9, t.y + t.h / 2];
     const mid = (x1 + x2) / 2;
     if (elbow) {
-      const trunk = x1 + TRUNK;
+      const trunk = merge ? x2 - TRUNK : x1 + TRUNK;
       const points =
         Math.abs(y2 - y1) < 2
           ? [at(x1, y2), at(x2, y2)]
           : [at(x1, y1), at(trunk, y1), at(trunk, y2), at(x2, y2)];
-      return { d: rounded(points, 10), tip: enter(y2), label: place((trunk + x2) / 2, y2) };
+      return {
+        d: rounded(points, 10),
+        tip: enter(y2),
+        label: merge ? place((x1 + trunk) / 2, y1) : place((trunk + x2) / 2, y2),
+      };
     }
     return {
       d: `M${at(x1, y1).map(n1).join(" ")} C${[at(mid, y1), at(mid, y2), at(x2, y2)]
@@ -151,6 +157,30 @@ export function edgePath(
         },
     label: place((from + (blocked.to ? t.x - 20 : x2)) / 2, out),
   };
+}
+
+/** Setas diretas que se juntam num nó, cada uma saindo sozinha do seu. */
+export function mergingEdges(flow: Flow, lanes: readonly Lane[]): boolean[] {
+  const direct = flow.edges.filter((_, i) => lanes[i] === "direta");
+  return flow.edges.map(
+    (e, i) =>
+      lanes[i] === "direta" &&
+      direct.filter((x) => x.to === e.to).length > 1 &&
+      direct.filter((x) => x.from === e.from).length === 1,
+  );
+}
+
+/** Menor largura em que o nome de um nó ainda se lê ao lado dos vizinhos. */
+const NODE_MIN = 92;
+/** Fileira que não cabe na tela, nem na vertical: o fluxo vira lista. */
+export function flowFits(
+  ranks: readonly (readonly unknown[])[],
+  lanes: readonly Lane[],
+  width: number,
+) {
+  const widest = Math.max(...ranks.map((r) => r.length));
+  const sides = 44 * (Number(lanes.includes("antes")) + Number(lanes.includes("depois")));
+  return width >= widest * NODE_MIN + (widest - 1) * 12 + sides;
 }
 
 /** Na vertical, o nome da faixa de fora só cabe na altura dos vãos entre os nós. */

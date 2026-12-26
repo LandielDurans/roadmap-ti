@@ -1261,5 +1261,93 @@
   "classe-com-main-e-testes-manuais": {
     "id": "1bd0d17f0763",
     "stdout": "ok   inverte\nok   vazio\nok   divide\nERRO divide double: esperado <2.5> mas veio <2>\nok   zero\nok   npe\nERRO nada: esperado <RuntimeException> mas veio <nada>\n5 ok, 2 falhas\n"
+  },
+  "referencia-then-comparing": {
+    "id": "f557e07c1f5b",
+    "stdout": "[P[nome=c, valor=0], P[nome=A, valor=1], P[nome=b, valor=1]]\n[P[nome=b, valor=1], P[nome=A, valor=1], P[nome=c, valor=0]]\nAna\n[a=2, x=2, k=1]\n"
+  },
+  "referencia-separa-por-aridade": {
+    "id": "4d6b93aac1af",
+    "stdout": "um 3\ndois -1\ndois 2\n"
+  },
+  "referencia-void-contra-valor": {
+    "id": "b7532c973559",
+    "stdout": "run nada\nsup algo\ncon c\nfun f\n"
+  },
+  "lambda-com-tipos-separa": {
+    "id": "79790fd3208e",
+    "stdout": "int 1\ntexto xabc\nint 3\n"
+  },
+  "lambda-sem-parametro-no-println": {
+    "id": "b8b3a618ca99",
+    "stdout": "{AZUL=1, VERDE=2}\n{AZUL=[mar], VERDE=[musgo, limão]}\n{limão=VERDE, mar=AZUL, musgo=VERDE}\n[limão, mar, musgo]\n[3, 1]\n"
+  },
+  "genericos-em-circulo-que-fecham": {
+    "id": "76683fbaf813",
+    "stdout": "{} []\n{0=Optional[2], 1=Optional[3]}\n3\n[3, 2, 1]\n"
+  },
+  "erro-referencia-ambigua-no-map": {
+    "id": "8f192b89e83d",
+    "compile": "Main.java:6: error: incompatible types: cannot infer type-variable(s) R\n        .map(Integer::toString)\n            ^\n    (argument mismatch; invalid method reference\n      reference to toString is ambiguous\n        both method toString(int) in Integer and method toString() in Integer match)\n  where R,T are type-variables:\n    R extends Object declared in method <R>map(Function<? super T,? extends R>)\n    T extends Object declared in interface Stream\n1 error"
+  },
+  "erro-referencia-inexata-entre-aridades": {
+    "id": "1aac0d96000d",
+    "compile": "Main.java:6: error: reference to f is ambiguous\n    f(Integer::parseInt);\n    ^\n  both method f(Function<String,Integer>) in Main and method f(BiFunction<String,String,Integer>) in Main match\n1 error"
+  },
+  "erro-println-com-optional-get": {
+    "id": "1c0c06d5cef8",
+    "compile": "Main.java:4: error: reference to println is ambiguous\n    System.out.println(Stream.of(1, 2, 3)\n              ^\n  both method println(char[]) in PrintStream and method println(String) in PrintStream match\nMain.java:5: error: incompatible types: inference variable RR has incompatible bounds\n        .collect(Collectors.collectingAndThen(Collectors.maxBy(Integer::compare), Optional::get)));\n                ^\n    upper bounds: char[],Object\n    lower bounds: Integer\n  where RR,T,A,R are type-variables:\n    RR extends Object declared in method <T,A,R,RR>collectingAndThen(Collector<T,A,R>,Function<R,RR>)\n    T extends Object declared in method <T,A,R,RR>collectingAndThen(Collector<T,A,R>,Function<R,RR>)\n    A extends Object declared in method <T,A,R,RR>collectingAndThen(Collector<T,A,R>,Function<R,RR>)\n    R extends Object declared in method <T,A,R,RR>collectingAndThen(Collector<T,A,R>,Function<R,RR>)\nNote: Some messages have been simplified; recompile with -Xdiags:verbose to get full output\n2 errors"
+  },
+  "erro-referencia-ambigua-entre-interfaces": {
+    "id": "d8d739444923",
+    "compile": "Main.java:8: error: reference to k is ambiguous\n    k(Main::o);\n    ^\n  both method k(A) in Main and method k(B) in Main match\n1 error"
+  },
+  "erro-ordem-natural-dentro-de-coletor": {
+    "id": "bab504a41561",
+    "compile": "Main.java:6: error: method collectingAndThen in class Collectors cannot be applied to given types;\n            Collectors.collectingAndThen(Collectors.maxBy(Comparator.naturalOrder()), Optional::get)));\n                      ^\n  required: Collector<T#1,A,R>,Function<R,RR>\n  found:    Collector<T#2,CAP#1,Optional<T#2>>,Optional::get\n  reason: inferred type does not conform to equality constraint(s)\n    inferred: T#4\n    equality constraints(s): T#6\n  where T#1,A,R,RR,T#2,T#3,T#4,T#5,T#6 are type-variables:\n    T#1 extends Object declared in method <T#1,A,R,RR>collectingAndThen(Collector<T#1,A,R>,Function<R,RR>)\n    A extends Object declared in method <T#1,A,R,RR>collectingAndThen(Collector<T#1,A,R>,Function<R,RR>)\n    R extends Object declared in method <T#1,A,R,RR>collectingAndThen(Collector<T#1,A,R>,Function<R,RR>)\n    RR extends Object declared in method <T#1,A,R,RR>collectingAndThen(Collector<T#1,A,R>,Function<R,RR>)\n    T#2 extends T#3\n    T#3 extends Comparable<? super T#3>\n    T#4 extends T#5\n    T#5 extends Comparable<? super T#5>\n    T#6 extends T#5\n  where CAP#1 is a fresh type-variable:\n    CAP#1 extends Object from capture of ?\n1 error"
+  },
+  "erro-ordem-inversa-dentro-de-lambda": {
+    "id": "906f994fb6a2",
+    "compile": "Main.java:5: error: method toCollection in class Collectors cannot be applied to given types;\n        .collect(Collectors.toCollection(() -> new TreeSet<>(Comparator.reverseOrder())));\n                           ^\n  required: Supplier<C>\n  found:    ()->new Tr[...]er())\n  reason: inferred type does not conform to equality constraint(s)\n    inferred: E\n    equality constraints(s): T#3\n  where C,T#1,E,T#2,T#3 are type-variables:\n    C extends Collection<T#1> declared in method <T#1,C>toCollection(Supplier<C>)\n    T#1 extends Object declared in method <T#1,C>toCollection(Supplier<C>)\n    E extends T#2\n    T#2 extends Comparable<? super T#2>\n    T#3 extends T#2\n1 error"
+  },
+  "erro-duas-ordens-naturais": {
+    "id": "a599e4fa7f46",
+    "compile": "Main.java:5: error: method teeing in class Collectors cannot be applied to given types;\n        Collectors.teeing(Collectors.minBy(Comparator.naturalOrder()), Collectors.maxBy(Comparator.naturalOrder()),\n                  ^\n  required: Collector<? super T#1,?,R1>,Collector<? super T#1,?,R2>,BiFunction<? super R1,? super R2,R>\n  found:    Collector<T#2,CAP#1,Optional<T#2>>,Collector<T#4,CAP#2,Optional<T#4>>,(a,b)->b.g[...]get()\n  reason: inference variable T#1 has incompatible upper bounds T#6,T#7,T#6,T#8,Comparable<? super T#6>,Comparable<? super T#6>,Object\n  where T#1,R1,R2,R,T#2,T#3,T#4,T#5,T#6,T#7,T#8 are type-variables:\n    T#1 extends Object declared in method <T#1,R1,R2,R>teeing(Collector<? super T#1,?,R1>,Collector<? super T#1,?,R2>,BiFunction<? super R1,? super R2,R>)\n    R1 extends Object declared in method <T#1,R1,R2,R>teeing(Collector<? super T#1,?,R1>,Collector<? super T#1,?,R2>,BiFunction<? super R1,? super R2,R>)\n    R2 extends Object declared in method <T#1,R1,R2,R>teeing(Collector<? super T#1,?,R1>,Collector<? super T#1,?,R2>,BiFunction<? super R1,? super R2,R>)\n    R extends Object declared in method <T#1,R1,R2,R>teeing(Collector<? super T#1,?,R1>,Collector<? super T#1,?,R2>,BiFunction<? super R1,? super R2,R>)\n    T#2 extends T#3\n    T#3 extends Comparable<? super T#3>\n    T#4 extends T#5\n    T#5 extends Comparable<? super T#5>\n    T#6 extends Comparable<? super T#6> declared in method <T#6>naturalOrder()\n    T#7 extends Object declared in method <T#7>maxBy(Comparator<? super T#7>)\n    T#8 extends Object declared in method <T#8>minBy(Comparator<? super T#8>)\n  where CAP#1,CAP#2 are fresh type-variables:\n    CAP#1 extends Object from capture of ?\n    CAP#2 extends Object from capture of ?\n1 error"
+  },
+  "erro-sublinhado-no-catch": {
+    "id": "c61802f908b2",
+    "compile": "Main.java:5: error: unnamed variables are a preview feature and are disabled by default.\n    } catch (NumberFormatException _) {\n                                   ^\n  (use --enable-preview to enable unnamed variables)\n1 error"
+  },
+  "erro-sublinhado-na-lambda": {
+    "id": "1616afd2f3a6",
+    "compile": "Main.java:4: error: unnamed variables are a preview feature and are disabled by default.\n    BiFunction<Integer, Integer, Integer> f = (a, _) -> a;\n                                                  ^\n  (use --enable-preview to enable unnamed variables)\n1 error"
+  },
+  "erro-sublinhado-no-padrao": {
+    "id": "9706341b8079",
+    "compile": "Main.java:5: error: unnamed variables are a preview feature and are disabled by default.\n    if (o instanceof P(int x, _)) System.out.println(x);\n                               ^\n  (use --enable-preview to enable unnamed variables)\n1 error"
+  },
+  "erro-sublinhado-como-nome": {
+    "id": "2c822b5b6ac8",
+    "compile": "Main.java:2: error: as of release 9, '_' is a keyword, and may not be used as an identifier\n  static int f(int _) { return 1; }\n                   ^\n1 error"
+  },
+  "record-em-interface": {
+    "id": "166a787e6390",
+    "stdout": "Quadrado[lado=1] P[x=2] 4 R[x=3]\n"
+  },
+  "erro-record-em-interface-sem-public": {
+    "id": "66f9954755a5",
+    "compile": "Main.java:3: error: invalid canonical constructor in record Quadrado\n    Quadrado { if (lado < 0) throw new IllegalArgumentException(\"lado\"); }\n    ^\n  (attempting to assign stronger access privileges; was public)\n1 error"
+  },
+  "erro-record-construtor-escondido": {
+    "id": "34a6238e1af9",
+    "compile": "Main.java:3: error: invalid canonical constructor in record P\n    private P(int x) { this.x = x; }\n            ^\n  (attempting to assign stronger access privileges; was package)\n1 error"
+  },
+  "erro-record-nomes-trocados": {
+    "id": "3f89c5b276b0",
+    "compile": "Main.java:3: error: invalid canonical constructor in record P\n    P(int y, int x) { this.x = x; this.y = y; }\n    ^\n  (invalid parameter names in canonical constructor)\n1 error"
+  },
+  "erro-record-leitura-sem-public": {
+    "id": "5b806a5e5da8",
+    "compile": "Main.java:3: error: invalid accessor method in record P\n    int x() { return x; }\n        ^\n  (accessor method must be public)\n1 error"
   }
 }

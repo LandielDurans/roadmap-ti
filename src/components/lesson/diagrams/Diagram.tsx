@@ -5,7 +5,7 @@ import type { CSSProperties, ReactNode } from "react";
 import { RichText } from "@/components/ui/RichText";
 import type { Diagram as DiagramData, TreeNode } from "@/domain/lesson";
 import { useBoxes, useReveal, useWidth } from "../hooks";
-import { edgePath, laneOf, nearestGap, rankNodes } from "./flow";
+import { edgePath, flowFits, laneOf, mergingEdges, nearestGap, rankNodes } from "./flow";
 import { chunkSignal, waveLayout, wavePath } from "./wave";
 
 type Of<T extends DiagramData["type"]> = Extract<DiagramData, { type: T }>;
@@ -30,7 +30,9 @@ function Fluxo({ d }: { d: Of<"fluxo"> }) {
     width >= ranks.length * 132 + (ranks.length - 1) * (labels ? 132 : 44);
   const rankOf = new Map(ranks.flatMap((r, i) => r.map((n): [string, number] => [n.id, i])));
   const lanes = d.edges.map((e) => laneOf(rankOf.get(e.from) ?? 0, rankOf.get(e.to) ?? 0));
-  const m = useBoxes(ref, `${horizontal}-${width}`);
+  const merge = mergingEdges(d, lanes);
+  const listed = width > 0 && !horizontal && !flowFits(ranks, lanes, width);
+  const m = useBoxes(ref, `${horizontal}-${listed}-${width}`);
   const name = new Map(d.nodes.map((n) => [n.id, n.label]));
   const wires = m
     ? d.edges.flatMap((e, k) => {
@@ -42,12 +44,42 @@ function Fluxo({ d }: { d: Of<"fluxo"> }) {
           ranks[rankOf.get(id) ?? 0]?.at(lane === "antes" ? 0 : -1)?.id !== id;
         const p = edgePath(a, b, horizontal, lane, m, {
           elbow: labels,
+          merge: merge[k],
           blocked: { from: hidden(e.from), to: hidden(e.to) },
         });
         if (!horizontal && lane !== "direta") p.label.y = nearestGap(p.label.y, ranks, m.boxes);
         return [{ e, lane, p }];
       })
     : [];
+  if (listed)
+    return (
+      <div ref={ref}>
+        <ol className="dg-steps">
+          {ranks.flat().map((n, k) => (
+            <li key={n.id} className="dg-in" style={order(k)}>
+              <span className="dg-route">
+                <RichText text={n.label} />
+              </span>
+              {n.hint ? (
+                <span className="dg-next">
+                  <RichText text={n.hint} />
+                </span>
+              ) : null}
+              {d.edges
+                .filter((e) => e.from === n.id)
+                .map((e) => (
+                  <span key={e.to} className="dg-next">
+                    <span aria-hidden="true">→ </span>
+                    <span className="sr-only">leva a </span>
+                    <RichText text={name.get(e.to) ?? ""} />
+                    {e.label ? ` (${e.label})` : ""}
+                  </span>
+                ))}
+            </li>
+          ))}
+        </ol>
+      </div>
+    );
   let i = 0;
   return (
     <div

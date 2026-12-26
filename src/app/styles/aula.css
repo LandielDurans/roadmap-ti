@@ -664,6 +664,7 @@
 }
 .cv-title {
   min-width: 0;
+  overflow-wrap: anywhere;
   padding-block: 0.5rem;
   color: var(--color-text);
   font-weight: 600;
@@ -1538,6 +1539,9 @@
   display: block;
   color: var(--color-text);
   font-weight: 700;
+}
+.dg-next {
+  display: block;
 }
 .dg-seq {
   position: relative;

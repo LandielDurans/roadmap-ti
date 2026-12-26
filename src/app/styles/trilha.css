@@ -498,7 +498,8 @@
 /* Alto contraste do sistema: fundo e sombra somem, então o papel do cartão vira contorno. */
 @media (forced-colors: active) {
   .trilha-stage li[data-role="eu"] .trilha-card {
-    border: 3px solid Highlight;
+    outline: 3px solid Highlight;
+    outline-offset: -3px;
   }
   .trilha-stage li:is([data-role="antes"], [data-role="fio"]) .trilha-card {
     border-bottom: 3px solid;
