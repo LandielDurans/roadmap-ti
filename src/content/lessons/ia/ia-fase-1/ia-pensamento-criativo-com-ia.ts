@@ -72,14 +72,14 @@ export const lesson: Lesson = {
             prompt:
               "Seis ideias do quadro. A linha 1 atrai pela recompensa por ler. Marque as outras linhas que usam o mesmo mecanismo.",
             lang: "texto",
-            code: "1. Cartão de pontos: a cada livro lido, um carimbo.\n2. Sala de estudo aberta até as 22h na semana de provas.\n3. Ranking mensal dos maiores leitores, com brinde.\n4. Oficina em que eles consertam as próprias bicicletas.\n5. Desafio de 30 dias de leitura com medalha no mural.\n6. Uma prateleira por mês escolhida e assinada por um aluno.",
+            code: "Cartão de pontos: a cada livro lido, um carimbo.\nSala de estudo aberta até as 22h na semana de provas.\nRanking mensal dos maiores leitores, com brinde.\nOficina em que eles consertam as próprias bicicletas.\nDesafio de 30 dias de leitura com medalha no mural.\nUma prateleira por mês escolhida e assinada por um aluno.",
             lines: [3, 5],
             hints: [
               "Tire o prêmio de cada ideia. Quais ficam sem motivo para existir?",
               "Na linha 6 há reconhecimento, mas ele vem por escolher livros para os outros, não por ler mais.",
             ],
             explain:
-              "Carimbo, brinde e medalha são o mesmo motor. Contando por mecanismo, o quadro tem quatro ideias, e não seis. Esse agrupamento a IA faz rápido, se você pedir o critério: `agrupe pelo motivo que faria a pessoa entrar`.",
+              "Carimbo, brinde e medalha são o mesmo motor. Contando por mecanismo, sobram quatro ideias das seis. Esse agrupamento a IA faz rápido, se você pedir o critério: `agrupe pelo motivo que faria a pessoa entrar`.",
           },
         },
         {
@@ -89,7 +89,7 @@ export const lesson: Lesson = {
         {
           k: "codigo",
           lang: "texto",
-          title: "Um pedido que puxa para longe do típico",
+          title: "Para longe do típico",
           code: "Dê 8 ideias para adolescentes entrarem na biblioteca.\nAo lado de cada uma, estime a probabilidade de ela aparecer\nnuma resposta comum a este pedido.\nPelo menos 5 devem ter menos de 10%.\nDuas delas precisam se contradizer.",
           notes: [
             {
@@ -104,7 +104,7 @@ export const lesson: Lesson = {
           k: "aviso",
           tone: "cuidado",
           title: "Raro não quer dizer bom",
-          text: "Metade das improváveis vai ser ruim, e tudo bem: este é o momento de gerar. Só não acredite em `isso já funcionou numa biblioteca da Finlândia` sem conferir fora do chat. Exemplo inventado também conta como raro.",
+          text: "Boa parte das improváveis vai ser ruim, e tudo bem: este é o momento de gerar. Só não acredite em `isso já funcionou numa biblioteca da Finlândia` sem conferir fora do chat. Exemplo inventado também conta como raro.",
         },
       ],
     },
@@ -316,7 +316,7 @@ for ideia in cruzar([quem, quando, formato], 5, 7):
         },
         {
           k: "texto",
-          text: "Dê você as notas, porque elas dependem do que só você sabe. A IA tende a premiar a ideia bem escrita e familiar. Reserve para ela outro papel: pedir a melhor defesa das duas que ficaram em último. Às vezes a ideia era boa e estava mal explicada. Ouça a defesa, e mude a nota só se ela trouxer um fato novo.",
+          text: "Dê você as notas, porque elas dependem do que só você sabe. A IA tende a premiar a ideia bem escrita e familiar. Reserve para ela outro papel: escrever a melhor defesa das duas últimas colocadas. Às vezes a ideia era boa e estava mal explicada. Ouça a defesa, e mude a nota só se ela trouxer um fato novo.",
         },
         {
           k: "exercicio",
