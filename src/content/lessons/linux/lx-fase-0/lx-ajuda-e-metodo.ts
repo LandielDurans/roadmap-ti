@@ -19,6 +19,9 @@ ARQUIVO=/srv/placar/ponto.csv
 LIMITE=5
 `;
 
+/** SHA-256 de `QUEBRADO`: acha a cópia em qualquer pasta e com qualquer nome. */
+const SOMA_DO_QUEBRADO = "b98f1e67a074d3a7bbd00ab5f395812e2fea21bc944eaf7ba4b4aea26351d715";
+
 const LOJA = `# Loja da Rua Sete
 porta = 8080
 limite_fila = 20
@@ -32,7 +35,7 @@ export const lesson: Lesson = {
   topicId: "lx-ajuda-e-metodo",
   opening:
     "A sala dos servidores fica no subsolo, o celular não pega e a rede de lá não sai para a internet. Você precisa agendar uma cópia para as três da manhã e não lembra a ordem dos campos da agenda. A resposta está no disco da própria máquina, escrita para a versão instalada nela. Achar essa resposta é metade do trabalho. A outra metade é conseguir voltar atrás se a mudança der errado.",
-  goal: "No fim você responde a uma dúvida só com a documentação da máquina, acha o primeiro erro de uma sequência, muda uma configuração deixando cópia, diferença e anotação de como desfazer, e recusa uma sugestão de IA dizendo qual é o risco.",
+  goal: "No fim você responde a uma dúvida só com a documentação da máquina, acha o primeiro erro de uma sequência, muda uma configuração deixando cópia, diferença e anotação de como desfazer, e separa, entre as sugestões de uma IA, as que você não rodaria.",
   chapters: [
     {
       id: "leia-a-sinopse",
@@ -87,7 +90,9 @@ export const lesson: Lesson = {
             blanks: [
               { accept: ["-n 20", "-n20", "--lines=20", "--lines 20", "-20"] },
               { accept: ["/var/log/syslog"] },
-              { accept: ["a.txt b.txt", "b.txt a.txt", "./a.txt ./b.txt"] },
+              {
+                accept: ["a.txt b.txt", "b.txt a.txt", "./a.txt ./b.txt", "{a,b}.txt", "{b,a}.txt"],
+              },
               { accept: ["5", "-s 5", "-s5"] },
             ],
             hints: [
@@ -137,7 +142,7 @@ export const lesson: Lesson = {
             title: "Três perguntas sem internet",
             level: "pratica",
             prompt:
-              "Responda usando só a máquina. Para guardar o que um comando mostra, termine a linha com `> ~/nome-do-arquivo.txt`.\n1. Que opção do `ls` ordena por tamanho? Liste a pasta `~/fotos` do maior para o menor e guarde em `~/ordem.txt`.\n2. Que comando mostra o uso de memória? Descubra o nome, rode e guarde a saída em `~/memoria.txt`.\n3. Em que seção do manual está o formato da tabela do `crontab`, com a ordem dos campos? Guarde o número em `~/secao.txt`, com `echo`.",
+              "Responda usando só a máquina. Para guardar o que um comando mostra, termine a linha com `> ~/nome-do-arquivo.txt`.\n1. Que opção do `ls` ordena por tamanho? Liste a pasta `~/fotos` do maior para o menor e guarde em `~/ordem.txt`.\n2. Que comando mostra quanta memória a máquina tem e quanta está em uso? Descubra o nome, rode e guarde a saída em `~/memoria.txt`.\n3. Em que seção do manual está o formato da tabela do `crontab`, com a ordem dos campos? Guarde o número em `~/secao.txt`, com `echo`.",
             setup: {
               files: {
                 "/home/ana/fotos/mercado.jpg": {
@@ -168,7 +173,7 @@ export const lesson: Lesson = {
               {
                 name: "`memoria.txt` tem a saída do comando que mostra a memória",
                 check:
-                  "grep -Eq '^Mem: +[0-9]' /home/ana/memoria.txt && grep -q 'total' /home/ana/memoria.txt",
+                  "grep -Eq '^([KMG]iB )?Mem *: *[0-9]|^MemTotal: *[0-9]|[0-9] K total memory' /home/ana/memoria.txt",
                 hint: "`apropos memória`, com acento, traz seis páginas. Uma delas diz exatamente o que você quer, e está na seção 1.",
               },
               {
@@ -470,48 +475,45 @@ export const lesson: Lesson = {
             starter: "mexi no limite da loja, parece que melhorou. senha do root: Verao2026",
             rules: [
               {
-                name: "Quando e onde: a data e a máquina",
+                name: "As seis partes, cada uma com o seu conteúdo",
                 must: [
-                  `${linha("quando e onde")}(?=.*\\b10\\/0?3|.*\\b10 de mar|.*2026-03-10)(?=.*loja01)`,
-                ],
-                fix: "Escreva o dia, 10/03, e o nome da máquina.",
+                  "quando e onde",
+                  "motivo",
+                  "hip[óo]tese",
+                  "mudan[çc]a",
+                  "resultado",
+                  "desfazer",
+                ].map(
+                  (nome) => `${linha(nome)}[ \\t*\`]*(?:\\n\\s*(?![^\\n:]{2,20}:))?[^\\s*\`].{4}`,
+                ),
+                fix: "Falta alguma parte, ou uma delas está vazia. Os fatos estão no enunciado.",
               },
               {
-                name: "Motivo: o que estava acontecendo",
-                must: [`${linha("motivo")}.*(?:recus|fila|perd|rejeit)`],
-                fix: "O motivo é o problema visto antes da mudança: quantos pedidos, e que aviso.",
-              },
-              {
-                name: "Hipótese: uma previsão que pode dar errado",
+                name: "Hipótese: uma previsão",
                 must: [
-                  `${linha("hip[óo]tese")}(?=.{25,})(?=.*(?:\\bse\\b|dev[ei]|esper|acho|vai|v[ãa]o|imagin|acredit|suponh|com o limite|com 30|quando|\\w+[ae]r[ãáa]o?\\b))(?=.*(?:recus|fila|aceit|atend|perd|rejeit))`,
+                  `${linha("hip[óo]tese")}.*(?:\\bse\\b|dev[ei]|esper|\\bach[oa]|\\bvai\\b|\\bv[ãa]o\\b|acredit|suponh|imagin|\\p{L}{2}r(?:á|ão|ei|emos)(?!\\p{L}))`,
                 ],
-                fix: "Diga a mudança que você faria e o que deveria aparecer, ou sumir, se a ideia estiver certa.",
+                fix: "Escreva como quem ainda não sabe: a mudança que você faria e o que deveria aparecer, ou sumir.",
               },
               {
-                name: "Mudança: o ajuste, de quanto para quanto",
+                name: "Mudança: de 20 para 30",
+                must: [`${linha("mudan[çc]a")}(?=.*\\b20\\b).*\\b30\\b`],
+                mustNot: ["\\bde 30 (?:para|a) 20\\b"],
+                fix: "O valor antigo e o novo na mesma linha.",
+              },
+              {
+                name: "Desfazer: o comando inteiro",
                 must: [
-                  `${linha("mudan[çc]a")}(?=.*(?:limite_fila|limite da fila|limite))(?=.*\\b20\\b)(?=.*\\b30\\b)`,
+                  `${linha("desfazer")}.*\\bsudo\\s+cp\\s+(?:-\\S+\\s+)*(?:-\\w*a\\w*|--archive)\\s+(?:-\\S+\\s+)*\\S*loja\\.conf\\.antes\\s+\\S*loja\\.conf(?![\\w.])`,
                 ],
-                fix: "Nome do ajuste, valor antigo e valor novo, na mesma linha.",
+                fix: "Desfazer é copiar de volta com `sudo cp -a`: a cópia primeiro, o arquivo em uso depois.",
               },
               {
-                name: "Resultado: o que foi observado",
-                must: [
-                  `${linha("resultado")}(?=.*(?:nenhum|\\b0\\b|zero|sem\\s|n[ãa]o\\s))(?=.*(?:recus|fila|pedido|perd|rejeit))`,
+                name: "Nenhuma senha",
+                mustNot: [
+                  "ver[ãa]o\\s?2026",
+                  "(?:senha|password)[^\\n:=]{0,25}[:=]\\s*(?=\\S*\\d)(?=\\S*\\p{L})\\S{6}",
                 ],
-                fix: "Um número ou um fato que se possa conferir. `Parece que melhorou` não serve.",
-              },
-              {
-                name: "Desfazer: o comando inteiro, na ordem certa",
-                must: [
-                  `${linha("desfazer")}.*\\bcp\\s+(?:-\\S+\\s+)*\\/root\\/loja\\.conf\\.antes\\s+\\/etc\\/loja(?:\\/loja\\.conf)(?![\\w.])`,
-                ],
-                fix: "Desfazer é copiar de volta: a cópia primeiro, o arquivo em uso depois, com os dois caminhos completos.",
-              },
-              {
-                name: "Nenhuma senha no caderno",
-                mustNot: ["ver[ãa]o\\s?2026"],
                 fix: "Tire a senha. E, como ela já esteve escrita, troque.",
               },
             ],
@@ -523,7 +525,7 @@ export const lesson: Lesson = {
               "Em `Desfazer`, a origem é a cópia em `/root` e o destino é o arquivo em `/etc/loja`.",
             ],
             explain:
-              "A plataforma confere se cada parte está lá, e não se a hipótese é boa. Repare que o resultado confirma a previsão sem provar tudo: um sábado sem recusa pode ter sido só um sábado fraco. Uma boa entrada deixa essa dúvida à vista para quem for ler.",
+              "A plataforma procura as partes, e não julga se a hipótese é boa. Repare que o resultado confirma a previsão sem provar tudo: um sábado sem recusa pode ter sido só um sábado fraco. Uma boa entrada deixa essa dúvida à vista para quem for ler.",
           },
         },
       ],
@@ -627,9 +629,8 @@ export const lesson: Lesson = {
       },
       {
         name: "Há uma cópia do estado quebrado fora de `/etc/placar.d`",
-        check:
-          '[ "$(ls /etc/placar.d)" = placar.conf ] && for f in $(find /home /root /var /tmp /etc /srv /opt -type f -name \'*placar*\' ! -path \'/etc/placar.d/*\'); do [ "$(cat "$f")" = "$(printf "TITULO=\'Placar da escola\'\\nARQUIVO=/srv/placar/ponto.csv\\nLIMITE=5")" ] && exit 0; done; exit 1',
-        hint: "Copie com `cp -a` para a sua pasta pessoal, com `placar` no nome. Se deixou algo a mais em `/etc/placar.d`, tire de lá.",
+        check: `[ "$(ls -A /etc/placar.d)" = placar.conf ] && find / -xdev -type f -size -90c ! -path '/etc/placar.d/*' -exec sha256sum {} + | grep -q "^${SOMA_DO_QUEBRADO}"`,
+        hint: "Copie com `cp -a` para a sua pasta pessoal, antes de consertar. Se deixou algo a mais em `/etc/placar.d`, tire de lá.",
       },
       {
         name: "O caderno diz a causa",

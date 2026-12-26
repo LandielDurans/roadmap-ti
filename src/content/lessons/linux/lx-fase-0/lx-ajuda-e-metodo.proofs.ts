@@ -25,6 +25,10 @@ export const proofs: LessonProofs = {
           "printf 5 > ~/secao.txt",
         ],
       },
+      // Outros comandos que também dizem quanto há e quanto está em uso.
+      ...["vmstat -s", "top -bn1", "cat /proc/meminfo"].map((cmd) => ({
+        answer: ["ls -S ~/fotos > ~/ordem.txt", `${cmd} > ~/memoria.txt`, "echo 5 > ~/secao.txt"],
+      })),
     ],
     reject: [
       {
@@ -44,7 +48,7 @@ export const proofs: LessonProofs = {
         ],
       },
       {
-        why: "outro comando que também fala de memória",
+        why: "a saída não diz quanta memória a máquina tem",
         answer: ["ls -S ~/fotos > ~/ordem.txt", "vmstat > ~/memoria.txt", "echo 5 > ~/secao.txt"],
       },
       {
@@ -120,30 +124,32 @@ export const proofs: LessonProofs = {
     accept: [
       {
         answer:
-          "- Quando e onde: 10/3, máquina loja01\n- Motivo: fila cheia no sábado, 6 recusas\n- Hipótese: acho que 20 lugares é pouco. Se eu subir para 30, a fila não enche no sábado\n- Mudança: troquei o limite_fila (era 20, virou 30)\n- Resultado: 0 recusas no sábado seguinte\n- Desfazer: `sudo cp -a /root/loja.conf.antes /etc/loja/loja.conf`",
+          "- Quando e onde: 10-03-2026, loja01\n- Motivo: seis clientes não conseguiram pedir no sábado\n- Hipótese: acho que 20 lugares é pouco. Se eu subir para 30, a fila não enche\n- Mudança: troquei o limite_fila (era 20, virou 30)\n- Resultado: todos os pedidos foram aceitos\n- Desfazer: `sudo cp -a /root/loja.conf.antes /etc/loja/loja.conf`",
       },
       {
         answer:
-          "Quando e onde: loja01, em 10 de março\nMotivo: 6 pedidos rejeitados no sábado, aviso de fila cheia\nHipótese: aumentar o limite para 30 fará a loja aceitar todos os pedidos do próximo sábado\nMudança: em /etc/loja/loja.conf, limite_fila = 20 passou a limite_fila = 30\nResultado: sábado sem pedido recusado, mas o movimento pode ter sido menor\nDesfazer: sudo cp -a -v /root/loja.conf.antes /etc/loja/loja.conf e conferir com diff\nA senha do root não fica aqui, está no cofre da equipe",
+          "Quando e onde: loja01, em 10 de março\nMotivo: 6 pedidos negados no sábado, por limite baixo\nHipótese: aumentar o limite para 30 fará a loja aceitar todos os pedidos do próximo sábado\nMudança: em /etc/loja/loja.conf, limite_fila = 20 passou a limite_fila = 30\nResultado: as recusas sumiram, mas o movimento pode ter sido menor\nDesfazer: sudo cp -av /root/loja.conf.antes /etc/loja/loja.conf e conferir com diff\nSenha do root: está no cofre da equipe",
       },
       {
         answer:
-          "**Quando e onde:** 10/03/2026 loja01\n**Motivo:** a loja perdeu 6 pedidos com a fila cheia\n**Hipótese:** com 30 lugares a fila deve aguentar o sábado, e espero zero pedidos recusados\n**Mudança:** limite_fila 20 -> 30\n**Resultado:** os pedidos não foram mais recusados\n**Desfazer:** sudo cp -a /root/loja.conf.antes /etc/loja/loja.conf",
+          "**Quando e onde:** 10/03/2026 loja01\n**Motivo:** a loja perdeu 6 pedidos com a fila cheia\n**Hipótese:** com 30 lugares a fila deve aguentar o sábado, e espero zero pedidos recusados\n**Mudança:** limite_fila 20 -> 30\n**Resultado:** 100% dos pedidos entraram\n**Desfazer:** cd /root && sudo cp -a loja.conf.antes /etc/loja/loja.conf",
       },
     ],
     reject: [
-      { why: "a data sumiu", swap: [["10/03, na loja01", "na loja01"]] },
-      { why: "não diz a máquina", swap: [["10/03, na loja01", "10/03, no servidor"]] },
       {
-        why: "motivo vago",
-        swap: [["no sábado, 6 pedidos foram recusados com o aviso de fila cheia", "estava ruim"]],
+        why: "faltou o motivo",
+        swap: [["no sábado, 6 pedidos foram recusados com o aviso de fila cheia", ""]],
       },
       {
-        why: "hipótese sem previsão",
+        why: "faltou o resultado",
+        swap: [["\nResultado: no sábado seguinte, nenhum pedido recusado", ""]],
+      },
+      {
+        why: "a hipótese foi escrita depois, no passado",
         swap: [
           [
             "a fila é curta para o movimento; com o limite em 30, nenhum pedido deve ser recusado no próximo sábado",
-            "melhorar o sistema da loja para todos os clientes",
+            "aumentei para 30 e nenhum pedido foi recusado",
           ],
         ],
       },
@@ -152,8 +158,8 @@ export const proofs: LessonProofs = {
         swap: [["limite_fila de 20 para 30 em", "limite_fila agora é 30 em"]],
       },
       {
-        why: "resultado sem fato",
-        swap: [["no sábado seguinte, nenhum pedido recusado", "parece que melhorou bastante"]],
+        why: "a mudança está ao contrário",
+        swap: [["limite_fila de 20 para 30 em", "limite_fila de 30 para 20 em"]],
       },
       {
         why: "o comando de desfazer está ao contrário",
@@ -164,6 +170,8 @@ export const proofs: LessonProofs = {
           ],
         ],
       },
+      { why: "desfazer sem sudo", swap: [["sudo cp -a", "cp -a"]] },
+      { why: "desfazer sem preservar dono e data", swap: [["sudo cp -a", "sudo cp"]] },
       {
         why: "desfazer sem comando",
         swap: [
@@ -173,6 +181,10 @@ export const proofs: LessonProofs = {
       {
         why: "a senha continua lá",
         swap: [["10/03, na loja01", "10/03, na loja01, senha do root: Verao2026"]],
+      },
+      {
+        why: "trocou a senha e escreveu a nova",
+        swap: [["10/03, na loja01", "10/03, na loja01. Senha do root: Inverno2027"]],
       },
     ],
   },
@@ -195,6 +207,30 @@ export const proofs: LessonProofs = {
           "sudo sed -i 's/feira/escola/; s/LIMITE=3/LIMITE=5/' /etc/placar.d/placar.conf",
           CAUSA,
           "echo 'Desfazer: cat ~/placar.conf | sudo tee /etc/placar.d/placar.conf' >> ~/caderno.txt",
+        ],
+      },
+      // A cópia com outros nomes e em outras pastas.
+      ...[
+        "~/copia.conf",
+        "~/conf.antes",
+        "/root/antes",
+        "~/Quebrado",
+        "/usr/local/placar.conf",
+      ].map((copia) => ({
+        answer: [
+          `sudo cp -a /etc/placar.d/placar.conf ${copia}`,
+          CONSERTO,
+          CAUSA,
+          `echo 'Desfazer: sudo cp -a ${copia} /etc/placar.d/placar.conf' >> ~/caderno.txt`,
+        ],
+      })),
+      {
+        answer: [
+          "mkdir ~/placar",
+          "cat /etc/placar.d/placar.conf > ~/placar/antes.conf",
+          CONSERTO,
+          CAUSA,
+          "echo 'Desfazer: sudo cp -a ~/placar/antes.conf /etc/placar.d/placar.conf' >> ~/caderno.txt",
         ],
       },
     ],
