@@ -472,7 +472,7 @@ for letra, aviso in avisos.items():
     level: "desafio",
     title: "O pedido inteiro",
     prompt:
-      "O pedido fraco era `faz uma mensagem avisando que a academia mudou`. Escreva o pedido que você mandaria à IA para ela redigir a mensagem aos alunos. Escreva o pedido, e deixe a mensagem para ela. Os fatos são estes:\n- a partir de 3 de agosto a academia atende na Rua das Palmeiras, 210;\n- os planos continuam iguais;\n- o estacionamento ainda não foi confirmado;\n- muitos alunos têm mais de 60 anos e leem no celular.",
+      "O pedido fraco era `faz uma mensagem avisando que a academia mudou`. Escreva o pedido que você mandaria à IA para ela redigir a mensagem aos alunos. Escreva o pedido, e deixe a mensagem para ela. Os fatos são estes:\n- a partir de 3 de agosto a academia atende na Rua das Palmeiras, 210;\n- os planos continuam iguais;\n- o estacionamento ainda não foi confirmado;\n- muitos alunos têm mais de 60 anos e leem no celular.\nAlém dos fatos, o pedido leva:\n- quem lê e o que essa pessoa precisa saber ou fazer;\n- um limite que se mede;\n- o motivo de pelo menos uma restrição;\n- como você vai aceitar ou devolver o texto;\n- o que fazer com o estacionamento e com qualquer dado que falte.\nFique entre 300 e 2.000 caracteres.",
     starter: "faz uma mensagem avisando que a academia mudou",
     rules: [
       {
