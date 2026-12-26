@@ -59,7 +59,7 @@ export const lesson: Lesson = {
       blocks: [
         {
           k: "texto",
-          text: "Cada pacote daquela captura é uma pilha de envelopes. O navegador escreve um pedido e entrega ao sistema. O TCP põe o pedido num segmento e anota as portas. O IP põe o segmento num pacote e anota os dois endereços. A placa de rede põe o pacote num quadro Ethernet e anota os MAC. Quem recebe abre na ordem contrária.",
+          text: "Cada pacote daquela captura é uma pilha de envelopes. O navegador escreve um pedido. O TCP o põe num segmento e anota as portas, que dizem que programa fala de cada lado. O IP põe o segmento num pacote e anota os dois endereços. A placa de rede põe o pacote num quadro Ethernet e anota os MAC. Quem recebe abre na ordem contrária.",
         },
         {
           k: "diagrama",
@@ -77,17 +77,7 @@ export const lesson: Lesson = {
         },
         {
           k: "texto",
-          text: "O quadro só vive até o próximo roteador. Ele chega, o roteador joga fora o envelope de fora, lê o IP de destino, desconta 1 do TTL e monta um quadro novo, com outros MAC. Os endereços IP seguem iguais de ponta a ponta, a não ser que exista um NAT no caminho, que troca o endereço e quase sempre a porta. O TTL existe para matar pacote perdido: quando chega a zero, o roteador descarta e avisa a origem.",
-        },
-        {
-          k: "tabela",
-          caption: "Três endereços, três alcances",
-          head: ["Endereço", "Diz", "Vale até"],
-          rows: [
-            ["MAC", "Que placa de rede", "O próximo roteador"],
-            ["IP", "Que máquina, ou que NAT", "O outro lado da conversa"],
-            ["Porta", "Que programa naquela máquina", "O outro lado da conversa"],
-          ],
+          text: "O quadro só vive até o próximo roteador. O roteador joga fora o envelope de fora, lê o IP de destino, desconta 1 do TTL e monta um quadro novo, com outros MAC. Os endereços IP seguem iguais de ponta a ponta, a não ser que exista um NAT no caminho, que troca o endereço e quase sempre a porta. O TTL existe para matar pacote perdido: quando chega a zero, o roteador descarta e avisa a origem.",
         },
         {
           k: "exercicio",
@@ -141,7 +131,7 @@ export const lesson: Lesson = {
       blocks: [
         {
           k: "texto",
-          text: "Antes de mandar qualquer coisa, a máquina faz uma pergunta: o destino está na minha rede? Quem responde é a máscara. Em `192.168.56.10/24`, os 24 primeiros bits dizem a rede e os 8 que sobram dizem a máquina. Se o destino tem os mesmos 24 bits, a entrega é direta. Se não tem, o pacote vai para o roteador.",
+          text: "Antes de mandar, a máquina pergunta: o destino está na minha rede? Quem responde é a máscara. Em `192.168.56.10/24`, os 24 primeiros bits dizem a rede e os 8 que sobram dizem a máquina. Se o destino tem os mesmos 24 bits, a entrega é direta. Se não tem, o pacote vai para o roteador.",
         },
         {
           k: "terminal",
@@ -222,7 +212,7 @@ export const lesson: Lesson = {
         },
         {
           k: "texto",
-          text: 'Nenhuma parte dessa conversa prova identidade. O protocolo é de 1982, feito para redes em que todos se conheciam, e muitos sistemas atualizam a tabela com qualquer resposta, até a que ninguém pediu. Quem está na mesma rede pode repetir "`192.168.56.1` sou eu" e passar a receber o que ia para o roteador. O nome disso é ARP spoofing.',
+          text: 'Nenhuma parte dessa conversa prova identidade. Muitos sistemas atualizam a tabela com qualquer resposta, até a que ninguém pediu. Quem está na mesma rede pode repetir "`192.168.56.1` sou eu" e passar a receber o que ia para o roteador. O nome disso é ARP spoofing.',
         },
         {
           k: "diagrama",
@@ -241,7 +231,7 @@ export const lesson: Lesson = {
         },
         {
           k: "texto",
-          text: "O rastro é um IP que muda de MAC. Ele também tem causa inocente: roteador trocado, placa nova, um par de roteadores em que o reserva assumiu. Por isso a segunda pergunta importa: de quem é o MAC novo? Se ele já pertence a outra estação da rede, a explicação inocente fica difícil. A defesa vem de fora do ARP: inspeção de ARP no switch, redes menores e tráfego cifrado, que o intruso até recebe e não lê.",
+          text: "O rastro é um IP que muda de MAC. Ele também tem causa inocente: roteador trocado, placa nova, um par de roteadores em que o reserva assumiu. Por isso a segunda pergunta importa: de quem é o MAC novo? Se ele já pertence a outra estação da rede, a explicação inocente fica difícil. A defesa vem de fora do ARP: inspeção de ARP no switch, redes menores e tráfego cifrado.",
         },
         {
           k: "exercicio",
@@ -272,11 +262,11 @@ export const lesson: Lesson = {
       blocks: [
         {
           k: "texto",
-          text: "Toda conexão TCP começa com três pacotes. O cliente manda `SYN`: quero falar, e meus números começam aqui. O servidor responde `SYN-ACK`: aceito, e os meus começam aqui. O cliente fecha com `ACK`. Daí em diante cada byte tem número, e o `ack` de um lado diz qual byte ele espera agora. É assim que se percebe pacote perdido.",
+          text: "Toda conexão TCP começa com três pacotes. O cliente manda `SYN`: quero falar, e meus números começam aqui. O servidor responde `SYN-ACK`: aceito, e os meus começam aqui. O cliente fecha com `ACK`. Daí em diante cada byte tem número, e o `ack` de um lado diz qual byte ele espera agora.",
         },
         {
           k: "texto",
-          text: "No `tcpdump` as flags viram uma letra: `[S]` é SYN, `[S.]` é SYN-ACK, porque o ponto é o ACK, `[P.]` carrega dados, `[F.]` encerra com educação e `[R]` ou `[R.]` corta na hora.",
+          text: "No `tcpdump` as flags viram uma letra: `[S]` é SYN, `[S.]` é SYN-ACK, porque o ponto é o ACK, `[P.]` carrega dados, `[F.]` encerra e `[R]` ou `[R.]` corta na hora.",
         },
         {
           k: "tabela",
@@ -349,7 +339,7 @@ export const lesson: Lesson = {
         },
         {
           k: "texto",
-          text: "O `traceroute` manda pacotes com TTL 1, 2, 3, e cada roteador que descarta um deles se apresenta. Asterisco no meio do caminho quer dizer que aquele roteador não quis responder. Se o destino final aparece, não há defeito nenhum ali.",
+          text: "O `traceroute` manda pacotes com TTL 1, 2, 3, e cada roteador que descarta um deles se apresenta. Asterisco no meio do caminho é um roteador que não quis responder. Se o destino final aparece, não há defeito ali.",
         },
         {
           k: "terminal",
@@ -357,7 +347,7 @@ export const lesson: Lesson = {
           lines: [
             { cmd: "ping -c1 192.168.56.99" },
             {
-              out: "PING 192.168.56.99 (192.168.56.99) 56(84) bytes of data.\nFrom 192.168.56.10 icmp_seq=1 Destination Host Unreachable\n\n--- 192.168.56.99 ping statistics ---\n1 packets transmitted, 0 received, +1 errors, 100% packet loss, time 1000ms\n",
+              out: "PING 192.168.56.99 (192.168.56.99) 56(84) bytes of data.\nFrom 192.168.56.10 icmp_seq=1 Destination Host Unreachable\n\n--- 192.168.56.99 ping statistics ---\n1 packets transmitted, 0 received, +1 errors, 100% packet loss, time 0ms\n",
             },
           ],
         },
@@ -384,25 +374,25 @@ export const lesson: Lesson = {
               {
                 name: "O estado de `alvo.lab:443`",
                 check:
-                  "f=/home/ana/portas.txt; [ \"$(grep -c '^ *alvo.lab:443' $f)\" = 1 ] && grep -Eqi '^ *alvo\\.lab:443 +aberta *$' $f",
+                  "f=/home/ana/portas.txt; [ \"$(grep -Ec '^[[:space:]]*alvo.lab:443' $f)\" = 1 ] && grep -Eqi '^[[:space:]]*alvo\\.lab:443[[:space:]]+aberta[[:space:]]*$' $f",
                 hint: "`succeeded` quer dizer que o SYN-ACK voltou. Falta a linha, ou há mais de uma para este alvo.",
               },
               {
                 name: "O estado de `alvo.lab:8080`",
                 check:
-                  "f=/home/ana/portas.txt; [ \"$(grep -c '^ *alvo.lab:8080' $f)\" = 1 ] && grep -Eqi '^ *alvo\\.lab:8080 +filtrada *$' $f",
+                  "f=/home/ana/portas.txt; [ \"$(grep -Ec '^[[:space:]]*alvo.lab:8080' $f)\" = 1 ] && grep -Eqi '^[[:space:]]*alvo\\.lab:8080[[:space:]]+filtrada[[:space:]]*$' $f",
                 hint: "`timed out` é silêncio. O `ping` no mesmo nome responde?",
               },
               {
                 name: "O estado de `roteador.lab:22`",
                 check:
-                  "f=/home/ana/portas.txt; [ \"$(grep -c '^ *roteador.lab:22' $f)\" = 1 ] && grep -Eqi '^ *roteador\\.lab:22 +fechada *$' $f",
+                  "f=/home/ana/portas.txt; [ \"$(grep -Ec '^[[:space:]]*roteador.lab:22' $f)\" = 1 ] && grep -Eqi '^[[:space:]]*roteador\\.lab:22[[:space:]]+fechada[[:space:]]*$' $f",
                 hint: "`Connection refused` é uma resposta. Qual das três flags ela traduz?",
               },
               {
                 name: "O estado de `antigo.lab:80`",
                 check:
-                  "f=/home/ana/portas.txt; [ \"$(grep -c '^ *antigo.lab:80' $f)\" = 1 ] && grep -Eqi '^ *antigo\\.lab:80 +desligada *$' $f",
+                  "f=/home/ana/portas.txt; [ \"$(grep -Ec '^[[:space:]]*antigo.lab:80' $f)\" = 1 ] && grep -Eqi '^[[:space:]]*antigo\\.lab:80[[:space:]]+desligada[[:space:]]*$' $f",
                 hint: "Leia no `ping` quem está dando o recado: o alvo ou a sua própria máquina?",
               },
             ],
@@ -491,11 +481,11 @@ export const lesson: Lesson = {
         },
         {
           k: "texto",
-          text: "Com o endereço na mão, o navegador abre o TLS, e daí para a frente a captura vira silhueta. Você vê os dois IP, as portas, o horário, a duração e o volume de cada lado. Em geral vê também o nome do servidor, que o cliente manda aberto na primeira mensagem, num campo chamado SNI. Não vê o caminho da página, os cookies, a senha nem o conteúdo.",
+          text: "Com o endereço, o navegador abre o TLS, e daí para a frente a captura vira silhueta. Você vê os dois IP, as portas, o horário, a duração e o volume de cada lado. Em geral vê também o nome do servidor, que o cliente manda aberto na primeira mensagem, num campo chamado SNI. Não vê o caminho da página, os cookies, a senha nem o conteúdo.",
         },
         {
           k: "texto",
-          text: "Esse campo aberto já tem substituto. O Encrypted Client Hello, RFC 9849, de março de 2026, cifra o nome quando site e navegador têm suporte. Detecção que depende só do SNI precisa de outra fonte, como o log do resolvedor da empresa.",
+          text: "O Encrypted Client Hello, RFC 9849, de março de 2026, cifra o nome do servidor quando site e navegador têm suporte. Quem depende só do SNI precisa de outra fonte, como o log do resolvedor da empresa.",
         },
         {
           k: "exercicio",
@@ -553,7 +543,7 @@ export const lesson: Lesson = {
       blocks: [
         {
           k: "texto",
-          text: "O `tcpdump` grava e o Wireshark lê. No servidor, `sudo tcpdump -i eth0 -w noite.pcap`: o `-i` escolhe a placa e o `-w` grava os pacotes em arquivo. Para uma olhada rápida, `tcpdump -n -r noite.pcap` lê o arquivo na tela. Sem o `-n`, ele pergunta ao DNS o nome de cada endereço, e a sua investigação passa a gerar tráfego. O terminal desta página não captura pacotes, então rode essa parte no seu laboratório.",
+          text: "O `tcpdump` grava e o Wireshark lê. No servidor, `sudo tcpdump -i eth0 -w noite.pcap`: o `-i` escolhe a placa e o `-w` grava os pacotes em arquivo. `tcpdump -n -r noite.pcap` lê o arquivo na tela. Sem o `-n`, ele pergunta ao DNS o nome de cada endereço, e a sua investigação passa a gerar tráfego. O terminal desta página não captura pacotes: rode isso no seu laboratório.",
         },
         {
           k: "texto",
@@ -605,7 +595,7 @@ export const lesson: Lesson = {
         },
         {
           k: "texto",
-          text: "Dentro do Wireshark, dois menus rendem mais que rolar a lista. `Statistics`, `Conversations` mostra quem falou com quem e quanto: ordene por bytes e a linha que destoa sobe. Com o botão direito num pacote, `Follow`, `TCP Stream` junta a conversa inteira em texto.",
+          text: "No Wireshark, `Statistics`, `Conversations` mostra quem falou com quem e quanto: ordene por bytes e a linha que destoa sobe. Com o botão direito num pacote, `Follow`, `TCP Stream` junta a conversa inteira em texto.",
         },
         {
           k: "aviso",
@@ -644,7 +634,7 @@ export const lesson: Lesson = {
         },
         {
           k: "texto",
-          text: "Leia da esquerda para a direita. O `grep -F` fica com as linhas que têm aquele texto exato. O `awk` imprime uma coluna: a 3 é a origem, a 5 é o destino. O `cut` corta a porta do fim. E `sort | uniq -c` junta as iguais e conta. Aqui, três pedidos, todos na 443: um cliente.",
+          text: "O `grep -F` fica com as linhas que têm aquele texto exato. O `awk` imprime uma coluna: a 3 é a origem, a 5 é o destino. O `cut` corta a porta do fim. E `sort | uniq -c` junta as iguais e conta. Aqui, três pedidos, todos na 443: um cliente.",
         },
         {
           k: "exercicio",
@@ -768,7 +758,7 @@ export const lesson: Lesson = {
       {
         name: "Quatro linhas ou mais com o horário e o pacote",
         must: [
-          "(?:^(?=[^\\n]*(?:pacotes?|pcts?|quadros?|frames?|[|#nº°])[.\\s]*\\d)[ \\-*•]{0,4}0?2[:h]1[46][^\\n]*$[\\s\\S]*?){4}",
+          "(?:^(?=[^\\n]*(?:pacotes?|pcts?|pkts?|quadros?|frames?|[|#nº°])[.\\s]*\\d)[ \\-*•|]{0,4}0?2[:h]1[46][^\\n]*$[\\s\\S]*?){4}",
         ],
         fix: "Comece cada linha da história pelo horário, como `02:14:03`, e diga em que pacote está o que você conta.",
       },
@@ -793,7 +783,7 @@ export const lesson: Lesson = {
       {
         name: "Só fatos nas linhas com horário",
         mustNot: [
-          "^[ \\-*•]{0,4}0?2[:h]1\\d(?![^\\n]*\\bn[ãa]o\\b[^\\n]*(?:ataque|ddos))[^\\n]*(ataque|ataca|atac[oa]u|invas|invad|hacker|ddos)",
+          "^[ \\-*•|]{0,4}0?2[:h]1\\d(?![^\\n]*\\bn[ãa]o\\b[^\\n]*(?:ataque|ddos))[^\\n]*(ataque|ataca|atac[oa]u|invas|invad|hacker|ddos)",
         ],
         fix: "Tire das linhas com horário as palavras de interpretação. Elas cabem na hipótese.",
       },
@@ -801,7 +791,7 @@ export const lesson: Lesson = {
         name: "A hipótese e o que falta saber, cada um na sua linha",
         must: [
           "hip[óo]tese[^\\n:]{0,20}:\\s*(?!n[ãa]o d[áa] para)\\S[^\\n]{10,}",
-          "n[ãa]o\\s+(d[áa]|[ée]\\s+poss[íi]vel|posso|podemos|sabemos|sei)[^\\n:]{0,30}:\\s*(?!hip[óo]tese)\\S[^\\n]{10,}",
+          "n[ãa]o\\s+(d[áa]|[ée]\\s+poss|poss|pode|temos|tenho|sab|sei|h[áa])[^\\n:]{0,40}:\\s*(?!hip[óo]tese)\\S[^\\n]{10,}",
         ],
         fix: "Diga em uma frase o que você acha que aconteceu. Em outra, uma pergunta que estes pacotes não respondem: a queda do site, o conteúdo do arquivo, quem está por trás do endereço.",
       },
