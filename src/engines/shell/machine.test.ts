@@ -168,6 +168,27 @@ describe("permissões e usuários", () => {
     });
     expect(out(m, "sudo ufw status | grep ALLOW")).toMatch(/^22\/tcp +ALLOW +Anywhere$/);
   });
+  it("histórico expande como no bash e respeita `<<FIM`, chaves de vetor e comentário", () => {
+    const m = boot();
+    m.exec("echo /etc/hosts /tmp");
+    expect(m.exec("cat !!:1 | wc -l").stderr).toBe("cat /etc/hosts | wc -l\n");
+    m.exec("ls /etc/hosts");
+    expect(out(m, "echo !$:t")).toBe("hosts");
+    expect(m.exec("!nada").stderr).toBe("bash: !nada: event not found\n");
+    expect(m.exec('echo "#!/bin/bash"').stderr).toMatch(/event not found/);
+    for (const l of ["cat > x.sh <<'FIM'", "#!/bin/bash", 'echo "oi !x"', "FIM"]) m.exec(l);
+    expect(out(m, "bash x.sh")).toBe("oi !x");
+    m.exec("declare -A v=([a]=1)");
+    expect(out(m, `echo "$${"{!v[@]}"}" # !nada`)).toBe("a");
+  });
+  it("`kill $(jobs -p)` e `jobs | wc -l` enxergam os trabalhos do shell", () => {
+    const m = boot();
+    m.exec("while true; do sleep 1; done > x 2>&1 &");
+    expect(out(m, "jobs | wc -l")).toBe("3");
+    expect(out(m, "jobs")).toContain("while true; do\n    sleep 1;\ndone > x 2>&1 &");
+    m.exec("kill $(jobs -p)");
+    expect(out(m, "jobs")).toBe("");
+  });
   it("SUID roda com a identidade do dono", () => {
     const m = boot();
     expect(m.exec("ls -l /usr/bin/passwd").stdout).toMatch(/^-rwsr-xr-x/);
