@@ -2403,8 +2403,13 @@
     margin-top: 2px;
     font-size: var(--text-xs);
     color: var(--color-text-muted);
-    white-space: pre-wrap;
-    overflow-wrap: anywhere;
+  }
+  /* O compilador aponta a coluna com `^` na linha de baixo: quebrar a linha tira o sinal do lugar. */
+  .ide .ide-warning-raw,
+  .ide .ide-original pre {
+    overflow-x: auto;
+    white-space: pre;
+    overflow-wrap: normal;
   }
   .ide .ide-original {
     font-size: var(--text-xs);
@@ -2416,7 +2421,7 @@
   }
   .ide .ide-original pre {
     max-height: 200px;
-    overflow: auto;
+    overflow-y: auto;
     font-size: var(--text-xs);
   }
 

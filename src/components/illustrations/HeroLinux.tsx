@@ -144,7 +144,7 @@ export function HeroLinux({ className = "" }: { className?: string }) {
       {/* a linha que liga o topo ao fundo */}
       <path d="M288 146 V394" stroke="#33260a" strokeOpacity="0.6" strokeWidth="6" />
       <path
-        className="flow"
+        className="wire-flow"
         d="M288 146 V394"
         stroke="#facc15"
         strokeWidth="3"
