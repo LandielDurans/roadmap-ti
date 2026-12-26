@@ -249,7 +249,7 @@ export const LX_FASE_04: Topic[] = [
       },
       {
         id: "lx-lvm--snapshot",
-        text: "Snapshot comum: `lvcreate -s -n antes -L 2G vg_dados/banco` guarda os blocos antigos conforme o original muda. Se encher (`Data%` no `lvs`), ele se perde. `lvconvert --merge vg_dados/antes` volta ao ponto salvo. Fica nos mesmos discos, então não é backup",
+        text: "Snapshot comum: `lvcreate -s -n antes -L 2G vg_dados/banco` guarda os blocos antigos conforme o original muda. Se encher (`Data%` no `lvs`), ele se perde. `lvconvert --merge vg_dados/antes` volta ao ponto salvo; com o volume em uso, só na próxima ativação. Fica nos mesmos discos, então não é backup",
       },
       {
         id: "lx-lvm--thin",
