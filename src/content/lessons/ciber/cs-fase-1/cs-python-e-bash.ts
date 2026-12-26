@@ -803,7 +803,7 @@ def versao():
       blocks: [
         {
           k: "texto",
-          text: "Resultado de script sem teste é opinião. O `pytest` roda toda função que começa com `test_`, e cada `assert` é uma pergunta com resposta conhecida. Uma amostra de seis linhas basta, se forem as linhas certas: uma falha comum, uma conta que não existe, uma entrada, uma linha em branco, uma de outro programa e uma com o formato quebrado. Tire de um log de verdade, com os nomes trocados, e guarde junto do código.",
+          text: "Resultado de script sem teste é opinião. O `pytest` roda toda função que começa com `test_`, e cada `assert` é uma pergunta com resposta conhecida. Uma amostra de seis linhas basta, se forem as linhas certas: uma falha comum, uma conta que não existe, uma entrada, uma linha em branco, uma de outro programa e uma com o formato quebrado. Tire de um log de verdade, com os nomes trocados, e guarde junto do código. Quando o script errar em produção, a linha que o enganou vira a sétima.",
         },
         {
           k: "codigo",
