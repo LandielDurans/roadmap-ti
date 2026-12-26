@@ -5,7 +5,7 @@ import { elfName } from "./image";
 import { type Kernel, type Proc, SIG } from "./kernel";
 import type { UnitState } from "./system";
 import { DAEMONS, type Daemon } from "./units";
-import { httpPorts } from "./web";
+import { httpPorts, loadNginx } from "./web";
 
 export type Section = Map<string, string[]>;
 export interface Unit {
@@ -517,7 +517,11 @@ export class Systemd {
         );
       if (!p.files.can(path, 1) || p.files.isDir(path))
         return bad(203, "EXEC", `${name}: Failed to execute ${argv[0]}: Permission denied`);
-      const prog = elfName(p.files.look(path)?.data ?? "");
+      const data = p.files.look(path)?.data ?? "";
+      const prog = elfName(data);
+      // Script sem `#!`: o shell até roda, o systemd não.
+      if (prog === undefined && !data.startsWith("#!"))
+        return bad(203, "EXEC", `${name}: Failed to execute ${argv[0]}: Exec format error`);
       if (prog !== undefined && !this.runs(prog, argv))
         return { p, code: 0, step: "", daemon: prog };
       try {
@@ -680,20 +684,10 @@ export class Systemd {
     p.rss = d?.rss ?? 11_200;
     p.vsz = p.rss * 4;
     const { sys } = this;
-    const wants: { proto: "tcp" | "udp"; port: number; address: string }[] = [];
-    if (prog === "sshd") {
-      const conf = sshdConfig(this.root);
-      const ports = conf.get("port") ?? ["22"];
-      const addrs = conf.get("listenaddress") ?? ["0.0.0.0", "::"];
-      for (const a of addrs)
-        for (const n of ports)
-          wants.push({
-            proto: "tcp",
-            port: Number(/^[\d.]+:(\d+)$/.exec(a)?.[1] ?? n),
-            address: a.includes(".") ? a.replace(/:\d+$/, "") : `[${a}]`,
-          });
-    } else if (prog === "nginx") wants.push(...httpPorts(this.root));
-    else {
+    const wants = this.listens(prog);
+    if (prog === "nginx") loadNginx(this.k);
+    if (prog === "sshd") this.sys.sshd = sshdConfig(this.root);
+    if (prog !== "sshd" && prog !== "nginx") {
       wants.push(...(d?.ports ?? []), ...(sys.plans.get(unit) ?? []));
       const m = /-m http\.server\s*(\d+)?/.exec(p.argv.join(" "));
       if (m) wants.push({ proto: "tcp", port: Number(m[1] ?? 8000), address: "0.0.0.0" });
@@ -758,6 +752,32 @@ export class Systemd {
       }
     if (prog === "nginx") this.root.write("/run/nginx.pid", `${p.pid}\n`);
     return undefined;
+  }
+
+  /** Endereços que a configuração manda abrir. */
+  private listens(prog: string): { proto: "tcp" | "udp"; port: number; address: string }[] {
+    if (prog === "nginx") return httpPorts(this.root);
+    if (prog !== "sshd") return [];
+    const conf = sshdConfig(this.root);
+    const ports = conf.get("port") ?? ["22"];
+    const addrs = conf.get("listenaddress") ?? ["0.0.0.0", "::"];
+    return addrs.flatMap((a) =>
+      ports.map((n) => ({
+        proto: "tcp" as const,
+        port: Number(/^[\d.]+:(\d+)$/.exec(a)?.[1] ?? n),
+        address: a.includes(".") ? a.replace(/:\d+$/, "") : `[${a}]`,
+      })),
+    );
+  }
+  /** `reload`: o processo continua o mesmo e abre as portas da configuração nova. */
+  refresh(name: string) {
+    const prog = name === "nginx.service" ? "nginx" : "sshd";
+    const pid = this.state(name).pid;
+    if (pid === undefined) return;
+    this.dropPorts(pid);
+    for (const w of this.listens(prog)) this.sys.ports.push({ ...w, process: prog, pid });
+    if (prog === "nginx") loadNginx(this.k);
+    else this.sys.sshd = sshdConfig(this.root);
   }
 
   // ---------- Parada e falha ----------

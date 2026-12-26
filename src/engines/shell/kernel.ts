@@ -178,8 +178,9 @@ export class Proc implements Who {
     this.files = new FilesView(k.fs, () => this);
   }
   get comm(): string {
+    if (this.pid === 1) return "systemd";
     return (this.argv[0] ?? "")
-      .replace(/^-/, "")
+      .replace(/^[-@]/, "")
       .replace(/ .*/, "")
       .replace(/.*\//, "")
       .replace(/:$/, "")
@@ -460,6 +461,8 @@ export class Kernel {
     p.sig = sig;
     p.state = "Z";
     this.shells.delete(p.pid);
+    if (!p.service && this.sys.ports.some((x) => x.pid === p.pid))
+      this.sys.ports = this.sys.ports.filter((x) => x.pid !== p.pid);
     for (const c of this.procs.values()) if (c.ppid === p.pid && c !== p) c.ppid = 1;
     const parent = this.procs.get(p.ppid);
     if (!parent?.task) this.procs.delete(p.pid);
@@ -489,6 +492,8 @@ export class Kernel {
     if (sig === SIG.CHLD || sig === 23 || sig === 28) return;
     // O init não morre, e o processo do próprio serviço avisa o systemd.
     if (p.pid === 1) return;
+    // Serviço que só fica de pé relê a configuração com HUP, USR1 e USR2 em vez de morrer.
+    if (!p.task && p.service && [1, 10, 12].includes(sig)) return;
     this.exit(p, 0, sig);
   }
   signalGroup(pgid: number, sig: number) {

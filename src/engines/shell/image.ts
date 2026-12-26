@@ -3,6 +3,7 @@
 import { hashPassword } from "./accounts";
 import { digest, rng, seedOf } from "./bytes";
 import { dirname, Files, type Fs, type Inode } from "./fs";
+import { makeKey, publicLine } from "./keys";
 import { PACKAGES, type Pkg } from "./packages";
 import type { System } from "./system";
 import { unitFiles } from "./units";
@@ -589,17 +590,10 @@ export function buildImage(fs: Fs, sys: System) {
   b.link("/var/lock", "/run/lock");
   b.link("/var/spool/mail", "../mail");
   b.link("/usr/lib/cron", "/usr/bin");
-  for (const kind of ["rsa", "ecdsa", "ed25519"]) {
-    const body = digest("sha256", `host-${kind}`);
-    b.put(
-      `/etc/ssh/ssh_host_${kind}_key`,
-      `-----BEGIN OPENSSH PRIVATE KEY-----\n(chave do servidor, ${body.slice(0, 32)})\n-----END OPENSSH PRIVATE KEY-----\n`,
-      0o600,
-    );
-    b.put(
-      `/etc/ssh/ssh_host_${kind}_key.pub`,
-      `${kind === "ecdsa" ? "ecdsa-sha2-nistp256" : `ssh-${kind}`} AAAA${body}${body.slice(0, 20)} root@lab\n`,
-    );
+  for (const kind of ["rsa", "ecdsa", "ed25519"] as const) {
+    const made = makeKey(kind, kind === "rsa" ? 3072 : 256, "root@lab", "", `host-${kind}`);
+    b.put(`/etc/ssh/ssh_host_${kind}_key`, made.priv, 0o600);
+    b.put(`/etc/ssh/ssh_host_${kind}_key.pub`, publicLine(made.key));
   }
   for (const [name, size] of [
     [`vmlinuz-${KERNEL}`, 14_928_264],

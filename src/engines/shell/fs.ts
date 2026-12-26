@@ -416,6 +416,14 @@ export class Files {
       path,
     );
   }
+  /** `mkdir -p`: cria o que falta no caminho. */
+  mkdirp(path: string, mode = 0o777) {
+    let at = path.startsWith("/") ? "" : ".";
+    for (const part of path.split("/").filter(Boolean)) {
+      at += `/${part}`;
+      if (!this.isDir(at)) this.mkdir(at, mode);
+    }
+  }
   symlink(target: string, path: string): Inode {
     return this.place(path, (w) => this.fs.make("l", 0o777, w.uid, w.gid, target));
   }
