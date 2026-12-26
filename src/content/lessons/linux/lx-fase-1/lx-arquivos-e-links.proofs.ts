@@ -36,8 +36,29 @@ export const proofs: LessonProofs = {
           NOTA,
         ],
       },
+      // Guarda uma cópia da pasta inteira antes de mexer.
+      {
+        answer: [
+          "cp -a ~/entrada ~/entrada.antes",
+          DESTINO,
+          ENTRADA,
+          "mv vendas-2025-*.csv ~/arquivo/2025/",
+          "rm *.tmp ./-teste.csv",
+          NOTA,
+        ],
+      },
     ],
     reject: [
+      {
+        why: "guarda os .tmp junto com o arquivo em vez de apagar",
+        answer: [
+          DESTINO,
+          ENTRADA,
+          "mv vendas-2025-*.csv ~/arquivo/2025/",
+          "mv *.tmp ./-teste.csv ~/arquivo/",
+          NOTA,
+        ],
+      },
       {
         why: "o curinga largo leva o resumo junto",
         answer: [
