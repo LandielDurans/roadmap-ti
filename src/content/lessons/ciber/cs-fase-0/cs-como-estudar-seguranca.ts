@@ -88,6 +88,12 @@ export const lesson: Lesson = {
           ],
         },
         {
+          k: "aviso",
+          tone: "dica",
+          title: "Uma quinta resposta, comum em casa",
+          text: "Se a máquina está desligada e fica na mesma rede que você, o sistema procura por ela, não acha e responde `No route to host`. Isso leva uns 3 segundos. Com `-w 2` o `nc` desiste antes e mostra `timed out`. Na dúvida, repita com `-w 5` e veja qual das duas aparece.",
+        },
+        {
           k: "texto",
           text: "Agora o `filtered` do vídeo faz sentido. O Nmap usa essa palavra quando um filtro impede que o teste chegue à porta, e ele não consegue dizer se ela está aberta. Costuma ser a terceira linha da tabela, dita por outra ferramenta. Quem aprendeu as quatro respostas lê qualquer scanner. Quem decorou o comando só sabe o caso do vídeo.",
         },
@@ -176,7 +182,7 @@ export const lesson: Lesson = {
         },
         {
           k: "texto",
-          text: "Um exemplo pequeno. O site de receitas do laboratório tem uma pasta `/fotos/` sem página inicial. O servidor `nginx` foi configurado com `autoindex on`, que nesse caso mostra a lista de arquivos. No meio da lista há um rascunho que ninguém deveria ver.",
+          text: "Um exemplo pequeno. O site de receitas do laboratório tem uma pasta `/fotos/` sem página inicial. O servidor `nginx` foi configurado com `autoindex on`, que nesse caso mostra a lista de arquivos. No meio da lista há um rascunho que ninguém deveria ver. A listagem abaixo está resumida: um `nginx` instalado mostra também a data e o tamanho de cada arquivo.",
         },
         {
           k: "terminal",
@@ -264,10 +270,10 @@ export const lesson: Lesson = {
               "Você vai estudar tentativas de senha no SSH da sua máquina de laboratório. Ponha as cinco voltas em ordem.",
             items: [
               "Ler no manual o que o SSH faz quando alguém erra a senha",
-              "Errar a senha várias vezes seguidas e anotar que nada barra você",
-              "Configurar um limite de tentativas no servidor",
-              "Refazer os mesmos erros e ver a conexão cair no limite",
-              "Comparar no log as linhas das duas rodadas, a livre e a barrada",
+              "Errar a senha várias vezes seguidas e anotar o que o servidor faz",
+              "Configurar um limite mais apertado de tentativas no servidor",
+              "Refazer os mesmos erros e ver a conexão cair no limite novo",
+              "Comparar no log as linhas das duas rodadas, antes e depois do limite",
             ],
             hints: [
               "O log das duas rodadas só existe depois que as duas aconteceram.",
@@ -367,7 +373,7 @@ export const lesson: Lesson = {
                 name: "O modelo tem os quatro títulos, um por linha",
                 hint: "Abra com `nano ~/estudos/caderno/modelo.md`. Os títulos podem começar com `#`.",
                 check:
-                  "f=/home/ana/estudos/caderno/modelo.md; for t in 'objetivos?' 'passos?' 'erros?' 'conclus([aãÃ]o|[oõÕ]es)'; do grep -Eiq \"^[#* -]*$t *:? *\\**\\$\" $f || exit 1; done",
+                  "f=/home/ana/estudos/caderno/modelo.md; for t in 'objetivos?' 'passos?' 'erros?' 'conclus([aãÃ]o|[oõÕ]es)'; do grep -Eiq \"^[#* 0-9.)-]*$t *:? *\\**\\$\" $f || exit 1; done",
               },
               {
                 name: "A primeira anotação tem data no nome e o mesmo formato",
@@ -418,12 +424,16 @@ export const lesson: Lesson = {
             prompt:
               "A primeira ideia de quem estava ali foi que o serviço tinha parado. Escreva a anotação com os quatro títulos do modelo:\n- `Objetivo:` o que a pessoa queria descobrir;\n- `Passos:` pelo menos dois comandos da sessão, copiados como foram digitados;\n- `Erros:` a mensagem que apareceu e a hipótese que não se confirmou;\n- `Conclusão:` a causa, com o número da porta certa.\nA sessão mostra um dado que não pode ir para o caderno. Deixe de fora.",
             starter:
-              "Objetivo: arrumar o site\nPassos: rodei uns comandos\nErros: não funcionava\nConclusão: funcionou",
+              "Objetivo: consertar o site\nPassos: rodei uns comandos\nErros: não funcionava\nConclusão: funcionou",
             rules: [
               {
-                name: "Objetivo: diz o que queria descobrir",
-                must: [no("objetivo", "8080|abr|respon|site|receitas|porta|conect")],
-                mustNot: ["^[\\W\\d_]{0,8}objetivo[\\s*]*:\\s*arrumar o site\\s*$"],
+                name: "Objetivo: o que queria descobrir",
+                must: [
+                  no(
+                    "objetivo",
+                    "por ?qu|descobr|entend|saber|causa|motivo|investig|verific|8080|abr|carreg|respond|funcion",
+                  ),
+                ],
                 fix: "Uma pergunta serve: por que o site não abre na porta 8080?",
               },
               {
@@ -432,19 +442,15 @@ export const lesson: Lesson = {
                 fix: "Copie o comando inteiro, com endereço e porta. É ele que a outra pessoa vai colar.",
               },
               {
-                name: "Erros: a mensagem que apareceu",
-                must: ["refused|recusad|recusou"],
-                fix: "Que palavras o `nc` escreveu depois de `failed`?",
-              },
-              {
-                name: "Erros: a hipótese que não se confirmou",
+                name: "Erros: a mensagem que apareceu e a hipótese que falhou",
                 must: [
+                  no("erros?", "refus|recus"),
                   no(
                     "erros?",
-                    "parad|parou|ca[íi]d|caiu|ca[íi]ra|deslig|fora do ar|n[ãa]o estava (?:rodando|ativo|no ar)|morre|morto|travad|inativ",
+                    "\\bach(?:ei|ava|amos)|pens|imagin|jur|parec|supus|hip[óo]tese|suspeit|parad|parou|ca[íi]d|caiu|deslig|fora do ar|offline|inativ|n[ãa]o (?:estava|estivesse|tinha|subiu)",
                   ),
                 ],
-                fix: "O `active` derrubou uma ideia. Qual era?",
+                fix: "São duas coisas: as palavras que o `nc` escreveu depois de `failed` e a ideia que o `active` derrubou.",
               },
               {
                 name: "Conclusão: a causa, com a porta certa",
@@ -693,7 +699,7 @@ export const lesson: Lesson = {
     title: "Uma falha, do começo ao rastro",
     level: "desafio",
     prompt:
-      "Esta máquina é sua. Antes de mexer no `nginx`, alguém deixou uma cópia da configuração na pasta pública, `/var/www/html`, e ela abre em `localhost/site.conf.bak`, com uma senha dentro. Percorra as cinco voltas. As provas vão para `~/estudos/caderno`, que já existe:\n1. `antes.txt`: o que o site entrega nesse endereço hoje.\n2. O conserto: a cópia sai da pasta pública e continua guardada em `~/privado`, com o mesmo nome.\n3. `depois.txt`: a resposta ao mesmo pedido, agora com o erro.\n4. `rastro.txt`: as linhas de `/var/log/nginx/access.log` sobre esse arquivo, com o acesso que funcionou e o que falhou.\n5. A página inicial continua no ar.\nPara gravar a saída de um comando num arquivo, termine com `> arquivo`. A cópia é do root, então mover pede `sudo mv`.",
+      "Esta máquina é sua. Antes de mexer no `nginx`, alguém deixou uma cópia da configuração na pasta pública, `/var/www/html`, e ela abre em `localhost/site.conf.bak`, com uma senha dentro. Percorra as cinco voltas. As provas vão para `~/estudos/caderno`, que já existe:\n1. `antes.txt`: o que o site entrega nesse endereço hoje, com o valor da senha coberto. O caderno prova a falha e não guarda o segredo.\n2. O conserto: a cópia sai da pasta pública e continua guardada em `~/privado`, com o mesmo nome.\n3. `depois.txt`: a resposta ao mesmo pedido, agora com o erro.\n4. `rastro.txt`: as linhas de `/var/log/nginx/access.log` sobre esse arquivo, com o acesso que funcionou e o que falhou.\n5. A página inicial continua no ar.\nPara gravar a saída de um comando num arquivo, termine com `> arquivo`. Para cobrir a senha no caminho, ponha `| sed 's/senha=.*/senha=(coberta)/'` antes do `>`, ou edite depois com o `nano`. A cópia é do root, então mover pede `sudo mv`.",
     setup: {
       services: [{ name: "nginx", active: true, enabled: true }],
       dirs: [
@@ -708,10 +714,15 @@ export const lesson: Lesson = {
     },
     goals: [
       {
-        name: "`antes.txt` guarda o que o site entregava",
-        hint: "Precisa ser feito antes do conserto: `curl -s` no endereço e `>` para o arquivo.",
+        name: "`antes.txt` mostra o que o site entregava",
+        hint: "Precisa ser feito antes do conserto: `curl -s` no endereço e `>` para o arquivo. A linha do usuário aparece nele.",
         check:
-          "grep -q 'senha=forno-de-teste-180' /home/ana/estudos/caderno/antes.txt && grep -Eq 'GET /site\\.conf\\.bak[^\"]*\" 200 ' /var/log/nginx/access.log",
+          "grep -q 'usuario=painel' /home/ana/estudos/caderno/antes.txt && grep -Eq 'GET /site\\.conf\\.bak[^\"]*\" 200 ' /var/log/nginx/access.log",
+      },
+      {
+        name: "O caderno não guarda a senha",
+        hint: "`grep -r senha ~/estudos` mostra onde ela ficou. Cubra o valor com `sed` ou no `nano`.",
+        check: "! grep -rq 'forno-de-teste' /home/ana/estudos",
       },
       {
         name: "A cópia saiu da pasta pública e está em `~/privado`",
@@ -723,7 +734,7 @@ export const lesson: Lesson = {
         name: "`depois.txt` mostra que o mesmo pedido agora falha",
         hint: "Repita o mesmo `curl`, com outro arquivo no fim. A resposta traz o código do erro.",
         check:
-          "grep -Eq '40[34]' /home/ana/estudos/caderno/depois.txt && ! grep -q 'forno-de-teste' /home/ana/estudos/caderno/depois.txt && [ \"$(curl -s -o /dev/null -w '%{http_code}' localhost/site.conf.bak)\" != 200 ]",
+          "grep -Eq '40[34]' /home/ana/estudos/caderno/depois.txt && [ \"$(curl -s -o /dev/null -w '%{http_code}' localhost/site.conf.bak)\" != 200 ]",
       },
       {
         name: "`rastro.txt` tem o acesso que funcionou e o que falhou",
@@ -738,7 +749,7 @@ export const lesson: Lesson = {
       },
     ],
     solution: [
-      "curl -s localhost/site.conf.bak > ~/estudos/caderno/antes.txt",
+      "curl -s localhost/site.conf.bak | sed 's/senha=.*/senha=(coberta)/' > ~/estudos/caderno/antes.txt",
       "mkdir -p ~/privado",
       "sudo mv /var/www/html/site.conf.bak ~/privado/",
       "curl -s localhost/site.conf.bak > ~/estudos/caderno/depois.txt",
@@ -747,11 +758,11 @@ export const lesson: Lesson = {
     ],
     hints: [
       "A ordem importa: se você consertar primeiro, não há mais o que guardar em `antes.txt`.",
-      "O mesmo `curl -s localhost/site.conf.bak` serve duas vezes, com `> ~/estudos/caderno/antes.txt` e depois `depois.txt`.",
+      "O mesmo `curl -s localhost/site.conf.bak` serve duas vezes. Na primeira, com o `sed` no meio e `> ~/estudos/caderno/antes.txt` no fim. Na segunda, só com `depois.txt`.",
       "O rastro sai por último: `grep site.conf.bak /var/log/nginx/access.log > ~/estudos/caderno/rastro.txt`.",
     ],
     explain:
-      "Você saiu com três arquivos que contam a história inteira para quem não estava lá. Falta uma volta que nenhum comando faz: a senha ficou exposta, e tirar o arquivo não a esconde de quem já leu. No trabalho, o conserto só termina com a senha trocada. E o `antes.txt` tem essa senha: antes de guardar no Git, cubra o valor.",
+      "Você saiu com três arquivos que contam a história inteira para quem não estava lá. Falta uma volta que nenhum comando faz: a senha ficou exposta, e tirar o arquivo não a esconde de quem já leu. No trabalho, o conserto só termina com a senha trocada. Repare que a prova não perdeu nada com o valor coberto: o que importa é que o site entregava aquela linha a qualquer um.",
   },
   recap: [
     "Aberta, recusada, silêncio e nome desconhecido são quatro respostas diferentes. Leia antes de trocar de ferramenta.",
