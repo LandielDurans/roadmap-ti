@@ -4,8 +4,8 @@ situacao: rascunho
 
 # Onda 2: escrita das aulas em lotes
 
-Um autor por fase, cada um na sua branch `feature/aulas-<fase>`. Meta: 404 aulas, porque 6 dos 410
-tópicos já têm a deles.
+Um autor por fase, cada um na sua branch `feature/aulas-<fase>`. O piloto está pronto: faltam 371 dos 410
+tópicos.
 
 ## Ordem
 

@@ -211,7 +211,10 @@ function chegaFoto() {
   );
 }
 function chegaAnuncio() {
-  anuncio.innerHTML = '<p class="promo">Sexta tem caldo de cana em dobro</p>';
+  const promo = document.createElement("p");
+  promo.className = "promo";
+  promo.textContent = "Sexta tem caldo de cana em dobro";
+  anuncio.replaceChildren(promo);
 }
 
 setTimeout(chegaFoto, 700);
