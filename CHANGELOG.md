@@ -5,17 +5,27 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e
 
 ## [Não lançado]
 
-O site deixa de ser só de Hardware e passa a ter cinco roadmaps. Contagens por roadmap no
-[README](README.md#o-que-tem-dentro); decisões no [ADR 0010](docs/adr/0010-multiplas-areas.md).
+O site deixa de ser só de Hardware, passa a ter seis roadmaps e ganha aulas com exercícios corrigidos na
+própria página. Contagens por roadmap no [README](README.md#o-que-tem-dentro); decisões nos ADRs
+[0010](docs/adr/0010-multiplas-areas.md) e [0011](docs/adr/0011-aulas-sob-demanda-e-pratica.md).
 
 ### Adicionado
 
-- Quatro roadmaps completos, com 269 tópicos novos (346 no total, 5.746 h estimadas): Back-end Java & IA,
-  Front-end com IA, IA na prática (Claude, RAG & GraphRAG) e Cibersegurança.
+- Cinco roadmaps completos, com 333 tópicos novos (410 no total, 6.555 h estimadas): Back-end Java & IA,
+  Front-end com IA, IA na prática (Claude, RAG & GraphRAG), Cibersegurança e Linux.
+- Página própria para cada tópico, no lugar do painel lateral. O endereço `#topico-<id>` é o mesmo.
+- Aulas completas em 39 tópicos, com capítulos curtos, exemplos com a saída real e 340 exercícios corrigidos
+  pelo site. As outras chegam por etapas.
+- Prática no navegador, sem servidor: editor com Java, Python, SQL, C, HTML, CSS e JavaScript; terminal
+  Linux simulado; bancada de circuito, sinal e registrador. Cada motor é baixado só quando usado.
+- Exercício resolvido e rascunho de código ficam salvos no navegador.
+- Um mapa por roadmap, com rota e personagem próprios, que mostra só o essencial até a fase ser aberta.
+- Provas automáticas dos exercícios: respostas certas diferentes do gabarito precisam passar, e erros reais
+  precisam reprovar. `npm run verify:web` e `npm run verify:lessons` conferem no navegador.
 - Tela de escolha de roadmap e identidade própria em cada um: abas, cores, ilustração e linha do tempo.
 - Roadmap de IA em três camadas (Usar, Construir e Modelos por dentro), com um bloco de skills cirúrgicas
   e economia de tokens.
-- Cursos e certificações na tela de carreira: 96 itens, com custo, idioma, nível e ressalva, e filtros.
+- Cursos e certificações na tela de carreira: 114 itens, com custo, idioma, nível e ressalva, e filtros.
   Hardware ainda não tem cursos.
 - Plano semanal próprio em cada roadmap.
 - Prévia da importação mostra, por roadmap, o progresso que será perdido.
@@ -24,7 +34,9 @@ O site deixa de ser só de Hardware e passa a ter cinco roadmaps. Contagens por 
 
 ### Alterado
 
-- O progresso de Hardware continua como estava: mesmos ids, mesmo plano e mesma migração da v1.
+- O progresso de Hardware continua como estava: mesmos ids e mesma migração da v1.
+- Em Hardware, C para embarcados vem antes de arquitetura de computadores, que usa C. A ordem do plano
+  acompanha.
 - `#inicio` abre a escolha de roadmap. Os outros links antigos continuam valendo e abrem Hardware.
 - A busca global procura em todos os roadmaps, com o atual primeiro.
 - Item de progresso desconhecido, guardado à parte, volta ao lugar quando passa a existir. Isso cobre a
