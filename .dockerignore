@@ -28,3 +28,6 @@ referencias
 Dockerfile
 compose.yaml
 .dockerignore
+
+# Motores: copiados de node_modules no build
+public/motores
