@@ -16,7 +16,7 @@ tags: [runbook, ops, deploy, nextjs, export-estatico]
 
 | Item | Valor |
 |---|---|
-| O que é | Seis roadmaps interativos em pt-BR (Hardware, Back-end, Front-end, IA, Cibersegurança e Linux): 410 tópicos, 6.555 h estimadas, 57 projetos, 281 perguntas, 739 termos e 114 cursos. 39 tópicos já têm aula completa, com 340 exercícios corrigidos no navegador. Números por área no [README](../README.md#o-que-tem-dentro). O progresso das seis áreas fica junto, no `localStorage` do navegador. |
+| O que é | Seis roadmaps interativos em pt-BR (Hardware, Back-end, Front-end, IA, Cibersegurança e Linux): 410 tópicos, 6.555 h estimadas, 57 projetos, 281 perguntas, 739 termos e 114 cursos. 81 tópicos já têm aula completa, com 733 exercícios corrigidos no navegador. Números por área no [README](../README.md#o-que-tem-dentro). O progresso das seis áreas fica junto, no `localStorage` do navegador. |
 | Stack | Next.js 16.5.3 (App Router, Turbopack), React 19.3.1, TypeScript 5.9.3, Tailwind 4.3.5, Biome 2.6.11, Vitest 5.1.2, Playwright 1.66.1 e npm (`package.json`). |
 | Saída | `output: "export"` + `trailingSlash: true` (`next.config.ts:6-7`) geram `out/`, que o pós-build `scripts/relativize-export.mjs` deixa com caminhos **relativos** (`./_next/…`). Isso funciona em qualquer subcaminho. |
 | Entrypoint | `src/app/layout.tsx:32` (`RootLayout`: fontes, `<title>`, `<meta name="claude:search">`, `<noscript>`) → `src/app/page.tsx:4` (`<App />`) → `src/components/App.tsx:258` (`App`: providers + Shell). Rotas só por hash: `src/application/routing/hashRoute.ts`. |
@@ -319,6 +319,7 @@ grep -nE "20(26|27|28)" src/content/areas/*/courses.ts
 Mude só o texto, nunca o id. Depois rode `npm run check` e, se trocou link, `npm run links:check`.
 
 ## 9. Histórico
+- 2026-12-26: versão 2.2.0, com 81 aulas, trilha interativa e correções dos motores Java e de terminal (branch `feature/aulas-rodada-1`). Atualizadas as contagens e as saídas do `check`.
 - 2026-12-18: criação inicial (rascunho) pelo Agente 6 (dev-runbook), com saídas reais de `npm ci`, `npm run check` (176 unitários, 158/158 no verify-export, 19 e2e), `npm run preview`, `npm run dev` e build sem rede.
 - 2026-12-18: Publicação A passa a usar `dist-claude/` (`package:claude` + `verify:claude`; o host recusa segmentos com `_`), com o slug da página existente. Registradas a cadeia nova (182 unitários, verify:claude 140/140, 21 e2e) e a armadilha do Biome com Markdown.
 - 2026-12-18: humano decide não publicar nada como página no Claude (§3.4 descontinuada; a página foi removida). Novo §3.6: container Docker (nginx sem root, porta 8095, acesso por localhost e rede local), com saídas reais de build, `curl` e smoke test no navegador.

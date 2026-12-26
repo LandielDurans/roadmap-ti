@@ -4,26 +4,20 @@ situacao: rascunho
 
 # Retomada: aulas que faltam, trilha e 14 roadmaps novos
 
-Pausado em 2026-12-26 à noite, com um commit `wip` nas branches que estavam no meio (não conferidos). A 2.1.0 está em `main` e em `develop`. Nada do que segue foi enviado ao GitHub; cada branch tem a própria worktree.
+A rodada 1 fechou em 2026-12-26 e saiu na 2.2.0: 81 aulas, 733 exercícios e a trilha interativa. O trabalho segue em duas frentes que não se misturam: as aulas dos seis roadmaps atuais e a base com os 14 roadmaps novos.
 
 | Branch | Estado | Próximo passo |
 |---|---|---|
-| `feature/aulas-rodada-1` | 30 das 43 aulas dentro: Back-end 0 (menos Git) e 1, Cibersegurança 0 e 1, Linux 0 e 1. Também: texto livre com confirmação, consertos da tela da aula, motor Java, terminal até `1a00aec`, provas de lacunas conferidas | Receber os lotes abaixo |
-| `feature/aulas-cs-fase-2` e `lx-fase-2` | 12 aulas auditadas, em correção | `scripts/integrar-aulas.sh` e commit |
-| `feature/terminal-git` | Comando `git` no terminal, em construção | Conferir contra o Git real, auditar, juntar |
-| `feature/aulas-be-git` | Aula de Git, separada; ainda usa um `git` por script | Trocar pelo comando, rodar as provas, copiar os dois arquivos para a rodada |
-| `feature/terminal-ajustes` | Itens menores da lista de defeitos | Juntar quando entregar; não segura aula |
-| `feature/trilha-interativa` | Auditada sem defeito grave; correções em andamento | Build, e2e, PR para `develop` |
-| `feature/areas-sob-demanda` | Primeira carga de 1,87 MB para 464 KB; parte visual e fatias 5 a 7 em andamento | Juntar as correções da trilha, auditar, PR |
+| `feature/terminal-ajustes` | Serviços do systemd em refatoração; um teste falha | Terminar antes de Linux fase 3 |
+| `feature/terminal-git` | Comando `git` no terminal: objetos, índice, branches, histórico, stash e merge | Faltam rebase, cherry-pick, revert e remotos; conferir contra o Git real e auditar |
+| `feature/aulas-be-git` | Aula de Git, separada; ainda usa um `git` por script | Trocar pelo comando, rodar as provas e juntar |
+| `feature/areas-sob-demanda` | Base para 20 áreas | Frente dos roadmaps novos |
 
-As 43 aulas passaram por auditoria: 38 defeitos graves, nenhum publicado.
+## Ordem das aulas que faltam
 
-## Ordem
+São 329, com a de Git. Três fases por rodada, das iniciais para as avançadas, com uma versão publicada ao fim de cada uma. Rodada 2: IA fase 0, Hardware fase 0 e Front-end fase 2.
 
-1. Fechar a rodada (13 aulas), juntar a trilha, conferir tudo, PR para `develop` e versão 2.2.0 em `main`. Publicar antes de abrir a rodada seguinte.
-2. Base para 20 áreas, com auditoria.
-3. Os 14 roadmaps novos, uma branch para cada, com merge em `develop` e depois em `main`. Primeiros: Engenharia de IA e Prompts e engenharia de contexto.
-4. As outras 328 aulas dos roadmaps atuais e as fases seguintes dos novos, em rodadas de 2 ou 3 fases.
+Cada lote passa por autor, auditor que não escreveu, correção e conferência final de quem não corrigiu. A conferência final não é formalidade: nas duas últimas fases da rodada 1 ela achou três defeitos graves criados pela própria correção.
 
 ## Medido nesta rodada
 

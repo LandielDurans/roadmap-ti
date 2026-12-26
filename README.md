@@ -46,8 +46,8 @@ Contagens da revisão de conteúdo `2026-12` (`src/content/meta.ts`), tiradas do
 | Cursos e certificações          |        0 |       14 |        21 |    35 |    26 |    18 |   114 |
 | Cargos descritos                |        8 |        7 |         8 |     8 |     8 |     8 |    47 |
 | Itens do checklist de carreira  |       21 |       20 |        20 |    19 |    19 |    20 |   119 |
-| Aulas completas                 |       14 |        2 |        11 |    11 |     0 |     1 |    39 |
-| Exercícios corrigidos pelo site |      133 |       18 |        97 |    84 |     0 |     8 |   340 |
+| Aulas completas                 |       14 |       12 |        11 |    11 |    16 |    17 |    81 |
+| Exercícios corrigidos pelo site |      133 |      114 |        97 |    84 |   146 |   159 |   733 |
 
 Cada tópico traz:
 
