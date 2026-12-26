@@ -28,6 +28,6 @@ A aba Trilhas (`#<área>-trilhas`) mostrava uma lista de trilhas que abriam e fe
 - Os testes cobram, nas seis áreas e em três larguras, que cartões não se cubram, que o fio passe por todos os tópicos dele e que nenhum fio nem ligação cruze um cartão. No navegador, em 360 e 1440 px, que o fio passe a no máximo 1 px do centro de cada marca.
 
 ## Limites aceitos
-- **Seis tópicos aparecem acima do próprio pré-requisito, na mesma etapa** (três em Hardware, três em Linux). Na etapa, os tópicos ficam juntos por trilha, para o fio ser uma linha só. Trocar a ordem das trilhas resolveria um dos seis; os outros dependem de duas trilhas que se alternam, e para isso o fio teria de sair e voltar na mesma coluna, por cima da marca da outra. A ligação acesa e o painel mostram a ordem certa.
+- **Seis tópicos aparecem acima do próprio pré-requisito, na mesma etapa** (três em Hardware, três em Linux). Na etapa, os tópicos ficam juntos por trilha, para o fio ser uma linha só. Trocar a ordem das trilhas resolveria dois dos seis; os outros dependem de duas trilhas que se alternam, e para isso o fio teria de sair e voltar na mesma coluna, por cima da marca da outra. A ligação acesa e o painel mostram a ordem certa.
 - **Com o painel aberto, o primeiro clique fora só o fecha.** O véu leve mostra que a trilha está em espera. Abrir direto o cartão sob o clique exigiria adivinhar o que está embaixo de uma área que o navegador trata como inerte.
 - **Em tela com menos de 480 px de altura, o painel rola inteiro e cobre a trilha.** Não há altura para os dois.

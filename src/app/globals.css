@@ -802,6 +802,10 @@
     background: rgba(4, 3, 8, 0.3);
   }
   @media (min-width: 768px) {
+    /* Aqui quase toda a trilha fica à vista: o véu não pode apagar o texto dela. */
+    dialog.sheet::backdrop {
+      background: rgba(4, 3, 8, 0.15);
+    }
     dialog.sheet {
       inset: 0 0 0 auto;
       width: 440px;
