@@ -172,7 +172,7 @@ O que a documentação da Vercel confirma (vercel.com/docs/builds/configure-a-bu
 | Environment Variables | **nenhuma** | Não há segredos. |
 | Production Branch | `main` | Gitflow: `develop`/`feature/*` geram previews. |
 
-Pré-condições humanas: fazer o merge até `main` (em 2026-12-26, `main` tem a 2.1.0, com os seis roadmaps) e conectar o repositório à Vercel. O build da Vercel tem internet, então o `next/font` funciona.
+Pré-condições humanas: fazer o merge até `main` (em 2026-12-26, `main` tem a 2.2.0, com os seis roadmaps) e conectar o repositório à Vercel. O build da Vercel tem internet, então o `next/font` funciona.
 
 ### 3.6 Container (Docker) — localhost e rede local
 Imagem em 3 etapas (`Dockerfile`): `npm ci` → `npm run build && npm run verify:export` (Node 26.15.1-alpine) → `out/` servido por `nginxinc/nginx-unprivileged:1.31.7-alpine` (nginx sem root, porta interna 8080, config em `docker/nginx.conf`). O compose (`compose.yaml`) publica a porta **8095** em todas as interfaces, roda com sistema de arquivos somente leitura, `cap_drop: ALL`, `no-new-privileges`, `restart: unless-stopped` e health check em `/healthz`.
