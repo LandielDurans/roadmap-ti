@@ -573,7 +573,7 @@ export const LX_FASE_01: Topic[] = [
       },
       {
         id: "lx-permissoes-especiais-e-acl--sticky-bit",
-        text: "Sticky bit: em pasta aberta à escrita, só o dono do arquivo, o dono da pasta ou root apaga e renomeia. É o `t` no fim de `drwxrwxrwt`, em `/tmp`. `chmod 1777` para área pública, `3770` para juntar com SGID numa pasta de equipe em que um não apaga o do outro",
+        text: "Sticky bit: em pasta aberta à escrita, só o dono do arquivo, o dono da pasta ou root apaga e renomeia. É o `t` no fim de `drwxrwxrwt`, em `/tmp`. `chmod 1777` para área pública, `3770` para juntar com SGID numa pasta de equipe em que um não apaga o do outro. No Debian e no Ubuntu, `fs.protected_regular` também barra `>` e `>>` no arquivo do colega nessa pasta",
       },
       {
         id: "lx-permissoes-especiais-e-acl--procurar-suid",
