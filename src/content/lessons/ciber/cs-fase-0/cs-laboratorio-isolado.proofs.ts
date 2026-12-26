@@ -95,6 +95,27 @@ VBoxManage unregistervm alvo --delete-all, com disco e tudo`,
           destruir: "Destruir: excluir as duas máquinas e os snapshots delas",
         }),
       },
+      {
+        answer: leiame({
+          provar:
+            "Provar:\nping -c 1 10.66.0.20: 64 bytes from 10.66.0.20\nping -c 1 192.168.0.1: Network is unreachable",
+          destruir: "Destruir: descartar as duas máquinas e o que veio com elas",
+        }),
+      },
+      {
+        answer: leiame({
+          provar:
+            "Provar: O alvo responde ao ping do trabalho, com 0% packet loss. Para fora, 100% packet loss",
+          destruir: "Destruir: apagar\n- as máquinas\n- os discos",
+        }),
+      },
+      {
+        answer: leiame({
+          provar:
+            "Provar: ping do trabalho para o alvo tem que dar certo. Do alvo para o roteador, tem que dar erro",
+          destruir: "Destruir: as máquinas e os discos são apagados",
+        }),
+      },
     ],
     reject: [
       {
@@ -106,6 +127,12 @@ VBoxManage unregistervm alvo --delete-all, com disco e tudo`,
         answer: leiame({ rede: "Rede: trabalho em NAT e rede interna, alvo na rede interna" }),
       },
       { why: "não diz o modo", answer: leiame({ rede: "Rede: isolada, 10.66.0.10 e 10.66.0.20" }) },
+      {
+        why: "o alvo ganha uma saída em NAT",
+        answer: leiame({
+          rede: "Rede:\ntrabalho: NAT e rede interna lab, 10.66.0.10\nalvo: placa 1 em NAT, placa 2 na rede interna, 10.66.0.20",
+        }),
+      },
       {
         why: "cria sem conferir o hash",
         answer: leiame({ criar: "Criar: baixar, importar, ligar e tirar o snapshot" }),
@@ -131,6 +158,15 @@ VBoxManage unregistervm alvo --delete-all, com disco e tudo`,
   },
   "feche-o-alvo": {
     accept: [
+      // Comentar com `#` na primeira coluna vale tanto quanto apagar.
+      {
+        answer: [
+          "sudo sed -i 's#192.168.56.10/24#10.66.0.20/24#; /nameservers:/,$s/^/#/' /etc/netplan/50-cloud-init.yaml",
+          "sudo netplan apply",
+          FSTAB,
+          ...PROVA,
+        ],
+      },
       { answer: [...FECHAR, FSTAB, ...PROVA] },
       {
         answer: [

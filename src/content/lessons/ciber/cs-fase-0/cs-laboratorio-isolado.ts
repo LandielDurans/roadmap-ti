@@ -89,7 +89,7 @@ export const lesson: Lesson = {
           rows: [
             [
               "NAT",
-              "A internet, e também a rede de casa",
+              "A internet, a rede de casa e o computador real",
               "Ninguém, a menos que você encaminhe uma porta",
               "Atualizar a máquina de trabalho",
             ],
@@ -309,7 +309,7 @@ export const lesson: Lesson = {
         },
         {
           k: "texto",
-          text: "Um contêiner compartilha o kernel do computador real, e por padrão também sai para a internet e para a casa, como uma máquina em NAT. Para treinar no navegador contra um site, está ótimo. Se o exercício é tomar o servidor inteiro, prefira a máquina virtual na rede interna. Para rodar um programa malicioso, contêiner não serve de jeito nenhum: a parede é fina demais.",
+          text: "Um contêiner compartilha o kernel, o núcleo do sistema, com o computador real, e por padrão também sai para a internet e para a casa, como uma máquina em NAT. Para treinar no navegador contra um site, está ótimo. Se o exercício é tomar o servidor inteiro, prefira a máquina virtual na rede interna. Para rodar um programa malicioso, contêiner não serve de jeito nenhum: a parede é fina demais.",
         },
         {
           k: "exercicio",
@@ -562,7 +562,7 @@ export const lesson: Lesson = {
             title: "O LEIAME do laboratório",
             level: "pratica",
             prompt:
-              "Escreva o LEIAME de um laboratório com estes dados:\n- VirtualBox 7.2. `trabalho` é Debian 13. `alvo` é Debian 13 com o Juice Shop.\n- `trabalho` tem NAT e a rede interna `lab`, endereço 10.66.0.10.\n- `alvo` tem só a rede interna `lab`, endereço 10.66.0.20.\nUse cinco rótulos no começo da linha. Cada um pode ter várias linhas:\n1. `Máquinas:` nome, função e versão de cada uma.\n2. `Rede:` modo e endereço de cada uma.\n3. `Criar:` os passos, com a conferência do hash e o snapshot limpo.\n4. `Provar:` pelo menos um teste que precisa responder e um que precisa falhar.\n5. `Destruir:` o que apagar no fim.",
+              "Escreva o LEIAME de um laboratório com estes dados:\n- VirtualBox 7.2. `trabalho` é Debian 13. `alvo` é Debian 13 com o Juice Shop.\n- `trabalho` tem NAT e a rede interna `lab`, endereço 10.66.0.10.\n- `alvo` tem só a rede interna `lab`, endereço 10.66.0.20. Você mesmo instala o sistema e o Juice Shop, e para isso ele precisa de internet uma vez, antes de ser fechado.\nUse cinco rótulos no começo da linha. Cada um pode ter várias linhas:\n1. `Máquinas:` nome, função e versão de cada uma.\n2. `Rede:` modo e endereço de cada uma.\n3. `Criar:` os passos em ordem, com a conferência do hash e o snapshot limpo.\n4. `Provar:` pelo menos um teste que precisa responder e um que precisa falhar.\n5. `Destruir:` o que apagar no fim.",
             starter:
               "Máquinas: trabalho e alvo\nRede: isolada\nCriar: instalar tudo\nProvar: testei e está ok\nDestruir:",
             rules: [
@@ -571,42 +571,44 @@ export const lesson: Lesson = {
                 must: [
                   no("m[áa]quinas", "trabalho"),
                   no("m[áa]quinas", "alvo"),
-                  no("m[áa]quinas", "\\b13\\b|7\\.2"),
+                  no("m[áa]quinas", "\\b13\\b|\\b7\\.2"),
                 ],
                 fix: "Diga o nome das duas e o sistema com a versão. Sem versão, quem refizer monta outra coisa.",
               },
               {
-                name: "Rede: modo e endereço de cada uma",
+                name: "Rede: modo e endereço de cada uma, com o alvo sem saída",
                 must: [
                   no("rede", "\\bnat\\b"),
                   no("rede", "intern[ao]|intnet"),
                   no("rede", "10\\.66\\.0\\.10\\b"),
                   no("rede", "10\\.66\\.0\\.20\\b"),
                 ],
-                fix: '"Isolada" cada um entende de um jeito. Escreva NAT, rede interna e os dois endereços.',
+                mustNot: [
+                  no(
+                    "rede",
+                    "\\balvo\\b(?:(?!trabalho|n[ãa]o|sem|nunca|nem)[^\\n])*(?:\\bnat\\b|bridge)",
+                  ),
+                ],
+                fix: "Escreva o modo e o endereço de cada uma. NAT aparece só na linha do trabalho.",
               },
               {
                 name: "Criar: conferência do hash e snapshot limpo",
                 must: [
                   no("criar", "\\bhash|sha-?256|checksum|soma de verifica"),
-                  no("criar", "snapshot|instant[âa]neo"),
+                  no("criar", "snapshot|instant[âa]neo|\\bfoto"),
                 ],
-                fix: "Faltou um dos dois: conferir a imagem antes de importar, ou o snapshot antes do primeiro exercício.",
+                fix: "Faltou um dos dois: conferir a imagem antes de usar, ou o snapshot antes do primeiro exercício.",
               },
               {
                 name: "Provar: um teste que responde e um que falha",
                 must: [
                   no(
                     "provar",
-                    "(?:ping|curl|\\bnc\\b|trabalho|10\\.66\\.0\\.20|abrir|acess)[^\\n]*(?<!n[ãa]o )(?<!n[ãa]o deve )(?<!n[ãa]o pode )(?:respond|responde|abre|alcan[çc]a|chega|funciona|\\bok\\b|sucesso|recebe)",
+                    "(?<!n[ãa]o (?:\\p{L}+ )?)\\b(?:respond|alcan[çc]|abr[ei]|cheg|funcion|receb|d(?:ar|á|eu) certo|bytes from|ok\\b|sucesso)|(?<!\\d)0% (?:packet|de perda)",
                   ),
                   no(
                     "provar",
-                    "falh|n[ãa]o (?:deve |pode |consegue )?(?:respond|alcan|chega|abr|acess|resolv|sai|naveg|ping)|unreachable|inalcan|sem resposta|sem rota|\\berro\\b|100% packet loss|failure",
-                  ),
-                  no(
-                    "provar",
-                    "roteador|internet|8\\.8\\.8\\.8|1\\.1\\.1\\.1|\\bcasa\\b|extern|gateway",
+                    "falh|n[ãa]o (?:\\p{L}+ )?(?:respond|alcan|cheg|abr|acess|resolv|sai|naveg|ping)|unreachable|inalcan|sem (?:resposta|rota)|\\berro|100% packet|failure|\\bd[áa] errado",
                   ),
                 ],
                 fix: "Diga de onde parte cada teste e o que se espera: o trabalho alcança o alvo, e o alvo não alcança o roteador nem a internet.",
@@ -616,20 +618,21 @@ export const lesson: Lesson = {
                 must: [
                   no(
                     "destruir",
-                    "(?:apag|exclu|delet|remov|elimin|unregistervm|\\brm\\b)[^\\n]*(?:m[áa]quina|\\bvms?\\b|disco|snapshot|imagem|imagens|alvo|trabalho|rede|arquivo|tudo)",
+                    "apag|exclu|delet|remov|elimin|descart|destru|unregistervm|\\brm\\b",
                   ),
+                  no("destruir", "m[áa]quina|\\bvms?\\b|disco|snapshot|imagem|imagens|alvo|tudo"),
                 ],
                 fix: "Quais máquinas saem, e o que acontece com os discos, os snapshots e as imagens baixadas?",
               },
             ],
             model:
-              "Máquinas: VirtualBox 7.2.\n- trabalho: Debian 13, de onde partem os testes.\n- alvo: Debian 13 com o Juice Shop.\nRede:\n- trabalho: placa 1 em NAT, placa 2 na rede interna lab, 10.66.0.10/24.\n- alvo: placa 1 na rede interna lab, 10.66.0.20/24, sem rota padrão.\nCriar:\n1. Baixar a imagem do site oficial e conferir o hash com sha256sum.\n2. Importar sem ligar, acertar as placas e desligar pasta compartilhada.\n3. Rodar os testes de Provar.\n4. Desligar e tirar o snapshot limpo, com a data no nome.\nProvar:\n- Do trabalho, ping em 10.66.0.20 responde.\n- Do alvo, ping no roteador de casa falha com Network is unreachable.\n- Do alvo, ping em 8.8.8.8 falha do mesmo jeito.\nDestruir: remover as duas máquinas com os discos e os snapshots, e apagar as imagens baixadas.",
+              "Máquinas: VirtualBox 7.2.\n- trabalho: Debian 13, de onde partem os testes.\n- alvo: Debian 13 com o Juice Shop.\nRede:\n- trabalho: placa 1 em NAT, placa 2 na rede interna lab, 10.66.0.10/24.\n- alvo: placa 1 na rede interna lab, 10.66.0.20/24, sem rota padrão.\nCriar:\n1. Baixar a imagem do Debian 13 do site oficial e conferir o hash com sha256sum.\n2. Instalar as duas máquinas com a placa 1 em NAT. Sem pasta compartilhada.\n3. No alvo, instalar o Docker e baixar o bkimminich/juice-shop.\n4. Desligar e trocar as placas para o que está em Rede.\n5. Escrever os endereços fixos dentro de cada máquina e subir a loja na porta 3000.\n6. Rodar os testes de Provar. Só seguir se todos derem o esperado.\n7. Desligar e tirar o snapshot limpo, com a data no nome.\nProvar:\n- Do trabalho, ping -c 1 10.66.0.20 responde, e curl 10.66.0.20:3000 traz a página.\n- Do alvo, ping -c 1 no roteador de casa falha com Network is unreachable.\n- Do alvo, ping -c 1 8.8.8.8 falha do mesmo jeito.\nDestruir: remover as duas máquinas com os discos e os snapshots, e apagar as imagens baixadas.",
             hints: [
               "Finja que quem vai ler nunca conversou com você. Que pergunta ela faria primeiro?",
               "Em Provar, escreva cada teste em três partes: de onde, para onde, resultado esperado.",
             ],
             explain:
-              "A plataforma confere se os pedaços estão no texto. O teste de verdade é entregar a página para alguém, ou para você mesmo no mês que vem, e contar quantas perguntas sobram. O item de destruir evita outra surpresa: máquina vulnerável esquecida, que alguém religa sem saber o que é.",
+              "A plataforma confere se os pedaços estão no texto. O teste de verdade é entregar a página para alguém, ou para você mesmo no mês que vem, e contar quantas perguntas sobram. A que mais sobra é como o Juice Shop chegou a uma máquina sem internet: ele entra antes, com a placa em NAT, e a placa muda antes do snapshot. O item de destruir evita outra surpresa: máquina vulnerável esquecida, que alguém religa sem saber o que é.",
           },
         },
       ],
