@@ -147,6 +147,13 @@ const strip = (e: Expr): Expr => {
   return x;
 };
 
+/** Do mais escondido ao mais aberto. */
+const level = (f: number): number =>
+  f & F.PUBLIC ? 3 : f & F.PROTECTED ? 2 : f & F.PRIVATE ? 0 : 1;
+/** O acesso de uma declaração, com a palavra que o `javac` usa. */
+const accessName = (f: number): string =>
+  f & F.PUBLIC ? "public" : f & F.PROTECTED ? "protected" : "package";
+
 export class Attr {
   readonly res: Resolver;
   readonly captures: CaptureRef[] = [];
@@ -286,6 +293,14 @@ export class Attr {
       }
     this.bounds(d.ret, env);
     if (!m.auto) this.checkOverride(c, m, env);
+    if (!m.auto && c.kind === "record" && !(m.flags & F.PUBLIC) && m.params.length === 0)
+      if (c.comps.some((f) => f.name === m.name))
+        this.err(
+          env,
+          d.pos,
+          `invalid accessor method in record ${c.name}\n  (accessor method must be public)`,
+          `\`${m.name}()\` é o método de leitura do componente \`${m.name}\`, e num record ele é sempre \`public\`. Escreva \`public\` na frente.`,
+        );
     this.checkBody(m, d, env);
     this.annotations(d.mods, env);
     if (m.isCtor && d.body) this.checkCtorStart(m, d, env);
@@ -323,11 +338,13 @@ export class Attr {
     const call = first?.k === "ExprStmt" && first.e.k === "Call" ? first.e : null;
     if (call && !call.obj && (call.name === "this" || call.name === "super")) return;
     const c = m.owner;
-    if (c.kind === "record" && !d.compact && !m.auto) {
+    if (c.kind === "record" && !m.auto) {
       const canon =
-        m.params.length === c.comps.length &&
-        m.params.every((p, i) => eqT(p, (c.comps[i] as VarSym).type));
-      if (!canon)
+        d.compact ||
+        (m.params.length === c.comps.length &&
+          m.params.every((p, i) => eqT(p, (c.comps[i] as VarSym).type)));
+      if (canon) this.checkCanonical(m, d, env);
+      else
         this.err(
           env,
           d.pos,
@@ -338,6 +355,37 @@ export class Attr {
       return;
     }
     if (c.kind === "class") this.implicitSuper(c, env, (d.body as Block).pos);
+  }
+  /** O construtor principal do record, escrito pela pessoa, tem regras próprias (JLS 8.10.4). */
+  private checkCanonical(m: MethodSym, d: MethodDecl, env: Env): void {
+    const c = m.owner;
+    const bad = (why: string, pt: string): void =>
+      this.err(env, d.pos, `invalid canonical constructor in record ${c.name}\n  (${why})`, pt);
+    if (level(m.flags) < level(c.flags)) {
+      const was = accessName(c.flags);
+      bad(
+        `attempting to assign stronger access privileges; was ${was}`,
+        c.outer?.isInterface
+          ? `tudo que fica dentro de uma interface é \`public\`, inclusive o record \`${c.name}\`, e o construtor principal não pode ser mais escondido que ele. Escreva \`public ${c.name}\`.`
+          : `o construtor principal não pode ser mais escondido que o record: \`${c.name}\` é \`${was}\`${was === "package" ? ", ou seja, visível no pacote, então tire a palavra de acesso do construtor" : `, então escreva \`${was} ${c.name}\``}.`,
+      );
+    }
+    if (d.tparams.length > 0)
+      bad(
+        "canonical constructor must not declare type variables",
+        "o construtor principal de um record não declara tipos genéricos próprios: use os do record.",
+      );
+    if (d.compact) return;
+    if (d.params.some((p, i) => p.name !== c.comps[i]?.name))
+      bad(
+        "invalid parameter names in canonical constructor",
+        `o construtor principal precisa usar os mesmos nomes dos componentes, na mesma ordem: ${c.comps.map((f) => `\`${f.name}\``).join(", ")}.`,
+      );
+    if (d.throws.length > 0)
+      bad(
+        "throws clause not allowed for canonical constructor",
+        "o construtor principal de um record não pode ter `throws`. Lance uma exceção não verificada, como `IllegalArgumentException`.",
+      );
   }
   private implicitSuper(c: ClassSym, env: Env, pos: number): void {
     const sup = c.sup;
@@ -597,9 +645,8 @@ export class Attr {
       );
       return true;
     }
-    const level = (f: number) => (f & F.PUBLIC ? 3 : f & F.PROTECTED ? 2 : f & F.PRIVATE ? 0 : 1);
     if (level(m.flags) < level(o.flags)) {
-      const was = o.flags & F.PUBLIC ? "public" : o.flags & F.PROTECTED ? "protected" : "package";
+      const was = accessName(o.flags);
       fail(
         d.pos,
         `attempting to assign weaker access privileges; was ${was}`,
