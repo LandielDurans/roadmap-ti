@@ -190,7 +190,7 @@ export const lesson: Lesson = {
               {
                 name: "`erros.txt` guarda só a mensagem sobre `domingo.txt`",
                 check:
-                  "f=/home/ana/erros.txt; grep -q 'domingo.txt: Permission denied' $f && ! grep -qv 'domingo.txt' $f",
+                  "f=/home/ana/erros.txt; grep -q 'domingo.txt.*Permission denied' $f && ! grep -qv 'domingo.txt' $f",
                 hint: "O canal das mensagens é o 2. Que sinal liga esse canal a um arquivo?",
               },
               {
@@ -829,7 +829,7 @@ export const lesson: Lesson = {
       {
         name: "`avisos.txt` guarda só a queixa sobre `web3.log`",
         check:
-          "f=/home/ana/relatorio/avisos.txt; grep -q 'web3.log: Permission denied' $f && ! grep -qv 'web3.log' $f",
+          "f=/home/ana/relatorio/avisos.txt; grep -q 'web3.log.*Permission denied' $f && ! grep -qv 'web3.log' $f",
         hint: "Leia os três com um curinga e mande o canal 2 para esse arquivo.",
       },
       {

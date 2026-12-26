@@ -17,6 +17,13 @@ export const proofs: LessonProofs = {
           "cat >> espera.txt <<< 'Davi Rocha'",
         ],
       },
+      // Outro programa lê os arquivos, e a queixa dele tem outra forma.
+      {
+        answer: [
+          "tail -q -n +1 inscricoes/*.txt > todos.txt 2> erros.txt",
+          "echo 'Davi Rocha' >> espera.txt",
+        ],
+      },
       // Um arquivo por vez, sempre acrescentando.
       {
         answer: [
