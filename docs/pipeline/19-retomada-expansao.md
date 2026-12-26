@@ -4,7 +4,7 @@ situacao: rascunho
 
 # Retomada: aulas que faltam, trilha e 14 roadmaps novos
 
-Em andamento em 2026-12-26. A 2.1.0 está em `main` e em `develop`. Nada do que segue foi enviado ao GitHub; cada branch tem a própria worktree.
+Pausado em 2026-12-26 à noite, com um commit `wip` nas branches que estavam no meio (não conferidos). A 2.1.0 está em `main` e em `develop`. Nada do que segue foi enviado ao GitHub; cada branch tem a própria worktree.
 
 | Branch | Estado | Próximo passo |
 |---|---|---|
