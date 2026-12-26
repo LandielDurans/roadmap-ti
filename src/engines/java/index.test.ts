@@ -180,6 +180,58 @@ describe("respostas dos testes", () => {
     expect(r.tests[0]?.got).toMatch(/\bsom\b/);
   });
 
+  it("a expressão do teste passa pela mesma conferência que o código da pessoa", async () => {
+    const forma = (kind: string) =>
+      `${kind} interface Forma permits Circulo, Quadrado {}\nrecord Circulo(int r) implements Forma {}\nrecord Quadrado(int l) implements Forma {}\n`;
+    const tests = [
+      {
+        name: "o switch cobre todas as formas, sem default",
+        expr: '{ Forma f = new Circulo(1); return switch (f) { case Circulo c -> "circulo"; case Quadrado q -> "quadrado"; }; }',
+        expect: "circulo",
+      },
+    ];
+    expect((await run(forma("sealed"), { tests })).tests[0]?.pass).toBe(true);
+    const open = await run(forma("").replace(" permits Circulo, Quadrado", ""), { tests });
+    expect(open.status).toBe("ok");
+    expect(open.tests[0]).toMatchObject({ pass: false });
+    expect(open.tests[0]?.got).toContain("o teste não encaixou no seu código");
+    expect(open.tests[0]?.got).toMatch(/cobr/);
+  });
+
+  it.each([
+    ["variável sem valor", "{ int k; return k; }"],
+    ["caminho sem return", "{ if (x() > 1) return 1; }"],
+    [
+      "exceção verificada que ninguém lança",
+      "{ try { return x(); } catch (java.io.IOException e) { return 2; } }",
+    ],
+    ["código inalcançável", "{ return 1; int k = 2; }"],
+    [
+      "captura de variável que muda",
+      "{ int n = 0; n++; Supplier<Integer> s = () -> n; return s.get(); }",
+    ],
+  ])("teste que o javac recusa não encaixa: %s", async (_, expr) => {
+    const r = await run("static int x() { return 1; }", {
+      tests: [
+        { name: "recusado", expr, expect: "1" },
+        { name: "o seguinte roda", expr: "x()", expect: "1" },
+      ],
+    });
+    expect(r.tests[0]?.got).toContain("o teste não encaixou no seu código");
+    expect(r.tests[1]?.pass).toBe(true);
+  });
+
+  it("System.err aparece em Executar e não conta no teste, nem por printStackTrace", async () => {
+    const code = main(
+      'System.out.println("fim");\ntry { Integer.parseInt("x"); } catch (NumberFormatException e) { e.printStackTrace(); }',
+    );
+    const r = await run(code, { tests: [{ name: "só a saída", stdout: "fim" }] });
+    expect(r.tests[0]?.pass).toBe(true);
+    expect((await run(code)).stdout).toBe(
+      'fim\njava.lang.NumberFormatException: For input string: "x"\n\tat Main.main(Main.java:4)\n',
+    );
+  });
+
   it("exceção em um teste não impede os outros", async () => {
     const r = await run("static int f(int x) { return 10 / x; }", {
       tests: [
@@ -264,6 +316,42 @@ describe("erros que ensinam", () => {
     expect(r.error?.original).toContain(original);
     expect(r.error?.original).toContain(`(Main.java:${line})`);
     expect(r.error?.message).toMatch(new RegExp(`^Linha ${line}: `));
+  });
+
+  it.each([
+    ['throw new UnsupportedOperationException("ainda não");', /"ainda não"/, /coleç/],
+    [
+      'Optional.empty().orElseThrow(() -> new NoSuchElementException("pedido 3"));',
+      /"pedido 3"/,
+      /coleç/,
+    ],
+    ["throw new NullPointerException();", /lançou `NullPointerException`/, /vale `null`/],
+  ])(
+    "exceção lançada pela própria pessoa não recebe a causa mais comum: %s",
+    async (body, yes, no) => {
+      const text = (await error(`import java.util.*; ${main(body)}`))?.message;
+      expect(text).toMatch(yes);
+      expect(text).not.toMatch(no);
+    },
+  );
+
+  it.each([
+    ["List.of(1).add(2);", /coleção não aceita mudança/],
+    ["Stream.of(1).toList().add(2);", /coleção não aceita mudança/],
+    ["Optional.empty().orElseThrow();", /`Optional` está vazio/],
+    ["Object o = null; o.hashCode();", /`o` vale `null`/],
+  ])("lançada pelo Java, recebe a explicação: %s", async (body, pt) => {
+    const e = await error(`import java.util.*; import java.util.stream.*; ${main(body)}`);
+    expect(e?.message).toMatch(pt);
+  });
+
+  it("no arquivo compacto, `_` já vale no lugar de um nome, como no Java 25", async () => {
+    const r = await run(
+      'void main() {\n    try { Integer.parseInt("x"); } catch (NumberFormatException _) { System.out.println("não é número"); }\n}',
+    );
+    expect(r.stdout).toBe("não é número\n");
+    const old = await error(main("try { } catch (RuntimeException _) { }"));
+    expect(old?.message).toMatch(/Java 22/);
   });
 
   it("System.exit com código diferente de zero é erro; com zero, não", async () => {
