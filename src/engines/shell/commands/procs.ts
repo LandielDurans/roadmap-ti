@@ -269,7 +269,7 @@ function forest(list: Proc[], flat = false): { order: Proc[]; art: Map<number, s
 
 const ps: CommandFn = function* (c: Cmd): Co {
   // Os vizinhos do pipe já começaram quando o `ps` olha: por isso `ps aux | grep x` acha o `grep`.
-  yield { t: "run" };
+  for (let i = 0; i < 3; i++) yield { t: "turn" };
   const fail = (s: string): never => {
     c.err(
       `error: ${s}\n\nUsage:\n ps [options]\n\n Try 'ps --help <simple|list|output|threads|misc|all>'\n  or 'ps --help <s|l|o|t|m|a>'\n for additional help text.\n\nFor more details see ps(1).\n`,

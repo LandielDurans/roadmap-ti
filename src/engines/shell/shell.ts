@@ -919,7 +919,8 @@ export class Shell {
     this.lastBg = s.proc.pid;
     if (this.interactive) this.errTo(this.proc, `[${job.id}] ${s.proc.pid}`);
     this.status = 0;
-    yield { t: "run" };
+    // O filho começa antes do próximo comando, como quase sempre acontece numa máquina de verdade.
+    for (let i = 0; i < 2; i++) yield { t: "turn" };
   }
 
   /** `$(…)`: a saída do corpo num subshell. */
@@ -997,7 +998,7 @@ export class Shell {
   *command(node: Node, src = "", tail = false): Co<void> {
     this.line = node.line;
     const temps = this.temps.length;
-    yield { t: "run" };
+    if (++this.k.work % 8 === 0) yield { t: "run" };
     if (node.k === "simple") {
       yield* this.simple(node, src, tail);
       if (this.temps.length > temps) yield* this.flushProcessSubs(temps);
@@ -1157,7 +1158,7 @@ export class Shell {
     this.loops++;
     try {
       for (;;) {
-        yield { t: "run" };
+        if (++this.k.work % 8 === 0) yield { t: "run" };
         yield* this.signals();
         try {
           if (!(yield* step.call(this))) return;
@@ -1439,31 +1440,37 @@ export class Shell {
       }
       return;
     }
-    yield* this.withEnv(env, () =>
-      this.guarded(
-        redirs,
-        function* (this: Shell): Co<void> {
-          const c = new Cmd(this.k, this.proc, name, argv.slice(1));
-          try {
-            const r = fn(this, c, arrays);
-            this.status = (typeof r === "object" ? yield* r : r) ?? 0;
-            yield* this.k.drain(this.proc);
-          } catch (e) {
-            if (e instanceof Quit) this.status = e.code;
-            else if (e instanceof BadFd) {
-              this.err(`${name}: write error: Bad file descriptor`);
-              this.status = 1;
-            } else if (e instanceof FsError) {
-              this.err(`${name}: ${e.path ? `${e.path}: ` : ""}${e.message}`);
-              this.status = 1;
-            } else if (e instanceof ShellError && !e.fatal) {
-              this.err(`${name}: ${e.message}`);
-              this.status = e.status;
-            } else throw e;
-          }
-        }.bind(this),
-      ),
-    );
+    // Sem variável nem redirecionamento não há o que desfazer: o caminho curto dos laços.
+    if (env.size === 0 && redirs.length === 0) yield* this.inside(name, fn, argv, arrays);
+    else
+      yield* this.withEnv(env, () =>
+        this.guarded(redirs, () => this.inside(name, fn, argv, arrays)),
+      );
+  }
+  private *inside(
+    name: string,
+    fn: (typeof BUILTINS)[string],
+    argv: string[],
+    arrays?: Map<string, Assign>,
+  ): Co<void> {
+    const c = new Cmd(this.k, this.proc, name, argv.slice(1));
+    try {
+      const r = fn(this, c, arrays);
+      this.status = (typeof r === "object" ? yield* r : r) ?? 0;
+      yield* this.k.drain(this.proc);
+    } catch (e) {
+      if (e instanceof Quit) this.status = e.code;
+      else if (e instanceof BadFd) {
+        this.err(`${name}: write error: Bad file descriptor`);
+        this.status = 1;
+      } else if (e instanceof FsError) {
+        this.err(`${name}: ${e.path ? `${e.path}: ` : ""}${e.message}`);
+        this.status = 1;
+      } else if (e instanceof ShellError && !e.fatal) {
+        this.err(`${name}: ${e.message}`);
+        this.status = e.status;
+      } else throw e;
+    }
   }
 
   /** Roda argumentos já expandidos, sem olhar funções (`command`, `builtin`). */
