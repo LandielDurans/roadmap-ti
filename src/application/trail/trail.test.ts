@@ -61,6 +61,8 @@ describe("buildTrail", () => {
     expect(ready({ a: "done" })).toEqual(["c", "b"]);
     expect(ready({ a: "done", b: "done" })).toEqual(["c"]);
     expect(ready({ a: "done", b: "done", c: "done" })).toEqual(["d"]);
+    // Os diretos feitos não bastam: "pronto" e "faltam N antes" saem da mesma conta.
+    expect(ready({ b: "done", c: "done" })).toEqual(["a"]);
   });
 
   it("conta o que falta antes em cadeia e ignora pré-requisito que não existe na área", () => {

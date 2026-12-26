@@ -504,6 +504,14 @@
     background: var(--color-primary-strong);
     color: #fff;
   }
+  @media (forced-colors: active) {
+    .segmented > button[aria-checked="true"] {
+      /* Sem isto o navegador põe um fundo atrás do texto, da mesma cor dele. */
+      forced-color-adjust: none;
+      background: Highlight;
+      color: HighlightText;
+    }
+  }
 
   .tabs {
     display: flex;
@@ -582,10 +590,11 @@
     border-radius: var(--radius-2xl) var(--radius-2xl) 0 0;
   }
   dialog.sheet .dialog-body {
-    max-height: 82dvh;
+    max-height: 62dvh;
   }
+  /* Véu leve: a trilha continua à vista, e se vê que ela espera o painel fechar. */
   dialog.sheet::backdrop {
-    background: rgba(4, 3, 8, 0.5);
+    background: rgba(4, 3, 8, 0.3);
   }
   @media (min-width: 768px) {
     dialog.sheet {
@@ -598,9 +607,6 @@
     dialog.sheet .dialog-body {
       max-height: 100dvh;
     }
-    dialog.sheet::backdrop {
-      background: transparent;
-    }
   }
   .dialog-scroll {
     overflow-y: auto;
@@ -608,6 +614,25 @@
     padding: 20px;
     flex: 1 1 auto;
     min-height: 0;
+  }
+  /* Tela muito baixa (celular deitado, zoom alto): o painel rola inteiro, com o cabeçalho junto. */
+  @media (max-height: 480px) {
+    dialog.sheet {
+      overflow-y: auto;
+    }
+    dialog.sheet .dialog-body {
+      display: block;
+      height: auto;
+      max-height: none;
+    }
+    dialog.sheet .dialog-scroll {
+      overflow: visible;
+    }
+  }
+  @media (max-width: 767px) and (max-height: 480px) {
+    dialog.sheet {
+      max-height: 82dvh;
+    }
   }
   .dialog-head {
     display: flex;

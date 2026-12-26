@@ -31,7 +31,7 @@ export function StageStrip({
               type="button"
               className="trilha-step"
               title={s.title}
-              aria-current={i === view.first ? "step" : undefined}
+              aria-current={i === here ? "step" : undefined}
               onClick={() => onGo(i)}
             >
               <span className="sr-only">
