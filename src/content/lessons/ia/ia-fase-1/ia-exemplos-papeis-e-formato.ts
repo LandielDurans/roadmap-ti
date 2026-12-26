@@ -3,8 +3,8 @@ import type { Lesson } from "@/domain/lesson";
 export const lesson: Lesson = {
   topicId: "ia-exemplos-papeis-e-formato",
   opening:
-    "Você escreveu meia página explicando à IA como separar os chamados de manutenção da escola: elétrica, hidráulica, limpeza. Testou com `a lâmpada do corredor queimou` e funcionou. Na segunda-feira chega `a torneira pinga em cima da tomada`. Elétrica ou hidráulica? Você sabe a resposta na hora, e a sua meia página não diz.",
-  goal: "No fim você monta um prompt de classificação com exemplos, papel e tags, e escreve em Python o conferente que recusa uma resposta fora do combinado.",
+    "Classifique este chamado da escola: `a torneira pinga em cima da tomada`. Elétrica ou hidráulica? Você decidiu em um segundo. Agora escreva a regra que explica a sua decisão e que também acerte os próximos cem chamados. Cronometre, se quiser.",
+  goal: "No fim você monta um prompt de classificação com exemplos, papel e tags, e define uma resposta que dá para conferir.",
   chapters: [
     {
       id: "um-exemplo-vale-uma-regra",
@@ -16,7 +16,7 @@ export const lesson: Lesson = {
       blocks: [
         {
           k: "texto",
-          text: "Descrever o caso da torneira em regra dá trabalho: se houver água perto de instalação elétrica, a classificação considera o risco e não a origem do defeito, exceto quando... Mostrar custa uma linha. Um modelo de linguagem é bom em continuar padrão. Se ele vê três vezes um chamado seguido da categoria certa, o quarto segue o mesmo caminho. Pôr exemplos no prompt se chama few-shot, em português algo como `com poucos exemplos`.",
+          text: "A regra dá trabalho: se houver água perto de instalação elétrica, a classificação considera o risco e não a origem do defeito, exceto quando... Mostrar custa uma linha. Um modelo de linguagem é bom em continuar padrão. Se ele vê três vezes um chamado seguido da categoria certa, o quarto segue o mesmo caminho. Pôr exemplos no prompt se chama few-shot, em português algo como `com poucos exemplos`.",
         },
         {
           k: "codigo",
@@ -37,7 +37,7 @@ export const lesson: Lesson = {
             {
               from: 11,
               to: 12,
-              text: "O caso em que nenhuma categoria serve. Sem ele, todo exemplo tem um defeito para achar, e o modelo aprende que sempre há um.",
+              text: "O caso em que nenhuma categoria serve. Sem ele, todo exemplo tem um defeito, e o modelo tende a achar um até onde não há.",
             },
           ],
         },
@@ -85,7 +85,7 @@ export const lesson: Lesson = {
               "O melhor candidato também mostra o que fazer quando dois assuntos se misturam.",
             ],
             explain:
-              "Cada exemplo gasta espaço e atenção, então cobre dele uma lição que os outros não dão. Falta ainda um de `limpeza`, que seria o quinto. E quem decide a resposta certa é você: exemplo inventado pela própria IA devolve os hábitos dela.",
+              "Cada exemplo gasta espaço e atenção, então cobre dele uma lição que os outros não dão. Falta ainda um de `limpeza`, que seria o quinto. Você pode pedir candidatos à IA a partir dos que já tem, como sugere a documentação do Claude. Revise um por um: a resposta certa de cada exemplo quem dá é você.",
           },
         },
       ],
@@ -97,7 +97,7 @@ export const lesson: Lesson = {
       blocks: [
         {
           k: "texto",
-          text: "O modelo não sabe qual semelhança entre os seus exemplos foi de propósito. Se os três têm resposta de quatro palavras, isso parece regra. Se todos começam com `Boa tarde`, também. Você olha para o conteúdo e não vê a coincidência; ele vê as duas coisas com o mesmo peso.",
+          text: "O modelo não sabe qual semelhança entre os seus exemplos foi de propósito. Se os três têm resposta de quatro palavras, isso parece regra. Se todos começam com `Boa tarde`, também. Você olha para o conteúdo e não vê a coincidência. Para ele, as duas coisas podem pesar igual.",
         },
         {
           k: "tabela",
@@ -128,7 +128,7 @@ export const lesson: Lesson = {
         },
         {
           k: "texto",
-          text: "A regra prática cabe numa frase: varie tudo o que não importa e mantenha fixo só o que importa. No nosso caso, fixo é o formato da resposta. Variam o tamanho do chamado, o tom, a sala e a ordem. Uma parte dessa inspeção um programa faz melhor que o seu olho.",
+          text: "A regra prática cabe numa frase: varie tudo o que não importa e mantenha fixo só o que importa. No nosso caso, fixo é o formato da resposta. Variam o tamanho do chamado, o tom, a sala e a ordem. Uma parte dessa inspeção um programa faz melhor que o seu olho. O do exercício já está pronto, e você só mexe nos exemplos.",
         },
         {
           k: "exercicio",
@@ -139,95 +139,91 @@ export const lesson: Lesson = {
             level: "pratica",
             title: "O inspetor de coincidências",
             prompt:
-              "Cada exemplo é um par `(chamado, categoria)`. Complete duas funções. `sem_exemplo(exemplos, categorias)` devolve a lista das categorias que nenhum exemplo usa, na ordem de `categorias`. `em_todos(exemplos)` devolve, em ordem alfabética, as palavras presentes em todos os chamados; sem exemplos, lista vazia. A função `palavras(texto)` já devolve o conjunto de palavras em minúsculas, sem pontuação.",
+              "O inspetor lê os exemplos do prompt da escola e aponta dois vícios. Troque, reescreva ou acrescente exemplos até ele não achar mais nada:\n- cada uma das quatro categorias (`eletrica`, `hidraulica`, `limpeza` e `outro`) tem pelo menos um exemplo;\n- nenhuma palavra aparece em mais da metade dos chamados (`a`, `da`, `na` e outras pequenas não contam);\n- são no máximo cinco exemplos, todos diferentes, cada chamado com três palavras ou mais.\nCada exemplo fica numa linha: o chamado entre aspas, vírgula, a categoria entre aspas.",
             setup: `import re
+
+CATEGORIAS = ["eletrica", "hidraulica", "limpeza", "outro"]
+PEQUENAS = set("a o as os da do das dos de e em na no nas nos um uma que com para por se".split())
 
 
 def palavras(texto):
-    return set(re.findall(r"\\w+", texto.lower()))
-`,
-            starter: `def sem_exemplo(exemplos, categorias):
+    return set(re.findall(r"\\w+", texto.lower())) - PEQUENAS
+
+
+def sem_exemplo(exemplos):
     usadas = [categoria for chamado, categoria in exemplos]
-    # quais de categorias não estão em usadas?
-    return []
+    return [c for c in CATEGORIAS if c not in usadas]
 
 
-def em_todos(exemplos):
-    if not exemplos:
-        return []
-    comuns = palavras(exemplos[0][0])
-    # para cada outro chamado, fique só com as palavras que ele também tem
-
-    return sorted(comuns)
-
-
-exemplos = [
-    ("Boa tarde, a lâmpada da sala 2 queimou", "eletrica"),
-    ("Boa tarde, a tomada da sala 2 faz faísca", "eletrica"),
-    ("Boa tarde, a pia da sala 2 entupiu", "hidraulica"),
-]
-print(sem_exemplo(exemplos, ["eletrica", "hidraulica", "limpeza", "outro"]))
-print(em_todos(exemplos))
-`,
-            solution: `def sem_exemplo(exemplos, categorias):
-    usadas = [categoria for chamado, categoria in exemplos]
-    return [c for c in categorias if c not in usadas]
-
-
-def em_todos(exemplos):
-    if not exemplos:
-        return []
-    comuns = palavras(exemplos[0][0])
+def repetidas(exemplos):
+    conta = {}
     for chamado, categoria in exemplos:
-        comuns = comuns & palavras(chamado)
-    return sorted(comuns)
+        for palavra in palavras(chamado):
+            conta[palavra] = conta.get(palavra, 0) + 1
+    return sorted(p for p, n in conta.items() if n > len(exemplos) / 2)
 
 
-exemplos = [
+def inspecionar(exemplos):
+    print("exemplos:", len(exemplos))
+    print("categorias sem exemplo:", sem_exemplo(exemplos))
+    print("palavras em mais da metade:", repetidas(exemplos))
+`,
+            starter: `exemplos = [
     ("Boa tarde, a lâmpada da sala 2 queimou", "eletrica"),
     ("Boa tarde, a tomada da sala 2 faz faísca", "eletrica"),
     ("Boa tarde, a pia da sala 2 entupiu", "hidraulica"),
 ]
-print(sem_exemplo(exemplos, ["eletrica", "hidraulica", "limpeza", "outro"]))
-print(em_todos(exemplos))
+
+inspecionar(exemplos)
+`,
+            solution: `exemplos = [
+    ("Boa tarde, a lâmpada da sala 2 queimou", "eletrica"),
+    ("o vaso do térreo entupiu e alagou tudo", "hidraulica"),
+    ("Tem vidro quebrado no pátio, perto do balanço", "limpeza"),
+    ("Quando começam as aulas de reforço?", "outro"),
+]
+
+inspecionar(exemplos)
 `,
             tests: [
               {
-                name: "aponta as categorias esquecidas, na ordem dada",
-                hint: "Percorra `categorias` e guarde as que não aparecem em `usadas`.",
-                expr: 'sem_exemplo([("a", "limpeza"), ("b", "limpeza")], ["eletrica", "limpeza", "outro"])',
-                expect: "['eletrica', 'outro']",
-              },
-              {
-                name: "com todas cobertas, a lista sai vazia",
-                expr: 'sem_exemplo([("a", "x"), ("b", "y")], ["y", "x"])',
+                name: "as quatro categorias têm exemplo",
+                hint: "Leia a segunda linha que o inspetor imprime: ela diz quais faltam.",
+                expr: "sem_exemplo(exemplos)",
                 expect: "[]",
               },
               {
-                name: "acha a saudação e a sala repetidas",
-                hint: "O sinal `&` entre dois conjuntos devolve o que está nos dois.",
-                expr: 'em_todos([("Boa tarde, a lâmpada da sala 2 queimou", "eletrica"), ("Boa tarde, a tomada da sala 2 faz faísca", "eletrica"), ("Boa tarde, a pia da sala 2 entupiu", "hidraulica")])',
-                expect: "['2', 'a', 'boa', 'da', 'sala', 'tarde']",
-              },
-              {
-                name: "palavra que falta em um só chamado não conta",
-                hint: "Confira todos os chamados, não só os dois primeiros.",
-                expr: 'em_todos([("sala fria", "x"), ("sala suja", "y"), ("pátio sujo", "z")])',
+                name: "toda categoria está escrita como na lista",
+                hint: "Minúscula e sem acento: `eletrica`, `hidraulica`, `limpeza`, `outro`.",
+                expr: "[c for _, c in exemplos if c not in CATEGORIAS]",
                 expect: "[]",
               },
               {
-                name: "sem exemplos, nada se repete",
-                expr: "em_todos([])",
+                name: "nenhuma palavra aparece em mais da metade dos chamados",
+                hint: "A terceira linha do inspetor mostra as que sobram. Mude o começo ou a sala de alguns chamados.",
+                expr: "repetidas(exemplos)",
                 expect: "[]",
+              },
+              {
+                name: "são no máximo cinco exemplos",
+                hint: "Os dois de `eletrica` ensinam quase a mesma coisa. Um pode sair.",
+                expr: "len(exemplos) <= 5",
+                expect: "True",
+              },
+              {
+                name: "os chamados são diferentes e têm pelo menos três palavras",
+                hint: "Um chamado repetido ou de uma palavra só não ensina nada novo.",
+                expr: "len({c.lower() for c, _ in exemplos}) == len(exemplos) and min(len(c.split()) for c, _ in exemplos) >= 3",
+                expect: "True",
               },
             ],
             hints: [
-              "Em `sem_exemplo`, uma lista por compreensão resolve: `[c for c in categorias if ...]`.",
-              "Em `em_todos`, faça um `for` pelos exemplos e vá diminuindo `comuns` a cada volta.",
-              "`comuns = comuns & palavras(chamado)` dentro do laço.",
+              "Rode primeiro. O inspetor diz que categorias faltam e que palavras se repetem.",
+              "Tire um dos dois de `eletrica` e acrescente um de `limpeza` e um de `outro`, cada um com um jeito de escrever.",
+              '`("Quando começam as aulas de reforço?", "outro"),` é uma linha que resolve parte dos dois vícios.',
             ],
             explain:
-              "O programa achou `boa tarde` e `sala 2` nos três chamados. As palavras `a` e `da` também saíram, e essas não preocupam: quem lê a lista decide o que é vício. Tamanho e ordem das respostas dá para inspecionar do mesmo jeito.",
+              "Com os três exemplos do começo, `boa tarde` e `sala 2` estavam em todos, e o modelo poderia tratar as duas coisas como parte do assunto. O inspetor só enxerga palavras. Tamanho da resposta, tom e ordem das categorias continuam por conta do seu olho.",
           },
         },
         {
@@ -285,24 +281,24 @@ print(em_todos(exemplos))
             pairs: [
               {
                 left: "Você monta a rota do dia do eletricista",
-                right: "Que salas ficam perto e cabem na mesma visita",
+                right: "O que dá para resolver numa visita só",
               },
               {
                 left: "Você cuida da segurança dos alunos",
-                right: "O que pode machucar alguém antes do conserto",
+                right: "O que põe alguém em risco enquanto espera",
               },
               {
                 left: "Você faz a lista de compras da manutenção",
-                right: "Que peças faltam e quantas",
+                right: "O que precisa chegar antes de alguém ir até lá",
               },
               {
                 left: "Você responde às famílias que perguntam",
-                right: "O que já pode ser dito e com que palavras",
+                right: "O que já se sabe e o que ainda não tem data",
               },
             ],
             hints: [
               "Pergunte de cada papel: o que essa pessoa entrega no fim do dia?",
-              "Dois papéis se preocupam com o conserto em si, um com o risco e um com a conversa.",
+              "Dois respondem coisas parecidas sobre a visita: um organiza o caminho, o outro garante que não falte nada na chegada.",
             ],
             explain:
               "Nenhum dos quatro diz que o modelo é bom no que faz. Cada um diz o que ele entrega e para quem. Se trocar o papel não muda o que se procura no material, a frase pode sair.",
@@ -422,7 +418,7 @@ print(em_todos(exemplos))
         },
         {
           k: "texto",
-          text: "Quem usa a API não precisa pedir por favor. A saída estruturada recebe um esquema, a descrição dos campos em JSON Schema, e a resposta segue aquele esquema. Só que o esquema garante a forma. `hidraulica` no chamado da lâmpada continua sendo um JSON perfeito. Por isso o campo com o trecho de origem vale nos dois caminhos.",
+          text: "Quem usa a API não precisa pedir por favor. A saída estruturada recebe um esquema, a descrição dos campos em JSON Schema, e a resposta segue aquele esquema. Há duas exceções na documentação do Claude: quando o modelo recusa o pedido ou quando bate no limite de tokens, a resposta pode acabar antes e sair incompleta. Por isso o programa olha primeiro por que ela parou. E o esquema só garante a forma. `hidraulica` no chamado da lâmpada continua sendo um JSON perfeito. Por isso o campo com o trecho de origem vale nos dois caminhos.",
         },
         {
           k: "pense",
@@ -461,123 +457,82 @@ print(em_todos(exemplos))
     },
   ],
   challenge: {
-    id: "o-conferente",
-    kind: "codigo",
-    runtime: "python",
+    id: "o-classificador-da-oficina",
+    kind: "texto",
     level: "desafio",
-    title: "O conferente",
+    title: "O classificador da oficina",
     prompt:
-      'Escreva `conferir(resposta, chamados)`. `resposta` é o texto que voltou, com uma linha `número | categoria | trecho` por chamado. `chamados` liga o número (texto) ao chamado original. Devolva a lista de problemas como pares, na ordem das linhas. Linha sem três campos ou com número desconhecido: `("linha N", "formato")`, contando de 1, e nada mais dela é conferido. Categoria fora da lista: `(número, "categoria")`. Trecho que não está no chamado, ou vazio numa categoria que não é `outro`: `(número, "trecho")`. No fim, para cada chamado sem linha: `(número, "faltou")`. A resposta usada no `print` é uma ilustração.',
-    starter: `CATEGORIAS = ["eletrica", "hidraulica", "limpeza", "outro"]
-
-
-def conferir(resposta, chamados):
-    problemas = []
-    for n, linha in enumerate(resposta.strip().splitlines(), start=1):
-        campos = [c.strip() for c in linha.split("|")]
-        # 1. a linha tem três campos e o número existe?
-
-        # 2. a categoria é permitida?
-
-        # 3. o trecho veio mesmo do chamado?
-
-    # 4. algum chamado ficou sem linha?
-    return problemas
-
-
-chamados = {
-    "1": "A lâmpada do corredor queimou.",
-    "2": "A torneira pinga em cima da tomada.",
-    "3": "Quando começa o reforço?",
-}
-resposta = """1 | eletrica | lâmpada do corredor queimou
-2 | elétrica | cima da tomada
-3 | outro |"""
-print(conferir(resposta, chamados))
-`,
-    solution: `CATEGORIAS = ["eletrica", "hidraulica", "limpeza", "outro"]
-
-
-def conferir(resposta, chamados):
-    problemas = []
-    vistos = []
-    for n, linha in enumerate(resposta.strip().splitlines(), start=1):
-        campos = [c.strip() for c in linha.split("|")]
-        if len(campos) != 3 or campos[0] not in chamados:
-            problemas.append((f"linha {n}", "formato"))
-            continue
-        numero, categoria, trecho = campos
-        vistos.append(numero)
-        if categoria not in CATEGORIAS:
-            problemas.append((numero, "categoria"))
-        vazio_sem_motivo = trecho == "" and categoria != "outro"
-        if vazio_sem_motivo or trecho not in chamados[numero]:
-            problemas.append((numero, "trecho"))
-    for numero in chamados:
-        if numero not in vistos:
-            problemas.append((numero, "faltou"))
-    return problemas
-
-
-chamados = {
-    "1": "A lâmpada do corredor queimou.",
-    "2": "A torneira pinga em cima da tomada.",
-    "3": "Quando começa o reforço?",
-}
-resposta = """1 | eletrica | lâmpada do corredor queimou
-2 | elétrica | cima da tomada
-3 | outro |"""
-print(conferir(resposta, chamados))
-`,
-    tests: [
+      "Uma oficina de bicicletas quer separar as mensagens que recebe em quatro categorias: `conserto`, `compra`, `prazo` e `outro`. Estas chegaram hoje:\n- `O pneu furou, dá para arrumar?`\n- `Tem capacete infantil?`\n- `Que dia minha bicicleta sai?`\n- `Já está pronta? Se der, troquem o freio também.`\n- `Vocês patrocinam time de bairro?`\nEscreva o prompt inteiro, pronto para colar num assistente, com:\n1. um papel que diga a função;\n2. pelo menos três exemplos entre tags, cada um com a mensagem e a categoria, incluindo a do freio, que cabe em duas, e uma que seja `outro`;\n3. um lugar para a mensagem nova, entre tags, com `COLE AQUI` escrito dentro;\n4. a forma exata da resposta e o que fazer quando nada serve.\nFique entre 350 e 2.500 caracteres.",
+    starter:
+      "Você é o maior especialista do mundo em bicicletas. Classifique as mensagens dos clientes da oficina da melhor forma possível.",
+    rules: [
       {
-        name: "resposta correta não tem problema",
-        expr: 'conferir("1 | eletrica | lâmpada\\n2 | outro |", {"1": "A lâmpada queimou.", "2": "Que horas abre?"})',
-        expect: "[]",
+        name: "O papel diz uma função",
+        must: [
+          "(você\\s+(é|faz|trabalha|cuida|recebe|atende|classifica|separa|organiza|lê|vai|ajuda|fica|será|faz)|atue|aja como|seu (papel|trabalho)|papel\\s*:|função\\s*:)",
+          "(classific|separ|organiz|atend|triagem|encaminh|distribu|recep|caixa de mensage|mensagens)",
+        ],
+        mustNot: ["(melhor|maior|mais \\S+)( \\S+){0,2} do mundo", "(incrível|genial)"],
+        fix: "Diga o que essa pessoa faz com as mensagens, sem elogio: `Você separa as mensagens de uma oficina...`.",
       },
       {
-        name: "categoria com acento é recusada",
-        hint: "`elétrica` não está em `CATEGORIAS`.",
-        expr: 'conferir("1 | elétrica | lâmpada", {"1": "A lâmpada queimou."})',
-        expect: "[('1', 'categoria')]",
+        name: "Os exemplos estão entre tags",
+        must: ["<(exemplos?|casos?|amostras?|modelos?)\\b[^>]*>[\\s\\S]+?</\\1>"],
+        fix: "Marque onde os exemplos começam e terminam: `<exemplos>` e `</exemplos>`.",
       },
       {
-        name: "trecho que o chamado não tem é recusado",
-        hint: "`trecho in chamados[numero]` diz se o texto foi copiado de lá.",
-        expr: 'conferir("1 | eletrica | fio desencapado", {"1": "A lâmpada queimou."})',
-        expect: "[('1', 'trecho')]",
+        name: "Pelo menos três exemplos trazem a categoria",
+        must: [
+          "(?:(?:>|:|=|→|\\||-)\\s*[\"'`]?(?:conserto|compra|prazo|outro)\\b(?!\\s*(?:,|/|\\|| e | ou ))[\\s\\S]*?){3}",
+        ],
+        fix: "Ao lado de cada mensagem de exemplo, escreva a categoria certa. São no mínimo três.",
       },
       {
-        name: "trecho vazio só vale em `outro`",
-        hint: "Em Python, o texto vazio está dentro de qualquer texto. Esse caso precisa de uma conferência própria.",
-        expr: 'conferir("1 | limpeza |\\n2 | outro |", {"1": "Chão sujo.", "2": "Que horas abre?"})',
-        expect: "[('1', 'trecho')]",
+        name: "A mensagem do freio está entre os exemplos",
+        must: ["freio"],
+        fix: "Falta o caso difícil, o do freio. É nele que você ensina o que pesa mais.",
       },
       {
-        name: "frase de abertura conta como linha fora do formato",
-        hint: "Depois de anotar o formato, use `continue` para pular o resto da linha.",
-        expr: 'conferir("Aqui está a classificação:\\n1 | eletrica | lâmpada", {"1": "A lâmpada queimou."})',
-        expect: "[('linha 1', 'formato')]",
+        name: "Um exemplo em que a resposta é `outro`",
+        must: ["(>|:|=|→|\\||-)\\s*[\"'`]?outro\\b"],
+        fix: "Falta um exemplo em que nenhuma categoria serve.",
       },
       {
-        name: "número inventado e chamado esquecido aparecem os dois",
-        hint: "Guarde os números que você viu e compare com `chamados` no fim.",
-        expr: 'conferir("9 | outro |", {"1": "A lâmpada queimou.", "2": "Chão sujo."})',
-        expect: "[('linha 1', 'formato'), ('1', 'faltou'), ('2', 'faltou')]",
+        name: "A mensagem nova tem lugar marcado",
+        must: ["<([\\p{L}\\d_-]+)[^>]*>[^<]*cole aqui[^<]*</\\1>"],
+        fix: "Abra uma tag, escreva COLE AQUI e feche a mesma tag.",
       },
       {
-        name: "uma linha pode ter dois problemas",
-        expr: 'conferir("1 | jardim | grama alta", {"1": "A lâmpada queimou."})',
-        expect: "[('1', 'categoria'), ('1', 'trecho')]",
+        name: "A resposta tem uma forma só",
+        must: [
+          "(respond|devolv|respost|saída|escrev|retorn|formato)",
+          "(só|somente|apenas|exatamente|únic[ao]|uma? (das|destas|palavra|linha|categoria)|nada (mais|antes|além))",
+        ],
+        fix: "Diga exatamente o que deve voltar, por exemplo uma palavra e nada mais.",
+      },
+      {
+        name: "Diz o que fazer quando nada serve",
+        must: [
+          "^(?=[^\\n]*outro)[^\\n]*(\\bse\\b|quando|caso|nenhum|não|dúvida|demais|resto|qualquer|sobr)",
+        ],
+        fix: "Escreva a regra na mesma linha de `outro`: quando ele vale.",
+      },
+      {
+        name: "Tem tamanho de prompt",
+        minChars: 350,
+        maxChars: 2500,
+        fix: "Fique entre 350 e 2.500 caracteres.",
       },
     ],
+    model:
+      "Você faz a triagem das mensagens de uma oficina de bicicletas, para que cada uma chegue à pessoa certa.\n\nClassifique a mensagem em exatamente uma categoria: conserto, compra, prazo ou outro.\nSe a mensagem pede serviço e pergunta quando fica pronta, use conserto, porque o mecânico precisa saber antes.\nSe nenhuma servir, use outro. Não force uma categoria.\n\n<exemplos>\n  <exemplo>\n    <mensagem>O pneu furou, dá para arrumar?</mensagem>\n    <categoria>conserto</categoria>\n  </exemplo>\n  <exemplo>\n    <mensagem>Tem capacete infantil?</mensagem>\n    <categoria>compra</categoria>\n  </exemplo>\n  <exemplo>\n    <mensagem>Já está pronta? Se der, troquem o freio também.</mensagem>\n    <categoria>conserto</categoria>\n  </exemplo>\n  <exemplo>\n    <mensagem>Vocês patrocinam time de bairro?</mensagem>\n    <categoria>outro</categoria>\n  </exemplo>\n  <exemplo>\n    <mensagem>Que dia minha bicicleta sai?</mensagem>\n    <categoria>prazo</categoria>\n  </exemplo>\n</exemplos>\n\n<mensagem_nova>COLE AQUI</mensagem_nova>\n\nResponda só com a categoria, em minúsculas, sem mais nada.",
     hints: [
-      "Faça uma conferência por vez e rode. A primeira é `if len(campos) != 3 or campos[0] not in chamados:`.",
-      "Depois do formato, `numero, categoria, trecho = campos` dá nome às três partes. Guarde cada `numero` numa lista `vistos`.",
-      '`if (trecho == "" and categoria != "outro") or trecho not in chamados[numero]:` cobre os dois casos do trecho.',
+      "Comece pelos exemplos: decida você a categoria de cada mensagem, inclusive a do freio.",
+      "O esqueleto é papel, regra, `<exemplos>`, a mensagem nova entre tags e a forma da resposta.",
+      "Para a mensagem do freio, escolha `conserto` ou `prazo` e mantenha. As duas são defensáveis, e o prompt precisa de uma.",
     ],
     explain:
-      "Esse conferente não sabe se a torneira é caso de elétrica. Ele pega o resto: valor inventado, justificativa que não existe no chamado, linha que sumiu no meio de quarenta. O que passa por ele ainda precisa do seu gabarito em alguns casos, e isso é teste de prompt. No seu projeto, a linha recusada volta para o modelo com o motivo ou vai para uma pessoa.",
+      "A plataforma viu as partes. Se elas funcionam, você descobre rodando: cole o prompt num assistente e mande cinco mensagens que não estão nos exemplos, com uma que confunda. Quando uma sair errada, veja se falta exemplo parecido ou se dois exemplos se contradizem. Para uso sério, peça também o trecho que decidiu, como no contrato da escola.",
   },
   recap: [
     "De três a cinco exemplos, parecidos com o caso real e diferentes entre si, com um difícil e um em que nada se aplica.",
