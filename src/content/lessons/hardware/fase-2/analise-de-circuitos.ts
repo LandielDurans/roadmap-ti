@@ -6,7 +6,7 @@ export const lesson: Lesson = {
   topicId: "analise-de-circuitos",
   opening:
     "Uma bateria de 4,2 V alimenta dois resistores de 1 MΩ em série. No meio deles deveria haver 2,1 V. Um multímetro marca 2,00 V. Outro, mais barato, marca 1,40 V no mesmo ponto. Os dois estão calibrados e a bateria não mudou. Qual deles está certo?",
-  goal: "No fim você calcula a tensão de qualquer nó de um circuito com resistores, prevê quanto uma entrada derruba um divisor, escolhe R e C de um filtro para um conversor e confere o resultado com uma netlist no ngspice.",
+  goal: "No fim você calcula a tensão de qualquer nó de um circuito com resistores, prevê quanto uma entrada derruba um divisor, escolhe R e C de um filtro para um conversor e escreve a netlist com que o ngspice confere a sua conta.",
   chapters: [
     {
       id: "dois-pontos",
@@ -18,11 +18,11 @@ export const lesson: Lesson = {
       blocks: [
         {
           k: "texto",
-          text: "Tensão é diferença entre dois pontos. Quando alguém diz que um pino está em 3,3 V, falta metade da frase: em relação ao terra, o nó que você escolheu como zero. O multímetro só sabe subtrair, ponta vermelha menos ponta preta. Inverta as pontas e o sinal inverte, sem que nada no circuito mude.",
+          text: "Tensão é diferença entre dois pontos. Quando alguém diz que um pino está em 3,3 V, falta metade da frase: em relação ao terra, o nó que você escolheu como zero. O multímetro só subtrai, ponta vermelha menos ponta preta. Inverta as pontas e o sinal inverte.",
         },
         {
           k: "texto",
-          text: "A corrente ganha sentido do mesmo jeito: escolha uma seta e calcule. Se der negativo, ela anda ao contrário da seta. Por convenção, quando a corrente entra pelo terminal positivo de um componente, a potência `P = V × I` é positiva e ele consome energia. Um resistor sempre consome. Uma bateria consome quando está carregando e fornece quando alimenta a placa.",
+          text: "A corrente ganha sentido do mesmo jeito: escolha uma seta e calcule. Se der negativo, ela anda ao contrário da seta. Por convenção, quando a corrente entra pelo terminal positivo de um componente, a potência `P = V × I` é positiva e ele consome energia. Resistor sempre consome. Bateria consome ao carregar e fornece ao alimentar a placa.",
         },
         {
           k: "lista",
@@ -76,7 +76,7 @@ export const lesson: Lesson = {
         },
         {
           k: "texto",
-          text: "Refazer a conta para cada aparelho cansa. O teorema de Thévenin resolve de uma vez: visto por dois terminais, qualquer circuito de fontes e resistores se comporta como uma fonte só, `Vth`, em série com um resistor só, `Rth`. `Vth` é a tensão com nada ligado. `Rth` é a resistência que se vê ali com as fontes de tensão trocadas por fio. Em um divisor, é R1 em paralelo com R2.",
+          text: "O teorema de Thévenin resolve para qualquer aparelho de uma vez: visto por dois terminais, qualquer circuito de fontes e resistores se comporta como uma fonte só, `Vth`, em série com um resistor só, `Rth`. `Vth` é a tensão com nada ligado. `Rth` é a resistência que se vê ali com as fontes de tensão trocadas por fio. Em um divisor, é R1 em paralelo com R2.",
         },
         {
           k: "diagrama",
@@ -100,7 +100,7 @@ export const lesson: Lesson = {
         },
         {
           k: "texto",
-          text: "Isso vale para qualquer saída ligada em qualquer entrada. O sensor tem o seu `Rth`, chamado de impedância de saída no datasheet; o conversor tem a impedância de entrada. O erro de carga é perto de `Rth / Rentrada`: para errar menos de 1%, a entrada precisa ser umas 100 vezes maior que a saída. Se não for, ponha um buffer no meio ou baixe os resistores.",
+          text: "Vale para qualquer saída ligada em qualquer entrada. O `Rth` do sensor aparece no datasheet como impedância de saída; o conversor tem a de entrada. O erro de carga é perto de `Rth / Rentrada`: para errar menos de 1%, a entrada precisa ser umas 100 vezes maior que a saída. Se não for, ponha um buffer no meio ou baixe os resistores.",
         },
         {
           k: "exercicio",
@@ -207,7 +207,7 @@ export const lesson: Lesson = {
             title: "Uma calculadora para qualquer nó",
             level: "pratica",
             prompt:
-              "Escreva `tensao_no(ligacoes)`. Cada item é um par `(tensão, resistência)`: um resistor que liga o nó a uma tensão conhecida. O GND entra como tensão 0. Devolva a tensão do nó, em volts. Sem ligação nenhuma o nó está flutuando: devolva `None`.",
+              "Escreva `tensao_no(ligacoes)`, que devolve a tensão de um nó em volts.\n- Cada item da lista é um par `(tensão, resistência)`: um resistor, em ohms, que liga o nó a uma tensão conhecida.\n- O GND entra como tensão 0, e uma tensão pode ser negativa.\n- Lista vazia é um nó flutuando: devolva `None`.",
             starter: `def tensao_no(ligacoes):
     # Media simples das tensoes: ignora os resistores.
     return sum(v for v, r in ligacoes) / len(ligacoes)
@@ -242,6 +242,17 @@ print(tensao_no([(5, 4700), (3.3, 10000)]))
                 expr: "round(tensao_no([(4.2, 1e6), (0, 1e6), (0, 1e6)]), 3)",
                 expect: "1.4",
                 hint: "Quem liga ao GND não soma corrente, mas conta no denominador.",
+              },
+              {
+                name: "nó ligado só ao GND está em 0 V, e não flutuando",
+                expr: "tensao_no([(0, 10000)]) == 0",
+                expect: "True",
+                hint: "Soma de correntes igual a zero é uma resposta. O que decide o `None` é a lista estar vazia.",
+              },
+              {
+                name: "aceita tensão negativa",
+                expr: "round(tensao_no([(5, 10000), (-12, 20000)]), 2)",
+                expect: "-0.67",
               },
               {
                 name: "nó sem ligação devolve None",
@@ -288,7 +299,7 @@ print(np.linalg.solve(G, I).round(3))`,
           k: "aviso",
           tone: "dica",
           title: "O NumPy roda no seu computador",
-          text: "O Python desta página não traz NumPy. Instale com `pip install numpy` e rode este trecho aí. A primeira conta que vale repetir é a do seu próprio circuito, com o resultado comparado ao do multímetro.",
+          text: "O Python desta página não traz NumPy. Instale com `pip install numpy` e rode este trecho aí, primeiro com estes valores e depois com os do seu circuito.",
         },
         {
           k: "texto",
@@ -383,7 +394,7 @@ print(np.linalg.solve(G, I).round(3))`,
         },
         {
           k: "texto",
-          text: "Representar a senoide por um número complexo, com amplitude e fase, é o que se chama fasor. A vantagem é prática: Ohm, Kirchhoff, divisor e Thévenin continuam valendo, só que com complexos. O filtro RC é um divisor em que o resistor de baixo é o capacitor.",
+          text: "A senoide escrita como número complexo, com amplitude e fase, se chama fasor. Com ele, Ohm, Kirchhoff, divisor e Thévenin continuam valendo. O filtro RC é um divisor em que o resistor de baixo é o capacitor.",
         },
         {
           k: "codigo",
@@ -418,11 +429,11 @@ for f in (fc / 10, fc, fc * 10):
           question:
             "Um ruído de 200 mV em 100 kHz entra em um filtro com corte em 1 kHz. Quanto sai, sem calculadora?",
           answer:
-            "De 1 kHz a 100 kHz são duas décadas, ou seja, 40 dB, que é dividir por 100. Sobram 2 mV. Esse raciocínio resolve a maior parte das escolhas de filtro antes de qualquer conta exata.",
+            "De 1 kHz a 100 kHz são duas décadas, ou seja, 40 dB, que é dividir por 100. Sobram 2 mV.",
         },
         {
           k: "texto",
-          text: "Em potência, a defasagem cobra a conta. Valor eficaz (RMS) é o valor contínuo que esquentaria o mesmo resistor: para uma senoide, o pico dividido por 1,414. Um motor pequeno que puxa 2 A de 24 V eficazes, com 37° de atraso, tem 48 VA de potência aparente, mas só 38 W de ativa, a que faz trabalho. O resto, 29 var de reativa, vai e volta na fiação e aquece o cabo.",
+          text: "Em potência, a defasagem cobra a conta. Valor eficaz (RMS) é o valor contínuo que esquentaria o mesmo resistor: para uma senoide, o pico dividido por 1,414. Um motor pequeno que puxa 2 A de 24 V eficazes, com 37° de atraso, tem 48 VA de potência aparente e só 38 W de ativa, a que faz trabalho. A reativa, 29 var, vai e volta pelo cabo. As duas não somam direto: são os lados de um triângulo retângulo, e `38² + 29²` dá perto de `48²`.",
         },
       ],
     },
@@ -517,7 +528,61 @@ for f in (fc / 10, fc, fc * 10):
         },
         {
           k: "texto",
-          text: "O simulador responde com seis casas a qualquer pergunta, inclusive à errada. Faça a conta de guardanapo antes: ordem de grandeza da tensão e da corrente da fonte. A corrente aparece negativa quando a fonte fornece, pela convenção do primeiro capítulo.",
+          text: "O simulador responde com seis casas a qualquer pergunta, inclusive à errada. Antes de rodar, estime a tensão e a corrente da fonte. A corrente aparece negativa quando a fonte fornece, pela convenção do primeiro capítulo.",
+        },
+        {
+          k: "exercicio",
+          exercise: {
+            kind: "lacunas",
+            id: "netlist-dos-dois-pull-ups",
+            title: "Os dois pull-ups, agora em netlist",
+            level: "pratica",
+            prompt:
+              "Confira no ngspice os 4,46 V do fio `SDA`, já com um multímetro de 10 MΩ ligado nele. A fonte de 5 V e o primeiro resistor estão prontos. Escreva as linhas que faltam, na ordem dos comentários.\n- A fonte `V3`: 3,3 V entre o nó `v3` e o terra.\n- O resistor `R2`: 10 kΩ entre `v3` e `sda`.\n- O resistor `RM`, que é o multímetro: 10 MΩ entre `sda` e o terra.\n- O pedido das tensões em repouso.",
+            lang: "texto",
+            template:
+              "Dois pull-ups no mesmo SDA\nV5 v5 0 5\nR1 v5 sda 4.7k\n* a fonte V3\n{{1}}\n* o resistor R2\n{{2}}\n* o multimetro RM\n{{3}}\n* o que calcular\n{{4}}\n.end",
+            blanks: [
+              {
+                accept: ["V3 v3 0 3.3", "V3 v3 0 DC 3.3", "V3 v3 0 3.3V", "V3 v3 0 DC 3.3V"],
+                ignoreCase: true,
+              },
+              {
+                accept: [
+                  "R2 v3 sda 10k",
+                  "R2 sda v3 10k",
+                  "R2 v3 sda 10000",
+                  "R2 sda v3 10000",
+                  "R2 v3 sda 10e3",
+                  "R2 sda v3 10e3",
+                ],
+                ignoreCase: true,
+              },
+              {
+                accept: [
+                  "RM sda 0 10Meg",
+                  "RM 0 sda 10Meg",
+                  "RM sda 0 10000k",
+                  "RM 0 sda 10000k",
+                  "RM sda 0 10e6",
+                  "RM 0 sda 10e6",
+                  "RM sda 0 1e7",
+                  "RM 0 sda 1e7",
+                  "RM sda 0 10000000",
+                  "RM 0 sda 10000000",
+                ],
+                ignoreCase: true,
+              },
+              { accept: [".op"], ignoreCase: true },
+            ],
+            hints: [
+              "Cada linha é nome, primeiro nó, segundo nó e valor. O terra é o nó `0`, e o decimal se escreve com ponto.",
+              "Na fonte, o primeiro nó é o positivo: `V3 v3 0` e o valor.",
+              "Para o SPICE, `10M` são 10 mili. Mega se escreve `Meg`. A última é uma das três análises da lista acima.",
+            ],
+            explain:
+              "O ngspice responde `sda = 4.455038`: a sua conta, menos 1,4 mV do multímetro. A surpresa está em `v3#branch = 1.155038e-04`. O sinal positivo diz que a fonte de 3,3 V está recebendo 0,12 mA em vez de fornecer. Se o regulador de 3,3 V não tiver outro consumo, essa corrente empurra a linha dele para cima.",
+          },
         },
         {
           k: "exercicio",
