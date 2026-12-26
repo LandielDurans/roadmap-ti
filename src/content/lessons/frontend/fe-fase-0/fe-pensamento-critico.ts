@@ -1,91 +1,229 @@
 import type { Lesson } from "@/domain/lesson";
 
-const HOJE_CSS = `body {
-  margin: 16px;
-  font-family: sans-serif;
-  color: #1f2937;
+const BASE_CSS = `* {
+  box-sizing: border-box;
 }
-h1 {
-  font-size: 20px;
+body {
+  margin: 0;
+  padding: 1.5rem 1rem;
+  font-family: system-ui, sans-serif;
+  line-height: 1.5;
+  color: #082f49;
+  background: #e0f2fe;
 }
-.novidades {
-  min-height: 560px;
-  padding: 16px;
-  background: #dbeafe;
-}
-.novidades h2 {
-  font-size: 32px;
-}
-.hoje {
-  font-size: 14px;
+main {
+  max-width: 32rem;
+  margin: 0 auto;
 }
 `;
 
-const CARTAO_CSS = `body {
-  margin: 16px;
-  font-family: sans-serif;
+const HOJE_CSS = `:root {
+  --letra-do-aviso: 14px;
+  --letra-das-novidades: 32px;
 }
-.turma {
-  width: 260px;
-  padding: 16px;
-  border: 1px solid #94a3b8;
+${BASE_CSS}h1 {
+  margin: 0 0 1rem;
+  font-size: 18px;
+}
+.hoje {
+  margin: 0 0 1rem;
+  padding: 1.25rem;
+  border-radius: 20px;
+  font-size: var(--letra-do-aviso);
+  font-weight: 700;
+  line-height: 1.1;
+  color: #ffffff;
+  background: #9f1239;
+}
+.novidades {
+  margin: 0 0 1rem;
+  padding: 1.25rem;
+  border-radius: 20px;
+  background: #ffffff;
+}
+.novidades h2 {
+  margin: 0 0 0.75rem;
+  font-size: var(--letra-das-novidades);
+  line-height: 1.1;
+}
+.fotos {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 85%;
+  gap: 0.75rem;
+  overflow-x: auto;
+}
+.foto {
+  margin: 0;
+}
+.foto svg {
+  display: block;
+  width: 100%;
+  border-radius: 14px;
+}
+`;
+const NOVIDADES = `
+  <section class="novidades">
+    <h2>Novidades</h2>
+    <div class="fotos">
+      <figure class="foto">
+        <svg viewBox="0 0 240 150" aria-hidden="true">
+          <path fill="#7dd3fc" d="M0 0h240v150H0z"/>
+          <circle cx="120" cy="80" r="42" fill="#fcd9b6"/>
+          <path fill="#f97316" d="M76 74a44 44 0 0 1 88 0q-44-14-88 0z"/>
+          <path stroke="#082f49" stroke-width="5" d="M78 84h84"/>
+          <path fill="#082f49" d="M92 77h24v15H92zM124 77h24v15h-24z"/>
+          <path fill="#0369a1" d="M0 112q30-14 60 0t60 0 60 0 60 0v38H0z"/>
+        </svg>
+        <figcaption>Toucas novas na recepção</figcaption>
+      </figure>
+      <figure class="foto">
+        <svg viewBox="0 0 240 150" aria-hidden="true">
+          <path fill="#0ea5e9" d="M0 0h240v150H0z"/>
+          <path stroke="#fff" stroke-width="5" stroke-dasharray="14 10" d="M0 50h240M0 100h240"/>
+          <circle cx="60" cy="25" r="10" fill="#fde047"/>
+          <circle cx="150" cy="75" r="10" fill="#f97316"/>
+          <circle cx="100" cy="125" r="10" fill="#9f1239"/>
+        </svg>
+        <figcaption>Fotos do festival de março</figcaption>
+      </figure>
+    </div>
+  </section>
+`;
+const HOJE = `
+  <p class="hoje">Hoje não tem aula: temporal</p>
+`;
+
+const CARTAO_HTML = `<article class="turma">
+  <h2 class="professor">Ana Lima</h2>
+  <p class="rotulo">Vagas</p>
+  <p class="vagas">4</p>
+  <p class="aviso">Trazer touca.</p>
+</article>
+`;
+const CARTAO_CSS = `${BASE_CSS}.turma {
+  width: 280px;
+  margin: 0 auto;
+  padding: 1.25rem;
+  border-radius: 20px;
+  background: #ffffff;
 }
 .professor {
-  margin: 0;
+  margin: 0 0 0.75rem;
   overflow: hidden;
-  font-size: 18px;
-  font-weight: bold;
+  font-size: 20px;
+  line-height: 1.3;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+.rotulo {
+  margin: 0;
+  font-size: 14px;
 }
 .vagas {
   width: 24px;
   height: 24px;
-  margin: 8px 0;
+  margin: 0 0 0.75rem;
   font-size: 18px;
+  font-weight: 700;
   line-height: 24px;
   text-align: center;
-  background: #bae6fd;
+  background: #7dd3fc;
 }
 .aviso {
-  height: 40px;
+  height: 48px;
   margin: 0;
   overflow: hidden;
-  font-size: 16px;
-  line-height: 20px;
+  line-height: 24px;
 }
 `;
 
-const ESCOLA_CSS = `body {
-  margin: 16px;
-  font-family: sans-serif;
-  color: #1f2937;
-  background: #ffffff;
+const ESCOLA_HTML = `<main>
+  <h1>Escola Golfinho</h1>
+
+  <div class="hoje">
+    <p class="aviso">Hoje não tem aula: temporal</p>
+    <p class="atualizado"></p>
+  </div>
+
+  <h2>Turmas de amanhã</h2>
+  <ul class="turmas">
+    <li class="turma">
+      <strong class="professor">Maria Aparecida do Nascimento Cavalcanti</strong>
+      <span>7h</span>
+      <span class="estado livre"></span>
+    </li>
+    <li class="turma">
+      <strong class="professor">Maria Aparecida do Nascimento Figueiredo</strong>
+      <span>8h</span>
+      <span class="estado lotada"></span>
+    </li>
+  </ul>
+
+  <section class="reposicoes">
+    <h2>Suas reposições</h2>
+    <p class="lista"></p>
+  </section>
+</main>
+`;
+const ESCOLA_CSS = `:root {
+  --cor-do-aviso: #cbd5e1;
+}
+${BASE_CSS}h1 {
+  margin: 0 0 1rem;
+  font-size: 18px;
+}
+h2 {
+  margin: 1.75rem 0 0.75rem;
+  font-size: 20px;
+  line-height: 1.2;
 }
 .hoje {
-  font-size: 28px;
-  color: #cbd5e1;
+  padding: 1.25rem;
+  border-radius: 20px;
+  background: #ffffff;
+}
+.aviso {
+  margin: 0;
+  font-size: 34px;
+  font-weight: 700;
+  line-height: 1.1;
+  color: var(--cor-do-aviso);
+}
+.atualizado {
+  margin: 0.5rem 0 0;
+  font-size: 15px;
 }
 .turmas {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.5rem;
+  margin: 0;
   padding: 0;
   list-style: none;
 }
 .turma {
   display: flex;
-  gap: 12px;
+  gap: 0.75rem;
   align-items: center;
-  padding: 12px 0;
+  padding: 0.75rem 1rem;
+  border-radius: 16px;
+  background: #ffffff;
 }
 .professor {
-  width: 150px;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  flex: 1;
+  line-height: 1.25;
+  overflow: hidden; /* esconde o que passa */
+  text-overflow: ellipsis; /* põe reticências no corte */
+  white-space: nowrap; /* proíbe quebrar a linha */
 }
 .estado {
-  width: 12px;
-  height: 12px;
-  border-radius: 6px;
+  width: 16px;
+  height: 16px;
+  /* padding: 0.2rem 0.75rem; */
+  border-radius: 999px;
+  font-size: 15px;
+  font-weight: 700;
 }
 .livre {
   background: #86efac;
@@ -93,13 +231,20 @@ const ESCOLA_CSS = `body {
 .lotada {
   background: #fca5a5;
 }
+.lista {
+  min-height: 3.5rem;
+  margin: 0;
+  padding: 1rem;
+  border-radius: 16px;
+  background: #ffffff;
+}
 `;
 
 export const lesson: Lesson = {
   topicId: "fe-pensamento-critico",
   opening:
     'A diretora da escola de natação pede: "põe um carrossel com as novidades, o site está parado". Você entrega em uma tarde, com transição suave, e ela adora. Na primeira manhã de temporal o telefone da recepção toca trinta vezes, sempre com a mesma pergunta: "tem aula hoje?". O código estava certo. O que ninguém perguntou?',
-  goal: "No fim você transforma um pedido em problema, inventa o caso que derruba uma tela pronta e conserta essa tela sabendo dizer o que sustenta cada decisão.",
+  goal: "No fim você transforma um pedido em problema, inventa o caso que derruba uma tela pronta, conserta essa tela e registra uma decisão dizendo o que a sustenta.",
   chapters: [
     {
       id: "o-pedido-ja-veio-com-a-resposta",
@@ -134,6 +279,50 @@ export const lesson: Lesson = {
           text: "Leia os cinco campos como uma frase. Se ela não fecha, volte a quem pediu: preencher o campo vazio por conta própria só troca o palpite da diretora pelo seu. O último campo é o que mais falta. Sem um sinal combinado antes, qualquer resultado pode ser chamado de sucesso.",
         },
         {
+          k: "exercicio",
+          exercise: {
+            kind: "texto",
+            id: "quero-um-aplicativo",
+            title: "Quero um aplicativo",
+            level: "pratica",
+            prompt:
+              'O dono de uma oficina de bicicletas pede: "quero um aplicativo". Você pergunta o que aconteceu, e ele conta:\n- "Ontem atendi 22 ligações, todas querendo saber se a bicicleta ficou pronta."\n- "Quem deixa aqui na segunda precisa dela na terça cedo, para ir trabalhar."\n- "Quando fica pronta eu anoto no caderno. Cada ligação me faz largar o conserto."\nEscreva o problema em cinco linhas, começando cada uma por `Quem:`, `Situação:`, `Quer:`, `Atrapalha:` e `Sinal:`. Na última entram dois números: quanto é hoje e quanto você espera. A palavra aplicativo não pode aparecer: ela é a solução, e o problema precisa fechar sem ela.',
+            starter: "Quem: quem quer um aplicativo\nSituação:\nQuer:\nAtrapalha:\nSinal:",
+            rules: [
+              {
+                name: "Quem, Situação, Quer e Atrapalha estão preenchidos",
+                must: [
+                  "^[\\W\\d]{0,8}quem[\\s*]*:.*\\p{L}.{9,}",
+                  "^[\\W\\d]{0,8}situa[çc][ãa]o[\\s*]*:.*\\p{L}.{9,}",
+                  "^[\\W\\d]{0,8}quer[\\s*]*:.*\\p{L}.{9,}",
+                  "^[\\W\\d]{0,8}atrapalha[\\s*]*:.*\\p{L}.{9,}",
+                ],
+                fix: "Cada campo começa a linha com o próprio nome e dois-pontos, e pede mais que uma palavra. A resposta está na fala do dono.",
+              },
+              {
+                name: "Sinal: compara o número de hoje com o esperado",
+                must: [
+                  "^[\\W\\d]{0,8}sinal[\\s*]*:.*(\\d|vinte|zero|nenhum|metade).*[^\\d\\n](\\d|vinte|zero|nenhum|metade|um|dois|duas|tr[êe]s|quatro|cinco|seis|sete|oito|nove|dez)",
+                ],
+                fix: "O dono já deu o número de hoje. Escreva também para quanto ele deve cair.",
+              },
+              {
+                name: "O aplicativo ficou de fora",
+                mustNot: ["(?<!\\p{L})(aplicativos?|apps?)(?!\\p{L})"],
+                fix: "Troque a palavra pelo que a pessoa consegue fazer com ele. Isso é o problema; o aplicativo é um dos jeitos de resolver.",
+              },
+            ],
+            model:
+              "Quem: quem deixou a bicicleta no conserto e depende dela para trabalhar\nSituação: na manhã seguinte, antes de sair de casa\nQuer: saber se a bicicleta já ficou pronta\nAtrapalha: a resposta só existe no caderno da oficina, e perguntar interrompe o conserto\nSinal: as 22 ligações por dia caem para 5 em um mês",
+            hints: [
+              "Quem tem o problema: o dono ou quem liga? Escolha um e escreva os cinco campos do ponto de vista dele.",
+              "Para o sinal, pegue o número que o dono já contou e diga quanto seria uma melhora de verdade.",
+            ],
+            explain:
+              "Leia as cinco linhas em sequência, como uma frase. Se ela fecha, o aplicativo ganhou concorrentes: uma mensagem quando a bicicleta fica pronta, uma foto do caderno no fim do dia. A plataforma confere só a forma. A prova de verdade é ler o texto para quem pediu e ouvir se ele diz que é isso mesmo.",
+          },
+        },
+        {
           k: "texto",
           text: "Com o problema na mão, faça mais um teste no pedido: vire-o do avesso. Escreva o pedido oposto e defenda-o por cinco minutos, a sério, como se a ideia fosse sua. Depois jogue a defesa fora e guarde o que ela revelou.",
         },
@@ -155,6 +344,25 @@ export const lesson: Lesson = {
           text: "Cinco minutos renderam duas descobertas. Naquela página, só uma informação muda todo dia. E alguém precisa mudar essa informação antes das sete da manhã. Quem? Isso não estava no pedido, e derruba a tela mais bonita que você fizer.",
         },
         {
+          k: "texto",
+          text: 'Nos exercícios com tela, o HTML e o CSS já vêm prontos. No HTML, `<p class="hoje">` abre um parágrafo e dá um nome a ele. No CSS, o trecho que começa com `.hoje` guarda as regras desse bloco. Você vai mover um bloco, trocar um valor ou apagar uma linha. A aula de CSS vem depois, e estas bastam por enquanto:',
+        },
+        {
+          k: "tabela",
+          caption: "O CSS que aparece nesta aula",
+          head: ["Linha", "O que faz"],
+          rows: [
+            [
+              "`--letra-do-aviso: 14px`",
+              "Guarda um valor com nome. Troque o número e a tela acompanha",
+            ],
+            ["`color` e `background`", "Cor da letra e cor do fundo"],
+            ["`width` e `height`", "Largura e altura travadas, caiba o texto ou não"],
+            ["`padding`", "Espaço entre a borda e o texto. A caixa cresce com ele"],
+            ["`/* … */`", "Comentário: o navegador ignora o que está dentro"],
+          ],
+        },
+        {
           k: "exercicio",
           exercise: {
             kind: "web",
@@ -162,40 +370,18 @@ export const lesson: Lesson = {
             title: "A resposta antes das novidades",
             level: "aquecimento",
             prompt:
-              "Esta é a página com o pedido cumprido. Faça a tela responder ao problema: o parágrafo `.hoje` vem antes das novidades no HTML, é o maior texto da página e aparece inteiro no alto de um celular de 360 pixels. As novidades continuam na página, mais abaixo.",
+              "Esta é a página com o pedido cumprido. Faça a tela responder ao problema:\n- No HTML, o parágrafo `.hoje` vem antes da seção de novidades.\n- O aviso é o maior texto da página, maior que qualquer título.\n- Num celular de 360 pixels de largura ele aparece inteiro e legível nos primeiros 400 pixels de altura.\n- As novidades continuam na página, mais abaixo.\nOs dois tamanhos de letra estão no começo do CSS.",
             editable: ["html", "css"],
             starter: {
-              html: `<main>
-  <h1>Escola Golfinho</h1>
-
-  <section class="novidades">
-    <h2>Novidades</h2>
-    <p>Toucas novas na recepção</p>
-    <p>Fotos do festival de março</p>
-  </section>
-
-  <p class="hoje">Hoje não tem aula: temporal</p>
-</main>
-`,
+              html: `<main>\n  <h1>Escola Golfinho</h1>\n${NOVIDADES}\n${HOJE}</main>\n`,
               css: HOJE_CSS,
               js: "",
             },
             solution: {
-              html: `<main>
-  <h1>Escola Golfinho</h1>
-
-  <p class="hoje">Hoje não tem aula: temporal</p>
-
-  <section class="novidades">
-    <h2>Novidades</h2>
-    <p>Toucas novas na recepção</p>
-    <p>Fotos do festival de março</p>
-  </section>
-</main>
-`,
-              css: HOJE_CSS.replace("font-size: 32px", "font-size: 22px").replace(
-                "font-size: 14px",
-                "font-size: 34px",
+              html: `<main>\n  <h1>Escola Golfinho</h1>\n${HOJE}\n${NOVIDADES}</main>\n`,
+              css: HOJE_CSS.replace("--letra-do-aviso: 14px", "--letra-do-aviso: 36px").replace(
+                "--letra-das-novidades: 32px",
+                "--letra-das-novidades: 20px",
               ),
               js: "",
             },
@@ -208,26 +394,27 @@ export const lesson: Lesson = {
               },
               {
                 name: "o aviso é o maior texto da página",
-                hint: "Compare o `font-size` do aviso com o de `.novidades h2`.",
+                hint: "Compare `--letra-do-aviso` com `--letra-das-novidades`.",
                 check:
-                  "const t = (e) => parseFloat(css(e, 'font-size')); return $$('h1, h2, section p').every((e) => t(e) < t('.hoje'))",
+                  "const t = (e) => parseFloat(css(e, 'font-size')); return $$('main *').every((e) => $('.hoje').contains(e) || textOf(e) === '' || t(e) < t('.hoje'))",
               },
               {
-                name: "em 360 pixels o aviso cabe no alto da tela, sem rolagem para o lado",
-                hint: "Ou ainda há algo alto em cima dele, ou a letra ficou grande demais para a largura.",
+                name: "em 360 pixels o aviso aparece inteiro e legível no alto da tela",
+                hint: "Ou ainda há algo alto em cima dele, ou a letra ficou grande demais para a largura, ou a cor sumiu no fundo.",
                 check:
-                  "await width(360); return box('.hoje').bottom <= 420 && document.documentElement.scrollWidth <= innerWidth",
+                  "await width(360); return /n[ãa]o tem aula/i.test(textOf('.hoje')) && contrast('.hoje') >= 4.5 && box('.hoje').bottom <= 400 && document.documentElement.scrollWidth <= innerWidth",
               },
               {
                 name: "as novidades continuam na página",
+                hint: "A seção `.novidades` precisa continuar inteira, com as duas fotos e as legendas.",
                 check:
-                  "const t = $('.novidades').innerText; return t.includes('Toucas novas') && t.includes('festival') && box('.novidades').height > 0",
+                  "const t = textOf('.novidades'); return /toucas novas/i.test(t) && /festival de março/i.test(t) && contrast('.novidades') >= 4.5",
               },
             ],
             hints: [
-              "São duas mudanças: a ordem dos blocos no HTML e os tamanhos no CSS.",
-              "O título das novidades tem 32 pixels. Diminua esse e aumente o do `.hoje`.",
-              "Mova o parágrafo para baixo do `<h1>` e use, por exemplo, `font-size: 34px` no `.hoje`.",
+              "São duas mudanças: a ordem dos blocos no HTML e os dois tamanhos no começo do CSS.",
+              "O título das novidades tem 32 pixels e o aviso tem 14. Inverta a relação.",
+              "Mova o parágrafo para baixo do `<h1>` e use, por exemplo, 36 pixels no aviso e 20 nas novidades.",
             ],
             explain:
               "Ninguém precisou brigar contra as novidades. Quando o problema está escrito, a ordem da tela vira consequência: a pergunta que a pessoa trouxe vem primeiro. A ordem no HTML também conta, porque é nela que um leitor de tela lê a página em voz alta.",
@@ -351,38 +538,30 @@ export const lesson: Lesson = {
             title: "Quebre este cartão",
             level: "pratica",
             prompt:
-              "Desta vez a sua tarefa é estragar. O cartão da turma parece pronto, e o CSS está travado. Mude só os três textos do HTML, com dados que poderiam existir numa escola de verdade, até que o nome seja cortado, as vagas saiam do quadrado azul e o fim do aviso desapareça.",
+              "Desta vez a sua tarefa é estragar. O cartão da turma parece pronto, e o CSS está travado. Mude só os três textos do HTML até que:\n- o nome seja cortado;\n- as vagas saiam do quadrado azul;\n- o fim do aviso desapareça.\nSó valem dados que poderiam existir numa escola de verdade. Letra triplicada, palavra repetida em sequência e palavra com mais de 20 letras não convencem ninguém, e a verificação recusa.",
             editable: ["html"],
-            starter: {
-              html: `<article class="turma">
-  <h2 class="professor">Ana Lima</h2>
-  <p class="vagas">4</p>
-  <p class="aviso">Trazer touca.</p>
-</article>
-`,
-              css: CARTAO_CSS,
-              js: "",
-            },
+            starter: { html: CARTAO_HTML, css: CARTAO_CSS, js: "" },
             solution: {
-              html: `<article class="turma">
-  <h2 class="professor">Maria Aparecida do Nascimento Cavalcanti</h2>
-  <p class="vagas">120</p>
-  <p class="aviso">Trazer touca, chinelo e a autorização assinada. Quem chegar depois das oito espera a próxima turma.</p>
-</article>
-`,
+              html: CARTAO_HTML.replace("Ana Lima", "Maria Aparecida do Nascimento Cavalcanti")
+                .replace(">4<", ">120<")
+                .replace(
+                  "Trazer touca.",
+                  "Trazer touca, chinelo e a autorização assinada. Quem chegar depois das oito espera a próxima turma.",
+                ),
               css: CARTAO_CSS,
               js: "",
             },
             tests: [
               {
                 name: "parte do nome some",
-                hint: "O nome ainda cabe em 260 pixels. Que combinação de nome e sobrenomes não caberia?",
-                check: "const e = $('.professor'); return e.scrollWidth > e.clientWidth",
+                hint: "O nome ainda cabe na largura do cartão. Que combinação de nome e sobrenomes não caberia?",
+                check: "const e = $('.professor'); return e.scrollWidth > e.clientWidth + 1",
               },
               {
                 name: "as vagas saem do quadrado",
                 hint: "O desenho contou com um ou dois algarismos. O que mais pode aparecer ali?",
-                check: "const e = $('.vagas'); return e.scrollWidth > e.clientWidth",
+                check:
+                  "const e = $('.vagas'); const r = document.createRange(); r.selectNodeContents(e); const t = r.getBoundingClientRect(), c = box(e); return textOf(e) !== '' && (t.right > c.right + 1 || t.bottom > c.bottom + 4)",
               },
               {
                 name: "o fim do aviso fica escondido",
@@ -391,18 +570,18 @@ export const lesson: Lesson = {
               },
               {
                 name: "os três textos poderiam ser reais",
-                hint: "Letra repetida e palavra gigante não valem: um caso impossível não convence ninguém.",
+                hint: "Procure letra triplicada, palavra repetida em sequência ou palavra com mais de 20 letras.",
                 check:
-                  "const [n, v, a] = ['.professor', '.vagas', '.aviso'].map((s) => $(s).textContent.trim().replace(/\\s+/g, ' ')); const ok = (t) => !/(.)\\1\\1\\1/.test(t) && t.split(/\\s+/).every((p) => p.length <= 18); return ok(n) && ok(v) && ok(a) && n.split(/\\s+/).length >= 3 && /^(\\d{1,4}|[\\p{L} ]+)$/u.test(v) && a.split(/\\s+/).length >= 6",
+                  "return ['.professor', '.vagas', '.aviso'].every((s) => { const t = textOf(s).toLowerCase(); const p = t.split(/[^\\p{L}\\d]+/u).filter(Boolean); return p.length > 0 && !/([a-hj-zà-ú])\\1\\1/.test(t) && p.every((x, i) => x.length <= 20 && x !== p[i - 1]); })",
               },
             ],
             hints: [
               "Leia o CSS como uma lista de premissas: o que ele supõe sobre cada texto?",
-              "O nome não pode quebrar a linha, o quadrado tem 24 pixels e o aviso tem 40 de altura.",
+              "O nome não pode quebrar a linha, o quadrado tem 24 pixels e o aviso tem 48 de altura, duas linhas.",
               "Um nome com três sobrenomes, um número de três algarismos e um aviso de duas frases resolvem.",
             ],
             explain:
-              "Em dois minutos você derrubou três premissas que o desenho escondia, sem opinar sobre o visual. Leve o contraexemplo para a conversa em vez da crítica: mostrar o cartão com a Maria Aparecida cortada dispensa discussão. No desafio final o conserto é seu.",
+              "Em dois minutos você derrubou três premissas que o desenho escondia, sem opinar sobre o visual. Leve o contraexemplo para a conversa em vez da crítica: mostrar o cartão com a Maria Aparecida cortada dispensa discussão. No próximo exercício o conserto é seu.",
           },
         },
         {
@@ -422,6 +601,84 @@ export const lesson: Lesson = {
         {
           k: "texto",
           text: 'Dar o fracasso como certo muda o que as pessoas contam. "Pode dar errado?" deixa quem responde com cara de pessimista. "Deu errado, por quê?" pede só uma explicação. Na escola, a recepcionista escreveu: "o aviso dizia aula normal, mas era o de ontem". Ninguém da equipe técnica tinha pensado nisso, e o aviso passou a mostrar a hora em que foi atualizado.',
+        },
+        {
+          k: "exercicio",
+          exercise: {
+            kind: "web",
+            id: "passe-no-pre-mortem",
+            title: "Passe no pré-mortem",
+            level: "pratica",
+            prompt:
+              "A equipe imaginou que a página da escola fracassou e escreveu cinco causas. Conserte o HTML e o CSS para que nenhuma aconteça:\n1. No sol, ninguém leu o aviso. Ele precisa de contraste de 4,5 ou mais, o mínimo da WCAG para texto comum.\n2. O aviso era o de ontem. Em `.atualizado`, escreva a hora com a palavra Atualizado, em letra menor que a do aviso.\n3. Duas professoras Maria Aparecida pareceram a mesma, porque o sobrenome sumiu. Em 320 pixels de largura os nomes aparecem inteiros.\n4. Quem não distingue verde de vermelho foi até lá, e a turma estava lotada. Cada `.estado` diz com palavras se há lugar, dentro da etiqueta e em letra de 14 pixels ou mais.\n5. A lista vazia pareceu defeito. Em `.lista`, uma frase conta que não há reposição marcada e outra diz o que fazer.\nTudo o que você escrever segue a mesma regra de contraste.",
+            editable: ["html", "css"],
+            starter: { html: ESCOLA_HTML, css: ESCOLA_CSS, js: "" },
+            solution: {
+              html: ESCOLA_HTML.replace(
+                '<p class="atualizado"></p>',
+                '<p class="atualizado">Atualizado às 6h40</p>',
+              )
+                .replace(
+                  '<span class="estado livre"></span>',
+                  '<span class="estado livre">Tem vaga</span>',
+                )
+                .replace(
+                  '<span class="estado lotada"></span>',
+                  '<span class="estado lotada">Lotada</span>',
+                )
+                .replace(
+                  '<p class="lista"></p>',
+                  '<p class="lista">Nenhuma reposição marcada. Quando você faltar, combine um novo dia na recepção.</p>',
+                ),
+              css: ESCOLA_CSS.replace("--cor-do-aviso: #cbd5e1", "--cor-do-aviso: #9f1239")
+                .replace(
+                  "  overflow: hidden; /* esconde o que passa */\n  text-overflow: ellipsis; /* põe reticências no corte */\n  white-space: nowrap; /* proíbe quebrar a linha */\n",
+                  "",
+                )
+                .replace("  width: 16px;\n  height: 16px;\n", "")
+                .replace("  /* padding: 0.2rem 0.75rem; */\n", "  padding: 0.2rem 0.75rem;\n"),
+              js: "",
+            },
+            tests: [
+              {
+                name: "causa 1: o aviso do dia tem contraste de 4,5 ou mais",
+                hint: "Troque o valor de `--cor-do-aviso` por uma cor escura. O fundo do aviso é branco.",
+                check:
+                  "return /n[ãa]o tem aula/i.test(textOf('.aviso')) && contrast('.aviso') >= 4.5",
+              },
+              {
+                name: "causa 2: a hora da atualização aparece, em letra menor que a do aviso",
+                hint: "Escreva dentro do parágrafo `.atualizado`, por exemplo no formato Atualizado às 6h40.",
+                check:
+                  "const a = $$('.hoje *').filter((e) => /atualiza/i.test(textOf(e)) && /\\d{1,2}\\s*(h|:|hora)/i.test(textOf(e))).at(-1); const t = (e) => parseFloat(css(e, 'font-size')); return Boolean(a) && contrast(a) >= 4.5 && t(a) < t('.aviso')",
+              },
+              {
+                name: "causa 3: em 320 pixels os dois nomes aparecem inteiros, dentro da tela",
+                hint: "Três linhas do `.professor` trabalham juntas para cortar o texto. O comentário ao lado diz o que cada uma faz.",
+                check:
+                  "await width(320); const nomes = $$('.professor'); return nomes.length === 2 && nomes.every((e) => /Maria Aparecida do Nascimento (Cavalcanti|Figueiredo)/i.test(textOf(e)) && contrast(e) >= 4.5 && e.scrollWidth <= e.clientWidth + 1 && e.scrollHeight <= e.clientHeight + 2 && box(e).right <= innerWidth)",
+              },
+              {
+                name: "causa 4: cada turma diz com palavras se há lugar, dentro da etiqueta",
+                hint: "Depois de escrever a palavra, veja se ela cabe na bolinha de 16 pixels. O CSS tem uma linha pronta para isso, dentro de um comentário.",
+                check:
+                  "const ok = (e) => { const r = document.createRange(); r.selectNodeContents(e); const t = r.getBoundingClientRect(), c = box(e); return textOf(e).length >= 3 && contrast(e) >= 4.5 && parseFloat(css(e, 'font-size')) >= 14 && t.right <= c.right + 1 && t.left >= c.left - 1 && t.bottom <= c.bottom + 2; }; const [l, c] = [$('.livre'), $('.lotada')]; return ok(l) && ok(c) && textOf(l).toLowerCase() !== textOf(c).toLowerCase() && !/lotad|chei[ao]|esgotad|sem vaga/i.test(textOf(l))",
+              },
+              {
+                name: "causa 5: a lista vazia conta que não há nada e o que fazer",
+                hint: "São duas frases, separadas por ponto: o que está acontecendo e o próximo passo.",
+                check:
+                  "const s = $('.reposicoes'); const f = s.innerText.replace(s.querySelector('h2')?.innerText ?? '', '').split(/[.!?;\\n]+/).filter((x) => x.trim().split(/\\s+/).length >= 2); return f.length >= 2 && $$('.reposicoes *').every((e) => textOf(e) === '' || contrast(e) >= 4.5)",
+              },
+            ],
+            hints: [
+              "Trate uma causa por vez e rode a verificação depois de cada uma. As causas 2 e 5 são só texto.",
+              "Na causa 3, apague do `.professor` as três linhas comentadas. O nome passa a quebrar em mais de uma linha.",
+              "Na causa 4 há duas mudanças: a palavra no HTML e, no CSS, apagar `width` e `height` do `.estado` e tirar o `padding` de dentro do comentário.",
+            ],
+            explain:
+              "Cada teste nasceu de um fracasso imaginado, e nenhum depende de alguém achar a página bonita. A hora ficou menor que o aviso de propósito: ela responde a uma dúvida que só aparece depois da primeira. Falta uma parte que só você faz: mostre a página a alguém que nunca a viu e pergunte apenas se amanhã tem aula com a Maria Aparecida.",
+          },
         },
       ],
     },
@@ -458,48 +715,30 @@ export const lesson: Lesson = {
             title: "Reescreva a crítica",
             level: "pratica",
             prompt:
-              "Um colega olhou a tela de matrícula da escola e escreveu só isto: ficou confusa. A tela tem 18 campos, todos com o mesmo destaque, e os 5 obrigatórios estão misturados aos outros. Quem se matricula costuma estar em pé, no balcão, com o celular na mão. Reescreva a crítica nas quatro partes, uma linha para cada.",
+              "Um colega olhou a tela de matrícula da escola e escreveu só isto: ficou confusa. A tela tem 18 campos, todos com o mesmo destaque, e os 5 obrigatórios estão misturados aos outros. Quem se matricula costuma estar em pé, no balcão, com o celular na mão. Reescreva a crítica em quatro linhas:\n- `Na tela:` só o que qualquer um veria, com os dois números.\n- `Efeito:` o que acontece com quem está fazendo a matrícula.\n- `Critério:` a regra ou o objetivo que sustenta a crítica.\n- `Teste:` o que fazer para descobrir se você está certo, e o que observar.",
             starter: "Na tela: ficou confusa\nEfeito:\nCritério:\nTeste:",
             rules: [
               {
-                name: "Mostra algo que dá para contar ou medir",
-                must: ["\\d"],
-                fix: "Use um número da própria tela: quantos campos, quantos obrigatórios.",
-              },
-              {
-                name: "Diz quem sente o efeito e em que tarefa",
+                name: "Na tela: traz os dois números",
                 must: [
-                  "(quem|pessoa|m[ãa]e|pai|respons[áa]ve|alun|fam[íi]lia)",
-                  "(matr[íi]cul|preench|inscr|envi|digit|respond)",
+                  "^[\\W\\d]{0,8}na tela[\\s*]*:(?=.*(18|dezoito)).*(\\b5\\b|cinco|\\b13\\b|treze)",
                 ],
-                fix: "Falta a pessoa ou a tarefa. Quem está preenchendo, e onde?",
+                fix: "Descreva a tela com os números do enunciado: quantos campos são e quantos são obrigatórios.",
               },
               {
-                name: "Apresenta um critério",
-                must: [
-                  "crit[ée]rio:\\s*\\S+.{15,}|(heur[íi]stica|WCAG|princ[íi]pio|deveria|precisa|deve )",
-                ],
-                fix: "Em que regra ou objetivo a crítica se apoia? Escreva depois de Critério.",
+                name: "Efeito: conta o que acontece com a pessoa",
+                must: ["^[\\W\\d]{0,8}efeito[\\s*]*:.*\\p{L}.{35,}"],
+                fix: "Uma ou duas palavras não bastam. Quem está preenchendo, onde, e o que perde por causa disso?",
               },
               {
-                name: "Termina com um teste que alguém pode fazer",
-                must: [
-                  "(pe[çc]a|pedir|observ|cronometr|cont(e|ar)|me[çd]a|medir|compar|mostr(e|ar)|teste:\\s*\\S+.{15,})",
-                ],
-                fix: "Descreva uma ação: pedir a alguém, observar, contar, comparar.",
+                name: "Critério: diz em que a crítica se apoia",
+                must: ["^[\\W\\d]{0,8}crit[ée]rio[\\s*]*:.*\\p{L}.{18,}"],
+                fix: "Escreva a regra ou o objetivo inteiro. Se ajudar, complete a frase: esta tela deveria…",
               },
               {
-                name: "Não usa adjetivo no lugar da observação",
-                mustNot: [
-                  "(confus|polu[íi]d|fei[oa]|bonit|moderno|estranh|p[ée]ssim|horr[íi]ve|carregad)",
-                ],
-                fix: "Troque o adjetivo pela observação que levou você a ele.",
-              },
-              {
-                name: "Cabe num comentário",
-                minChars: 160,
-                maxChars: 800,
-                fix: "Entre 160 e 800 caracteres: as quatro partes, uma linha para cada.",
+                name: "Teste: descreve algo que dá para fazer",
+                must: ["^[\\W\\d]{0,8}teste[\\s*]*:.*\\p{L}.{25,}"],
+                fix: "Diga com quem, fazendo o quê, e o que você vai observar.",
               },
             ],
             model:
@@ -509,21 +748,21 @@ export const lesson: Lesson = {
               "Para o critério, complete a frase: a tela deveria…",
             ],
             explain:
-              "A plataforma confere só a forma; quem julga a força do argumento é você. Releia e pergunte: o autor da tela saberia o que mudar amanhã cedo? Se a resposta depende de adivinhar o que você quis dizer, falta observação na primeira linha.",
+              "A plataforma confere só a forma; quem julga a força do argumento é você. Releia e pergunte: o autor da tela saberia o que mudar amanhã cedo? Se a resposta depende de adivinhar o que você quis dizer, falta observação na primeira linha. E procure adjetivos: cada um costuma esconder algo que você viu e não contou.",
           },
         },
         {
           k: "texto",
-          text: 'A mesma desconfiança vale para a boa notícia. A faixa com o aviso entrou no ar e, no mês seguinte, as ligações caíram de trinta para quatro. "A faixa funcionou" é uma inferência com concorrentes. Antes de comemorar, escreva outras duas explicações e, ao lado de cada uma, o que deveria aparecer se a verdadeira fosse ela.',
+          text: 'A mesma desconfiança vale para a boa notícia. Pule para o mês seguinte: a escola passou a avisar às 6h30, e as ligações caíram de trinta para quatro. "O aviso funcionou" é uma inferência com concorrentes. Antes de comemorar, escreva outras duas explicações e, ao lado de cada uma, o que deveria aparecer se a verdadeira fosse ela.',
         },
         {
           k: "tabela",
           caption: "Três explicações para a mesma queda",
           head: ["Explicação", "Se for ela, encontraremos"],
           rows: [
-            ["A faixa respondeu à pergunta", "Queda também nos dias em que choveu"],
+            ["O aviso respondeu à pergunta", "Queda também nos dias em que choveu"],
             ["Quase não choveu", "O mesmo número de ligações por dia de chuva"],
-            ["A recepção começou a avisar no grupo dos pais", "Queda só entre quem está no grupo"],
+            ["A recepção parou de anotar", "Manhãs de chuva sem nenhuma ligação no caderno"],
           ],
         },
         {
@@ -537,25 +776,25 @@ export const lesson: Lesson = {
               "Na segunda-feira a loja da escola trocou o texto do botão de Enviar para Fazer pedido. No mesmo dia começou uma campanha de divulgação. Os pedidos da semana subiram, e o time quer trocar todos os botões do site. Qual dado separa melhor as duas explicações?",
             options: [
               {
-                text: "O total de pedidos desta semana comparado com o da semana passada.",
+                text: "O total de pedidos desta semana comparado com o total da semana passada.",
                 correct: false,
                 feedback:
                   "As duas explicações preveem que esse total suba. Um dado que combina com as duas não escolhe nenhuma.",
               },
               {
-                text: "Só entre quem não veio da campanha: de cada cem que viram o botão, quantos pediram antes e depois.",
+                text: "Pedidos a cada cem visitas de fora da campanha, antes e depois da troca.",
                 correct: true,
                 feedback:
                   "Tirando o público da campanha, sobra o efeito do botão. Se a proporção não mudou nesse grupo, o botão perde o crédito.",
               },
               {
-                text: "A opinião de cinco clientes sobre qual dos dois textos é mais claro.",
+                text: "A opinião de cinco clientes da loja sobre qual dos dois textos é mais claro.",
                 correct: false,
                 feedback:
                   "Mostra preferência, e cinco pessoas ainda podem apontar um problema de leitura. Mas não diz por que os pedidos subiram naquela semana.",
               },
               {
-                text: "O número de visitas ao site durante a campanha.",
+                text: "O número de visitas que o site recebeu em cada dia da campanha.",
                 correct: false,
                 feedback:
                   "Confirma que a campanha trouxe gente. O botão pode ter ajudado também, e esse número não fala dele.",
@@ -581,34 +820,40 @@ export const lesson: Lesson = {
       blocks: [
         {
           k: "texto",
-          text: "Três ideias sobraram para a escola: o carrossel, uma faixa com o aviso do dia e o grupo de mensagens. Escolher olhando para elas é arriscado, porque depois de gostar de uma é fácil inventar o critério que a favorece. Por isso os critérios, de quatro a seis, e os pesos vêm antes das opções, por escrito.",
+          text: "Volte ao dia da escolha. Três ideias estavam na mesa: o carrossel, uma faixa com o aviso do dia no site e uma mensagem às 6h30 no grupo dos pais. Escolher olhando para elas é arriscado, porque depois de gostar de uma é fácil inventar o critério que a favorece. Por isso os critérios, de quatro a seis, e os pesos vêm antes das opções, por escrito.",
         },
         {
           k: "tabela",
           caption:
             "Nota de 0 a 3, sempre com a evidência ao lado. Total = soma de peso vezes nota.",
-          head: ["Critério (peso)", "Carrossel", "Faixa do dia", "Grupo"],
+          head: ["Critério (peso)", "Carrossel", "Faixa no site", "Mensagem no grupo"],
           rows: [
             [
-              "Diz se tem aula hoje (5)",
+              "Alcança quem ligou (5)",
+              "1: 4 de 5 nem lembravam do site",
+              "1: pelo mesmo motivo",
+              "3: já leem a mensagem da semana",
+            ],
+            [
+              "Diz se tem aula hoje (4)",
               "0: não diz",
               "3: é a primeira frase",
-              "2: só a quem está no grupo",
+              "2: some entre outras mensagens",
+            ],
+            [
+              "Dá pouco trabalho à recepção (3)",
+              "1: trocar fotos",
+              "1: entrar no site toda manhã",
+              "2: escrever uma frase",
             ],
             [
               "Serve a quem é novo na escola (2)",
               "1: apresenta a escola",
               "2: não pede cadastro",
-              "0: ainda não entrou",
-            ],
-            [
-              "Dá pouco trabalho à recepção (3)",
-              "1: trocar fotos",
-              "1: mudar toda manhã",
-              "3: a mensagem já é enviada",
+              "0: ainda não entrou no grupo",
             ],
             ["Mostra as novidades (1)", "3: é só isso", "0: não mostra", "1: misturadas"],
-            ["Total", "8", "22", "20"],
+            ["Total", "13", "24", "30"],
           ],
         },
         {
@@ -623,16 +868,16 @@ export const lesson: Lesson = {
             title: "O peso que vira o jogo",
             level: "pratica",
             prompt:
-              "A diretora avisa que a recepção mal dá conta do balcão. O peso do critério sobre trabalho para a recepção vai subir, e o resto da tabela fica igual. A partir de qual peso inteiro o grupo passa a faixa e fica sozinho em primeiro?",
-            answer: 5,
+              "Em fevereiro entram as turmas novas, e a diretora quer dar mais peso ao critério sobre quem é novo na escola. O resto da tabela fica igual. A partir de qual peso inteiro a faixa passa a mensagem e fica sozinha em primeiro?",
+            answer: 6,
             tolerance: 0,
             unit: "de peso",
             hints: [
-              "Separe o que não muda. Sem esse critério, a faixa soma 19 e o grupo soma 11.",
-              "Cada ponto de peso dá 1 à faixa e 3 ao grupo. Procure onde 11 mais três vezes o peso passa de 19 mais o peso.",
+              "Separe o que não muda. Sem esse critério, a faixa soma 20 e a mensagem soma 30.",
+              "Cada ponto de peso dá 2 à faixa e nada à mensagem. Procure onde 20 mais duas vezes o peso passa de 30.",
             ],
             explain:
-              "Com peso 4 os dois empatam em 23. Com 5, o grupo vence por 26 a 24. O vencedor mudou com pouco, então a matriz mostrou onde está a dúvida: quanto trabalho a faixa dá de verdade. Antes de decidir, vale passar uma manhã na recepção. Se nenhum peso razoável mudasse o resultado, dava para decidir na hora.",
+              "Com peso 5 as duas empatam em 30. Com 6, a faixa vence por 32 a 30. O peso teria de triplicar para trocar o vencedor, então a escolha aguenta um erro de avaliação e dá para seguir. Se um ponto a mais já trocasse, a dúvida estaria naquele critério, e valeria gastar uma manhã investigando antes de decidir.",
           },
         },
         {
@@ -643,11 +888,15 @@ export const lesson: Lesson = {
           k: "codigo",
           lang: "texto",
           title: "decisao-aviso-do-dia.txt",
-          code: "Escolha: faixa com o aviso do dia no topo da página.\nDescartadas: carrossel (não responde à pergunta); só o grupo (exclui quem é novo).\nEvidência: 30 ligações na manhã do temporal; 1 em cada 5 que ligaram tinha aberto o site.\nFaria rever: duas manhãs seguidas com o aviso desatualizado.\nData: 12 de março.",
+          code: "Escolha: mensagem às 6h30 no grupo dos pais, com o link da página do dia.\nDescartadas: carrossel (não responde à pergunta); só a faixa no site (quem ligou não sabia do site).\nEvidência: 30 ligações na manhã do temporal; 4 dos 5 pais ouvidos nem lembravam do site.\nFaria rever: 10 ligações ou mais na próxima manhã de chuva.\nData: 12 de março.",
           notes: [
             {
               from: 2,
               text: "Com o motivo. É o que evita rediscutir a mesma ideia a cada pessoa nova na equipe.",
+            },
+            {
+              from: 3,
+              text: "O que sustenta a escolha, com número e origem. Quem discordar sabe exatamente o que contestar.",
             },
             {
               from: 4,
@@ -746,112 +995,60 @@ export const lesson: Lesson = {
     },
   ],
   challenge: {
-    kind: "web",
-    id: "passe-no-pre-mortem",
-    title: "Passe no pré-mortem",
+    kind: "texto",
+    id: "registro-de-decisao",
+    title: "Decida e assine embaixo",
     level: "desafio",
     prompt:
-      "A equipe imaginou que a página fracassou e escreveu cinco causas.\n1. No sol, ninguém leu o aviso: cinza claro no branco.\n2. O aviso era o de ontem, e nada na tela dizia a hora da atualização.\n3. Duas professoras Maria Aparecida pareceram a mesma, porque o sobrenome sumiu.\n4. Quem não distingue verde de vermelho foi até lá, e a turma estava lotada.\n5. A lista de reposições vazia pareceu defeito, e as famílias ligaram.\nMude o HTML e o CSS para que nenhuma delas aconteça. A hora fica dentro do `.hoje`, a palavra do estado fica dentro de cada `.estado` e a mensagem da lista vazia, dentro de `.reposicoes`.",
-    editable: ["html", "css"],
-    starter: {
-      html: `<main>
-  <h1>Escola Golfinho</h1>
-  <p class="hoje">Hoje não tem aula: temporal</p>
-
-  <h2>Turmas de amanhã</h2>
-  <ul class="turmas">
-    <li class="turma">
-      <strong class="professor">Maria Aparecida do Nascimento Cavalcanti</strong>
-      <span>7h</span>
-      <span class="estado livre"></span>
-    </li>
-    <li class="turma">
-      <strong class="professor">Maria Aparecida do Nascimento Figueiredo</strong>
-      <span>8h</span>
-      <span class="estado lotada"></span>
-    </li>
-  </ul>
-
-  <section class="reposicoes">
-    <h2>Suas reposições</h2>
-    <ul></ul>
-  </section>
-</main>
-`,
-      css: ESCOLA_CSS,
-      js: "",
-    },
-    solution: {
-      html: `<main>
-  <h1>Escola Golfinho</h1>
-  <p class="hoje">Hoje não tem aula: temporal. Atualizado às 6h40</p>
-
-  <h2>Turmas de amanhã</h2>
-  <ul class="turmas">
-    <li class="turma">
-      <strong class="professor">Maria Aparecida do Nascimento Cavalcanti</strong>
-      <span>7h</span>
-      <span class="estado livre">Tem vaga</span>
-    </li>
-    <li class="turma">
-      <strong class="professor">Maria Aparecida do Nascimento Figueiredo</strong>
-      <span>8h</span>
-      <span class="estado lotada">Lotada</span>
-    </li>
-  </ul>
-
-  <section class="reposicoes">
-    <h2>Suas reposições</h2>
-    <p>Nenhuma reposição marcada. Quando você faltar, combine um novo dia na recepção.</p>
-  </section>
-</main>
-`,
-      css: ESCOLA_CSS.replace("color: #cbd5e1", "color: #9f1239")
-        .replace(
-          "  width: 150px;\n  overflow: hidden;\n  text-overflow: ellipsis;\n  white-space: nowrap;\n",
-          "  flex: 1;\n",
-        )
-        .replace("  width: 12px;\n  height: 12px;\n", "  padding: 4px 8px;\n"),
-      js: "",
-    },
-    tests: [
+      "Na semana que vem mudam os horários de 140 alunos, e cada família precisa saber o seu antes da primeira aula. Três opções estão na mesa:\n- Cartaz na recepção: fica pronto hoje. Das 140 famílias, 60 deixam o filho na porta e não entram.\n- Página de consulta por nome: fica pronta em 4 dias. No teste, 2 de 6 avós não acharam o site.\n- Ligar para cada família: alcança todas. São 3 minutos por ligação, e a recepção tem uma pessoa só.\nEscolha uma e registre a decisão em cinco linhas:\n- `Escolha:` a opção e como ela vai funcionar.\n- `Descartadas:` as outras duas pelo nome, cada uma com o motivo.\n- `Evidência:` o que sustenta a escolha, com pelo menos um número do quadro.\n- `Faria rever:` um sinal que dê para contar, com o número que faria você voltar atrás.\n- `Data:` o dia da decisão.",
+    starter:
+      "Escolha: a melhor das três\nDescartadas: as outras\nEvidência:\nFaria rever: se não der certo\nData:",
+    rules: [
       {
-        name: "causa 1: o aviso do dia tem contraste de 4,5 ou mais",
-        hint: "Escureça a cor do `.hoje` até ela se destacar do branco.",
-        check: "return contrast('.hoje') >= 4.5",
+        name: "Escolha: diz qual opção e como funciona",
+        must: [
+          "^[\\W\\d]{0,8}escolha[\\s*]*:(?=.*(cartaz|p[áa]gina|site|consulta|lig|telefon)).{25,}",
+        ],
+        fix: "Diga o nome da opção e acrescente como ela vai acontecer: quem faz, quando, onde.",
       },
       {
-        name: "causa 2: o aviso diz a hora em que foi atualizado",
-        hint: "Escreva a hora dentro do parágrafo `.hoje`, no formato 6h40 ou 6:40.",
-        check:
-          "const t = $('.hoje').innerText; return t.includes('Hoje não tem aula') && /\\d{1,2}(h|:\\d{2})/.test(t)",
+        name: "Descartadas: cita as outras duas, com motivo",
+        must: [
+          "^[\\W\\d]{0,8}descartadas?[\\s*]*:(?=.{45,})(?=.*(cartaz.*(p[áa]gina|site|consulta|lig|telefon)|(p[áa]gina|site|consulta).*(cartaz|lig|telefon)|(lig|telefon).*(cartaz|p[áa]gina|site|consulta)))",
+        ],
+        fix: "Escreva as duas opções pelo nome, na mesma linha, e ao lado de cada uma por que ela saiu.",
       },
       {
-        name: "causa 3: em 320 pixels os dois nomes aparecem inteiros, dentro da tela",
-        hint: "Três linhas do `.professor` trabalham juntas para cortar o texto. Sem elas, o nome quebra em mais de uma linha.",
-        check:
-          "await width(320); const nomes = $$('.professor'); return nomes.length === 2 && nomes.every((e) => /Maria Aparecida do Nascimento (Cavalcanti|Figueiredo)/.test(e.innerText) && e.scrollWidth <= e.clientWidth + 1 && e.scrollHeight <= e.clientHeight + 2 && box(e).right <= innerWidth)",
+        name: "Evidência: traz um número do quadro",
+        must: [
+          "^[\\W\\d]{0,8}evid[êe]ncias?[\\s*]*:(?=.{20,}).*(140|60|80|\\b[2346]\\b|sessenta|oitenta|cento e quarenta|\\bdois\\b|\\bduas\\b|\\btr[êe]s\\b|\\bquatro\\b|\\bseis\\b|\\bsete\\b|\\b7\\b|420)",
+        ],
+        fix: "Volte ao quadro e copie o número que mais pesou: quantas famílias, quantos dias, quantos minutos.",
       },
       {
-        name: "causa 4: o estado de cada turma está escrito, legível e dentro da etiqueta",
-        hint: "Escreva a palavra dentro de cada `.estado` e confira se a caixa de 12 pixels ainda serve.",
-        check:
-          "const ok = (e, re) => re.test(e.innerText) && e.scrollWidth <= e.clientWidth + 1 && e.scrollHeight <= e.clientHeight + 2 && contrast(e) >= 4.5; return ok($('.lotada'), /lotad|chei|sem vaga|esgotad/i) && ok($('.livre'), /vaga|livre|aberta/i) && !/sem vaga/i.test($('.livre').innerText)",
+        name: "Faria rever: um sinal que dá para contar",
+        must: [
+          "^[\\W\\d]{0,8}faria (eu )?rever[\\s*]*:(?=.{20,}).*(\\d|\\b(uma?|dois|duas|tr[êe]s|quatro|cinco|seis|sete|oito|nove|dez|doze|quinze|vinte|trinta|metade|nenhuma?)\\b)",
+        ],
+        fix: "Se não der certo é vago. Quantas famílias no horário errado, em que dia, fariam você mudar?",
       },
       {
-        name: "causa 5: a lista vazia explica que não há nada e o que fazer",
-        hint: "Troque o `<ul>` vazio por uma frase: diga que não há reposição e qual é o próximo passo.",
-        check:
-          "const t = $('.reposicoes').innerText.replace(/Suas reposições/i, '').trim(); return /(nenhum|ainda não|não há|não tem|não existe|sem repos|vazi)/i.test(t) && t.split(/\\s+/).length >= 7",
+        name: "Data: diz o dia",
+        must: [
+          "^[\\W\\d]{0,8}data[\\s*]*:.*(\\d|hoje|segunda|ter[çc]a|quarta|quinta|sexta|s[áa]bado|domingo)",
+        ],
+        fix: "Escreva o dia. Daqui a três meses, é ele que diz o que vocês ainda não sabiam.",
       },
     ],
+    model:
+      "Escolha: ligar para as 140 famílias entre hoje e sexta, com a recepção e uma professora dividindo a lista.\nDescartadas: cartaz (60 famílias não entram na escola); página de consulta (fica pronta em cima da hora, e 2 de 6 avós não acharam o site).\nEvidência: a ligação é a única que alcança as 140; são 420 minutos, 7 horas de telefone que cabem em quatro dias.\nFaria rever: menos de 35 famílias avisadas até o fim do primeiro dia.\nData: 9 de abril.",
     hints: [
-      "Trate uma causa por vez e rode a verificação depois de cada uma. As causas 2 e 5 são só texto.",
-      "Na causa 4 há duas mudanças: a palavra no HTML e, no CSS, tirar `width` e `height` do `.estado` para a caixa crescer com o texto.",
-      "Na causa 3, apague `width`, `overflow`, `text-overflow` e `white-space` do `.professor` e ponha `flex: 1`, que dá a ele o espaço que sobra na linha.",
+      "Comece pela conta: quanto tempo levam 140 ligações de 3 minutos? E quantas famílias o cartaz perde?",
+      "Nas descartadas, use parênteses: nome da opção (motivo com número); nome da outra (motivo).",
+      "Para o sinal, imagine o primeiro dia de aula. Quantas crianças no horário velho fariam você trocar de opção?",
     ],
     explain:
-      "Cada teste nasceu de um fracasso imaginado, e nenhum depende de alguém achar a página bonita. Falta uma parte que só você faz: escreva as cinco linhas do registro para uma dessas mudanças e mostre a página a alguém que nunca a viu, perguntando apenas se amanhã tem aula com a Maria Aparecida.",
+      "As três opções dão um bom registro, e a plataforma confere só se as cinco linhas estão completas. O julgamento é seu: cubra a primeira linha com a mão, mostre as outras a alguém e pergunte qual opção elas defendem. Se a pessoa não adivinhar, a evidência ainda não sustenta a escolha. Leve o arquivo para o projeto, ao lado do código.",
   },
   recap: [
     "Pedido costuma ser solução. Antes de desenhar, escreva quem, em que situação, tenta o quê, o que atrapalha e qual será o sinal de melhora.",
