@@ -207,7 +207,9 @@ static class FalhaNaImportacao extends {{6}} {
               { accept: ["IOException"] },
               { accept: ["throw"] },
               { accept: ["e"] },
-              { accept: ["RuntimeException"] },
+              {
+                accept: ["RuntimeException", "IllegalStateException", "IllegalArgumentException"],
+              },
             ],
             hints: [
               "Uma palavra com `s` vai na assinatura e avisa. A outra, sem `s`, lança de verdade.",
@@ -414,6 +416,18 @@ static class LinhaInvalida extends RuntimeException {
                 expect: "1250 0",
               },
               {
+                name: "valor de 3 bilhões também é inteiro",
+                expr: 'centavos("3000000000", 1)',
+                expect: "3000000000",
+                hint: "O método devolve `long`. Converta para o mesmo tipo.",
+              },
+              {
+                name: "a exceção não é verificada",
+                expr: '{ RuntimeException e = new LinhaInvalida(1, "x", null); return e.getMessage(); }',
+                expect: "linha 1: x",
+                hint: "De qual ramo da árvore ela desce? Quem chama `centavos` não pode ser obrigado a capturar.",
+              },
+              {
                 name: "a mensagem diz a linha e o valor",
                 expr: '{ try { return centavos("12a0", 3); } catch (LinhaInvalida e) { return e.getMessage(); } }',
                 expect: "linha 3: não é número: 12a0",
@@ -563,7 +577,7 @@ class Porta implements AutoCloseable {
             id: "conte-e-feche",
             title: "Conte as linhas e devolva o arquivo",
             prompt:
-              "A classe `Arquivo` já existe e implementa `AutoCloseable`. `new Arquivo(nome)` abre, `proxima()` devolve a próxima linha ou `null` no fim, e `close()` fecha. Tanto `proxima` quanto `close` podem lançar `IllegalStateException`.\nReescreva `conta(String nome)`:\n- devolve quantas linhas não estão em branco;\n- fecha o arquivo sempre, inclusive quando `proxima` falha;\n- se `proxima` falhar, é essa falha que chega a quem chamou, mesmo que o fechamento também falhe.",
+              "A classe `Arquivo` já existe e implementa `AutoCloseable`. `new Arquivo(nome)` abre, `proxima()` devolve a próxima linha ou `null` no fim, e `close()` fecha. Tanto `proxima` quanto `close` podem lançar `IllegalStateException`.\nReescreva `conta(String nome)`:\n- devolve quantas linhas não estão em branco;\n- fecha o arquivo sempre, inclusive quando `proxima` falha;\n- se `proxima` falhar, é essa falha que chega a quem chamou, mesmo que o fechamento também falhe;\n- se só o fechamento falhar, a falha dele chega a quem chamou.",
             level: "pratica",
             setup: `class Arquivo implements AutoCloseable {
     static int abertos = 0;
@@ -639,6 +653,12 @@ class Porta implements AutoCloseable {
                 expr: '{ Arquivo.abertos = 0; try { conta("ruim preso"); return "não falhou"; } catch (IllegalStateException e) { return e.getMessage() + ", abertos: " + Arquivo.abertos; } }',
                 expect: "falha ao ler a linha 3, abertos: 0",
                 hint: "Uma exceção lançada dentro do `finally` toma o lugar da original. Deixe o `try` cuidar disso.",
+              },
+              {
+                name: "se só o fechamento falha, ela não some",
+                expr: '{ try { return "calou: " + conta("bom preso"); } catch (IllegalStateException e) { return e.getMessage(); } }',
+                expect: "não fechou",
+                hint: "Um `catch` vazio em volta do `close()` esconde a falha. O `try` com recurso não esconde.",
               },
             ],
             hints: [
@@ -1012,6 +1032,12 @@ static long valorOuZero(String texto) {
                 name: "o total passa de 3 bilhões",
                 expr: 'importa(new String[] {"2026-03-01;2000000000", "2026-03-02;2000000000"}).total()',
                 expect: "4000000000",
+              },
+              {
+                name: "uma linha sozinha também passa",
+                expr: 'importa(new String[] {"2026-03-01;3000000000"})',
+                expect: "Relatorio[total=3000000000, aceitas=1, rejeitadas=[]]",
+                hint: "`Integer.parseInt` recusa um número desse tamanho, e a linha boa vira rejeitada.",
               },
               {
                 name: "arquivo vazio",

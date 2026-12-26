@@ -43,6 +43,17 @@ static long centavos(String texto, int linha) {
         why: "a mensagem não diz a linha",
         swap: [['super("linha " + linha + ": " + motivo, causa)', "super(motivo, causa)"]],
       },
+      {
+        why: "a exceção é verificada",
+        swap: [
+          [
+            "static long centavos(String texto, int linha) {",
+            "static long centavos(String texto, int linha) throws LinhaInvalida {",
+          ],
+          ["extends RuntimeException", "extends Exception"],
+        ],
+      },
+      { why: "o valor só cabe em int", swap: [["Long.parseLong", "Integer.parseInt"]] },
       { why: "aceita negativo", swap: [["valor < 0", "valor < -1000"]] },
       { why: "não confere a linha", swap: [["linha < 1", "linha < 0"]] },
       {
@@ -143,6 +154,27 @@ static class LinhaInvalida extends RuntimeException {
     } finally {
         arquivo.close();
     }
+}
+`,
+      },
+      {
+        why: "cala a falha do fechamento quando a leitura deu certo",
+        answer: `static int conta(String nome) {
+    Arquivo arquivo = new Arquivo(nome);
+    int linhas = 0;
+    try {
+        String linha = arquivo.proxima();
+        while (linha != null) {
+            if (!linha.isBlank()) linhas++;
+            linha = arquivo.proxima();
+        }
+    } finally {
+        try {
+            arquivo.close();
+        } catch (IllegalStateException e) {
+        }
+    }
+    return linhas;
 }
 `,
       },
@@ -300,6 +332,7 @@ static long le(String linha) {
           ["        String[] campos", "        int numero = ++vistas;\n        String[] campos"],
         ],
       },
+      { why: "o valor só cabe em int", swap: [["Long.parseLong", "Integer.parseInt"]] },
       { why: "o total é int", swap: [["    long total = 0;", "    int total = 0;"]] },
     ],
   },
