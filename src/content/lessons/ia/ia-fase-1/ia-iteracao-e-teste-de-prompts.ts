@@ -93,7 +93,7 @@ export const lesson: Lesson = {
             level: "pratica",
             title: "Escreva os casos",
             prompt:
-              "Outro prompt vai ler pedidos de reserva de um restaurante e devolver quantas pessoas e a que horas, como `4 pessoas, 20h`. Quando faltar um dos dois, ele escreve `falta` no lugar. Quando a mensagem não for reserva, ele devolve `nenhum`. Escreva os casos antes que o prompt exista, um por linha, no formato `mensagem | esperado`:\n- pelo menos seis casos;\n- um em que falta informação;\n- um que não é reserva;\n- um em que o cliente se corrige no meio da mensagem.",
+              "Outro prompt vai ler pedidos de reserva de um restaurante e devolver quantas pessoas e a que horas, como `4 pessoas, 20h`. Quando faltar um dos dois, ele escreve `falta` no lugar. Quando a mensagem não for reserva, ele devolve `nenhum`. Escreva os casos antes que o prompt exista, um por linha, no formato `mensagem | esperado`:\n- pelo menos seis casos;\n- três deles comuns, com o número de pessoas e a hora;\n- um em que falta informação;\n- um que não é reserva;\n- um em que o cliente se corrige no meio da mensagem.",
             starter: "Mesa para 4 às 20h, por favor | resposta boa e educada",
             rules: [
               {
