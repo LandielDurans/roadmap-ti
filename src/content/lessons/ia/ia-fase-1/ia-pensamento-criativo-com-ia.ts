@@ -168,7 +168,7 @@ export const lesson: Lesson = {
             level: "pratica",
             title: "Escreva o pedido de divergência",
             prompt:
-              "Escolha um problema seu, ou o da biblioteca. Escreva o pedido para a conversa em que só se gera. Ele precisa ter:\n- uma cena do problema: quem, e em que momento;\n- cinco ideias suas ou mais, uma por linha, com `-` ou número;\n- a proibição de repetir ou melhorar a sua lista;\n- uma restrição que começa com `sem`;\n- uma analogia, com o ponto em que ela quebra;\n- o pedido de ideias raras;\n- o aviso de que ninguém escolhe nada nesta conversa.",
+              "Escolha um problema seu, ou o da biblioteca. Escreva o pedido para a conversa em que só se gera. Ele precisa ter:\n- uma cena do problema: quem, e em que momento;\n- cinco ideias suas ou mais, uma por linha, com `-` ou número;\n- a proibição de repetir ou melhorar a sua lista;\n- uma restrição que começa com `sem`;\n- uma analogia, com o ponto em que ela quebra;\n- o pedido de ideias raras;\n- o aviso de que ninguém escolhe nada nesta conversa.\nO pedido inteiro fica entre 280 e 3.000 caracteres, sem `seja criativo` nem `fora da caixa`.",
             starter:
               "Seja criativo e me dê as 10 melhores ideias para atrair adolescentes para a biblioteca.",
             rules: [
@@ -182,9 +182,9 @@ export const lesson: Lesson = {
               {
                 name: "Traz cinco ideias suas em lista",
                 must: [
-                  "(?:^[ \\t]*(?:[-•*]|\\d+[.)])[ \\t]*[^\\n]*\\p{L}{4,}[^\\n]*$[\\s\\S]*?){5}",
+                  "(?:^[ \\t]*(?:[-•*]|\\d+[.)])[^\\n]*\\p{L}{4,}[^\\n]*\\n\\s*){4}(?:[-•*]|\\d+[.)])[^\\n]*\\p{L}{4,}",
                 ],
-                fix: "Uma ideia por linha, começando com `-` ou com um número. As ruins valem.",
+                fix: "Uma ideia por linha, cinco linhas seguidas, começando com `-` ou com um número. As ruins valem.",
               },
               {
                 name: "Proíbe variação da sua lista",
@@ -392,7 +392,7 @@ tabela(pesos)
             level: "pratica",
             title: "Escolha e marque o teste",
             prompt:
-              "Agora com um problema seu, ou com o da biblioteca. Decida e desenhe o teste de amanhã, com um rótulo por linha:\n1. `Critérios`: três, cada um com o peso;\n2. `Notas`: pelo menos duas ideias, com a nota em cada critério;\n3. `Escolhida`: a que somou mais;\n4. `Amanhã`: o que você mostra, a quem e a que horas;\n5. `Conto`: o que as pessoas vão fazer, e não o que vão achar;\n6. `Desisto se`: o resultado, em número.",
+              "Agora com um problema seu, ou com o da biblioteca. Decida e desenhe o teste de amanhã, com um rótulo por linha:\n1. `Critérios`: três, cada um com o peso;\n2. `Notas`: pelo menos duas ideias, com a nota em cada critério;\n3. `Escolhida`: uma delas;\n4. `Amanhã`: o que você mostra, a quem e a que horas;\n5. `Conto`: o que as pessoas vão fazer, e não o que vão achar;\n6. `Desisto se`: o resultado, em número.\nO plano cabe num cartão, de 200 a 1.500 caracteres.",
             starter: "Vou fazer um aplicativo e perguntar para os meus amigos se eles usariam.",
             rules: [
               {
@@ -417,7 +417,7 @@ tabela(pesos)
               {
                 name: "Algo para mostrar amanhã, a alguém, numa hora marcada",
                 must: [
-                  "^[^\\n]*amanhã(?=[^\\n]*(\\d|meio-dia|de manhã|à tarde|à noite|cedo|intervalo|recreio|almoço|na saída|na entrada|antes d|depois d))[^\\n]{25,}",
+                  "^[^\\n]*amanhã(?=[^\\n]*(\\d|meio-dia|de manhã|à tarde|à noite|cedo|intervalo|recreio|almoço|na saída|na entrada|antes d|depois d))(?=[^\\n]*(\\bpara\\s+\\p{L}|\\bpr[ao]s?\\b|\\baos?\\b|quem|pessoa|gente|client|alun|vizinh|colega|amig|turma|\\bpais\\b|mãe|profess|morador|visitante|famíl|grupo))[^\\n]{25,}",
                 ],
                 fix: "Na linha `Amanhã`, diga o que a pessoa vai ver, quem é ela e o horário.",
               },
@@ -426,6 +426,7 @@ tabela(pesos)
                 must: ["(\\bcont(o|ar|amos|agem|ando)\\b|quant[oa]s|número de)"],
                 mustNot: [
                   "(?<!(\\bnão\\b|\\bnem\\b|\\bsem\\b|em vez de|nada de)[^\\n.;]{0,30})pergunt[^\\n.;]{0,40}(usari|gosta|ach(a|am|ou|aram)\\b|comprari|iria)",
+                  "\\bcont(o|ar|amos)\\b[^\\n.;,]{0,30}(gost|\\bach(am|aram|ou)\\b|curti|aprov|opini|interess|usaria)",
                 ],
                 fix: "`Você usaria?` rende um sim educado. Escolha algo que dê para contar: quem entra, quem pega, quem volta.",
               },
@@ -451,7 +452,7 @@ tabela(pesos)
               "Um aplicativo de troca de livros começa como um mural de papel com pedidos e ofertas, por um dia.",
             ],
             explain:
-              "Se ninguém olhar o quadro escrito à mão, uma tela com os horários também não resolveria, e você descobriu isso com um pincel atômico. O site confere só a forma. Leia a sua última linha e pergunte se você aceitaria mesmo desistir com aquele número.",
+              "Se ninguém olhar o quadro escrito à mão, uma tela com os horários também não resolveria, e você descobriu isso com um pincel atômico. O site confere só a forma. Confira você se a escolhida é a que somou mais, e se aceitaria mesmo desistir com aquele número.",
           },
         },
         {
