@@ -857,13 +857,40 @@ function* connect(c: Cmd, t: Target, tool: string): Co<User | number> {
     else if (/nologin|false$/.test(u.shell) && !fs.look(u.shell))
       blocked = `User ${u.name} not allowed because shell ${u.shell} does not exist`;
   }
+  // Com `UsePAM yes`, quem barra a conta vencida é o PAM, depois da chave ou da senha, e a que vence
+  // hoje já não entra. Sem PAM, o próprio sshd confere, e ainda recusa a conta de senha travada.
+  const pam = get("usepam", "yes") === "yes";
+  const shadow = u && acc.shadows().find((s) => s.name === u.name);
+  const last = shadow?.rest[5] ? Number(shadow.rest[5]) : Number.POSITIVE_INFINITY;
+  const today = Math.floor(c.now / 86_400_000);
+  const expired = pam ? today >= last : today > last;
+  if (u && !pam && !blocked && (expired || shadow?.hash.startsWith("!"))) {
+    if (expired) log(`Account ${u.name} has expired`);
+    blocked = `User ${u.name} not allowed because account is locked`;
+  }
   const pub = get("pubkeyauthentication", "yes") === "yes";
   const pass = get("passwordauthentication", "yes") === "yes";
   const methods = [...(pub ? ["publickey"] : []), ...(pass ? ["password"] : [])].join(",");
   const rootKeyOnly = t.user === "root" && root !== "yes";
   if (blocked) log(blocked);
   if (!u) log(`Invalid user ${t.user} from ${from} port ${port}`);
-  const open = (how: string): User => {
+  const cut = () => {
+    if (tool === "scp") c.err("scp: Connection closed\n");
+    if (tool === "rsync")
+      c.err(
+        "rsync: connection unexpectedly closed (0 bytes received so far) [sender]\nrsync error: unexplained error (code 255) at io.c(232) [sender=3.2.7]\n",
+      );
+    return 255;
+  };
+  const open = (how: string): User | number => {
+    if (pam && expired) {
+      log(`pam_unix(sshd:account): account ${t.user} has expired (account expired)`, 5);
+      log(`fatal: Access denied for user ${t.user} by PAM account configuration [preauth]`, 2);
+      c.err(
+        `Your account has expired; please contact your system administrator.\nConnection closed by ${to.ip} port ${t.port}\n`,
+      );
+      return cut();
+    }
     log(`Accepted ${how} for ${t.user} from ${from} port ${port} ssh2`);
     log(
       `pam_unix(sshd:session): session opened for user ${t.user}(uid=${u?.uid}) by ${t.user}(uid=0)`,
@@ -949,12 +976,7 @@ function* connect(c: Cmd, t: Target, tool: string): Co<User | number> {
     `Connection closed by ${u && !blocked ? "authenticating" : "invalid"} user ${t.user} ${from} port ${port} [preauth]`,
   );
   c.err(`${t.user}@${t.name}: Permission denied (${methods || "publickey"}).\n`);
-  if (tool === "scp") c.err("scp: Connection closed\n");
-  if (tool === "rsync")
-    c.err(
-      "rsync: connection unexpectedly closed (0 bytes received so far) [sender]\nrsync error: unexplained error (code 255) at io.c(232) [sender=3.2.7]\n",
-    );
-  return 255;
+  return cut();
 }
 const ssh: CommandFn = function* (c: Cmd): Co {
   const o = c.opts("p:l:i:o:vqtTNfCAaXxYnF:L:R:D:J:W:46E:VgGkc:m:b:Q:S:e:w:O:B:I:P:", {}, "", {
@@ -1139,7 +1161,11 @@ function copyTree(
     return;
   o.saw(rel, c.k.fs.size(n), false);
   if (o.dry) return;
+  // O rsync grava um temporário e o renomeia por cima: o arquivo é outro, com a permissão do antigo.
+  const swap = o.changed && old?.kind === "f";
+  if (swap) to.unlink(dst);
   const made = to.write(dst, data, old ? undefined : n.mode & 0o777);
+  if (swap) made.mode = old.mode;
   if (o.perms) made.mode = n.mode & 0o7777;
   if (o.owner && c.root) [made.uid, made.gid] = [n.uid, n.gid];
   if (o.times) made.mtime = n.mtime;
@@ -2327,11 +2353,35 @@ const python: CommandFn = function* (c: Cmd): Co {
     const rest = c.args.slice(2);
     let bind = "0.0.0.0";
     let port = 8000;
+    const wrong = (s: string): never => {
+      c.err(
+        `usage: server.py [-h] [--cgi] [-b ADDRESS] [-d DIRECTORY] [-p VERSION] [port]\nserver.py: error: ${s}\n`,
+      );
+      throw new Quit(2);
+    };
     while (rest.length > 0) {
       const a = rest.shift() as string;
-      if (a === "-b" || a === "--bind") bind = rest.shift() ?? bind;
-      else if (a === "-d" || a === "--directory") c.p.cwd = c.fs.real(rest.shift() ?? ".");
+      const [, flag, glued] = /^(--\w+|-[bdp])(?:=?(.+))?$/.exec(a) ?? [];
+      const value = (names: string) =>
+        glued ?? rest.shift() ?? wrong(`argument ${names}: expected one argument`);
+      if (flag === "-b" || flag === "--bind") {
+        const name = value("-b/--bind");
+        const to = lookup(c.k, name);
+        if ("fail" in to) {
+          c.err("socket.gaierror: [Errno -2] Name or service not known\n");
+          return 1;
+        }
+        bind = to.ip;
+      } else if (flag === "-d" || flag === "--directory")
+        c.p.cwd = c.fs.real(value("-d/--directory"));
+      else if (flag === "-p" || flag === "--protocol") value("-p/--protocol");
       else if (/^\d+$/.test(a)) port = Number(a);
+      else if (a.startsWith("-")) wrong(`unrecognized arguments: ${a}`);
+      else wrong(`argument port: invalid int value: '${a}'`);
+    }
+    if (bind !== "::" && !isLocal(c.k, bind)) {
+      c.err("OSError: [Errno 99] Cannot assign requested address\n");
+      return 1;
     }
     if (port < 1024 && !c.root) {
       c.err("PermissionError: [Errno 13] Permission denied\n");
@@ -2342,7 +2392,8 @@ const python: CommandFn = function* (c: Cmd): Co {
       return 1;
     }
     c.k.sys.ports.push({ proto: "tcp", port, address: bind, process: "python3", pid: c.p.pid });
-    c.say(`Serving HTTP on ${bind} port ${port} (http://${bind}:${port}/) ...`);
+    const url = bind.includes(":") ? `[${bind}]` : bind;
+    c.say(`Serving HTTP on ${bind} port ${port} (http://${url}:${port}/) ...`);
     for (;;) yield { t: "sleep", until: c.now + 3600_000 };
   }
   const file = c.args.find((a) => !a.startsWith("-"));

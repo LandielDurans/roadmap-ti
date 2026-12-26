@@ -6,11 +6,11 @@ import { type Co, type Proc, Quit, SIG, signalNumber } from "../kernel";
 import { cmdline } from "../proc";
 import type { LogEntry, UnitState } from "../system";
 import { nextCalendar, seconds, splitExec, statusText, type Unit } from "../systemd";
-import { parseDate, strftime, validZone } from "../time";
+import { parseDate, strftime, validZone, ZONES } from "../time";
 import { compress } from "./archive";
 import { asRoot, zoneOf } from "./files";
 import { KERNEL } from "./misc";
-import { edit, page } from "./screen";
+import { chosenEditor, page } from "./screen";
 
 const paint = (c: Cmd, code: string, s: string) => (c.tty(1) ? `\x1b[${code}m${s}\x1b[0m` : s);
 /** Como o `less -F`: só abre o paginador quando não cabe na tela. */
@@ -771,7 +771,7 @@ const systemctl: CommandFn = function* (c: Cmd): Co {
       const old = fs.exists(path) ? fs.read(path) : undefined;
       fs.mkdirp(dirname(path));
       if (old === undefined && o.has("l")) fs.write(path, u.text);
-      yield* edit(c, path);
+      yield* chosenEditor(c, path, ["SYSTEMD_EDITOR", "EDITOR", "VISUAL"]);
       const now = fs.exists(path) ? fs.read(path) : "";
       if (now.trim() === "") {
         if (fs.exists(path)) fs.unlink(path);
@@ -1749,13 +1749,13 @@ const timedatectl: CommandFn = (c: Cmd) => {
   if (verb === "status") {
     const f = "%a %Y-%m-%d %H:%M:%S";
     c.say(
-      `               Local time: ${strftime(`${f} %Z`, c.now, sys.timezone)}\n           Universal time: ${strftime(f, c.now, "UTC")} UTC\n                 RTC time: ${strftime(f, c.now, "UTC")}\n                Time zone: ${sys.timezone === "UTC" ? "Etc/UTC" : sys.timezone} (${strftime("%Z, %z", c.now, sys.timezone)})\nSystem clock synchronized: ${sys.ntp ? "yes" : "no"}\n              NTP service: ${sys.ntp ? "active" : "inactive"}\n          RTC in local TZ: no`,
+      `               Local time: ${strftime(`${f} %Z`, c.now, sys.timezone)}\n           Universal time: ${strftime(f, c.now, "UTC")} UTC\n                 RTC time: ${strftime(f, c.now, "UTC")}\n                Time zone: ${sys.zoneLink ?? "n/a"} (${strftime("%Z, %z", c.now, sys.timezone)})\nSystem clock synchronized: ${sys.ntp ? "yes" : "no"}\n              NTP service: ${sys.ntp ? "active" : "inactive"}\n          RTC in local TZ: no`,
     );
     return 0;
   }
   if (verb === "show") {
     const all: Record<string, string> = {
-      Timezone: sys.timezone === "UTC" ? "Etc/UTC" : sys.timezone,
+      Timezone: sys.zoneLink ?? "",
       LocalRTC: "no",
       CanNTP: "yes",
       NTP: sys.ntp ? "yes" : "no",
@@ -1769,9 +1769,7 @@ const timedatectl: CommandFn = (c: Cmd) => {
     return 0;
   }
   if (verb === "list-timezones") {
-    c.say(
-      "Africa/Johannesburg\nAfrica/Lagos\nAmerica/Araguaina\nAmerica/Argentina/Buenos_Aires\nAmerica/Bahia\nAmerica/Belem\nAmerica/Bogota\nAmerica/Campo_Grande\nAmerica/Chicago\nAmerica/Cuiaba\nAmerica/Fortaleza\nAmerica/Los_Angeles\nAmerica/Maceio\nAmerica/Manaus\nAmerica/Mexico_City\nAmerica/New_York\nAmerica/Noronha\nAmerica/Porto_Velho\nAmerica/Recife\nAmerica/Rio_Branco\nAmerica/Santarem\nAmerica/Santiago\nAmerica/Sao_Paulo\nAmerica/Toronto\nAsia/Kolkata\nAsia/Shanghai\nAsia/Tokyo\nAustralia/Sydney\nEtc/UTC\nEurope/Berlin\nEurope/Lisbon\nEurope/London\nEurope/Madrid\nEurope/Paris\nUTC",
-    );
+    c.say(ZONES.join("\n"));
     return 0;
   }
   if (verb === "set-timezone") {
@@ -1780,7 +1778,6 @@ const timedatectl: CommandFn = (c: Cmd) => {
       return 1;
     }
     needRoot("set time zone");
-    sys.timezone = arg === "Etc/UTC" ? "UTC" : arg;
     const fs = asRoot(c);
     fs.write("/etc/timezone", `${arg}\n`);
     if (fs.look("/etc/localtime", false)) fs.unlink("/etc/localtime");
@@ -1829,6 +1826,8 @@ const hostnamectl: CommandFn = (c: Cmd) => {
     "no-ask-password": "noask",
   });
   const [verb = "status", arg] = o.rest;
+  // O nome fixo vem do /etc/hostname; o `hostname X` só muda o do kernel, até a próxima partida.
+  const fixed = asRoot(c).look("/etc/hostname")?.data.trim() ?? "";
   const set = (name: string | undefined) => {
     if (!name) c.fail("Too few arguments.");
     if (!c.root) {
@@ -1847,7 +1846,7 @@ const hostnamectl: CommandFn = (c: Cmd) => {
   if (verb === "set-hostname") return set(arg);
   if (verb === "hostname") {
     if (arg) return set(arg);
-    c.say(sys.hostname);
+    c.say(o.has("static") ? fixed : sys.hostname);
     return 0;
   }
   if (verb !== "status") {
@@ -1855,13 +1854,16 @@ const hostnamectl: CommandFn = (c: Cmd) => {
     c.err(`Unknown command verb '${verb}'.\n`);
     return 1;
   }
-  if (o.has("static")) {
-    c.say(sys.hostname);
+  if (o.has("static") || o.has("transient")) {
+    c.say(o.has("static") ? fixed : sys.hostname);
     return 0;
   }
-  c.say(
-    ` Static hostname: ${sys.hostname}\n       Icon name: computer-vm\n         Chassis: vm\n      Machine ID: ${sys.uuid("machine").replace(/-/g, "")}\n         Boot ID: ${sys.uuid("boot").replace(/-/g, "")}\n  Virtualization: kvm\nOperating System: Ubuntu 24.04 LTS\n          Kernel: Linux ${KERNEL}\n    Architecture: x86-64\n Hardware Vendor: QEMU\n  Hardware Model: Standard PC _Q35 + ICH9, 2009_\nFirmware Version: 1.16.3-debian-1.16.3-2`,
-  );
+  const rows =
+    `Static hostname: ${fixed || "n/a"}\n${sys.hostname === fixed ? "" : `Transient hostname: ${sys.hostname}\n`}Icon name: computer-vm\n         Chassis: vm\n      Machine ID: ${sys.uuid("machine").replace(/-/g, "")}\n         Boot ID: ${sys.uuid("boot").replace(/-/g, "")}\n  Virtualization: kvm\nOperating System: Ubuntu 24.04 LTS\n          Kernel: Linux ${KERNEL}\n    Architecture: x86-64\n Hardware Vendor: QEMU\n  Hardware Model: Standard PC _Q35 + ICH9, 2009_\nFirmware Version: 1.16.3-debian-1.16.3-2`
+      .split("\n")
+      .map((l) => l.trim());
+  const wide = Math.max(...rows.map((l) => l.indexOf(":")));
+  c.say(rows.map((l) => " ".repeat(wide - l.indexOf(":")) + l).join("\n"));
   return 0;
 };
 const loginctl: CommandFn = (c: Cmd) => {
