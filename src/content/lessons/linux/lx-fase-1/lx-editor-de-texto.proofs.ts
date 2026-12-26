@@ -53,7 +53,10 @@ export const proofs: LessonProofs = {
   "o-editor-que-insiste": {
     accept: [
       { answer: ["sed -i 's/VISUAL=vim/VISUAL=nano/' ~/.bashrc"] },
-      { answer: ["sed -i '/VISUAL/d' ~/.bashrc"] },
+      // Apaga a linha e confere como o enunciado pede: sai e entra de novo.
+      {
+        answer: ["sed -i '/VISUAL/d' ~/.bashrc", "exit", "", "printenv VISUAL EDITOR"],
+      },
       { answer: ["echo 'unset VISUAL' >> ~/.bashrc"] },
       { answer: ["echo 'export VISUAL=/usr/bin/nano EDITOR=/usr/bin/nano' >> ~/.bashrc"] },
     ],

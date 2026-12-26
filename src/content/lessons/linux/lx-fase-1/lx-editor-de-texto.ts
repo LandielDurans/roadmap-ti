@@ -159,13 +159,29 @@ export const lesson: Lesson = {
               "Você está no modo normal, no meio de um arquivo de 300 linhas. Escreva só as teclas, sem a palavra Enter.",
             lang: "texto",
             template:
-              'O erro está na linha 118. Vá direto para ela:            {{1}}\nVocê quer ver o fim do arquivo:                          {{2}}\nVolte à primeira linha:                                  {{3}}\nEstá no começo da linha e quer o fim dela:               {{4}}\nEstá em "porta" e quer chegar ao 80 de "porta = 80":     {{5}}',
+              'O erro está na linha 118. Vá direto para ela:            {{1}}\nVocê quer ver o fim do arquivo:                          {{2}}\nVolte à primeira linha:                                  {{3}}\nEstá no começo da linha e quer o fim dela:               {{4}}\nEstá em "porta" e quer o começo do 80, em "porta = 80":  {{5}}',
             blanks: [
               { accept: ["118G", ":118", "118gg"] },
-              { accept: ["G", ":$"] },
-              { accept: ["gg", "1G", ":1"] },
-              { accept: ["$"] },
-              { accept: ["2w", "ww", "w w", "2W", "WW", "$b"] },
+              { accept: ["G", ":$", "300G", ":300", "300gg"] },
+              { accept: ["gg", "1G", ":1", "1gg", ":0"] },
+              { accept: ["$", "g_"] },
+              {
+                accept: [
+                  "2w",
+                  "ww",
+                  "w w",
+                  "2W",
+                  "WW",
+                  "wW",
+                  "Ww",
+                  "f8",
+                  "$b",
+                  "$B",
+                  "$h",
+                  "/80",
+                  "/8",
+                ],
+              },
             ],
             hints: [
               "Maiúscula conta: `g` e `G` são teclas diferentes.",
@@ -192,7 +208,10 @@ export const lesson: Lesson = {
           head: ["Teclas", "Efeito"],
           rows: [
             ["`dd`, `yy`, `cc`", "Apaga, copia ou troca a linha"],
-            ["`p`", "Cola abaixo o que foi apagado ou copiado por último"],
+            [
+              "`p`",
+              "Cola o último apagado ou copiado: linha inteira vai para baixo, pedaço vai depois do cursor",
+            ],
             ["`x`", "Apaga o caractere sob o cursor"],
             ["`u` e `Ctrl+R`", "Desfaz e refaz, uma mudança por vez"],
             ["`.`", "Repete a última mudança"],
@@ -212,6 +231,33 @@ export const lesson: Lesson = {
             "Você fez `ddp` e se arrependeu. Aperta `u` uma vez. O arquivo voltou ao que era?",
           answer:
             "Ainda não. Foram duas mudanças, apagar e colar, e o `u` desfez só a colagem: a linha está fora do arquivo. Aperte `u` de novo. Passou do ponto? `Ctrl+R` refaz.",
+        },
+        {
+          k: "exercicio",
+          exercise: {
+            id: "apague-desfaca-troque",
+            kind: "lacunas",
+            level: "aquecimento",
+            title: "Apague, desfaça, troque",
+            prompt:
+              "Você está no modo normal e o cursor está numa linha de configuração. Escreva só as teclas de cada passo, na ordem em que aparecem.",
+            lang: "texto",
+            template:
+              "Apague a linha inteira:                                   {{1}}\nEra a linha errada. Traga de volta:                       {{2}}\nDuplique a linha em que você está:                        {{3}}\nTroque do cursor até o fim da linha, já em inserção:      {{4}}",
+            blanks: [
+              { accept: ["dd", ":d", "Vd", "Vx"] },
+              { accept: ["u", ":u", ":undo"] },
+              { accept: ["yyp", "Yp", "yyP", "YP", ":t.", "Vyp"] },
+              { accept: ["c$", "C"] },
+            ],
+            hints: [
+              "Verbo repetido vale para a linha inteira: apagar é `d`, copiar é `y`.",
+              "Desfazer é uma tecla só, a primeira letra de undo. Duplicar é copiar a linha e colar.",
+              "Na última, o verbo é o que apaga e já deixa você escrevendo, e o alvo é o fim da linha.",
+            ],
+            explain:
+              "A segunda linha é a que mais vale guardar: um `dd` errado se conserta com uma tecla, desde que você ainda não tenha saído do arquivo. Até depois de um `:w` o `u` funciona, e aí é preciso gravar de novo.",
+          },
         },
         {
           k: "exercicio",
@@ -491,7 +537,7 @@ export const lesson: Lesson = {
         },
         {
           k: "texto",
-          text: "Muitas vezes quem abre o editor é outro programa. `crontab -e`, `git commit` e `sudoedit` olham duas variáveis de ambiente, nesta ordem: `VISUAL` e depois `EDITOR`. A primeira que existir decide. Você define as duas no `~/.bashrc`, que o Bash lê a cada terminal novo: `export EDITOR=nano`.",
+          text: "Muitas vezes quem abre o editor é outro programa. `crontab -e`, `git commit` e `sudoedit` olham duas variáveis de ambiente, nesta ordem: `VISUAL` e depois `EDITOR`. A primeira que existir decide. O `git` ainda olha antes o próprio ajuste, `core.editor`, e o `sudoedit`, a variável `SUDO_EDITOR`. Você define as duas no `~/.bashrc`, que o Bash lê a cada terminal novo: `export EDITOR=nano`.",
         },
         {
           k: "texto",
@@ -505,7 +551,7 @@ export const lesson: Lesson = {
             level: "pratica",
             title: "O editor que insiste",
             prompt:
-              "A ana pôs `export EDITOR=nano` no `~/.bashrc`, e o `crontab -e` continua abrindo o Vim. Leia o arquivo, descubra o motivo e corrija para que toda sessão nova abra o nano. Os outros ajustes dela ficam como estão. Para testar, `bash` abre uma sessão nova, `printenv VISUAL EDITOR` mostra as duas variáveis e `exit` volta.",
+              "A ana pôs `export EDITOR=nano` no `~/.bashrc`, e no servidor dela o `crontab -e` continua abrindo o Vim. Leia o arquivo, descubra o motivo e corrija para que toda sessão nova escolha o nano. Os outros ajustes dela ficam como estão.\nO Vim não roda nesta página, então confira pelas variáveis: saia com `exit`, aperte Enter para entrar de novo e rode `printenv VISUAL EDITOR`. Chamar `bash` dentro do terminal não serve de teste, porque ele herda as variáveis da sessão antiga.",
             setup: {
               files: {
                 "/home/ana/.bashrc":
@@ -517,7 +563,7 @@ export const lesson: Lesson = {
                 name: "Toda sessão nova escolhe o nano",
                 check:
                   "HOME=/home/ana runuser -u ana -- bash -ic 'printenv VISUAL || printenv EDITOR' 2>/dev/null | grep -Eqx '(/usr/bin/|/bin/)?nano'",
-                hint: "Mudar a variável só no terminal aberto não dura. E qual das duas é consultada primeiro?",
+                hint: "Mudar a variável só no terminal aberto não dura. E qual das duas é consultada primeiro? Se você já corrigiu e o `printenv` ainda mostra `vim`, saia com `exit` e entre de novo.",
               },
               {
                 name: "Os outros ajustes continuam no `~/.bashrc`",
@@ -532,7 +578,7 @@ export const lesson: Lesson = {
               "`VISUAL` ganha de `EDITOR`. Troque o valor dela, ou apague a linha, com `nano ~/.bashrc`.",
             ],
             explain:
-              "Quando a mesma variável é definida duas vezes no arquivo, vale a última, e por isso acrescentar uma linha no fim também resolve. Apagar a linha antiga deixa menos dúvida para quem ler depois.",
+              "Quando a mesma variável é definida duas vezes no arquivo, vale a última, e por isso acrescentar uma linha no fim também resolve. Apagar a linha antiga deixa menos dúvida para quem ler depois. A sessão que já estava aberta continua com `vim`: o arquivo só é lido quando um terminal começa.",
           },
         },
       ],
