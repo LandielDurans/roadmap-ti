@@ -4709,6 +4709,15 @@
     "sinais"
   ],
   "exercises": [
+    "be-colecoes-e-generics/chave-que-muda",
+    "be-colecoes-e-generics/curingas",
+    "be-colecoes-e-generics/indice-de-palavras",
+    "be-colecoes-e-generics/limpeza-de-sessoes",
+    "be-colecoes-e-generics/pedido-protegido",
+    "be-colecoes-e-generics/qual-colecao",
+    "be-colecoes-e-generics/quantas-comparacoes",
+    "be-colecoes-e-generics/ranking-de-vendas",
+    "be-colecoes-e-generics/totais-por-cliente",
     "be-sql-e-modelagem/coluna-no-lugar-errado",
     "be-sql-e-modelagem/not-in-com-nulo",
     "be-sql-e-modelagem/pagamento-que-se-defende",
