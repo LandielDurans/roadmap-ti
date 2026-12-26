@@ -116,8 +116,12 @@ test.describe("conteúdo sob demanda", () => {
     expect(files()).toEqual([]);
     await page.route(SEARCH_FILE, (route) => route.abort());
     await box.fill(ONLY_IN_TEXT);
-    await expect(page.getByText(/Busca só por título em/)).toBeVisible();
+    // Todos já falharam: religar a rede antes disso deixaria um pedido velho cair depois do clique.
+    await expect(page.getByText(/Busca só por título em/)).toContainText(
+      `${PUBLISHED.length} roadmaps`,
+    );
     await expect(page.getByRole("option")).toHaveCount(0);
+    expect(files().length).toBe(PUBLISHED.length);
     await page.unroute(SEARCH_FILE);
     await page.getByRole("button", { name: "Tentar de novo" }).click();
     await expect(page.getByRole("option").first()).toBeVisible();
