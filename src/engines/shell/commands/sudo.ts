@@ -447,6 +447,7 @@ function* sudoMain(c: Cmd, asEdit: boolean): Co {
     env,
     setup: (p) => {
       become(c, p, target, gid);
+      p.umask = c.p.umask | 0o022;
       if (has("i")) p.cwd = files.isDir(target.home) ? target.home : "/";
       if (dir !== undefined) p.cwd = files.real(dir);
     },

@@ -932,7 +932,7 @@ const free: CommandFn = (c: Cmd) => {
       if (kb === 0) return "0B";
       let n = kb;
       let i = 0;
-      while (n >= 1024 && i < 3) {
+      while (n >= 1000 && i < 3) {
         n /= 1024;
         i++;
       }

@@ -17,6 +17,7 @@ import { installPackage } from "./install";
 import { Kernel, type Proc } from "./kernel";
 import { PACKAGES } from "./packages";
 import { attachProc, MEM } from "./proc";
+import { syncDev } from "./storage";
 import { System } from "./system";
 import type { Systemd } from "./systemd";
 import { parseDate } from "./time";
@@ -180,6 +181,7 @@ function hardware(k: Kernel) {
       used: 4_612_008,
     },
     { name: "sdb", size: 10 * GB, type: "disk", major: 8, minor: 16 },
+    { name: "sdc", size: 5 * GB, type: "disk", major: 8, minor: 32 },
   ];
   sys.modules = [
     { name: "tls", size: 155648, used: [] },
@@ -206,6 +208,7 @@ export function powerOn(k: Kernel, b: Builder, sd: Systemd) {
   const { sys, fs } = k;
   fs.now = BOOT;
   mountAll(k, b);
+  syncDev(k);
   const init = k.spawn(undefined, { argv: ["/sbin/init"], env: new Map() });
   k.procs.delete(init.pid);
   const pid1 = Object.assign(
@@ -257,6 +260,7 @@ export function powerOn(k: Kernel, b: Builder, sd: Systemd) {
   kernel(1320, "sd 0:0:0:0: [sda] 83886080 512-byte logical blocks: (42.9 GB/40.0 GiB)", 5);
   kernel(1331, " sda: sda1 sda2");
   kernel(1342, "sd 0:0:1:0: [sdb] 20971520 512-byte logical blocks: (10.7 GB/10.0 GiB)", 5);
+  kernel(1343, "sd 0:0:2:0: [sdc] 10485760 512-byte logical blocks: (5.37 GB/5.00 GiB)", 5);
   kernel(
     1998,
     "EXT4-fs (sda2): mounted filesystem 8c2f0d1e-5b7a-4c39-9d84-2f6a1be07c55 ro with ordered data mode. Quota mode: none.",

@@ -73,6 +73,11 @@ export interface Block {
   fsSize?: number;
   /** Ocupação de partida, em kB. */
   used?: number;
+  /** Última conferência completa (`e2fsck -f`). */
+  checked?: number;
+  /** Fração reservada ao root e limite de montagens (`tune2fs`). */
+  reserved?: number;
+  maxMounts?: number;
 }
 export interface VolumeGroup {
   name: string;
@@ -106,6 +111,8 @@ export class System {
   blocks: Block[] = [];
   vgs: VolumeGroup[] = [];
   swaps: { name: string; size: number; prio: number }[] = [];
+  /** Nome que o `parted` deu a cada partição GPT. */
+  partNames = new Map<string, string>();
   /** nome → versão instalada e como chegou */
   packages = new Map<
     string,
@@ -163,6 +170,7 @@ export class System {
       "links",
       "routes",
       "blocks",
+      "partNames",
       "vgs",
       "swaps",
       "packages",
