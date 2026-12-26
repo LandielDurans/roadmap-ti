@@ -137,15 +137,15 @@ export const lesson: Lesson = {
                 hint: "A subpasta já existia, então não herdou o bit. Ela precisa do seu próprio `g+s`.",
               },
               {
-                name: "Um grava nos arquivos antigos do outro",
+                name: "Os arquivos antigos são do grupo, e um grava no do outro",
                 check:
-                  "runuser -u caio -- test -w /srv/projeto/ata.txt && runuser -u bia -- test -r /srv/projeto/atas/abril.txt && runuser -u bia -- test -w /srv/projeto/atas/abril.txt",
+                  '[ "$(stat -c %G /srv/projeto/ata.txt /srv/projeto/atas/abril.txt | sort -u)" = projeto ] && runuser -u caio -- test -w /srv/projeto/ata.txt && runuser -u bia -- test -r /srv/projeto/atas/abril.txt && runuser -u bia -- test -w /srv/projeto/atas/abril.txt',
                 hint: "Os antigos precisam de duas coisas: o grupo certo, com `chgrp`, e `rw` para o grupo.",
               },
               {
                 name: "Nenhum arquivo virou executável",
                 check:
-                  '[ -f /srv/projeto/ata.txt ] && [ -f /srv/projeto/atas/abril.txt ] && [ -z "$(find /srv/projeto -type f -perm /7111)" ]',
+                  '[ -f /srv/projeto/ata.txt ] && [ -f /srv/projeto/atas/abril.txt ] && [ -z "$(find /srv/projeto -type f -perm /111)" ]',
                 hint: "`chmod -R 2770` atinge os arquivos também. Separe as pastas com `find -type d`, ou use o `X` maiúsculo.",
               },
               {
@@ -361,7 +361,7 @@ export const lesson: Lesson = {
             level: "pratica",
             title: "O que surgiu na lista",
             prompt:
-              "`~/suid-limpo.txt` é o inventário do dia da instalação, já ordenado. Depois disso, o pacote `openssh-client` foi instalado. Compare com a situação de hoje e tire o SUID ou o SGID só do que não deveria ter. Não apague nada, porque a investigação vai precisar dos arquivos, e não quebre os programas legítimos.",
+              "`~/suid-limpo.txt` é o inventário do dia da instalação, já ordenado. Depois disso, o pacote `openssh-client` foi instalado. Compare com a situação de hoje e tire o SUID ou o SGID só do que não deveria ter. Não apague nada, porque a investigação vai precisar dos arquivos. Se quiser guardar os suspeitos em outra pasta, mantenha o nome deles. E não quebre os programas legítimos.",
             setup: {
               users: [{ name: "bia" }],
               files: {
@@ -377,13 +377,15 @@ export const lesson: Lesson = {
             },
             goals: [
               {
-                name: "`limpa-disco` perdeu o SUID e continua lá",
-                check: "[ -f /usr/local/bin/limpa-disco ] && [ ! -u /usr/local/bin/limpa-disco ]",
+                name: "`limpa-disco` perdeu o SUID e não foi apagado",
+                check:
+                  '[ -n "$(find / -xdev -name "*limpa-disco*" -type f -size +200k)" ] && [ -z "$(find / -xdev -name "*limpa-disco*" -perm /6000)" ]',
                 hint: "`dpkg -S` diz de que pacote é cada linha nova. Uma delas, em `/usr/local/bin`, não é de nenhum.",
               },
               {
-                name: "O segundo intruso perdeu o SGID e continua lá",
-                check: "[ -f /var/tmp/.visor ] && [ ! -g /var/tmp/.visor ]",
+                name: "O segundo intruso perdeu o SGID e não foi apagado",
+                check:
+                  '[ -n "$(find / -xdev -name "*visor*" -type f -size +40k)" ] && [ -z "$(find / -xdev -name "*visor*" -perm /6000)" ]',
                 hint: "Quem procura só por `-4000` não vê este. Ele empresta um grupo, e o grupo é o que lê `/etc/shadow`.",
               },
               {
@@ -430,13 +432,13 @@ export const lesson: Lesson = {
             { out: "-rw-rw----+ 1 bia projeto 3 Mar  9 18:32 /srv/projeto/contas.txt" },
             { cmd: "sudo getfacl -c /srv/projeto/contas.txt" },
             {
-              out: "user::rw-\nuser:auditor:r--\ngroup::rw-\nmask::rw-\nother::---",
+              out: "getfacl: Removing leading '/' from absolute path names\nuser::rw-\nuser:auditor:r--\ngroup::rw-\nmask::rw-\nother::---",
             },
           ],
         },
         {
           k: "texto",
-          text: "O `+` no fim do modo é o único aviso que o `ls` dá: existe mais coisa ali, e quem conta é o `getfacl`. As linhas sem nome no meio, `user::` e `group::`, são as permissões que você já conhecia.",
+          text: "O `+` no fim do modo é o único aviso que o `ls` dá: existe mais coisa ali, e quem conta é o `getfacl`. As linhas sem nome no meio, `user::` e `group::`, são as permissões que você já conhecia. A frase em inglês só avisa que ele tirou a barra inicial do nome, e pode ser ignorada.",
         },
         {
           k: "texto",
@@ -628,7 +630,7 @@ export const lesson: Lesson = {
     level: "desafio",
     title: "Duas pastas e uma visita",
     prompt:
-      "A bia e o caio são do grupo `projeto`, e os dois têm umask `022`. O auditor e o davi não são. Deixe o servidor assim, sem mudar ninguém de grupo:\n- em `/srv/projeto`, subpastas incluídas, o que um dos dois criar daqui em diante o outro consegue alterar;\n- em `/srv/projeto/publicado`, o auditor lê tudo, o que já existe e o que for criado, e não grava nada;\n- o auditor não lista `/srv/projeto` nem lê `interno.txt`;\n- em `/srv/entrega`, um não apaga o que é do outro;\n- o davi continua sem acesso a nada.",
+      "A bia e o caio são do grupo `projeto`, e os dois têm umask `022`. O auditor e o davi não são. Deixe o servidor assim, sem mudar ninguém de grupo:\n- em `/srv/projeto`, subpastas incluídas, o que um dos dois criar daqui em diante o outro consegue alterar, renomear e apagar;\n- em `/srv/projeto/publicado`, o auditor lê tudo, o que já existe e o que for criado, e não grava nada;\n- o auditor não lista `/srv/projeto` nem lê `interno.txt`;\n- em `/srv/entrega`, um não apaga o que é do outro;\n- o davi continua sem acesso a nada.",
     setup: {
       users: [
         { name: "bia", groups: ["projeto"] },
@@ -671,15 +673,15 @@ export const lesson: Lesson = {
     },
     goals: [
       {
-        name: "Em `/srv/projeto`, um altera o que o outro cria",
+        name: "Em `/srv/projeto`, um altera e apaga o que o outro cria",
         check:
-          "runuser -u bia -- sh -c 'umask 022; echo a > /srv/projeto/.novo; mkdir /srv/projeto/.sub; echo a > /srv/projeto/.sub/x' && runuser -u caio -- test -w /srv/projeto/.novo && runuser -u caio -- test -w /srv/projeto/.sub/x && runuser -u caio -- test -w /srv/projeto/.sub",
-        hint: "O grupo certo vem do SGID. O `w` do grupo não vem com a umask `022`, então precisa estar no molde da pasta.",
+          "runuser -u bia -- sh -c 'umask 022; echo a > /srv/projeto/.novo; mkdir /srv/projeto/.sub; echo a > /srv/projeto/.sub/x' && runuser -u caio -- test -w /srv/projeto/.novo && runuser -u caio -- test -w /srv/projeto/.sub/x && runuser -u caio -- test -w /srv/projeto/.sub && runuser -u caio -- rm -r /srv/projeto/.novo /srv/projeto/.sub 2> /dev/null",
+        hint: "O grupo certo vem do SGID. O `w` do grupo não vem com a umask `022`, então precisa estar no molde da pasta. E o sticky, aqui, impediria um de apagar o do outro.",
       },
       {
         name: "Nas subpastas que já existiam também",
         check:
-          "runuser -u caio -- sh -c 'umask 022; echo a > /srv/projeto/publicado/.novo; echo a > /srv/projeto/publicado/anexos/.novo' && runuser -u bia -- test -w /srv/projeto/publicado/.novo && runuser -u bia -- test -w /srv/projeto/publicado/anexos/.novo && runuser -u bia -- test -w /srv/projeto/publicado/edital.txt",
+          "runuser -u caio -- sh -c 'umask 022; echo a > /srv/projeto/publicado/.novo; echo a > /srv/projeto/publicado/anexos/.novo' && runuser -u bia -- test -w /srv/projeto/publicado/.novo && runuser -u bia -- test -w /srv/projeto/publicado/anexos/.novo && runuser -u bia -- test -w /srv/projeto/publicado/edital.txt && runuser -u bia -- rm /srv/projeto/publicado/.novo /srv/projeto/publicado/anexos/.novo 2> /dev/null",
         hint: "Bit e molde só são herdados por pasta nova. `publicado` e `anexos` precisam receber os dois.",
       },
       {
@@ -697,19 +699,19 @@ export const lesson: Lesson = {
       {
         name: "O auditor não grava e não vê o resto",
         check:
-          "id auditor > /dev/null && ! runuser -u auditor -- test -w /srv/projeto/publicado/edital.txt && ! runuser -u auditor -- test -w /srv/projeto/publicado && ! runuser -u auditor -- ls /srv/projeto > /dev/null 2>&1 && ! runuser -u auditor -- cat /srv/projeto/interno.txt > /dev/null 2>&1",
-        hint: "Em `/srv/projeto` ele só precisa atravessar: `x`, sem `r`.",
+          "id auditor > /dev/null && ! runuser -u auditor -- test -w /srv/projeto/publicado/edital.txt && ! runuser -u auditor -- test -w /srv/projeto/publicado && ! runuser -u auditor -- ls /srv/projeto > /dev/null 2>&1 && ! runuser -u auditor -- cat /srv/projeto/interno.txt > /dev/null 2>&1 && runuser -u bia -- sh -c 'umask 022; echo a > /srv/projeto/.p1; echo a > /srv/projeto/publicado/.p2; echo a > /srv/projeto/publicado/anexos/.p3' && ! runuser -u auditor -- cat /srv/projeto/.p1 > /dev/null 2>&1 && ! runuser -u auditor -- test -w /srv/projeto/publicado/.p2 && ! runuser -u auditor -- test -w /srv/projeto/publicado/anexos/.p3 && ! runuser -u auditor -- test -w /srv/projeto/publicado/anexos && ! runuser -u auditor -- test -w /srv/projeto/publicado/anexos/mapa.txt",
+        hint: "Em `/srv/projeto` ele só precisa atravessar: `x`, sem `r`, e nenhum molde com o nome dele. Dentro de `publicado`, `rX` nos arquivos, nas pastas e no molde: `w` em nenhum.",
       },
       {
         name: "Em `/srv/entrega`, um não apaga o do outro",
         check:
-          "runuser -u caio -- touch /srv/entrega/do-caio && ! runuser -u caio -- rm -f /srv/entrega/da-bia.txt 2> /dev/null && [ -f /srv/entrega/da-bia.txt ]",
-        hint: "É a letra que fica no fim do modo do `/tmp`. Os dois precisam continuar podendo criar arquivos ali.",
+          "runuser -u caio -- touch /srv/entrega/do-caio && ! runuser -u caio -- rm -f /srv/entrega/da-bia.txt 2> /dev/null && [ -f /srv/entrega/da-bia.txt ] && ! runuser -u bia -- rm -f /srv/entrega/do-caio 2> /dev/null && [ -f /srv/entrega/do-caio ]",
+        hint: "É a letra que fica no fim do modo do `/tmp`. Ela vai na pasta e vale para o que ainda vai chegar. Os dois precisam continuar podendo criar arquivos ali.",
       },
       {
         name: "O davi não entra em lugar nenhum",
         check:
-          "id davi > /dev/null && ! runuser -u davi -- cat /srv/projeto/publicado/edital.txt > /dev/null 2>&1 && ! runuser -u davi -- ls /srv/projeto > /dev/null 2>&1 && ! runuser -u davi -- ls /srv/entrega > /dev/null 2>&1",
+          "id davi > /dev/null && ! runuser -u davi -- cat /srv/projeto/publicado/edital.txt > /dev/null 2>&1 && ! runuser -u davi -- ls /srv/projeto > /dev/null 2>&1 && ! runuser -u davi -- ls /srv/entrega > /dev/null 2>&1 && ! runuser -u davi -- test -x /srv/projeto && ! runuser -u davi -- test -x /srv/entrega",
         hint: "Abrir para os outros, com `o+x` ou `o+r`, dá acesso ao davi junto.",
       },
     ],
