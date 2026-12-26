@@ -1177,8 +1177,8 @@
   }
   .bench-slide input {
     --track:
-      linear-gradient(var(--color-primary), var(--color-primary)) 0 / calc(var(--k) * 100%) 100%
-      no-repeat var(--color-surface-3);
+      linear-gradient(var(--color-primary), var(--color-primary)) 0 / calc(var(--part-pos) * 100%)
+      100% no-repeat var(--color-surface-3);
     appearance: none;
     width: 100%;
     height: 44px;
