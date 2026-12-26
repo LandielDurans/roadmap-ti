@@ -18,12 +18,12 @@ const mono = JetBrains_Mono({
 });
 
 const TITLE = `${APP_NAME}: ${APP_SUBTITLE}`;
-const SEARCH_SUMMARY =
-  "Roadmaps interativos em português, do zero ao avançado: hardware e sistemas embarcados; back-end com Java e IA; front-end com IA; IA na prática com Claude, skills, RAG, GraphRAG, agentes e modelos do zero; cibersegurança; e administração de servidores Linux. Cada um tem fases, trilhas, tópicos com subtópicos marcáveis, projetos de portfólio, perguntas de entrevista, glossário, cursos recomendados e plano semanal, com o progresso salvo no próprio navegador. Visual escuro, com cores e abas próprias em cada roadmap.";
+const NAMES = AREAS.map((a) => a.area.short).join(", ");
+/** Página no Claude: o texto por onde ela é achada. O limite de lá é de 600 caracteres. */
+const SEARCH_SUMMARY = `Roadmaps de tecnologia interativos, em português, do zero ao avançado: ${NAMES}. Cada um tem fases, trilhas, tópicos com aulas e exercícios, projetos de portfólio, perguntas de entrevista, glossário e plano semanal, com o progresso salvo no próprio navegador. Visual escuro, com cores próprias em cada roadmap.`;
 
 export const metadata: Metadata = {
-  description:
-    "Roadmaps interativos em português: hardware e embarcados, back-end com Java e IA, front-end com IA, IA na prática com Claude, RAG e GraphRAG, cibersegurança e Linux. Progresso salvo no navegador.",
+  description: `Roadmaps interativos em português: ${NAMES}. Progresso salvo no navegador.`,
 };
 
 export const viewport: Viewport = {

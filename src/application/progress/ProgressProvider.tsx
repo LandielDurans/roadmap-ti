@@ -319,7 +319,7 @@ function useCtx(): Ctx {
 /** Estado do store (useSyncExternalStore; snapshot do servidor = estado padrão). */
 export function useProgress(): StoreState {
   const { store } = useCtx();
-  return useSyncExternalStore(store.subscribe, store.getState, store.getState);
+  return useSyncExternalStore(store.subscribe, store.getState, store.getInitialState);
 }
 
 export function useProgressActions() {
