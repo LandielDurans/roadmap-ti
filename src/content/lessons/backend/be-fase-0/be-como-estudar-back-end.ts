@@ -397,7 +397,7 @@ int total(Pedido pedido) {
     }
 }`,
           output:
-            'Main.java:3: error: incompatible types: String cannot be converted to int\n        int quantidade = "10";',
+            'Main.java:3: error: incompatible types: String cannot be converted to int\n        int quantidade = "10";\n                         ^\n1 error',
           notes: [
             {
               from: 3,
@@ -529,7 +529,7 @@ int total(Pedido pedido) {
         },
         {
           k: "texto",
-          text: "A memória precisa de volta marcada. Reveja cada tópico 1, 3 e 8 semanas depois de dominar, contando sempre da mesma data. Na revisão, responda aos seus cartões antes de abrir qualquer material. Errou? O tópico volta para a primeira semana. O aplicativo Anki faz essa agenda sozinho; um calendário e um caderno também servem.",
+          text: "A memória precisa de volta marcada. Reveja cada tópico 1, 3 e 8 semanas depois de dominar, contando sempre da mesma data. Na revisão, responda aos seus cartões antes de abrir qualquer material. Errou? O tópico volta para a primeira semana. Um calendário e um caderno bastam. O aplicativo Anki também marca as voltas, mas com intervalos que ele mesmo calcula.",
         },
         {
           k: "exercicio",
