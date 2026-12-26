@@ -172,7 +172,7 @@ export const lesson: Lesson = {
         },
         {
           k: "texto",
-          text: "A ponta é um resistor e um capacitor pendurados no seu circuito. Em 10× ela divide o sinal por dez e incomoda dez vezes menos: deixe ali e use 1× só para sinais pequenos e lentos. E a abertura se explica: o cristal precisa de uma certa capacitância para partir, e a ponta trouxe os picofarads que faltavam. O defeito está nos dois capacitores do cristal, ausentes ou com o valor errado.",
+          text: "A ponta é um resistor e um capacitor pendurados no seu circuito. Em 10× ela divide o sinal por dez e incomoda bem menos: deixe ali e use 1× só para sinais pequenos e lentos. E a abertura se explica: o cristal precisa de uma certa capacitância para partir, e a ponta trouxe os picofarads que faltavam. O defeito está nos dois capacitores do cristal, ausentes ou com o valor errado.",
         },
         {
           k: "texto",
