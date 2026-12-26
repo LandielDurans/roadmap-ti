@@ -216,10 +216,11 @@ describe("regras proibidas (02 §7.1)", () => {
   });
 
   it("sem innerHTML, dangerouslySetInnerHTML, eval ou execCommand", () => {
-    const bad = code.filter((f) =>
-      /innerHTML|dangerouslySetInnerHTML|\beval\(|execCommand/.test(read(f)),
-    );
-    expect(bad).toEqual([]);
+    // `*eval(sh, c)` é o comando do bash no terminal simulado, um método do interpretador.
+    const banned = /innerHTML|dangerouslySetInnerHTML|(?<!\*)\beval\(|execCommand/;
+    for (const s of ["eval(x)", "globalThis.eval(x)", "yield* eval(x)"])
+      expect(banned.test(s), s).toBe(true);
+    expect(code.filter((f) => banned.test(read(f)))).toEqual([]);
   });
 
   it("sem 100vh e sem overflow-x hidden no body", () => {
