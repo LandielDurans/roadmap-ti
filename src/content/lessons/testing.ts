@@ -23,7 +23,7 @@ import { checkCircuit, checkRegister, checkSignal } from "@/engines/electronics"
 import { createMachine } from "@/engines/shell";
 import { AREAS } from "../index";
 import { LESSON_LOADERS } from "./loaders";
-import { BEFORE_PROOFS, type LessonProofs, MIN_PROOFS, proofAnswer } from "./proofs";
+import { type LessonProofs, MIN_PROOFS, proofAnswer } from "./proofs";
 
 const ONLY = process.env.TOPIC?.split(",").map((s) => s.trim());
 
@@ -486,20 +486,18 @@ export async function describeLessons(area: AreaId) {
           async (eid, e) => exercise(e, `${id}/${eid}`),
           60_000,
         );
-        if (proofs || !BEFORE_PROOFS.has(id)) {
-          it("a resposta não se entrega pela forma", () => {
-            for (const e of lessonExercises(lesson)) shape(e, `${id}/${e.id}`);
-          });
-          it("toda prova é de um exercício da aula", () => {
-            const known = lessonExercises(lesson).map((e) => e.id);
-            expect(Object.keys(proofs ?? {}).filter((k) => !known.includes(k))).toEqual([]);
-          });
-          it.each(lessonExercises(lesson).map((e) => [e.id, e] as const))(
-            "provas de %s",
-            async (eid, e) => prove(e, proofs ?? {}, `${id}/${eid}`),
-            120_000,
-          );
-        }
+        it("a resposta não se entrega pela forma", () => {
+          for (const e of lessonExercises(lesson)) shape(e, `${id}/${e.id}`);
+        });
+        it("toda prova é de um exercício da aula", () => {
+          const known = lessonExercises(lesson).map((e) => e.id);
+          expect(Object.keys(proofs ?? {}).filter((k) => !known.includes(k))).toEqual([]);
+        });
+        it.each(lessonExercises(lesson).map((e) => [e.id, e] as const))(
+          "provas de %s",
+          async (eid, e) => prove(e, proofs ?? {}, `${id}/${eid}`),
+          120_000,
+        );
         const shown = lesson.chapters.flatMap((c) =>
           c.blocks.flatMap((b) =>
             b.k === "codigo" && b.output !== undefined && RUNTIME_OF[b.lang] ? [b] : [],
