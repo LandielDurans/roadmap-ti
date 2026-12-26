@@ -18,9 +18,24 @@ export const proofs: LessonProofs = {
           `sed -i 's|^somar|${PASTA}/somar|' ~/relatorio.sh`,
         ],
       },
+      // Reproduz chamando só o programa que falta.
+      {
+        answer: [
+          "env -i PATH=/usr/bin:/bin bash -c 'somar vendas.txt'",
+          `sed -i 's|^somar|${PASTA}/somar|' ~/relatorio.sh`,
+        ],
+      },
       // O PATH na própria agenda, que o cron lê.
       {
         answer: [REPRODUZIR, `(echo 'PATH=${PASTA}:/usr/bin:/bin'; crontab -l) | crontab -`],
+      },
+      // Pede o perfil de login: na primeira linha do script, ou na agenda, de dois jeitos.
+      { answer: [REPRODUZIR, "sed -i '1s|.*|#!/bin/bash -l|' relatorio.sh"] },
+      {
+        answer: [REPRODUZIR, "echo '*/5 * * * * bash -l /home/ana/relatorio.sh' | crontab -"],
+      },
+      {
+        answer: [REPRODUZIR, "echo '*/5 * * * * bash -lc /home/ana/relatorio.sh' | crontab -"],
       },
       // Reescreve o script inteiro.
       {
@@ -64,6 +79,13 @@ export const proofs: LessonProofs = {
         answer: [REPRODUZIR, `sudo cp ${PASTA}/somar /usr/bin/somar`],
       },
       {
+        why: "chamou o `somar` pelo caminho completo: funcionou, e a falha não foi reproduzida",
+        answer: [
+          `env -i PATH=/usr/bin:/bin ${PASTA}/somar vendas.txt`,
+          `sed -i 's|^somar|${PASTA}/somar|' ~/relatorio.sh`,
+        ],
+      },
+      {
         why: "corrigiu sem reproduzir a falha",
         answer: [`sed -i '2i export PATH="${PASTA}:$PATH"' relatorio.sh`],
       },
@@ -92,6 +114,23 @@ export const proofs: LessonProofs = {
           "mkdir notas de abril 'notas de abril'",
           "sed -i '/^novapasta/d' ~/.bashrc",
           'echo \'novapasta() { mkdir "$1" && cd "$1"; }\' >> ~/.bashrc',
+          LOJA,
+        ],
+      },
+      // Funções que contam o que fizeram: o que vale é onde a sessão termina.
+      {
+        answer: [
+          EDITOR,
+          APELIDO,
+          'echo \'novapasta() { mkdir -pv -- "$1" && cd -- "$1"; }\' >> ~/.bashrc',
+          LOJA,
+        ],
+      },
+      {
+        answer: [
+          EDITOR,
+          APELIDO,
+          'echo \'novapasta() { mkdir -p "$1" && cd "$1" && echo "agora em $PWD"; }\' >> ~/.bashrc',
           LOJA,
         ],
       },
@@ -141,6 +180,15 @@ export const proofs: LessonProofs = {
         ],
       },
       {
+        why: "a função cria a pasta e conta que entrou, mas não entra",
+        answer: [
+          EDITOR,
+          APELIDO,
+          'echo \'novapasta() { mkdir -p "$1" && echo "agora em $1"; }\' >> ~/.bashrc',
+          LOJA,
+        ],
+      },
+      {
         why: "um apelido não recebe argumento no meio",
         answer: [EDITOR, APELIDO, "echo \"alias novapasta='mkdir -p && cd'\" >> ~/.bashrc", LOJA],
       },
@@ -178,6 +226,25 @@ export const proofs: LessonProofs = {
         why: "imprime uma saudação a cada sessão",
         answer: [EDITOR, APELIDO, FUNCAO, LOJA, "echo 'echo Bem-vinda' >> ~/.bashrc"],
       },
+    ],
+  },
+  "qual-precisa-de-conversao": {
+    accept: [{ answer: ["1", "3"] }],
+    reject: [
+      { why: "marca também o que foi convertido duas vezes", answer: ["1", "3", "5"] },
+      { why: "confunde os pares de UTF-8 com Latin-1", answer: ["2", "4"] },
+      { why: "marca o que não tem acento, igual nas duas tabelas", answer: ["1", "3", "6"] },
+    ],
+  },
+  "converta-o-cadastro": {
+    accept: [
+      { answer: ["iso88591", "utf8", ">", "-bc"] },
+      { answer: ["latin1", "UTF-8", "-o", "-tx1z"] },
+      { answer: ["ISO-8859-1", "UTF-8", ">", "-t cx1"] },
+    ],
+    reject: [
+      { why: "inverte a origem e o destino", answer: ["UTF-8", "ISO-8859-1", ">", "-c"] },
+      { why: "`od -b` mostra os números, e não os caracteres", answer: ["L1", "UTF-8", ">", "-b"] },
     ],
   },
 };

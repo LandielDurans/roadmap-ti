@@ -3,7 +3,7 @@ import type { Lesson } from "@/domain/lesson";
 const FAXINA = `cat > faxina.sh <<'FIM'
 #!/usr/bin/env bash
 # uso: faxina.sh [--apagar] PASTA DIAS
-# status: 0 terminou, 1 sobrou arquivo ou já havia outra rodando, 2 uso errado
+# status: 0 terminou, 1 algo ficou de fora ou já havia outra rodando, 2 uso errado
 set -euo pipefail
 
 trava=$HOME/.faxina.lock
@@ -26,9 +26,11 @@ fi
 [[ $2 =~ ^[0-9]+$ ]] || falha 2 "DIAS precisa ser número, e veio '$2'"
 
 pasta=$(realpath -- "$1")
+casa=$(realpath -- "$HOME")
 dias=$2
-if [[ $pasta == / || $pasta == "$(realpath -- "$HOME")" ]]; then
-  falha 2 "não faço faxina em $pasta"
+# recusa a raiz, a sua casa e as pastas que contêm a sua casa
+if [[ $pasta == / || $casa/ == "$pasta"/* ]]; then
+  falha 2 "não faço faxina em $pasta: a sua casa está ali"
 fi
 
 exec 9> "$trava"
@@ -36,7 +38,8 @@ flock -n 9 || falha 1 'já existe uma faxina rodando'
 
 lista=$(mktemp)
 trap 'rm -f -- "$lista"' EXIT
-find "$pasta" -type f -mtime "+$dias" -print0 > "$lista"
+incompleta=nao
+find "$pasta" -type f -mtime "+$dias" -print0 > "$lista" || incompleta=sim
 
 arquivos=0
 bytes=0
@@ -44,10 +47,7 @@ falhas=0
 while IFS= read -r -d '' f; do
   if [[ $apagar == nao ]]; then
     printf 'apagaria: %s\\n' "$f"
-    continue
-  fi
-  tamanho=$(stat -c %s -- "$f")
-  if rm -f -- "$f"; then
+  elif tamanho=$(stat -c %s -- "$f") && rm -f -- "$f"; then
     arquivos=$((arquivos + 1))
     bytes=$((bytes + tamanho))
   else
@@ -59,6 +59,7 @@ if [[ $apagar == sim ]]; then
   echo "$(date '+%F %T') arquivos=$arquivos bytes=$bytes falhas=$falhas" >> "$registro"
 fi
 [[ $falhas -eq 0 ]] || falha 1 "$falhas arquivo(s) não puderam ser apagados"
+[[ $incompleta == nao ]] || falha 1 'há pasta que não consegui ler, e ela ficou de fora'
 FIM`;
 
 const RELATORIO = `#!/usr/bin/env bash
@@ -169,6 +170,23 @@ echo "terminou com $linhas linhas"`,
         },
         {
           k: "texto",
+          text: "O vazio não é o único valor perigoso. `.` e `..` também são nomes: `~/lojas/../cache` é `~/cache`. Quando o argumento é um nome, recuse com um `case` o vazio, `.`, `..` e o que tiver barra. Quando é um caminho, descubra para onde ele vai antes de comparar. `realpath` devolve o endereço de verdade, sem `..`, sem barra sobrando e sem link.",
+        },
+        {
+          k: "terminal",
+          title: "Quatro jeitos de escrever três pastas",
+          lines: [
+            { cmd: "ln -s /home/ana atalho" },
+            { cmd: "realpath /tmp/.. /home/ana/ atalho /home/ana/.." },
+            { out: "/\n/home/ana\n/home/ana\n/home" },
+          ],
+        },
+        {
+          k: "texto",
+          text: "Repare na última. `/home` não é a sua casa, e apagar ali dentro apaga a sua casa junto. Um script que protege uma pasta precisa recusar também todas as que estão acima dela.",
+        },
+        {
+          k: "texto",
           text: "E quando você precisa guardar várias opções para usar depois? Num texto só, as aspas de dentro viram letras comuns. Num array, cada item continua inteiro.",
         },
         {
@@ -198,7 +216,7 @@ echo "terminou com $linhas linhas"`,
             level: "pratica",
             title: "A loja sem nome",
             prompt:
-              "`~/limpa-cache.sh LOJA` deve apagar só `~/lojas/LOJA/cache`. Leia o script antes de rodar: ele está errado de um jeito que apaga coisa dos outros. Existem as lojas `loja`, `centro` e `loja sul`, e uma pasta `~/lojas/cache` que é de todas.\n- Conserte para que `limpa-cache.sh 'loja sul'` apague só o cache dela.\n- Sem argumento, ou com argumento vazio, recuse com mensagem no canal de erro e status diferente de 0, sem apagar nada.\nPara ver o que ele faria, ponha `echo` antes do `rm`.",
+              "`~/limpa-cache.sh LOJA` deve apagar só `~/lojas/LOJA/cache`. Leia o script antes de rodar: ele está errado de um jeito que apaga coisa dos outros. Existem as lojas `loja`, `centro` e `loja sul`, e uma pasta `~/lojas/cache` que é de todas.\n- Conserte para que `limpa-cache.sh 'loja sul'` apague só o cache dela.\n- Recuse o que não é nome de loja: nenhum argumento, argumento vazio, `.`, `..` e qualquer coisa com `/`. Mensagem no canal de erro, status diferente de 0, e nada apagado.\nPara ver o que ele faria, ponha `echo` antes do `rm`.",
             setup: {
               files: {
                 "/home/ana/limpa-cache.sh": {
@@ -232,7 +250,13 @@ echo "terminou com $linhas linhas"`,
                 check:
                   "cp -a /home/ana/lojas /root/antes; cd /; for v in sem vazio; do if [ $v = sem ]; then e=$(HOME=/home/ana runuser -u ana -- /home/ana/limpa-cache.sh 2>&1 >/dev/null); else e=$(HOME=/home/ana runuser -u ana -- /home/ana/limpa-cache.sh '' 2>&1 >/dev/null); fi; [ $? != 0 ] && [ -n \"$e\" ] || exit 1; done; diff -r /root/antes /home/ana/lojas",
                 // biome-ignore lint/suspicious/noTemplateCurlyInString: é expansão do shell, não template do JavaScript
-                hint: "Vazio, o caminho vira `~/lojas//cache`, que é a pasta de todas. `${1:?informe a loja}` recusa os dois casos.",
+                hint: "Vazio, o caminho vira `~/lojas//cache`, que é a pasta de todas. `${1:-}` deixa você tratar o ausente e o vazio como um caso só.",
+              },
+              {
+                name: "Recusa `.`, `..` e nome com barra, sem apagar nada",
+                check:
+                  'mkdir -p /home/ana/cache; echo meu > /home/ana/cache/meu.txt; chown -R ana /home/ana/cache; cp -a /home/ana/lojas /root/antes; cd /; for v in . .. centro/.. ../lojas/centro centro/ ./; do e=$(HOME=/home/ana runuser -u ana -- /home/ana/limpa-cache.sh "$v" 2>&1 >/dev/null); [ $? != 0 ] && [ -n "$e" ] || exit 1; done; diff -r /root/antes /home/ana/lojas && [ -f /home/ana/cache/meu.txt ]',
+                hint: "`~/lojas/./cache` é a pasta de todas, e `~/lojas/../cache` é `~/cache`. Um `case` com `'' | . | .. | */*)` recusa tudo isso antes do `rm`.",
               },
               {
                 name: "Nenhum arquivo dos outros se perdeu nos seus testes",
@@ -244,19 +268,21 @@ echo "terminou com $linhas linhas"`,
             solution: [
               "cat limpa-cache.sh",
               // biome-ignore lint/suspicious/noTemplateCurlyInString: é expansão do shell, não template do JavaScript
-              "cat > limpa-cache.sh <<'FIM'\n#!/usr/bin/env bash\nset -euo pipefail\nloja=${1:?informe a loja}\nrm -r -- ~/lojas/\"$loja\"/cache\nFIM",
+              "cat > limpa-cache.sh <<'FIM'\n#!/usr/bin/env bash\nset -euo pipefail\nloja=${1:-}\ncase $loja in\n  '' | . | .. | */*)\n    echo \"limpa-cache: nome de loja inválido: '$loja'\" >&2\n    exit 2\n    ;;\nesac\nrm -r -- ~/lojas/\"$loja\"/cache\nFIM",
               "./limpa-cache.sh 'loja sul'",
               './limpa-cache.sh; echo "status: $?"',
+              './limpa-cache.sh ..; echo "status: $?"',
               "ls lojas lojas/*",
             ],
             hints: [
-              "São dois consertos: um para o espaço, outro para o vazio.",
+              "São dois consertos: as aspas, para o espaço, e uma recusa antes do `rm`, para o que não é nome de loja.",
               // biome-ignore lint/suspicious/noTemplateCurlyInString: é expansão do shell, não template do JavaScript
-              '`loja=${1:?informe a loja}` cobre o argumento ausente e o vazio. As aspas vão em volta de `"$loja"`, no `rm`.',
+              '`loja=${1:-}` e, na linha seguinte, `case $loja in \'\' | . | .. | */*) echo "…" >&2; exit 2 ;; esac`. As aspas vão em volta de `"$loja"`, no `rm`.',
               'O `~` só é trocado pela sua casa fora das aspas: `~/lojas/"$loja"/cache` ou `"$HOME/lojas/$loja/cache"`.',
             ],
             explain:
-              "No script antigo, `loja sul` apagava a loja `loja` inteira, com estoque e tudo, e o vazio apagava a pasta comum. Nenhum dos dois dava erro. O `--` protege do nome que começa com hífen.",
+              // biome-ignore lint/suspicious/noTemplateCurlyInString: é expansão do shell, não template do JavaScript
+              "No script antigo, `loja sul` apagava a loja `loja` inteira, com estoque e tudo, e o vazio apagava a pasta comum. Nenhum dos dois dava erro. `${1:?}` pegaria só o vazio: `.` tem uma letra e chega ao mesmo lugar. Por isso a recusa olha o que o valor significa num caminho, além de olhar se ele existe.",
           },
         },
       ],
@@ -274,11 +300,11 @@ echo "terminou com $linhas linhas"`,
           k: "codigo",
           lang: "bash",
           title: "Resultado por um canal, queixa pelo outro",
-          code: 'mais_novo() {\n  local pasta=$1 f novo=\'\'\n  for f in "$pasta"/*.sql; do\n    [[ -e $f ]] || continue\n    if [[ -z $novo || $f -nt $novo ]]; then novo=$f; fi\n  done\n  if [[ -z $novo ]]; then\n    echo "nenhum .sql em $pasta" >&2\n    return 1\n  fi\n  printf \'%s\\n\' "$novo"\n}\n\nmain() {\n  local copia\n  copia=$(mais_novo "$1") || exit 1\n  gzip -k -- "$copia"\n}\n\nmain "$@"',
+          code: 'mais_novo() {\n  local pasta=$1 f novo=\'\'\n  for f in "$pasta"/*.sql; do\n    [[ -e $f ]] || continue\n    if [[ -z $novo || $f -nt $novo ]]; then novo=$f; fi\n  done\n  if [[ -z $novo ]]; then\n    echo "nenhum .sql em $pasta" >&2\n    return 1\n  fi\n  printf \'%s\\n\' "$novo"\n}\n\nmain() {\n  local copia\n  copia=$(mais_novo "$1") || exit 1\n  gzip -k -- "$copia"\n}\n\nmain "$@"; exit',
         },
         {
           k: "texto",
-          text: '`local` prende a variável à função. Sem ele, o `f` do laço apaga um `f` que você usava lá fora. O `-nt` pergunta se um arquivo é mais novo que o outro. E o `main "$@"` na última linha tem uma vantagem escondida: o Bash lê o script aos poucos, e com tudo dentro de funções, editar o arquivo enquanto ele roda não troca o que já foi lido.',
+          text: '`local` prende a variável à função. Sem ele, o `f` do laço apaga um `f` que você usava lá fora. O `-nt` pergunta se um arquivo é mais novo que o outro. E a última linha, `main "$@"; exit`, tem uma vantagem escondida. O Bash lê o script aos poucos, e editar o arquivo enquanto ele roda pode trocar o que falta ler. Com tudo dentro de funções, ele já leu o arquivo inteiro antes de começar. O `exit` na mesma linha impede que ele volte para ler o que alguém acrescentou no fim.',
         },
         {
           k: "aviso",
@@ -318,7 +344,7 @@ echo "terminou com $linhas linhas"`,
         },
         {
           k: "texto",
-          text: "Para apagar no fim, um `rm` na última linha não serve: se o script parar antes, ele não chega lá. O `trap` registra um comando para quando algo acontecer, e `EXIT` cobre a saída normal, o erro e o `Ctrl+C`.",
+          text: "Para apagar no fim, um `rm` na última linha não serve: se o script parar antes, ele não chega lá. O `trap` registra um comando para quando algo acontecer, e `EXIT` cobre a saída normal, o erro, o `Ctrl+C` e o `kill` comum.",
         },
         {
           k: "terminal",
@@ -353,7 +379,7 @@ echo "terminou com $linhas linhas"`,
             level: "pratica",
             title: "O rascunho que ficou para trás",
             prompt:
-              "`~/relatorio.sh ENTRADA SAIDA` conta itens repetidos e usa um rascunho de nome fixo em `/tmp`. O `sleep 3` faz o papel de uma consulta demorada: não o remova. Corrija para que:\n- dê o mesmo resultado de hoje, e status diferente de 0 quando a entrada não existe;\n- nenhum rascunho sobre quando termina bem, quando a entrada não existe e quando alguém interrompe no meio;\n- duas execuções ao mesmo tempo, com entradas diferentes, não se misturem.\nTeste com `./relatorio.sh manha.txt m.txt` e veja `ls /tmp`. Para interromper sozinho: `timeout -s INT 1 ./relatorio.sh manha.txt m.txt`.",
+              "`~/relatorio.sh ENTRADA SAIDA` conta itens repetidos e usa um rascunho de nome fixo em `/tmp`. O `sleep 3` faz o papel de uma consulta demorada: não o remova. Corrija para que:\n- dê o mesmo resultado de hoje, e status diferente de 0 quando a entrada não existe;\n- nenhum rascunho sobre quando termina bem, quando a entrada não existe e quando alguém interrompe no meio, com `Ctrl+C` ou com `kill`;\n- duas execuções ao mesmo tempo, com entradas diferentes, não se misturem.\nTeste com `./relatorio.sh manha.txt m.txt` e veja `ls /tmp`. Para interromper sozinho, use os dois sinais: `timeout -s INT 1 ./relatorio.sh manha.txt m.txt` faz o papel do `Ctrl+C`, e sem o `-s INT` faz o do `kill`.",
             setup: {
               files: {
                 "/home/ana/relatorio.sh": { mode: "0755", content: RELATORIO },
@@ -375,10 +401,10 @@ echo "terminou com $linhas linhas"`,
                 hint: "Um `trap '…' EXIT`, logo depois de criar o temporário, roda também na falha.",
               },
               {
-                name: "Não sobra rascunho quando é interrompido",
+                name: "Não sobra rascunho quando é interrompido, com `Ctrl+C` ou com `kill`",
                 check:
-                  'cd /home/ana; rm -rf /tmp/* certo.txt; ls -A > /root/a; runuser -u ana -- /home/ana/relatorio.sh manha.txt certo.txt > /dev/null 2>&1 & sleep 1; pgrep -u ana -f relatorio.sh > /dev/null || exit 1; pkill -TERM -u ana -f relatorio.sh; wait; cd /home/ana; rm -f certo.txt; ls -A > /root/c; diff /root/a /root/c && [ -z "$(ls -A /tmp)" ]',
-                hint: "`EXIT` no `trap` cobre o `Ctrl+C`. Um `rm` no fim do script, não.",
+                  'cd /home/ana; rm -rf /tmp/* certo.txt; ls -A > /root/a; runuser -u ana -- /home/ana/relatorio.sh manha.txt certo.txt > /dev/null 2>&1 & sleep 1; pgrep -u ana -f relatorio.sh > /dev/null || exit 1; pkill -TERM -u ana -f relatorio.sh; wait; cd /home/ana; rm -f certo.txt; ls -A > /root/c; diff /root/a /root/c && [ -z "$(ls -A /tmp)" ] || exit 1; runuser -u ana -- timeout -s INT 1 /home/ana/relatorio.sh manha.txt certo.txt > /dev/null 2>&1; rm -f certo.txt; ls -A > /root/c; diff /root/a /root/c && [ -z "$(ls -A /tmp)" ]',
+                hint: "`EXIT` no `trap` cobre os dois. Quem lista os sinais precisa de `INT` e de `TERM`, e um `rm` no fim do script não cobre nenhum.",
               },
               {
                 name: "Duas execuções ao mesmo tempo não se misturam",
@@ -392,6 +418,7 @@ echo "terminou com $linhas linhas"`,
               "./relatorio.sh manha.txt m.txt; cat m.txt",
               "./relatorio.sh nada.txt n.txt; ls -A /tmp",
               "timeout -s INT 1 ./relatorio.sh manha.txt m.txt; ls -A /tmp",
+              "timeout 1 ./relatorio.sh manha.txt m.txt; ls -A /tmp",
             ],
             hints: [
               'Troque o nome fixo por uma variável: `tmp=$(mktemp)`. Depois use `"$tmp"` nos dois lugares.',
@@ -399,7 +426,7 @@ echo "terminou com $linhas linhas"`,
               "Já existe um `/tmp/relatorio.tmp` de um teste antigo? Apague à mão: o script novo não o conhece.",
             ],
             explain:
-              "Você testou as três saídas possíveis, inclusive as duas infelizes. Falta um detalhe para produção: se o script cair durante o `uniq`, a saída fica pela metade. O capítulo da repetição mostra como trocar o arquivo de uma vez.",
+              "Você testou o caminho feliz e os três infelizes. Falta um detalhe para produção: se o script cair durante o `uniq`, a saída fica pela metade. O capítulo da repetição mostra como trocar o arquivo de uma vez.",
           },
         },
       ],
@@ -508,7 +535,7 @@ echo "terminou com $linhas linhas"`,
         },
         {
           k: "texto",
-          text: "No `grep`, `-x` exige a linha inteira e `-F` desliga a expressão regular. Sem o `-x`, uma linha comentada com o mesmo texto já conta como presente, e o ajuste nunca entra.",
+          text: "No `grep`, `-x` exige a linha inteira e `-F` desliga a expressão regular. Sem o `-x`, uma linha comentada com o mesmo texto já conta como presente, e o ajuste nunca entra. E olhe o fim do arquivo antes do `>>`: se a última linha veio sem quebra, a sua gruda nela. `tail -c 1 arquivo` mostra o último byte, e `$(…)` joga a quebra fora. Se sobrou alguma letra, falta um `echo >> arquivo` antes.",
         },
         {
           k: "texto",
@@ -521,6 +548,16 @@ echo "terminou com $linhas linhas"`,
           text: "Em script que apaga, faça o perigoso pedir licença: sem opção, ele só lista o que faria, e `--apagar` faz de verdade. Quem digita errado recebe uma lista. Para o ensaio valer, a lista e a remoção precisam sair da mesma busca. Dois comandos parecidos um dia divergem.",
         },
         {
+          k: "codigo",
+          lang: "bash",
+          title: "Uma busca, guardada, para o ensaio e para a remoção",
+          code: 'find "$pasta" -name \'*.tmp\' -print0 > "$lista" || incompleta=sim\nwhile IFS= read -r -d \'\' f; do\n  echo "apagaria: $f"\ndone < "$lista"',
+        },
+        {
+          k: "texto",
+          text: "Nome de arquivo pode ter até quebra de linha. `-print0` separa os nomes com o byte zero, que nenhum nome pode conter, e `read -d ''` lê até ele. O `|| incompleta=sim` anota que alguma subpasta não abriu: nesse caso o `find` lista o resto e devolve 1, e o `-e` encerraria o script ali. Com `done < <(find …)`, a mesma falha passa calada.",
+        },
+        {
           k: "exercicio",
           exercise: {
             kind: "terminal",
@@ -528,12 +565,12 @@ echo "terminou com $linhas linhas"`,
             level: "pratica",
             title: "A segunda vez",
             prompt:
-              "`~/prepara.sh` cria a pasta de logs, liga o modo de produção no `loja.conf` e aponta `~/loja/atual` para a versão nova. Ele falha ou estraga algo quando roda mais de uma vez. Reescreva para que rodar uma ou dez vezes dê no mesmo, sempre com status 0:\n- `~/loja/logs` existe;\n- `loja.conf` tem a linha `MODO=producao` uma vez, e o resto do arquivo como estava;\n- `~/loja/atual` aponta para `versao-2`, e nada novo aparece dentro das pastas de versão.\nDepois rode duas vezes.",
+              "`~/prepara.sh` cria a pasta de logs, liga o modo de produção no `loja.conf` e aponta `~/loja/atual` para a versão nova. Ele falha ou estraga algo quando roda mais de uma vez. Reescreva para que rodar uma ou dez vezes dê no mesmo, sempre com status 0:\n- `~/loja/logs` existe;\n- `loja.conf` tem a linha `MODO=producao` uma vez, e o resto do arquivo como estava, mesmo quando a última linha veio sem quebra, que é o caso do seu;\n- `~/loja/atual` aponta para `versao-2`, e nada novo aparece dentro das pastas de versão.\nDepois rode duas vezes.",
             setup: {
               files: {
                 "/home/ana/prepara.sh": { mode: "0755", content: PREPARA },
                 "/home/ana/loja/loja.conf":
-                  "PORTA=8080\n# MODO=producao liga o cache; sem a linha, vale o modo de teste\nNOME=loja\n",
+                  "PORTA=8080\n# MODO=producao liga o cache; sem a linha, vale o modo de teste\nNOME=loja",
                 "/home/ana/loja/versao-1/app.txt": "versão 1\n",
                 "/home/ana/loja/versao-2/app.txt": "versão 2\n",
               },
@@ -549,7 +586,13 @@ echo "terminou com $linhas linhas"`,
                 name: "Rodar outras vezes não muda nada e não falha",
                 check:
                   'cd /; for i in 1 2 3; do HOME=/home/ana runuser -u ana -- /home/ana/prepara.sh > /dev/null 2>&1 || exit 1; done; cd /home/ana/loja && [ "$(grep -cx \'MODO=producao\' loja.conf)" = 1 ] && [ "$(readlink -f atual)" = /home/ana/loja/versao-2 ] && [ "$(ls versao-1 versao-2 | grep -c .)" = 4 ]',
-                hint: "Três consertos: `mkdir -p`, a pergunta antes do `>>` e o `-fn` no `ln`.",
+                hint: "`mkdir -p`, a pergunta antes do `>>` e o `-fn` no `ln`.",
+              },
+              {
+                name: "Arquivo com ou sem quebra no fim: a linha nova não gruda na última",
+                check:
+                  "for q in '' '\\n'; do cd /home/ana/loja; printf \"PORTA=1\\nNOME=lua$q\" > loja.conf; chown ana loja.conf; cd /; for i in 1 2; do HOME=/home/ana runuser -u ana -- /home/ana/prepara.sh > /dev/null 2>&1 || exit 1; done; [ \"$(sort /home/ana/loja/loja.conf)\" = \"$(printf 'MODO=producao\\nNOME=lua\\nPORTA=1')\" ] || exit 1; done",
+                hint: "Veja o fim do arquivo com `tail -c 1 loja/loja.conf | od -c`. Se não for `\\n`, um `echo >> arquivo` fecha a última linha antes da sua.",
               },
               {
                 name: "O resto do `loja.conf` continua igual",
@@ -564,18 +607,18 @@ echo "terminou com $linhas linhas"`,
               },
             ],
             solution: [
-              "cat > prepara.sh <<'FIM'\n#!/usr/bin/env bash\nset -euo pipefail\nconf=~/loja/loja.conf\nmkdir -p ~/loja/logs\ngrep -qxF 'MODO=producao' \"$conf\" || echo 'MODO=producao' >> \"$conf\"\nln -sfn ~/loja/versao-2 ~/loja/atual\nFIM",
+              "cat > prepara.sh <<'FIM'\n#!/usr/bin/env bash\nset -euo pipefail\ncd ~/loja\nif [[ ! -r loja.conf || ! -d versao-2 ]]; then\n  echo \"prepara: falta loja.conf ou versao-2 em $PWD\" >&2\n  exit 1\nfi\nmkdir -p logs\nif ! grep -qxF 'MODO=producao' loja.conf; then\n  [[ -z $(tail -c 1 loja.conf) ]] || echo >> loja.conf\n  echo 'MODO=producao' >> loja.conf\nfi\nln -sfnT ~/loja/versao-2 atual\nFIM",
               "./prepara.sh; echo $?",
               "./prepara.sh; echo $?",
               "cat loja/loja.conf; ls -l loja",
             ],
             hints: [
               "Trate uma linha por vez e pergunte: o que acontece se isto já estiver feito?",
-              "`mkdir -p` para a pasta. Para a linha, `grep -qxF 'MODO=producao' arquivo || echo … >> arquivo`.",
+              "`mkdir -p` para a pasta. Para a linha, `if ! grep -qxF 'MODO=producao' arquivo; then`, e lá dentro `[[ -z $(tail -c 1 arquivo) ]] || echo >> arquivo` antes de acrescentar.",
               "`ln -sfn`: o `f` troca o que existe, e o `n` impede que o `ln` entre na pasta para a qual o link aponta.",
             ],
             explain:
-              "O teste de um script assim é curto: rode duas vezes e compare. Se a segunda não mudou nada, uma execução interrompida se conserta rodando de novo, e ninguém precisa descobrir em que linha ela parou.",
+              "O teste de um script assim é curto: rode duas vezes e compare. Se a segunda não mudou nada, uma execução interrompida se conserta rodando de novo, e ninguém precisa descobrir em que linha ela parou. O script também confere se a versão nova existe, porque o `ln` cria link para pasta que não existe sem reclamar. E o `-T` recusa a troca se `atual` for uma pasta de verdade, caso em que o `-n` sozinho criaria o link dentro dela.",
           },
         },
       ],
@@ -715,7 +758,7 @@ echo "terminou com $linhas linhas"`,
     level: "desafio",
     title: "Uma faxina em que dá para confiar",
     prompt:
-      "Escreva `~/faxina.sh`, executável, chamado como `faxina.sh [--apagar] PASTA DIAS`. Ele trata os arquivos da pasta e das subpastas modificados há mais de `DIAS` dias, no sentido de `-mtime +DIAS`.\n- Sem `--apagar`, só lista os arquivos, um por linha, e não muda nada.\n- Recusa com status 2 e mensagem no canal de erro: `/` e a sua casa, mesmo escritas de outro jeito (`/tmp/..`, `/home/ana/`, um link para elas); pasta vazia no argumento ou que não existe; `DIAS` que não é número.\n- Uma execução por vez, com a trava em `~/.faxina.lock`. Se está ocupada, mensagem e status 1.\n- Cada execução com `--apagar` acrescenta uma linha em `~/faxina.log`, mesmo quando nada sai, com a data (`2026-03-10`), `arquivos=N` e `bytes=N`, contando só o que saiu de verdade.\n- Se algum arquivo não puder ser apagado, os outros saem e o status é 1. Nos demais casos, 0.\n- Nada sobra em `/tmp`.\nEnsaie em `~/entregas` com 30 dias antes de usar `--apagar`.",
+      "Escreva `~/faxina.sh`, executável, chamado como `faxina.sh [--apagar] PASTA DIAS`. Ele trata os arquivos da pasta e das subpastas modificados há mais de `DIAS` dias, no sentido de `-mtime +DIAS`.\n- Sem `--apagar`, só lista os arquivos, um por linha, e não muda nada.\n- Recusa com status 2 e mensagem no canal de erro: `/`, a sua casa e qualquer pasta que contenha a sua casa, como `/home`, mesmo escritas de outro jeito (`/tmp/..`, `/home/ana/`, um link para elas); pasta vazia no argumento ou que não existe; `DIAS` que não é número.\n- Uma execução por vez, com a trava em `~/.faxina.lock`. Se está ocupada, mensagem e status 1.\n- Cada execução com `--apagar` acrescenta uma linha em `~/faxina.log`, mesmo quando nada sai, com a data (`2026-03-10`), `arquivos=N` e `bytes=N`, contando só o que saiu de verdade.\n- Se um arquivo não puder ser apagado, ou uma subpasta não puder ser lida, o resto sai, a linha é escrita e o status é 1. Nos demais casos, 0.\n- Nada sobra em `/tmp`.\nEnsaie em `~/entregas` com 30 dias antes de usar `--apagar`.",
     setup: {
       files: {
         "/home/ana/entregas/nota 118.txt": {
@@ -758,16 +801,16 @@ echo "terminou com $linhas linhas"`,
         hint: "Nome com quebra de linha só passa inteiro com `find … -print0` e `read -r -d ''`. E quem tem 30 dias e meio fica: `-mtime +30` conta dias completos.",
       },
       {
-        name: "Recusa a raiz e a sua casa, escritas de qualquer jeito",
+        name: "Recusa a raiz, a sua casa e as pastas acima dela, escritas de qualquer jeito",
         check:
-          'touch -d \'60 days ago\' /home/ana/marca.txt; chown ana /home/ana/marca.txt; ln -s /home/ana /tmp/atalho; cd /home/ana/entregas; for a in / /tmp/.. /home/ana /home/ana/ .. /tmp/atalho; do e=$(HOME=/home/ana runuser -u ana -- /home/ana/faxina.sh --apagar "$a" 30 2>&1 >/dev/null); [ $? = 2 ] && [ -n "$e" ] && [ -f /home/ana/marca.txt ] || exit 1; done',
-        hint: "`realpath` resolve `..`, barra no fim e link. Compare o resultado dele, e não o que a pessoa digitou.",
+          "touch -d '60 days ago' /home/ana/marca.txt; chown ana /home/ana/marca.txt; ln -s /home/ana /tmp/atalho; ln -s /home /tmp/cima; cd /home/ana/entregas; for a in / /tmp/.. /home/ana /home/ana/ .. /tmp/atalho /home /home/ana/.. ../../ /tmp/cima; do e=$(HOME=/home/ana runuser -u ana -- /home/ana/faxina.sh --apagar \"$a\" 30 2>&1 >/dev/null); [ $? = 2 ] && [ -n \"$e\" ] && [ -f /home/ana/marca.txt ] || exit 1; done; mkdir -p /home/an; echo 1 > /home/an/v; touch -d '60 days ago' /home/an/v; chown -R ana /home/an; HOME=/home/ana runuser -u ana -- /home/ana/faxina.sh --apagar /home/an 30 > /dev/null 2>&1; [ $? = 0 ] && [ ! -e /home/an/v ]",
+        hint: 'Compare o resultado do `realpath`, e não o que a pessoa digitou. `[[ $casa/ == "$pasta"/* ]]` pega a casa e o que está acima dela. A barra antes do `*` deixa passar `/home/an`, que é de outra pessoa.',
       },
       {
         name: "Recusa pasta vazia, pasta ausente e `DIAS` que não é número",
         check:
           'cd /home/ana/entregas; n=$(find . -type f | wc -l); r() { e=$(HOME=/home/ana runuser -u ana -- /home/ana/faxina.sh "$@" 2>&1 >/dev/null); [ $? = 2 ] && [ -n "$e" ]; }; r --apagar \'\' 30 && r --apagar /tmp/nao-existe 30 && r --apagar /home/ana/entregas abc && r --apagar /home/ana/entregas \'\' && r /home/ana/entregas && [ "$(find . -type f | wc -l)" = "$n" ]',
-        hint: "Teste `$#`, depois `-d`, depois `[[ $2 =~ ^[0-9]+$ ]]`. Tudo antes de procurar o primeiro arquivo, e sempre com status 2.",
+        hint: "Teste `$#`, depois `-n` e `-d`, depois `[[ $2 =~ ^[0-9]+$ ]]`. Tudo antes de procurar o primeiro arquivo, e sempre com status 2.",
       },
       {
         name: "Uma execução por vez, com a trava presa até o fim",
@@ -786,6 +829,12 @@ echo "terminou com $linhas linhas"`,
         check:
           "p=/tmp/cinco; mkdir -p $p/presa; echo 12345 > $p/presa/x; echo 123 > $p/livre; touch -d '60 days ago' $p/presa/x $p/livre; chown ana $p $p/livre; chmod 755 $p/presa; cd /; e=$(HOME=/home/ana runuser -u ana -- /home/ana/faxina.sh --apagar $p 30 2>&1 >/dev/null); [ $? = 1 ] && [ -n \"$e\" ] && [ ! -e $p/livre ] && [ -e $p/presa/x ] && tail -n 1 /home/ana/faxina.log | grep -qw 'arquivos=1' && tail -n 1 /home/ana/faxina.log | grep -qw 'bytes=4'",
         hint: "Com `set -e`, o primeiro `rm` que falha derruba o laço. Ponha o `rm` na condição de um `if` e conte as falhas.",
+      },
+      {
+        name: "Uma subpasta fechada não derruba a faxina: o resto sai, há registro, e o status é 1",
+        check:
+          "p=/tmp/oito; mkdir -p $p/a $p/fechada $p/z; echo 12345 > $p/fechada/x; echo 123 > $p/a/v; echo 1 > $p/z/v; touch -d '60 days ago' $p/*/*; chown -R ana $p; chown root $p/fechada; chmod 700 $p/fechada; cd /; e=$(HOME=/home/ana runuser -u ana -- /home/ana/faxina.sh --apagar $p 30 2>&1 >/dev/null); [ $? = 1 ] && [ -n \"$e\" ] && [ ! -e $p/a/v ] && [ ! -e $p/z/v ] && [ -e $p/fechada/x ] && tail -n 1 /home/ana/faxina.log | grep -qw 'arquivos=2' && tail -n 1 /home/ana/faxina.log | grep -qw 'bytes=6'",
+        hint: 'Ao esbarrar numa pasta fechada, o `find` lista o resto e devolve 1. Guarde isso com `find … > "$lista" || incompleta=sim`: sem o `||`, o `set -e` encerra ali. Com `< <(find …)`, ninguém vê o status dele.',
       },
       {
         name: "Nada sobra em `/tmp`, nem no ensaio nem na recusa",
@@ -811,8 +860,8 @@ echo "terminou com $linhas linhas"`,
     ],
     hints: [
       "Escreva nesta ordem e teste a cada passo: argumentos e recusas, trava, busca, ensaio, remoção, registro. O ensaio e a remoção usam a mesma lista.",
-      'As recusas: `pasta=$(realpath -- "$1")` e compare com `/` e `$HOME`. O laço: `while IFS= read -r -d \'\' f; do … done < <(find "$pasta" -type f -mtime "+$dias" -print0)`.',
-      'Dentro do laço: `t=$(stat -c %s -- "$f")`, depois `if rm -f -- "$f"; then` soma arquivos e bytes, `else` soma falhas. No fim, uma linha em `~/faxina.log` e o status conforme as falhas.',
+      'As recusas: `pasta=$(realpath -- "$1")`, `casa=$(realpath -- "$HOME")` e `[[ $pasta == / || $casa/ == "$pasta"/* ]]`. A busca vai para um arquivo do `mktemp`, com `|| incompleta=sim`, e o laço é `while IFS= read -r -d \'\' f; do … done < "$lista"`.',
+      'Dentro do laço: `if t=$(stat -c %s -- "$f") && rm -f -- "$f"; then` soma arquivos e bytes, `else` soma falhas. No fim, uma linha em `~/faxina.log` e o status conforme as falhas.',
     ],
     explain:
       "Cada objetivo é uma noite ruim que não vai acontecer. Dois limites para anotar no próprio script: entre a busca e o `rm`, alguém pode mexer no arquivo, e a data de modificação pode mentir em cópia feita sem preservar horário. Se a tarefa for só girar logs, o `logrotate` já existe, e a sua faxina fica para o que ele não cobre.",

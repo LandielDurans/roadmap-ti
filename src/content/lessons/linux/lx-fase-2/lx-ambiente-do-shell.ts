@@ -248,8 +248,8 @@ export const lesson: Lesson = {
               {
                 name: "Você reproduziu a falha com `env -i`",
                 check:
-                  "lab ran '(^|[ ;|&(])env +(-i|-|--ignore-environment) .*(relatorio\\.sh|sh *$)'",
-                hint: "`env -i PATH=/usr/bin:/bin bash ~/relatorio.sh` roda o script como o cron rodaria.",
+                  "lab ran '(^|[ ;|&(])env +(-i|-|--ignore-environment) .*(relatorio\\.sh|[^/]somar|sh *$)'",
+                hint: "`env -i PATH=/usr/bin:/bin bash ~/relatorio.sh` roda o script como o cron rodaria. Chamar só o `somar` assim também serve, desde que pelo nome, sem o caminho.",
               },
               {
                 name: "O cron gera o relatório com o total certo, e ele acompanha as vendas",
@@ -328,10 +328,10 @@ export const lesson: Lesson = {
           right: {
             title: "Função",
             verdict: "neutro",
-            text: "Um pequeno programa. O argumento entra onde você puser, quantas vezes quiser, e dá para testar antes de agir.",
+            text: "Um pequeno programa. O argumento entra onde você puser, quantas vezes quiser. Aqui, sem a cópia, o editor nem abre.",
             code: {
               lang: "bash",
-              code: 'guarda() {\n  cp -a "$1" "$1.antes"\n  nano "$1"\n}\nguarda app.conf',
+              code: 'guarda() {\n  cp -a "$1" "$1.$(date +%F-%H%M)" &&\n    nano "$1"\n}\nguarda app.conf',
             },
           },
         },
@@ -378,8 +378,8 @@ export const lesson: Lesson = {
               {
                 name: "`novapasta` cria e entra, com espaço no nome",
                 check:
-                  'd=/home/ana/.ensaio; rm -rf $d; runuser -u ana -- mkdir $d; [ "$(HOME=/home/ana runuser -u ana -- bash -ic "cd $d; novapasta \'notas de abril\' && pwd" 2>/dev/null)" = "$d/notas de abril" ] && [ "$(ls $d)" = \'notas de abril\' ]',
-                hint: 'As aspas em `"$1"` valem nos dois comandos da função, no `mkdir` e no `cd`.',
+                  'd=/home/ana/.ensaio; rm -rf $d; runuser -u ana -- mkdir $d; [ "$(HOME=/home/ana runuser -u ana -- bash -ic "cd $d; novapasta \'notas de abril\' && pwd" 2>/dev/null | tail -n 1)" = "$d/notas de abril" ] && [ "$(ls $d)" = \'notas de abril\' ]',
+                hint: 'As aspas em `"$1"` valem nos dois comandos da função, no `mkdir` e no `cd`. A última linha da função precisa deixar você dentro da pasta nova.',
               },
               {
                 name: "Qualquer conta recebe `LOJA_URL`",
@@ -396,14 +396,14 @@ export const lesson: Lesson = {
             ],
             solution: [
               "echo 'export EDITOR=nano' >> ~/.profile",
-              "cat >> ~/.bashrc <<'FIM'\nalias hoje='date +%F'\nnovapasta() { mkdir -p \"$1\" && cd \"$1\"; }\nFIM",
+              "cat >> ~/.bashrc <<'FIM'\nalias hoje='date +%F'\nnovapasta() { mkdir -p -- \"$1\" && cd -- \"$1\"; }\nFIM",
               "echo 'export LOJA_URL=http://10.0.0.21' | sudo tee /etc/profile.d/loja.sh",
               "bash -lc 'printenv EDITOR LOJA_URL'",
             ],
             hints: [
               "Separe pela tabela: variável para programas vai no perfil, apelido e função vão no `~/.bashrc`, regra para todos vai em `/etc/profile.d`.",
               "Para acrescentar sem perder o que há, `>>` ou um here-doc com o marcador entre aspas: `cat >> ~/.bashrc <<'FIM'`.",
-              'A função: `novapasta() { mkdir -p "$1" && cd "$1"; }`. O arquivo de todos: `echo \'export LOJA_URL=…\' | sudo tee /etc/profile.d/loja.sh`.',
+              'A função: `novapasta() { mkdir -p -- "$1" && cd -- "$1"; }`. O `--` avisa que as opções acabaram, para o dia em que a pasta se chamar `-antiga`. O arquivo de todos: `echo \'export LOJA_URL=…\' | sudo tee /etc/profile.d/loja.sh`.',
             ],
             explain:
               "Três arquivos, três alcances: a sua conta em todo login, a sua conta quando há alguém digitando, a máquina inteira. Repare que `LOJA_URL` não é segredo. Senha e chave não vão em perfil: toda variável exportada desce para cada programa que você roda, e qualquer um deles pode gravá-la num log.",
@@ -527,7 +527,33 @@ export const lesson: Lesson = {
               "Duas das sete letras, `ç` e `ã`, ocupam dois bytes cada.",
             ],
             explain:
-              "Cinco letras de um byte e duas de dois. A diferença entre `wc -c` e `wc -m` é um teste rápido: se os dois números são iguais num texto com acentos, o arquivo provavelmente não está em UTF-8. E campo de banco de dados com limite em bytes corta uma palavra acentuada antes do esperado.",
+              "Cinco letras de um byte e duas de dois. Para saber se um arquivo é UTF-8 válido, não conte: pergunte. `iconv -f UTF-8 -t UTF-8 arquivo > /dev/null` termina com 0 quando os bytes formam UTF-8 e com 1 quando não formam, como num arquivo em Latin-1 com acento. E campo de banco de dados com limite em bytes corta uma palavra acentuada antes do esperado.",
+          },
+        },
+        {
+          k: "exercicio",
+          exercise: {
+            kind: "achar-linha",
+            id: "qual-precisa-de-conversao",
+            level: "pratica",
+            title: "Qual destes precisa de conversão?",
+            prompt:
+              "Seis arquivos chegaram de sistemas diferentes, sem ninguém dizer a codificação. Você rodou `od -An -c` em cada um; o `-An` só esconde a coluna da posição. Marque os que estão em ISO-8859-1 e precisam passar pelo `iconv` para virar UTF-8.",
+            lang: "texto",
+            code: `norte.txt:     p   r   a 347   a  \\n
+sul.txt:       p   r   a 303 247   a  \\n
+leste.txt:     c   a   f 351  \\n
+oeste.txt:     c   a   f 303 251  \\n
+centro.txt:    p   r   a 303 203 302 247   a  \\n
+matriz.txt:    l   o   j   a  \\n`,
+            lines: [1, 3],
+            hints: [
+              "Conte quantos números aparecem no lugar de cada letra com acento.",
+              "Em UTF-8, `ç` e `é` são pares que começam com `303`. Um número sozinho entre duas letras não é UTF-8.",
+              "Uma das linhas tem quatro números onde só cabia uma letra: ela já passou pelo `iconv` mais vezes do que devia.",
+            ],
+            explain:
+              "`347` e `351` sozinhos são `ç` e `é` em Latin-1. Os pares `303 247` e `303 251` são as mesmas letras em UTF-8. O `centro.txt` foi convertido duas vezes: outra rodada no mesmo sentido só piora, e o conserto é desfazer uma com `iconv -f UTF-8 -t ISO-8859-1`. O `matriz.txt` não tem acento, e os mesmos bytes valem nas duas tabelas.",
           },
         },
         {
@@ -544,12 +570,44 @@ export const lesson: Lesson = {
               "iconv -f {{1}} -t {{2}} clientes.txt {{3}} clientes-utf8.txt\nhead -n 1 clientes-utf8.txt | od {{4}}",
             blanks: [
               {
-                accept: ["ISO-8859-1", "ISO8859-1", "ISO_8859-1", "LATIN1", "L1"],
+                accept: [
+                  "ISO-8859-1",
+                  "ISO8859-1",
+                  "ISO_8859-1",
+                  "ISO88591",
+                  "8859_1",
+                  "LATIN1",
+                  "L1",
+                  "CP819",
+                ],
                 ignoreCase: true,
               },
               { accept: ["UTF-8", "UTF8"], ignoreCase: true },
               { accept: [">", "-o"] },
-              { accept: ["-c", "-t c", "-tc"] },
+              {
+                accept: [
+                  "-c",
+                  "-t c",
+                  "-tc",
+                  "-An -c",
+                  "-c -An",
+                  "-A n -c",
+                  "-bc",
+                  "-cb",
+                  "-b -c",
+                  "-c -b",
+                  "-t cx1",
+                  "-tcx1",
+                  "-t x1c",
+                  "-tx1c",
+                  "-c -t x1",
+                  "-t x1 -c",
+                  "-t x1z",
+                  "-tx1z",
+                  "-t o1z",
+                  "-to1z",
+                ],
+              },
             ],
             hints: [
               "O `-f` é a codificação de onde o texto vem, e o `-t`, a de destino.",

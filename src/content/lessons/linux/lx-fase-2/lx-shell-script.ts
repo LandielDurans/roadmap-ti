@@ -14,8 +14,7 @@ while getopts 'n:h' opcao; do
 done
 shift $((OPTIND - 1))
 
-pasta=\${1:-}
-if [[ -z $pasta ]]; then
+if [[ $# -ne 1 || -z $1 ]]; then
   uso >&2
   exit 2
 fi
@@ -23,26 +22,28 @@ if ! [[ $itens =~ ^[0-9]+$ ]]; then
   echo "-n pede um número, e veio: $itens" >&2
   exit 2
 fi
-if ! [[ -d $pasta && -r $pasta ]]; then
+pasta=$1
+if ! [[ -d $pasta && -r $pasta && -x $pasta ]]; then
   echo "não consigo ler a pasta: $pasta" >&2
   exit 1
 fi
+[[ $pasta == /* ]] || pasta=./$pasta   # o find confundiria "-p" com opção
 
-arquivos=0
+# as três partes saem desta mesma busca; a barra no fim entra em link para pasta
+arquivos() { find "$pasta/" -maxdepth 1 -type f "$@"; }
+
+n=0
 bytes=0
-for f in "$pasta"/*; do
-  [[ -f $f ]] || continue
-  arquivos=$((arquivos + 1))
-  bytes=$((bytes + $(stat -c %s "$f")))
-done
-echo "arquivos: $arquivos"
+while read -r tamanho; do
+  n=$((n + 1))
+  bytes=$((bytes + tamanho))
+done < <(arquivos -printf '%s\\n')
+echo "arquivos: $n"
 echo "bytes: $bytes"
 
-find "$pasta" -maxdepth 1 -type f -printf '%s %f\\n' | sort -rn | head -n "$itens"
+arquivos -printf '%s %f\\n' | sort -rn | head -n "$itens"
 
-for f in "$pasta"/*; do
-  [[ -f $f ]] || continue
-  nome=\${f##*/}
+arquivos -printf '%f\\n' | while IFS= read -r nome; do
   case $nome in
     *.*) echo "\${nome##*.}" ;;
     *) echo "sem extensão" ;;
@@ -113,7 +114,7 @@ export const lesson: Lesson = {
                 right: "Foi chamado com `sh`, que ali é o dash",
               },
               {
-                left: "`cannot execute: required file not found`",
+                left: "`env: ‘bash\\r’: No such file or directory`",
                 right: "A linha 1 termina em `\\r`, porque o texto veio do Windows",
               },
             ],
@@ -122,7 +123,7 @@ export const lesson: Lesson = {
               "`[[` é recurso do Bash. E um arquivo que não foi achado, embora o script exista, é o leitor escrito na linha 1.",
             ],
             explain:
-              "Na última, o kernel procurou um programa chamado `bash` seguido de um retorno de carro, que não existe. Em outras versões do Bash a mesma falha aparece como `bad interpreter`, com `^M` no fim. `cat -A a.sh` mostra o `^M`, e `tr -d '\\r' < a.sh > b.sh` limpa.",
+              "Na última, a linha 1 pediu ao `env` um programa chamado `bash` seguido de um retorno de carro, e ele não achou. Com `#!/bin/bash`, quem procura é o kernel, e a mesma falha aparece como `cannot execute: required file not found` ou, em outras versões do Bash, `bad interpreter` com `^M`. `cat -A a.sh` mostra o `^M`, e `tr -d '\\r' < a.sh > b.sh` limpa.",
           },
         },
       ],
@@ -313,6 +314,10 @@ export const lesson: Lesson = {
           text: "O arquivo existe, e a mensagem diz que não. O `||` olha o último status, e o último foi o do `cp`. Para duas saídas diferentes, escreva `if`, `else` e `fi`.",
         },
         {
+          k: "texto",
+          text: "E há comandos com mais de duas respostas. O `grep` devolve 0 quando acha, 1 quando não acha e 2 quando não conseguiu ler. O `if` junta o 1 e o 2, e um log que sumiu passa por log limpo. Quando a diferença importa, guarde o número na linha seguinte, com `resposta=$?`, antes que outro comando o troque, e depois compare.",
+        },
+        {
           k: "exercicio",
           exercise: {
             kind: "terminal",
@@ -320,7 +325,7 @@ export const lesson: Lesson = {
             level: "pratica",
             title: "Um verificador com três respostas",
             prompt:
-              "Escreva `~/tem-erro.sh`, executável, que recebe o caminho de um log e responde pelo status:\n- 0 quando leu e nenhuma linha tem `ERRO`;\n- 1 quando alguma linha tem `ERRO`;\n- 2 quando não deu para ler, por falta do arquivo ou de permissão, e também quando ninguém disse o arquivo. Nesse caso, uma mensagem sai pelo canal de erro.\nNa sua casa há `limpo.log`, `app.log` e `log da loja.txt` para testar, e `/var/log/cofre.log`, que você não pode ler. Depois de cada teste, `echo $?`.",
+              "Escreva `~/tem-erro.sh`, executável, que recebe o caminho de um log e responde pelo status:\n- 0 quando leu e nenhuma linha tem `ERRO`;\n- 1 quando alguma linha tem `ERRO`;\n- 2 quando não deu para ler: arquivo ausente, sem permissão, uma pasta no lugar dele, ou ninguém disse o arquivo. Nesse caso, uma mensagem sai pelo canal de erro.\nO nome pode ter espaço ou começar com `-`. Na sua casa há `limpo.log`, `app.log` e `log da loja.txt` para testar, e `/var/log/cofre.log`, que você não pode ler. Depois de cada teste, `echo $?`.",
             setup: {
               files: {
                 "/home/ana/limpo.log": "09:00 INFO pedido 118\n09:01 INFO pedido 119\n",
@@ -348,16 +353,16 @@ export const lesson: Lesson = {
                   "[ -x /home/ana/tem-erro.sh ] || exit 1; cd /tmp; runuser -u ana -- /home/ana/tem-erro.sh /home/ana/app.log > /dev/null 2>&1; [ $? = 1 ]",
               },
               {
-                name: "Nome com espaço funciona",
+                name: "Nome com espaço ou que começa com `-` funciona",
                 check:
-                  "[ -x /home/ana/tem-erro.sh ] || exit 1; cd /tmp; runuser -u ana -- /home/ana/tem-erro.sh '/home/ana/log da loja.txt' > /dev/null 2>&1; [ $? = 1 ]",
-                hint: "Aspas em volta do argumento, em todos os lugares em que ele aparece.",
+                  "[ -x /home/ana/tem-erro.sh ] || exit 1; mkdir /tmp/n; cd /tmp/n; echo '1 ERRO a' > ./-x.log; echo '1 INFO a' > ./-bom.log; chmod -R a+rX /tmp/n; runuser -u ana -- /home/ana/tem-erro.sh '/home/ana/log da loja.txt' > /dev/null 2>&1; [ $? = 1 ] || exit 1; runuser -u ana -- /home/ana/tem-erro.sh -x.log > /dev/null 2>&1; [ $? = 1 ] || exit 1; runuser -u ana -- /home/ana/tem-erro.sh -bom.log > /dev/null 2>&1",
+                hint: "Aspas em volta do argumento, em todos os lugares em que ele aparece, e `--` no `grep` antes dos nomes: sem ele, `-x.log` parece uma lista de opções.",
               },
               {
-                name: "Arquivo ausente ou sem permissão responde 2, com mensagem no erro",
+                name: "Arquivo ausente, sem permissão ou que é uma pasta responde 2, com mensagem no erro",
                 check:
-                  'cd /tmp; for a in /tmp/nada.log /var/log/cofre.log; do m=$(runuser -u ana -- /home/ana/tem-erro.sh "$a" 2>&1 >/dev/null); [ $? = 2 ] && [ -n "$m" ] || exit 1; done',
-                hint: "`[[ -r arquivo ]]` diz se você consegue ler. Teste isso antes de procurar, e mande a mensagem com `>&2`.",
+                  'cd /tmp; for a in /tmp/nada.log /var/log/cofre.log /home/ana; do m=$(runuser -u ana -- /home/ana/tem-erro.sh "$a" 2>&1 >/dev/null); [ $? = 2 ] && [ -n "$m" ] || exit 1; done',
+                hint: 'Nos três casos o `grep` devolve 2, e o `if` trata 2 como "não achou". Guarde o `$?` e separe o 1 do resto. A mensagem vai com `>&2`.',
               },
               {
                 name: "Sem argumento também responde 2, com mensagem no erro",
@@ -367,19 +372,30 @@ export const lesson: Lesson = {
               },
             ],
             solution: [
-              "cat > tem-erro.sh <<'FIM'\n#!/usr/bin/env bash\nif [[ ! -r $1 ]]; then\n  echo \"tem-erro: não consigo ler '$1'\" >&2\n  exit 2\nfi\nif grep -q ERRO \"$1\"; then\n  exit 1\nfi\nexit 0\nFIM",
+              `cat > tem-erro.sh <<'FIM'
+#!/usr/bin/env bash
+grep -q -- ERRO "$1"
+resposta=$?
+if [[ $resposta -eq 0 ]]; then
+  exit 1
+elif [[ $resposta -eq 1 ]]; then
+  exit 0
+fi
+echo "tem-erro: não consegui ler '$1'" >&2
+exit 2
+FIM`,
               "chmod +x tem-erro.sh",
               "./tem-erro.sh limpo.log; echo $?",
               "./tem-erro.sh app.log; echo $?",
               "./tem-erro.sh; echo $?",
             ],
             hints: [
-              "São duas perguntas, nesta ordem: consigo ler? Tem `ERRO`? Cada uma é um `if` que termina com `exit`.",
-              '`if [[ ! -r $1 ]]; then echo "…" >&2; exit 2; fi` cobre o arquivo ausente, o proibido e o argumento vazio.',
-              'Depois, `if grep -q ERRO "$1"; then exit 1; fi` e, na última linha, `exit 0`.',
+              "O `grep -q` já responde as três coisas pelo status: 0 achou, 1 não achou, 2 não leu. O seu script só precisa trocar os números.",
+              '`grep -q -- ERRO "$1"` numa linha, `resposta=$?` na seguinte, e um `if [[ $resposta -eq 0 ]]; then exit 1` para começar. O `-eq` pergunta se dois números são iguais.',
+              'Falta o `elif [[ $resposta -eq 1 ]]; then exit 0; fi`. O que sobrar é falha de leitura: `echo "…" >&2` e `exit 2`.',
             ],
             explain:
-              "Agora `./tem-erro.sh app.log && enviar` só envia com o log lido e limpo. Sem o status 2, um log que sumiu contaria como dia tranquilo. A mensagem no canal de erro aparece para quem está olhando e não suja a saída de quem capturou.",
+              "Agora `./tem-erro.sh app.log && enviar` só envia com o log lido e limpo. Sem o status 2, um log que sumiu contaria como dia tranquilo. Testar antes com `-r` não basta, porque uma pasta também passa nesse teste: quem sabe se a leitura deu certo é quem leu. A mensagem no canal de erro aparece para quem está olhando e não suja a saída de quem capturou.",
           },
         },
       ],
@@ -481,7 +497,7 @@ export const lesson: Lesson = {
             level: "pratica",
             title: "As fotos do colega, sem perder nenhuma",
             prompt:
-              "Escreva `~/minusculas.sh`, executável, que recebe uma pasta e troca o final `.JPG` por `.jpg` em cada arquivo dela.\n- Nome com espaço continua inteiro.\n- Se o destino já existe, nenhuma das duas fotos pode se perder: deixe a original como está e avise pelo canal de erro.\n- Pasta sem nenhum `.JPG` termina com status 0, sem erro e sem criar nada.\nEnsaie com `echo` antes de valer, e depois rode em `~/fotos`.",
+              "Escreva `~/minusculas.sh`, executável, que recebe uma pasta e troca o final `.JPG` por `.jpg` em cada arquivo dela.\n- Nome com espaço continua inteiro.\n- Se o destino já existe, nenhuma das duas fotos pode se perder: deixe a original como está e avise pelo canal de erro.\n- Pasta sem nenhum `.JPG` termina com status 0, sem erro e sem criar nada.\n- Pasta que não existe, ou troca que falhou: mensagem no canal de erro e status diferente de 0.\nSó o final muda: `Natal em Recife.JPG` vira `Natal em Recife.jpg`. Ensaie com `echo` antes de valer, e depois rode em `~/fotos`.",
             setup: {
               files: {
                 "/home/ana/fotos/bolo.JPG": "bolo de maio\n",
@@ -507,8 +523,8 @@ export const lesson: Lesson = {
               {
                 name: "O script funciona em outra pasta, de nome com espaço",
                 check:
-                  'p=\'/tmp/viagem ao sul\'; mkdir "$p"; echo 1 > "$p/a b.JPG"; echo 2 > "$p/c.JPG"; echo 3 > "$p/c.jpg"; echo 4 > "$p/d.png"; chown -R ana "$p"; cd /; e=$(runuser -u ana -- /home/ana/minusculas.sh "$p" 2>&1 >/dev/null); cd "$p" && [ "$(cat \'a b.jpg\')" = 1 ] && [ ! -e \'a b.JPG\' ] && [ "$(cat c.jpg)" = 3 ] && [ "$(cat c.JPG)" = 2 ] && [ -e d.png ] && [ -n "$e" ]',
-                hint: 'Use a pasta recebida em `"$1"`, entre aspas, e avise com `>&2` quando o destino já existe. Nesse caso, a original fica com o nome que tinha.',
+                  'p=\'/tmp/Viagem ao Sul\'; mkdir "$p"; echo 1 > "$p/a b.JPG"; echo 2 > "$p/c.JPG"; echo 3 > "$p/c.jpg"; echo 4 > "$p/d.png"; echo 5 > "$p/Natal em Recife.JPG"; chown -R ana "$p"; cd /; e=$(runuser -u ana -- /home/ana/minusculas.sh "$p" 2>&1 >/dev/null); cd "$p" && [ "$(cat \'a b.jpg\')" = 1 ] && [ ! -e \'a b.JPG\' ] && [ "$(cat \'Natal em Recife.jpg\')" = 5 ] && [ "$(cat c.jpg)" = 3 ] && [ "$(cat c.JPG)" = 2 ] && [ -e d.png ] && [ -n "$e" ]',
+                hint: 'Use a pasta recebida em `"$1"`, entre aspas, e avise com `>&2` quando o destino já existe. Nesse caso, a original fica com o nome que tinha. E só o final muda: o resto do nome e do caminho fica como está.',
               },
               {
                 name: "Pasta sem `.JPG` não dá erro nem cria arquivo",
@@ -516,10 +532,33 @@ export const lesson: Lesson = {
                   'mkdir /tmp/sem; echo x > /tmp/sem/x.txt; chown -R ana /tmp/sem; cd /; e=$(runuser -u ana -- /home/ana/minusculas.sh /tmp/sem 2>&1 >/dev/null); [ $? = 0 ] && [ -z "$e" ] && [ "$(ls /tmp/sem)" = x.txt ]',
                 hint: "Sem nada para combinar, `$f` recebe o próprio texto `*.JPG`. `[[ -e $f ]] || continue` pula essa volta.",
               },
+              {
+                name: "Pasta ausente e troca que falhou não passam por sucesso",
+                check:
+                  '[ -x /home/ana/minusculas.sh ] || exit 1; cd /; e=$(runuser -u ana -- /home/ana/minusculas.sh /tmp/nao-existe 2>&1 >/dev/null); [ $? != 0 ] && [ -n "$e" ] || exit 1; mkdir /tmp/presa; chmod 1777 /tmp/presa; echo 1 > /tmp/presa/a.JPG; echo 2 > /tmp/presa/z.JPG; chown ana /tmp/presa/z.JPG; e=$(runuser -u ana -- /home/ana/minusculas.sh /tmp/presa 2>&1 >/dev/null); [ $? != 0 ] && [ -n "$e" ] && [ -e /tmp/presa/a.JPG ]',
+                hint: 'Teste a pasta com `-d` antes do laço. Dentro dele, `mv … || falhas=1` anota a falha, e a última linha é `exit "$falhas"`. O status da última foto não conta a história das outras.',
+              },
             ],
             solution: [
-              // biome-ignore lint/suspicious/noTemplateCurlyInString: é expansão do shell, não template do JavaScript
-              'cat > minusculas.sh <<\'FIM\'\n#!/usr/bin/env bash\npasta=${1:?informe a pasta}\nfor f in "$pasta"/*.JPG; do\n  [[ -e $f ]] || continue\n  novo="${f%.JPG}.jpg"\n  if [[ -e $novo ]]; then\n    echo "já existe, não mexi: $novo" >&2\n    continue\n  fi\n  mv -n -- "$f" "$novo"\ndone\nexit 0\nFIM',
+              `cat > minusculas.sh <<'FIM'
+#!/usr/bin/env bash
+pasta=\${1:?informe a pasta}
+if ! [[ -d $pasta && -r $pasta && -x $pasta ]]; then
+  echo "não consigo abrir a pasta: $pasta" >&2
+  exit 1
+fi
+falhas=0
+for f in "$pasta"/*.JPG; do
+  [[ -e $f ]] || continue
+  novo="\${f%.JPG}.jpg"
+  if [[ -e $novo ]]; then
+    echo "já existe, não mexi: $novo" >&2
+    continue
+  fi
+  mv -n -- "$f" "$novo" || falhas=1
+done
+exit "$falhas"
+FIM`,
               "chmod +x minusculas.sh",
               "./minusculas.sh fotos",
               "ls fotos",
@@ -528,7 +567,7 @@ export const lesson: Lesson = {
               'O esqueleto é `for f in "$1"/*.JPG; do … done`. Dentro, na ordem: existe? O destino está livre? Então mova.',
               // biome-ignore lint/suspicious/noTemplateCurlyInString: é expansão do shell, não template do JavaScript
               '`novo="${f%.JPG}.jpg"` monta o destino, e `[[ -e $novo ]]` diz se está ocupado.',
-              "Troque o `mv` por `echo mv` na primeira rodada. Quando a lista estiver certa, tire o `echo` e rode de novo.",
+              'Troque o `mv` por `echo mv` na primeira rodada. Quando a lista estiver certa, tire o `echo`, acrescente `|| falhas=1` e termine com `exit "$falhas"`.',
             ],
             explain:
               "Repare que rodar de novo não faz mal: os que já foram trocados não combinam mais com `*.JPG`. O teste com `-e` avisa, e o `-n` do `mv` é a segunda barreira, para o caso de o destino aparecer entre o teste e a troca.",
@@ -610,7 +649,7 @@ export const lesson: Lesson = {
             level: "pratica",
             title: "As pastas da lista",
             prompt:
-              "Escreva `~/criar-pastas.sh`, executável, que recebe um arquivo de lista e cria, na pasta atual, uma pasta por linha.\n- Linha vazia e linha que começa com `#` são ignoradas.\n- O nome é a linha inteira, com os espaços que tiver.\n- A última linha pode vir sem quebra, e conta.\n- No fim, a saída tem só o número de linhas atendidas.\n- Rodar de novo com a mesma lista não dá erro.\nExperimente com `~/setores.txt`.",
+              "Escreva `~/criar-pastas.sh`, executável, que recebe um arquivo de lista e cria, na pasta atual, uma pasta por linha.\n- Linha vazia e linha que começa com `#` são ignoradas.\n- O nome é a linha inteira: espaço no começo, barra invertida e `-` na frente fazem parte dele.\n- A última linha pode vir sem quebra, e conta.\n- No fim, a saída tem só o número de linhas cuja pasta existe.\n- Rodar de novo com a mesma lista não dá erro.\n- Lista que não dá para ler, ou pasta que não pôde ser criada: mensagem no canal de erro e status diferente de 0.\nExperimente com `~/setores.txt`.",
             setup: {
               files: {
                 "/home/ana/setores.txt":
@@ -621,8 +660,8 @@ export const lesson: Lesson = {
               {
                 name: "Cria uma pasta por linha, com o nome inteiro",
                 check:
-                  "mkdir /tmp/o; printf 'um\\ndois tres\\nquatro  cinco\\n' > /tmp/l1; chmod 644 /tmp/l1; chown ana /tmp/o; cd /tmp/o; runuser -u ana -- /home/ana/criar-pastas.sh /tmp/l1 > /dev/null 2>&1; [ -d um ] && [ -d 'dois tres' ] && [ -d 'quatro  cinco' ] && [ \"$(ls | wc -l)\" = 3 ]",
-                hint: "O script está em `~/criar-pastas.sh`, com `chmod +x`? E o nome vai entre aspas no `mkdir`.",
+                  "mkdir /tmp/o; printf '%s\\n' um 'dois tres' 'quatro  cinco' '  recuada' 'C:\\notas' -rascunhos > /tmp/l1; chmod 644 /tmp/l1; chown ana /tmp/o; cd /tmp/o; runuser -u ana -- /home/ana/criar-pastas.sh /tmp/l1 > /dev/null 2>&1; [ -d um ] && [ -d 'dois tres' ] && [ -d 'quatro  cinco' ] && [ -d '  recuada' ] && [ -d 'C:\\notas' ] && [ -d ./-rascunhos ] && [ \"$(ls | wc -l)\" = 6 ]",
+                hint: "O script está em `~/criar-pastas.sh`, com `chmod +x`? `IFS=` guarda os espaços do começo, `-r` guarda a barra invertida, e `mkdir -p --` aceita nome que começa com `-`.",
               },
               {
                 name: "Ignora linha vazia e comentário",
@@ -648,21 +687,45 @@ export const lesson: Lesson = {
                   'mkdir /tmp/s; chown ana /tmp/s; cd /tmp/s; runuser -u ana -- /home/ana/criar-pastas.sh /home/ana/setores.txt > /dev/null 2>&1; e=$(runuser -u ana -- /home/ana/criar-pastas.sh /home/ana/setores.txt 2>&1 >/dev/null); [ $? = 0 ] && [ -z "$e" ] && [ -d vendas ]',
                 hint: "`mkdir -p` aceita a pasta que já existe.",
               },
+              {
+                name: "Lista ilegível e pasta que não pôde ser criada não passam por sucesso",
+                check:
+                  '[ -x /home/ana/criar-pastas.sh ] || exit 1; mkdir /tmp/t; cd /tmp/t; echo x > dois; printf \'um\\ndois\\ntres\\n\' > /tmp/l5; chmod 644 /tmp/l5; chown ana /tmp/t; for a in /tmp/nao-existe /home/ana; do e=$(runuser -u ana -- /home/ana/criar-pastas.sh $a 2>&1 >/dev/null); [ $? != 0 ] && [ -n "$e" ] || exit 1; done; n=$(runuser -u ana -- /home/ana/criar-pastas.sh /tmp/l5 2>/tmp/e5); [ $? != 0 ] && [ -s /tmp/e5 ] && [ "$(echo $n)" = 2 ] && [ -d tres ] && [ -f dois ]',
+                hint: "Antes do laço, recuse a lista ausente e a pasta no lugar dela. No laço, some só quando o `mkdir` deu certo: `if mkdir …; then n=$((n + 1)); else falhas=1; fi`. Aqui um arquivo já ocupa o nome `dois`.",
+              },
             ],
             solution: [
-              // biome-ignore lint/suspicious/noTemplateCurlyInString: é expansão do shell, não template do JavaScript
-              'cat > criar-pastas.sh <<\'FIM\'\n#!/usr/bin/env bash\nlista=${1:?informe a lista}\nn=0\nwhile IFS= read -r linha || [[ -n $linha ]]; do\n  [[ -z $linha || $linha == \'#\'* ]] && continue\n  mkdir -p -- "$linha"\n  n=$((n + 1))\ndone < "$lista"\necho "$n"\nFIM',
+              `cat > criar-pastas.sh <<'FIM'
+#!/usr/bin/env bash
+lista=\${1:?informe a lista}
+if [[ -d $lista || ! -r $lista ]]; then
+  echo "não consigo ler a lista: $lista" >&2
+  exit 1
+fi
+n=0
+falhas=0
+while IFS= read -r linha || [[ -n $linha ]]; do
+  [[ -z $linha || $linha == '#'* ]] && continue
+  if mkdir -p -- "$linha"; then
+    n=$((n + 1))
+  else
+    falhas=1
+  fi
+done < "$lista"
+echo "$n"
+exit "$falhas"
+FIM`,
               "chmod +x criar-pastas.sh",
               "./criar-pastas.sh setores.txt",
               "ls",
             ],
             hints: [
               'Comece pelo laço que só mostra: `while IFS= read -r linha; do echo "[$linha]"; done < "$1"`. Os colchetes revelam espaço e linha vazia.',
-              'Acrescente o filtro com `continue`, troque o `echo` por `mkdir -p -- "$linha"` e some com `n=$((n + 1))`.',
-              'A última linha sem quebra pede `|| [[ -n $linha ]]` na condição do laço. O `echo "$n"` fica depois do `done`.',
+              'Acrescente o filtro com `continue`, troque o `echo` por `if mkdir -p -- "$linha"; then n=$((n + 1)); else falhas=1; fi`.',
+              'A última linha sem quebra pede `|| [[ -n $linha ]]` na condição do laço. Depois do `done` vêm `echo "$n"` e `exit "$falhas"`. A recusa da lista fica antes do laço.',
             ],
             explain:
-              "Os cinco objetivos são os cinco jeitos de um laço desses falhar em silêncio. O número no fim é útil para quem chama: `total=$(./criar-pastas.sh setores.txt)` só funciona porque a saída tem a contagem e mais nada.",
+              "Cada objetivo é um jeito de um laço desses falhar em silêncio. O número no fim é útil para quem chama: `total=$(./criar-pastas.sh setores.txt)` só funciona porque a saída tem a contagem e mais nada.",
           },
         },
       ],
@@ -739,7 +802,7 @@ export const lesson: Lesson = {
     level: "desafio",
     title: "O resumo de qualquer pasta",
     prompt:
-      "Escreva `~/resumo-pasta.sh`, executável, chamado como `resumo-pasta.sh [-n ITENS] PASTA`. Ele olha os arquivos que estão direto na pasta, sem entrar nas subpastas, e escreve, nesta ordem:\n- `arquivos: 7`, a quantidade, e `bytes: 5120`, a soma dos tamanhos;\n- os maiores, do maior para o menor, uma linha por arquivo, como `3000 foto da praia.jpg`. São 5 sem `-n`;\n- a contagem por extensão, uma linha para cada, como `3 jpg`. A extensão é o que vem depois do último ponto, e quem não tem entra como `sem extensão`.\nPasta vazia é resposta válida, com zeros e status 0. Pasta ausente ou proibida, argumento que falta, opção desconhecida e `-n` que não é número: mensagem no canal de erro, nada na saída e status diferente de 0. Com `-h`, a mensagem de uso sai na saída, com status 0. Teste em `~/acervo` e `~/vazia`.",
+      "Escreva `~/resumo-pasta.sh`, executável, chamado como `resumo-pasta.sh [-n ITENS] PASTA`. Ele olha os arquivos que estão direto na pasta, inclusive os ocultos, sem entrar nas subpastas, e escreve, nesta ordem:\n- `arquivos: 7`, a quantidade, e `bytes: 5120`, a soma dos tamanhos;\n- os maiores, do maior para o menor, uma linha por arquivo, como `3000 foto da praia.jpg`. São 5 sem `-n`;\n- a contagem por extensão, uma linha para cada, como `3 jpg`. A extensão é o que vem depois do último ponto, e quem não tem entra como `sem extensão`.\nPASTA pode ter espaço no nome, ser um link para uma pasta ou começar com `-`, como em `resumo-pasta.sh -- -p`. Pasta vazia é resposta válida, com zeros e status 0. Pasta ausente ou proibida, argumento que falta, opção desconhecida e `-n` que não é número: mensagem no canal de erro, nada na saída e status diferente de 0. Com `-h`, a mensagem de uso sai na saída, com status 0. Teste em `~/acervo` e `~/vazia`.",
     setup: {
       dirs: [
         { path: "/home/ana/vazia" },
@@ -753,6 +816,7 @@ export const lesson: Lesson = {
         "/home/ana/acervo/notas.txt": "comprar pilhas\n",
         "/home/ana/acervo/lista de compras.txt": "arroz\ncafé\n",
         "/home/ana/acervo/LEIAME": "acervo da ana\n",
+        "/home/ana/acervo/.cores.txt": "azul\n",
         "/home/ana/acervo/antigos/velho.jpg": "velho ".repeat(900),
       },
     },
@@ -762,6 +826,12 @@ export const lesson: Lesson = {
         check:
           'd=\'/tmp/pasta de teste\'; mkdir -p "$d/dentro"; head -c 700 /dev/zero > "$d/a b.bin"; head -c 41 /dev/zero > "$d/ação.txt"; head -c 9 /dev/zero > "$d/sem"; head -c 5000 /dev/zero > "$d/dentro/x.bin"; chmod -R a+rX "$d"; cd /; s=$(runuser -u ana -- /home/ana/resumo-pasta.sh "$d"); [ $? = 0 ] && echo "$s" | grep -Eqx \'arquivos: *3\' && echo "$s" | grep -Eqx \'bytes: *750\'',
         hint: "Rode em `~/acervo` e confira com `ls -l acervo`: a subpasta `antigos` não conta, nem o que há nela.",
+      },
+      {
+        name: "Os ocultos contam nas três partes",
+        check:
+          "cd /; d=/tmp/oc; mkdir $d; printf 12345 > $d/.env; printf 123 > $d/a.txt; chmod -R a+rX $d; s=$(runuser -u ana -- /home/ana/resumo-pasta.sh $d | tr -s ' ' | sed 's/^ //'); for l in 'arquivos: 2' 'bytes: 8' '5 .env' '3 a.txt' '1 env' '1 txt'; do echo \"$s\" | grep -qxF -- \"$l\" || exit 1; done",
+        hint: "O `*` pula os nomes que começam com ponto, e o `find` não. Se cada parte usa um, a saída se contradiz. Tire as três da mesma busca.",
       },
       {
         name: "Mostra os 5 maiores, em ordem, quando não há `-n`",
@@ -778,20 +848,33 @@ export const lesson: Lesson = {
       {
         name: "Conta por extensão, com os sem extensão à parte",
         check:
-          "cd /; mkdir /tmp/ext; touch /tmp/ext/copia.tar.gz /tmp/ext/fotos.abril.gz /tmp/ext/nada; chmod -R a+rX /tmp/ext; confere() { s=$(runuser -u ana -- /home/ana/resumo-pasta.sh \"$1\" | tr -s ' '); shift; for l; do echo \"$s\" | grep -Eqx \" ?$l\" || exit 1; done; }; confere /home/ana/acervo '3 jpg' '2 txt' '1 csv' '1 sem extensão'; confere /tmp/ext '2 gz' '1 sem extensão'",
+          "cd /; mkdir /tmp/ext; touch /tmp/ext/copia.tar.gz /tmp/ext/fotos.abril.gz /tmp/ext/nada; chmod -R a+rX /tmp/ext; confere() { s=$(runuser -u ana -- /home/ana/resumo-pasta.sh \"$1\" | tr -s ' '); shift; for l; do echo \"$s\" | grep -Eqx \" ?$l\" || exit 1; done; }; confere /home/ana/acervo '3 jpg' '3 txt' '1 csv' '1 sem extensão'; confere /tmp/ext '2 gz' '1 sem extensão'",
         hint: "Escreva a extensão de cada arquivo em uma linha e leve para `sort | uniq -c`. Num `case`, `*.*)` separa quem tem ponto. `copia.tar.gz` conta como `gz`.",
+      },
+      {
+        name: "As partes saem na ordem pedida",
+        check:
+          // biome-ignore lint/suspicious/noTemplateCurlyInString: é expansão do shell, não template do JavaScript
+          "cd /; s=$(runuser -u ana -- /home/ana/resumo-pasta.sh -n 2 /home/ana/acervo); a=0; for l in 'arquivos: *8' 'bytes: *[0-9]+' '3000 foto da praia.jpg' '900 bolo.jpg' '[13] +(jpg|csv)'; do n=$(echo \"$s\" | grep -nEx \" *$l\" | head -n 1 | cut -d: -f1); [ \"${n:-0}\" -gt $a ] || exit 1; a=$n; done",
+        hint: "Quantidade, bytes, os maiores e, por último, a contagem por extensão.",
+      },
+      {
+        name: "Aceita link para pasta e pasta que começa com `-`",
+        check:
+          "mkdir -p /tmp/li/-p; cd /tmp/li; printf 1234567 > ./-p/x.y; ln -s ./-p elo; chmod -R a+rX /tmp/li; for a in '-- -p' elo ./-p; do s=$(runuser -u ana -- /home/ana/resumo-pasta.sh $a | tr -s ' ' | sed 's/^ //'); for l in 'arquivos: 1' 'bytes: 7' '7 x.y' '1 y'; do echo \"$s\" | grep -qxF -- \"$l\" || exit 1; done; done",
+        hint: "`find -p` lê o nome como opção: ponha `./` na frente do que não começa com `/`. E `find elo` olha o próprio link. Com a barra no fim, `find elo/`, ele entra na pasta.",
       },
       {
         name: "Pasta vazia dá zeros, status 0 e nenhum erro",
         check:
           "cd /; s=$(runuser -u ana -- /home/ana/resumo-pasta.sh /home/ana/vazia 2>/tmp/e); [ $? = 0 ] && [ ! -s /tmp/e ] && echo \"$s\" | grep -Eqx 'arquivos: *0' && echo \"$s\" | grep -Eqx 'bytes: *0' && ! echo \"$s\" | grep -q '\\*'",
-        hint: "Sem arquivo, o curinga vira o próprio texto `*`. E uma soma que nunca começou fica vazia: dê o valor zero antes do laço.",
+        hint: "Uma soma que nunca começou fica vazia: dê o valor zero antes do laço. E se você usa curinga, sem arquivo ele vira o próprio texto `*`.",
       },
       {
         name: "Recusa pasta ausente e proibida, com mensagem no erro e nada na saída",
         check:
           '[ -x /home/ana/resumo-pasta.sh ] || exit 1; cd /; for p in /tmp/nada /srv/cofre; do s=$(runuser -u ana -- /home/ana/resumo-pasta.sh "$p" 2>/tmp/e); [ $? != 0 ] && [ -z "$s" ] && [ -s /tmp/e ] || exit 1; done',
-        hint: "Teste `-d` e `-r` antes de escrever a primeira linha da saída.",
+        hint: "Teste `-d`, `-r` e `-x` antes de escrever a primeira linha da saída.",
       },
       {
         name: "Recusa argumento que falta, opção desconhecida e `-n` sem número",
@@ -815,12 +898,12 @@ export const lesson: Lesson = {
     ],
     hints: [
       "Faça por partes e rode a cada uma: opções, recusas, contagem, maiores, extensões. As recusas vêm antes da primeira linha de saída.",
-      'Contagem e soma: um `for f in "$pasta"/*` com `[[ -f $f ]] || continue` e `$(stat -c %s "$f")`. Maiores: `find … -printf \'%s %f\\n\' | sort -rn | head -n "$itens"`.',
+      "As três partes saem da mesma busca, `find \"$pasta/\" -maxdepth 1 -type f`, com um `-printf` para cada: `'%s\\n'` num `while read` que conta e soma, com `done < <(find …)`; `'%s %f\\n'` com `sort -rn | head -n \"$itens\"`; e `'%f\\n'` para as extensões.",
       // biome-ignore lint/suspicious/noTemplateCurlyInString: é expansão do shell, não template do JavaScript
-      "Extensões: `nome=${f##*/}`, um `case $nome in *.*)` que escreve `${nome##*.}` ou `sem extensão`, e `done | sort | uniq -c`. O pipe depois do `done` não atrapalha, porque nada é contado em variável ali.",
+      "Extensões: um `case $nome in *.*)` que escreve `${nome##*.}` ou `sem extensão`, e `done | sort | uniq -c`. O pipe depois do `done` não atrapalha, porque nada é contado em variável ali.",
     ],
     explain:
-      "Cada objetivo é um caso que o exemplo feliz não mostra, e são os mesmos que chegam quando outra pessoa usa o seu script. Guarde a lista de testes junto dele: na próxima mudança, você roda os oito de novo. Um limite que vale anotar: nome com quebra de linha ainda confunde o `sort`, porque ali os nomes viraram texto.",
+      "Cada objetivo é um caso que o exemplo feliz não mostra, e são os mesmos que chegam quando outra pessoa usa o seu script. Guarde a lista de testes junto dele: na próxima mudança, você roda todos de novo. Repare que a contagem lê só tamanhos, e nunca nomes: por isso um nome com quebra de linha não estraga o total. Nas outras duas partes ele ainda aparece partido, porque ali os nomes viraram texto.",
   },
   recap: [
     "Linha 1 com o leitor, `chmod +x` e `./`. No Ubuntu, `sh` é o dash: chame com `bash`.",
