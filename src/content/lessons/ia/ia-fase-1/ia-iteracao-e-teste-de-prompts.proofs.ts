@@ -54,6 +54,10 @@ Mesa para 9 às 20h | 9 pessoas, 20h`,
         swap: [["6 pessoas, 19h30", "6 pessoas, falta"]],
       },
       {
+        why: "hora sem o número de pessoas não é caso comum",
+        swap: [["6 pessoas, 19h30", "falta, 19h30"]],
+      },
+      {
         why: "nenhum caso com informação faltando",
         swap: [
           [

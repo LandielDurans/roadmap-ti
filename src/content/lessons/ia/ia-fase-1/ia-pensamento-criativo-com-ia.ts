@@ -182,7 +182,7 @@ export const lesson: Lesson = {
               {
                 name: "Traz cinco ideias suas em lista",
                 must: [
-                  "(?:^[ \\t]*(?:[-•*]|\\d+[.)])[^\\n]*\\p{L}{4,}[^\\n]*\\n\\s*){4}(?:[-•*]|\\d+[.)])[^\\n]*\\p{L}{4,}",
+                  "(?:^[ \\t]*(?:[-•*]|\\d+[.)])(?=[^\\n]*\\p{L}{4})[^\\n]*\\n\\s*){4}(?:[-•*]|\\d+[.)])[^\\n]*\\p{L}{4}",
                 ],
                 fix: "Uma ideia por linha, cinco linhas seguidas, começando com `-` ou com um número. As ruins valem.",
               },

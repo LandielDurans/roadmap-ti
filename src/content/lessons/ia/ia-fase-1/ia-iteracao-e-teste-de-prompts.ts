@@ -98,13 +98,13 @@ export const lesson: Lesson = {
             rules: [
               {
                 name: "São seis casos ou mais, cada um com o esperado",
-                must: ["(?:^[^\\n|]{5,}\\|[^\\n]*[\\p{L}\\d][^\\n]*$[\\s\\S]*?){6}"],
+                must: ["(?:^(?=[^\\n|]{5,}\\|[^\\p{L}\\d\\n]*[\\p{L}\\d])[^\\n]*$[\\s\\S]*?){6}"],
                 fix: "Um caso por linha: a mensagem, uma barra `|` e a resposta exata que você espera.",
               },
               {
                 name: "Três casos comuns, com pessoas e hora no esperado",
                 must: [
-                  "(?:^[^\\n|]{5,}\\|[^\\n]*\\d[^\\n]*(?:\\d\\s?h|\\d:\\d|hora)[^\\n]*$[\\s\\S]*?){3}",
+                  "(?:^(?=[^\\n|]{5,}\\|(?:[^\\n|]*\\d[^\\n|]*[^\\d\\n|]\\d{1,2}(?:\\s?h|:\\d\\d)|[^\\n|]*\\d(?:\\s?h|:\\d\\d)[^\\n|]*[^\\d\\n|]\\d))[^\\n]*$[\\s\\S]*?){3}",
                 ],
                 fix: "Pelo menos três casos trazem os dois números no esperado, como `4 pessoas, 20h`.",
               },
