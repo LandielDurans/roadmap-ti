@@ -4,9 +4,10 @@ import { CONTENT } from "@/content";
 import type { SiteContent } from "./content";
 import { packSiteIndex, unpackSiteIndex } from "./site-index";
 
+const EXTRAS = { allowedDomains: 7, searchFiles: { linux: "busca/linux.abc.js" } };
 /** Ida e volta como no site: o índice viaja como JSON dentro do HTML. */
 const travel = (site: SiteContent) => {
-  const text = JSON.stringify(packSiteIndex(site, 7));
+  const text = JSON.stringify(packSiteIndex(site, EXTRAS));
   return { text, index: unpackSiteIndex(JSON.parse(text)) };
 };
 
@@ -34,7 +35,7 @@ it("o índice devolve exatamente os campos leves do conteúdo, na mesma ordem", 
     ...(["phases", "topics", "projects", "questions", "glossary", "checklist", "tracks"] as const),
   ])
     expect(index[key], key).toEqual(areas.flatMap((a) => a[key] as unknown[]));
-  expect(index).toMatchObject({ revision: CONTENT.revision, allowedDomains: 7 });
+  expect(index).toMatchObject({ revision: CONTENT.revision, ...EXTRAS });
 });
 
 it("subtópico que mudou de tópico mantém o id de nascimento", () => {

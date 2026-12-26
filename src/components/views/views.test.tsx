@@ -1,11 +1,11 @@
-import { act, render, screen, waitFor, within } from "@testing-library/react";
+import { act, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { areaHref } from "@/application/routing/hashRoute";
-import { App } from "@/components/App";
 import { AREAS, CONTENT } from "@/content";
 import { AREA_VIEW_IDS, type Course, type SiteContent } from "@/domain/content";
 import { inputText } from "@/test/fixtures/migration";
+import { renderApp } from "@/test/site";
 
 // As telas daqui são as do guia do tópico. A página com aula tem os testes dela (TopicPage.test.tsx
 // e e2e), e assim uma aula nova não muda o que este arquivo confere.
@@ -40,7 +40,7 @@ beforeEach(() => {
 describe("views", () => {
   it("escolha, Sobre e todas as telas de cada área abrem sem erro, com um único h1", async () => {
     const errors = vi.spyOn(console, "error");
-    render(<App />);
+    renderApp();
     await waitFor(() => expect(document.documentElement.dataset.hydrated).toBe("true"));
     const screens: { hash: string; title: string; area?: string }[] = [
       { hash: "#inicio", title: "Escolha seu roadmap" },
@@ -67,7 +67,7 @@ describe("views", () => {
 
   it("plano: avisa quando a trilha priorizada está fora do escopo", async () => {
     const user = userEvent.setup();
-    render(<App />);
+    renderApp();
     await go(areaHref("ia", "plano"));
     const focus = screen.getByLabelText("Priorizar trilha (opcional)");
     await user.selectOptions(focus, "ia-rag");
@@ -81,7 +81,7 @@ describe("views", () => {
 
   it("limpar filtros do roadmap devolve o foco ao primeiro filtro", async () => {
     const user = userEvent.setup();
-    render(<App />);
+    renderApp();
     await go(areaHref("backend", "roadmap"));
     // Os filtros começam fechados: a tela em repouso é só o mapa.
     const toggle = screen.getByRole("button", { name: "Filtros" });
@@ -98,7 +98,7 @@ describe("views", () => {
   });
 
   it("links antigos (#roadmap, #plano…) continuam abrindo Hardware", async () => {
-    render(<App />);
+    renderApp();
     for (const v of AREA_VIEW_IDS.filter((x) => x !== "inicio")) {
       await go(`#${v}`);
       const { tabs } = AREAS[0]?.area ?? {};
@@ -108,7 +108,7 @@ describe("views", () => {
   });
 
   it("escolha: um cartão por roadmap, com contagens calculadas e link para a área", async () => {
-    render(<App />);
+    renderApp();
     const main = screen.getByRole("main");
     for (const { area, phases, topics } of AREAS) {
       const card = within(main).getByRole("link", { name: area.label }).closest("article");
@@ -128,7 +128,7 @@ describe("views", () => {
     const site = AREAS.find((a) => a.area.id === "backend");
     const topic = site?.topics[0];
     if (!topic) return; // conteúdo da área ainda vazio
-    render(<App />);
+    renderApp();
     await go(`#topico-${topic.id}`);
     const { page } = await topicPage();
     await user.click(within(page).getAllByRole("checkbox")[0] as HTMLElement);
@@ -141,7 +141,7 @@ describe("views", () => {
 
   it("trocar de área mantém a mesma tela", async () => {
     const user = userEvent.setup();
-    render(<App />);
+    renderApp();
     await go("#backend-plano");
     const nav = screen.getAllByRole("navigation", { name: "Trocar de roadmap" })[0] as HTMLElement;
     expect(within(nav).getByRole("link", { name: "Back-end" })).toHaveAttribute(
@@ -158,7 +158,7 @@ describe("views", () => {
 
   it("filtros e ritmo do plano são de cada área", async () => {
     const user = userEvent.setup();
-    render(<App />);
+    renderApp();
     await go("#backend-roadmap");
     const map = screen.getByRole("navigation", { name: "Estágios do pipeline" });
     const station = within(map).getAllByRole("button")[1] as HTMLElement;
@@ -178,8 +178,8 @@ describe("views", () => {
     expect(screen.getByRole("radio", { name: "20 h" })).toHaveAttribute("aria-checked", "true");
   });
 
-  it("barra inferior: os seis roadmaps na escolha; dentro de uma área, quatro telas e Mais", async () => {
-    render(<App />);
+  it("barra inferior: todos os roadmaps na escolha; dentro de uma área, quatro telas e Mais", async () => {
+    renderApp();
     const bottom = () => {
       const navs = screen.getAllByRole("navigation", { name: "Navegação principal" });
       return within(navs.find((n) => n.classList.contains("bottom-nav")) as HTMLElement);
@@ -188,7 +188,7 @@ describe("views", () => {
       bottom()
         .getAllByRole("link")
         .map((a) => a.getAttribute("href")),
-    ).toEqual(["#hardware", "#backend", "#frontend", "#ia", "#ciber", "#linux"]);
+    ).toEqual(AREAS.map((a) => areaHref(a.area.id)));
     // O rótulo curto não tira o nome completo de quem usa leitor de tela.
     expect(bottom().getByRole("link", { name: "IA & Claude" })).toHaveTextContent(/^IA$/);
     expect(bottom().queryByRole("button")).toBeNull();
@@ -202,7 +202,7 @@ describe("views", () => {
   });
 
   it("IA: o mapa mostra as três camadas, na página inicial e no roadmap", async () => {
-    render(<App />);
+    renderApp();
     const layers = [
       ["Usar", 4],
       ["Construir", 7],
@@ -225,7 +225,7 @@ describe("views", () => {
   });
 
   it("cada área tem o próprio mapa: uma estação por fase, com desenho, e um personagem só", async () => {
-    render(<App />);
+    renderApp();
     const drawings = new Set<string>();
     for (const { area, phases } of AREAS) {
       await go(areaHref(area.id, "roadmap"));
@@ -243,7 +243,7 @@ describe("views", () => {
 
   it("mapa em repouso não mostra horas, prioridade nem resultados; tudo a um clique", async () => {
     const user = userEvent.setup();
-    render(<App />);
+    renderApp();
     await go("#ciber-roadmap");
     const main = screen.getByRole("main");
     const phase = AREAS.find((a) => a.area.id === "ciber")?.phases[4];
@@ -266,7 +266,7 @@ describe("views", () => {
 
   it("mapa pelo teclado: setas andam, Enter abre, Esc fecha e devolve o foco", async () => {
     const user = userEvent.setup();
-    render(<App />);
+    renderApp();
     await go("#backend-roadmap");
     const map = screen.getByRole("navigation", { name: "Estágios do pipeline" });
     const stations = within(map).getAllByRole("button");
@@ -290,7 +290,7 @@ describe("views", () => {
 
   it("filtro de tópico apaga no mapa as fases sem resultado; a lista mostra só o que passou", async () => {
     const user = userEvent.setup();
-    render(<App />);
+    renderApp();
     await go("#backend-roadmap");
     const site = AREAS.find((a) => a.area.id === "backend");
     const topic = site?.topics.at(-1);
@@ -316,7 +316,7 @@ describe("views", () => {
 
   it("página inicial: a estação do mapa abre a mesma fase no roadmap", async () => {
     const user = userEvent.setup();
-    render(<App />);
+    renderApp();
     await go("#frontend");
     const map = screen.getByRole("navigation", { name: "Quadros da jornada" });
     const third = within(map).getAllByRole("link")[2] as HTMLElement;
@@ -327,7 +327,7 @@ describe("views", () => {
   });
 
   it("Cibersegurança mostra o aviso de autorização na página inicial e nos projetos", async () => {
-    render(<App />);
+    renderApp();
     for (const hash of ["#ciber", "#ciber-projetos"]) {
       await go(hash);
       expect(screen.getByText("Só com autorização")).toBeInTheDocument();
@@ -357,7 +357,7 @@ describe("views", () => {
       roles: [],
       checklist: [],
     };
-    render(<App content={empty} />);
+    renderApp(empty);
     for (const v of AREA_VIEW_IDS) {
       await go(areaHref("ia", v));
       expect(screen.getAllByRole("heading", { level: 1 })).toHaveLength(1);
@@ -367,7 +367,7 @@ describe("views", () => {
 
   it("página do tópico mostra <stdint.h> como texto e, na volta, o foco está na parada do mapa", async () => {
     const user = userEvent.setup();
-    render(<App />);
+    renderApp();
     await go("#roadmap");
     expect(document.querySelector('a[href="#topico-c-para-embarcados"]')).toBeNull();
     await user.click(screen.getByRole("button", { name: /Arquitetura de MCUs/ }));
@@ -396,7 +396,7 @@ describe("views", () => {
 
   it("anotação digitada e aba fechada na hora é salva (auditoria #1)", async () => {
     const user = userEvent.setup();
-    render(<App />);
+    renderApp();
     await waitFor(() => expect(document.documentElement.dataset.hydrated).toBe("true"));
     await go("#topico-c-para-embarcados");
     const { page } = await topicPage();
@@ -412,7 +412,7 @@ describe("views", () => {
   it("avisos de carga aparecem em qualquer view, não só no Início (auditoria #4)", async () => {
     localStorage.setItem("roadmap_ti_2026_state_v1", inputText("03-v1-completo-export"));
     window.history.replaceState(null, "", "/#roadmap");
-    render(<App />);
+    renderApp();
     expect(
       await screen.findByText("Trouxemos seu progresso da versão anterior."),
     ).toBeInTheDocument();
@@ -422,7 +422,7 @@ describe("views", () => {
   it("V2 danificada: Sobre oferece copiar o conteúdo bruto (auditoria #3)", async () => {
     localStorage.setItem("roadmap_ti_2026_state_v2", '{"version":2,"topics":{');
     window.history.replaceState(null, "", "/#sobre");
-    render(<App />);
+    renderApp();
     expect(await screen.findByText(/estava danificado e não pôde ser lido/)).toBeInTheDocument();
     const box = await screen.findByTestId("damaged-copies");
     expect(
@@ -437,7 +437,7 @@ describe("views", () => {
       configurable: true,
       value: { writeText: () => Promise.reject(new Error("negado")) },
     });
-    render(<App />);
+    renderApp();
     await go("#topico-c-para-embarcados");
     const { page } = await topicPage();
     await user.click(within(page).getByRole("button", { name: "Copiar prompt" }));
@@ -447,7 +447,7 @@ describe("views", () => {
 
   it("importação mostra a prévia de um export da v1 e aplica com backup", async () => {
     const user = userEvent.setup();
-    render(<App />);
+    renderApp();
     await go("#sobre");
     const main = screen.getByRole("main");
     const area = within(main).getByLabelText("Ou cole o JSON aqui");
@@ -466,7 +466,7 @@ describe("views", () => {
 
   it('{"topics":1} mostra erro e não quebra', async () => {
     const user = userEvent.setup();
-    render(<App />);
+    renderApp();
     await go("#sobre");
     const main = screen.getByRole("main");
     await user.click(within(main).getByLabelText("Ou cole o JSON aqui"));
@@ -479,12 +479,12 @@ describe("views", () => {
     vi.spyOn(window, "localStorage", "get").mockImplementation(() => {
       throw new DOMException("bloqueado", "SecurityError");
     });
-    render(<App />);
+    renderApp();
     expect(await screen.findByText(/progresso não será salvo/)).toBeInTheDocument();
   });
 
   it("hash inválido cai na escolha de roadmap", async () => {
-    render(<App />);
+    renderApp();
     await go("#topico-nao-existe");
     expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Escolha seu roadmap");
   });
@@ -518,7 +518,7 @@ const course = (n: number, over: Partial<Course> = {}): Course => ({
 
 describe("cursos e certificações em Carreira", () => {
   const open = async (courses: Course[]) => {
-    render(<App content={siteWithCourses(courses)} />);
+    renderApp(siteWithCourses(courses));
     await go("#backend-carreira");
   };
   const section = () => screen.getByRole("region", { name: "Cursos e certificações" });

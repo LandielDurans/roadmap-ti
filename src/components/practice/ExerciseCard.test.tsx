@@ -8,6 +8,7 @@ import { CONTENT } from "@/content";
 import type { Exercise } from "@/domain/lesson";
 import { type AppStateV2, STORAGE_KEY_DRAFTS, STORAGE_KEY_V2 } from "@/domain/state";
 import { createMemoryStorage, createSafeStorage } from "@/infrastructure/storage/safeStorage";
+import { SITE } from "@/test/site";
 import { ExerciseCard } from "./ExerciseCard";
 
 const TOPIC = CONTENT.topics[0]?.id ?? "";
@@ -88,7 +89,7 @@ const Hydrated = () => (useProgress().hydrated ? <i data-testid="pronto" /> : nu
 async function open(exercise: Exercise, mem = createMemoryStorage()) {
   const user = userEvent.setup();
   const view = render(
-    <ProgressProvider content={CONTENT} storageFactory={() => createSafeStorage(() => mem)}>
+    <ProgressProvider content={SITE} storageFactory={() => createSafeStorage(() => mem)}>
       <ExerciseCard topicId={TOPIC} exercise={exercise} />
       <Hydrated />
     </ProgressProvider>,
@@ -281,7 +282,7 @@ describe("ExerciseCard", () => {
     const user = userEvent.setup();
     const tree = (e: Exercise) => (
       <ProgressProvider
-        content={CONTENT}
+        content={SITE}
         storageFactory={() => createSafeStorage(() => createMemoryStorage())}
       >
         <ExerciseCard topicId={TOPIC} exercise={e} />

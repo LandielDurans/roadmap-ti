@@ -10,7 +10,7 @@ import type {
   SiteContent,
   Topic,
 } from "./content";
-import type { PhaseId, SubtopicId, TrackId } from "./ids";
+import type { AreaId, PhaseId, SubtopicId, TrackId } from "./ids";
 
 export interface TopicIndex extends Pick<Topic, "id" | "title" | "hours" | "phase" | "priority"> {
   subtopics: { id: SubtopicId }[];
@@ -31,12 +31,17 @@ interface Lists {
 export interface AreaIndex extends Lists {
   area: Area;
 }
-/** `areas` para as telas; os campos somados, na ordem das áreas, para validação e importação. */
-export interface SiteIndex extends Lists {
-  areas: AreaIndex[];
-  revision: string;
+/** O que o build calcula além do conteúdo. */
+interface SiteExtras {
   /** Quantos domínios a política de links aceita (tela Sobre). */
   allowedDomains: number;
+  /** Arquivo com o texto da busca de cada área, relativo à página. */
+  searchFiles: Partial<Record<AreaId, string>>;
+}
+/** `areas` para as telas; os campos somados, na ordem das áreas, para validação e importação. */
+export interface SiteIndex extends Lists, SiteExtras {
+  areas: AreaIndex[];
+  revision: string;
 }
 /** O que o progresso usa. O conteúdo inteiro e o índice servem. */
 export type ProgressCatalog = Pick<
@@ -68,16 +73,15 @@ interface PackedArea {
   checklist: string;
   tracks: string;
 }
-export interface PackedSiteIndex {
+export interface PackedSiteIndex extends SiteExtras {
   areas: PackedArea[];
   revision: string;
-  allowedDomains: number;
 }
 
 const join = (list: readonly { id: string }[]) => list.map((x) => x.id).join(" ");
 const split = (text: string) => (text ? text.split(" ").map((id) => ({ id })) : []);
 
-export function packSiteIndex(site: SiteContent, allowedDomains: number): PackedSiteIndex {
+export function packSiteIndex(site: SiteContent, extras: SiteExtras): PackedSiteIndex {
   return {
     areas: site.areas.map((a) => ({
       area: a.area,
@@ -104,7 +108,7 @@ export function packSiteIndex(site: SiteContent, allowedDomains: number): Packed
       tracks: join(a.tracks),
     })),
     revision: site.revision,
-    allowedDomains,
+    ...extras,
   };
 }
 
@@ -139,9 +143,10 @@ function at<T>(list: readonly T[], i: number): T {
   return item;
 }
 
-export function unpackSiteIndex(packed: PackedSiteIndex): SiteIndex {
-  const areas = packed.areas.map(unpackArea);
+export function unpackSiteIndex({ areas: packed, ...rest }: PackedSiteIndex): SiteIndex {
+  const areas = packed.map(unpackArea);
   return {
+    ...rest,
     areas,
     phases: areas.flatMap((a) => a.phases),
     topics: areas.flatMap((a) => a.topics),
@@ -150,7 +155,5 @@ export function unpackSiteIndex(packed: PackedSiteIndex): SiteIndex {
     glossary: areas.flatMap((a) => a.glossary),
     checklist: areas.flatMap((a) => a.checklist),
     tracks: areas.flatMap((a) => a.tracks),
-    revision: packed.revision,
-    allowedDomains: packed.allowedDomains,
   };
 }
