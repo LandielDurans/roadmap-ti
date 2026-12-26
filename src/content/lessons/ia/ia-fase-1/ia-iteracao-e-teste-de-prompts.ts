@@ -214,31 +214,31 @@ placar(esperado)
 `,
             tests: [
               {
-                name: "`depois de amanhã` virou um dia da semana",
+                name: "`Depois de amanhã às 11h`: o dia da semana",
                 hint: "Hoje é sexta. Conte dois dias para a frente.",
                 expr: 'igual(esperado["Depois de amanhã às 11h"], "domingo | 11h")',
                 expect: "True",
               },
               {
-                name: "`fim da tarde` não virou hora",
+                name: "`Terça no fim da tarde`: o que fazer com o período",
                 hint: "O cliente disse um período. Quem escolhe a hora é ele.",
                 expr: 'igual(esperado["Terça no fim da tarde"], "terça | falta")',
                 expect: "True",
               },
               {
-                name: "vale a hora que o cliente pode, não a primeira que ele cita",
+                name: "`Às 9h não posso, às 10h de quarta sim`: qual das horas vale",
                 hint: "Às 9h ele não pode.",
                 expr: 'igual(esperado["Às 9h não posso, às 10h de quarta sim"], "quarta | 10h")',
                 expect: "True",
               },
               {
-                name: "pergunta sobre preço não é agendamento",
+                name: "`Quanto custa a tosa?`: que tipo de mensagem é",
                 hint: "Há uma palavra só para mensagem que não marca banho.",
                 expr: 'igual(esperado["Quanto custa a tosa?"], "nenhum")',
                 expect: "True",
               },
               {
-                name: "quem quer banho e não diz quando recebe `falta` nos dois lugares",
+                name: "`Preciso dar banho no Thor`: o que o cliente não disse",
                 hint: "É um agendamento, então `nenhum` não serve. Faltam o dia e a hora.",
                 expr: 'igual(esperado["Preciso dar banho no Thor"], "falta | falta")',
                 expect: "True",
