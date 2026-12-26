@@ -337,6 +337,14 @@
     background: var(--color-bg);
     color: var(--color-text);
   }
+  /* Quem copia um operador à mão precisa ver `<=>`, `!=` e `->` como se digitam. */
+  code,
+  pre,
+  kbd,
+  samp,
+  .cv {
+    font-variant-ligatures: none;
+  }
   h1,
   h2,
   h3,
