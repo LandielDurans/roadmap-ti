@@ -1807,7 +1807,7 @@ const shred: CommandFn = (c: Cmd) => {
 
 const split: CommandFn = function* (c: Cmd): Co {
   const o = c.opts(
-    "l:b:n:da:C:",
+    "l:b:n:da:",
     {
       "lines:": "l",
       "bytes:": "b",
@@ -1817,30 +1817,44 @@ const split: CommandFn = function* (c: Cmd): Co {
       "additional-suffix:": "suffix",
       verbose: "v",
     },
-    "-etux --elide-empty-files --filter --separator --unbuffered --hex-suffixes --line-bytes",
+    "-Cetux --elide-empty-files --filter --separator --unbuffered --hex-suffixes --line-bytes",
   );
   const text = yield* c.input(o.rest[0] ?? "-");
   const prefix = o.rest[1] ?? "x";
   const parts: string[] = [];
   const b = o.get("b");
   const n = o.get("n");
-  if (b !== undefined || n !== undefined) {
+  const lines = text.match(/[^\n]*\n|[^\n]+$/g) ?? [];
+  if (n !== undefined) {
+    const m = /^(?:([lr])\/)?(\d+)$/.exec(n);
+    if (/^([lr]\/)?\d+\/\d+$/.test(n))
+      c.unsupported(`\`split -n ${n}\``, "Mostra um pedaço só.", "Aqui, use `-n N` ou `-n l/N`.");
+    const count = Number(m?.[2]);
+    if (!m || count === 0) c.fail(`invalid number of chunks: ${cq(n)}`);
     const total = byteLen(text);
-    const size = b !== undefined ? parseSize(b) : Math.floor(total / Number(n));
-    if (!(size > 0))
-      c.fail(`invalid number of ${b === undefined ? "chunks" : "bytes"}: ${cq(b ?? n ?? "")}`);
+    // O resto da divisão vai um byte por vez para os primeiros pedaços.
+    const end = (i: number) => Math.floor(total / count) * i + Math.min(i, total % count);
+    for (let i = 0; i < count; i++) parts.push("");
+    if (m[1] === undefined) {
+      const bytes = toBytes(text);
+      for (let i = 0; i < count; i++) parts[i] = fromBytes(bytes.slice(end(i), end(i + 1)));
+    } else {
+      let at = 0;
+      let done = 0;
+      for (const [i, l] of lines.entries()) {
+        parts[m[1] === "r" ? i % count : at] += l;
+        done += byteLen(l);
+        while (at < count - 1 && done >= end(at + 1)) at++;
+      }
+    }
+  } else if (b !== undefined) {
+    const size = parseSize(b);
+    if (!(size > 0)) c.fail(`invalid number of bytes: ${cq(b)}`);
     const bytes = toBytes(text);
-    const count = n === undefined ? Math.ceil(total / size) : Number(n);
-    for (let i = 0; i < count; i++)
-      parts.push(
-        fromBytes(
-          bytes.slice(i * size, n !== undefined && i === count - 1 ? undefined : (i + 1) * size),
-        ),
-      );
+    for (let i = 0; i < bytes.length; i += size) parts.push(fromBytes(bytes.slice(i, i + size)));
   } else {
     const per = Number(o.get("l") ?? 1000);
     if (!(per > 0)) c.fail(`invalid number of lines: ${cq(o.get("l") ?? "")}`);
-    const lines = text.match(/[^\n]*\n|[^\n]+$/g) ?? [];
     for (let i = 0; i < lines.length; i += per) parts.push(lines.slice(i, i + per).join(""));
   }
   const len = Number(o.get("a") ?? 2);

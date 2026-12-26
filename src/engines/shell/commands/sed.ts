@@ -486,8 +486,10 @@ export const sed: CommandFn = function* (c: Cmd): Co {
     null;
   let ahead: string | null | undefined;
   let nextFile = 0;
+  let owed = false;
   const closeFile = () => {
     if (where && current) {
+      owed = false;
       try {
         const suf = o.get("i");
         if (suf)
@@ -686,7 +688,15 @@ export const sed: CommandFn = function* (c: Cmd): Co {
   let work = 0;
   let after: (() => void)[] = [];
   const emit = (s: string) => {
+    if (s === "") return;
+    if (owed) out += D;
+    owed = false;
     out += s;
+  };
+  /** Mostra o espaço de trabalho. Sem quebra no fim do arquivo, ela só sai se vier algo depois. */
+  const show = () => {
+    emit(ps + (nl ? D : ""));
+    if (!nl) owed = true;
   };
   const rfile = new Map<string, string[]>();
   let quit: number | null = null;
@@ -701,7 +711,7 @@ export const sed: CommandFn = function* (c: Cmd): Co {
     let changed = false;
     let print = !quiet;
     const endCycle = () => {
-      if (print) emit(ps + (nl ? D : ""));
+      if (print) show();
       for (const f of after) f();
       after = [];
     };
@@ -718,15 +728,15 @@ export const sed: CommandFn = function* (c: Cmd): Co {
         case "s":
           if (substitute(x)) {
             changed = true;
-            if (x.flags?.p) emit(ps + D);
-            if (x.flags?.w !== undefined) writeTo(x.flags.w, ps + D);
+            if (x.flags?.p) show();
+            if (x.flags?.w !== undefined) writeTo(x.flags.w, ps + (nl ? D : ""));
           }
           break;
         case "y":
           ps = [...ps].map((ch) => x.map?.get(ch) ?? ch).join("");
           break;
         case "p":
-          emit(ps + D);
+          show();
           break;
         case "P":
           emit(ps.split("\n")[0] + D);
@@ -754,7 +764,7 @@ export const sed: CommandFn = function* (c: Cmd): Co {
             if (!separate || nextFile >= files.length) break cycle;
             continue cycle;
           }
-          if (print) emit(ps + (nl ? D : ""));
+          if (print) show();
           for (const f of after) f();
           after = [];
           const raw = yield* read();
@@ -804,10 +814,7 @@ export const sed: CommandFn = function* (c: Cmd): Co {
           break;
         case "a": {
           const t = x.text as string;
-          after.push(() => {
-            if (!nl && print) emit("\n");
-            emit(t);
-          });
+          after.push(() => emit(t));
           break;
         }
         case "i":
@@ -822,10 +829,7 @@ export const sed: CommandFn = function* (c: Cmd): Co {
           const path = x.arg as string;
           after.push(() => {
             const n = c.fs.look(path);
-            if (n?.kind === "f" && c.fs.can(path, 4)) {
-              if (!nl && print) emit("\n");
-              emit(c.fs.content(n));
-            }
+            if (n?.kind === "f" && c.fs.can(path, 4)) emit(c.fs.content(n));
           });
           break;
         }
@@ -840,7 +844,7 @@ export const sed: CommandFn = function* (c: Cmd): Co {
           break;
         }
         case "w":
-          writeTo(x.arg as string, ps + D);
+          writeTo(x.arg as string, ps + (nl ? D : ""));
           break;
         case "W":
           writeTo(x.arg as string, ps.split("\n")[0] + D);

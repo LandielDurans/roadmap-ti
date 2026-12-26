@@ -135,6 +135,8 @@ export class Shell {
   sharedFuncs = new Set<string>();
   /** Arquivo em que cada função nasceu. */
   private born = new Map<string, string>();
+  /** `$_`: a última palavra do comando anterior. */
+  private lastArg: string | undefined;
   /** Comando simples mais recente, para `$BASH_COMMAND` num `trap`. */
   private latest?: Node;
   /** Script em execução. Vazio no prompt e no `bash -c`. */
@@ -262,6 +264,8 @@ export class Shell {
           Math.floor((this.k.now - this.startedAt) / 1000) +
             Number(this.vars.find("SECONDS")?.value ?? 0),
         );
+      case "_":
+        return this.lastArg;
       case "LINENO":
         return String(this.line);
       case "BASHPID":
@@ -1424,6 +1428,7 @@ export class Shell {
       if (this.flag("x")) this.trace(`${a.name}=${traceQuote(v)}`);
     }
     if (this.flag("x")) this.trace(argv.map(traceQuote).join(" "));
+    this.lastArg = argv[argv.length - 1];
     const name = argv[0] as string;
     const fn = this.funcs.get(name);
     if (fn) {
@@ -1584,6 +1589,7 @@ export class Shell {
     const path = (argv[0] as string).includes("/")
       ? (argv[0] as string)
       : searchPath(this.proc.files, full.get("PATH") ?? "", argv[0] as string)[0];
+    if (path && !this.dash) full.set("_", path);
     if (path && !argv[0]?.includes("/")) this.hashed.add(argv[0] as string);
     if (tail) {
       this.proc.argv = argv;

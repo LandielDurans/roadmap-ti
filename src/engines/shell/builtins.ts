@@ -282,7 +282,9 @@ function* killCmd(sh: Shell, c: Cmd): Co {
         code = 1;
         continue;
       }
-      list = [...c.k.procs.values()].filter((p) => p.pgid === job?.pgid);
+      // Num script, o trabalho está no grupo do próprio shell: só os processos dele recebem.
+      const { pgid, procs } = job;
+      list = pgid === sh.proc.pgid ? procs : [...c.k.procs.values()].filter((p) => p.pgid === pgid);
     } else if (!/^-?\d+$/.test(t)) {
       c.err(`${sh.where()}kill: ${t}: arguments must be process or job IDs\n`);
       code = 1;
@@ -489,6 +491,7 @@ function changeDir(sh: Shell, c: Cmd, target: string, show = false, physical = f
     c.p.cwd = real;
     const now = physical ? real : logical;
     sh.vars.set("OLDPWD", old);
+    if (!sh.dash) sh.vars.slot("OLDPWD").exported = true;
     sh.vars.set("PWD", now);
     if (show) c.say(now);
     return 0;
