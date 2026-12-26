@@ -2164,5 +2164,167 @@
         "code": 0
       }
     ]
+  },
+  {
+    "name": "permissões",
+    "files": {},
+    "cases": [
+      {
+        "line": "umask 022; umask; umask -S",
+        "out": "0022\nu=rwx,g=rx,o=rx\n",
+        "err": "",
+        "code": 0
+      },
+      {
+        "line": "touch a; mkdir d; stat -c '%a %A %n' a d",
+        "out": "644 -rw-r--r-- a\n755 drwxr-xr-x d\n",
+        "err": "",
+        "code": 0
+      },
+      {
+        "line": "umask 037; touch b; mkdir e; stat -c '%a %n' b e; umask 077; touch c; mkdir f; stat -c '%a %n' c f; umask 022",
+        "out": "640 b\n740 e\n600 c\n700 f\n",
+        "err": "",
+        "code": 0
+      },
+      {
+        "line": "chmod 044 a; cat a; chmod u+r a; stat -c %A a",
+        "out": "-r--r--r--\n",
+        "err": "cat: a: Permission denied\n",
+        "code": 0
+      },
+      {
+        "line": "chmod g+w,o-r a; stat -c %A a; chmod a=r a; stat -c %A a; chmod +x a; stat -c %A a",
+        "out": "-r--rw----\n-r--r--r--\n-r-xr-xr-x\n",
+        "err": "",
+        "code": 0
+      },
+      {
+        "line": "chmod u=rwx,g=rx,o= a; stat -c '%a %A' a; chmod g=u a; stat -c %a a; chmod o=g-w a 2>&1; stat -c %a a",
+        "out": "750 -rwxr-x---\n770\n775\n",
+        "err": "",
+        "code": 0
+      },
+      {
+        "line": "chmod 999 a; chmod z+r a; chmod 644 naoexiste; chmod",
+        "out": "",
+        "err": "chmod: invalid mode: ‘999’\nTry 'chmod --help' for more information.\nchmod: invalid mode: ‘z+r’\nTry 'chmod --help' for more information.\nchmod: cannot access 'naoexiste': No such file or directory\nchmod: missing operand\nTry 'chmod --help' for more information.\n",
+        "code": 1
+      },
+      {
+        "line": "mkdir cx; echo oi > cx/bilhete; chmod 444 cx/bilhete; echo mais >> cx/bilhete; rm -f cx/bilhete; ls cx",
+        "out": "",
+        "err": "bash: cx/bilhete: Permission denied\n",
+        "code": 0
+      },
+      {
+        "line": "mkdir v; touch v/x; chmod 444 v; ls v; ls -l v; ls -s v; cat v/x; namei -l v/x; namei v/x",
+        "out": "x\ntotal 0\n-????????? ? ? ? ?            ? x\ntotal 0\n? x\nf: v/x\ndr--r--r-- ana ana v\n                    x - Permission denied\nf: v/x\n d v\n    x - Permission denied\n",
+        "err": "ls: cannot access 'v/x': Permission denied\nls: cannot access 'v/x': Permission denied\ncat: v/x: Permission denied\n",
+        "code": 1
+      },
+      {
+        "line": "chmod 311 v; ls v; cat v/x; echo ok; touch v/novo; echo $?; chmod 555 v; touch v/outro; rm -f v/x; mv v/x v/y; chmod 755 v",
+        "out": "ok\n0\n",
+        "err": "ls: cannot open directory 'v': Permission denied\ntouch: cannot touch 'v/outro': Permission denied\nrm: cannot remove 'v/x': Permission denied\nmv: cannot move 'v/x' to 'v/y': Permission denied\n",
+        "code": 0
+      },
+      {
+        "line": "mkdir -p s/docs s/bin; echo a > s/docs/a.txt; echo b > s/bin/run.sh; chmod -R 777 s; find s -printf '%m %p\\n' | sort -k2",
+        "out": "777 s\n777 s/bin\n777 s/bin/run.sh\n777 s/docs\n777 s/docs/a.txt\n",
+        "err": "",
+        "code": 0
+      },
+      {
+        "line": "chmod -R u=rwX,g=rX,o= s; find s -printf '%m %p\\n' | sort -k2",
+        "out": "750 s\n750 s/bin\n750 s/bin/run.sh\n750 s/docs\n750 s/docs/a.txt\n",
+        "err": "",
+        "code": 0
+      },
+      {
+        "line": "chmod -R a-x,u=rwX,g=rX,o= s; find s -printf '%m %p\\n' | sort -k2",
+        "out": "750 s\n750 s/bin\n640 s/bin/run.sh\n750 s/docs\n640 s/docs/a.txt\n",
+        "err": "",
+        "code": 0
+      },
+      {
+        "line": "chmod -R 644 s; ls s; chmod -R u=rwX,g=rX,o= s; find s -printf '%m %p\\n' | sort -k2",
+        "out": "bin\ndocs\n750 s\n750 s/bin\n640 s/bin/run.sh\n750 s/docs\n640 s/docs/a.txt\n",
+        "err": "chmod: cannot access 's/bin': Permission denied\nchmod: cannot access 's/docs': Permission denied\n",
+        "code": 0
+      },
+      {
+        "line": "find s -type d -exec chmod 750 {} +; find s -type f -exec chmod 640 {} +; find s -printf '%m %p\\n' | sort -k2",
+        "out": "750 s\n750 s/bin\n640 s/bin/run.sh\n750 s/docs\n640 s/docs/a.txt\n",
+        "err": "",
+        "code": 0
+      },
+      {
+        "line": "find s -perm 640; find s -type f -perm /o+r; find s -perm -u+x | sort; find . -perm -o+w | sort",
+        "out": "s/bin/run.sh\ns/docs/a.txt\ns\ns/bin\ns/docs\n",
+        "err": "",
+        "code": 0
+      },
+      {
+        "line": "chmod -v 600 s/docs/a.txt; chmod -v 600 s/docs/a.txt; chmod -c 640 s/docs/a.txt; chmod -c 640 s/docs/a.txt",
+        "out": "mode of 's/docs/a.txt' changed from 0640 (rw-r-----) to 0600 (rw-------)\nmode of 's/docs/a.txt' retained as 0600 (rw-------)\nmode of 's/docs/a.txt' changed from 0600 (rw-------) to 0640 (rw-r-----)\n",
+        "err": "",
+        "code": 0
+      },
+      {
+        "line": "chmod --reference=s/bin s/docs/a.txt; stat -c %a s/docs/a.txt",
+        "out": "750\n",
+        "err": "",
+        "code": 0
+      },
+      {
+        "line": "mkdir -m 700 cofre; mkdir -m u=rwx,go= cofre2; install -m 600 a chave; stat -c '%a %n' cofre cofre2 chave",
+        "out": "700 cofre\n700 cofre2\n600 chave\n",
+        "err": "",
+        "code": 0
+      },
+      {
+        "line": "chmod 2775 d; stat -c '%a %A' d; chmod 755 d; stat -c %a d; chmod g-s d; stat -c %a d; chmod 1777 d; stat -c '%a %A' d",
+        "out": "2775 drwxrwsr-x\n2755\n755\n1777 drwxrwxrwt\n",
+        "err": "",
+        "code": 0
+      },
+      {
+        "line": "chmod 4755 a; stat -c %A a; chmod 4644 a; stat -c %A a; chmod 0644 a; stat -c %A a",
+        "out": "-rwsr-xr-x\n-rwSr--r--\n-rw-r--r--\n",
+        "err": "",
+        "code": 0
+      },
+      {
+        "line": "ln -s a atalho; chmod 600 atalho; stat -c '%a %n' a atalho; namei atalho; namei -n atalho; namei -m naoexiste",
+        "out": "600 a\n777 atalho\nf: atalho\n l atalho -> a\n   - a\nf: atalho\n l atalho -> a\nf: naoexiste\n             naoexiste - No such file or directory\n",
+        "err": "",
+        "code": 1
+      },
+      {
+        "line": "cp a copia; cp -p a igual; stat -c '%a %n' copia igual; chmod 000 a; cp a z; chmod 644 a",
+        "out": "600 copia\n600 igual\n",
+        "err": "cp: cannot open 'a' for reading: Permission denied\n",
+        "code": 0
+      },
+      {
+        "line": "test -r a && echo le; test -x a || echo 'não executa'; chmod u-w a; test -w a || echo 'não grava'; echo x > a; chmod 644 a",
+        "out": "le\nnão executa\nnão grava\n",
+        "err": "bash: a: Permission denied\n",
+        "code": 0
+      },
+      {
+        "line": "echo 'echo rodei' > r.sh; ./r.sh; bash r.sh; chmod +x r.sh; ./r.sh; chmod 311 r.sh; ./r.sh; echo $?; printf '#!/bin/bash\\necho oi\\n' > q.sh; chmod 311 q.sh; ./q.sh; echo $?",
+        "out": "rodei\nrodei\n126\n126\n",
+        "err": "bash: ./r.sh: Permission denied\nbash: ./r.sh: Permission denied\n/bin/bash: ./q.sh: Permission denied\n",
+        "code": 0
+      },
+      {
+        "line": "ls -ld d v s | cut -c1-10; ls -l s/docs | tail -n 1 | cut -c1-10",
+        "out": "drwxrwxrwt\ndrwxr-x---\ndrwxr-xr-x\n-rwxr-x---\n",
+        "err": "",
+        "code": 0
+      }
+    ]
   }
 ]
