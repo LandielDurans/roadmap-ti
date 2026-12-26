@@ -251,6 +251,67 @@ export const lesson: Lesson = {
           },
         },
         {
+          k: "exercicio",
+          exercise: {
+            id: "em-que-arquivo",
+            kind: "terminal",
+            level: "pratica",
+            title: "Em que arquivo?",
+            prompt:
+              "Este é o servidor da abertura, com um serviço chamado `loja` e nenhuma documentação. Anote em `~/mapa.txt` três linhas, sem espaço em volta do `=`:\n- `config=`, o caminho completo do arquivo em que se troca o endereço do banco;\n- `log=`, o caminho completo do registro em que a loja anota os erros;\n- `dados=`, o caminho completo da pasta em que ela guarda os pedidos.\nHá um exemplo e uma cópia antiga com o mesmo nome, e mudar esses não muda nada. `ls pasta` lista, `cat arquivo` mostra o conteúdo, e `echo cor=azul >> ~/mapa.txt` acrescenta uma linha.",
+            setup: {
+              files: {
+                "/etc/loja/loja.conf": "porta = 8080\nbanco = 10.0.0.31\n",
+                "/usr/share/doc/loja/loja.conf":
+                  "# exemplo que vem com o pacote\nporta = 8080\nbanco = 127.0.0.1\n",
+                "/var/backups/loja.conf": "porta = 8080\nbanco = 10.0.0.9\n",
+                "/var/log/loja/acesso.log": "2026-03-10 14:20:07 GET /ofertas 200\n",
+                "/var/log/loja/erro.log":
+                  "2026-03-10 14:21:40 sem resposta do banco em 10.0.0.31\n",
+                "/var/lib/loja/pedidos.db": { content: "@tamanho:40M" },
+                "/var/cache/loja/oferta-1.jpg": { content: "@tamanho:90K" },
+                "/srv/loja/index.html": "<h1>Loja</h1>\n",
+              },
+            },
+            goals: [
+              {
+                name: "`config` aponta o arquivo que o serviço lê",
+                check:
+                  '[ "$(grep "^config=" /home/ana/mapa.txt | tr -d " ")" = config=/etc/loja/loja.conf ]',
+                hint: "Configuração da máquina mora em `/etc`, quase sempre numa pasta com o nome do serviço. O que está em `/usr/share/doc` é documentação.",
+              },
+              {
+                name: "`log` aponta o registro de erros",
+                check:
+                  '[ "$(grep "^log=" /home/ana/mapa.txt | tr -d " ")" = log=/var/log/loja/erro.log ]',
+                hint: "`ls /var/log/loja` mostra dois arquivos. `cat` diz qual deles guarda erros.",
+              },
+              {
+                name: "`dados` aponta a pasta dos pedidos",
+                check:
+                  '[ "$(grep -c "^dados=" /home/ana/mapa.txt)" = 1 ] && grep -Eqx "dados=/var/lib/loja/? *" /home/ana/mapa.txt',
+                hint: "É a pasta, e não o arquivo. Pedido ninguém refaz, então não está no cache. Também não é página que o visitante recebe.",
+              },
+            ],
+            solution: [
+              "ls /etc/loja",
+              "cat /etc/loja/loja.conf",
+              "echo config=/etc/loja/loja.conf >> ~/mapa.txt",
+              "cat /var/log/loja/erro.log",
+              "echo log=/var/log/loja/erro.log >> ~/mapa.txt",
+              "ls /var/lib/loja",
+              "echo dados=/var/lib/loja >> ~/mapa.txt",
+            ],
+            hints: [
+              "São as três primeiras linhas da tabela do PostgreSQL, com outro nome de serviço.",
+              "Comece por `ls /etc/loja`. Depois troque o começo do caminho: `/var/log/loja` e `/var/lib/loja`.",
+              "Errou uma linha? `rm ~/mapa.txt` recomeça do zero, e `cat ~/mapa.txt` mostra o que já tem.",
+            ],
+            explain:
+              "Foi o que o seu colega fez em duas pastas: a função diz o endereço, e o nome do serviço completa. Uma busca por `loja.conf` traria três arquivos com o mesmo nome e nenhuma pista de qual vale. No trabalho, confirme antes de mudar: a documentação do serviço diz qual arquivo ele lê.",
+          },
+        },
+        {
           k: "texto",
           text: "Dentro de `/usr` há uma fronteira que evita muito retrabalho. `/usr/bin` e `/usr/lib` pertencem ao gerenciador de pacotes: ele grava, substitui e remove ali sem perguntar. `/usr/local` é seu. O padrão exige que uma atualização do sistema não sobrescreva o que está nela. Script da equipe vai para `/usr/local/bin`, que já está no `PATH`.",
         },
@@ -574,7 +635,7 @@ export const lesson: Lesson = {
               "O inventário da empresa quer quatro fatos desta máquina, sem instalar nada. Grave em `~/ficha.txt`, uma linha por fato, sem espaço em volta do `=`:\n- `memoria_kb=`, o `MemTotal` de `/proc/meminfo`, só o número;\n- `cpus=`, quantos processadores há em `/proc/cpuinfo`;\n- `mac=`, o endereço físico da placa `eth0`, lido em `/sys`;\n- `programa=`, o caminho do programa que roda no processo 2310.\n`echo cor=azul >> ~/ficha.txt` acrescenta uma linha ao arquivo.",
             setup: {
               files: {
-                "/opt/coletor/bin/coletor": { content: "#!/bin/sh\nsleep 99999\n", mode: "0755" },
+                "/opt/coletor/bin/coletor": { content: "@tamanho:3M", mode: "0755" },
               },
               processes: [
                 { pid: 2310, user: "ana", command: "/opt/coletor/bin/coletor --porta 9100" },
@@ -602,7 +663,7 @@ export const lesson: Lesson = {
                 name: "`programa` diz de onde o processo 2310 veio",
                 check:
                   '[ "$(grep "^programa=" /home/ana/ficha.txt)" = "programa=/opt/coletor/bin/coletor" ]',
-                hint: "`ls -l /proc/2310/exe` mostra uma seta. O que vem depois dela é o programa.",
+                hint: "`ls -l /proc/2310/exe` mostra uma seta. O que vem depois dela é o programa em execução.",
               },
             ],
             solution: [
@@ -633,12 +694,12 @@ export const lesson: Lesson = {
     level: "desafio",
     title: "O plano de limpeza",
     prompt:
-      "Um colega escreveu este plano para liberar espaço e pediu a sua revisão antes de rodar como `root`. Cada linha traz o motivo dele. Marque todas as linhas que destroem algo que a máquina ou a loja não consegue refazer sozinha.",
+      "Um colega escreveu este plano para liberar espaço e pediu a sua revisão antes de rodar como `root`. Cada linha traz o motivo dele, e o motivo nem sempre basta. Marque todas as linhas que destroem algo de que a máquina ou a loja precisa e que ela não consegue recuperar sozinha.",
     lang: "bash",
-    code: "apt clean                           # pacotes que já foram instalados\nrm /var/cache/miniaturas/*          # o site gera de novo\nrm -r /var/lib/postgresql/16/main   # 12 GB, e não é programa\nrm /var/log/loja/acesso.log.4.gz    # fevereiro, já copiado para o arquivo\nrm -r /var/lib/dpkg/info            # milhares de arquivos miúdos\nrm -r /lib/x86_64-linux-gnu         # repetida: já existe em /usr/lib\nrm /home/ana/ubuntu.iso             # imagem pública, dá para baixar\nrm -r /srv/loja/fotos               # 6 GB, não é configuração\nrm /var/tmp/importacao-2025.csv     # sobra de uma importação concluída",
+    code: "apt clean                           # pacotes que já foram instalados\nrm /var/cache/miniaturas/*          # o site gera de novo\nrm -r /var/lib/postgresql/16/main   # 12 GB, e não é programa\nrm /var/log/loja/acesso.log.4.gz    # fevereiro, já copiado no backup\nrm -r /var/lib/dpkg/info            # milhares de arquivos miúdos\nrm -r /lib/x86_64-linux-gnu         # repetida: já existe em /usr/lib\nrm /home/ana/ubuntu.iso             # imagem pública, dá para baixar\nrm -r /srv/loja/fotos               # 6 GB, não é configuração\nrm /var/tmp/importacao-2025.csv     # sobra de uma importação concluída",
     lines: [3, 5, 6, 8],
     hints: [
-      "Leia o caminho e ignore o comentário. Para cada um: quem gravou, e quem consegue refazer?",
+      "Confira se o caminho sustenta o comentário. Quem gravou aquilo, e de onde volta se fizer falta? Backup e download têm de onde voltar. Ser grande, miúdo ou parecer repetido não é motivo.",
       "São quatro. Duas ficam em `/var/lib`, e uma é dado que o site entrega aos visitantes.",
       "`ls -ld /lib` mostra uma seta. Se `/lib` é só outra porta para `/usr/lib`, o que some quando você apaga por ela?",
     ],
