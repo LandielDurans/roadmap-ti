@@ -37,13 +37,13 @@ public class Main {
                 if (c.codigo() == codigo) break;
             }
         }
-        System.out.println("com lista: " + comparacoes + " comparações");
+        System.out.println("lista: " + comparacoes + " comparações");
 
         Map<Integer, Cliente> porCodigo = new HashMap<>();
         for (Cliente c : clientes) {
             porCodigo.put(c.codigo(), c);
         }
-        System.out.println("com mapa: " + porCodigo.size() + " inclusões, uma vez só");
+        System.out.println("mapa: " + porCodigo.size() + " inclusões");
         System.out.println(porCodigo.get(750).nome());
     }
 }`,
@@ -59,8 +59,7 @@ public class Main {
               text: "Uma passada pela lista monta o mapa. Depois disso, cada `get` vai direto ao cliente.",
             },
           ],
-          output:
-            "com lista: 500500 comparações\ncom mapa: 1000 inclusões, uma vez só\ncliente 750",
+          output: "lista: 500500 comparações\nmapa: 1000 inclusões\ncliente 750",
         },
         {
           k: "exercicio",
@@ -279,7 +278,8 @@ static Map<String, Integer> totalPorCliente(List<Pedido> pedidos) {
 static Map<String, List<Integer>> pedidosPorCliente(List<Pedido> pedidos) {
     Map<String, List<Integer>> grupos = new HashMap<>();
     for (Pedido p : pedidos) {
-        grupos.computeIfAbsent(p.cliente(), k -> new ArrayList<>()).add(p.numero());
+        grupos.computeIfAbsent(p.cliente(), k -> new ArrayList<>())
+                .add(p.numero());
     }
     return grupos;
 }
@@ -370,7 +370,7 @@ public class Main {
 
         @Override
         public boolean equals(Object o) {
-            return o instanceof Cpf outro && outro.numero.equals(numero);
+            return o instanceof Cpf c && c.numero.equals(numero);
         }
     }
 
@@ -600,7 +600,8 @@ public class Main {
 
     public static void main(String[] args) {
         Set<String> vistos = new HashSet<>();
-        System.out.println(vistos.add("ana@loja.com") + " " + vistos.add("ana@loja.com"));
+        System.out.println(vistos.add("ana@loja.com"));
+        System.out.println(vistos.add("ana@loja.com"));
 
         Deque<String> fila = new ArrayDeque<>();
         fila.offer("pedido 1");
@@ -612,8 +613,8 @@ public class Main {
         desfazer.push("apagou");
         System.out.println(desfazer.pop());
 
-        Queue<Chamado> urgentes =
-                new PriorityQueue<>(Comparator.comparing((Chamado c) -> c.prioridade()));
+        Queue<Chamado> urgentes = new PriorityQueue<>(
+                Comparator.comparing((Chamado c) -> c.prioridade()));
         urgentes.offer(new Chamado("trocar logotipo", 9));
         urgentes.offer(new Chamado("site fora do ar", 1));
         urgentes.offer(new Chamado("e-mail atrasado", 4));
@@ -623,15 +624,15 @@ public class Main {
 }`,
           notes: [
             {
-              from: 23,
+              from: 24,
               text: "Chegou em segundo e saiu primeiro: prioridade 1 é a menor.",
             },
             {
-              from: 26,
+              from: 27,
               text: "`poll` em fila vazia devolve `null`. Já `pop` e `remove` lançam `NoSuchElementException`.",
             },
           ],
-          output: "true false\npedido 1\napagou\nsite fora do ar\npedido 2 null",
+          output: "true\nfalse\npedido 1\napagou\nsite fora do ar\npedido 2 null",
         },
         {
           k: "aviso",
@@ -689,7 +690,8 @@ public class Main {
 
 public class Main {
     public static void main(String[] args) {
-        List<String> cupons = new ArrayList<>(List.of("VENCIDO-1", "NATAL", "FRETE"));
+        List<String> cupons = new ArrayList<>(
+                List.of("VENCIDO-1", "NATAL", "FRETE"));
         for (String c : cupons) {
             if (c.startsWith("VENCIDO")) {
                 cupons.remove(c);
@@ -699,12 +701,12 @@ public class Main {
 }`,
           notes: [
             {
-              from: 6,
+              from: 7,
               text: "A linha do erro é a do `for`, e não a do `remove`. A falha aparece quando o laço pede o próximo item. No seu computador vêm também linhas `at java.base/...`, de dentro do Java: procure a que tem o nome do seu arquivo.",
             },
           ],
           output: `Exception in thread "main" java.util.ConcurrentModificationException
-	at Main.main(Main.java:6)`,
+	at Main.main(Main.java:7)`,
         },
         {
           k: "pense",
