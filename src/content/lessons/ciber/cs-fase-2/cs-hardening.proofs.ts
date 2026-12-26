@@ -297,6 +297,30 @@ def comparar(antes, depois, esperado):
         ],
       },
       {
+        why: "pôs a exceção certa e deixou outra junto",
+        answer: [
+          ANTES,
+          CATALOGO,
+          TESTE,
+          ...unidade(...LINHAS, "ReadWritePaths=/etc"),
+          PASTA,
+          ...SUBIR,
+          DEPOIS,
+        ],
+      },
+      {
+        why: "em vez de trocar o dono, abriu a pasta para todos",
+        answer: [
+          ANTES,
+          CATALOGO,
+          TESTE,
+          ...unidade(...LINHAS),
+          "sudo chmod -R 777 /var/lib/agenda",
+          ...SUBIR,
+          DEPOIS,
+        ],
+      },
+      {
         why: "a conta `teste` continua",
         answer: [ANTES, CATALOGO, ...unidade(...LINHAS), PASTA, ...SUBIR, DEPOIS],
       },
