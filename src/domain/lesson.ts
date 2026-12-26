@@ -332,7 +332,12 @@ export type CircuitSpec =
    *  Escolhe `r` e `c`. */
   | { model: "rc-passa-baixa"; vin: number; probeHz: number }
   /** Medidas: `riseTime` (ns, 30% a 70%), `sink` (mA). Escolhe `r`. */
-  | { model: "pull-up"; vdd: number; busPf: number; /** Nome no desenho. Padrão: "SDA ou SCL". */ line?: string }
+  | {
+      model: "pull-up";
+      vdd: number;
+      busPf: number /** Nome no desenho. Padrão: "SDA ou SCL". */;
+      line?: string;
+    }
   /** Medidas: `ic`, `ib`, `vce`, `saturation` (Ib real sobre Ib mínimo), `pq`. Escolhe `rb`. */
   | { model: "transistor-chave"; vdrive: number; vcc: number; loadOhms: number; beta: number };
 

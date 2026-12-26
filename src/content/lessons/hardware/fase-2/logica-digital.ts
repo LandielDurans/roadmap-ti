@@ -279,7 +279,7 @@ uint8_t soma8(uint8_t a, uint8_t b, int *c, int *v) {
             level: "pratica",
             prompt:
               "Quatro sensores a bateria dividem a linha `INT`, open-drain, em 3,3 V. As trilhas e pinos somam 150 pF. O firmware atende um sensor e confere a linha 1,5 µs depois. Para ela já ser lida como 1, a subida de 30% a 70% da alimentação tem de levar no máximo 1 µs. Um sensor pode segurar a linha por minutos, então ela pode gastar até 0,5 mA. Escolha o pull-up.",
-            circuit: { model: "pull-up", vdd: 3.3, busPf: 150 },
+            circuit: { model: "pull-up", vdd: 3.3, busPf: 150, line: "INT" },
             goals: [
               {
                 name: "Subida rápida o bastante",

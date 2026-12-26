@@ -10,7 +10,9 @@ describe("enunciado", () => {
   });
 
   it("separa parágrafos, lista e lista numerada, sem perder a ordem", () => {
-    expect(splitStatement("Conserte:\n1. o contraste\n2. a hora\n\nMude só o CSS.\n- um\n- dois")).toEqual([
+    expect(
+      splitStatement("Conserte:\n1. o contraste\n2. a hora\n\nMude só o CSS.\n- um\n- dois"),
+    ).toEqual([
       { kind: "p", lines: ["Conserte:"] },
       { kind: "ol", lines: ["o contraste", "a hora"] },
       { kind: "p", lines: ["Mude só o CSS."] },
@@ -20,6 +22,9 @@ describe("enunciado", () => {
 
   it("mostra itens com código", () => {
     render(<Statement text={"Faça:\n- mude `.hoje`\n- salve"} />);
-    expect(screen.getAllByRole("listitem").map((li) => li.textContent)).toEqual(["mude .hoje", "salve"]);
+    expect(screen.getAllByRole("listitem").map((li) => li.textContent)).toEqual([
+      "mude .hoje",
+      "salve",
+    ]);
   });
 });
