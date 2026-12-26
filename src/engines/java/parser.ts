@@ -175,10 +175,14 @@ export class Parser {
     };
     return this.fail(this.prevEnd, `'${v}' expected`, why[v] ?? `esperava \`${v}\` aqui${where}.`);
   }
-  private ident(): Tok {
+  /** `free`: aqui o `_` pode ficar no lugar do nome (variável que não vai ser usada). */
+  private ident(free = false): Tok {
     const t = this.tok;
     if (t.t === "id") return this.next();
-    if (t.t === "kw" && t.v === "_") return this.next();
+    if (t.t === "kw" && t.v === "_") {
+      this.blanks.push({ pos: t.pos, free });
+      return this.next();
+    }
     if (t.t === "kw" && t.v !== "true" && t.v !== "false" && t.v !== "null" && !PRIMS.has(t.v))
       return this.fail(
         this.exprMode ? t.pos : this.prevEnd,
@@ -195,6 +199,8 @@ export class Parser {
         : `esperava um nome aqui, mas apareceu \`${t.v}\`. Se isto é um comando, ele precisa estar dentro de um método.`,
     );
   }
+  /** Cada `_` usado como nome, para conferir no fim, quando se sabe a forma do arquivo. */
+  private readonly blanks: { pos: number; free: boolean }[] = [];
   private exprMode = false;
   /** Onde começa o comando que está sendo lido. */
   private stmtAt = -1;
@@ -407,7 +413,47 @@ export class Parser {
   }
 
   // ---------- Arquivo ----------
-  unit(): Unit {
+  /**
+   * `java21`: código da pessoa, em que `_` no lugar de um nome ainda é recurso em teste. O arquivo
+   * compacto segue o Java 25, em que ele já vale.
+   */
+  unit(java21 = false): Unit {
+    const at = this.log.diags.length;
+    let modern = !java21;
+    try {
+      const u = this.file(() => {
+        modern = true;
+      });
+      return u;
+    } finally {
+      this.checkBlanks(modern, at);
+    }
+  }
+  private checkBlanks(modern: boolean, at: number): void {
+    const first = this.blanks.find((b) => b.free);
+    for (const { pos, free } of this.blanks) {
+      if (free && !modern && first?.pos === pos)
+        this.log.add(
+          this.src,
+          pos,
+          "unnamed variables are a preview feature and are disabled by default.\n  (use --enable-preview to enable unnamed variables)",
+          "`_` no lugar do nome só vale a partir do Java 22. No Java 21, dê um nome à variável, mesmo que ela não seja usada, como `ignorada`.",
+        );
+      else if (!free)
+        this.log.add(
+          this.src,
+          pos,
+          modern
+            ? "as of release 21, the underscore keyword '_' is only allowed to declare unnamed patterns, local variables, exception parameters or lambda parameters"
+            : "as of release 9, '_' is a keyword, and may not be used as an identifier",
+          "`_` sozinho não é um nome: é palavra reservada, e não pode ser lido nem dar nome a campo, método, parâmetro ou classe.",
+        );
+    }
+    // Os erros de escrita saem na ordem do texto.
+    const own = this.log.diags.splice(at).sort((a, b) => a.pos - b.pos);
+    this.log.diags.push(...own);
+  }
+  private file(isCompact: () => void): Unit {
     const u: Unit = { imports: [], classes: [] };
     const loose: Member[] = [];
     let sawDecl = false;
@@ -454,6 +500,7 @@ export class Parser {
         );
       }
       if (looseAt < 0) looseAt = start;
+      isCompact();
       this.member(mods, "Main", "class", loose);
     }
     if (loose.length > 0) {
@@ -767,6 +814,7 @@ export class Parser {
     tn: TypeNode,
     first: Tok,
     add: (tn: TypeNode, name: Tok, init: Expr | undefined) => void,
+    isLocal = false,
   ): void {
     let id = first;
     for (;;) {
@@ -785,7 +833,7 @@ export class Parser {
       if (this.eat("=")) init = this.is("{") ? this.arrInit() : this.expr();
       add(type, id, init);
       if (!this.eat(",")) return;
-      id = this.ident();
+      id = this.ident(isLocal);
       if (tn.k === "TVar")
         this.soft(
           tn.pos,
@@ -908,20 +956,25 @@ export class Parser {
   private localVars(mods: Modifiers | null, out: Stmt[]): void {
     const dpos = mods && (mods.flags || mods.annos.length) ? mods.pos : this.tok.pos;
     const tn = this.typeNode(true);
-    const id = this.ident();
-    this.declarators(tn, id, (type, name, init) => {
-      out.push({
-        k: "LocalVar",
-        tn: type,
-        name: name.v,
-        init,
-        final: mods !== null && (mods.flags & F.FINAL) !== 0,
-        pos: name.pos,
-        start: dpos,
-        dpos,
-        end: this.prevEnd,
-      });
-    });
+    const id = this.ident(true);
+    this.declarators(
+      tn,
+      id,
+      (type, name, init) => {
+        out.push({
+          k: "LocalVar",
+          tn: type,
+          name: name.v,
+          init,
+          final: mods !== null && (mods.flags & F.FINAL) !== 0,
+          pos: name.pos,
+          start: dpos,
+          dpos,
+          end: this.prevEnd,
+        });
+      },
+      true,
+    );
   }
   private blockStmt(out: Stmt[]): void {
     const t = this.tok;
@@ -1210,7 +1263,7 @@ export class Parser {
           const mods = hasMods ? this.modifiers() : null;
           const dpos = this.tok.pos;
           const tn = this.typeNode(true);
-          const id = this.ident();
+          const id = this.ident(true);
           this.expect("=");
           const init = this.expr();
           res.push({
@@ -1242,7 +1295,7 @@ export class Parser {
       const first = this.typeNode();
       const alts = [first];
       while (this.eat("|")) alts.push(this.typeNode());
-      const id = this.ident();
+      const id = this.ident(true);
       this.expect(")");
       const b = this.block();
       const tn: TypeNode =
@@ -1380,7 +1433,7 @@ export class Parser {
     if (this.is("final") || this.is("@")) this.modifiers();
     const start = this.tok.pos;
     if (this.tok.v === "_" && this.peek().t === "op") {
-      this.next();
+      this.ident(true);
       const tn: TypeNode = { k: "TVar", pos: start, start, end: this.prevEnd };
       return { k: "TypePat", tn, name: "_", pos: start, start, end: this.prevEnd };
     }
@@ -1395,7 +1448,7 @@ export class Parser {
       this.expect(")");
       return { k: "RecPat", tn, subs, pos: start, start, end: this.prevEnd };
     }
-    const id = this.ident();
+    const id = this.ident(true);
     return { k: "TypePat", tn, name: id.v, pos: id.pos, start, end: this.prevEnd };
   }
 
@@ -1605,7 +1658,7 @@ export class Parser {
           (this.tok.t === "id" || this.is("_")) && (n.v === "," || n.v === ")") && n.t === "op";
         do {
           if (implicit) {
-            const id = this.ident();
+            const id = this.ident(true);
             params.push({ name: id.v, pos: id.pos });
           } else {
             const at = this.tok;
@@ -1621,7 +1674,7 @@ export class Parser {
               const pos = this.next().pos;
               tn = { k: "TArray", elem: tn, pos, start: tn.start, end: this.prevEnd };
             }
-            const id = this.ident();
+            const id = this.ident(true);
             explicit = tn.k !== "TVar";
             params.push({
               name: id.v,
@@ -1634,7 +1687,7 @@ export class Parser {
       } else explicit = true;
       this.expect(")");
     } else {
-      const id = this.ident();
+      const id = this.ident(true);
       params.push({ name: id.v, pos: id.pos });
     }
     this.expect("->");
@@ -1756,12 +1809,7 @@ export class Parser {
           }
           break;
         case "_":
-          this.next();
-          this.soft(
-            t.pos,
-            "as of release 21, the underscore keyword '_' is only allowed to declare unnamed patterns, local variables, exception parameters or lambda parameters",
-            "`_` marca um valor que você decidiu ignorar, então não pode ser lido.",
-          );
+          this.ident();
           return { k: "Name", name: "_", ...base, end: t.end };
         default:
           if (PRIMS.has(t.v)) {
