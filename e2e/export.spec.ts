@@ -131,7 +131,10 @@ test.describe("subdiretório /x/y/", () => {
         .click();
       await expect(page).toHaveURL(new RegExp(`#${id}-plano$`));
       await expect(page.locator("html")).toHaveAttribute("data-area", id);
-      await page.locator(".sidebar").getByRole("button", { name: /Backup/ }).click();
+      await page
+        .locator(".sidebar")
+        .getByRole("button", { name: /Backup/ })
+        .click();
       const dialog = page.getByRole("dialog");
       await expect(dialog).toBeVisible();
       colors.add(await dialog.evaluate((el) => getComputedStyle(el).backgroundColor));
@@ -493,7 +496,10 @@ test.describe("subdiretório /x/y/", () => {
     });
     await page.goto(BASE);
     await hydrated(page);
-    await page.getByRole("button", { name: /Backup/ }).first().click();
+    await page
+      .getByRole("button", { name: /Backup/ })
+      .first()
+      .click();
     await page.getByRole("dialog").getByRole("button", { name: "Copiar JSON" }).click();
     const area = page.getByLabel("Texto para copiar");
     await expect(area).toBeVisible();
