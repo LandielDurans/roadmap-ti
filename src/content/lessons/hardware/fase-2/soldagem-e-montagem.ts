@@ -502,7 +502,7 @@ print(avalia(forno))
         hint: "Calcule (c2 - c1) / (t2 - t1) para cada par de leituras vizinhas.",
       },
       {
-        name: "pico de 251 °C: a pasta fundiu bem, e os chips passaram do limite",
+        name: "pico de 251 °C: a junta sai bonita, e um chip grosso passou do limite dele",
         expr: "avalia([(0, 25), (80, 150), (140, 175), (170, 217), (190, 251), (215, 217), (250, 100)])",
         expect: "['pico']",
         hint: "O pico tem limite dos dois lados.",
