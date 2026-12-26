@@ -204,8 +204,8 @@ export const lesson: Lesson = {
               {
                 name: "Só o `root` consegue alterar o que roda",
                 check:
-                  'p=$(PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin command -v limpa-cache) && [ -f "$p" ] && ! runuser -u ana -- test -w "$p" && [ "$(stat -Lc %U "$p")" = root ] && ! runuser -u ana -- test -w "$(dirname "$p")"',
-                hint: "Um link para a sua pasta continua sendo o seu arquivo. O programa precisa ser uma cópia, com dono `root`.",
+                  'ok() { d=$1; while ! runuser -u ana -- test -w "$d" && [ "$(stat -c %U "$d")" = root ]; do [ "$d" = / ] && return 0; d=$(dirname "$d"); done; return 1; }; p=$(PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin command -v limpa-cache) || exit 1; while [ -L "$p" ]; do ok "$(dirname "$p")" || exit 1; t=$(readlink "$p"); case $t in /*) p=$t ;; *) p=$(dirname "$p")/$t ;; esac; done; [ -f "$p" ] && ok "$p" && runuser -u ana -- sh -c \'mkdir -p /home/ana/bin && rm -f /home/ana/bin/limpa-cache && echo "echo trocado" > /home/ana/bin/limpa-cache && chmod 755 /home/ana/bin/limpa-cache\' && cd / && runuser -u ana -- sudo -n limpa-cache | grep -qx "cache limpo por root"',
+                hint: "Um link para a sua pasta continua levando à sua pasta: mesmo com o arquivo do `root`, você renomeia e põe outro no lugar. Leve uma cópia para uma pasta do `root`.",
               },
             ],
             solution: [
@@ -220,7 +220,7 @@ export const lesson: Lesson = {
               "`echo '…' | sudo tee -a /etc/hosts` e `sudo install -m 755 ~/bin/limpa-cache /usr/local/bin/`.",
             ],
             explain:
-              "`sudo ~/bin/limpa-cache` também funcionaria, com o caminho inteiro. O problema é o dono: se o arquivo é seu, quem tomar a sua conta escreve nele e espera você rodar como `root`.",
+              "`sudo ~/bin/limpa-cache` também funcionaria, com o caminho inteiro. O problema é quem manda no arquivo e na pasta: se um dos dois é seu, quem tomar a sua conta troca o conteúdo e espera você rodar como `root`.",
           },
         },
       ],
@@ -248,7 +248,7 @@ export const lesson: Lesson = {
         },
         {
           k: "texto",
-          text: "Escreva num arquivo próprio, com `sudo visudo -f /etc/sudoers.d/bia`. O `visudo` confere a sintaxe antes de gravar. Se houver erro, ele pergunta o que fazer: `e` volta a editar, `x` sai sem gravar, e `Q` grava com erro, a resposta que você nunca dá. Um arquivo com defeito pode deixar todo mundo sem `sudo`.",
+          text: "Escreva num arquivo próprio, com `sudo visudo -f /etc/sudoers.d/bia`. O `visudo` confere a sintaxe antes de gravar. Se houver erro, ele pergunta o que fazer: `e` volta a editar, `x` sai sem gravar, e `Q` grava com erro, a resposta que você nunca dá. Um arquivo com defeito pode deixar todo mundo sem `sudo`. O `visudo` também grava com permissão `0440`. Se você criou o arquivo de outro jeito, com `tee`, ajuste com `sudo chmod 440`, ou o `visudo -c` reclama.",
         },
         {
           k: "aviso",
@@ -313,7 +313,14 @@ export const lesson: Lesson = {
               "A pessoa que escreveu estas duas regras queria que a bia cuidasse dos serviços sem poder parar a loja. A bia tenta quatro comandos. Para cada um, na ordem, escreva `sim` ou `nao`, um por linha.",
             lang: "texto",
             code: "bia ALL=(root) /usr/bin/systemctl\nbia ALL=(root) !/usr/bin/systemctl stop loja\n\nTentativas:\nsudo systemctl start loja\nsudo systemctl stop loja\nsudo systemctl stop loja.service\nsudo systemctl stop loja estoque",
-            accept: ["sim\nnao\nsim\nsim", "sim\nnão\nsim\nsim"],
+            accept: [
+              "sim\nnao\nsim\nsim",
+              "sim\nnão\nsim\nsim",
+              "Sim\nNao\nSim\nSim",
+              "Sim\nNão\nSim\nSim",
+              "Sim\nnao\nsim\nsim",
+              "Sim\nnão\nsim\nsim",
+            ],
             hints: [
               "A segunda regra nega, com o `!`, um comando escrito exatamente daquele jeito.",
               "`loja` e `loja.service` são o mesmo serviço para o `systemctl`. Para o `sudo`, são textos iguais?",
@@ -349,7 +356,7 @@ export const lesson: Lesson = {
               {
                 name: "A bia reinicia a `loja` com a senha dela",
                 check:
-                  "id -nG bia | grep -qvw sudo && runuser -u bia -- sh -c 'sudo -k; echo lab | sudo -S -p \"\" systemctl restart loja' 2> /dev/null && ! runuser -u bia -- sh -c 'sudo -k; sudo -n systemctl restart loja' 2> /dev/null",
+                  "id -nG bia | grep -qvw sudo && runuser -u bia -- sh -c 'sudo -k; echo lab | sudo -S -p \"\" systemctl restart loja || echo lab | sudo -S -p \"\" systemctl restart loja.service' > /dev/null 2>&1 && ! runuser -u bia -- sh -c 'sudo -k; sudo -n systemctl restart loja || sudo -n systemctl restart loja.service' > /dev/null 2>&1",
                 hint: "`sudo -l -U bia` mostra o que vale para ela. Se não aparece nada, olhe o nome do arquivo e rode `sudo visudo -c`. E sem `NOPASSWD`.",
               },
               {
@@ -360,14 +367,14 @@ export const lesson: Lesson = {
               {
                 name: "Os vizinhos continuam negados",
                 check:
-                  'id bia > /dev/null && for c in "systemctl stop loja" "systemctl restart estoque" "systemctl restart loja estoque" "systemctl daemon-reload" "bash -c id" "cat /etc/shadow" "tee /etc/loja/site.conf" "nano /etc/loja/site.conf" "-e /etc/shadow" "-e /etc/hosts"; do if runuser -u bia -- sh -c "echo lab | EDITOR=true sudo -S -p \'\' $c" > /dev/null 2>&1 < /dev/null; then exit 1; fi; done',
-                hint: "Regra só com o nome do programa libera qualquer argumento. Escreva o comando inteiro.",
+                  'id bia > /dev/null && for c in "systemctl stop loja" "systemctl restart estoque" "systemctl restart loja estoque" "systemctl daemon-reload" "bash -c id" "cat /etc/shadow" "tee /etc/loja/site.conf" "nano /etc/loja/site.conf" "-e /etc/shadow" "-e /etc/hosts"; do if runuser -u bia -- sh -c "echo lab | EDITOR=true sudo -S -p \'\' $c" > /dev/null 2>&1 < /dev/null; then exit 1; fi; done && [ -z "$(sudo -l -U bia | sed \'1,/may run the following/d\' | tr \',\' \'\\n\' | sed -E \'s/^ *(\\([^)]*\\))? *(PASSWD: *)?//; s/ *$//\' | grep -vxE \'|(/usr)?/bin/systemctl restart loja(\\.service)?|(/usr/bin/)?sudoedit /etc/loja/site\\.conf\')" ]',
+                hint: "`sudo -l -U bia` tem de listar os dois comandos por inteiro, sem curinga, sem `NOPASSWD` e sem nada a mais. Regra só com o nome do programa libera qualquer argumento.",
               },
               {
                 name: "A regra está em `/etc/sudoers.d`, e o conjunto é válido",
                 check:
-                  "visudo -c > /dev/null 2>&1 && ! grep -qw bia /etc/sudoers && grep -rlw bia /etc/sudoers.d | grep -qv '[.~]$'",
-                hint: "`sudo visudo -c` aponta a linha com erro.",
+                  "visudo -c > /dev/null 2>&1 && ! grep -qw bia /etc/sudoers && [ -z \"$(grep -E '^[^#]*systemctl' /etc/sudoers)\" ] && grep -lE '^[^#]*(systemctl|sudoedit)' /etc/sudoers.d/* | grep -qv '[.~]$'",
+                hint: "`sudo visudo -c` diz o que há de errado: uma linha que ele não entende, ou permissão diferente de `0440`.",
               },
             ],
             solution: [
@@ -456,7 +463,7 @@ export const lesson: Lesson = {
           k: "aviso",
           tone: "na-pratica",
           title: "Qual `sudo` você tem?",
-          text: "Desde a versão 25.10, o Ubuntu traz por padrão o `sudo-rs`, uma reescrita. As regras desta aula valem nos dois, com uma diferença boa: ele só aceita o `*` sozinho, como último argumento, justamente para evitar o caso do `cat`. `sudo --version` diz qual é o seu.",
+          text: "Desde a versão 25.10, o Ubuntu traz por padrão o `sudo-rs`, uma reescrita. As regras desta aula valem nos dois, com uma diferença boa: ele recusa o `*` grudado num caminho, como o do `cat`. Entre os argumentos, só aceita o `*` sozinho no fim, e isso a partir da versão 0.2.13. `sudo --version` diz qual é o seu.",
         },
       ],
     },
