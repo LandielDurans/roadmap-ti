@@ -30,12 +30,14 @@ const server = await createServer({
   resolve: { alias: { "@": join(ROOT, "src") } },
 });
 const { createMachine, strip } = await server.ssrLoadModule("/src/engines/shell/index.ts");
-const typed = () =>
-  process.stdin.isTTY
-    ? []
-    : readFileSync(0, "utf8")
-        .split("\n")
-        .filter((l, i, all) => l !== "" || i < all.length - 1);
+/** Lê a entrada como fluxo: `readFileSync(0)` quebra com EAGAIN quando ela é um cano sem dados ainda. */
+async function typed() {
+  if (process.stdin.isTTY) return [];
+  let text = "";
+  process.stdin.setEncoding("utf8");
+  for await (const chunk of process.stdin) text += chunk;
+  return text.split("\n").filter((l, i, all) => l !== "" || i < all.length - 1);
+}
 
 /** Digita as linhas e escreve o que a tela mostraria. */
 function run(machine, lines) {
@@ -63,7 +65,7 @@ function goals(machine, list) {
 }
 
 if (!topic) {
-  run(createMachine(setupFile ? JSON.parse(readFileSync(setupFile, "utf8")) : {}), typed());
+  run(createMachine(setupFile ? JSON.parse(readFileSync(setupFile, "utf8")) : {}), await typed());
 } else {
   const file = readdirSync(LESSONS, { recursive: true }).find((f) => f.endsWith(`/${topic}.ts`));
   if (!file || !existsSync(join(LESSONS, file))) {
@@ -71,13 +73,15 @@ if (!topic) {
     process.exit(1);
   }
   const { lesson } = await server.ssrLoadModule(`/src/content/lessons/${file}`);
-  const all = lesson.chapters
-    .flatMap((c) => c.blocks)
-    .filter((b) => b.k === "exercicio" && b.exercise.kind === "terminal")
-    .map((b) => b.exercise)
-    .filter((e) => !only || e.id === only);
-  if (all.length === 0) console.error("Nenhum exercício de terminal com esse nome.");
-  const lines = only ? typed() : [];
+  const { lessonExercises } = await server.ssrLoadModule("/src/domain/lesson.ts");
+  const terminals = lessonExercises(lesson).filter((e) => e.kind === "terminal");
+  const all = terminals.filter((e) => !only || e.id === only);
+  if (all.length === 0) {
+    const ids = terminals.map((e) => e.id).join(", ") || "nenhum";
+    console.error(`Nenhum exercício de terminal com esse nome. Os desta aula: ${ids}.`);
+    process.exitCode = 1;
+  }
+  const lines = only && all.length > 0 ? await typed() : [];
   for (const e of all) {
     const machine = createMachine(e.setup);
     console.log(`\n== ${e.id}\nAntes:`);

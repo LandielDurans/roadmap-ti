@@ -1,7 +1,7 @@
 // Telas cheias: o editor (nano) e o paginador (less, man). A interface desenha; aqui só o conteúdo.
 import { type Cmd, cq, q } from "../cmd";
 import { dirname, FsError } from "../fs";
-import type { Co } from "../kernel";
+import type { Co, Proc } from "../kernel";
 
 /** Mostra um texto longo. Fora do terminal, só imprime. */
 export function* page(c: Cmd, title: string, text: string): Co<void> {
@@ -72,4 +72,20 @@ export function* edit(c: Cmd, path: string, o: { readOnly?: boolean } = {}): Co<
   }
   tty.screen = undefined;
   return saved;
+}
+
+/**
+ * Abre no editor da pessoa: a primeira destas variáveis que tiver valor, ou o `editor` do sistema.
+ * É sempre um processo à parte, porque quem chama costuma ser root e o editor roda com a conta de
+ * quem digitou (`setup`). O `nano` abre a tela, um script serve de editor e o `vim` explica por que
+ * não abre aqui.
+ */
+export function* chosenEditor(
+  c: Cmd,
+  path: string,
+  vars: readonly string[],
+  setup?: (p: Proc) => void,
+): Co {
+  const typed = vars.map((v) => c.env(v)?.trim()).find((v) => v);
+  return yield* c.exec([...(typed?.split(/\s+/) ?? ["editor"]), path], setup);
 }

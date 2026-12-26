@@ -919,7 +919,7 @@ export class Parser {
       const expr = this.until("]");
       this.pos++;
       parts.push({ t: "arith", expr });
-    } else if (n === "{") this.brace(parts);
+    } else if (n === "{") this.brace(parts, quoted);
     else if (n === "'" && !quoted) {
       let end = this.pos + 2;
       while (end < this.src.length && this.src[end] !== "'") end += this.src[end] === "\\" ? 2 : 1;
@@ -940,7 +940,7 @@ export class Parser {
     }
   }
 
-  private brace(parts: Part[]) {
+  private brace(parts: Part[], quoted: boolean) {
     const start = this.pos;
     this.pos += 2;
     const p: ParamPart = { t: "param", name: "" };
@@ -1011,9 +1011,36 @@ export class Parser {
         this.pos++;
         p.arg2 = this.until("}");
       }
-    } else p.arg = this.until("}");
+    } else p.arg = quoted && /[-+=]$/.test(op) ? this.quotedWord() : this.until("}");
     this.pos++;
     parts.push(p);
+  }
+
+  /** Palavra de `"${x:-…}"`: já está entre aspas duplas, e a aspa simples é um caractere comum. */
+  private quotedWord(): Word {
+    const start = this.pos;
+    const line = this.line;
+    const parts: Part[] = [];
+    let single = false;
+    for (;;) {
+      if (this.pos >= this.src.length) throw new Incomplete(line, single ? "'" : "}");
+      const c = this.ch;
+      if (c === "}" && !single) break;
+      // A aspa simples só serve para esconder o `}`.
+      if (c === "'" && !this.dash) single = !single;
+      if (c === '"') this.piece(parts);
+      else if (c === "\\") {
+        const n = this.src[this.pos + 1] ?? "";
+        this.pos += 2;
+        if (n !== "\n") push(parts, '$`"\\}'.includes(n) ? n : `\\${n}`);
+      } else if (c === "$") this.dollar(parts, true);
+      else if (c === "`") this.backtick(parts);
+      else {
+        push(parts, c);
+        this.pos++;
+      }
+    }
+    return { parts, raw: this.src.slice(start, this.pos) };
   }
 
   /** Palavra até um destes caracteres, fora de aspas (que não é consumido). */

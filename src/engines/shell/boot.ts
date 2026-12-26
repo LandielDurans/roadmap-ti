@@ -60,7 +60,9 @@ const KTHREADS: [number, number, string][] = [
 const SYSCTL: Record<string, string> = {
   "fs.file-max": "9223372036854775807",
   "fs.inotify.max_user_watches": "14866",
+  "fs.protected_fifos": "1",
   "fs.protected_hardlinks": "1",
+  "fs.protected_regular": "2",
   "fs.protected_symlinks": "1",
   "fs.suid_dumpable": "2",
   "kernel.dmesg_restrict": "1",
@@ -453,6 +455,7 @@ export function applySetup(
   for (const p of setup.processes ?? []) {
     const u = k.accounts.user(p.user);
     if (!u) throw new Error(`setup: o processo ${p.pid} é de "${p.user}", que não existe`);
+    pidOk(p.pid, `o processo "${p.command}"`);
     if (k.procs.has(p.pid)) throw new Error(`setup: o PID ${p.pid} já está em uso na imagem`);
     fs.now = NOW - 3 * HOUR + (p.pid % 97) * 1000;
     const next = k.nextPid;
@@ -492,24 +495,33 @@ export function applySetup(
     const down = (setup.services ?? []).some(
       (s) => !s.active && sd.full(s.name) === sd.full(p.process),
     );
-    if (down && !k.procs.has(p.pid)) continue;
-    if (!k.procs.has(p.pid)) {
+    // Sem `pid`, a porta é do programa que já está de pé com esse nome, ou de um processo novo.
+    let pid = p.pid ?? [...k.procs.values()].find((x) => x.comm === p.process.slice(0, 15))?.pid;
+    if (down && (pid === undefined || !k.procs.has(pid))) continue;
+    if (pid === undefined) for (pid = 2000; k.procs.has(pid); ) pid++;
+    pidOk(pid, `a porta ${p.port}`);
+    if (!k.procs.has(pid)) {
       const next = k.nextPid;
-      k.nextPid = p.pid;
+      k.nextPid = pid;
       fs.now = NOW - 3 * HOUR;
       Object.assign(k.spawn(k.procs.get(1), { argv: [p.process], env: new Map() }), {
-        pgid: p.pid,
+        pgid: pid,
         tty: "?",
         service: undefined,
       });
       k.nextPid = next;
     }
-    sys.ports.push({ proto: p.proto, port: p.port, address, process: p.process, pid: p.pid });
+    sys.ports.push({ proto: p.proto, port: p.port, address, process: p.process, pid });
   }
   const home = k.accounts.user(user)?.home ?? "/";
   return { user, cwd: setup.cwd ?? home };
 }
 
+/** Um PID que não é número contamina a contagem da máquina inteira, que não acha mais o próximo. */
+function pidOk(pid: number, what: string) {
+  if (!Number.isInteger(pid) || pid < 1)
+    throw new Error(`setup: ${what} precisa de um \`pid\` inteiro, e veio ${pid}`);
+}
 function mode(text: string | undefined, or: number, path: string): number {
   if (text === undefined) return or;
   if (!/^[0-7]{3,4}$/.test(text)) throw new Error(`setup: permissão "${text}" inválida em ${path}`);
@@ -659,7 +671,9 @@ function addService(
     (setup.processes ?? []).find((p) =>
       (setup.ports ?? []).some((x) => x.pid === p.pid && x.process === base),
     );
-  const ports = (setup.ports ?? []).filter((p) => p.process === base || p.pid === mine?.pid);
+  const ports = (setup.ports ?? []).filter(
+    (p) => p.process === base || (mine !== undefined && p.pid === mine.pid),
+  );
   const plan = ports.map((p) => ({
     proto: p.proto,
     port: p.port,
