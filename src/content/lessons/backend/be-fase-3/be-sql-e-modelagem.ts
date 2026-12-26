@@ -36,7 +36,7 @@ export const lesson: Lesson = {
   topicId: "be-sql-e-modelagem",
   opening:
     "O relatório da oficina diz que a Ana gastou 300. O caixa mostra 150. Nenhum erro apareceu, a consulta rodou em milissegundos e o número parece bom. O que aconteceu é que ela pagou em duas vezes, a consulta juntou os itens com os pagamentos, e cada item foi somado duas vezes.",
-  goal: "No fim você desenha tabelas que recusam dado errado e escreve uma consulta com junção, grupo e janela sabendo provar que o total está certo.",
+  goal: "No fim você escreve uma tabela que recusa dado errado, monta consultas com junção, grupo e janela e confere, com outra consulta, se o total bate com o caixa.",
   chapters: [
     {
       id: "cada-fato-em-um-lugar",
@@ -148,7 +148,7 @@ export const lesson: Lesson = {
             level: "pratica",
             title: "Um pagamento que se defende",
             prompt:
-              "Complete a tabela `pagamento` com restrições. Toda linha tem ordem e valor. A ordem precisa existir na tabela `ordem`. O valor é maior que zero. O código do comprovante (`comprovante`) é opcional, mas dois pagamentos nunca têm o mesmo.",
+              "Complete a tabela `pagamento` com restrições, para o banco cumprir estas regras:\n- toda linha tem ordem e valor;\n- a ordem existe na tabela `ordem`;\n- o valor é maior que zero;\n- o código do comprovante (`comprovante`) é opcional, mas dois pagamentos nunca têm o mesmo.",
             setup: TABELAS + DADOS,
             starter:
               "CREATE TABLE pagamento (\n  id INTEGER PRIMARY KEY,\n  ordem_id INTEGER,\n  valor INTEGER,\n  comprovante TEXT\n);\n",
@@ -160,6 +160,12 @@ export const lesson: Lesson = {
                 hint: "Alguma restrição está forte demais. `comprovante` pode ficar vazio.",
                 expr: "INSERT INTO pagamento (ordem_id, valor, comprovante) VALUES (10, 100, 'A1'), (10, 50, NULL), (12, 80, NULL); SELECT count(*) FROM pagamento",
                 rows: [[3]],
+              },
+              {
+                name: "aceita o menor valor permitido, 1",
+                hint: "Maior que zero inclui o 1.",
+                expr: "INSERT OR IGNORE INTO pagamento (ordem_id, valor) VALUES (10, 1); SELECT count(*) FROM pagamento",
+                rows: [[1]],
               },
               {
                 name: "recusa valor zero ou negativo",
@@ -179,10 +185,10 @@ export const lesson: Lesson = {
                 rows: [[1]],
               },
               {
-                name: "`ordem_id` aponta para `ordem`",
-                hint: "É a palavra `REFERENCES`, com a tabela e a coluna.",
-                expr: 'SELECT "table", "from" FROM pragma_foreign_key_list(\'pagamento\')',
-                rows: [["ordem", "ordem_id"]],
+                name: "`ordem_id` aponta para o `id` de `ordem`",
+                hint: "É a palavra `REFERENCES`, com a tabela e a coluna que identifica a ordem.",
+                expr: `SELECT "table", "from", coalesce("to", 'id') FROM pragma_foreign_key_list('pagamento')`,
+                rows: [["ordem", "ordem_id", "id"]],
               },
             ],
             hints: [
@@ -263,14 +269,16 @@ export const lesson: Lesson = {
                 ordered: true,
               },
               {
-                name: "continua certo com um cliente novo e outra ordem concluída",
+                name: "continua certo com clientes novos, um deles com nome repetido",
+                hint: "Dois clientes chamados Bruno são duas linhas: agrupe pelo `id`. E a ordem é a do nome, não a do cadastro.",
                 stdin:
-                  "INSERT INTO cliente VALUES (4, 'Davi'); INSERT INTO ordem VALUES (14, 3, '2026-04-09', 'concluida')",
+                  "INSERT INTO cliente VALUES (4, 'Alice'), (5, 'Bruno'); INSERT INTO ordem VALUES (14, 3, '2026-04-09', 'concluida')",
                 rows: [
+                  ["Alice", 0],
                   ["Ana", 2],
                   ["Bruno", 0],
+                  ["Bruno", 0],
                   ["Carla", 1],
-                  ["Davi", 0],
                 ],
                 ordered: true,
               },
@@ -359,6 +367,67 @@ export const lesson: Lesson = {
               text: "Um lado tem uma linha por ordem e o outro também: nada se multiplica.",
             },
           ],
+        },
+        {
+          k: "exercicio",
+          exercise: {
+            id: "ordens-que-nao-fecham",
+            kind: "codigo",
+            runtime: "sql",
+            level: "pratica",
+            title: "Quais ordens não fecham?",
+            prompt:
+              "Todo fim de mês a oficina compara cada ordem com o caixa. Os pagamentos estão na tabela `pagamento`, nas colunas `ordem_id` e `valor`. Liste as ordens em que a soma dos pagamentos é diferente da soma dos itens, em três colunas: `ordem_id`, `cobrado` e `pago`.\n- Toda ordem tem um item ou mais, e pode ter nenhum, um ou vários pagamentos.\n- Ordem sem pagamento aparece com `pago` igual a 0.\n- Comece pelo maior `ordem_id`.\nA consulta do ponto de partida acusa uma ordem que está certa e esquece outra que está errada.",
+            setup: `${TABELAS}CREATE TABLE pagamento (
+  id INTEGER PRIMARY KEY,
+  ordem_id INTEGER NOT NULL REFERENCES ordem(id),
+  valor INTEGER NOT NULL CHECK (valor > 0)
+);
+${DADOS}INSERT INTO ordem VALUES (14, 3, '2026-04-08', 'concluida');
+INSERT INTO item VALUES (105, 14, 'Câmara de ar', 25), (106, 14, 'Montagem', 35);
+INSERT INTO pagamento VALUES
+  (1, 10, 100),
+  (2, 10, 50),
+  (3, 11, 120),
+  (4, 13, 10),
+  (5, 13, 15),
+  (6, 14, 60);
+`,
+            starter:
+              "SELECT i.ordem_id, SUM(i.valor) AS cobrado, SUM(p.valor) AS pago\nFROM item i\nJOIN pagamento p ON p.ordem_id = i.ordem_id\nGROUP BY i.ordem_id\nHAVING SUM(i.valor) <> SUM(p.valor)\nORDER BY i.ordem_id DESC;\n",
+            solution:
+              "WITH cobrado AS (\n  SELECT ordem_id, SUM(valor) AS total\n  FROM item\n  GROUP BY ordem_id\n), pago AS (\n  SELECT ordem_id, SUM(valor) AS total\n  FROM pagamento\n  GROUP BY ordem_id\n)\nSELECT c.ordem_id, c.total AS cobrado, COALESCE(p.total, 0) AS pago\nFROM cobrado c\nLEFT JOIN pago p ON p.ordem_id = c.ordem_id\nWHERE c.total <> COALESCE(p.total, 0)\nORDER BY c.ordem_id DESC;\n",
+            tests: [
+              {
+                name: "só as ordens 13 e 12 aparecem, com 30 e 25, 80 e 0",
+                hint: "Se a 14 apareceu com 120, um pagamento foi somado uma vez para cada item. Se a 12 sumiu, veja o tipo da junção e o que a comparação faz com `NULL`.",
+                rows: [
+                  [13, 30, 25],
+                  [12, 80, 0],
+                ],
+                ordered: true,
+              },
+              {
+                name: "dois itens do mesmo preço contam os dois, e quem pagou a mais também aparece",
+                hint: "`SUM(DISTINCT valor)` apaga valores iguais. E diferente vale para os dois lados: a mais e a menos.",
+                stdin:
+                  "INSERT INTO ordem VALUES (15, 2, '2026-04-10', 'aberta'); INSERT INTO item VALUES (107, 15, 'Pastilha', 40), (108, 15, 'Pastilha', 40); INSERT INTO pagamento VALUES (7, 15, 50), (8, 15, 50)",
+                rows: [
+                  [15, 80, 100],
+                  [13, 30, 25],
+                  [12, 80, 0],
+                ],
+                ordered: true,
+              },
+            ],
+            hints: [
+              "Faça uma etapa para a soma dos itens e outra para a soma dos pagamentos. Cada uma sai com uma linha por ordem.",
+              "Parta da etapa dos itens com `LEFT JOIN`, para a ordem sem pagamento continuar na lista.",
+              "`NULL` não é diferente de 80, é desconhecido. Compare com `COALESCE(p.total, 0)`.",
+            ],
+            explain:
+              "A junção direta multiplicava: a ordem 14, com dois itens e um pagamento de 60, saía com 120 pagos. Esta consulta é a prova que faltou na abertura. Se ela volta vazia, o que foi cobrado e o que entrou no caixa batem, ordem por ordem.",
+          },
         },
         {
           k: "texto",
@@ -494,7 +563,7 @@ export const lesson: Lesson = {
     level: "desafio",
     title: "O relatório que fecha com o caixa",
     prompt:
-      "Para cada cliente que pagou algo, devolva quatro colunas: `nome`, `mes` (os sete primeiros caracteres da data, como `2026-03`), `recebido` (soma dos pagamentos do mês) e `acumulado` (tudo o que o cliente pagou até aquele mês). Pagamento de ordem cancelada não conta. Ordene por `nome` e `mes`. `substr(texto, 1, 7)` corta os sete primeiros caracteres.",
+      "Monte uma linha por cliente e mês em que ele pagou algo, com quatro colunas:\n- `nome`: o nome do cliente;\n- `mes`: o ano e o mês do pagamento, como `2026-03`;\n- `recebido`: a soma dos pagamentos daquele mês;\n- `acumulado`: tudo o que o cliente pagou até aquele mês, com ele incluído.\nPagamento de ordem cancelada não conta. Ordene por `nome` e, dentro do nome, por `mes`. A função `substr(texto, 1, 7)` devolve os sete primeiros caracteres.",
     setup: `${TABELAS}CREATE TABLE pagamento (
   id INTEGER PRIMARY KEY,
   ordem_id INTEGER NOT NULL REFERENCES ordem(id),
@@ -526,9 +595,10 @@ ${DADOS}INSERT INTO pagamento VALUES
       {
         name: "o acumulado não mistura clientes e atravessa os meses",
         stdin:
-          "INSERT INTO ordem VALUES (14, 3, '2026-02-01', 'aberta'); INSERT INTO pagamento VALUES (6, 14, '2026-02-10', 25), (7, 14, '2026-05-10', 40), (8, 12, '2026-05-02', 20), (9, 12, '2026-05-30', 5)",
-        hint: "O acumulado é uma soma com janela: uma partição por cliente, em ordem de mês.",
+          "INSERT INTO cliente VALUES (4, 'Alice'); INSERT INTO ordem VALUES (14, 3, '2026-02-01', 'aberta'), (15, 4, '2026-04-01', 'aberta'); INSERT INTO pagamento VALUES (6, 14, '2026-02-10', 25), (7, 14, '2026-05-10', 40), (8, 12, '2026-05-02', 20), (9, 12, '2026-05-30', 5), (10, 15, '2026-04-01', 9)",
+        hint: "O acumulado é uma soma com janela: uma partição por cliente, em ordem de mês. No resultado, as linhas saem pelo nome.",
         rows: [
+          ["Alice", "2026-04", 9, 9],
           ["Ana", "2026-03", 100, 100],
           ["Ana", "2026-04", 80, 180],
           ["Bruno", "2026-03", 80, 80],
