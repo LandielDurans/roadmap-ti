@@ -7,7 +7,7 @@ export const lesson: Lesson = {
   topicId: "instrumentacao-e-diagnostico",
   opening:
     "A placa não liga. Você encosta a ponta do osciloscópio no cristal para ver o clock e ela começa a funcionar. Tira a ponta, ela para. Encosta de novo, funciona. Não é mau contato nem sorte: a ponta acabou de consertar o circuito, e esse detalhe já diz qual é o defeito.",
-  goal: "No fim você liga uma placa nova sem queimá-la, lê o visor da fonte como diagnóstico, sabe onde não prender a garra do osciloscópio, configura um analisador lógico e descobre pela onda que o clock do chip está errado.",
+  goal: "No fim você põe em ordem a primeira ligação de uma placa nova, reconhece o defeito pelo visor da fonte, sabe onde prender a garra do osciloscópio, separa a borda do sinal da borda do aparelho, configura um analisador lógico e descobre pela onda que o clock do chip está errado.",
   chapters: [
     {
       id: "tres-jeitos-de-ligar-o-multimetro",
@@ -26,7 +26,7 @@ export const lesson: Lesson = {
         },
         {
           k: "texto",
-          text: "Em série, a ponta vermelha muda de furo. Entre o borne de corrente e o comum há quase um fio. Esqueça a ponta ali, vá medir a tensão de uma bateria, e você terá feito um curto. O fusível interno existe para esse dia. Crie o hábito: terminou de medir corrente, a ponta volta para o borne `V`.",
+          text: "Em série, a ponta vermelha muda de furo. Entre o borne de corrente e o comum há quase um fio. Esqueça a ponta ali, vá medir a tensão de uma bateria, e você terá feito um curto. No borne de `mA` há um fusível interno para esse dia. No de 10 A, muito multímetro barato não tem nenhum, e avisa só com um `UNFUSED` impresso ao lado: ali o curto pode derreter a ponta na sua mão. Crie o hábito: terminou de medir corrente, a ponta volta para o borne `V`.",
         },
         {
           k: "exercicio",
@@ -60,7 +60,7 @@ export const lesson: Lesson = {
                 text: "Nada: basta usar sempre o borne de 10 A",
                 correct: false,
                 feedback:
-                  "Funciona como quebra-galho, com pouca resolução para miliampères, e o defeito fica esperando a próxima pessoa.",
+                  "Mede com pouca resolução para miliampères, e em muito aparelho barato esse borne nem tem fusível: o próximo engano passa direto.",
               },
             ],
             hints: [
@@ -117,7 +117,7 @@ export const lesson: Lesson = {
               "0,02 V / 0,1 A são 0,2 Ω, resistência de metal. 0,75 V é a queda de uma junção de silício.",
             ],
             explain:
-              "O mesmo limite de corrente dá respostas diferentes porque a tensão em `CC` depende do que está do outro lado. Para achar uma ponte de solda, mantenha o limite baixo e toque os componentes, ou meça milivolts ao longo da trilha: a tensão é menor quanto mais perto do curto.",
+              "O mesmo limite de corrente dá respostas diferentes porque a tensão em `CC` depende do que está do outro lado. Para achar uma ponte de solda, mantenha o limite e meça milivolts ao longo da trilha: a tensão cai conforme você chega perto do curto. Procurar pelo calor não funciona aqui, porque 0,02 V com 0,1 A são 2 mW. Só esquenta com ampères, e aí uma trilha fina pode abrir antes do curto.",
           },
         },
         {
@@ -195,10 +195,10 @@ export const lesson: Lesson = {
               "Um resistor shunt fica no positivo de um circuito de 12 V, e a fonte tem o negativo aterrado. Você quer ver a tensão entre os dois lados do shunt em um osciloscópio de bancada. Como liga?",
             options: [
               {
-                text: "Garras no GND do circuito, uma ponta em cada lado do shunt, e o aparelho subtrai os canais",
+                text: "Garras no GND, uma ponta em cada lado, e subtrai os canais",
                 correct: true,
                 feedback:
-                  "As garras ficam em um ponto que já é terra. A função de subtração mostra a diferença. Para sinais de milivolts, uma ponta diferencial faz melhor.",
+                  "As garras ficam em um ponto que já é terra, e a função de subtração do aparelho mostra a tensão sobre o shunt. Para sinais de milivolts, uma ponta diferencial faz melhor.",
               },
               {
                 text: "Garra em um lado do shunt e ponta no outro",
@@ -309,7 +309,7 @@ export const lesson: Lesson = {
 sigrok-cli -i boot.sr -P {{3}}:rx=D0:baudrate={{4}}:format=ascii`,
             blanks: [
               { accept: ["fx2lafw"] },
-              { accept: ["2m", "2M", "2000000", "2000k"] },
+              { accept: ["2m", "2MHz", "2000000", "2000k", "2000kHz"], ignoreCase: true },
               { accept: ["uart"], ignoreCase: true },
               { accept: ["115200"] },
             ],
@@ -341,6 +341,91 @@ sigrok-cli -i boot.sr -P {{3}}:rx=D0:baudrate={{4}}:format=ascii`,
             { out: "uart-1: k" },
             { out: "uart-1: [0A]" },
           ],
+        },
+        {
+          k: "texto",
+          text: "O VCD é uma lista dos instantes em que cada linha mudou, e isso já basta para medir a velocidade de uma serial desconhecida. Em uma captura longa, o pulso mais estreito dura um bit, e a velocidade é 1 dividido por ele. Compare com as velocidades padrão: se não chegar perto de nenhuma, desconfie do clock de quem transmite.",
+        },
+        {
+          k: "exercicio",
+          exercise: {
+            kind: "codigo",
+            runtime: "python",
+            id: "que-velocidade-e-essa",
+            title: "Que velocidade está no fio?",
+            level: "pratica",
+            prompt:
+              "Escreva `velocidade(bordas)`. `bordas` são os instantes, em microssegundos e em ordem, em que o `TX` mudou de nível.\n- O intervalo mais curto entre duas bordas seguidas vale um bit.\n- Devolva a velocidade da lista `PADRAO` mais próxima da medida.\n- Se a medida diferir dela em mais de 3%, devolva `None`: o receptor começa a errar perto disso.\n- Com menos de duas bordas não há o que medir: devolva `None`.",
+            starter: `PADRAO = [1200, 2400, 4800, 9600, 19200, 38400, 57600, 115200]
+
+def velocidade(bordas):
+    bit = bordas[1] - bordas[0]  # E se o primeiro pulso tiver varios bits?
+    return round(1_000_000 / bit)
+
+
+# Duas letras de uma placa, capturadas a 2 MHz
+print(velocidade([0, 104, 521, 729, 833.5, 937.5, 1041.5, 1146]))
+`,
+            solution: `PADRAO = [1200, 2400, 4800, 9600, 19200, 38400, 57600, 115200]
+
+def velocidade(bordas):
+    if len(bordas) < 2:
+        return None
+    bit = min(b - a for a, b in zip(bordas, bordas[1:]))
+    medida = 1_000_000 / bit
+    perto = min(PADRAO, key=lambda v: abs(v - medida))
+    if abs(perto - medida) > 0.03 * perto:
+        return None
+    return perto
+
+
+# Duas letras de uma placa, capturadas a 2 MHz
+print(velocidade([0, 104, 521, 729, 833.5, 937.5, 1041.5, 1146]))
+`,
+            tests: [
+              {
+                name: "bit de 104 µs é 9600",
+                expr: "velocidade([0, 104, 521, 729, 833.5, 937.5, 1041.5, 1146])",
+                expect: "9600",
+                hint: "A medida dá 9615. Devolva o valor da lista, e não a conta.",
+              },
+              {
+                name: "o primeiro pulso tem três bits, e o mais curto vem depois",
+                expr: "velocidade([0, 624, 832, 1040, 1248, 1456, 1664, 1872, 2080, 2496])",
+                expect: "4800",
+                hint: "Calcule todos os intervalos e use o menor.",
+              },
+              {
+                name: "115200 capturado a 2 MHz: o bit de 8,68 µs aparece como 8,5",
+                expr: "velocidade([0, 8.5, 43.5, 61, 69.5, 78, 87, 95.5, 113])",
+                expect: "115200",
+              },
+              {
+                name: "rápido demais: 102 µs ainda é 9600, e 100 µs já não é nada",
+                expr: "[velocidade([0, 102, 306]), velocidade([0, 100, 300])]",
+                expect: "[9600, None]",
+                hint: "100 µs são 10000 bit/s, 4% acima de 9600.",
+              },
+              {
+                name: "lento demais: 107 µs ainda é 9600, e 108 µs já não é nada",
+                expr: "[velocidade([0, 107, 321]), velocidade([0, 108, 324])]",
+                expect: "[9600, None]",
+                hint: "A diferença vale para os dois lados: use `abs`.",
+              },
+              {
+                name: "linha parada ou com uma borda só",
+                expr: "[velocidade([]), velocidade([40])]",
+                expect: "[None, None]",
+              },
+            ],
+            hints: [
+              "`zip(bordas, bordas[1:])` emparelha cada borda com a seguinte.",
+              "`min(PADRAO, key=lambda v: abs(v - medida))` acha a velocidade mais próxima.",
+              "Antes de devolver, compare `abs(perto - medida)` com `0.03 * perto`.",
+            ],
+            explain:
+              "Com os instantes de um VCD de verdade, esta função diz a velocidade de um módulo sem manual. Ela supõe que há um bit isolado na captura: grave bastante texto antes de confiar. E um `None` é informação, porque quase sempre quer dizer que o clock do outro lado não é o que o código dele imagina.",
+          },
         },
         {
           k: "exercicio",
@@ -378,7 +463,7 @@ sigrok-cli -i boot.sr -P {{3}}:rx=D0:baudrate={{4}}:format=ascii`,
     title: "O terminal só mostra lixo",
     level: "desafio",
     prompt:
-      "Uma placa com ATmega328P manda duas letras a 9600 e o terminal mostra lixo. O código está certo, e o cálculo do divisor supõe clock de 16 MHz. O gravador, porém, ofereceu duas versões da placa: 16 MHz e 8 MHz. Meça a captura com os cursores e conclua. A velocidade da porta serial é o clock dividido por um número fixo, escolhido na compilação.",
+      "Uma placa com ATmega328P manda dois caracteres a 9600 e o terminal mostra lixo. O código está certo, e o cálculo do divisor supõe clock de 16 MHz. O gravador, porém, ofereceu duas versões da placa: 16 MHz e 8 MHz. Meça a captura com os cursores e conclua. A velocidade da porta serial é o clock dividido por um número fixo, escolhido na compilação.",
     signal: { bus: "uart", baud: 4808, bytes: [0x54, 0x32] },
     asks: [
       {
@@ -404,7 +489,7 @@ sigrok-cli -i boot.sr -P {{3}}:rx=D0:baudrate={{4}}:format=ascii`,
       "O divisor foi calculado para 16 MHz e a velocidade saiu pela metade: o clock é a metade. O `delay` usa o mesmo clock.",
     ],
     explain:
-      "O clock real é 8 MHz, e o programa foi compilado para 16. Todo tempo dobra: um segundo dura dois, o PWM cai para metade da frequência e a serial vai a 4808 bit/s. A pista barata, antes do analisador, é um LED piscando devagar demais. A correção é escolher a versão certa da placa e gravar de novo. Mudar o terminal para 4800 faria as letras aparecerem e deixaria todos os outros tempos errados.",
+      "O clock real é 8 MHz, e o programa foi compilado para 16. Todo tempo dobra: um segundo dura dois, o PWM cai para metade da frequência e a serial vai a 4808 bit/s. A pista barata, antes do analisador, é um LED piscando devagar demais. A correção é escolher a versão certa da placa e gravar de novo. Mudar o terminal para 4800 faria o `T2` aparecer e deixaria todos os outros tempos errados.",
   },
   recap: [
     "Ponta de volta ao borne `V` depois de medir corrente. Resistência, só com o circuito desligado.",
