@@ -10,6 +10,8 @@ import { fileURLToPath } from "node:url";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../src/content/lessons");
 const HEAD = "// Gerado por `npm run lessons:index`. Não edite.\n";
+/** `<tópico>.proofs.ts` só serve aos testes: não entra no site. */
+const isLesson = (f) => f.endsWith(".ts") && f !== "index.ts" && !f.endsWith(".proofs.ts");
 const dirs = (p) =>
   fs
     .readdirSync(p, { withFileTypes: true })
@@ -25,7 +27,7 @@ export function expectedFiles(root = ROOT) {
     for (const phase of dirs(path.join(root, area))) {
       const topics = fs
         .readdirSync(path.join(root, area, phase))
-        .filter((f) => f.endsWith(".ts") && f !== "index.ts")
+        .filter(isLesson)
         .map((f) => f.slice(0, -3))
         .sort();
       if (topics.length === 0) continue;
@@ -42,7 +44,7 @@ export function expectedFiles(root = ROOT) {
   const topicIds = phases.flatMap(([phase, dir]) =>
     fs
       .readdirSync(path.join(root, dir))
-      .filter((f) => f.endsWith(".ts") && f !== "index.ts")
+      .filter(isLesson)
       .map((f) => [f.slice(0, -3), phase]),
   );
   out.set(

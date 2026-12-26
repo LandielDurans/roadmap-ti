@@ -4,8 +4,8 @@ situacao: rascunho
 
 # Retomada: aulas interativas e Linux
 
-Pausado em 2026-12-25. `feature/aulas-interativas` está no GitHub, sem PR. `feature/motor-java` e
-`feature/motor-terminal` ficam só locais até serem terminadas.
+Retomado em 2026-12-26. O GitHub tem `feature/aulas-interativas` até `70bbc26`; o que veio depois está
+só nesta máquina, sem PR.
 
 ## Pronto e integrado em `feature/aulas-interativas`
 
@@ -18,32 +18,29 @@ Pausado em 2026-12-25. `feature/aulas-interativas` está no GitHub, sem PR. `fea
 | Bancada: circuito, sinal e registrador | `feature/bancada` |
 | Editor e motores de Python, SQL, JavaScript e web | `feature/motor-web` |
 | Motor C com placa simulada | `feature/motor-c` |
+| Motor Java, conferido em 301 programas contra o JDK 21 | `feature/motor-java` |
+| Lote piloto: 31 aulas de Hardware, Front-end e IA | `feature/aulas-*` |
 
-Aulas completas: 6 de 410 tópicos (`fe-como-usar-este-roadmap`, `fe-layout-flex-e-grid`,
-`be-sql-e-modelagem`, `ia-embeddings`, `c-para-embarcados`, `protocolos-de-comunicacao-embarcada`).
+Aulas integradas: 38 de 410 tópicos. As 31 do lote piloto passam por auditoria independente antes de
+o resto ser escrito; as regras que saem dela vão para `15-guia-aulas.md`.
 
-Última verificação: lint sem problemas, 1.194 testes, `verify:web` 49/49, `verify:export` 284/284,
-`verify:claude` 442/442 e 55/55 testes em navegador.
+Última verificação (`f180818`): lint e tipos sem problemas, 1.931 testes, 101 de 101 exercícios de
+código resolvidos no navegador por `npm run verify:lessons`. `verify:export`, `verify:claude` e os
+testes em navegador não foram repetidos depois da retomada.
 
-## Pausado no meio (cada branch tem um commit `wip` no topo)
+## Em andamento
 
-- **`feature/motor-java`**: compilador, máquina e biblioteca do subconjunto de Java 21, mais a
-  aula-piloto `be-colecoes-e-generics`. 384 de 385 testes; a falha é a regra antiga do juiz, que lia
-  "método" como "TODO" e já foi corrigida na integração. Falta `docs/motores/java.md`, rever a aula e
-  integrar.
-- **`feature/motor-terminal`**: máquina Linux simulada e parte da tela (`practice/terminal/`).
-  85 testes passam. Falta `TerminalLab.tsx` (ainda é o esqueleto), estilos, `docs/motores/terminal.md`,
-  uma aula-piloto de Linux e integrar.
-- As duas foram interrompidas sem relatório final: ler o código antes de integrar.
+- **`feature/motor-terminal`**: tela, manual e aula-piloto de Linux.
+- **`feature/aulas-ia-fase-1`** e **`feature/aulas-ia-fase-5`**: correções da primeira auditoria.
+- Auditoria das 9 aulas de Front-end e das 12 de Hardware.
 
 ## Ordem para continuar
 
-1. Terminar e integrar Java e terminal. Depois de cada merge: `npm run lessons:index` e
+1. Fechar o terminal e as correções do lote piloto. Depois de cada merge: `npm run lessons:index` e
    `npm run ids:freeze` (`loaders.ts` e `saved-ids.json` são gerados e conflitam).
-2. Refazer o script que resolve os exercícios de código no site exportado (código inicial reprova,
-   solução passa). Existia só como temporário e pegou erros reais; vale entrar em `scripts/`.
-3. Escrever as aulas dos outros 404 tópicos, por área e fase, seguindo `15-guia-aulas.md` e os
-   manuais em `docs/motores/`. A pasta da aula tem o id exato da fase.
+2. Rodar `npm run check` inteiro, passar tempo e uso das outras aulas ao dono do projeto e só então
+   escalar.
+3. Escrever as outras 372 aulas em lotes por fase, seguindo `15-guia-aulas.md` e `17-aulas-lotes.md`.
 4. Auditoria independente e correções.
 5. Documentação: README, CHANGELOG e RUNBOOK ainda falam em cinco roadmaps e no painel lateral;
    ADR 0006 e 0010 precisam da nota de substituição; ADR 0011, do formato do estado; `DataPanel` não

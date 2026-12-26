@@ -174,7 +174,7 @@ export const lesson: Lesson = {
                 name: "os links ficam centralizados na mesma linha",
                 hint: "Quem alinha no eixo cruzado é o contêiner, com `align-items`.",
                 check:
-                  "const meio = $$('.topo a').map((a) => box(a).top + box(a).height / 2); return Math.max(...meio) - Math.min(...meio) < 1",
+                  "const meio = $$('.topo a').map((a) => { const r = document.createRange(); r.selectNodeContents(a); const b = r.getBoundingClientRect(); return b.top + b.height / 2; }); return Math.max(...meio) - Math.min(...meio) < 1.5",
               },
               {
                 name: "há 16 px entre a marca e `Serviços`",
@@ -308,6 +308,12 @@ export const lesson: Lesson = {
                 check: "await width(360); return Math.abs(box($('.foto')).width - 48) < 0.5",
               },
               {
+                name: "a hora aparece inteira",
+                hint: "Quem perde espaço é o texto do meio, não a hora.",
+                check:
+                  "await width(360); const h = $('.hora'); return h.scrollWidth <= h.clientWidth && linesOf(h).length === 1 && box(h).right <= innerWidth",
+              },
+              {
                 name: "em 800 px a hora encosta no fim da linha",
                 hint: "Alguém precisa ocupar a sobra: faça o texto crescer.",
                 check:
@@ -411,6 +417,12 @@ export const lesson: Lesson = {
                   "await width(1200); return Math.abs(Math.max(...$$('.cartao').map((c) => box(c).right)) - (innerWidth - 16)) < 1",
               },
               {
+                name: "há 16 px entre as colunas",
+                hint: "Espaço entre cartões é o `gap` da grade.",
+                check:
+                  "await width(1200); const [a, b] = $$('.cartao').map(box); return Math.abs(b.left - a.right - 16) < 1",
+              },
+              {
                 name: "cabe até em 240 px",
                 hint: "16rem são 256 px. O piso não pode passar de `100%`.",
                 check:
@@ -491,7 +503,7 @@ export const lesson: Lesson = {
               "Quatro pedidos do time de design envolvem trocar a posição de elementos na tela. Em qual deles usar `order`, sem mexer no HTML, não prejudica ninguém?",
             options: [
               {
-                text: "Em seções alternadas, a foto aparece ora à esquerda, ora à direita do texto que ela ilustra",
+                text: "A foto troca de lado com o texto a cada seção",
                 correct: true,
                 feedback:
                   "Foto e texto formam um par. Lidos na ordem do HTML continuam fazendo sentido, e a foto nem recebe foco.",
