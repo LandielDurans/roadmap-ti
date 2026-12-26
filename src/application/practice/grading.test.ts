@@ -234,6 +234,9 @@ describe("numero", () => {
     expect(gradeNumber(r, "336").status).toBe("errado");
     expect(gradeNumber(e(0.3, 0, ""), "0,3").status).toBe("certo");
     expect(gradeNumber(e(1500, 0, "Hz"), "1.500 hz").status).toBe("certo");
+    for (const t of ["47", "47 µF", "47 \u03bcF", "47 uF", "47uf"])
+      expect(gradeNumber(e(47, 0, "µF"), t).status, t).toBe("certo");
+    expect(gradeNumber(e(47, 0, "µF"), "47 F").status).toBe("incompleto");
   });
   it("o que não dá para ler não conta como erro", () => {
     expect(gradeNumber(e(5, 0, "V"), "").status).toBe("incompleto");

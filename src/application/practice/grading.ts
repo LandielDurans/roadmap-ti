@@ -272,7 +272,13 @@ export function readNumber(raw: string): ReadNumber {
   return { values: plain.map((p) => Number(`${sign}${p}${exp}`)).filter(Number.isFinite), unit };
 }
 
-const unitKey = (unit: string) => unit.normalize("NFKC").replace(/\s+/g, "").replace(/ohms?/i, "Ω");
+/** Teclado comum não tem `µ`: `uF` e `us` valem `µF` e `µs`. */
+const unitKey = (unit: string) =>
+  unit
+    .normalize("NFKC")
+    .replace(/\s+/g, "")
+    .replace(/ohms?/i, "Ω")
+    .replace(/^[uμ](?=[A-Za-zΩ]$)/, "μ");
 
 /** `answer`: o que a pessoa digitou. */
 export function gradeNumber(e: NumberExercise, answer: string): Grade {
