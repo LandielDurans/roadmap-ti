@@ -81,6 +81,8 @@ export function TrailBoard({
 
   // Uma parada de Tab para a trilha inteira; as setas andam dentro dela.
   const [stop, setStop] = useState<string | null>(null);
+  /** Etapa pedida pela faixa ou por uma trilha: vale até a pessoa entrar num cartão ou rolar. */
+  const [asked, setAsked] = useState<number | null>(null);
   const own = stages[start]?.nodes ?? [];
   const suggested =
     own.find((id) => nodes.get(id)?.state === "doing") ??
@@ -94,9 +96,15 @@ export function TrailBoard({
     return stage !== undefined && stage >= view.first && stage <= view.last;
   };
   const tabStop =
+    stages[asked ?? -1]?.nodes[0] ??
     [stop, suggested].find(inView) ??
     stages.slice(view.first, view.last + 1).flatMap((s) => s.nodes)[0] ??
     suggested;
+
+  const goToStage = (stage: number) => {
+    setAsked(stage);
+    goTo(stage);
+  };
 
   const card = (id: string) =>
     scroller.current?.querySelector<HTMLElement>(`[data-topic="${id}"]`) ?? null;
@@ -124,7 +132,7 @@ export function TrailBoard({
       goBeside(node.stage, covered.right);
     },
     showStage: (stage, unless) => {
-      if (!unless.some((s) => s >= view.first && s <= view.last)) goTo(stage);
+      if (!unless.some((s) => s >= view.first && s <= view.last)) goToStage(stage);
     },
   }));
 
@@ -177,7 +185,10 @@ export function TrailBoard({
           data-state={node.ready ? "ready" : node.state}
           aria-haspopup="dialog"
           tabIndex={id === tabStop ? 0 : -1}
-          onFocus={() => setStop(id)}
+          onFocus={() => {
+            setStop(id);
+            setAsked(null);
+          }}
           onClick={(e: MouseEvent<HTMLButtonElement>) => {
             // Safari não foca botão clicado; o foco volta para cá quando o painel fecha.
             e.currentTarget.focus({ preventScroll: true });
@@ -210,7 +221,7 @@ export function TrailBoard({
   const lastStep = Math.max(1, ...links.map((l) => l.step));
   return (
     <div className="trilha">
-      <StageStrip stages={stages} view={view} here={here} onGo={goTo} />
+      <StageStrip stages={stages} view={view} here={here} onGo={goToStage} />
       <section
         ref={scroller}
         className="trilha-scroll"
@@ -219,7 +230,12 @@ export function TrailBoard({
         aria-label="Trilha por etapas. As setas andam entre os tópicos."
         // biome-ignore lint/a11y/noNoninteractiveTabindex: área com rolagem lateral, alcançável por teclado
         tabIndex={0}
-        onKeyDown={onKeyDown}
+        onKeyDown={(e) => {
+          if (e.key !== "Tab") setAsked(null);
+          onKeyDown(e);
+        }}
+        onWheel={() => setAsked(null)}
+        onPointerDown={() => setAsked(null)}
       >
         <div
           className="trilha-canvas"
