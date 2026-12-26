@@ -1,22 +1,13 @@
 // Conteúdo das áreas novas (ADR 0010). ESTRITO por padrão: a área precisa estar completa.
 // Durante a escrita: AREA=backend AREA_PARTIAL=1 npx vitest run src/content/areas
 import { describe, expect, it } from "vitest";
-import type { AreaContent, Topic } from "@/domain/content";
+import type { AreaContent } from "@/domain/content";
 import { AREA_VIEW_IDS } from "@/domain/content";
-import { AREA_IDS, AREA_PREFIX, type AreaId, SLUG_RE, SUBTOPIC_ID_RE } from "@/domain/ids";
-import { AREAS, CONTENT } from "../index";
+import { AREA_IDS, AREA_PREFIX, type NewAreaId, SLUG_RE, SUBTOPIC_ID_RE } from "@/domain/ids";
+import { AREA_CONTENTS, AREAS, CONTENT } from "../index";
 import { isAllowedCourseUrl, isAllowedUrl } from "../linkPolicy";
-import { BE_PROJECTS, BE_TOPICS } from "./backend/blueprint";
-import { TOPICS_BY_FILE as BE_FILES } from "./backend/topics";
-import { type ProjectSpec, type TopicSpec, termKey } from "./blueprintKit";
-import { CS_PROJECTS, CS_TOPICS } from "./ciber/blueprint";
-import { TOPICS_BY_FILE as CS_FILES } from "./ciber/topics";
-import { FE_PROJECTS, FE_TOPICS } from "./frontend/blueprint";
-import { TOPICS_BY_FILE as FE_FILES } from "./frontend/topics";
-import { IA_PROJECTS, IA_TOPICS } from "./ia/blueprint";
-import { TOPICS_BY_FILE as IA_FILES } from "./ia/topics";
-import { LX_PROJECTS, LX_TOPICS } from "./linux/blueprint";
-import { TOPICS_BY_FILE as LX_FILES } from "./linux/topics";
+import { type AreaSpec, termKey } from "./blueprintKit";
+import { SPECS } from "./specs";
 
 const ONLY = process.env.AREA;
 const STRICT = process.env.AREA_PARTIAL !== "1";
@@ -33,29 +24,11 @@ const MIN = {
   question: 20,
   answer: 140,
 } as const;
-/** Total por área: acrescentar ou tirar tópico é decisão registrada aqui, não acidente. */
-const TOTALS = {
-  backend: { topics: 60, hours: 1229 },
-  frontend: { topics: 54, hours: 652 },
-  ia: { topics: 87, hours: 1166 },
-  ciber: { topics: 68, hours: 1215 },
-  linux: { topics: 64, hours: 809 },
-} as const;
-
-const SPECS: Record<
-  Exclude<AreaId, "hardware">,
-  { topics: TopicSpec[]; projects: readonly ProjectSpec[]; files: Record<string, Topic[]> }
-> = {
-  backend: { topics: BE_TOPICS, projects: BE_PROJECTS, files: BE_FILES },
-  frontend: { topics: FE_TOPICS, projects: FE_PROJECTS, files: FE_FILES },
-  ia: { topics: IA_TOPICS, projects: IA_PROJECTS, files: IA_FILES },
-  ciber: { topics: CS_TOPICS, projects: CS_PROJECTS, files: CS_FILES },
-  linux: { topics: LX_TOPICS, projects: LX_PROJECTS, files: LX_FILES },
-};
-const NEW_AREAS = AREAS.filter(
-  (a): a is AreaContent & { area: { id: keyof typeof SPECS } } =>
-    a.area.id !== "hardware" && (!ONLY || a.area.id === ONLY),
-);
+const NEW_IDS = AREA_IDS.filter((id): id is NewAreaId => id !== "hardware");
+const NEW_AREAS = NEW_IDS.flatMap((id): [NewAreaId, AreaContent, AreaSpec][] => {
+  const [content, spec] = [AREA_CONTENTS[id], SPECS[id]];
+  return content && spec && (!ONLY || id === ONLY) ? [[id, content, spec]] : [];
+});
 
 function strings(value: unknown, at = "$"): { at: string; s: string }[] {
   if (typeof value === "string") return [{ at, s: value }];
@@ -100,8 +73,8 @@ function checkText(label: string, value: unknown) {
 
 describe("áreas", () => {
   // AREA_PARTIAL herdado do shell, ou AREA com erro de digitação, deixaria tudo verde sem testar.
-  it("AREA é uma área nova válida e AREA_PARTIAL só vale com AREA", () => {
-    if (ONLY !== undefined) expect(Object.keys(SPECS)).toContain(ONLY);
+  it("AREA é uma área nova publicada e AREA_PARTIAL só vale com AREA", () => {
+    if (ONLY !== undefined) expect(NEW_AREAS.map(([id]) => id)).toEqual([ONLY]);
     if (!STRICT) expect(ONLY, "AREA_PARTIAL=1 exige AREA=<área>").toBeDefined();
   });
 
@@ -120,10 +93,17 @@ describe("áreas", () => {
       expect(forbiddenIn(s), s).toEqual([]);
   });
 
-  it("todas as áreas na ordem do domínio, com todas as abas", () => {
-    expect(AREAS.map((a) => a.area.id)).toEqual([...AREA_IDS]);
-    AREAS.forEach((a, i) => {
-      expect(a.area.order).toBe(i);
+  it("vaga reservada não tem conteúdo nem spec; publicada tem os dois", () => {
+    const published = (r: Readonly<Record<string, unknown>>) => NEW_IDS.filter((id) => r[id]);
+    expect(published(SPECS)).toEqual(published(AREA_CONTENTS));
+    expect(AREA_CONTENTS.hardware).not.toBeNull();
+  });
+
+  it("todas as áreas na ordem do catálogo, com todas as abas", () => {
+    for (const [id, content] of Object.entries(AREA_CONTENTS))
+      if (content) expect(content.area.id, "pasta trocada").toBe(id);
+    AREAS.forEach((a) => {
+      expect(a.area.order, a.area.id).toBe(AREA_IDS.indexOf(a.area.id));
       expect(Object.keys(a.area.tabs).sort()).toEqual([...AREA_VIEW_IDS].sort());
       const { inicio, ...tabs } = a.area.tabs;
       checkText(`abas ${a.area.id}`, tabs);
@@ -144,8 +124,7 @@ describe("áreas", () => {
   });
 });
 
-describe.each(NEW_AREAS.map((a) => [a.area.id, a] as const))("área %s", (areaId, c) => {
-  const spec = SPECS[areaId];
+describe.each(NEW_AREAS)("área %s", (areaId, c, spec) => {
   const prefix = AREA_PREFIX[areaId];
   const specById = new Map(spec.topics.map((t) => [t.id, t]));
   const topicIds = new Set(spec.topics.map((t) => t.id));
@@ -157,7 +136,7 @@ describe.each(NEW_AREAS.map((a) => [a.area.id, a] as const))("área %s", (areaId
     expect({
       topics: spec.topics.length,
       hours: spec.topics.reduce((n, t) => n + t.hours, 0),
-    }).toEqual(TOTALS[areaId]);
+    }).toEqual(spec.totals);
   });
 
   it("blueprint: ids com prefixo, trilhas e fases existentes, grafo acíclico", () => {

@@ -5,7 +5,7 @@
 //   #sobre             sobre, dados e backup (site inteiro)
 //   #topico-<id> etc.  detalhe; a área sai do id
 // Links anteriores às áreas (#roadmap, #plano…) continuam valendo e abrem Hardware.
-import { AREA_VIEW_IDS, type AreaViewId } from "@/domain/content";
+import { AREA_VIEW_IDS, type AreaViewId, type SiteContent } from "@/domain/content";
 import { AREA_IDS, type AreaId, DEFAULT_AREA } from "@/domain/ids";
 
 export type ViewId = "escolha" | "sobre" | AreaViewId;
@@ -21,10 +21,28 @@ export type Route =
 
 /** Área dona do id, ou null se o id não existe. */
 export interface RouteLookup {
+  /** A própria área, ou null se ela ainda não foi publicada. */
+  area(id: string): AreaId | null;
   topic(id: string): AreaId | null;
   project(id: string): AreaId | null;
   term(id: string): AreaId | null;
   question(id: string): AreaId | null;
+}
+
+export function routeLookup(site: Pick<SiteContent, "areas">): RouteLookup {
+  const owners = (pick: (a: SiteContent["areas"][number]) => { id: string }[]) => {
+    const map = new Map<string, AreaId>(
+      site.areas.flatMap((a) => pick(a).map((x): [string, AreaId] => [x.id, a.area.id])),
+    );
+    return (id: string) => map.get(id) ?? null;
+  };
+  return {
+    area: owners((a) => [a.area]),
+    topic: owners((a) => a.topics),
+    project: owners((a) => a.projects),
+    term: owners((a) => a.glossary),
+    question: owners((a) => a.questions),
+  };
 }
 
 const HASH_RE = /^#?([a-z0-9-]{1,120})$/;
@@ -57,7 +75,7 @@ export function parseHash(hash: string, lookup: RouteLookup): Route {
   if (!m?.[1]) return DEFAULT_ROUTE;
   const key = m[1];
   const simple = VIEW_ROUTES.get(key);
-  if (simple) return simple;
+  if (simple) return "area" in simple && !lookup.area(simple.area) ? DEFAULT_ROUTE : simple;
   const prefixed: [string, keyof RouteLookup, (id: string, area: AreaId) => Route][] = [
     ["topico-", "topic", (id, area) => ({ view: "roadmap", area, topicId: id })],
     ["projeto-", "project", (id, area) => ({ view: "projetos", area, projectId: id })],
