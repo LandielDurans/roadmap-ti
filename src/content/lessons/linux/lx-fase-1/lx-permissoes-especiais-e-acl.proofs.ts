@@ -30,6 +30,8 @@ export const proofs: LessonProofs = {
           `sudo chmod g+s ${P} ${P}/atas`,
         ],
       },
+      // O `s` cai também nos arquivos, mas sem `x` nenhum deles é executável.
+      { answer: [`sudo chgrp -R projeto ${P}`, `sudo chmod -R g+rwXs ${P}`] },
     ],
     reject: [
       {
@@ -49,6 +51,29 @@ export const proofs: LessonProofs = {
         answer: [`sudo find ${P} -type d -exec chmod g+s {} +`],
       },
       {
+        why: "abre os arquivos para todos e deixa o grupo antigo",
+        answer: [
+          `sudo chmod g+s ${P} ${P}/atas`,
+          `sudo chmod 666 ${P}/ata.txt ${P}/atas/abril.txt`,
+        ],
+      },
+      {
+        why: "usa ACL, e os arquivos não passam para o grupo",
+        answer: [
+          `sudo chmod g+s ${P} ${P}/atas`,
+          `sudo setfacl -m g:projeto:rw ${P}/ata.txt ${P}/atas/abril.txt`,
+        ],
+      },
+      {
+        why: "troca os donos no lugar do grupo",
+        answer: [
+          `sudo chmod g+s ${P} ${P}/atas`,
+          `sudo chown caio ${P}/ata.txt`,
+          `sudo chown bia ${P}/atas/abril.txt`,
+          `sudo chmod u+rw ${P}/atas/abril.txt`,
+        ],
+      },
+      {
         why: "resolve abrindo para todo mundo",
         answer: [`sudo chmod -R a+rwX ${P}`, `sudo find ${P} -type d -exec chmod g+s {} +`],
       },
@@ -59,6 +84,15 @@ export const proofs: LessonProofs = {
       { answer: ["sudo chmod 755 /usr/local/bin/limpa-disco /var/tmp/.visor"] },
       {
         answer: ["sudo chmod 0 /usr/local/bin/limpa-disco", "sudo chmod a=,ug-s /var/tmp/.visor"],
+      },
+      // Tira o bit e guarda os dois numa quarentena, como a aula manda.
+      {
+        answer: [
+          "sudo mkdir -m 700 /root/quarentena",
+          LIMPA,
+          VISOR,
+          "sudo mv /usr/local/bin/limpa-disco /var/tmp/.visor /root/quarentena/",
+        ],
       },
     ],
     reject: [
@@ -84,6 +118,13 @@ export const proofs: LessonProofs = {
         why: "muda o arquivo de lugar com o bit junto",
         answer: [`sudo mv /var/tmp/.visor ${V}`, LIMPA],
       },
+      {
+        why: "leva os dois para a quarentena com o bit ligado",
+        answer: [
+          "sudo mkdir -m 700 /root/quarentena",
+          "sudo mv /usr/local/bin/limpa-disco /var/tmp/.visor /root/quarentena/",
+        ],
+      },
     ],
   },
   "duas-pastas-e-uma-visita": {
@@ -107,6 +148,16 @@ export const proofs: LessonProofs = {
           `sudo setfacl -m u:auditor:r ${P}/publicado/edital.txt ${P}/publicado/anexos/mapa.txt`,
           `sudo setfacl -m u:auditor:--x ${P}`,
           "sudo chmod 3770 /srv/entrega",
+        ],
+      },
+      // `d:` com -R: o setfacl só põe molde em pasta.
+      {
+        answer: [
+          BIT,
+          `sudo setfacl -R -m d:g::rwX ${P}`,
+          PASSA,
+          `sudo setfacl -R -m u:auditor:rX,d:u:auditor:rX ${P}/publicado`,
+          GRUDA,
         ],
       },
     ],
@@ -150,6 +201,56 @@ export const proofs: LessonProofs = {
         ],
       },
       { why: "um ainda apaga a entrega do outro", answer: [BIT, MOLDE, PASSA, LE, LERA] },
+      {
+        why: "o molde do auditor cobre o projeto inteiro",
+        answer: [
+          BIT,
+          MOLDE,
+          PASSA,
+          LE,
+          `sudo find ${P} -type d -exec setfacl -m d:u:auditor:rX {} +`,
+          GRUDA,
+        ],
+      },
+      {
+        why: "o molde deixa o auditor gravar no que for criado",
+        answer: [
+          BIT,
+          MOLDE,
+          PASSA,
+          LE,
+          `sudo find ${P}/publicado -type d -exec setfacl -m d:u:auditor:rwX {} +`,
+          GRUDA,
+        ],
+      },
+      {
+        why: "o auditor cria e apaga dentro de anexos",
+        answer: [
+          BIT,
+          MOLDE,
+          PASSA,
+          LE,
+          LERA,
+          `sudo setfacl -m u:auditor:rwx ${P}/publicado/anexos`,
+          GRUDA,
+        ],
+      },
+      {
+        why: "congela um arquivo e não protege as próximas entregas",
+        answer: [BIT, MOLDE, PASSA, LE, LERA, "sudo chattr +i /srv/entrega/da-bia.txt"],
+      },
+      {
+        why: "o sticky em /srv/projeto impede um de apagar o do outro",
+        answer: [BIT, MOLDE, PASSA, LE, LERA, GRUDA, `sudo chmod +t ${P}`],
+      },
+      {
+        why: "o sticky nas subpastas de publicado também atrapalha",
+        answer: [BIT, MOLDE, PASSA, LE, LERA, GRUDA, `sudo chmod +t ${P}/publicado/anexos`],
+      },
+      {
+        why: "o auditor passa porque todo mundo passa",
+        answer: [BIT, MOLDE, `sudo chmod o+x ${P}`, LE, LERA, GRUDA],
+      },
       {
         why: "protege a entrega impedindo todos de gravar",
         answer: [BIT, MOLDE, PASSA, LE, LERA, "sudo chmod 550 /srv/entrega"],
