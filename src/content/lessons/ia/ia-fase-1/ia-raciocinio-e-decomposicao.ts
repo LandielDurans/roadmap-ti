@@ -4,7 +4,7 @@ export const lesson: Lesson = {
   topicId: "ia-raciocinio-e-decomposicao",
   opening:
     "A formatura é em 19 de março, e faltam 480 camisetas. Três gráficas mandaram proposta. Você colou as três num pedido só e recebeu uma recomendação firme: feche com a Fio Certo, a mais barata, que entrega no dia 16. Uma colega lê por cima do seu ombro e pergunta: `esses 15 dias são úteis?` São. A camiseta chegaria no dia 22.",
-  goal: "No fim você divide um problema em etapas que dá para conferir, aponta em qual delas um erro nasceu e deixa a conta com o código.",
+  goal: "No fim você divide um problema em etapas que dá para conferir, aponta em qual delas um erro nasceu e tira a conta das mãos do modelo.",
   chapters: [
     {
       id: "onde-o-erro-nasceu",
@@ -27,11 +27,7 @@ export const lesson: Lesson = {
           caption: "O mesmo problema em etapas, cada uma com a sua prova",
           head: ["Etapa", "O que sai", "Como conferir"],
           rows: [
-            [
-              "Extrair",
-              "Prazo, unidade, custo e o trecho de onde saíram",
-              "O trecho existe na proposta?",
-            ],
+            ["Extrair", "Prazo, unidade e custo", "Bate com a proposta, palavra por palavra?"],
             ["Normalizar", "Todos os prazos ditos do mesmo jeito", "Dia útil virou dia útil?"],
             ["Calcular", "Uma data de entrega por gráfica", "Rodar o código com um caso conhecido"],
             ["Comparar", "Quem chega a tempo e por quanto", "Olhar as datas lado a lado"],
@@ -55,12 +51,12 @@ export const lesson: Lesson = {
               "Procure a palavra da proposta que sumiu na passagem de uma etapa para outra.",
             ],
             explain:
-              "A extração perdeu a palavra `úteis`. Dali em diante tudo foi feito direito com um dado errado, e por isso a recomendação parecia tão firme. Se a etapa pedisse o trecho original ao lado do valor, `15 dias úteis` ao lado de `15 dias` chamaria a atenção em segundos.",
+              "A extração perdeu a palavra `úteis`. Dali em diante tudo foi feito direito com um dado errado, e por isso a recomendação parecia tão firme. Quem confere a extração com a proposta aberta vê a palavra que falta em segundos. Quem confere só a recomendação não tem como ver.",
           },
         },
         {
           k: "texto",
-          text: "Encadear prompts é isto: a saída conferida de uma etapa vira a entrada da próxima. A palavra que importa é `conferida`. Entre a extração e a conta existe um portão, e nada passa por ele sem prova.",
+          text: "Encadear prompts é isto: a saída conferida de uma etapa vira a entrada da próxima. A palavra que importa é `conferida`. Entre a extração e a conta existe um portão. O campo com o trecho copiado, do tópico anterior, ajuda nele, desde que o trecho venha com a unidade.",
         },
         {
           k: "diagrama",
@@ -70,8 +66,8 @@ export const lesson: Lesson = {
             direction: "horizontal",
             nodes: [
               { id: "textos", label: "Propostas" },
-              { id: "extrair", label: "Extrair", hint: "valor e trecho" },
-              { id: "portao", label: "O trecho existe?", accent: true },
+              { id: "extrair", label: "Extrair", hint: "valor e unidade" },
+              { id: "portao", label: "Bate com o original?", accent: true },
               { id: "calcular", label: "Calcular", hint: "código" },
               { id: "decidir", label: "Comparar e decidir" },
             ],
@@ -99,25 +95,25 @@ export const lesson: Lesson = {
               "Marque as tarefas em que dividir em etapas com conferência entre elas compensa.",
             options: [
               {
-                text: "Comparar 12 contratos de aluguel, tirando de cada um a multa, o reajuste e o prazo",
+                text: "Comparar a multa e o prazo de 12 contratos de aluguel",
                 correct: true,
                 feedback:
-                  "A comparação só vale se os 36 dados estiverem certos. Confira a extração antes, e ainda guarde a tabela para outras perguntas.",
+                  "A comparação só vale se os 24 dados estiverem certos. Confira a extração antes, e ainda guarde a tabela para outras perguntas.",
               },
               {
-                text: "Reescrever um parágrafo num tom mais leve",
+                text: "Reescrever um parágrafo do convite da formatura num tom mais leve",
                 correct: false,
                 feedback:
                   "Você confere o resultado lendo. Não há nada no meio do caminho que precise ser visto.",
               },
               {
-                text: "Decidir se cabe um curso no orçamento, com gastos espalhados em seis faturas",
+                text: "Ver se um curso cabe no mês, com os gastos em seis faturas",
                 correct: true,
                 feedback:
                   "Extrair das faturas, somar por código e só então decidir. Um gasto lido errado mudaria a resposta sem deixar rastro.",
               },
               {
-                text: "Sugerir nomes para a turma da formatura",
+                text: "Sugerir dez nomes divertidos para a turma pôr na camiseta",
                 correct: false,
                 feedback:
                   "Não existe erro a localizar, e refazer é barato. Um pedido único resolve.",
@@ -147,19 +143,8 @@ export const lesson: Lesson = {
           text: "Na prática, peça ao assistente que escreva e execute um script e mostre o código junto com o resultado, se ele tiver essa ferramenta. Se não tiver, leve os dados extraídos para uma planilha. A divisão é boa para os dois lados: o modelo é ótimo para transformar `15 dias úteis` em regra, e o código é ótimo para aplicar a regra mil vezes sem se cansar.",
         },
         {
-          k: "codigo",
-          lang: "python",
-          title: "O Python conhece o calendário",
-          code: "from datetime import date, timedelta\n\npedido = date(2027, 3, 1)\nprint(pedido.weekday())\nprint(pedido + timedelta(days=15))\nprint((pedido + timedelta(days=5)).weekday())",
-          notes: [
-            { from: 4, text: "`weekday()` numera os dias a partir da segunda, que é 0." },
-            { from: 5, text: "Soma dias corridos. É a conta que a recomendação errada fez." },
-            {
-              from: 6,
-              text: "Sábado é 5 e domingo é 6. Dia útil é todo dia com número menor que 5.",
-            },
-          ],
-          output: "0\n2027-03-16\n5",
+          k: "texto",
+          text: "Pôr a regra no papel também revela o que ela não dizia. `Dia útil` parece claro até alguém perguntar se a gráfica abre no sábado. Um modelo pode responder sem perguntar. O programa do exercício está pronto, e ele obriga você a decidir.",
         },
         {
           k: "exercicio",
@@ -168,75 +153,84 @@ export const lesson: Lesson = {
             kind: "codigo",
             runtime: "python",
             level: "pratica",
-            title: "Quinze dias úteis",
+            title: "Que dias contam?",
             prompt:
-              "Complete `somar_uteis(inicio, dias)`: ela recebe uma data e devolve a data que fica `dias` dias úteis depois. O dia do pedido não conta. Sábado e domingo são pulados. Feriado fica de fora desta versão. Com 0 dias, devolve a própria data.",
+              "O programa conta 15 dias a partir do pedido e chega a 16 de março, o erro da abertura, porque conta todos os dias da semana. Mude só as duas listas, deixando em cada uma os números dos dias em que a gráfica trabalha:\n- a Fio Certo trabalha de segunda a sexta;\n- a Estampa Boa trabalha de segunda a sábado.\nRode e compare as datas com o dia 19, o da formatura.",
             starter: `from datetime import date, timedelta
 
+# 0 segunda, 1 terça, 2 quarta, 3 quinta, 4 sexta, 5 sábado, 6 domingo
+fio_certo = [0, 1, 2, 3, 4, 5, 6]
+estampa_boa = [0, 1, 2, 3, 4, 5, 6]
 
-def somar_uteis(inicio, dias):
-    dia = inicio
-    contados = 0
-    while contados < dias:
+
+# daqui para baixo está pronto
+def entrega(pedido, prazo, trabalha):
+    dia = pedido
+    while prazo > 0:
         dia = dia + timedelta(days=1)
-        # só conta se não for sábado nem domingo
-        contados = contados + 1
+        if dia.weekday() in trabalha:
+            prazo = prazo - 1
     return dia
 
 
-print(somar_uteis(date(2027, 3, 1), 15))
+pedido = date(2027, 3, 1)
+print("Fio Certo:", entrega(pedido, 15, fio_certo))
+print("Estampa Boa:", entrega(pedido, 15, estampa_boa))
 `,
             solution: `from datetime import date, timedelta
 
+# 0 segunda, 1 terça, 2 quarta, 3 quinta, 4 sexta, 5 sábado, 6 domingo
+fio_certo = [0, 1, 2, 3, 4]
+estampa_boa = [0, 1, 2, 3, 4, 5]
 
-def somar_uteis(inicio, dias):
-    dia = inicio
-    contados = 0
-    while contados < dias:
+
+# daqui para baixo está pronto
+def entrega(pedido, prazo, trabalha):
+    dia = pedido
+    while prazo > 0:
         dia = dia + timedelta(days=1)
-        if dia.weekday() < 5:
-            contados = contados + 1
+        if dia.weekday() in trabalha:
+            prazo = prazo - 1
     return dia
 
 
-print(somar_uteis(date(2027, 3, 1), 15))
+pedido = date(2027, 3, 1)
+print("Fio Certo:", entrega(pedido, 15, fio_certo))
+print("Estampa Boa:", entrega(pedido, 15, estampa_boa))
 `,
             tests: [
               {
-                name: "15 dias úteis depois de 1º de março é 22 de março",
-                hint: "Se deu 16 de março, os fins de semana foram contados.",
-                expr: "str(somar_uteis(date(2027, 3, 1), 15))",
+                name: "a Fio Certo entrega em 22 de março, depois da festa",
+                hint: "Sábado é 5 e domingo é 6. Se deu dia 16, os dois ainda estão na lista.",
+                expr: "str(entrega(date(2027, 3, 1), 15, fio_certo))",
                 expect: "'2027-03-22'",
               },
               {
-                name: "um dia útil depois da sexta é segunda",
-                hint: "O laço continua andando no sábado e no domingo, só não conta.",
-                expr: "str(somar_uteis(date(2027, 3, 5), 1))",
+                name: "a Estampa Boa entrega em 18 de março, na véspera",
+                hint: "Ela só folga no domingo.",
+                expr: "str(entrega(date(2027, 3, 1), 15, estampa_boa))",
+                expect: "'2027-03-18'",
+              },
+              {
+                name: "na Fio Certo, um dia depois da sexta é segunda",
+                hint: "A lista da Fio Certo vai de 0 a 4.",
+                expr: "str(entrega(date(2027, 3, 5), 1, fio_certo))",
                 expect: "'2027-03-08'",
               },
               {
-                name: "pedido feito no sábado começa a contar na segunda",
-                expr: "str(somar_uteis(date(2027, 3, 6), 1))",
-                expect: "'2027-03-08'",
-              },
-              {
-                name: "dentro da mesma semana não há o que pular",
-                expr: "str(somar_uteis(date(2027, 3, 1), 4))",
-                expect: "'2027-03-05'",
-              },
-              {
-                name: "zero dias devolve a própria data",
-                expr: "str(somar_uteis(date(2027, 3, 1), 0))",
-                expect: "'2027-03-01'",
+                name: "na Estampa Boa, um dia depois da sexta é sábado",
+                hint: "Sábado é o número 5, e ele fica na lista dela.",
+                expr: "str(entrega(date(2027, 3, 5), 1, estampa_boa))",
+                expect: "'2027-03-06'",
               },
             ],
             hints: [
-              "O laço já anda um dia por vez. Falta decidir em quais dias o contador sobe.",
-              "`dia.weekday()` devolve 5 no sábado e 6 no domingo.",
-              "Ponha `contados = contados + 1` dentro de `if dia.weekday() < 5:`.",
+              "Cada número é um dia da semana. Quais são os dias de folga de cada gráfica?",
+              "Apague o 5 e o 6 de uma lista e só o 6 da outra.",
+              "`fio_certo = [0, 1, 2, 3, 4]` e `estampa_boa = [0, 1, 2, 3, 4, 5]`.",
             ],
             explain:
-              "O segundo e o terceiro testes valem mais que o primeiro: eles olham a virada do fim de semana, onde esse tipo de conta quebra. O código também deixa à mostra o que ele não sabe. Feriado municipal é um dado que alguém precisa informar, e agora você sabe perguntar por ele.",
+              "O mesmo `15 dias úteis` dá duas datas, uma depois da festa e outra na véspera, conforme o sábado conte ou não. O código deixa essa pergunta à mostra, e a resposta vem de um telefonema para a gráfica. Feriado é outra: esta versão não conhece nenhum, e agora você sabe perguntar por ele.",
           },
         },
         {
@@ -250,7 +244,7 @@ print(somar_uteis(date(2027, 3, 1), 15))
             pairs: [
               {
                 left: "Achar o prazo no meio de três páginas de proposta",
-                right: "O modelo, com o trecho de origem ao lado",
+                right: "O modelo, com o original aberto para conferir",
               },
               {
                 left: "Transformar o prazo numa data de entrega",
@@ -271,6 +265,74 @@ print(somar_uteis(date(2027, 3, 1), 15))
             ],
             explain:
               "Leitura e redação ficam com o modelo, conta fica com o código e risco fica com gente. Quando uma etapa parece difícil de atribuir, em geral são duas etapas coladas.",
+          },
+        },
+        {
+          k: "exercicio",
+          exercise: {
+            id: "divida-o-problema",
+            kind: "texto",
+            level: "pratica",
+            title: "Divida este problema",
+            prompt:
+              "Você quer alugar um apartamento e tem três anúncios. Cada um diz, espalhados no texto, o aluguel e o condomínio por mês e o IPTU por ano. O limite é de 1.600 reais por mês, somando tudo. Divida a escolha em etapas, uma por linha, no formato `etapa | o que sai dela | como confiro`:\n- pelo menos quatro etapas, na ordem em que acontecem;\n- uma que copia os dados dos anúncios;\n- uma que põe todos os valores na mesma unidade;\n- uma conta feita fora do modelo, dizendo onde;\n- a decisão no fim, dizendo quem decide.\nPerguntar ao modelo se está certo não conta como conferência.",
+            starter:
+              "Pedir para a IA ler os três anúncios e dizer qual é o melhor apartamento para mim.",
+            rules: [
+              {
+                name: "São quatro etapas ou mais, com as três partes",
+                must: [
+                  "(?:^[ \\t]*\\|?[^\\n|]{3,}\\|[^\\n|]{3,}\\|[^\\n|]{3,}\\|?[ \\t]*$[\\s\\S]*?){4}",
+                ],
+                fix: "Uma etapa por linha, com duas barras `|`: a etapa, o que sai dela e como você confere.",
+              },
+              {
+                name: "Uma etapa tira os dados dos anúncios",
+                must: [
+                  "^(?=[^\\n]*(anúncio|aluguel|condom|iptu|valor|preço|dados))[^\\n]*(extra|copi|tir[ao]|anot|list|levant|\\bler\\b|leitura|leio|peg|separ|colet|ach[ao]|localiz|transcre|junt)",
+                ],
+                fix: "A primeira etapa copia o aluguel, o condomínio e o IPTU de cada anúncio.",
+              },
+              {
+                name: "Uma etapa põe tudo na mesma unidade",
+                must: [
+                  "(\\b12\\b|doze|mesma (unidade|medida|base)|normaliz|convert|^(?=[^\\n]*(iptu|anua(l|is)|por ano|ao ano|tudo|todos os))[^\\n]*(mensal|mensais|por mês|ao mês|para o mês))",
+                ],
+                fix: "O IPTU vem por ano e o resto por mês. Que etapa resolve isso?",
+              },
+              {
+                name: "A conta é feita fora do modelo",
+                must: [
+                  "^(?=[^\\n]*(\\bsom|calcul(ar|o|e|amos)\\b|cálculo|\\bconta|total))[^\\n]*(código|planilha|script|programa|calculadora|excel|fórmula|python|no papel|à mão)",
+                  "(extra|copi|tir[ao]|anot|list|levant|\\bler\\b|leitura|leio|peg|separ|colet|localiz|transcre|junt)[^\\n]*\\n[\\s\\S]*(código|planilha|script|programa|calculadora|excel|fórmula|python|no papel|à mão)",
+                ],
+                fix: "Na linha da conta, diga onde ela é feita: planilha, calculadora ou código. Ela vem depois de copiar os dados.",
+              },
+              {
+                name: "A decisão vem depois da conta e tem dono",
+                must: [
+                  "(som|calcul|conta|total)[\\s\\S]*\\n[^\\n]*(decid|decis|escolh|optar|fico com)",
+                  "^(?=[^\\n]*(decid|decis|escolh|optar|fico com))[^\\n]*(\\beu\\b|decido|escolho|fico|nós|família|casal|quem (vai|mora|paga)|minha|meu|mim|comigo)",
+                ],
+                fix: "A última etapa é a decisão. Diga na linha dela quem decide.",
+              },
+              {
+                name: "Nenhuma conferência é perguntar ao modelo se está certo",
+                mustNot: [
+                  "(pergunt|ped[ie])[^\\n|]{0,20}(ia|modelo|chat|assistente)[^\\n|]{0,20}se[^\\n|]{0,12}cert[ao]",
+                ],
+                fix: "O modelo que errou também pode aprovar o erro. Confira contra o anúncio ou refaça a conta.",
+              },
+            ],
+            model:
+              "Extrair os valores | aluguel, condomínio e IPTU de cada anúncio | leio os três anúncios ao lado da tabela, número por número\nNormalizar | tudo em reais por mês, com o IPTU dividido por 12 | refaço uma das divisões na calculadora\nSomar na planilha | o total por mês de cada apartamento | testo a fórmula com valores fáceis, como 1.000 + 100 + 10\nComparar com o limite | quais ficam em até 1.600 reais | olho os três totais lado a lado\nDecidir | um apartamento e o motivo | eu decido, depois de visitar os que sobraram",
+            hints: [
+              "Pense no que precisa existir antes de cada coisa: não há soma sem os valores, nem comparação sem a soma.",
+              "Aluguel e condomínio são por mês, e o IPTU é por ano. Há uma etapa escondida aí.",
+              "Comece com `Extrair os valores | aluguel, condomínio e IPTU de cada anúncio | ...`.",
+            ],
+            explain:
+              "O teste da divisão é imaginar um erro em cada linha. Se o IPTU entrou inteiro num mês, em que etapa você perceberia? Se a resposta for `só no fim`, falta uma conferência antes. As duas primeiras linhas podem ficar com o modelo. A terceira fica com a planilha, e a última com você.",
           },
         },
       ],
@@ -419,168 +481,26 @@ print(somar_uteis(date(2027, 3, 1), 15))
   ],
   challenge: {
     id: "a-cadeia-inteira",
-    kind: "codigo",
-    runtime: "python",
+    kind: "numero",
     level: "desafio",
     title: "A cadeia inteira",
     prompt:
-      "O modelo já extraiu os dados, e o resto da cadeia é seu. Cada proposta é um dicionário com `nome`, `texto`, `trecho`, `prazo` (número), `uteis` (`True` ou `False`) e `custo`. Escreva `extracao_ok(p)`: verdadeira se o `trecho` está no `texto`, se o número do prazo é uma das palavras do `trecho` e se `uteis` combina com a presença de `úteis` no `texto`. Depois escreva `decidir(propostas, pedido, limite)`, que devolve um dicionário com `refazer` (nomes com extração reprovada), `atrasadas` (nomes que chegam depois do limite) e `escolha` (o nome da mais barata entre as que chegam até o limite, ou `None`; em empate, a que veio antes). As listas seguem a ordem recebida. `somar_uteis` já está pronta, e `timedelta(days=n)` soma dias corridos.",
-    setup: `from datetime import date, timedelta
-
-
-def somar_uteis(inicio, dias):
-    dia = inicio
-    while dias > 0:
-        dia = dia + timedelta(days=1)
-        if dia.weekday() < 5:
-            dias = dias - 1
-    return dia
-
-
-def proposta(nome, texto, trecho, prazo, uteis, custo):
-    return {
-        "nome": nome,
-        "texto": texto,
-        "trecho": trecho,
-        "prazo": prazo,
-        "uteis": uteis,
-        "custo": custo,
-    }
-`,
-    starter: `def extracao_ok(p):
-    # o trecho está no texto? o número é uma palavra do trecho? a unidade combina?
-    return True
-
-
-def decidir(propostas, pedido, limite):
-    refazer = []
-    atrasadas = []
-    escolhida = None
-    for p in propostas:
-        if not extracao_ok(p):
-            refazer.append(p["nome"])
-            continue
-        entrega = pedido + timedelta(days=p["prazo"])
-        # e quando o prazo é em dias úteis?
-        # e se passar do limite?
-        # e se for mais barata que a escolhida até aqui?
-    return {
-        "refazer": refazer,
-        "atrasadas": atrasadas,
-        "escolha": escolhida["nome"] if escolhida else None,
-    }
-
-
-propostas = [
-    proposta("Fio Certo", "Entrega em 15 dias úteis.", "15 dias", 15, False, 900),
-    proposta("Ponto a Ponto", "Prazo: 14 dias úteis.", "14 dias úteis", 14, True, 1100),
-    proposta("Estampa Boa", "Em 15 dias corridos.", "15 dias corridos", 15, False, 1300),
-]
-print(decidir(propostas, date(2027, 3, 1), date(2027, 3, 19)))
-`,
-    solution: `def extracao_ok(p):
-    return (
-        p["trecho"] in p["texto"]
-        and str(p["prazo"]) in p["trecho"].split()
-        and p["uteis"] == ("úteis" in p["texto"])
-    )
-
-
-def decidir(propostas, pedido, limite):
-    refazer = []
-    atrasadas = []
-    escolhida = None
-    for p in propostas:
-        if not extracao_ok(p):
-            refazer.append(p["nome"])
-            continue
-        if p["uteis"]:
-            entrega = somar_uteis(pedido, p["prazo"])
-        else:
-            entrega = pedido + timedelta(days=p["prazo"])
-        if entrega > limite:
-            atrasadas.append(p["nome"])
-        elif escolhida is None or p["custo"] < escolhida["custo"]:
-            escolhida = p
-    return {
-        "refazer": refazer,
-        "atrasadas": atrasadas,
-        "escolha": escolhida["nome"] if escolhida else None,
-    }
-
-
-propostas = [
-    proposta("Fio Certo", "Entrega em 15 dias úteis.", "15 dias", 15, False, 900),
-    proposta("Ponto a Ponto", "Prazo: 14 dias úteis.", "14 dias úteis", 14, True, 1100),
-    proposta("Estampa Boa", "Em 15 dias corridos.", "15 dias corridos", 15, False, 1300),
-]
-print(decidir(propostas, date(2027, 3, 1), date(2027, 3, 19)))
-`,
-    tests: [
-      {
-        name: "trecho cortado antes de `úteis` é barrado",
-        hint: 'A extração disse que são dias corridos, e o texto fala em `úteis`. Compare `p["uteis"]` com `"úteis" in p["texto"]`.',
-        expr: 'extracao_ok(proposta("A", "Entrega em 15 dias úteis.", "15 dias", 15, False, 1))',
-        expect: "False",
-      },
-      {
-        name: "trecho que não existe no texto é barrado",
-        expr: 'extracao_ok(proposta("A", "Entrega em 15 dias.", "em até 15 dias", 15, False, 1))',
-        expect: "False",
-      },
-      {
-        name: "prazo 5 não passa com um trecho que diz 15",
-        hint: "O texto `5` está dentro de `15`. Compare com as palavras: `trecho.split()`.",
-        expr: 'extracao_ok(proposta("A", "Entrega em 15 dias úteis.", "15 dias úteis", 5, True, 1))',
-        expect: "False",
-      },
-      {
-        name: "extração fiel passa",
-        expr: 'extracao_ok(proposta("A", "Entrega em 14 dias úteis.", "14 dias úteis", 14, True, 1))',
-        expect: "True",
-      },
-      {
-        name: "a mais barata não ganha se a extração falhou",
-        hint: "Proposta reprovada vai para `refazer` e não concorre.",
-        expr: 'decidir([proposta("Fio", "Em 15 dias úteis.", "15 dias", 15, False, 900), proposta("Ponto", "Em 14 dias úteis.", "14 dias úteis", 14, True, 1100)], date(2027, 3, 1), date(2027, 3, 19))',
-        expect: "{'refazer': ['Fio'], 'atrasadas': [], 'escolha': 'Ponto'}",
-      },
-      {
-        name: "dia útil e dia corrido dão datas diferentes",
-        hint: "Use `somar_uteis` quando `uteis` for verdadeiro e `timedelta` quando não for.",
-        expr: 'decidir([proposta("Fio", "Em 15 dias úteis.", "15 dias úteis", 15, True, 900), proposta("Boa", "Em 15 dias corridos.", "15 dias corridos", 15, False, 1300)], date(2027, 3, 1), date(2027, 3, 19))',
-        expect: "{'refazer': [], 'atrasadas': ['Fio'], 'escolha': 'Boa'}",
-      },
-      {
-        name: "chegar no próprio dia do limite ainda vale",
-        hint: "Atrasada é a que chega depois do limite: `entrega > limite`.",
-        expr: 'decidir([proposta("Ponto", "Em 14 dias úteis.", "14 dias úteis", 14, True, 1)], date(2027, 3, 1), date(2027, 3, 19))["escolha"]',
-        expect: "'Ponto'",
-      },
-      {
-        name: "se ninguém chega a tempo, não há escolha",
-        expr: 'decidir([proposta("A", "Em 30 dias.", "30 dias", 30, False, 1)], date(2027, 3, 1), date(2027, 3, 19))',
-        expect: "{'refazer': [], 'atrasadas': ['A'], 'escolha': None}",
-      },
-      {
-        name: "entre as que chegam, ganha a mais barata",
-        hint: "Guarde a primeira que serve e troque só quando aparecer uma de custo menor.",
-        expr: 'decidir([proposta("A", "Em 3 dias.", "3 dias", 3, False, 50), proposta("B", "Em 9 dias.", "9 dias", 9, False, 20), proposta("C", "Em 1 dias.", "1 dias", 1, False, 30)], date(2027, 3, 1), date(2027, 3, 19))["escolha"]',
-        expect: "'B'",
-      },
-    ],
+      "Uma excursão leva 43 pessoas por dois dias e roda 500 km no total. Chegaram três propostas:\n- Rota Sul: `Ônibus de 46 lugares, 800 reais por diária, com 150 km incluídos em cada uma. Quilômetro a mais: 4 reais.`\n- Via Leste: `Ônibus de 44 lugares, dois deles reservados à nossa equipe. 750 reais por diária, sem limite de quilômetros.`\n- Bom Caminho: `Van com motorista para 22 passageiros. 500 reais por diária, cada van, sem limite de quilômetros.`\nA etapa de extração devolveu isto, numa ilustração escrita para a aula: `Rota Sul, 46 lugares, 800 por diária. Via Leste, 44 lugares, 750 por diária. Bom Caminho, 22 lugares, 500 por diária.`\nRefaça a cadeia:\n1. confira a extração contra as propostas;\n2. calcule o total da viagem em cada empresa, na calculadora ou numa planilha;\n3. descarte quem não leva as 43 pessoas.\nQuanto custa, no total, a mais barata que serve?",
+    answer: 2000,
+    tolerance: 0,
+    unit: "reais",
     hints: [
-      "Comece por `extracao_ok`: são três condições ligadas por `and`. Rode e veja se os quatro primeiros testes passam.",
-      'Em `decidir`, a data depende da unidade: um `if p["uteis"]` com `somar_uteis` e um `else` com `timedelta`.',
-      'Para a escolha: `elif escolhida is None or p["custo"] < escolhida["custo"]: escolhida = p`.',
+      "Cada proposta tem uma condição que sumiu na extração. Procure o que limita e o que multiplica.",
+      "Quantos lugares sobram para passageiros na Via Leste? Quantos quilômetros passam dos incluídos na Rota Sul? Quantas vans são necessárias?",
+      "A Rota Sul fica em 2.400 reais, e a Via Leste só leva 42 pessoas. Falta a conta de duas vans por dois dias.",
     ],
     explain:
-      "A gráfica mais barata foi barrada na extração, antes de qualquer conta, que é onde o erro da abertura nasceu. Se `refazer` não está vazia, a escolha ainda é provisória: volte ao texto, corrija o dado e rode de novo. No seu projeto, o modelo preenche o dicionário, este código confere e calcula, e a recomendação escrita vem por último, com o argumento mais forte contra ela.",
+      "Com os dados da extração, a Via Leste ganharia por 1.500 reais e deixaria uma pessoa na calçada. A Rota Sul pareceria custar 1.600, sem os 200 km a mais, e a Bom Caminho 1.000, com uma van só. Três erros, todos nascidos na primeira etapa, e nenhuma conta errada depois dela. Por isso a conferência fica ali, antes de qualquer soma.",
   },
   recap: [
     "Divida por tipo de trabalho: extrair, calcular e julgar erram de jeitos diferentes.",
-    "Ponha a conferência logo depois da extração, com o trecho de origem ao lado de cada valor.",
-    "Conta vai para o código, que mostra a regra e dá sempre a mesma resposta.",
+    "Ponha a conferência logo depois da extração, com o original aberto ao lado.",
+    "Conta vai para o código ou para a planilha, que mostram a regra e dão sempre a mesma resposta.",
     "Com um modelo que pensa antes de responder, dê o objetivo e a prova, e ajuste o esforço.",
     "Explicação convincente não prova a resposta. Use cada passo como item de conferência.",
     "Crítica rende mais em conversa nova, com critério escrito e a fonte junto.",

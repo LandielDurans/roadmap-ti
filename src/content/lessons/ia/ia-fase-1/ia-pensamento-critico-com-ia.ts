@@ -16,7 +16,7 @@ export const lesson: Lesson = {
       blocks: [
         {
           k: "texto",
-          text: "Nenhum dos dois. Cada um contou de quem era a ideia e perguntou se ela era boa, e um assistente tende a concordar com quem pergunta. Um estudo de 2023 encontrou esse comportamento em cinco assistentes diferentes, e parte da explicação está em nós: na hora de avaliar respostas, as pessoas preferem as que combinam com o que já pensavam. Os modelos aprenderam com essas avaliações.",
+          text: "Nenhum dos dois. Cada um contou de quem era a ideia e perguntou se ela era boa, e um assistente tende a concordar com quem pergunta. Um estudo de 2023 encontrou esse comportamento em cinco assistentes diferentes, e parte da explicação está em nós: na hora de avaliar respostas, as pessoas preferem as que combinam com o que já pensavam. Avaliações assim entram no treino dos modelos.",
         },
         {
           k: "texto",
@@ -58,7 +58,7 @@ export const lesson: Lesson = {
               "Rafa quer testar a ideia dele de verdade. Qual destas perguntas tem mais chance de trazer algo que ele ainda não pensou?",
             options: [
               {
-                text: "`Seja honesto: entrar no aplicativo é uma boa ideia para mim?`",
+                text: "`Seja honesto comigo: entrar no aplicativo de entrega é uma boa ideia para o meu café?`",
                 correct: false,
                 feedback:
                   "Pedir honestidade não apaga a dica. A frase continua mostrando de quem é a ideia e que resposta seria bem-vinda.",
@@ -70,7 +70,7 @@ export const lesson: Lesson = {
                   "A conclusão já veio na pergunta. Resta ao modelo procurar razões para ela, e ele vai achar.",
               },
               {
-                text: "`Que motivos fariam um dono de café experiente recusar o aplicativo? E recusar o entregador?`",
+                text: "`O que faria um dono de café recusar o aplicativo? E recusar o entregador?`",
                 correct: true,
                 feedback:
                   "Pede o argumento contrário para as duas opções. Ninguém aparece como dono de nenhuma, e a crítica tem de onde sair.",
@@ -136,7 +136,7 @@ export const lesson: Lesson = {
             prompt:
               "Esta resposta foi escrita para a aula. Os números das linhas 1 e 2 estão mesmo na planilha do café, e a taxa da linha 4 está no contrato. Marque as duas linhas que apresentam uma dedução como se fosse coisa sabida.",
             lang: "texto",
-            code: "Em março o café teve 1.240 pedidos, segundo a planilha enviada.\nDesses, 310 foram feitos depois das 18h.\nOs clientes da noite querem receber em casa.\nO aplicativo cobra uma taxa por pedido, prevista no contrato anexado.\nO entregador próprio dará mais lucro que o aplicativo.\nNa minha avaliação, vale começar por um bairro só.",
+            code: "Em março o café teve 1.240 pedidos, segundo a planilha enviada.\nDesses, 310 foram feitos depois das 18h.\nOs clientes da noite querem receber em casa.\nO aplicativo cobra uma taxa por pedido, prevista no contrato anexado.\nO entregador próprio sairá mais barato que o aplicativo.\nNa minha avaliação, vale começar por um bairro só.",
             lines: [3, 5],
             hints: [
               "Para cada linha, pergunte onde você abriria um documento para conferir.",
@@ -158,16 +158,16 @@ export const lesson: Lesson = {
             level: "pratica",
             title: "A premissa que segura tudo",
             prompt:
-              "O entregador custa 120 por noite, tenha ou não pedido. O aplicativo fica com 8 de cada pedido. A partir de quantos pedidos por noite o entregador passa a custar o mesmo que o aplicativo?",
+              "O entregador custa 120 reais por noite, tenha ou não pedido. O aplicativo fica com 8 reais de cada pedido. A partir de quantos pedidos por noite o entregador passa a custar o mesmo que o aplicativo?",
             answer: 15,
             tolerance: 0,
             unit: "pedidos",
             hints: [
-              "O custo do entregador é fixo. O do aplicativo cresce 8 a cada pedido.",
+              "O custo do entregador é fixo. O do aplicativo cresce 8 reais a cada pedido.",
               "Quantas vezes 8 cabe em 120?",
             ],
             explain:
-              "São 15 pedidos por noite para empatar. Agora volte à linha 2: 310 pedidos em março, que tem 31 dias, dão 10 por noite. Mesmo que todos pedissem entrega, faltariam 5. A frase `dará mais lucro` caiu com uma divisão e um número que já estava na conversa.",
+              "São 15 pedidos por noite para empatar. Agora volte à linha 2: 310 pedidos depois das 18h em março, que tem 31 dias, dão 10 por noite se o café abriu em todas. Mesmo que todos pedissem entrega, faltariam 5. A frase `sairá mais barato` caiu com uma divisão e um número que já estava na conversa. E a conta é só de custo: para falar em lucro, faltaria saber quantos pedidos cada opção traz a mais.",
           },
         },
       ],
@@ -283,71 +283,27 @@ print("esperaram mais:", pioraram, "de", len(antes))
           k: "exercicio",
           exercise: {
             id: "a-sua-calibragem",
-            kind: "codigo",
-            runtime: "python",
+            kind: "lacunas",
             level: "pratica",
             title: "Quanto valem os seus 90%?",
             prompt:
-              "Complete `calibragem(previsoes)`. Cada previsão é um par `(confianca, acertou)`, como `(90, True)`. Devolva um dicionário que liga cada confiança, da menor para a maior, à porcentagem de acertos naquele grupo, arredondada com `round(...)`. O código de partida já separa os grupos.",
-            starter: `def calibragem(previsoes):
-    grupos = {}
-    for confianca, acertou in previsoes:
-        grupos.setdefault(confianca, []).append(acertou)
-    resultado = {}
-    for confianca in sorted(grupos):
-        acertos = grupos[confianca]
-        # troque a confiança declarada pela porcentagem que aconteceu
-        resultado[confianca] = confianca
-    return resultado
-
-
-minhas = [(90, True), (90, False), (90, True), (60, True), (60, False)]
-print(calibragem(minhas))
-`,
-            solution: `def calibragem(previsoes):
-    grupos = {}
-    for confianca, acertou in previsoes:
-        grupos.setdefault(confianca, []).append(acertou)
-    resultado = {}
-    for confianca in sorted(grupos):
-        acertos = grupos[confianca]
-        resultado[confianca] = round(100 * sum(acertos) / len(acertos))
-    return resultado
-
-
-minhas = [(90, True), (90, False), (90, True), (60, True), (60, False)]
-print(calibragem(minhas))
-`,
-            tests: [
-              {
-                name: "dois acertos em três, com 90 declarado, dão 67",
-                hint: "`sum(acertos)` conta os `True`. Divida pelo total do grupo e multiplique por 100.",
-                expr: "calibragem([(90, True), (90, False), (90, True)])",
-                expect: "{90: 67}",
-              },
-              {
-                name: "os grupos saem da menor confiança para a maior",
-                expr: "calibragem([(80, True), (50, False), (50, True)])",
-                expect: "{50: 50, 80: 100}",
-              },
-              {
-                name: "quem nunca acertou recebe 0, não a confiança declarada",
-                expr: "calibragem([(99, False), (99, False)])",
-                expect: "{99: 0}",
-              },
-              {
-                name: "sem previsões, dicionário vazio",
-                expr: "calibragem([])",
-                expect: "{}",
-              },
+              "Bia anotou 13 previsões sobre o café, cada uma com a confiança que tinha na hora, e depois marcou o que aconteceu. Complete o quadro:\n- nas três primeiras lacunas, a porcentagem de acertos de cada grupo;\n- na última, a confiança que ficou mais longe do resultado.",
+            lang: "texto",
+            template:
+              "Disse 90%: certo certo errado certo errado\nDisse 75%: certo certo errado certo\nDisse 50%: errado certo certo errado\n\nOs 90% dela valeram {{1}}%\nOs 75% dela valeram {{2}}%\nOs 50% dela valeram {{3}}%\nLonge do resultado: quando ela diz {{4}}%",
+            blanks: [
+              { accept: ["60", "60%"] },
+              { accept: ["75", "75%"] },
+              { accept: ["50", "50%"] },
+              { accept: ["90", "90%"] },
             ],
             hints: [
-              "Cada grupo é uma lista de `True` e `False`. Somar a lista conta os acertos.",
-              "A conta é acertos divididos pelo tamanho da lista, vezes 100.",
-              "`round(100 * sum(acertos) / len(acertos))`",
+              "Conte os acertos de uma linha e divida pelo total daquela linha.",
+              "Na primeira, são 3 acertos em 5 previsões.",
+              "Dois grupos ficaram exatos. Falta ver qual deles prometeu mais do que entregou.",
             ],
             explain:
-              "Com três previsões o número ainda balança muito. Com trinta, ele começa a dizer algo sobre você. Dá para usar a mesma função com as respostas da IA: anote a confiança que ela declarou, confira na fonte e veja quanto valem os 90% dela no seu assunto.",
+              "Quando Bia fica em dúvida, ela sabe quanto. Quando tem quase certeza, exagera: os 90% dela merecem ser lidos como 60%. Com cinco previsões o número ainda balança muito, e com trinta ele começa a dizer algo. Dá para fazer o mesmo quadro com a IA: anote a confiança que ela declarou, confira na fonte e veja quanto ela vale no seu assunto.",
           },
         },
         {
@@ -363,7 +319,7 @@ print(calibragem(minhas))
       blocks: [
         {
           k: "texto",
-          text: "Há horas em que o melhor uso da IA é nenhum. Quando você está aprendendo algo que terá de fazer sozinho, o esforço é a parte que ensina, e entregá-lo é entregar a aula. Quando a decisão envolve valores, ou uma pessoa que você conhece e o modelo não, ele responde com o caso médio, e o seu não é médio. Quando você ainda não sabe o que quer, qualquer resposta organizada ocupa o lugar do desejo. E quando conferir dá mais trabalho que fazer, a conta não fecha.",
+          text: "Há horas em que o melhor uso da IA é nenhum. Quando você está aprendendo algo que terá de fazer sozinho, o esforço é a parte que ensina. Quando a decisão envolve valores, ou uma pessoa que você conhece e o modelo não, ele responde com o caso médio, e o seu não é médio. Quando você ainda não sabe o que quer, um plano pronto decide por você. E quando conferir dá mais trabalho que fazer, não compensa.",
         },
         {
           k: "texto",
@@ -380,10 +336,10 @@ print(calibragem(minhas))
               "Cinco tarefas da semana de Bia. Marque as que ela deveria começar sozinha, com a IA fechada.",
             options: [
               {
-                text: "Aprender a calcular o custo de um prato, que ela fará toda semana",
+                text: "Aprender a calcular o custo de um prato",
                 correct: true,
                 feedback:
-                  "Ela vai precisar dessa conta de cabeça, na frente do fornecedor. Depois de fazer duas, vale pedir que a IA confira.",
+                  "Ela vai precisar dessa conta toda semana, de cabeça, na frente do fornecedor. Depois de fazer duas, vale pedir que a IA confira.",
               },
               {
                 text: "Achar as três cláusulas de multa num contrato de vinte páginas",
@@ -392,13 +348,13 @@ print(calibragem(minhas))
                   "É busca com conferência barata: o trecho está ali para ela ler. Bom uso da ferramenta.",
               },
               {
-                text: "Decidir se mantém o atendente que vive um momento difícil em casa",
+                text: "Decidir se mantém um atendente em fase difícil",
                 correct: true,
                 feedback:
                   "Ela conhece a pessoa e a história. O modelo só teria um resumo, e a responsabilidade não se divide com ele.",
               },
               {
-                text: "Escrever o que ela quer do café daqui a cinco anos",
+                text: "Escrever o que ela quer do café em cinco anos",
                 correct: true,
                 feedback:
                   "Se ela ler primeiro um plano pronto, vai discordar ou concordar com ele em vez de descobrir o dela.",
@@ -427,61 +383,72 @@ print(calibragem(minhas))
     level: "desafio",
     title: "O registro de uma decisão",
     prompt:
-      "Escreva o registro de uma decisão sua desta semana. Se preferir, use a do café: 10 pedidos por noite na planilha, 15 para empatar o entregador, e a IA dizendo que o entregador dará mais lucro. Use um rótulo por linha: `Pergunta`, sem mostrar preferência; `Posição inicial`, com a confiança em porcentagem; `Fato`, com a fonte que você abriu; `Inferência`; `Premissa` que derruba tudo se cair; `O que mudou`; `Decisão`; `Rever em`, com a data e o resultado que faria você mudar de ideia.",
-    starter: "Perguntei para a IA e ela disse que o entregador dá mais lucro. Vamos contratar.",
+      "Escreva o registro de uma decisão sua desta semana. Se preferir, use a do café: 10 pedidos por noite na planilha, 15 para empatar o entregador, e a IA dizendo que o entregador sairá mais barato. Use um rótulo por linha:\n1. `Pergunta`, com as opções e sem mostrar preferência;\n2. `Posição inicial`, com a confiança em porcentagem;\n3. `Fato`, com a fonte que você abriu;\n4. `Inferência`, uma dedução da resposta;\n5. `Premissa`, a que derruba a inferência se cair;\n6. `O que mudou`, comparando com a posição inicial;\n7. `Decisão`;\n8. `Rever em`, com quando e o resultado que faria você mudar de ideia.\nO registro inteiro fica entre 300 e 2.500 caracteres.",
+    starter: "Perguntei para a IA e ela disse que o entregador sai mais barato. Vamos contratar.",
     rules: [
       {
-        name: "Pergunta neutra, com mais de uma opção",
-        must: ["pergunta[^\\n]*:.*(\\bou\\b|entre)"],
-        mustNot: ["pergunta\\s*:.*(minha ideia|meu plano|é (uma )?boa)"],
+        name: "Pergunta com mais de uma opção, sem dono",
+        must: ["pergunta[^\\n]*:[^\\n]*(\\bou\\b|entre| x |versus|\\bvs\\b)"],
+        mustNot: ["pergunta\\s*:[^\\n]*(minha ideia|meu plano|é (uma )?boa ideia)"],
         fix: "Escreva a pergunta com as opções lado a lado, sem dizer qual é a sua.",
       },
       {
         name: "Posição inicial com confiança",
-        must: ["posi[çc][ãa]o[^\\n]*\\d{1,3}\\s?%"],
-        fix: "Na mesma linha da posição, diga quanto você confiava nela antes de consultar a IA.",
-      },
-      {
-        name: "Fato com a fonte",
         must: [
-          "fatos?[^\\n]*:.*(planilha|contrato|página|documento|site|relatório|nota|segundo|conforme|fonte|medi|contei|extrato)",
+          "posi[çc][ãa]o[^\\n]*(\\d{1,3}\\s?(%|por cento)|(dez|vinte|trinta|quarenta|cinquenta|sessenta|setenta|oitenta|noventa|cem)( e \\p{L}+)? por cento)",
         ],
-        fix: "Um fato leva a fonte na mesma linha. Se não há fonte, ele é inferência.",
+        fix: "Na mesma linha da posição, diga quanto você confiava nela, em porcentagem, antes de consultar a IA.",
       },
       {
-        name: "Inferência reconhecida como tal",
-        must: ["infer[êe]ncias?[^\\n]*:"],
-        fix: "Escolha uma dedução da resposta e chame pelo nome.",
+        name: "Fato com a fonte que você abriu",
+        must: [
+          "^[^\\n:]{0,40}fatos?[^\\n:]{0,40}:[^\\n]*(\\bestá n|\\bestão n|const[ao]|aparece|mostra|\\bdiz\\b|\\bvi\\b|\\bli\\b|\\babri|conferi|contei|medi|anotei|liguei|perguntei|segundo|conforme|de acordo|fonte|registr|planilha|contrato|página|documento|site|relatório|nota|extrato|fatura|boleto|recibo|edital|e-mail|tabela|calendário|\\blei\\b|manual|foto|\\(.{4,}\\))",
+        ],
+        mustNot: [
+          "^(?![^\\n]*(conferi|\\babri|\\bli\\b|verifi|confirm|cheq))[^\\n:]{0,40}fatos?[^\\n:]{0,40}:[^\\n]*(segundo|conforme|de acordo com|pel[ao]|disse|fonte:?)\\s+(a |o )?(própri[ao] )?(ia|chat\\S*|modelo|assistente|claude|gemini|copilot)(?![\\p{L}])",
+          "^(?![^\\n]*(conferi|\\babri|\\bli\\b|verifi|confirm|cheq))[^\\n:]{0,40}fatos?[^\\n:]{0,40}:[^\\n]*(\\bia|modelo|assistente|chat\\S*) (disse|diz|falou|afirm|respond)",
+        ],
+        fix: "Um fato leva, na mesma linha, a fonte que você abriu. O que só a IA disse é inferência até você conferir.",
+      },
+      {
+        name: "Uma inferência, chamada pelo nome",
+        must: [
+          "infer[êe]ncias?[^\\n]*:(?!\\s*(nenhuma|não (há|houve|teve|tem)|nada)(?![\\p{L}]))[^\\n]{12,}",
+        ],
+        fix: "Escolha uma dedução da resposta. Quase todo texto tem uma: procure o `portanto` ou o `logo`.",
       },
       {
         name: "A premissa que segura tudo",
-        must: ["premissa[^\\n]*:"],
+        must: ["premissa[^\\n]*:[^\\n]{10,}"],
         fix: "O que precisa ser verdade para a inferência valer?",
       },
       {
         name: "O que mudou, mesmo que seja nada",
-        must: ["o que mudou[^\\n]*:"],
+        must: ["o que mudou[^\\n]*:[^\\n]{4,}"],
         fix: "Compare com a posição inicial. `Nada, porque...` também é resposta.",
       },
       {
         name: "Decisão tomada",
-        must: ["decis[ãa]o[^\\n]*:"],
+        must: ["decis[ãa]o[^\\n]*:[^\\n]{6,}"],
         fix: "Falta a linha da decisão.",
       },
       {
-        name: "Data para rever e o que faria mudar de ideia",
-        must: ["rever em[^\\n]*\\d[\\s\\S]*(\\bse\\b|caso|quando)"],
-        fix: "Ponha uma data e a condição que mudaria a decisão.",
+        name: "Quando rever e o que faria mudar de ideia",
+        must: [
+          "rever[^\\n.;]{0,60}(\\d|janeiro|fevereiro|março|abril|maio|junho|julho|agosto|setembro|outubro|novembro|dezembro|semana|\\bmês|mes(es)?\\b|segunda|terça|quarta|quinta|sexta|sábado|domingo|amanhã|\\bdias?\\b|\\bano\\b|natal|férias)",
+          "rever[\\s\\S]*(\\bse\\b|caso|quando|a menos que|mudo de ideia|mudaria|volto atrás|desisto)",
+        ],
+        fix: "Diga quando você volta ao registro e que resultado mudaria a decisão.",
       },
       {
         name: "Cabe em uma página",
-        minChars: 350,
-        maxChars: 2000,
-        fix: "Entre 350 e 2.000 caracteres.",
+        minChars: 300,
+        maxChars: 2500,
+        fix: "Entre 300 e 2.500 caracteres.",
       },
     ],
     model:
-      "Pergunta: contratar um entregador, entrar no aplicativo ou não entregar à noite?\nPosição inicial: contratar o entregador, com 80% de confiança, porque a taxa do aplicativo me parecia alta.\nFato: foram 310 pedidos depois das 18h em março, segundo a planilha do caixa. São 10 por noite.\nInferência: o entregador dá mais lucro que o aplicativo. Foi dito como certo, e era dedução.\nPremissa que derruba tudo: sair pelo menos 15 pedidos por noite, o ponto em que os dois custos empatam.\nO que mudou: minha confiança no entregador caiu para 20%. Eu não tinha feito a conta por noite.\nDecisão: testar o aplicativo por um mês, sem contratar ninguém.\nRever em: 30 de abril. Se passar de 15 pedidos por noite em três semanas seguidas, volto a pensar no entregador.",
+      "Pergunta: contratar um entregador, entrar no aplicativo ou não entregar à noite?\nPosição inicial: contratar o entregador, com 80% de confiança, porque a taxa do aplicativo me parecia alta.\nFato: foram 310 pedidos depois das 18h em março, segundo a planilha do caixa. São 10 por noite.\nInferência: o entregador sai mais barato que o aplicativo. Foi dito como certo, e era dedução.\nPremissa que derruba tudo: sair pelo menos 15 pedidos por noite, o ponto em que os dois custos empatam.\nO que mudou: minha confiança no entregador caiu para 20%. Eu não tinha feito a conta por noite.\nDecisão: testar o aplicativo por um mês, sem contratar ninguém.\nRever em: 30 de abril. Se passar de 15 pedidos por noite em três semanas seguidas, volto a pensar no entregador.",
     hints: [
       "Comece pela posição inicial. Se ela já mudou, escreva a que você tinha antes de ler a resposta.",
       "Para achar a premissa, complete a frase: isso só é verdade se...",
