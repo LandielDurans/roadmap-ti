@@ -116,6 +116,11 @@ export const proofs: LessonProofs = {
         answer:
           "Colega, os pacotes contam outra história.\n\n02:14:03 | pacotes 1 a 2 | A porta 21 está fechada: volta um reset.\n02:14:03 | pacotes 3 a 8 | As portas 22 e 80 estão abertas, e a origem desliga logo depois.\n02:14:03 | pacotes 9 a 10 | A porta 3306 fica em silêncio, o SYN se repete.\n02:16:20 | pacotes 11 a 15 | Conexão completa na 80, pedido de /backup.zip e resposta 200.\n\nHipótese: reconhecimento automático de portas; o arquivo pode ter sido um chute.\nNão dá para afirmar: que a queda das 2h40 tem relação com isto. Falta o log do servidor.",
       },
+      // Nome do serviço no lugar do número, frase negada e resposta na linha de baixo.
+      {
+        answer:
+          "2h14 | pct 2 | FTP rejeitado pelo servidor\n2h14 | pct 4 | SSH atendeu\n2h14 | pct 7 | HTTP atendeu\n2h14 | pcts 9 e 10 | MySQL ignorou as duas tentativas; volume baixo, não parece DDoS\n2h16 | pct 14 | saiu um arquivo .zip do site\nMinha hipótese:\nalguém mapeava os serviços e achou uma cópia esquecida.\nNão é possível afirmar com isto:\nse o site caiu por causa dessa visita.",
+      },
     ],
     reject: [
       {
@@ -132,12 +137,18 @@ export const proofs: LessonProofs = {
         swap: [["porta 3306 recebe dois SYN e não responde: filtrada", "mais uma porta testada"]],
       },
       {
-        why: "trocou o estado da 21",
-        swap: [["na porta 21 e recebe RST: fechada", "na porta 21, que está aberta"]],
+        why: "listou as portas sem dizer o estado",
+        answer:
+          "02:14:03 | pacotes 1 e 2 | porta 21\n02:14:03 | pacotes 3 a 5 | porta 22\n02:14:03 | pacotes 6 a 8 | porta 80\n02:14:03 | pacotes 9 e 10 | porta 3306\n02:16:20 | pacotes 11 a 15 | pedido de /backup.zip\nHipótese: varredura curta de portas e busca de arquivo.\nNão dá para afirmar: que isso derrubou o site.",
       },
       {
-        why: "a 80 cita só o pacote de outra conversa",
-        swap: [["pacotes 6 a 8 | porta 80", "pacote 4 | porta 80"]],
+        why: "a hipótese ficou vazia",
+        swap: [
+          [
+            "Hipótese: varredura curta de portas, seguida da busca de um arquivo de cópia exposto no site.",
+            "Hipótese:",
+          ],
+        ],
       },
       {
         why: "não falou do arquivo",

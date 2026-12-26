@@ -762,59 +762,48 @@ export const lesson: Lesson = {
     title: "A linha do tempo das 2h14",
     level: "desafio",
     prompt:
-      'Responda ao colega que escreveu "DDoS", usando a captura do fim do último capítulo:\n- Pelo menos quatro linhas começando pelo horário, no formato `02:14:03 | pacotes 1 e 2 | o que aconteceu`.\n- Elas cobrem as portas 21, 22, 80 e 3306, com o estado de cada uma, e o pedido do arquivo. Cada fato cita um pacote da própria conversa.\n- Nessas linhas só entra fato: ataque, invasão, hacker e DDoS ficam fora delas.\n- Uma linha `Hipótese:` com a sua interpretação.\n- Uma linha `Não dá para afirmar:` com algo que estes pacotes não respondem.',
+      'Responda ao colega que escreveu "DDoS", usando a captura do fim do último capítulo:\n- Pelo menos quatro linhas começando pelo horário, no formato `02:14:03 | pacotes 1 e 2 | o que aconteceu`.\n- Elas cobrem as portas 21, 22, 80 e 3306, com o estado de cada uma, e o pedido do arquivo. Cada fato cita o pacote em que aparece.\n- Nessas linhas só entra fato: ataque, invasão, hacker e DDoS ficam fora delas.\n- Uma linha `Hipótese:` com a sua interpretação.\n- Uma linha `Não dá para afirmar:` com algo que estes pacotes não respondem.',
     starter: "02:14:03 | pacotes 1 e 2 | início do ataque\nHipótese:\nNão dá para afirmar:",
     rules: [
       {
-        name: "Quatro linhas ou mais começam pelo horário",
-        must: ["(?:^[ \\-*•]{0,4}0?2[:h]1[46][^\\n]*$[\\s\\S]*?){4}"],
-        fix: "Comece cada linha da história pelo horário do pacote, como `02:14:03`.",
+        name: "Quatro linhas ou mais com o horário e o pacote",
+        must: [
+          "(?:^(?=[^\\n]*(?:pacotes?|pcts?|quadros?|frames?|[|#nº°])[.\\s]*\\d)[ \\-*•]{0,4}0?2[:h]1[46][^\\n]*$[\\s\\S]*?){4}",
+        ],
+        fix: "Comece cada linha da história pelo horário, como `02:14:03`, e diga em que pacote está o que você conta.",
       },
       {
-        name: "Porta 21 fechada, com o pacote",
+        name: "As quatro portas, com o estado de cada uma",
         must: [
-          "^(?=[^\\n]*(?<![\\d:.])21(?![\\d:]))(?=[^\\n]*(fechad|rst|reset|recus|refused))(?=[^\\n]*(?<![\\d:.])[12](?![\\d:h]|\\.\\d))",
+          "\\b(21|ftp)\\b",
+          "\\b(22|ssh)\\b",
+          "\\b(80|https?)\\b",
+          "\\b(3306|mysql)\\b",
+          "fechad|rst|reset|recus|refused|rejeit",
+          "abert|syn.{0,3}ack|aceit|atend",
+          "filtrad|sil[êe]ncio|(n[ãa]o|sem|nenhuma|ningu[ée]m)\\s+(\\S+\\s+)?(respo|retorn|volt)|descart|ignor",
         ],
-        fix: "Diga o estado da porta 21 e cite o pacote que prova. O servidor respondeu, e a resposta foi um não.",
+        fix: "Passe pelas portas 21, 22, 80 e 3306. Em cada uma, o servidor aceitou, recusou ou ficou quieto?",
       },
       {
-        name: "Portas 22 e 80 abertas, com os pacotes",
-        must: [
-          "^(?=[^\\n]*(?<![\\d:.])22(?![\\d:]))(?=[^\\n]*(abert|syn.{0,3}ack|aceit|atend))(?=[^\\n]*(?<![\\d:.])[345](?![\\d:h]|\\.\\d))",
-          "^(?=[^\\n]*(?<![\\d:.])80(?![\\d:]))(?=[^\\n]*(abert|syn.{0,3}ack|aceit|atend))(?=[^\\n]*(?<![\\d:.])([678]|1[123])(?![\\d:h]|\\.\\d))",
-        ],
-        fix: "Para a 22 e para a 80, escreva o estado e um pacote da conversa daquela porta.",
-      },
-      {
-        name: "Porta 3306 em silêncio, com o pacote",
-        must: [
-          "^(?=[^\\n]*(?<![\\d:.])3306(?!\\d))(?=[^\\n]*(filtrad|sem\\s+(nenhuma\\s+)?resposta|sil[êe]ncio|n[ãa]o\\s+(houve\\s+)?respo|nada\\s+vol|ningu[ée]m\\s+respo|nenhuma\\s+resposta|descart))(?=[^\\n]*(?<![\\d:.])(9|10)(?![\\d:h]|\\.\\d))",
-        ],
-        fix: "Dois SYN e nenhuma volta. Diga isso e cite o pacote 9 ou o 10.",
-      },
-      {
-        name: "O pedido do `/backup.zip`, com horário e pacote",
-        must: [
-          "^(?=[ \\-*•]{0,4}0?2[:h]16)(?=[^\\n]*backup)(?=[^\\n]*(?<![\\d:.])1[1-5](?![\\d:h]|\\.\\d))",
-        ],
-        fix: "Às 02:16 uma conversa foi até o fim. Diga o que foi pedido, o que voltou e em que pacotes.",
+        name: "O pedido do arquivo",
+        must: ["backup|\\.zip|\\bGET\\b"],
+        fix: "Às 02:16 uma conversa foi até o fim. O que foi pedido, e o que voltou?",
       },
       {
         name: "Só fatos nas linhas com horário",
         mustNot: [
-          "^[ \\-*•]{0,4}0?2[:h]1\\d[^\\n]*(ataque|ataca|atac[oa]u|invas|invad|hacker|ddos)",
+          "^[ \\-*•]{0,4}0?2[:h]1\\d(?![^\\n]*\\bn[ãa]o\\b[^\\n]*(?:ataque|ddos))[^\\n]*(ataque|ataca|atac[oa]u|invas|invad|hacker|ddos)",
         ],
         fix: "Tire das linhas com horário as palavras de interpretação. Elas cabem na hipótese.",
       },
       {
-        name: "Hipótese escrita à parte",
-        must: ["^[ \\-*•]{0,4}hip[óo]tese[\\s*]*:[^\\n]{20,}"],
-        fix: "Diga em uma frase o que você acha que a pessoa estava fazendo.",
-      },
-      {
-        name: "O que a captura não permite afirmar",
-        must: ["^[ \\-*•]{0,4}n[ãa]o d[áa] para afirmar[\\s*]*:[^\\n]{20,}"],
-        fix: "Que pergunta continua sem resposta? Pense na queda do site, no conteúdo do arquivo e em quem está por trás do endereço.",
+        name: "A hipótese e o que falta saber, cada um na sua linha",
+        must: [
+          "hip[óo]tese[^\\n:]{0,20}:\\s*(?!n[ãa]o d[áa] para)\\S[^\\n]{10,}",
+          "n[ãa]o\\s+(d[áa]|[ée]\\s+poss[íi]vel|posso|podemos|sabemos|sei)[^\\n:]{0,30}:\\s*(?!hip[óo]tese)\\S[^\\n]{10,}",
+        ],
+        fix: "Diga em uma frase o que você acha que aconteceu. Em outra, uma pergunta que estes pacotes não respondem: a queda do site, o conteúdo do arquivo, quem está por trás do endereço.",
       },
     ],
     model:
@@ -825,7 +814,7 @@ export const lesson: Lesson = {
       "Para a última linha, volte à abertura da aula. Estes pacotes explicam a queda do site?",
     ],
     explain:
-      "O relatório muda o que o time faz às 3h: em vez de esperar o provedor filtrar uma enchente que não existe, alguém tira o `/backup.zip` do ar e descobre o que havia nele. A plataforma confere a forma do texto. Se a hipótese se sustenta, quem diz é outra pessoa lendo os mesmos pacotes.",
+      "O relatório muda o que o time faz às 3h: em vez de esperar o provedor filtrar uma enchente que não existe, alguém tira o `/backup.zip` do ar e descobre o que havia nele. A plataforma só procura as partes no texto. Confira você os estados e os pacotes com o modelo, e peça a outra pessoa que leia a hipótese olhando a mesma captura.",
   },
   recap: [
     "O MAC vale até o próximo roteador; IP e porta valem de ponta a ponta, salvo NAT.",
