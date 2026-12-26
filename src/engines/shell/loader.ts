@@ -2,7 +2,7 @@
 import { hasControl } from "./ansi";
 import { Cmd } from "./cmd";
 import { COMMANDS } from "./commands";
-import { FsError } from "./fs";
+import { basename, FsError } from "./fs";
 import { elfName } from "./image";
 import type { Co, Kernel, Proc } from "./kernel";
 import { explain } from "./known";
@@ -48,7 +48,11 @@ function start(k: Kernel, p: Proc, path: string, argv: string[], depth: number):
     const args = READERS.has(prog)
       ? argv.slice(1).map((a) => (/^\/(dev\/(stdin|fd\/0)|proc\/self\/fd\/0)$/.test(a) ? "-" : a))
       : argv.slice(1);
-    const c = new Cmd(k, p, /^(ba|da|r?ba)?sh$/.test(prog) ? (argv[0] ?? prog) : prog, args);
+    // Um link como `sudoedit` chega aqui com o programa de destino: quem manda é o nome digitado.
+    const as = basename(argv[0] ?? prog);
+    const alias = p.files.look(path, false)?.kind === "l" && COMMANDS[as] === fn && as !== prog;
+    const name = /^(ba|da|r?ba)?sh$/.test(prog) ? (argv[0] ?? prog) : alias ? as : prog;
+    const c = new Cmd(k, p, name, args);
     c.help = () => c.say(manual(prog) ?? `Veja: man ${prog}`);
     return (function* (): Co {
       const r = fn(c);
