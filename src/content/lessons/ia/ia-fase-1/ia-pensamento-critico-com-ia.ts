@@ -383,7 +383,7 @@ print("esperaram mais:", pioraram, "de", len(antes))
     level: "desafio",
     title: "O registro de uma decisão",
     prompt:
-      "Escreva o registro de uma decisão sua desta semana. Se preferir, use a do café: 10 pedidos por noite na planilha, 15 para empatar o entregador, e a IA dizendo que o entregador sairá mais barato. Use um rótulo por linha:\n1. `Pergunta`, com as opções e sem mostrar preferência;\n2. `Posição inicial`, com a confiança em porcentagem;\n3. `Fato`, com a fonte que você abriu;\n4. `Inferência`, uma dedução da resposta;\n5. `Premissa`, a que derruba a inferência se cair;\n6. `O que mudou`, comparando com a posição inicial;\n7. `Decisão`;\n8. `Rever em`, com quando e o resultado que faria você mudar de ideia.",
+      "Escreva o registro de uma decisão sua desta semana. Se preferir, use a do café: 10 pedidos por noite na planilha, 15 para empatar o entregador, e a IA dizendo que o entregador sairá mais barato. Use um rótulo por linha:\n1. `Pergunta`, com as opções e sem mostrar preferência;\n2. `Posição inicial`, com a confiança em porcentagem;\n3. `Fato`, com a fonte que você abriu;\n4. `Inferência`, uma dedução da resposta;\n5. `Premissa`, a que derruba a inferência se cair;\n6. `O que mudou`, comparando com a posição inicial;\n7. `Decisão`;\n8. `Rever em`, com quando e o resultado que faria você mudar de ideia.\nO registro inteiro fica entre 300 e 2.500 caracteres.",
     starter: "Perguntei para a IA e ela disse que o entregador sai mais barato. Vamos contratar.",
     rules: [
       {
@@ -402,11 +402,11 @@ print("esperaram mais:", pioraram, "de", len(antes))
       {
         name: "Fato com a fonte que você abriu",
         must: [
-          "fatos?[^\\n]*:[^\\n]*(\\bestá n|\\bestão n|const[ao]|aparece|mostra|\\bdiz\\b|\\bvi\\b|\\bli\\b|\\babri|conferi|contei|medi|anotei|liguei|perguntei|segundo|conforme|de acordo|fonte|registr|planilha|contrato|página|documento|site|relatório|nota|extrato|fatura|boleto|recibo|edital|e-mail|tabela|calendário|\\blei\\b|manual|foto|\\(.{4,}\\))",
+          "^[^\\n:]{0,40}fatos?[^\\n:]{0,40}:[^\\n]*(\\bestá n|\\bestão n|const[ao]|aparece|mostra|\\bdiz\\b|\\bvi\\b|\\bli\\b|\\babri|conferi|contei|medi|anotei|liguei|perguntei|segundo|conforme|de acordo|fonte|registr|planilha|contrato|página|documento|site|relatório|nota|extrato|fatura|boleto|recibo|edital|e-mail|tabela|calendário|\\blei\\b|manual|foto|\\(.{4,}\\))",
         ],
         mustNot: [
-          "fatos?[^\\n]*:[^\\n]*(segundo|conforme|de acordo com|pel[ao]|disse|fonte:?)\\s+(a |o )?(própri[ao] )?(ia|chat\\S*|modelo|assistente|claude|gemini|copilot)(?![\\p{L}])",
-          "fatos?[^\\n]*:[^\\n]*(\\bia|modelo|assistente|chat\\S*) (disse|diz|falou|afirm|respond)",
+          "^(?![^\\n]*(conferi|\\babri|\\bli\\b|verifi|confirm|cheq))[^\\n:]{0,40}fatos?[^\\n:]{0,40}:[^\\n]*(segundo|conforme|de acordo com|pel[ao]|disse|fonte:?)\\s+(a |o )?(própri[ao] )?(ia|chat\\S*|modelo|assistente|claude|gemini|copilot)(?![\\p{L}])",
+          "^(?![^\\n]*(conferi|\\babri|\\bli\\b|verifi|confirm|cheq))[^\\n:]{0,40}fatos?[^\\n:]{0,40}:[^\\n]*(\\bia|modelo|assistente|chat\\S*) (disse|diz|falou|afirm|respond)",
         ],
         fix: "Um fato leva, na mesma linha, a fonte que você abriu. O que só a IA disse é inferência até você conferir.",
       },
@@ -435,7 +435,7 @@ print("esperaram mais:", pioraram, "de", len(antes))
       {
         name: "Quando rever e o que faria mudar de ideia",
         must: [
-          "rever[^\\n]*(\\d|janeiro|fevereiro|março|abril|maio|junho|julho|agosto|setembro|outubro|novembro|dezembro|semana|\\bmês|mes(es)?\\b|segunda|terça|quarta|quinta|sexta|sábado|domingo|amanhã|\\bdias?\\b|\\bano\\b|natal|férias)",
+          "rever[^\\n.;]{0,60}(\\d|janeiro|fevereiro|março|abril|maio|junho|julho|agosto|setembro|outubro|novembro|dezembro|semana|\\bmês|mes(es)?\\b|segunda|terça|quarta|quinta|sexta|sábado|domingo|amanhã|\\bdias?\\b|\\bano\\b|natal|férias)",
           "rever[\\s\\S]*(\\bse\\b|caso|quando|a menos que|mudo de ideia|mudaria|volto atrás|desisto)",
         ],
         fix: "Diga quando você volta ao registro e que resultado mudaria a decisão.",
