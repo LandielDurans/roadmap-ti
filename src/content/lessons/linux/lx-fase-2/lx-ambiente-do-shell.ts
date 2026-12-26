@@ -284,7 +284,7 @@ export const lesson: Lesson = {
               'Logo abaixo de `#!/bin/bash`: `export PATH="/home/ana/ferramentas/bin:$PATH"`. Rode o `env -i` de novo para provar.',
             ],
             explain:
-              "Com a falha reproduzida, cada tentativa custa um segundo, e não uma noite. O caminho completo dentro do script é a correção mais direta; a linha de `PATH` compensa quando há vários programas. Pôr o ajuste no `~/.bashrc` não mudaria nada: o cron não passa por lá.",
+              "Com a falha reproduzida, cada tentativa custa um segundo em vez de uma noite. O caminho completo dentro do script é a correção mais direta; a linha de `PATH` compensa quando há vários programas. Pôr o ajuste no `~/.bashrc` não mudaria nada: o cron não passa por lá.",
           },
         },
       ],
