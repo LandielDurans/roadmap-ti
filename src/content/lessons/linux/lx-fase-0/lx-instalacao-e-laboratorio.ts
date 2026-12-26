@@ -211,7 +211,7 @@ export const lesson: Lesson = {
       blocks: [
         {
           k: "texto",
-          text: "O programa que cria máquinas virtuais usa um recurso do processador, chamado VT-x na Intel e AMD-V na AMD. Em muitos computadores ele vem desligado no firmware, o programa gravado na placa que roda antes do sistema. No Windows, o Gerenciador de Tarefas diz na aba de desempenho da CPU se a virtualização está habilitada. Se não estiver, a opção fica nas telas de configuração que abrem ao ligar o computador.",
+          text: "O programa que cria máquinas virtuais usa um recurso do processador, chamado VT-x na Intel e AMD-V na AMD. Em muitos computadores ele vem desligado no firmware, o programa gravado na placa que roda antes do sistema. Se a primeira máquina virtual não ligar e a mensagem falar em virtualização, procure essa opção nas telas de configuração que abrem ao ligar o computador, em geral perto das opções da CPU. O caminho muda de um fabricante para outro, e o manual da placa mostra o dela.",
         },
         {
           k: "tabela",
