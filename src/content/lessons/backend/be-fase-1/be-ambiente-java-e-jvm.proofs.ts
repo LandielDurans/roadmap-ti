@@ -229,6 +229,17 @@ static int naUltima(int itens) {
         ],
       },
       {
+        why: "decide o frete pela soma, e o pedido de valor 0 sai sem pagar",
+        answer: `static int total(int[] pedidos, int frete) {
+    int total = 0;
+    for (int valor : pedidos) {
+        total += valor;
+    }
+    return total == 0 ? 0 : total + frete;
+}
+`,
+      },
+      {
         why: "a resposta do exemplo foi escrita no método",
         swap: [["return total;", "return pedidos.length == 3 ? 9300 : frete;"]],
       },
@@ -279,6 +290,15 @@ FIM`,
           EDITA_HOME,
           "sed -i 's|^export PATH=.*|export PATH=$JAVA_HOME/bin:$PATH|' ~/.profile",
           "sudo rm -rf /opt/jre-21",
+        ],
+      },
+      {
+        why: "pôs um link para o 25 no lugar do jre-21, e o sistema de notas trocou de versão",
+        answer: [
+          EDITA_HOME,
+          "sed -i 's|^export PATH=.*|export PATH=$JAVA_HOME/bin:$PATH|' ~/.profile",
+          "sudo rm -rf /opt/jre-21",
+          "sudo ln -s /opt/jdk-25 /opt/jre-21",
         ],
       },
       {

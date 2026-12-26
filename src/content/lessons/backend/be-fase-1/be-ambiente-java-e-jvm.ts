@@ -184,7 +184,7 @@ export const lesson: Lesson = {
         },
         {
           k: "texto",
-          text: "Repare que `javac` recebe um arquivo e `java` recebe o nome da classe, sem `.class`. No fim, o `javap -c` mostra o bytecode: pega a saída `System.out`, carrega o texto e chama `println`. Você quase nunca vai ler isso, mas uma olhada explica a portabilidade. Nada ali fala de Windows, Linux ou processador. Quem conhece o sistema é a JVM instalada em cada lugar, e por isso o mesmo `.class` serve em todos.",
+          text: "Repare que `javac` recebe um arquivo e `java` recebe o nome da classe, sem `.class`. No fim, o `javap -c` mostra o bytecode, e aqui está só o trecho do `main`: pega a saída `System.out`, carrega o texto e chama `println`. Você quase nunca vai ler isso, mas uma olhada explica a portabilidade. Nada ali fala de Windows, Linux ou processador. Quem conhece o sistema é a JVM instalada em cada lugar, e por isso o mesmo `.class` serve em todos.",
         },
         {
           k: "texto",
@@ -598,7 +598,11 @@ java -cp {{4}} {{5}}`,
         },
         {
           k: "texto",
-          text: "O arquivo é lido quando a sessão começa, então abra outro terminal para valer. Para não editar isso a cada projeto, existe o SDKMAN!, um gerenciador de versões. `sdk list java` mostra o que há, `sdk install java` seguido do identificador instala, `sdk use java` troca só no terminal aberto e `sdk default java` troca para os próximos. Num projeto, `sdk env init` grava a versão no arquivo `.sdkmanrc`, e quem clonar o repositório entra nela com `sdk env`.",
+          text: "O `~/.profile` é lido quando você entra na conta. No Linux com janelas, abrir outro terminal costuma não bastar: saia da conta e entre de novo, ou rode `source ~/.profile` para valer já neste terminal. Se o seu shell é o zsh, padrão no macOS, ponha as duas linhas no `~/.zshrc`, que ele lê a cada terminal aberto.",
+        },
+        {
+          k: "texto",
+          text: "Para não editar isso a cada projeto, existe o SDKMAN!, um gerenciador de versões. `sdk list java` mostra o que há, `sdk install java` seguido do identificador instala, `sdk use java` troca só no terminal aberto e `sdk default java` troca para os próximos. Num projeto, `sdk env init` grava a versão no arquivo `.sdkmanrc`. Quem clonar o repositório baixa essa versão com `sdk env install` e, nas outras vezes, entra nela com `sdk env`.",
         },
         {
           k: "exercicio",
@@ -741,6 +745,12 @@ java -cp {{4}} {{5}}`,
                 hint: "Entre as duas paradas o total subiu 1800: um pedido e um frete. O frete está dentro do laço.",
               },
               {
+                name: "pedido de valor 0 ainda paga frete",
+                expr: "total(new int[] {0}, 800)",
+                expect: "800",
+                hint: "Um brinde também é entregue. Olhe quantos pedidos há, e não quanto eles somam.",
+              },
+              {
                 name: "sem pedido, sem frete",
                 expr: "total(new int[] {}, 800)",
                 expect: "0",
@@ -825,9 +835,10 @@ fi
           "HOME=/home/ana runuser -u ana -- bash -lic /srv/pedidos/iniciar.sh 2>/dev/null | grep -qx 'pedidos no ar'",
       },
       {
-        name: "O sistema de notas continua abrindo",
-        hint: "Ele depende do `/opt/jre-21`. Escolher uma versão dispensa apagar a outra.",
-        check: "/srv/notas/iniciar.sh 2>/dev/null | grep -qx 'notas no ar'",
+        name: "O sistema de notas continua abrindo, com o Java 21",
+        hint: "Ele depende do `/opt/jre-21`. Escolher uma versão dispensa apagar ou trocar a outra.",
+        check:
+          "/srv/notas/iniciar.sh 2>/dev/null | grep -qx 'notas no ar' && /opt/jre-21/bin/java --version 2>/dev/null | grep -q '^openjdk 21 '",
       },
     ],
     solution: [
