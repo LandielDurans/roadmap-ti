@@ -8,29 +8,16 @@ const CAMERA = "sudo systemctl disable --now camera-teste";
 const LOCAL = "sudo sed -i 's/0.0.0.0/127.0.0.1/' /etc/systemd/system/agenda.service";
 const RELER = "sudo systemctl daemon-reload && sudo systemctl restart agenda";
 
-const linhas =
-  <T extends Record<string, string>>(base: T) =>
-  (troca: Partial<T> = {}) =>
-    Object.values({ ...base, ...troca }).join("\n");
-
-const risco = linhas({
-  ativo: "Ativo: a agenda de consultas",
-  ameaca: "Ameaça: ransomware no servidor",
-  brecha: "Vulnerabilidade: o pendrive da cópia fica conectado o tempo todo",
-  impacto: "Impacto: 40 clientes para remarcar por telefone",
-  nivel: "Nível: médio, porque 40 consultas por dia dá para refazer em uma manhã",
-});
-
-const padaria = linhas({
-  r1: "Risco 1: um funcionário com pressa explora o celular sem senha e causa a troca de endereço de um pedido",
-  p1: "Previne 1: senha de tela com troca a cada saída de turno",
-  d1: "Detecta 1: conferir no histórico quem respondeu cada pedido",
-  r2: "Risco 2: um cliente curioso explora a rede única do Wi-Fi e causa a leitura das vendas do caixa",
-  p2: "Previne 2: rede de visitantes separada da rede do caixa",
-  d2: "Detecta 2: aviso do roteador quando um aparelho novo se conecta",
-  primeiro: "Primeiro: 1, porque acontece todo dia e o conserto é de graça",
+const PADARIA = {
+  risco:
+    "Risco: um funcionário com pressa explora o celular sem senha e causa a troca de endereço de um pedido",
+  previne: "Previne: senha de tela, trocada a cada saída de turno",
+  detecta: "Detecta: conferir no histórico quem respondeu cada pedido",
+  primeiro: "Primeiro porque: acontece nos três turnos e o conserto leva um minuto",
   vazia: "Função vazia: recuperar",
-});
+};
+const padaria = (troca: Partial<typeof PADARIA> = {}) =>
+  Object.values({ ...PADARIA, ...troca }).join("\n");
 
 export const proofs: LessonProofs = {
   "tres-falhas-tres-letras": {
@@ -67,44 +54,6 @@ export const proofs: LessonProofs = {
       {
         why: "apaga os prontuários",
         answer: ["rm -f /srv/clinica/prontuarios.csv", COPIAR, LIGAR],
-      },
-    ],
-  },
-  "complete-o-risco": {
-    accept: [
-      { answer: risco() },
-      {
-        answer:
-          "- Ativo: os horários marcados dos próximos meses\n- Ameaça: um cano estourado que molha o balcão\n- Vulnerabilidade: servidor e cópia no mesmo lugar\n- Impacto: um dia inteiro de ligações\n- Nível: baixo. Nunca entrou água ali, embora a agenda dependa disso",
-      },
-      {
-        answer: risco({
-          ameaca: "Ameaca: visitante mal-intencionado leva o equipamento",
-          brecha: "Vulnerabilidade: tudo à vista de quem entra, embaixo do balcão",
-          nivel: "Nivel: ALTO pois o servidor e a cópia somem juntos",
-        }),
-      },
-    ],
-    reject: [
-      {
-        why: "a ameaça é o equipamento",
-        answer: risco({ ameaca: "Ameaça: o pendrive no servidor" }),
-      },
-      { why: "a ameaça é a consequência", answer: risco({ ameaca: "Ameaça: perda de dados" }) },
-      { why: "a ameaça repete a queixa", answer: risco({ ameaca: "Ameaça: backup ruim" }) },
-      { why: "o ativo é o pendrive", answer: risco({ ativo: "Ativo: o pendrive" }) },
-      {
-        why: "a vulnerabilidade é vaga",
-        answer: risco({ brecha: "Vulnerabilidade: falta de segurança" }),
-      },
-      {
-        why: "o impacto serve para qualquer risco",
-        answer: risco({ impacto: "Impacto: prejuízo grande" }),
-      },
-      { why: "o nível vem sem motivo", answer: risco({ nivel: "Nível: alto" }) },
-      {
-        why: "o motivo do nível não usa dado nenhum",
-        answer: risco({ nivel: "Nível: alto, porque é muito perigoso" }),
       },
     ],
   },
@@ -155,52 +104,54 @@ export const proofs: LessonProofs = {
     accept: [
       { answer: padaria() },
       {
+        answer: `**Risco:** quem senta à mesa
+explora a senha de fábrica do roteador
+e causa um caixa parado no sábado
+**Previne:** senha nova e uma rede separada para os clientes
+**Detecta:** aplicativo do roteador que mostra os aparelhos na rede
+**Primeiro porque:** qualquer pessoa na calçada alcança o caixa
+**Função vazia:** resposta`,
+      },
+      {
         answer: padaria({
-          r1: "Risco 1: Alguém que acha o notebook perdido no ônibus aproveita que ele não pede senha e provoca o vazamento dos endereços dos clientes",
-          p1: "Previne 1: deixar a planilha na nuvem, e nada no notebook",
-          d1: "Detecta 1: e-mail automático a cada acesso de aparelho desconhecido, com alerta",
-          d2: "Detecta 2: câmera virada para o balcão, e o dono confere quem ficou perto do caixa",
-          primeiro: "Primeiro: o risco 2, já que qualquer pessoa na calçada alcança o caixa",
+          risco:
+            "Risco: alguém que acha o notebook no ônibus aproveita que ele não pede senha e provoca o vazamento dos endereços dos clientes",
+          previne: "Previne: deixar a planilha na nuvem, e nada no notebook",
+          detecta: "Detecta: o dono recebe uma mensagem quando alguém entra na conta",
+          primeiro: "Primeiro porque: 1. O notebook sai para a rua todo dia com a única cópia",
           vazia: "Função vazia: governar e responder. Ninguém decide nem sabe o que fazer",
         }),
       },
       {
-        answer: `**Risco 1:** quem senta à mesa explora a senha de fábrica do roteador e causa um caixa parado no sábado
-**Previne 1:** senha nova e atualização do roteador
-**Detecta 1:** olhar a lista de aparelhos toda segunda
-**Risco 2:** a queda do notebook no ônibus explora a falta de cópia da planilha e causa a perda de 900 clientes
-**Previne 2:** guardar uma cópia semanal em outro lugar
-**Detecta 2:** teste mensal de abrir a cópia e contar as linhas
-**Primeiro:** 2, porque sem a lista a padaria não entrega
-**Função vazia:** Responder`,
+        answer: padaria({
+          risco: "Risco: um cliente curioso usa a rede única do Wi-Fi e lê as vendas do caixa",
+          previne: "Previne: rede de visitantes separada",
+          detecta: "Detecta: câmera no balcão e uma olhada semanal nos aparelhos conectados",
+          primeiro: "Primeiro porque: o caixa está na mesma rede de todo cliente",
+          vazia: "Função vazia: identificar",
+        }),
       },
     ],
     reject: [
       {
-        why: "o risco 1 é só a vulnerabilidade",
-        answer: padaria({ r1: "Risco 1: o celular do balcão não tem senha de tela" }),
+        why: "o risco é só a vulnerabilidade",
+        answer: padaria({ risco: "Risco: o celular do balcão não tem senha de tela" }),
       },
       {
-        why: "o risco 2 não diz o impacto",
-        answer: padaria({ r2: "Risco 2: um cliente curioso explora a rede única do Wi-Fi" }),
-      },
-      {
-        why: "risco genérico, que não fala da padaria",
+        why: "o risco não fala da padaria",
         answer: padaria({
-          r1: "Risco 1: hackers exploram falhas de segurança e causam prejuízo enorme",
+          risco: "Risco: hackers exploram falhas de segurança e causam prejuízo enorme",
         }),
       },
       {
-        why: "a detecção repete a prevenção",
-        answer: padaria({ d1: "Detecta 1: senha de tela com troca a cada saída de turno" }),
-      },
-      {
         why: "a detecção é outra prevenção",
-        answer: padaria({ d2: "Detecta 2: senha mais forte no roteador" }),
+        answer: padaria({ detecta: "Detecta: usar uma lista de senhas fortes" }),
       },
-      { why: "falta a detecção do risco 2", answer: padaria({ d2: "Detecta 2:" }) },
-      { why: "não previne o risco 2", answer: padaria({ p2: "Previne 2:" }) },
-      { why: "a prioridade não tem motivo", answer: padaria({ primeiro: "Primeiro: 1" }) },
+      { why: "não previne nada", answer: padaria({ previne: "Previne:" }) },
+      {
+        why: "o motivo repete a pergunta",
+        answer: padaria({ primeiro: "Primeiro porque: é o mais urgente de todos" }),
+      },
       {
         why: "aponta como vazia uma função que os controles cobrem",
         answer: padaria({ vazia: "Função vazia: detectar" }),
