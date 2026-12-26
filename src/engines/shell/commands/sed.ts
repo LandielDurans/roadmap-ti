@@ -1,6 +1,6 @@
 // sed: endereços, espaço de padrão e de reserva, desvios, arquivos e edição no lugar.
 import { type Cmd, type CommandFn, cq } from "../cmd";
-import { FsError, type Inode } from "../fs";
+import { dirname, FsError, type Inode, join } from "../fs";
 import { type Co, Quit, Runaway } from "../kernel";
 import { RegexError, toJs } from "../regex";
 
@@ -33,6 +33,22 @@ type Piece = { t: "text"; s: string } | { t: "group"; n: number } | { t: "case";
 
 class SedError extends Error {}
 
+/** Escape que vale um caractere: `\t`, `\r`, `\cM`, `\d013`, `\o015` e `\x0d`. */
+const CHAR = /^\\([afrtv]|c[\s\S]|d\d{1,3}|o[0-7]{1,3}|x[0-9a-fA-F]{1,2})/;
+function char(code: string): string {
+  const named: Record<string, string> = { a: "\x07", f: "\f", r: "\r", t: "\t", v: "\v" };
+  const rest = code.slice(1);
+  if (rest === "") return named[code] ?? code;
+  if (code[0] === "c") return String.fromCharCode(rest.toUpperCase().charCodeAt(0) ^ 0x40);
+  const base = { d: 10, o: 8, x: 16 }[code[0] as string];
+  return String.fromCharCode(Number.parseInt(rest, base) & 255);
+}
+/** Troca os escapes de caractere antes de ler a expressão, como o GNU sed; o resto passa intacto. */
+const cook = (s: string): string =>
+  s.replace(new RegExp(`${CHAR.source.slice(1)}|\\\\[^]`, "g"), (all, code?: string) =>
+    code !== undefined ? char(code) : all === "\\n" || all === "\\\n" ? "\n" : all,
+  );
+
 function parse(c: Cmd, src: string, o: { ere: boolean; multi: boolean }, from: string): Command[] {
   const out: Command[] = [];
   const labels = new Map<string, number>();
@@ -57,7 +73,6 @@ function parse(c: Cmd, src: string, o: { ere: boolean; multi: boolean }, from: s
       if (ch === "\\" && !inside) {
         const n = src[++i];
         if (n === d) s += isRe && /[.*+?|(){}^$[\]]/.test(d) ? d : n;
-        else if (n === "n" && isRe) s += "\\n";
         else s += `\\${n ?? ""}`;
         continue;
       }
@@ -89,7 +104,7 @@ function parse(c: Cmd, src: string, o: { ere: boolean; multi: boolean }, from: s
   const regex = (s: string, flags: string): RegExp | null => {
     if (s === "") return null;
     try {
-      return toJs(s.replace(/\\\n/g, "\\n"), {
+      return toJs(cook(s), {
         ere: o.ere,
         icase: /[iI]/.test(flags),
         multiline: /[mM]/.test(flags),
@@ -152,15 +167,11 @@ function parse(c: Cmd, src: string, o: { ere: boolean; multi: boolean }, from: s
           flush();
           list.push({ t: "case", c: n });
         } else if (n === "n") text += "\n";
-        else if (n === "t") text += "\t";
-        else if (n === "r") text += "\r";
-        else if (n === "a") text += "\x07";
-        else if (n === "f") text += "\f";
-        else if (n === "v") text += "\v";
-        else if (n === "x" && /^[0-9a-fA-F]{2}/.test(s.slice(k + 1))) {
-          text += String.fromCharCode(Number.parseInt(s.slice(k + 1, k + 3), 16));
-          k += 2;
-        } else text += n;
+        else {
+          const m = CHAR.exec(s.slice(k - 1));
+          text += m ? char(m[1] as string) : n;
+          if (m) k += m[0].length - 2;
+        }
       } else text += ch;
     }
     flush();
@@ -279,8 +290,9 @@ function parse(c: Cmd, src: string, o: { ere: boolean; multi: boolean }, from: s
           if (src[i] === "\\") {
             i++;
             if (src[i] === undefined) break;
-            t += src[i] === "t" ? "\t" : src[i];
-            i++;
+            const m = CHAR.exec(src.slice(i - 1));
+            t += m ? char(m[1] as string) : src[i];
+            i += m ? m[0].length - 1 : 1;
           } else t += src[i++];
         }
         i++;
@@ -337,9 +349,7 @@ function parse(c: Cmd, src: string, o: { ere: boolean; multi: boolean }, from: s
       }
       case "y": {
         const d = src[i++] as string;
-        const un = (s: string) => [
-          ...s.replace(/\\n/g, "\n").replace(/\\t/g, "\t").replace(/\\\\/g, "\\"),
-        ];
+        const un = (s: string) => [...cook(s).replace(/\\\\/g, "\\")];
         const x = un(until(d, false, "unterminated `y' command"));
         const y = un(until(d, false, "unterminated `y' command"));
         if (x.length !== y.length) err("strings for `y' command are different lengths");
@@ -487,20 +497,20 @@ export const sed: CommandFn = function* (c: Cmd): Co {
   let ahead: string | null | undefined;
   let nextFile = 0;
   let owed = false;
+  // O arquivo temporário do `sed -i`, na mesma pasta do original. O nome real é sorteado.
+  const temporary = (path: string) => join(dirname(path), "sedZ1kQxu");
   const closeFile = () => {
     if (where && current) {
       owed = false;
+      const { path } = current;
+      const at = path.lastIndexOf("/") + 1;
+      const base = path.slice(at);
+      const suf = o.get("i");
+      const copy = suf && (suf.includes("*") ? suf.replaceAll("*", base) : base + suf);
       try {
-        const suf = o.get("i");
-        if (suf)
-          c.fs.write(
-            suf.includes("*") ? suf.replace("*", current.path) : current.path + suf,
-            c.fs.content(where),
-          );
-        // Edita no lugar criando um arquivo novo com o mesmo dono e modo, como o GNU sed.
-        c.fs.store(where, out);
+        c.fs.replace(path, out, copy && (copy.includes("/") ? copy : path.slice(0, at) + copy));
       } catch (e) {
-        c.fail(`couldn't open file ${current.path}: ${c.why(e)}`, 4);
+        c.fail(`cannot rename ${temporary(path)}: ${c.why(e)}`, 4);
       }
       out = "";
       where = null;
@@ -533,10 +543,10 @@ export const sed: CommandFn = function* (c: Cmd): Co {
         }
         const text = c.fs.read(path);
         if (inPlace) {
-          const dir = path.includes("/") ? path.slice(0, path.lastIndexOf("/")) || "/" : ".";
-          if (!c.fs.can(dir, 2)) {
-            c.warn(`couldn't open temporary file ${dir}/sedZ1kQxu: Permission denied`);
-            throw new Quit(4);
+          try {
+            c.fs.enterable(dirname(path), path);
+          } catch (e) {
+            c.fail(`couldn't open temporary file ${temporary(path)}: ${c.why(e)}`, 4);
           }
         }
         const lines = text.match(o.has("z") ? /[^\0]*\0|[^\0]+$/g : /[^\n]*\n|[^\n]+$/g) ?? [];
