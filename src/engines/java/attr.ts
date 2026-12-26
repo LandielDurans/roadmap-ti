@@ -3507,7 +3507,6 @@ function findClassQuiet(name: string, env: Env): ClassSym | null {
   }
 }
 
-/** Implementação de `m` para objetos da classe `c` (JVM: seleção de método virtual). */
 /** O retorno de `x` serve para o de `m`, visto a partir de `site`? */
 function sameReturn(x: MethodSym, m: MethodSym, site: Type): boolean {
   const base = asSuper(site, m.owner);
@@ -3518,6 +3517,7 @@ function sameReturn(x: MethodSym, m: MethodSym, site: Type): boolean {
   if (isPrim(a) || isPrim(r)) return eqT(a, r);
   return isSubtype(a, r) || isSubtype(erasure(a), erasure(r));
 }
+/** Implementação de `m` para objetos da classe `c` (JVM: seleção de método virtual). */
 export function implOf(c: ClassSym, m: MethodSym): MethodSym | null {
   const n = m.params.length;
   if (m.flags & F.PRIVATE) return m;

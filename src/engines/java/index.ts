@@ -18,6 +18,7 @@ import { type ClassSym, core, type MethodSym, type VarSym } from "./types";
 import { addMethods, boot, declare, enterUnit, type UnitScope } from "./universe";
 import { initBoxes, JStr, type Obj, type Value } from "./values";
 import { ExitSignal, LimitSignal, Uncaught, VM } from "./vm";
+import { findWarnings } from "./warnings";
 
 /** Passos de uma execução. Um laço infinito para em cerca de 1 a 2 segundos. */
 const MAX_FUEL = 60_000_000;
@@ -44,6 +45,7 @@ interface Program {
   host: ClassSym;
   /** Arquivo compacto: os métodos soltos são de objeto. */
   instance: boolean;
+  warnings: RunError[];
 }
 class CompileError extends Error {
   constructor(readonly error: RunError) {
@@ -125,6 +127,7 @@ function compile(code: string, setup = ""): Program {
       main: mainClass ? hasMain(mainClass) : null,
       host,
       instance: compact,
+      warnings: findWarnings(tree.classes, src),
     };
   } catch (e) {
     if (e instanceof FatalDiag) throw new CompileError(toRunError([...log.diags, e.diag]));
@@ -303,18 +306,35 @@ function launcher(p: Program): { m: MethodSym; args: Value[] } | null {
   return { m, args: [] };
 }
 
+const NO_MAIN: RunError[] = [
+  {
+    message:
+      "Este código não tem `main`, então não há o que executar. Use “Verificar”, que chama os seus métodos, ou escreva um `main` que os use.",
+  },
+];
 async function go(req: RunRequest): Promise<RunResult> {
   init();
   const p = compile(req.code, req.setup);
   const start = launcher(p);
+  const warned = (extra: RunError[] = []): Pick<RunResult, "warnings"> => {
+    const all = [...extra, ...p.warnings];
+    return all.length > 0 ? { warnings: all } : {};
+  };
   if (req.tests.length === 0) {
-    if (!start) return { status: "ok", stdout: "", tests: [] };
+    if (!start)
+      return {
+        status: "ok",
+        stdout: "",
+        tests: [],
+        ...warned(p.classes.length > 0 ? NO_MAIN : []),
+      };
     const r = await execute(start.m, start.args, req.stdin ?? "", true, req.signal);
     return {
       status: r.status,
       stdout: r.stdout,
       tests: [],
       ...(r.error ? { error: r.error } : {}),
+      ...warned(),
     };
   }
   const tests: TestOutcome[] = [];
@@ -371,7 +391,7 @@ async function go(req: RunRequest): Promise<RunResult> {
       }
     }
   }
-  return { status, stdout: mainOut ?? exprOut, tests, ...(error ? { error } : {}) };
+  return { status, stdout: mainOut ?? exprOut, tests, ...(error ? { error } : {}), ...warned() };
 }
 const expected = (t: CodeTest): Partial<TestOutcome> => {
   const e = t.stdout ?? t.expect;
