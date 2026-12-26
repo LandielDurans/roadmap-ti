@@ -51,7 +51,17 @@ export const lesson: Lesson = {
             asks: [
               {
                 label: "Velocidade, em bit/s",
-                accept: ["57600", "57600 bit/s", "57600 baud", "57,6 kHz", "57,6 k"],
+                accept: [
+                  "57600",
+                  "57600 bit/s",
+                  "57600 bps",
+                  "57600 baud",
+                  "57600 Hz",
+                  "57,6 kbit/s",
+                  "57,6 kbps",
+                  "57,6 kHz",
+                  "57,6 k",
+                ],
               },
               { label: "Primeiro byte, em hexadecimal", accept: ["0x4F"] },
               { label: "Segundo byte, em hexadecimal", accept: ["0x4B"] },
@@ -198,7 +208,7 @@ void USART2_IRQHandler(void) {
               { label: "Endereço de 7 bits, em hexadecimal", accept: ["0x76"] },
               {
                 label: "O oitavo bit pede leitura ou escrita?",
-                accept: ["leitura", "ler", "read", "r", "1"],
+                accept: ["leitura", "ler", "lê", "read", "r", "1", "leitura (1)"],
               },
               { label: "Byte que o sensor devolveu, em hexadecimal", accept: ["0x60"] },
             ],
@@ -227,7 +237,7 @@ void USART2_IRQHandler(void) {
             items: [
               "START",
               "Controlador envia `0xEC`: endereço `0x76` com o bit de escrita",
-              "Sensor dá ACK e o controlador envia `0xD0`, o número do registrador",
+              "Sensor dá ACK, o controlador envia `0xD0`, o número do registrador, e o sensor dá outro ACK",
               "START repetido",
               "Controlador envia `0xED`: endereço `0x76` com o bit de leitura",
               "Sensor dá ACK e envia `0x60`",
@@ -373,7 +383,7 @@ void USART2_IRQHandler(void) {
               "O primeiro byte é 0111 0100. Com o bit 7 em 1 ele vira 1111 0100.",
             ],
             explain:
-              "`0xF4` é o registrador `ctrl_meas`, e `0x27` liga temperatura e pressão em medição contínua. `MISO` fica parado em 1 porque o sensor não tem resposta em uma escrita. O mesmo registrador aparece como `0x74` ou `0xF4` no fio conforme a direção, e esquecer esse bit faz o driver ler quando queria gravar.",
+              "`0xF4` é o registrador `ctrl_meas`, e `0x27` liga temperatura e pressão em medição contínua. `MISO` fica em 1 nos dois bytes porque o sensor não tem nada a responder em uma escrita. O mesmo registrador aparece como `0x74` ou `0xF4` no fio conforme a direção, e esquecer esse bit faz o driver ler quando queria gravar.",
           },
         },
         {
@@ -653,10 +663,10 @@ static int desiste(void) {
               "Um medidor de vazão fica a 300 m do painel, e o cabo passa ao lado da alimentação de motores. Uma leitura por segundo basta. Qual ligação você propõe?",
             options: [
               {
-                text: "RS-485 com Modbus RTU a 9600 bit/s, par trançado e terminação nas pontas",
+                text: "RS-485 com Modbus RTU a 9600 bit/s",
                 correct: true,
                 feedback:
-                  "O par diferencial cancela o ruído dos motores, 300 m cabem com folga nessa velocidade, e o CRC pega o que escapar.",
+                  "O par diferencial cancela o ruído dos motores, 300 m cabem com folga nessa velocidade, e o CRC pega o que escapar. Use par trançado e terminação nas duas pontas.",
               },
               {
                 text: "I2C a 100 kHz com pull-up mais forte",
@@ -699,13 +709,13 @@ static int desiste(void) {
     asks: [
       {
         label: "Frequência do SCL, em kHz",
-        accept: ["100", "100 kHz"],
+        accept: ["100", "100 kHz", "100000 Hz", "0,1 MHz"],
       },
       { label: "Endereço de 7 bits que saiu no fio", accept: ["0x3B"] },
       { label: "O nono bit é ACK ou NACK?", accept: ["NACK", "nak"] },
       {
         label: "Segundo argumento correto da função",
-        accept: ["0xEC", "0x76 << 1", "(0x76 << 1)", "0xED"],
+        accept: ["0xEC", "0x76 << 1", "(0x76 << 1)", "0x76u << 1", "0xED"],
       },
     ],
     hints: [
