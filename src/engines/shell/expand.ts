@@ -77,6 +77,8 @@ interface Value {
   /** `$@`, `${v[@]}`: vários valores; `star` junta com o primeiro caractere de IFS. */
   list?: string[];
   star?: boolean;
+  /** `${x:-…}` e `${x+…}`: a palavra entra no lugar com as próprias aspas, que protegem os espaços. */
+  word?: Word;
 }
 
 const ifsOf = (sh: Shell) => sh.vars.get("IFS") ?? " \t\n";
@@ -87,6 +89,7 @@ function* walk(
   out: Fields,
   quoted: boolean,
   split: boolean,
+  inner = false,
 ): Co<void> {
   const put = (s: string) => {
     if (quoted) out.quoted(s);
@@ -97,6 +100,8 @@ function* walk(
     switch (p.t) {
       case "lit":
         if (quoted) out.quoted(p.s);
+        // O texto solto de `${x:-a b}` é resultado de expansão: também se divide.
+        else if (inner && split) out.split(p.s);
         else out.add(p.s, p.s);
         break;
       case "sq":
@@ -110,7 +115,10 @@ function* walk(
             ? yield* param(sh, only)
             : undefined;
         if (v?.list && !v.star) spread(sh, out, v, true, split);
-        else if (v) out.quoted(v.s ?? "");
+        else if (v?.word) {
+          out.open().keep = true;
+          yield* walk(sh, v.word.parts, out, true, split, true);
+        } else if (v) out.quoted(v.s ?? "");
         else {
           out.open().keep = true;
           yield* walk(sh, p.parts, out, true, split);
@@ -120,6 +128,15 @@ function* walk(
       case "param": {
         const v = yield* param(sh, p);
         if (v.list) spread(sh, out, v, quoted, split);
+        else if (v.word)
+          yield* walk(
+            sh,
+            quoted ? v.word.parts : withTilde(sh, v.word, false),
+            out,
+            quoted,
+            split,
+            true,
+          );
         else put(v.s ?? "");
         break;
       }
@@ -365,9 +382,10 @@ function* param(sh: Shell, p: ParamPart): Co<Value> {
     const lacks = op.startsWith(":") ? empty : missing;
     switch (op[op.length - 1]) {
       case "+":
-        return lacks ? { s: "" } : yield* alternative(sh, p.arg);
+        if (!lacks) return { word: p.arg };
+        return v.list?.length === 0 && !v.star ? { list: [] } : { s: "" };
       case "-":
-        return lacks ? yield* alternative(sh, p.arg) : v;
+        return lacks ? { word: p.arg } : v;
       case "=":
         if (lacks) {
           if (!/^[A-Za-z_]/.test(name)) throw new ShellError(`$${name}: cannot assign in this way`);
@@ -416,20 +434,6 @@ function* param(sh: Shell, p: ParamPart): Co<Value> {
     ? { list: v.list.map(each), star: v.star }
     : { s: missing && op === "@" ? "" : each(v.s ?? "") };
 }
-/** Valor alternativo de `${x:-…}`: entre aspas vira um campo só. */
-function* alternative(sh: Shell, w: Word | undefined): Co<Value> {
-  if (!w) return { s: "" };
-  const only = w.parts.length === 1 ? w.parts[0] : undefined;
-  if (
-    only?.t === "dq" &&
-    only.parts.length === 1 &&
-    only.parts[0]?.t === "param" &&
-    only.parts[0].name === "@"
-  )
-    return { list: sh.args };
-  return { s: yield* one(sh, w) };
-}
-
 function* transform(sh: Shell, p: ParamPart, op: string): Co<(s: string) => string> {
   if (op === "#" || op === "##" || op === "%" || op === "%%") {
     const pat = yield* pattern(sh, p.arg);

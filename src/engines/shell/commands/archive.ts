@@ -190,6 +190,8 @@ const packer: CommandFn = function* (c: Cmd): Co {
           continue;
         }
       }
+      // Apaga o antigo e cria outro, como o gzip e o unzip: não escreve por cima.
+      if (c.fs.look(to, false)) c.fs.unlink(to);
       const m = c.fs.write(to, res, n.mode & 0o777);
       m.mode = n.mode & 0o777;
       m.mtime = n.mtime;
@@ -974,6 +976,7 @@ const unzip: CommandFn = function* (c: Cmd): Co {
       else if (a === null || a === "N") return 0;
       else if (!/^y/.test(a)) continue;
     }
+    if (c.fs.look(to, false)) c.fs.unlink(to);
     c.fs.write(to, e.data).mtime = e.time;
     if (!o.has("q")) c.say(`  inflating: ${to}  `);
   }
