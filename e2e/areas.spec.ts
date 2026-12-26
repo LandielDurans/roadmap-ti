@@ -90,8 +90,9 @@ test.describe("conteúdo sob demanda", () => {
     );
     await page.goto(BASE);
     await hydrated(page);
-    await expect(card(page, "linux")).toContainText("Continuar");
-    await expect(card(page, "ciber")).toContainText("Não iniciado");
+    await expect(card(page, "linux")).toContainText("% concluído");
+    await expect(card(page, "linux").getByRole("progressbar")).toHaveCount(1);
+    await expect(card(page, "ciber").getByRole("progressbar")).toHaveCount(0);
   });
 
   test("sem rede ao abrir a área: a tela diz, e a segunda tentativa abre", async ({ page }) => {

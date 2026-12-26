@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { AREAS } from "@/content";
+import { AREA_FAMILIES } from "@/domain/areas";
 import { AREA_VIEW_IDS } from "@/domain/content";
 import { AREA_IDS } from "@/domain/ids";
 import { areaHref, formatRoute, parseHash, type RouteLookup } from "./hashRoute";
@@ -16,6 +17,15 @@ const lookup: RouteLookup = {
 describe("hashRoute", () => {
   it("início é a escolha de roadmap", () => {
     for (const h of ["", "#", "#inicio"]) expect(parseHash(h, lookup)).toEqual({ view: "escolha" });
+  });
+
+  it("família é um ponto da escolha, e o hash volta igual", () => {
+    for (const { id } of AREA_FAMILIES) {
+      const route = { view: "escolha", family: id };
+      expect(parseHash(`#familia-${id}`, lookup)).toEqual(route);
+      expect(formatRoute(parseHash(`#familia-${id}`, lookup))).toBe(`#familia-${id}`);
+    }
+    expect(parseHash("#familia-outra", lookup)).toEqual({ view: "escolha" });
   });
 
   it("toda área publicada tem todas as telas, e o hash volta igual", () => {

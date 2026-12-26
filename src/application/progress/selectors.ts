@@ -1,6 +1,6 @@
 // Seletores puros (02 §3.2). Nenhuma contagem da UI é escrita à mão: tudo sai daqui.
 import type { Topic } from "@/domain/content";
-import type { ProjectIndex, TopicIndex } from "@/domain/site-index";
+import type { AreaIndex, ProjectIndex, TopicIndex } from "@/domain/site-index";
 import type { AppStateV2, TopicStatus } from "@/domain/state";
 
 interface Topics<T extends TopicIndex = TopicIndex> {
@@ -107,6 +107,25 @@ export function lastActiveTopic<T extends TopicIndex>(c: Topics<T>, app: AppStat
     if (!best || p.updatedAt > best.at) best = { t, at: p.updatedAt };
   }
   return best?.t ?? null;
+}
+
+/** Áreas em que a pessoa mexeu por último, da mais recente para a mais antiga. */
+export function recentAreas<T extends Pick<AreaIndex, "topics">>(
+  areas: readonly T[],
+  app: AppStateV2,
+  limit: number,
+): T[] {
+  return areas
+    .flatMap((area) => {
+      const last = area.topics
+        .flatMap((t) => app.topics[t.id]?.updatedAt ?? [])
+        .sort()
+        .at(-1);
+      return last ? [{ area, last }] : [];
+    })
+    .sort((a, b) => b.last.localeCompare(a.last))
+    .slice(0, limit)
+    .map((x) => x.area);
 }
 
 export function percent(fraction: number): number {

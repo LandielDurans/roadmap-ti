@@ -6,6 +6,7 @@ import {
   type SearchText,
   search,
 } from "@/application/search/searchIndex";
+import { byFamily } from "@/domain/areas";
 import type { AreaId } from "@/domain/ids";
 import type { SiteIndex } from "@/domain/site-index";
 
@@ -23,12 +24,15 @@ const KINDS: readonly SearchKind[] = ["topico", "termo", "projeto", "pergunta"];
 export type AreaTexts = (area: AreaId) => readonly SearchText[] | undefined;
 
 export function createSiteSearch(site: Pick<SiteIndex, "areas">) {
+  const familyOf = new Map(
+    byFamily(site.areas).flatMap((f) => f.areas.map((a) => [a.area.id, f.short] as const)),
+  );
   const index = site.areas
     .flatMap(({ area, ...lists }) =>
       buildSearchIndex(lists).map((e) => ({
         ...e,
         area: area.id,
-        hint: `${e.hint} · ${area.short}`,
+        hint: `${e.hint} · ${area.short} · ${familyOf.get(area.id)}`,
       })),
     )
     .sort((a, b) => KINDS.indexOf(a.kind) - KINDS.indexOf(b.kind));

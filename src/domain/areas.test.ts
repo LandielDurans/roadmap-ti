@@ -2,7 +2,7 @@
 import fs from "node:fs";
 import { describe, expect, it } from "vitest";
 import { AREA_CONTENTS, CONTENT } from "@/content";
-import { AREA_CATALOG } from "./areas";
+import { AREA_CATALOG, byFamily } from "./areas";
 import { AREA_IDS, AREA_PREFIX, SLUG_RE } from "./ids";
 
 const unique = (list: readonly string[]) => expect(new Set(list).size).toBe(list.length);
@@ -26,6 +26,19 @@ describe("catálogo de áreas", () => {
       expect(prefix, id).toMatch(id === "hardware" ? /^$/ : /^[a-z]{2}-$/);
       expect(accent, id).toMatch(/^#[0-9a-f]{6}$/);
     }
+  });
+
+  it("cinco famílias; cada área está em uma só, e a que ficar sem área não aparece", () => {
+    const all = byFamily(AREA_IDS.map((id) => ({ area: { id } })));
+    expect(all.map((f) => [f.id, f.areas.length])).toEqual([
+      ["software", 4],
+      ["ia", 3],
+      ["dados", 4],
+      ["maquinas", 6],
+      ["produto", 3],
+    ]);
+    unique(all.flatMap((f) => f.areas.map((a) => a.area.id)));
+    expect(byFamily([{ area: { id: "ux" } }]).map((f) => f.id)).toEqual(["produto"]);
   });
 
   it("nenhum id de uma área começa com o prefixo de outra que ainda vai entrar", () => {
