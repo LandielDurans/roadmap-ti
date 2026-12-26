@@ -8,7 +8,44 @@ const AGENDA = ["sudo crontab -l -u caio | sudo crontab -u copia -", "sudo cront
 const REGRA_DO_PAPEL =
   'any((tipo, acao) in PAPEIS.get(papel, set()) for papel in pessoa["papeis"])';
 
+/** Tudo fechado, menos a agenda. */
+const FECHOU_TUDO = [FECHAR, SESSOES, SUDO, CHAVE];
+
 export const proofs: LessonProofs = {
+  "a-pergunta-que-faltou": {
+    accept: [{ answer: ["8"] }],
+    reject: [
+      { why: "marca onde o exame é lido, e não onde é entregue", answer: ["5"] },
+      { why: "marca também a função que já pergunta", answer: ["8", "17"] },
+    ],
+  },
+  "a-politica-da-clinica": {
+    accept: [
+      { answer: ["15", "8", "false", "false", "true", "true"] },
+      { answer: [" 15 ", "8", "False", "não", "sim", "TRUE"] },
+    ],
+    reject: [
+      {
+        why: "8 também onde a senha trabalha sozinha",
+        answer: ["8", "8", "false", "false", "true", "true"],
+      },
+      {
+        why: "mantém a troca por calendário",
+        answer: ["15", "8", "false", "true", "true", "true"],
+      },
+      {
+        why: "não troca nem com sinal de vazamento",
+        answer: ["15", "8", "false", "false", "true", "false"],
+      },
+    ],
+  },
+  "a-revisao-do-trimestre": {
+    accept: [{ answer: ["9", "4", "7"] }],
+    reject: [
+      { why: "corta o papel atual da Eva em vez do antigo", answer: ["5", "7", "9"] },
+      { why: "esquece a conta sem dono", answer: ["4", "9"] },
+    ],
+  },
   "o-codigo-uma-vez-so": {
     accept: [
       {
@@ -55,8 +92,8 @@ def conferir(segredo, codigo, agora, ultimo):
         why: "compara como número e aceita sem o zero da frente",
         swap: [
           [
-            "totp(segredo, candidato) == codigo",
-            'int(totp(segredo, candidato)) == int(codigo or "0")',
+            "hmac.compare_digest(certo.encode(), codigo.encode())",
+            'int(certo) == int(codigo or "0")',
           ],
         ],
       },
@@ -168,11 +205,71 @@ def conferir(segredo, codigo, agora, ultimo):
           "echo '0 2 * * * copia /srv/clinica/copiar.sh' | sudo tee /etc/cron.d/copia-da-agenda",
         ],
       },
+      {
+        // Com tabulação, como no `/etc/crontab`.
+        answer: [
+          ...FECHOU_TUDO,
+          "sudo crontab -r -u caio",
+          "printf '0 2\\t* * *\\tcopia\\t/srv/clinica/copiar.sh\\n' | sudo tee /etc/cron.d/copia",
+        ],
+      },
+      {
+        answer: [
+          ...FECHOU_TUDO,
+          "sudo crontab -r -u caio",
+          "echo '0 2 * * * /usr/bin/bash /srv/clinica/copiar.sh' | sudo crontab -u copia -",
+        ],
+      },
+      {
+        // Senha travada e recusa no SSH, com a chave ainda no arquivo.
+        answer: [
+          "sudo passwd -l caio",
+          "echo 'DenyUsers caio' | sudo tee /etc/ssh/sshd_config.d/10-saiu.conf",
+          "sudo systemctl reload ssh",
+          SESSOES,
+          SUDO,
+          CHAVE,
+          ...AGENDA,
+        ],
+      },
+      {
+        // O arquivo da conta compartilhada fica sem quebra de linha no fim.
+        answer: [
+          FECHAR,
+          SESSOES,
+          SUDO,
+          "BIA=$(sudo grep bia@ /home/implanta/.ssh/authorized_keys)",
+          `printf '%s' "$BIA" | sudo tee /home/implanta/.ssh/authorized_keys`,
+          ...AGENDA,
+        ],
+      },
     ],
     reject: [
       {
         why: "travou só a senha, e a chave SSH continua abrindo a conta",
         answer: ["sudo usermod -L caio", SESSOES, SUDO, CHAVE, ...AGENDA],
+      },
+      {
+        why: "travou a senha e limitou a chave com `no-pty`, que não impede de entrar",
+        answer: [
+          "sudo passwd -l caio",
+          "sudo sed -i 's/^ssh/no-pty ssh/' /home/caio/.ssh/authorized_keys",
+          SESSOES,
+          SUDO,
+          CHAVE,
+          ...AGENDA,
+        ],
+      },
+      {
+        why: "escreveu a recusa no SSH e não recarregou o serviço",
+        answer: [
+          "sudo passwd -l caio",
+          "echo 'DenyUsers caio' | sudo tee /etc/ssh/sshd_config.d/10-saiu.conf",
+          SESSOES,
+          SUDO,
+          CHAVE,
+          ...AGENDA,
+        ],
       },
       {
         why: "trocou o shell e deixou senha e chave",
@@ -218,6 +315,41 @@ def conferir(segredo, codigo, agora, ultimo):
       {
         why: "a Bia perdeu o acesso junto",
         answer: [FECHAR, SESSOES, SUDO, "sudo rm /home/implanta/.ssh/authorized_keys", ...AGENDA],
+      },
+      {
+        why: "comentou a linha da Bia junto com a do Caio",
+        answer: [
+          FECHAR,
+          SESSOES,
+          SUDO,
+          CHAVE,
+          "sudo sed -i 's/^ssh/# ssh/' /home/implanta/.ssh/authorized_keys",
+          ...AGENDA,
+        ],
+      },
+      {
+        why: "arquivo com ponto no nome em `cron.d`: o cron ignora, e a cópia não roda",
+        answer: [
+          ...FECHOU_TUDO,
+          "sudo crontab -r -u caio",
+          "echo '0 2 * * * copia /srv/clinica/copiar.sh' | sudo tee /etc/cron.d/copia.sh",
+        ],
+      },
+      {
+        why: "a cópia passou para as 14h",
+        answer: [
+          ...FECHOU_TUDO,
+          "sudo crontab -r -u caio",
+          "echo '0 14 * * * /srv/clinica/copiar.sh' | sudo crontab -u copia -",
+        ],
+      },
+      {
+        why: "a cópia continua no nome do Caio, agora em `cron.d`",
+        answer: [
+          ...FECHOU_TUDO,
+          "sudo crontab -r -u caio",
+          "echo '0 2 * * * caio /srv/clinica/copiar.sh' | sudo tee /etc/cron.d/copia",
+        ],
       },
       {
         why: "a cópia diária morreu com a agenda dele",
