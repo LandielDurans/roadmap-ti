@@ -169,7 +169,7 @@ print(recortar(log, "lendo", 3))
         {
           k: "codigo",
           lang: "texto",
-          title: "A mesa arrumada para uma pergunta",
+          title: "A mesa arrumada",
           code: '<documento nome="retificacao-1.pdf" data="2 de março">\n(página 2, com a nova data da prova)\n</documento>\n<documento nome="edital.pdf" data="3 de fevereiro">\n(páginas 41 a 43, sobre o dia da prova)\n</documento>\n\nA retificação vale mais que o edital quando os dois discordam.\nCopie o trecho que responde e diga de qual documento ele veio.\nSe os trechos não responderem, diga isso.\n\nQue documento eu levo no dia da prova?',
           notes: [
             { from: 1, text: "Nome e data permitem dizer qual vale quando há conflito." },
@@ -291,7 +291,9 @@ print(recortar(log, "lendo", 3))
             rules: [
               {
                 name: "Abre com o objetivo",
-                must: ["(objetivo|meta|queremos|falta decidir|terminar|concluir)"],
+                must: [
+                  "(objetivo|meta|queremos|precisamos|falta decidir|terminar|concluir|fechar)",
+                ],
                 fix: "Comece dizendo aonde a conversa nova precisa chegar.",
               },
               {
