@@ -264,6 +264,46 @@
     radial-gradient(40% 40% at 0% 0%, rgba(13, 80, 60, 0.3), transparent 70%);
   --card-glow: linear-gradient(135deg, rgba(34, 197, 94, 0.05), transparent 45%);
 }
+[data-area="linux"] {
+  --color-bg: #070b18;
+  --color-bg-2: #0a1020;
+  --color-surface: #0f172a;
+  --color-surface-2: #162138;
+  --color-surface-3: #20304d;
+  --color-line: rgba(201, 223, 247, 0.12);
+  --color-line-strong: rgba(201, 223, 247, 0.22);
+  --color-text: #f1f6ff;
+  --color-text-muted: #b6c5dc;
+  --color-text-subtle: #90a3bf;
+  --color-primary: #facc15;
+  --color-primary-strong: #8f5f00;
+  --color-primary-text: #fde047;
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 12px;
+  --radius-xl: 14px;
+  --radius-2xl: 18px;
+  --radius-pill: 10px;
+  --on-primary: #1c1503;
+  --focus-ring: #bae6fd;
+  --primary-hover: #744c00;
+  --selection: rgba(250, 204, 21, 0.38);
+  --code-bg: rgba(186, 230, 253, 0.09);
+  --code-line: rgba(186, 230, 253, 0.18);
+  --code-text: #e0f0ff;
+  --nav-bg: rgba(10, 16, 32, 0.95);
+  --nav-active: rgba(250, 204, 21, 0.16);
+  --ring-1: #facc15;
+  --ring-2: #7dd3fc;
+  --ring-3: #5eead4;
+  --gradient-brand: linear-gradient(105deg, #facc15 0%, #fde68a 55%, #bae6fd 100%);
+  --gradient-iridescent: linear-gradient(90deg, #facc15, #7dd3fc, #5eead4);
+  --glow-mesh:
+    radial-gradient(70% 42% at 72% 0%, rgba(45, 212, 191, 0.2), transparent 72%),
+    radial-gradient(60% 50% at 20% 0%, rgba(56, 130, 214, 0.26), transparent 72%),
+    radial-gradient(40% 40% at 100% 100%, rgba(250, 204, 21, 0.09), transparent 70%);
+  --card-glow: linear-gradient(180deg, rgba(186, 230, 253, 0.06), transparent 30%);
+}
 
 @media (min-width: 480px) {
   :root {
@@ -841,10 +881,10 @@
   }
 
   /* Troca de roadmap: cada item usa as cores e o canto da própria área (data-area no item).
-     No celular as colunas seguem o rótulo: com larguras iguais, cinco nomes não cabem em 360px. */
+     No celular as colunas seguem o rótulo; abaixo de 390px, seis nomes só cabem em duas linhas. */
   .area-switch {
     display: grid;
-    grid-template-columns: repeat(5, auto);
+    grid-template-columns: repeat(6, auto);
     gap: 4px;
   }
   .area-switch > li {
@@ -876,6 +916,16 @@
   .pill-full {
     display: none;
   }
+  @media (max-width: 389px) {
+    .area-switch {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+    .area-pill {
+      flex-direction: row;
+      gap: 5px;
+      min-height: 44px;
+    }
+  }
   .area-pill:hover {
     border-color: var(--color-primary);
     color: var(--color-text);
@@ -905,18 +955,12 @@
   .sidebar .area-switch {
     display: none;
   }
-  /* Três em cima e dois embaixo, com o ícone sobre o nome. */
+  /* Três em cima e três embaixo, com o ícone sobre o nome. */
   @media (min-width: 1280px) {
     .sidebar .area-switch {
       display: grid;
-      grid-template-columns: repeat(6, minmax(0, 1fr));
+      grid-template-columns: repeat(3, minmax(0, 1fr));
       gap: 5px;
-    }
-    .sidebar .area-switch > li {
-      grid-column: span 2;
-    }
-    .sidebar .area-switch > li:nth-child(n + 4) {
-      grid-column: span 3;
     }
     .sidebar .area-pill {
       flex-direction: column;
@@ -925,6 +969,12 @@
       padding: 4px 2px;
       letter-spacing: -0.02em;
     }
+    .sidebar .pill-short {
+      display: block;
+    }
+    .sidebar .pill-full {
+      display: none;
+    }
   }
 
   .bottom-nav {
@@ -932,7 +982,8 @@
     inset: auto 0 0 0;
     z-index: 40;
     display: grid;
-    grid-template-columns: repeat(5, auto);
+    /* Uma linha sempre: seis roadmaps na escolha, cinco itens dentro de uma área. */
+    grid-auto-flow: column;
     padding: 6px 6px calc(6px + env(safe-area-inset-bottom));
     border-top: 1px solid var(--color-line);
     background: var(--nav-bg);
@@ -964,6 +1015,22 @@
   .bottom-nav [aria-current="page"] {
     color: #fff;
     background: var(--nav-active);
+  }
+  /* Abaixo de 360px os seis roadmaps da tela de escolha não cabem inteiros numa linha só. */
+  @media (max-width: 359px) {
+    body:has(.bottom-nav > [data-area]) {
+      --bottom-nav-h: 112px;
+    }
+    .bottom-nav:has(> [data-area]) {
+      grid-auto-flow: row;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 4px;
+    }
+    .bottom-nav > a[data-area] {
+      flex-direction: row;
+      gap: 5px;
+      min-height: 44px;
+    }
   }
 
   .glow-mesh {
@@ -1533,35 +1600,15 @@
     display: grid;
     min-width: 0;
   }
-  /* Cinco cartões: dois a dois, com o que sobra deitado; em telas largas, três e dois. */
+  /* Seis cartões: dois a dois; em telas largas, três e três. */
   @media (min-width: 768px) {
     .choice-grid {
       grid-template-columns: repeat(2, minmax(0, 1fr));
     }
   }
-  @media (min-width: 768px) and (max-width: 1279px) {
-    .choice-item:last-child:nth-child(odd) {
-      grid-column: 1 / -1;
-    }
-    .choice-item:last-child:nth-child(odd) .choice-card {
-      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-      align-items: center;
-      gap: 24px;
-    }
-  }
   @media (min-width: 1280px) {
     .choice-grid {
-      grid-template-columns: repeat(6, minmax(0, 1fr));
-    }
-    .choice-item {
-      grid-column: span 2;
-    }
-    .choice-item:nth-child(n + 4) {
-      grid-column: span 3;
-    }
-    .choice-item:nth-child(n + 4) .choice-card {
-      grid-template-columns: minmax(0, 0.9fr) minmax(0, 1fr);
-      align-items: center;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
     }
   }
 
@@ -1575,6 +1622,52 @@
     padding: 10px 12px;
     border-left: 3px solid var(--color-warning);
     background: rgba(253, 158, 97, 0.07);
+  }
+
+  /* Linux: noite glacial. O amarelo é a luz do abrigo: marca só onde a pessoa está ou deve tocar.
+     Amarelo com texto branco não se lê, então o que é cheio usa `--on-primary`. */
+  :root[data-area="linux"]
+    :is(.btn-primary, .skip-link, .segmented > button[aria-checked="true"], .view-icon),
+  :root[data-area="linux"] .side-tab[aria-current="page"],
+  :root[data-area="linux"] .check-row:has(input:checked) .check-box {
+    background: var(--color-primary);
+    color: var(--on-primary);
+  }
+  :root[data-area="linux"] .check-row:has(input:checked) .check-box {
+    border-color: var(--color-primary);
+  }
+  :root[data-area="linux"] .btn-primary:hover {
+    background: var(--color-primary-text);
+  }
+  /* Lasca de gelo: dois cantos inteiros e dois quebrados. */
+  :root[data-area="linux"] :is(.side-tab, .view-icon, .btn-primary) {
+    border-radius: 14px 5px;
+  }
+  :root[data-area="linux"] .btn-cta {
+    clip-path: none;
+  }
+  :root[data-area="linux"] .side-tab[aria-current="page"] .side-hint {
+    color: inherit;
+  }
+  :root[data-area="linux"] .view-icon {
+    border: 0;
+    box-shadow: 0 0 32px rgba(250, 204, 21, 0.28);
+  }
+  :root[data-area="linux"] .card {
+    border-top-color: rgba(201, 223, 247, 0.34);
+  }
+  :root[data-area="linux"] :is(.view-eyebrow, .hero-eyebrow)::before {
+    content: "";
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    margin-right: 10px;
+    background: var(--color-primary);
+    transform: rotate(45deg);
+  }
+  :root[data-area="linux"] .bottom-nav [aria-current="page"] {
+    color: var(--color-primary-text);
+    box-shadow: inset 0 3px 0 var(--color-primary);
   }
 }
 

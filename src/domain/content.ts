@@ -158,7 +158,12 @@ export type HardwareQuestionCategory =
   | "comportamental";
 /** As outras áreas usam categorias com o prefixo da área (ADR 0010). */
 export type QuestionCategory =
-  HardwareQuestionCategory | `be-${string}` | `fe-${string}` | `ia-${string}` | `cs-${string}`;
+  | HardwareQuestionCategory
+  | `be-${string}`
+  | `fe-${string}`
+  | `ia-${string}`
+  | `cs-${string}`
+  | `lx-${string}`;
 
 export interface InterviewQuestion {
   id: QuestionId;
