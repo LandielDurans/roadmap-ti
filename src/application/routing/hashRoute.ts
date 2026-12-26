@@ -5,8 +5,9 @@
 //   #sobre             sobre, dados e backup (site inteiro)
 //   #topico-<id> etc.  detalhe; a área sai do id
 // Links anteriores às áreas (#roadmap, #plano…) continuam valendo e abrem Hardware.
-import { AREA_VIEW_IDS, type AreaViewId, type SiteContent } from "@/domain/content";
+import { AREA_VIEW_IDS, type AreaViewId } from "@/domain/content";
 import { AREA_IDS, type AreaId, DEFAULT_AREA } from "@/domain/ids";
+import type { AreaIndex, SiteIndex } from "@/domain/site-index";
 
 export type ViewId = "escolha" | "sobre" | AreaViewId;
 
@@ -29,8 +30,8 @@ export interface RouteLookup {
   question(id: string): AreaId | null;
 }
 
-export function routeLookup(site: Pick<SiteContent, "areas">): RouteLookup {
-  const owners = (pick: (a: SiteContent["areas"][number]) => { id: string }[]) => {
+export function routeLookup(site: Pick<SiteIndex, "areas">): RouteLookup {
+  const owners = (pick: (a: AreaIndex) => { id: string }[]) => {
     const map = new Map<string, AreaId>(
       site.areas.flatMap((a) => pick(a).map((x): [string, AreaId] => [x.id, a.area.id])),
     );

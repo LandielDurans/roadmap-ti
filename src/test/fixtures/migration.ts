@@ -1,7 +1,8 @@
 // Fixtures do Agente 3 lidas do caminho original (fonte única: docs/pipeline/migracao/fixtures).
 import fs from "node:fs";
 import path from "node:path";
-import type { ContentBundle, Topic } from "@/domain/content";
+import type { Topic } from "@/domain/content";
+import type { ProgressCatalog } from "@/domain/site-index";
 import type { ImportIssue } from "@/infrastructure/transfer/issues";
 
 export const FIXTURE_DIR = path.resolve(__dirname, "../../../docs/pipeline/migracao/fixtures");
@@ -33,7 +34,7 @@ interface LegacyMapJson {
 export const legacyMapJson = JSON.parse(fs.readFileSync(LEGACY_MAP_PATH, "utf8")) as LegacyMapJson;
 
 /** Conteúdo sintético com exatamente os ids do mapa (testa a lógica sem depender do texto). */
-export function legacyContent(omit: string[] = []): ContentBundle {
+export function legacyContent(omit: string[] = []): ProgressCatalog {
   const byTopic = new Map<string, Topic>();
   for (const s of legacyMapJson.subtopics) {
     if (omit.includes(s.subtopicId)) continue;
@@ -62,19 +63,12 @@ export function legacyContent(omit: string[] = []): ContentBundle {
     byTopic.set(s.topicId, t);
   }
   return {
+    areas: [],
     tracks: [],
-    phases: [],
     topics: [...byTopic.values()],
     projects: [],
     questions: [],
-    glossary: [],
-    roles: [],
-    checklist: legacyMapJson.checklist.map((c) => ({
-      id: c.id,
-      group: c.group as "curriculo",
-      text: c.id,
-    })),
-    revision: "test",
+    checklist: legacyMapJson.checklist.map((c) => ({ id: c.id })),
   };
 }
 
