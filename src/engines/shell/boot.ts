@@ -429,6 +429,17 @@ export function applySetup(
     folder(b, dirname(d.path), own);
     b.dir(d.path, mode(d.mode, 0o755, d.path), own.user, own.group, when);
   }
+  // Como nas imagens de nuvem: quem administra a máquina usa o sudo sem senha. Uma aula sobre o
+  // próprio sudo traz o arquivo dela em /etc/sudoers.d e este não entra.
+  const u = k.accounts.user(user) as NonNullable<ReturnType<typeof k.accounts.user>>;
+  const rules = Object.keys(setup.files ?? {}).some((p) => p.startsWith("/etc/sudoers"));
+  const admin = k.accounts.group("sudo")?.members.includes(user);
+  if (u.uid !== 0 && admin && !rules)
+    b.put(
+      "/etc/sudoers.d/90-cloud-init-users",
+      `# Created by cloud-init v. 24.1.3 on Tue, 03 Feb 2026 11:04:52 +0000\n\n# User rules for ${user}\n${user} ALL=(ALL) NOPASSWD:ALL\n`,
+      0o440,
+    );
   for (const [path, f] of Object.entries(setup.files ?? {})) addFile(k, b, path, f, when);
 
   // Processos declarados existem antes dos serviços, que podem adotar um deles.

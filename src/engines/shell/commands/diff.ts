@@ -1,5 +1,5 @@
 // diff e patch.
-import { type Cmd, type CommandFn, pad, q } from "../cmd";
+import { type Cmd, type CommandFn, q } from "../cmd";
 import { basename, type Inode, join } from "../fs";
 import type { Co } from "../kernel";
 import { strftime } from "../time";
@@ -244,15 +244,33 @@ export const diff: CommandFn = function* (c: Cmd): Co {
     const stamp = (n: Inode | undefined, p: string) =>
       strftime("%Y-%m-%d %H:%M:%S.%N %z", n?.mtime ?? (p === "" ? 0 : c.now), zoneOf(c));
     if (o.has("y")) {
+      // As mesmas contas do diff da GNU, que alinha as colunas com tabulação.
       const width = Number(o.get("W") ?? 130);
-      const half = Math.floor((width - 3) / 2);
-      const show = (x: string | undefined, s: string, y: string | undefined) =>
-        c.say(
-          `${pad((x ?? "").slice(0, half), half)} ${s} ${y ?? ""}`.replace(
-            /\s+$/,
-            s === " " && y === undefined ? "" : "",
-          ),
-        );
+      const tab = o.has("t") ? 1 : 8;
+      const raw = (width >> 1) + ((tab + 3) >> 1) + (width & (tab + 3) & 1);
+      const off = raw - (raw % tab);
+      const half = Math.max(0, Math.min(off - 3, width - off));
+      const second = half > 0 ? off : width;
+      const fill = (from: number, to: number) => {
+        let s = "";
+        let at = from;
+        for (let t = from + tab - (from % tab); tab > 1 && t <= to; t += tab) {
+          s += "\t";
+          at = t;
+        }
+        return s + " ".repeat(Math.max(0, to - at));
+      };
+      const show = (x: string | undefined, s: string, y: string | undefined) => {
+        let l = [...(x ?? "")].slice(0, half).join("");
+        let col = [...l].length;
+        if (s !== " ") {
+          const to = (half + second - 1) >> 1;
+          l += fill(col, to) + s;
+          col = Math.max(col, to) + 1;
+        }
+        if (y) l += fill(col, second) + [...y].slice(0, half).join("");
+        c.say(l);
+      };
       let i = 0;
       let j = 0;
       for (const [i0, i1, j0, j1] of [

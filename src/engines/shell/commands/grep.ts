@@ -1,4 +1,5 @@
 // grep: linhas, contexto, recursão, contagem e cores, com as mensagens do GNU grep.
+import { byteLen } from "../bytes";
 import { type Cmd, type CommandFn, cq } from "../cmd";
 import { basename, FsError, join } from "../fs";
 import { globMatch } from "../glob";
@@ -198,7 +199,9 @@ export const grep: CommandFn = function* (c: Cmd): Co {
   let found = false;
   let failed = false;
   const paths = o.rest.length > 0 ? o.rest : recursive ? ["."] : ["-"];
-  const named = !o.has("h") && (o.has("H") || paths.length > 1 || recursive);
+  const named =
+    !o.has("h") &&
+    (o.has("H") || paths.length > 1 || (recursive && c.fs.isDir(paths[0] as string)));
   const gs = o.has("nogs") ? null : (o.get("gs") ?? "--");
   let printed = false;
 
@@ -239,7 +242,7 @@ export const grep: CommandFn = function* (c: Cmd): Co {
       const s = raw.replace(o.has("z") ? /\0$/ : /\n$/, "");
       n++;
       const at = off;
-      off += raw.length;
+      off += o.has("b") ? byteLen(raw) : 0;
       const m = hits >= max ? null : find(s, 0);
       const hit = hits < max && (m !== null) !== invert;
       if (hit) {
@@ -260,7 +263,10 @@ export const grep: CommandFn = function* (c: Cmd): Co {
               continue;
             }
             const t = s.slice(p[0], p[1]);
-            c.say(prefix(n, at + p[0], ":") + (tint ? color(t, C.match) : t));
+            c.say(
+              prefix(n, at + (o.has("b") ? byteLen(s.slice(0, p[0])) : 0), ":") +
+                (tint ? color(t, C.match) : t),
+            );
           }
           continue;
         }
@@ -297,7 +303,7 @@ export const grep: CommandFn = function* (c: Cmd): Co {
         }
       }
     }
-    if (told) c.say(`${c.name}: ${label}: binary file matches`);
+    if (told) c.err(`${c.name}: ${label}: binary file matches\n`);
     if (o.has("c") && !o.has("l") && !o.has("L"))
       c.say(
         `${named ? (tint ? color(label, C.file) + color(":", C.sep) : `${label}:`) : ""}${hits}`,
@@ -337,6 +343,7 @@ export const grep: CommandFn = function* (c: Cmd): Co {
         }
         if (o.get("d") === "skip") return false;
         c.warn(`${path}: Is a directory`);
+        failed = true;
         return false;
       }
       if (

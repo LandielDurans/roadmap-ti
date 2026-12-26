@@ -221,7 +221,7 @@ export const awk: CommandFn = function* (c: Cmd): Co {
       c.err(
         "Usage: awk [POSIX or GNU style options] -f progfile [--] file ...\nUsage: awk [POSIX or GNU style options] [--] 'program' file ...\n",
       );
-      c.help();
+      c.err("Veja: man awk\n");
       return 1;
     }
     src = s;
@@ -1174,8 +1174,10 @@ export const awk: CommandFn = function* (c: Cmd): Co {
         return () => {
           const s = [...sv(0)];
           const st = Math.round(nv(1));
-          const end = n === 3 ? st + Math.round(nv(2)) : s.length + 1;
-          return s.slice(Math.max(0, st - 1), Math.max(0, Math.max(st, end) - 1)).join("");
+          const from = Math.max(0, st - 1);
+          return s
+            .slice(from, n === 3 ? from + Math.max(0, Math.round(nv(2))) : undefined)
+            .join("");
         };
       case "index":
         return () => {
@@ -1636,7 +1638,7 @@ export const awk: CommandFn = function* (c: Cmd): Co {
   for (const t of toks)
     if (t.t === "name" && t.call && !funcs.has(t.v)) {
       c.err(`${c.name}: ${named}:${lineOf(t.at)}: fatal: function \`${t.v}' not defined\n`);
-      return 1;
+      return 2;
     }
 
   // ---------- Execução ----------

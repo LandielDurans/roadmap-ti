@@ -1018,11 +1018,11 @@ export const BUILTINS: Record<string, Builtin> = {
   },
   *eval(sh, c): Co {
     sh.status = 0;
-    const depth = sh.sourced++;
+    const depth = sh.evals++;
     try {
       yield* sh.source(c.args.join(" "), { line: sh.line });
     } finally {
-      sh.sourced = depth;
+      sh.evals = depth;
     }
     return sh.status;
   },

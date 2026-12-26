@@ -2,7 +2,7 @@
 import { BUILTINS } from "./builtins";
 import { Cmd, searchPath } from "./cmd";
 import { calc, evalArith, one, pattern, words } from "./expand";
-import { FsError } from "./fs";
+import { FsError, type Inode } from "./fs";
 import { globMatch } from "./glob";
 import {
   BadFd,
@@ -91,7 +91,6 @@ const SHOPTS_ON = [
   "cmdhist",
   "complete_fullquote",
   "expand_aliases",
-  "extglob",
   "extquote",
   "force_fignore",
   "globasciiranges",
@@ -129,11 +128,13 @@ export class Shell {
   callStack: string[] = [];
   private loops = 0;
   sourced = 0;
+  /** `eval` em andamento: não encerra o script em erro de sintaxe, mas `return` não vale. */
+  evals = 0;
   sub = 0;
   hashed = new Set<string>();
   private inTrap = false;
-  private temps: string[] = [];
-  private later: { body: List; path: string }[] = [];
+  private temps: number[] = [];
+  private later: { body: List; node: Inode; depth: number }[] = [];
   private startedAt: number;
   private seed = 0;
   warnedExit = false;
@@ -339,7 +340,7 @@ export class Shell {
     if (e instanceof Jump) return this.status;
     if (e instanceof ShellError) {
       this.err(e.message);
-      return e.status;
+      return e.status === 127 && !this.flag("c") ? 1 : e.status;
     }
     if (e instanceof NotHere) return this.notHere(e);
     if (e instanceof SyntaxFail) {
@@ -353,21 +354,14 @@ export class Shell {
     this.errTo(this.proc, `[simulador] Isso existe no bash, mas não aqui. ${e.message}`);
     return 2;
   }
-  private syntax(e: SyntaxFail, src?: string) {
+  private syntax(e: SyntaxFail, src?: string, first = 1) {
     const at = this.interactive ? "bash: " : `${this.name}: line ${e.line}: `;
     for (const m of e.message.split("\n")) this.errTo(this.proc, at + m);
     if (!this.interactive && src !== undefined && e.message.includes("near unexpected"))
-      this.errTo(this.proc, `${at}\`${src.split("\n")[e.line - 1] ?? ""}'`);
+      this.errTo(this.proc, `${at}\`${src.split("\n")[e.line - first] ?? ""}'`);
   }
-  private cleanup() {
-    for (const t of this.temps) {
-      const f = this.proc.files.look(t, false);
-      if (f)
-        this.k.fs
-          .find(t, { cwd: "/", uid: 0, gid: 0, groups: [], umask: 0 }, false)
-          .dir.kids?.delete(t.slice(t.lastIndexOf("/") + 1));
-    }
-    this.temps = [];
+  private cleanup(from = 0) {
+    for (const fd of this.temps.splice(from)) this.k.close(this.proc, fd);
   }
 
   /** Lê e executa um texto, comando a comando: o que vem antes do erro de sintaxe já rodou. */
@@ -378,6 +372,7 @@ export class Shell {
       this.shopt("expand_aliases") && this.aliases.size > 0
         ? (n) => this.aliases.get(n)
         : undefined,
+      () => this.shopt("extglob"),
     );
     const outer = this.line;
     for (;;) {
@@ -393,23 +388,36 @@ export class Shell {
               ? `unexpected EOF while looking for matching \`${e.open}'`
               : "syntax error: unexpected end of file",
           );
-        } else if (e instanceof SyntaxFail) this.syntax(e, src);
+        } else if (e instanceof SyntaxFail) this.syntax(e, src, o.line);
         else throw e;
         this.status = 2;
-        if (!o.check && this.sourced === 0 && !this.inTrap) throw new ExitShell(2);
+        if (!o.check && this.sourced + this.evals === 0 && !this.inTrap) throw new ExitShell(2);
         return;
       }
       if (!list) break;
       if (this.flag("v")) this.errTo(this.proc, src.split("\n")[this.line - 1] ?? "");
-      if (!o.check && !this.flag("n")) yield* this.list(list);
+      if (o.check || this.flag("n")) continue;
+      const { cond, callDepth } = this;
+      try {
+        yield* this.list(list);
+      } catch (e) {
+        // Erro de expansão ou de atribuição descarta só o comando inteiro em que apareceu.
+        if (!(e instanceof ShellError) || e.fatal || e.status > 1) throw e;
+        this.err(e.message);
+        this.status = e.status;
+        this.cond = cond;
+        this.callDepth = callDepth;
+      }
     }
-    if (this.sourced > 0 || this.inTrap) this.line = outer;
+    if (this.sourced + this.evals > 0 || this.inTrap) this.line = outer;
   }
 
   *interact(): Co {
     this.interactive = true;
     this.pidOfMain = this.proc.pid;
     this.flags.add("H").add("m");
+    // No Ubuntu, quem liga o extglob do terminal é o bash-completion.
+    this.shopts.add("extglob");
     const { tty } = this.k;
     for (;;) {
       try {
@@ -740,6 +748,7 @@ export class Shell {
     s.pidOfMain = this.pidOfMain;
     s.dirs = this.dirs;
     s.sourced = this.sourced;
+    s.evals = this.evals;
     s.quiet = this.interactive || this.quiet;
     s.history = this.history;
     // Sinal ignorado continua ignorado no filho; armadilha com comando volta ao padrão.
@@ -952,32 +961,29 @@ export class Shell {
     this.k.reap(p.pid);
     if (this.interactive && p.sig === SIG.INT) throw new Interrupt();
   }
-  /** `<(…)` e `>(…)`: um arquivo temporário em /dev/fd. */
+  /** `<(…)` e `>(…)`: um descritor aberto, que o programa acha em /dev/fd. */
   *processSub(dir: "<" | ">", body: List): Co<string> {
-    const n = 63 - this.temps.length;
-    const path = `/dev/fd/${n}`;
     const text = dir === "<" ? yield* this.capture(body) : "";
-    const rootish = { cwd: "/", uid: 0, gid: 0, groups: [], umask: 0 };
-    const f = this.k.fs.find(path, rootish, false);
+    let fd = 63;
+    while (this.proc.fds.has(fd)) fd--;
     const node = this.k.fs.make("f", 0o600, this.proc.uid, this.proc.gid, text);
-    f.dir.kids?.set(String(n), node.ino);
-    this.temps.push(path);
-    if (dir === ">") this.later.push({ body, path });
-    return path;
+    this.k.put(this.proc, fd, { r: true, w: true, node, sub: true });
+    this.temps.push(fd);
+    if (dir === ">") this.later.push({ body, node, depth: this.temps.length });
+    return `/dev/fd/${fd}`;
   }
-  private *flushProcessSubs(): Co<void> {
-    const todo = this.later;
-    this.later = [];
+  private *flushProcessSubs(from: number): Co<void> {
+    const todo = this.later.filter((x) => x.depth > from);
+    this.later = this.later.filter((x) => x.depth <= from);
     const status = this.status;
-    for (const { body, path } of todo) {
+    for (const { body, node } of todo) {
       const s = this.fork();
-      const text = this.proc.files.look(path)?.data ?? "";
-      this.k.put(s.proc, 0, { r: true, w: false, text });
+      this.k.put(s.proc, 0, { r: true, w: false, text: node.data });
       s.proc.task = s.main(() => s.list(body));
       yield* this.waitChild(s.proc);
     }
     this.status = status;
-    this.cleanup();
+    this.cleanup(from);
   }
 
   private *errexit(): Co<void> {
@@ -990,10 +996,11 @@ export class Shell {
   /** `tail`: este processo já é o filho; um programa externo toma o lugar dele. */
   *command(node: Node, src = "", tail = false): Co<void> {
     this.line = node.line;
+    const temps = this.temps.length;
     yield { t: "run" };
     if (node.k === "simple") {
       yield* this.simple(node, src, tail);
-      if (this.temps.length > 0) yield* this.flushProcessSubs();
+      if (this.temps.length > temps) yield* this.flushProcessSubs(temps);
       if (!this.stopped) yield* this.errexit();
       this.stopped = false;
       return;
@@ -1020,7 +1027,7 @@ export class Shell {
     } finally {
       undo?.();
     }
-    if (this.temps.length > 0) yield* this.flushProcessSubs();
+    if (this.temps.length > temps) yield* this.flushProcessSubs(temps);
     if (node.k === "subshell" || node.k === "cond" || node.k === "arith") yield* this.errexit();
   }
 

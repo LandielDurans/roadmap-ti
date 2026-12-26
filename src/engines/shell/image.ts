@@ -223,9 +223,10 @@ const TEXT: Record<string, string> = {
   "/etc/issue": "Ubuntu 24.04.1 LTS \\n \\l\n\n",
   "/etc/issue.net": "Ubuntu 24.04.1 LTS\n",
   "/etc/profile":
-    "# /etc/profile: system-wide .profile file for the Bourne shell (sh(1))\n# and Bourne compatible shells (bash(1), ksh(1), ash(1), ...).\n\nif [ -d /etc/profile.d ]; then\n  for i in /etc/profile.d/*.sh; do\n    if [ -r $i ]; then\n      . $i\n    fi\n  done\n  unset i\nfi\n",
+    '# /etc/profile: system-wide .profile file for the Bourne shell (sh(1))\n# and Bourne compatible shells (bash(1), ksh(1), ash(1), ...).\n\nif [ -d /etc/profile.d ]; then\n  for i in /etc/profile.d/*.sh; do\n    if [ -r $i ]; then\n      . $i\n    fi\n  done\n  unset i\nfi\n\nif [ "$PS1" ] && [ -r /etc/bash.bashrc ]; then\n  . /etc/bash.bashrc\nfi\n',
   "/etc/profile.d/01-locale-fix.sh": "# Make sure the locale variables are set to valid values.\n",
-  "/etc/bash.bashrc": "# System-wide .bashrc file for interactive bash(1) shells.\n",
+  "/etc/bash.bashrc":
+    "# System-wide .bashrc file for interactive bash(1) shells.\n\n# If not running interactively, don't do anything\n[ -z \"$PS1\" ] && return\n\nshopt -s checkwinsize\nPS1='\\u@\\h:\\w\\$ '\n",
   "/etc/environment":
     'PATH="/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/usr/games:/usr/local/games:/snap/bin"\n',
   "/etc/shells":
@@ -322,6 +323,8 @@ const TEXT: Record<string, string> = {
     "# /etc/inputrc - global inputrc for libreadline\nset input-meta on\nset output-meta on\n",
   "/etc/nanorc":
     '## Sample initialization file for GNU nano.\ninclude "/usr/share/nano/*.nanorc"\n',
+  "/root/.bashrc": BASHRC,
+  "/root/.profile": PROFILE,
   "/etc/skel/.bashrc": BASHRC,
   "/etc/skel/.profile": PROFILE,
   "/etc/skel/.bash_logout": LOGOUT,

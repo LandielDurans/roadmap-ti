@@ -69,7 +69,7 @@ export interface Machine {
   history(): readonly string[];
 }
 
-const STEPS = 250_000;
+const STEPS = 120_000;
 
 /** Liga as peças a um núcleo: programas, systemd, cron, registro e /proc. */
 function connect(k: Kernel, b: Builder): Systemd {
@@ -202,12 +202,30 @@ export function createMachine(setup: ShellSetup): Machine {
       ruid: u.uid,
       gid: u.gid,
       groups: k.accounts.groupsOf(u),
+      umask: k.accounts.umaskOf(u),
       pgid: p.pid,
       tty: "pts/0",
       cwd: k.fs.inodes.size && b.files.isDir(u.home) ? u.home : "/",
       rss: 5100,
       vsz: 8700,
     });
+    const about = { pid: priv.pid, unit: "ssh.service" };
+    k.sys.log(
+      "sshd",
+      `Accepted publickey for ${u.name} from 192.168.56.1 port 50522 ssh2: ED25519 SHA256:3qXgW0bqk7cJd1TzJm9vY5sQ8nHfR2eLwPoAu6ZtKcE`,
+      about,
+    );
+    k.sys.log(
+      "sshd",
+      `pam_unix(sshd:session): session opened for user ${u.name}(uid=${u.uid}) by ${u.name}(uid=0)`,
+      about,
+    );
+    k.sys.log("systemd-logind", `New session 3 of user ${u.name}.`, {
+      pid: 713,
+      unit: "systemd-logind.service",
+    });
+    for (const l of k.sys.logins) l.out ??= k.now;
+    k.sys.logins.push({ user: u.name, tty: "pts/0", from: "192.168.56.1", at: k.now });
     tty.fg = p.pid;
     for (const fd of [0, 1, 2]) k.put(p, fd, { r: fd === 0, w: fd !== 0, dev: "tty" });
     main = p;
@@ -332,6 +350,18 @@ export function createMachine(setup: ShellSetup): Machine {
     tty.input = [];
   };
 
+  k.fs.now = NOW - 12 * 60_000;
+  for (const [from, to] of [
+    [29, 27.4],
+    [7.5, 5.2],
+  ] as const)
+    k.sys.logins.push({
+      user,
+      tty: "pts/0",
+      from: "192.168.56.1",
+      at: NOW - from * 3600_000,
+      out: NOW - to * 3600_000,
+    });
   login();
   k.fs.now = NOW;
   sd.reload();

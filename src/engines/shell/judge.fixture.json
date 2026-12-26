@@ -1,0 +1,2168 @@
+[
+  {
+    "name": "aspas e escapes",
+    "files": {},
+    "cases": [
+      {
+        "line": "echo ola mundo",
+        "out": "ola mundo\n",
+        "err": "",
+        "code": 0
+      },
+      {
+        "line": "echo   'dois  espaços'   \"três   espaços\"",
+        "out": "dois  espaços três   espaços\n",
+        "err": "",
+        "code": 0
+      },
+      {
+        "line": "echo \"aspas \\\"dentro\\\" e \\$cifrao\"",
+        "out": "aspas \"dentro\" e $cifrao\n",
+        "err": "",
+        "code": 0
+      },
+      {
+        "line": "echo 'sem $expansao nem \\n aqui'",
+        "out": "sem $expansao nem \\n aqui\n",
+        "err": "",
+        "code": 0
+      },
+      {
+        "line": "echo a\\ b\\\\c",
+        "out": "a b\\c\n",
+        "err": "",
+        "code": 0
+      },
+      {
+        "line": "echo $'tab\\tfim\\nnova linha'",
+        "out": "tab\tfim\nnova linha\n",
+        "err": "",
+        "code": 0
+      },
+      {
+        "line": "echo \"it's\" 'a\"b'",
+        "out": "it's a\"b\n",
+        "err": "",
+        "code": 0
+      },
+      {
+        "line": "printf '%s\\n' \"a b\" c 'd  e'",
+        "out": "a b\nc\nd  e\n",
+        "err": "",
+        "code": 0
+      },
+      {
+        "line": "echo -e 'a\\tb\\nc\\\\d'",
+        "out": "a\tb\nc\\d\n",
+        "err": "",
+        "code": 0
+      },
+      {
+        "line": "echo -n sem quebra; echo '|'",
+        "out": "sem quebra|\n",
+        "err": "",
+        "code": 0
+      },
+      {
+        "line": "echo -E 'a\\tb'",
+        "out": "a\\tb\n",
+        "err": "",
+        "code": 0
+      },
+      {
+        "line": "echo -- -n",
+        "out": "-- -n\n",
+        "err": "",
+        "code": 0
+      },
+      {
+        "line": "echo -x",
+        "out": "-x\n",
+        "err": "",
+        "code": 0
+      },
+      {
+        "line": "printf '[%5s][%-5s][%05d][%.2f][%x][%o][%c][%%]\\n' ab cd 42 3.14159 255 8 xyz",
+        "out": "[   ab][cd   ][00042][3.14][ff][10][x][%]\n",
+        "err": "",
+        "code": 0
+      },
+      {
+        "line": "printf '%s-%s\\n' a b c",
+        "out": "a-b\nc-\n",
+        "err": "",
+        "code": 0
+      },
+      {
+        "line": "printf '%d\\n' 0x1f 010 \"'A\"",
+        "out": "31\n8\n65\n",
+        "err": "",
+        "code": 0
+      },
+      {
+        "line": "printf '%d\\n' abc",
+        "out": "0\n",
+        "err": "bash: printf: abc: invalid number\n",
+        "code": 1
+      },
+      {
+        "line": "printf '%b' 'a\\tb\\n'",
+        "out": "a\tb\n",
+        "err": "",
+        "code": 0
+      },
+      {
+        "line": "printf '%q\\n' 'a b' \"it's\" ''",
+        "out": "a\\ b\nit\\'s\n''\n",
+        "err": "",
+        "code": 0
+      },
+      {
+        "line": "printf '%e %g %G\\n' 12345.678 0.00001234 1e10",
+        "out": "1.234568e+04 1.234e-05 1E+10\n",
+        "err": "",
+        "code": 0
+      },
+      {
+        "line": "printf '%5.1f|%-8s|%+d\\n' 2.25 ab 7",
+        "out": "  2.2|ab      |+7\n",
+        "err": "",
+        "code": 0
+      },
+      {
+        "line": "echo a#b # comentario",
+        "out": "a#b\n",
+        "err": "",
+        "code": 0
+      },
+      {
+        "line": "echo \"linha 1\nlinha 2\"",
+        "out": "linha 1\nlinha 2\n",
+        "err": "",
+        "code": 0
+      },
+      {
+        "line": "echo um \\\ndois",
+        "out": "um dois\n",
+        "err": "",
+        "code": 0
+      }
+    ]
+  },
+  {
+    "name": "variáveis e expansão",
+    "files": {},
+    "cases": [
+      {
+        "line": "nome=Ana; echo \"Oi, $nome!\"; echo \"${nome}zinha\"",
+        "out": "Oi, Ana!\nAnazinha\n",
+        "err": "",
+        "code": 0
+      },
+      {
+        "line": "echo \"[$vazia]\" \"[${vazia:-padrao}]\" \"[${vazia:=agora}]\" \"[$vazia]\"",
+        "out": "[] [padrao] [agora] [agora]\n",
+        "err": "",
+        "code": 0
+      },
+      {
+        "line": "echo \"${nome:+tem}\" \"${nada:+tem}\"",
+        "out": "tem \n",
+        "err": "",
+        "code": 0
+      },
+      {
+        "line": "echo \"${#nome}\" \"${nome:0:2}\" \"${nome: -1}\" \"${nome:1}\"",
+        "out": "3 An a na\n",
+        "err": "",
+        "code": 0
+      },
+      {
+        "line": "p=/var/log/nginx/access.log; echo \"${p##*/}\" \"${p%/*}\" \"${p%%.*}\" \"${p#*/}\"",
+        "out": "access.log /var/log/nginx /var/log/nginx/access var/log/nginx/access.log\n",
+        "err": "",
+        "code": 0
+      },
+      {
+        "line": "echo \"${p/log/LOG}\" \"${p//log/LOG}\" \"${p/#\\/var/RAIZ}\" \"${p/%log/txt}\"",
+        "out": "/var/LOG/nginx/access.log /var/LOG/nginx/access.LOG RAIZ/log/nginx/access.log /var/log/nginx/access.txt\n",
+        "err": "",
+        "code": 0
+      },
+      {
+        "line": "x=Texto; echo \"${x^^}\" \"${x,,}\" \"${x^}\" \"${x,}\"",
+        "out": "TEXTO texto Texto texto\n",
+        "err": "",
+        "code": 0
+      },
+      {
+        "line": "a=5 b=3; echo $((a+b)) $((a*b)) $((a/b)) $((a%b)) $((a**b)) $((a>b)) $((a<<2)) $((a&1|2))",
+        "out": "8 15 1 2 125 1 20 3\n",
+        "err": "",
+        "code": 0
+      },
+      {
+        "line": "i=1; echo $((i++)) $((++i)) $i; ((i+=10)); echo $i; ((i==0)); echo $?",
+        "out": "1 3 3\n13\n1\n",
+        "err": "",
+        "code": 0
+      },
+      {
+        "line": "echo $((0x1F)) $((010)) $((2#1011)) $((1 ? 7 : 9)) $((-7/2)) $((-7%3))",
+        "out": "31 8 11 7 -3 -1\n",
+        "err": "",
+        "code": 0
+      },
+      {
+        "line": "echo $((5/0)); echo \"saiu $?\"",
+        "out": "",
+        "err": "bash: 5/0: division by 0 (error token is \"0\")\n",
+        "code": 1
+      },
+      {
+        "line": "echo {a,b,c}{1,2} {1..5} {10..0..3} {a..e} {01..03} x{,y}z",
+        "out": "a1 a2 b1 b2 c1 c2 1 2 3 4 5 10 7 4 1 a b c d e 01 02 03 xz xyz\n",
+        "err": "",
+        "code": 0
+      },
+      {
+        "line": "v=\"a b  c\"; echo $v; echo \"$v\"; set -- $v; echo $# \"$2\"",
+        "out": "a b c\na b  c\n3 b\n",
+        "err": "",
+        "code": 0
+      },
+      {
+        "line": "set -- um \"dois três\" quatro; echo \"$#: $1 / $2 / $3\"; echo \"$*\"; for i in \"$@\"; do echo \"<$i>\"; done",
+        "out": "3: um / dois três / quatro\num dois três quatro\n<um>\n<dois três>\n<quatro>\n",
+        "err": "",
+        "code": 0
+      },
+      {
+        "line": "shift; echo $1 $#",
+        "out": "dois três 2\n",
+        "err": "",
+        "code": 0
+      },
+      {
+        "line": "IFS=:; echo \"$*\"; unset IFS",
+        "out": "dois três:quatro\n",
+        "err": "",
+        "code": 0
+      },
+      {
+        "line": "lista=(maca \"pera verde\" uva); echo \"${lista[0]}\" \"${lista[1]}\" \"${#lista[@]}\" \"${lista[-1]}\"",
+        "out": "maca pera verde 3 uva\n",
+        "err": "",
+        "code": 0
+      },
+      {
+        "line": "lista+=(kiwi); for f in \"${lista[@]}\"; do echo \"- $f\"; done; echo \"${!lista[@]}\"",
+        "out": "- maca\n- pera verde\n- uva\n- kiwi\n0 1 2 3\n",
+        "err": "",
+        "code": 0
+      },
+      {
+        "line": "unset \"lista[1]\"; echo \"${lista[@]}\" \"${#lista[@]}\"; echo \"${lista[@]:1:2}\"",
+        "out": "maca uva kiwi 3\nuva kiwi\n",
+        "err": "",
+        "code": 0
+      },
+      {
+        "line": "declare -A cap; cap[br]=Brasilia; cap[pt]=Lisboa; echo \"${cap[br]} ${cap[pt]} ${#cap[@]}\"",
+        "out": "Brasilia Lisboa 2\n",
+        "err": "",
+        "code": 0
+      },
+      {
+        "line": "declare -i n=5; n=n+2; echo $n; readonly R=1; R=2; echo \"ainda $R\"",
+        "out": "7\n",
+        "err": "bash: R: readonly variable\n",
+        "code": 1
+      },
+      {
+        "line": "echo \"$(echo dentro; echo de novo)\" `echo crase`",
+        "out": "dentro\nde novo crase\n",
+        "err": "",
+        "code": 0
+      },
+      {
+        "line": "echo $(printf \"a\\nb\\n\\n\") fim",
+        "out": "a b fim\n",
+        "err": "",
+        "code": 0
+      },
+      {
+        "line": "var=$(ls /nao/existe 2>&1); echo \"$? $var\"",
+        "out": "2 ls: cannot access '/nao/existe': No such file or directory\n",
+        "err": "",
+        "code": 0
+      },
+      {
+        "line": "echo \"$HOME\" ~ ~/x \"~\"",
+        "out": "/home/ana /home/ana /home/ana/x ~\n",
+        "err": "",
+        "code": 0
+      },
+      {
+        "line": "export Z=1; bash -c 'echo \"z=$Z a=$a\"'; Z=2 bash -c 'echo $Z'; echo $Z",
+        "out": "z=1 a=\n2\n1\n",
+        "err": "",
+        "code": 0
+      },
+      {
+        "line": "ref=nome; echo \"${!ref}\"; unset nome; echo \"[${nome-sem}]\"",
+        "out": "Ana\n[sem]\n",
+        "err": "",
+        "code": 0
+      },
+      {
+        "line": "(echo ${obrigatoria:?precisa existir}); echo \"codigo $?\"",
+        "out": "codigo 1\n",
+        "err": "bash: obrigatoria: precisa existir\n",
+        "code": 0
+      },
+      {
+        "line": "echo $? $((1+1)) $'\\x41'",
+        "out": "0 2 A\n",
+        "err": "",
+        "code": 0
+      },
+      {
+        "line": "read -r a b <<< \"um dois tres\"; echo \"$a|$b\"; IFS=, read -ra c <<< \"x,y,z\"; echo \"${c[2]}\"",
+        "out": "um|dois tres\nz\n",
+        "err": "",
+        "code": 0
+      },
+      {
+        "line": "printf -v saida '%03d' 7; echo $saida",
+        "out": "007\n",
+        "err": "",
+        "code": 0
+      },
+      {
+        "line": "a=\"1 2\"; b=$a; echo \"$b\"; a=; echo \"[$a]\"",
+        "out": "1 2\n[]\n",
+        "err": "",
+        "code": 0
+      }
+    ]
+  },
+  {
+    "name": "curingas",
+    "files": {
+      "a.txt": "a\n",
+      "b.txt": "b\n",
+      "c.log": "c\n",
+      "foto 1.jpg": "x\n",
+      ".oculto": "o\n"
+    },
+    "cases": [
+      {
+        "line": "echo *",
+        "out": "a.txt b.txt c.log foto 1.jpg\n",
+        "err": "",
+        "code": 0
+      },
+      {
+        "line": "echo *.txt",
+        "out": "a.txt b.txt\n",
+        "err": "",
+        "code": 0
+      },
+      {
+        "line": "echo ?.txt [ab].* [!a].txt",
+        "out": "a.txt b.txt a.txt b.txt b.txt\n",
+        "err": "",
+        "code": 0
+      },
+      {
+        "line": "echo *.nada",
+        "out": "*.nada\n",
+        "err": "",
+        "code": 0
+      },
+      {
+        "line": "echo '*.txt' \"*.txt\" \\*.txt",
+        "out": "*.txt *.txt *.txt\n",
+        "err": "",
+        "code": 0
+      },
+      {
+        "line": "echo .*",
+        "out": ".oculto\n",
+        "err": "",
+        "code": 0
+      },
+      {
+        "line": "mkdir -p sub/dir; touch sub/x.txt sub/dir/y.txt; echo */ */*.txt",
+        "out": "sub/ sub/x.txt\n",
+        "err": "",
+        "code": 0
+      },
+      {
+        "line": "shopt -s globstar; echo **/*.txt; shopt -u globstar",
+        "out": "a.txt b.txt sub/dir/y.txt sub/x.txt\n",
+        "err": "",
+        "code": 0
+      },
+      {
+        "line": "shopt -s nullglob; echo *.nada fim; shopt -u nullglob",
+        "out": "fim\n",
+        "err": "",
+        "code": 0
+      },
+      {
+        "line": "shopt -s extglob; echo !(*.txt|sub); echo @(a|b).txt; shopt -u extglob",
+        "out": "",
+        "err": "bash: syntax error near unexpected token `('\nbash: `shopt -s extglob; echo !(*.txt|sub); echo @(a|b).txt; shopt -u extglob'\n",
+        "code": 2
+      },
+      {
+        "line": "for f in *.txt; do echo \"${f%.txt}\"; done",
+        "out": "a\nb\n",
+        "err": "",
+        "code": 0
+      },
+      {
+        "line": "ls *.jpg",
+        "out": "foto 1.jpg\n",
+        "err": "",
+        "code": 0
+      },
+      {
+        "line": "shopt -s dotglob; echo *; shopt -u dotglob",
+        "out": ".oculto a.txt b.txt c.log foto 1.jpg sub\n",
+        "err": "",
+        "code": 0
+      },
+      {
+        "line": "echo [[:alpha:]].* [a-b]*",
+        "out": "a.txt b.txt c.log a.txt b.txt\n",
+        "err": "",
+        "code": 0
+      },
+      {
+        "line": "set -f; echo *; set +f",
+        "out": "*\n",
+        "err": "",
+        "code": 0
+      }
+    ]
+  },
+  {
+    "name": "redirecionamento e pipes",
+    "files": {},
+    "cases": [
+      {
+        "line": "echo um > f; echo dois >> f; cat f",
+        "out": "um\ndois\n",
+        "err": "",
+        "code": 0
+      },
+      {
+        "line": "cat < f",
+        "out": "um\ndois\n",
+        "err": "",
+        "code": 0
+      },
+      {
+        "line": "cat < naoexiste; echo $?",
+        "out": "1\n",
+        "err": "bash: naoexiste: No such file or directory\n",
+        "code": 0
+      },
+      {
+        "line": "ls naoexiste f; echo $?",
+        "out": "f\n2\n",
+        "err": "ls: cannot access 'naoexiste': No such file or directory\n",
+        "code": 0
+      },
+      {
+        "line": "ls naoexiste f 2> erro; cat erro",
+        "out": "f\nls: cannot access 'naoexiste': No such file or directory\n",
+        "err": "",
+        "code": 0
+      },
+      {
+        "line": "ls naoexiste f > tudo 2>&1; cat tudo",
+        "out": "ls: cannot access 'naoexiste': No such file or directory\nf\n",
+        "err": "",
+        "code": 0
+      },
+      {
+        "line": "ls naoexiste f &> tudo2; cat tudo2",
+        "out": "ls: cannot access 'naoexiste': No such file or directory\nf\n",
+        "err": "",
+        "code": 0
+      },
+      {
+        "line": "ls naoexiste f 2>&1 > so_saida | sed 's/^/E: /'; cat so_saida",
+        "out": "E: ls: cannot access 'naoexiste': No such file or directory\nf\n",
+        "err": "",
+        "code": 0
+      },
+      {
+        "line": "{ echo a; echo b >&2; } 2>/dev/null",
+        "out": "a\n",
+        "err": "",
+        "code": 0
+      },
+      {
+        "line": "echo erro >&2",
+        "out": "",
+        "err": "erro\n",
+        "code": 0
+      },
+      {
+        "line": "cat <<FIM\nvalor $((2+3))\n  recuo\nFIM",
+        "out": "valor 5\n  recuo\n",
+        "err": "",
+        "code": 0
+      },
+      {
+        "line": "cat <<'FIM'\nliteral $HOME `x`\nFIM",
+        "out": "literal $HOME `x`\n",
+        "err": "",
+        "code": 0
+      },
+      {
+        "line": "cat <<-FIM\n\ttab some\n\t\tdois\n\tFIM",
+        "out": "tab some\ndois\n",
+        "err": "",
+        "code": 0
+      },
+      {
+        "line": "cat <<< \"texto $((1+1))\"",
+        "out": "texto 2\n",
+        "err": "",
+        "code": 0
+      },
+      {
+        "line": "echo abc | tee copia | tr a-c A-C; cat copia",
+        "out": "ABC\nabc\n",
+        "err": "",
+        "code": 0
+      },
+      {
+        "line": "echo x | tee -a copia > /dev/null; wc -l copia",
+        "out": "2 copia\n",
+        "err": "",
+        "code": 0
+      },
+      {
+        "line": "seq 5 | head -3 | tail -1",
+        "out": "3\n",
+        "err": "",
+        "code": 0
+      },
+      {
+        "line": "false | true; echo $? ${PIPESTATUS[@]}; true | false; echo $?",
+        "out": "0 1 0\n1\n",
+        "err": "",
+        "code": 0
+      },
+      {
+        "line": "set -o pipefail; false | true; echo $?; set +o pipefail",
+        "out": "1\n",
+        "err": "",
+        "code": 0
+      },
+      {
+        "line": "echo oi > /nao/existe/x; echo $?",
+        "out": "1\n",
+        "err": "bash: /nao/existe/x: No such file or directory\n",
+        "code": 0
+      },
+      {
+        "line": "exec 3> tres; echo canal >&3; exec 3>&-; cat tres",
+        "out": "canal\n",
+        "err": "",
+        "code": 0
+      },
+      {
+        "line": "echo 1 >&9; echo $?",
+        "out": "1\n",
+        "err": "bash: 9: Bad file descriptor\n",
+        "code": 0
+      },
+      {
+        "line": "(echo sub; exit 3); echo $?",
+        "out": "sub\n3\n",
+        "err": "",
+        "code": 0
+      },
+      {
+        "line": "{ echo grupo; } | cat -n",
+        "out": "     1\tgrupo\n",
+        "err": "",
+        "code": 0
+      },
+      {
+        "line": "sort <(printf 'b\\na\\n') | paste -sd,",
+        "out": "a,b\n",
+        "err": "",
+        "code": 0
+      },
+      {
+        "line": "diff <(printf '1\\n2\\n') <(printf '1\\n3\\n')",
+        "out": "2c2\n< 2\n---\n> 3\n",
+        "err": "",
+        "code": 1
+      },
+      {
+        "line": "set -o noclobber; echo novo > f; set +o noclobber; cat f",
+        "out": "um\ndois\n",
+        "err": "bash: f: cannot overwrite existing file\n",
+        "code": 0
+      },
+      {
+        "line": "> vazio; wc -c vazio",
+        "out": "0 vazio\n",
+        "err": "",
+        "code": 0
+      }
+    ]
+  },
+  {
+    "name": "controle de fluxo",
+    "files": {},
+    "cases": [
+      {
+        "line": "if [ 3 -gt 2 ]; then echo maior; else echo menor; fi",
+        "out": "maior\n",
+        "err": "",
+        "code": 0
+      },
+      {
+        "line": "if false; then echo a; elif true; then echo b; fi",
+        "out": "b\n",
+        "err": "",
+        "code": 0
+      },
+      {
+        "line": "for i in 1 2 3; do [ $i = 2 ] && continue; echo $i; done",
+        "out": "1\n3\n",
+        "err": "",
+        "code": 0
+      },
+      {
+        "line": "for ((i=0;i<4;i++)); do printf '%d ' $i; done; echo",
+        "out": "0 1 2 3 \n",
+        "err": "",
+        "code": 0
+      },
+      {
+        "line": "n=0; while [ $n -lt 3 ]; do n=$((n+1)); done; echo $n",
+        "out": "3\n",
+        "err": "",
+        "code": 0
+      },
+      {
+        "line": "until [ $n -eq 0 ]; do ((n--)); done; echo $n",
+        "out": "0\n",
+        "err": "",
+        "code": 0
+      },
+      {
+        "line": "while read -r a b; do echo \"$b $a\"; done <<< $'1 um\\n2 dois'",
+        "out": "um 1\ndois 2\n",
+        "err": "",
+        "code": 0
+      },
+      {
+        "line": "case arquivo.tar.gz in *.zip) echo zip;; *.tar.*|*.tgz) echo tar;; *) echo ?;; esac",
+        "out": "tar\n",
+        "err": "",
+        "code": 0
+      },
+      {
+        "line": "case x in x) echo a;;& [a-z]) echo b;; *) echo c;; esac",
+        "out": "a\nb\n",
+        "err": "",
+        "code": 0
+      },
+      {
+        "line": "f() { echo \"f recebeu $1 de $#\"; return 4; }; f a b; echo $?",
+        "out": "f recebeu a de 2\n4\n",
+        "err": "",
+        "code": 0
+      },
+      {
+        "line": "g() { local v=dentro; v2=fora; echo $v; }; g; echo \"[$v] [$v2]\"",
+        "out": "dentro\n[] [fora]\n",
+        "err": "",
+        "code": 0
+      },
+      {
+        "line": "h() { [ $1 -le 1 ] && echo 1 || echo $(( $1 * $(h $(($1-1))) )); }; h 5",
+        "out": "120\n",
+        "err": "",
+        "code": 0
+      },
+      {
+        "line": "true && echo sim || echo nao; false && echo sim || echo nao",
+        "out": "sim\nnao\n",
+        "err": "",
+        "code": 0
+      },
+      {
+        "line": "! true; echo $?",
+        "out": "1\n",
+        "err": "",
+        "code": 0
+      },
+      {
+        "line": "for i in a b; do for j in 1 2; do [ $j = 2 ] && break 2; echo $i$j; done; done",
+        "out": "a1\n",
+        "err": "",
+        "code": 0
+      },
+      {
+        "line": "[ -z \"\" ] && echo vazio; [ -n x ] && echo cheio; [ a = b ]; echo $?",
+        "out": "vazio\ncheio\n1\n",
+        "err": "",
+        "code": 0
+      },
+      {
+        "line": "[[ abc == a* ]] && echo casa; [[ abc =~ ^a(b)c$ ]] && echo ${BASH_REMATCH[1]}; [[ 2 -lt 10 && b > a ]] && echo ok",
+        "out": "casa\nb\nok\n",
+        "err": "",
+        "code": 0
+      },
+      {
+        "line": "[ 1 -eq a ]; echo $?",
+        "out": "2\n",
+        "err": "bash: [: a: integer expression expected\n",
+        "code": 0
+      },
+      {
+        "line": "[ a b ]; echo $?",
+        "out": "2\n",
+        "err": "bash: [: a: unary operator expected\n",
+        "code": 0
+      },
+      {
+        "line": "test -e naoexiste; echo $?; test -d .; echo $?",
+        "out": "1\n0\n",
+        "err": "",
+        "code": 0
+      },
+      {
+        "line": "touch v; [ -f v ] && [ ! -s v ] && echo vazio; [ -r v ] && [ -w v ] && [ ! -x v ] && echo rw",
+        "out": "vazio\nrw\n",
+        "err": "",
+        "code": 0
+      },
+      {
+        "line": "comando_inexistente; echo $?",
+        "out": "127\n",
+        "err": "bash: comando_inexistente: command not found\n",
+        "code": 0
+      },
+      {
+        "line": "./naoexiste; echo $?",
+        "out": "127\n",
+        "err": "bash: ./naoexiste: No such file or directory\n",
+        "code": 0
+      },
+      {
+        "line": "echo 'echo rodei $0 $1' > s.sh; ./s.sh; echo $?; chmod +x s.sh; ./s.sh arg; bash s.sh outro",
+        "out": "126\nrodei ./s.sh arg\nrodei s.sh outro\n",
+        "err": "bash: ./s.sh: Permission denied\n",
+        "code": 0
+      },
+      {
+        "line": "if true; then\necho dentro; fi",
+        "out": "dentro\n",
+        "err": "",
+        "code": 0
+      },
+      {
+        "line": "printf '#!/bin/bash\\nset -e\\necho a\\nfalse\\necho b\\n' > e.sh; bash e.sh; echo $?",
+        "out": "a\n1\n",
+        "err": "",
+        "code": 0
+      },
+      {
+        "line": "printf '#!/bin/bash\\nset -u\\necho $naotem\\necho depois\\n' > u.sh; bash u.sh; echo $?",
+        "out": "1\n",
+        "err": "u.sh: line 3: naotem: unbound variable\n",
+        "code": 0
+      },
+      {
+        "line": "printf '#!/bin/bash\\nset -x\\na=1\\necho \"v $a\"\\n' > x.sh; bash x.sh",
+        "out": "v 1\n",
+        "err": "+ a=1\n+ echo 'v 1'\n",
+        "code": 0
+      },
+      {
+        "line": "printf 'echo um\\nif true; then\\necho dois\\n' > q.sh; bash q.sh; echo $?",
+        "out": "um\n2\n",
+        "err": "q.sh: line 4: syntax error: unexpected end of file\n",
+        "code": 0
+      },
+      {
+        "line": "bash -n q.sh; echo $?",
+        "out": "2\n",
+        "err": "q.sh: line 4: syntax error: unexpected end of file\n",
+        "code": 0
+      },
+      {
+        "line": "printf '#!/bin/bash\\ntrap \"echo tchau\" EXIT\\necho oi\\nexit 5\\n' > t.sh; bash t.sh; echo $?",
+        "out": "oi\ntchau\n5\n",
+        "err": "",
+        "code": 0
+      },
+      {
+        "line": "printf 'while getopts \"ab:\" o; do case $o in a) echo A;; b) echo B=$OPTARG;; *) echo erro;; esac; done; shift $((OPTIND-1)); echo resto $*\\n' > g.sh; bash g.sh -a -b 3 fim; bash g.sh -z",
+        "out": "A\nB=3\nresto fim\nerro\nresto\n",
+        "err": "g.sh: illegal option -- z\n",
+        "code": 0
+      },
+      {
+        "line": "type cd if g; type -t ls; command -v cd",
+        "out": "cd is a shell builtin\nif is a shell keyword\ng is a function\ng () \n{ \n    local v=dentro;\n    v2=fora;\n    echo $v\n}\nfile\ncd\n",
+        "err": "",
+        "code": 0
+      },
+      {
+        "line": "x=5; eval 'y=$((x*2))'; echo $y",
+        "out": "10\n",
+        "err": "",
+        "code": 0
+      },
+      {
+        "line": "select_nada=1; let 'z = 3 * 4'; echo $z",
+        "out": "12\n",
+        "err": "",
+        "code": 0
+      },
+      {
+        "line": "time_teste() { :; }; declare -f time_teste",
+        "out": "time_teste () \n{ \n    :\n}\n",
+        "err": "",
+        "code": 0
+      },
+      {
+        "line": "f() { echo a; if true; then echo b; fi; for x in 1; do echo $x; done; }; declare -f f",
+        "out": "f () \n{ \n    echo a;\n    if true; then\n        echo b;\n    fi;\n    for x in 1;\n    do\n        echo $x;\n    done\n}\n",
+        "err": "",
+        "code": 0
+      },
+      {
+        "line": "printf 'a=1\\nexport b=2\\n' > env.sh; source env.sh; echo $a $b; . ./env.sh naoha; echo $?",
+        "out": "1 2\n0\n",
+        "err": "",
+        "code": 0
+      },
+      {
+        "line": "kill -l 9; kill -l TERM",
+        "out": "KILL\n15\n",
+        "err": "",
+        "code": 0
+      },
+      {
+        "line": "echo ${BASH_VERSINFO[0]}; umask; umask -S",
+        "out": "5\n0022\nu=rwx,g=rx,o=rx\n",
+        "err": "",
+        "code": 0
+      },
+      {
+        "line": "alias oi='echo ola'; alias oi; unalias oi; alias oi",
+        "out": "alias oi='echo ola'\n",
+        "err": "bash: alias: oi: not found\n",
+        "code": 1
+      },
+      {
+        "line": "pushd /tmp > /dev/null; pwd; popd > /dev/null; basename \"$PWD\"",
+        "out": "/tmp\nt\n",
+        "err": "",
+        "code": 0
+      },
+      {
+        "line": "cd naoexiste; echo $?; cd /; pwd; cd - > /dev/null; basename \"$PWD\"",
+        "out": "1\n/\nt\n",
+        "err": "bash: cd: naoexiste: No such file or directory\n",
+        "code": 0
+      },
+      {
+        "line": "wait; jobs; echo $?",
+        "out": "0\n",
+        "err": "",
+        "code": 0
+      },
+      {
+        "line": "sleep 0 & wait $!; echo $?",
+        "out": "0\n",
+        "err": "",
+        "code": 0
+      },
+      {
+        "line": "(sleep 0.1; echo tarde) & wait; echo fim",
+        "out": "tarde\nfim\n",
+        "err": "",
+        "code": 0
+      },
+      {
+        "line": "timeout 0.2 sleep 5; echo $?",
+        "out": "124\n",
+        "err": "",
+        "code": 0
+      },
+      {
+        "line": "return; echo $?",
+        "out": "2\n",
+        "err": "bash: return: can only `return' from a function or sourced script\n",
+        "code": 0
+      },
+      {
+        "line": "export -p | grep ' b='",
+        "out": "declare -x b=\"2\"\n",
+        "err": "",
+        "code": 0
+      },
+      {
+        "line": "unset -f f; f; echo $?",
+        "out": "127\n",
+        "err": "bash: f: command not found\n",
+        "code": 0
+      },
+      {
+        "line": "mapfile -t linhas <<< $'x\\ny'; echo ${#linhas[@]} ${linhas[1]}",
+        "out": "2 y\n",
+        "err": "",
+        "code": 0
+      }
+    ]
+  },
+  {
+    "name": "arquivos",
+    "files": {},
+    "cases": [
+      {
+        "line": "mkdir a; mkdir a; echo $?",
+        "out": "1\n",
+        "err": "mkdir: cannot create directory ‘a’: File exists\n",
+        "code": 0
+      },
+      {
+        "line": "mkdir x/y/z; mkdir -p x/y/z; ls -R x",
+        "out": "x:\ny\n\nx/y:\nz\n\nx/y/z:\n",
+        "err": "mkdir: cannot create directory ‘x/y/z’: No such file or directory\n",
+        "code": 0
+      },
+      {
+        "line": "mkdir -v novo; rmdir novo; rmdir x; echo $?",
+        "out": "mkdir: created directory 'novo'\n1\n",
+        "err": "rmdir: failed to remove 'x': Directory not empty\n",
+        "code": 0
+      },
+      {
+        "line": "touch a/1 a/2; ls a; cp a/1 b; ls",
+        "out": "1\n2\na\nb\nx\n",
+        "err": "",
+        "code": 0
+      },
+      {
+        "line": "cp a c; echo $?; cp -r a c; ls c",
+        "out": "1\n1\n2\n",
+        "err": "cp: -r not specified; omitting directory 'a'\n",
+        "code": 0
+      },
+      {
+        "line": "cp naoexiste d; mv naoexiste d; echo $?",
+        "out": "1\n",
+        "err": "cp: cannot stat 'naoexiste': No such file or directory\nmv: cannot stat 'naoexiste': No such file or directory\n",
+        "code": 0
+      },
+      {
+        "line": "mv b bb; ls; mv bb a/; ls a",
+        "out": "a\nbb\nc\nx\n1\n2\nbb\n",
+        "err": "",
+        "code": 0
+      },
+      {
+        "line": "echo dado > d; ln d duro; ln -s d mole; cat duro mole; readlink mole; ls -l d | cut -d' ' -f2",
+        "out": "dado\ndado\nd\n2\n",
+        "err": "",
+        "code": 0
+      },
+      {
+        "line": "ln -s d mole; ln -s sumiu quebrado; cat quebrado; ls quebrado",
+        "out": "quebrado\n",
+        "err": "ln: failed to create symbolic link 'mole': File exists\ncat: quebrado: No such file or directory\n",
+        "code": 0
+      },
+      {
+        "line": "rm d; cat duro; cat mole; ls -F",
+        "out": "dado\na/\nc/\nduro\nmole@\nquebrado@\nx/\n",
+        "err": "cat: mole: No such file or directory\n",
+        "code": 0
+      },
+      {
+        "line": "rm a; echo $?; rm -d a; rm -r a; ls",
+        "out": "1\nc\nduro\nmole\nquebrado\nx\n",
+        "err": "rm: cannot remove 'a': Is a directory\nrm: cannot remove 'a': Directory not empty\n",
+        "code": 0
+      },
+      {
+        "line": "rm naoexiste; echo $?; rm -f naoexiste; echo $?",
+        "out": "1\n0\n",
+        "err": "rm: cannot remove 'naoexiste': No such file or directory\n",
+        "code": 0
+      },
+      {
+        "line": "touch 'com espaco' -- -traco; ls; rm ./-traco; rm -- 'com espaco'",
+        "out": "-traco\nc\ncom espaco\nduro\nmole\nquebrado\nx\n",
+        "err": "",
+        "code": 0
+      },
+      {
+        "line": "touch arq; ls -l arq | cut -c1-10; chmod 600 arq; stat -c '%a %A %s %n' arq",
+        "out": "-rw-r--r--\n600 -rw------- 0 arq\n",
+        "err": "",
+        "code": 0
+      },
+      {
+        "line": "chmod u+x,g=r,o-r arq; stat -c %a arq; chmod a+w arq; stat -c %a arq; chmod +x arq; stat -c %a arq",
+        "out": "740\n762\n773\n",
+        "err": "",
+        "code": 0
+      },
+      {
+        "line": "chmod 9 arq; chmod u+q arq; chmod 644; chmod 644 nada",
+        "out": "",
+        "err": "chmod: invalid mode: ‘9’\nTry 'chmod --help' for more information.\nchmod: invalid mode: ‘u+q’\nTry 'chmod --help' for more information.\nchmod: missing operand after ‘644’\nTry 'chmod --help' for more information.\nchmod: cannot access 'nada': No such file or directory\n",
+        "code": 1
+      },
+      {
+        "line": "chmod -v 640 arq; chmod -v 640 arq; chmod -c 600 arq",
+        "out": "mode of 'arq' changed from 0773 (rwxrwx-wx) to 0640 (rw-r-----)\nmode of 'arq' retained as 0640 (rw-r-----)\nmode of 'arq' changed from 0640 (rw-r-----) to 0600 (rw-------)\n",
+        "err": "",
+        "code": 0
+      },
+      {
+        "line": "umask 077; touch priv; mkdir dpriv; stat -c '%a %n' priv dpriv; umask 022",
+        "out": "600 priv\n700 dpriv\n",
+        "err": "",
+        "code": 0
+      },
+      {
+        "line": "mkdir s; chmod 1777 s; stat -c '%a %A' s; chmod 2755 s; stat -c %A s; chmod 4711 arq; stat -c %A arq; chmod u-x arq; stat -c %A arq",
+        "out": "1777 drwxrwxrwt\ndrwxr-sr-x\n-rws--x--x\n-rwS--x--x\n",
+        "err": "",
+        "code": 0
+      },
+      {
+        "line": "touch -d '2026-01-02 03:04:05' velho; stat -c '%y' velho; ls -l --time-style=long-iso velho | cut -d' ' -f6-",
+        "out": "2026-01-02 03:04:05.000000000 +0000\n2026-01-02 03:04 velho\n",
+        "err": "",
+        "code": 0
+      },
+      {
+        "line": "touch -r velho irmao; stat -c %Y irmao; touch -t 202512311200 fim; stat -c %y fim",
+        "out": "1767323045\n2025-12-31 12:00:00.000000000 +0000\n",
+        "err": "",
+        "code": 0
+      },
+      {
+        "line": "TZ=UTC ls -l --time-style=+%Y velho | cut -d' ' -f6-; date -r velho +%F",
+        "out": "2026 velho\n2026-01-02\n",
+        "err": "",
+        "code": 0
+      },
+      {
+        "line": "basename /a/b/c.txt .txt; basename -a x/y z/w; dirname /a/b/c x; dirname sozinho",
+        "out": "c\ny\nw\n/a/b\n.\n.\n",
+        "err": "",
+        "code": 0
+      },
+      {
+        "line": "realpath mole; realpath .. | tail -c 4; readlink -f x/../arq | sed 's/.*\\///'",
+        "out": "/home/ana/t/d\nana\narq\n",
+        "err": "",
+        "code": 0
+      },
+      {
+        "line": "echo 12345 > n; truncate -s 3 n; cat n; echo; truncate -s 5 n; wc -c < n; stat -c '%s %F' n",
+        "out": "123\n5\n5 regular file\n",
+        "err": "",
+        "code": 0
+      },
+      {
+        "line": "cp -p velho v2; stat -c %y v2; cp -v velho v3; mv -v v3 v4; rm -v v4",
+        "out": "2026-01-02 03:04:05.000000000 +0000\n'velho' -> 'v3'\nrenamed 'v3' -> 'v4'\nremoved 'v4'\n",
+        "err": "",
+        "code": 0
+      },
+      {
+        "line": "cp -n velho v2; cp -i velho v2 < /dev/null; echo $?",
+        "out": "1\n",
+        "err": "cp: overwrite 'v2'? ",
+        "code": 0
+      },
+      {
+        "line": "mv v2 x; mv -t x velho; ls x; mv x/velho x/v2 .; ls -d v*",
+        "out": "v2\nvelho\ny\nv2\nvelho\n",
+        "err": "",
+        "code": 0
+      },
+      {
+        "line": "ls -1a | head -3; ls -A | head -2; ls -d */; ls -p | head -4",
+        "out": ".\n..\narq\narq\nc\nc/\ndpriv/\ns/\nx/\narq\nc/\ndpriv/\nduro\n",
+        "err": "",
+        "code": 0
+      },
+      {
+        "line": "ls -l naoexiste; ls -y; echo $?",
+        "out": "2\n",
+        "err": "ls: cannot access 'naoexiste': No such file or directory\nls: invalid option -- 'y'\nTry 'ls --help' for more information.\n",
+        "code": 0
+      },
+      {
+        "line": "ls --foo; echo $?",
+        "out": "2\n",
+        "err": "ls: unrecognized option '--foo'\nTry 'ls --help' for more information.\n",
+        "code": 0
+      },
+      {
+        "line": "printf 'x%.0s' {1..2000} > k2; ls -s k2 | cut -d' ' -f1; du -b k2; du -h k2; ls -lh k2 | cut -d' ' -f5",
+        "out": "4\n2000\tk2\n4.0K\tk2\n2.0K\n",
+        "err": "",
+        "code": 0
+      },
+      {
+        "line": "echo a > z1; echo bb > z2; ls -S z1 z2; ls -r z1 z2; ls -lS z1 z2 | awk '{print $5,$9}'",
+        "out": "z2\nz1\nz2\nz1\n3 z2\n2 z1\n",
+        "err": "",
+        "code": 0
+      },
+      {
+        "line": "file k2 x arq n quebrado",
+        "out": "k2:       ASCII text, with very long lines (2000), with no line terminators\nx:        directory\narq:      setuid, empty\nn:        ASCII text, with no line terminators\nquebrado: broken symbolic link to sumiu\n",
+        "err": "",
+        "code": 0
+      },
+      {
+        "line": "printf '#!/bin/bash\\n' > r.sh; printf '{\"a\":1}' > r.json; file r.sh r.json",
+        "out": "r.sh:   Bourne-Again shell script, ASCII text executable\nr.json: JSON text data\n",
+        "err": "",
+        "code": 0
+      },
+      {
+        "line": "cmp z1 z2; cmp z1 z1; echo $?",
+        "out": "z1 z2 differ: byte 1, line 1\n0\n",
+        "err": "",
+        "code": 0
+      },
+      {
+        "line": "mktemp -d ./tmp.XXXX | wc -c; mktemp -u abc.XXXXXX | cut -c1-4",
+        "out": "11\nabc.\n",
+        "err": "",
+        "code": 0
+      },
+      {
+        "line": "install -m 750 z1 inst; stat -c '%a %s' inst; install -d -m 700 dd/ee; stat -c %a dd/ee",
+        "out": "750 2\n700\n",
+        "err": "",
+        "code": 0
+      },
+      {
+        "line": "dd if=/dev/zero of=zz bs=1024 count=3 2>/dev/null; wc -c zz; head -c 4 /dev/zero | od -An -tx1",
+        "out": "3072 zz\n 00 00 00 00\n",
+        "err": "",
+        "code": 0
+      },
+      {
+        "line": "split -l 1 -d <(printf '1\\n2\\n3\\n') p_; ls p_*; cat p_01",
+        "out": "p_00\np_01\np_02\n2\n",
+        "err": "",
+        "code": 0
+      },
+      {
+        "line": "test -L mole && echo link; [ duro -ef arq ]; echo $?; [ arq -nt velho ] && echo novo",
+        "out": "link\n1\nnovo\n",
+        "err": "",
+        "code": 0
+      },
+      {
+        "line": "rm -rf dd inst p_*; rm -ri x < /dev/null; ls -d x",
+        "out": "x\n",
+        "err": "rm: descend into directory 'x'? ",
+        "code": 0
+      },
+      {
+        "line": "rm; cp; mv; ln; touch; mkdir",
+        "out": "",
+        "err": "rm: missing operand\nTry 'rm --help' for more information.\ncp: missing file operand\nTry 'cp --help' for more information.\nmv: missing file operand\nTry 'mv --help' for more information.\nln: missing file operand\nTry 'ln --help' for more information.\ntouch: missing file operand\nTry 'touch --help' for more information.\nmkdir: missing operand\nTry 'mkdir --help' for more information.\n",
+        "code": 1
+      },
+      {
+        "line": "cp z1; mv z1; cp z1 z2 z3; mv z1 z2 z3",
+        "out": "",
+        "err": "cp: missing destination file operand after 'z1'\nTry 'cp --help' for more information.\nmv: missing destination file operand after 'z1'\nTry 'mv --help' for more information.\ncp: target 'z3': No such file or directory\nmv: target 'z3': No such file or directory\n",
+        "code": 1
+      },
+      {
+        "line": "tree 2>/dev/null | tail -1 | wc -l",
+        "out": "0\n",
+        "err": "",
+        "code": 0
+      },
+      {
+        "line": "stat naoexiste; stat -c %h x; cat x; cat . ; echo $?",
+        "out": "3\n1\n",
+        "err": "stat: cannot statx 'naoexiste': No such file or directory\ncat: x: Is a directory\ncat: .: Is a directory\n",
+        "code": 0
+      },
+      {
+        "line": "chgrp naotem arq; chown naotem arq",
+        "out": "",
+        "err": "chgrp: invalid group: ‘naotem’\nchown: invalid user: ‘naotem’\n",
+        "code": 1
+      },
+      {
+        "line": "ls -ld x | cut -c1-10; cd x/y; pwd | sed 's/.*x/x/'; cd ../..; cd z1",
+        "out": "drwxr-xr-x\nx/y\n",
+        "err": "bash: cd: z1: Not a directory\n",
+        "code": 1
+      },
+      {
+        "line": "rm -r x; echo $?; mkdir -m 700 mm; stat -c %a mm; rmdir -p mm",
+        "out": "0\n700\n",
+        "err": "",
+        "code": 0
+      },
+      {
+        "line": "rename_nada=1; mkdir o1 o2; touch o1/a o2/b; mv o1/* o2; ls o2; rmdir o1 o2",
+        "out": "a\nb\n",
+        "err": "rmdir: failed to remove 'o2': Directory not empty\n",
+        "code": 1
+      },
+      {
+        "line": "touch a1 a2 a3; rm a[12]; ls a?; ln -sf z2 mole; readlink mole; ln -sfn o2 mole; readlink mole",
+        "out": "a3\nz2\no2\n",
+        "err": "",
+        "code": 0
+      },
+      {
+        "line": "chmod 000 a3; cat a3; echo $?; chmod 644 a3; mkdir np; touch np/f; chmod 600 np; ls np; cat np/f; cd np; chmod 700 np",
+        "out": "1\nf\n",
+        "err": "cat: a3: Permission denied\ncat: np/f: Permission denied\nbash: cd: np: Permission denied\n",
+        "code": 0
+      },
+      {
+        "line": "chmod 500 np; touch np/g; rm np/f; echo $?; chmod 700 np",
+        "out": "1\n",
+        "err": "touch: cannot touch 'np/g': Permission denied\nrm: cannot remove 'np/f': Permission denied\n",
+        "code": 0
+      }
+    ]
+  },
+  {
+    "name": "texto",
+    "files": {
+      "log.txt": "2026-03-10T09:12:01 203.0.113.7 GET /index.html 200 512\n2026-03-10T09:12:04 198.51.100.23 POST /login 401 87\n2026-03-10T09:12:05 198.51.100.23 POST /login 401 87\n2026-03-10T09:12:09 203.0.113.7 GET /img/logo.png 200 20480\n2026-03-10T09:13:44 192.0.2.88 GET /admin 403 153\n2026-03-10T09:14:02 198.51.100.23 POST /login 200 1290\n2026-03-10T09:15:30 203.0.113.7 GET /api/pedidos 500 21\n",
+      "auth.log": "Mar 10 08:01:11 lab sshd[2211]: Failed password for root from 203.0.113.9 port 51122 ssh2\nMar 10 08:01:14 lab sshd[2211]: Failed password for root from 203.0.113.9 port 51122 ssh2\nMar 10 08:02:40 lab sshd[2219]: Accepted publickey for ana from 192.0.2.14 port 40022 ssh2\nMar 10 08:03:02 lab sshd[2230]: Failed password for invalid user admin from 198.51.100.4 port 33910 ssh2\nMar 10 08:03:09 lab sudo:      ana : TTY=pts/0 ; PWD=/home/ana ; USER=root ; COMMAND=/usr/bin/id\nMar 10 08:04:55 lab sshd[2241]: Failed password for ana from 203.0.113.9 port 51200 ssh2\n",
+      "h.csv": "nome,setor,horas\nana,infra,40\nbia,dados,32\ncaio,infra,20\nduda,web,40\neva,dados,8\n",
+      "frutas.txt": "uva\nbanana\nmaçã\nuva\nabacate\nBanana\nkiwi\nuva\n",
+      "nums.txt": "10\n9\n2\n33\n1\n-4\n2\n0.5\n",
+      "semfim.txt": "a\nb"
+    },
+    "cases": [
+      {
+        "line": "cat -n h.csv; cat -A semfim.txt; echo; cat -b semfim.txt; echo",
+        "out": "     1\tnome,setor,horas\n     2\tana,infra,40\n     3\tbia,dados,32\n     4\tcaio,infra,20\n     5\tduda,web,40\n     6\teva,dados,8\na$\nb\n     1\ta\n     2\tb\n",
+        "err": "",
+        "code": 0
+      },
+      {
+        "line": "printf 'a\\n\\n\\n\\nb\\n' | cat -s; printf 'x\\t\\x01é\\n' | cat -v; printf 'a\\tb\\n' | cat -T",
+        "out": "a\n\nb\nx\t^AM-CM-)\na^Ib\n",
+        "err": "",
+        "code": 0
+      },
+      {
+        "line": "tac h.csv | head -2; rev semfim.txt; echo",
+        "out": "eva,dados,8\nduda,web,40\na\nb\n",
+        "err": "",
+        "code": 0
+      },
+      {
+        "line": "head -n 2 log.txt; head -n -5 log.txt; head -c 10 log.txt; echo; tail -n 1 log.txt; tail -n +6 log.txt; tail -c 5 log.txt",
+        "out": "2026-03-10T09:12:01 203.0.113.7 GET /index.html 200 512\n2026-03-10T09:12:04 198.51.100.23 POST /login 401 87\n2026-03-10T09:12:01 203.0.113.7 GET /index.html 200 512\n2026-03-10T09:12:04 198.51.100.23 POST /login 401 87\n2026-03-10\n2026-03-10T09:15:30 203.0.113.7 GET /api/pedidos 500 21\n2026-03-10T09:14:02 198.51.100.23 POST /login 200 1290\n2026-03-10T09:15:30 203.0.113.7 GET /api/pedidos 500 21\n0 21\n",
+        "err": "",
+        "code": 0
+      },
+      {
+        "line": "head -2 h.csv nums.txt; tail -q -n1 h.csv nums.txt; head naoexiste; echo $?",
+        "out": "==> h.csv <==\nnome,setor,horas\nana,infra,40\n\n==> nums.txt <==\n10\n9\neva,dados,8\n0.5\n1\n",
+        "err": "head: cannot open 'naoexiste' for reading: No such file or directory\n",
+        "code": 0
+      },
+      {
+        "line": "wc log.txt; wc -l h.csv nums.txt; wc -w < log.txt; wc -c semfim.txt; wc -m frutas.txt; wc -L h.csv; printf '' | wc",
+        "out": "  7  42 383 log.txt\n  6 h.csv\n  8 nums.txt\n 14 total\n42\n3 semfim.txt\n44 frutas.txt\n16 h.csv\n      0       0       0\n",
+        "err": "",
+        "code": 0
+      },
+      {
+        "line": "sort frutas.txt; sort -u frutas.txt; sort -r frutas.txt | head -1; sort -f frutas.txt",
+        "out": "Banana\nabacate\nbanana\nkiwi\nmaçã\nuva\nuva\nuva\nBanana\nabacate\nbanana\nkiwi\nmaçã\nuva\nuva\nabacate\nBanana\nbanana\nkiwi\nmaçã\nuva\nuva\nuva\n",
+        "err": "",
+        "code": 0
+      },
+      {
+        "line": "sort nums.txt; sort -n nums.txt; sort -rn nums.txt; sort -g nums.txt | tail -1",
+        "out": "-4\n0.5\n1\n10\n2\n2\n33\n9\n-4\n0.5\n1\n2\n2\n9\n10\n33\n33\n10\n9\n2\n2\n1\n0.5\n-4\n33\n",
+        "err": "",
+        "code": 0
+      },
+      {
+        "line": "sort -t, -k2 h.csv; sort -t, -k3,3n -k1,1r h.csv; sort -t, -k2,2 -s h.csv",
+        "out": "bia,dados,32\neva,dados,8\ncaio,infra,20\nana,infra,40\nnome,setor,horas\nduda,web,40\nnome,setor,horas\neva,dados,8\ncaio,infra,20\nbia,dados,32\nduda,web,40\nana,infra,40\nbia,dados,32\neva,dados,8\nana,infra,40\ncaio,infra,20\nnome,setor,horas\nduda,web,40\n",
+        "err": "",
+        "code": 0
+      },
+      {
+        "line": "sort -c nums.txt; echo $?; sort -n -c nums.txt; printf '1K\\n2M\\n3\\n' | sort -h; printf 'v1.10\\nv1.9\\n' | sort -V",
+        "out": "1\n3\n1K\n2M\nv1.9\nv1.10\n",
+        "err": "sort: nums.txt:3: disorder: 2\nsort: nums.txt:2: disorder: 9\n",
+        "code": 0
+      },
+      {
+        "line": "sort frutas.txt | uniq; sort frutas.txt | uniq -c; sort frutas.txt | uniq -d; sort frutas.txt | uniq -u; uniq -c frutas.txt; sort -f frutas.txt | uniq -ic",
+        "out": "Banana\nabacate\nbanana\nkiwi\nmaçã\nuva\n      1 Banana\n      1 abacate\n      1 banana\n      1 kiwi\n      1 maçã\n      3 uva\nuva\nBanana\nabacate\nbanana\nkiwi\nmaçã\n      1 uva\n      1 banana\n      1 maçã\n      1 uva\n      1 abacate\n      1 Banana\n      1 kiwi\n      1 uva\n      1 abacate\n      2 Banana\n      1 kiwi\n      1 maçã\n      3 uva\n",
+        "err": "",
+        "code": 0
+      },
+      {
+        "line": "cut -d, -f1 h.csv; cut -d, -f2- h.csv | head -2; cut -c1-3 h.csv | head -2; cut -d, -f1,3 --output-delimiter=: h.csv | tail -1; cut -f1 h.csv | head -1; cut -d: -f1 -s h.csv",
+        "out": "nome\nana\nbia\ncaio\nduda\neva\nsetor,horas\ninfra,40\nnom\nana\neva:8\nnome,setor,horas\n",
+        "err": "",
+        "code": 0
+      },
+      {
+        "line": "cut h.csv; cut -d ab -f1 h.csv; cut -f 0 h.csv; cut -b 2-4 frutas.txt",
+        "out": "va\nana\naç\nva\nbac\nana\niwi\nva\n",
+        "err": "cut: you must specify a list of bytes, characters, or fields\nTry 'cut --help' for more information.\ncut: the delimiter must be a single character\nTry 'cut --help' for more information.\ncut: fields are numbered from 1\nTry 'cut --help' for more information.\n",
+        "code": 0
+      },
+      {
+        "line": "echo 'Olá Mundo' | tr a-z A-Z; echo aabbcc | tr -s a-c; echo a1b2 | tr -d 0-9; echo 'a b' | tr ' ' '\\n'; echo abc | tr -c a '-'; echo; echo hello | tr 'a-y' 'b-z'",
+        "out": "OLá MUNDO\nabc\nab\na\nb\na---\nifmmp\n",
+        "err": "",
+        "code": 0
+      },
+      {
+        "line": "echo teste | tr '[:lower:]' '[:upper:]'; echo 'x,y;z' | tr ',;' '  '; tr a; tr a b c",
+        "out": "TESTE\nx y z\n",
+        "err": "tr: missing operand after ‘a’\nTwo strings must be given when translating.\nTry 'tr --help' for more information.\ntr: extra operand ‘c’\nTry 'tr --help' for more information.\n",
+        "code": 1
+      },
+      {
+        "line": "paste h.csv nums.txt | head -2; paste -d: -s semfim.txt; paste -d, - - <<< $'1\\n2\\n3\\n4'",
+        "out": "nome,setor,horas\t10\nana,infra,40\t9\na:b\n1,2\n3,4\n",
+        "err": "",
+        "code": 0
+      },
+      {
+        "line": "printf 'a\\nb\\nc\\n' > s1; printf 'b\\nc\\nd\\n' > s2; comm s1 s2; comm -12 s1 s2; comm -23 s1 s2",
+        "out": "a\n\t\tb\n\t\tc\n\td\nb\nc\na\n",
+        "err": "",
+        "code": 0
+      },
+      {
+        "line": "printf '1 ana\\n2 bia\\n' > j1; printf '1 infra\\n3 web\\n' > j2; join j1 j2; join -a1 j1 j2; join -v2 j1 j2; join -t, -1 1 -2 1 <(echo a,b) <(echo a,c)",
+        "out": "1 ana infra\n1 ana infra\n2 bia\n3 web\na,b,c\n",
+        "err": "",
+        "code": 0
+      },
+      {
+        "line": "nl semfim.txt; nl -ba -w2 -s': ' s1; seq 3 | nl -v 10",
+        "out": "     1\ta\n     2\tb\n 1: a\n 2: b\n 3: c\n    10\t1\n    11\t2\n    12\t3\n",
+        "err": "",
+        "code": 0
+      },
+      {
+        "line": "echo 'um dois três quatro cinco' | fold -w 10; echo 'um dois três quatro cinco' | fold -s -w 10; echo 'um dois tres quatro cinco seis' | fmt -w 15",
+        "out": "um dois tr\nês quatro \ncinco\num dois \ntrês \nquatro \ncinco\num dois tres\nquatro cinco\nseis\n",
+        "err": "",
+        "code": 0
+      },
+      {
+        "line": "seq 3; seq 2 2 6; seq 5 -2 1; seq -s, 4; seq -w 8 10; seq 0.5 0.5 1.5; seq 3 1; seq x",
+        "out": "1\n2\n3\n2\n4\n6\n5\n3\n1\n1,2,3,4\n08\n09\n10\n0.5\n1.0\n1.5\n",
+        "err": "seq: invalid floating point argument: ‘x’\nTry 'seq --help' for more information.\n",
+        "code": 1
+      },
+      {
+        "line": "printf 'a:bb:c\\nddd:e:f\\n' | column -t -s:; printf 'x 1\\nyyy 22\\n' | column -t",
+        "out": "a    bb  c\nddd  e   f\nx    1\nyyy  22\n",
+        "err": "",
+        "code": 0
+      },
+      {
+        "line": "echo abc | od -c; echo abc | xxd; printf 'AB' | od -An -tx1; echo oi | hexdump -C",
+        "out": "0000000   a   b   c  \\n\n0000004\n00000000: 6162 630a                                abc.\n 41 42\n00000000  6f 69 0a                                          |oi.|\n00000003\n",
+        "err": "",
+        "code": 0
+      },
+      {
+        "line": "echo -n abc | md5sum; echo -n abc | sha1sum; echo -n abc | sha256sum | cut -c1-16; sha256sum s1 > soma; sha256sum -c soma; echo x >> s1; sha256sum -c soma; echo $?",
+        "out": "900150983cd24fb0d6963f7d28e17f72  -\na9993e364706816aba3e25717850c26c9cd0d89d  -\nba7816bf8f01cfea\ns1: OK\ns1: FAILED\n1\n",
+        "err": "sha256sum: WARNING: 1 computed checksum did NOT match\n",
+        "code": 0
+      },
+      {
+        "line": "echo -n 'Olá' | base64; echo T2zDoQ== | base64 -d; echo; echo '%%' | base64 -d; echo $?",
+        "out": "T2zDoQ==\nOlá\n1\n",
+        "err": "base64: invalid input\n",
+        "code": 0
+      },
+      {
+        "line": "printf 'a  b\\n' | expand -t4; printf '\\tx\\n' | expand; echo abc | tee /dev/null; yes ok | head -2",
+        "out": "a  b\n        x\nabc\nok\nok\n",
+        "err": "",
+        "code": 0
+      },
+      {
+        "line": "numfmt --to=iec 1536 1048576; numfmt --from=iec 2K; numfmt --to=si 1500",
+        "out": "1.5K\n1.0M\n2048\n1.5k\n",
+        "err": "",
+        "code": 0
+      },
+      {
+        "line": "echo 'a b c' | xargs -n1 echo item; seq 4 | xargs -n2; echo x y | xargs -I{} echo '[{}]'; printf 'a b\\0c\\0' | xargs -0 -n1 echo; echo | xargs echo vazio; echo | xargs -r echo vazio",
+        "out": "item a\nitem b\nitem c\n1 2\n3 4\n[x y]\na b\nc\nvazio\n",
+        "err": "",
+        "code": 0
+      },
+      {
+        "line": "seq 3 | xargs -t echo; echo 'a \"b c\"' | xargs -n1; echo nada | xargs ls; echo $?",
+        "out": "1 2 3\na\nb c\n123\n",
+        "err": "echo 1 2 3\nls: cannot access 'nada': No such file or directory\n",
+        "code": 0
+      },
+      {
+        "line": "expr 3 + 4; expr 7 / 2; expr 5 \\* 2; expr length abcd; expr abcdef : 'abc'; expr abc : '\\(b\\)'; expr substr abcdef 2 3; expr 1 = 2; echo $?; expr a + 1; expr 1 / 0",
+        "out": "7\n3\n10\n4\n3\n\nbcd\n0\n1\n",
+        "err": "expr: non-integer argument\nexpr: division by zero\n",
+        "code": 2
+      },
+      {
+        "line": "shuf -i 1-3 | sort; shuf -n 2 -e a b c | wc -l; factor 60 97; echo 3 1 2 | tr ' ' '\\n' | sort | paste -sd+",
+        "out": "1\n2\n3\n2\n60: 2 2 3 5\n97: 97\n1+2+3\n",
+        "err": "",
+        "code": 0
+      },
+      {
+        "line": "tail -n 2 semfim.txt | wc -l; printf 'a\\r\\nb\\r\\n' | tr -d '\\r' | cat -A",
+        "out": "1\na$\nb$\n",
+        "err": "",
+        "code": 0
+      }
+    ]
+  },
+  {
+    "name": "grep",
+    "files": {
+      "log.txt": "2026-03-10T09:12:01 203.0.113.7 GET /index.html 200 512\n2026-03-10T09:12:04 198.51.100.23 POST /login 401 87\n2026-03-10T09:12:05 198.51.100.23 POST /login 401 87\n2026-03-10T09:12:09 203.0.113.7 GET /img/logo.png 200 20480\n2026-03-10T09:13:44 192.0.2.88 GET /admin 403 153\n2026-03-10T09:14:02 198.51.100.23 POST /login 200 1290\n2026-03-10T09:15:30 203.0.113.7 GET /api/pedidos 500 21\n",
+      "auth.log": "Mar 10 08:01:11 lab sshd[2211]: Failed password for root from 203.0.113.9 port 51122 ssh2\nMar 10 08:01:14 lab sshd[2211]: Failed password for root from 203.0.113.9 port 51122 ssh2\nMar 10 08:02:40 lab sshd[2219]: Accepted publickey for ana from 192.0.2.14 port 40022 ssh2\nMar 10 08:03:02 lab sshd[2230]: Failed password for invalid user admin from 198.51.100.4 port 33910 ssh2\nMar 10 08:03:09 lab sudo:      ana : TTY=pts/0 ; PWD=/home/ana ; USER=root ; COMMAND=/usr/bin/id\nMar 10 08:04:55 lab sshd[2241]: Failed password for ana from 203.0.113.9 port 51200 ssh2\n",
+      "h.csv": "nome,setor,horas\nana,infra,40\nbia,dados,32\ncaio,infra,20\nduda,web,40\neva,dados,8\n",
+      "frutas.txt": "uva\nbanana\nmaçã\nuva\nabacate\nBanana\nkiwi\nuva\n",
+      "sub/x.conf": "Port 22\n#Port 2222\nPermitRootLogin no\n",
+      "sub/y.txt": "porta\nPort\n"
+    },
+    "cases": [
+      {
+        "line": "grep uva frutas.txt; echo $?; grep nada frutas.txt; echo $?",
+        "out": "uva\nuva\nuva\n0\n1\n",
+        "err": "",
+        "code": 0
+      },
+      {
+        "line": "grep -i banana frutas.txt; grep -v uva frutas.txt; grep -c uva frutas.txt; grep -n uva frutas.txt",
+        "out": "banana\nBanana\nbanana\nmaçã\nabacate\nBanana\nkiwi\n3\n1:uva\n4:uva\n8:uva\n",
+        "err": "",
+        "code": 0
+      },
+      {
+        "line": "grep -w an frutas.txt; grep -x kiwi frutas.txt; grep -o 'an' frutas.txt; grep -m1 uva frutas.txt",
+        "out": "kiwi\nan\nan\nan\nan\nuva\n",
+        "err": "",
+        "code": 0
+      },
+      {
+        "line": "grep '^b' frutas.txt; grep 'a$' frutas.txt; grep 'b.n' frutas.txt; grep '[Bk]' frutas.txt; grep '^$' frutas.txt",
+        "out": "banana\nuva\nbanana\nuva\nBanana\nuva\nbanana\nBanana\nkiwi\n",
+        "err": "",
+        "code": 1
+      },
+      {
+        "line": "grep -E '^(uva|kiwi)$' frutas.txt; grep -E 'an{1}a' frutas.txt; grep -E '[0-9]{3} [0-9]+$' log.txt | head -2; grep -P '\\d{4}$' log.txt",
+        "out": "uva\nuva\nkiwi\nuva\nbanana\nBanana\n2026-03-10T09:12:01 203.0.113.7 GET /index.html 200 512\n2026-03-10T09:12:04 198.51.100.23 POST /login 401 87\n2026-03-10T09:12:09 203.0.113.7 GET /img/logo.png 200 20480\n2026-03-10T09:14:02 198.51.100.23 POST /login 200 1290\n",
+        "err": "",
+        "code": 0
+      },
+      {
+        "line": "grep 'uva\\|kiwi' frutas.txt; grep 'a\\{1,\\}n' frutas.txt; grep -E '(a)\\1' <<< baab; grep '\\bkiwi\\b' frutas.txt; grep '\\<Ban' frutas.txt",
+        "out": "uva\nuva\nkiwi\nuva\nbanana\nBanana\nbaab\nkiwi\nBanana\n",
+        "err": "",
+        "code": 0
+      },
+      {
+        "line": "grep -F '.' log.txt | wc -l; grep -c '\\.' h.csv; grep -F -e uva -e kiwi frutas.txt; grep -f <(echo kiwi) frutas.txt",
+        "out": "7\n0\nuva\nuva\nkiwi\nuva\nkiwi\n",
+        "err": "",
+        "code": 0
+      },
+      {
+        "line": "grep -r Port sub | sort; grep -rl Port sub | sort; grep -rn Port sub/x.conf; grep -rh Port sub | sort; grep -L Port sub/*; grep -r --include='*.conf' Port . | sort",
+        "out": "sub/x.conf:#Port 2222\nsub/x.conf:Port 22\nsub/y.txt:Port\nsub/x.conf\nsub/y.txt\n1:Port 22\n2:#Port 2222\n#Port 2222\nPort\nPort 22\n./sub/x.conf:#Port 2222\n./sub/x.conf:Port 22\n",
+        "err": "",
+        "code": 0
+      },
+      {
+        "line": "grep Port sub/x.conf sub/y.txt; grep -h Port sub/x.conf sub/y.txt; grep -H Port sub/x.conf; grep -c Port sub/*",
+        "out": "sub/x.conf:Port 22\nsub/x.conf:#Port 2222\nsub/y.txt:Port\nPort 22\n#Port 2222\nPort\nsub/x.conf:Port 22\nsub/x.conf:#Port 2222\nsub/x.conf:2\nsub/y.txt:1\n",
+        "err": "",
+        "code": 0
+      },
+      {
+        "line": "grep -A1 POST log.txt | head -4; grep -B1 admin log.txt; grep -C1 500 log.txt; grep -A1 'GET /i' log.txt",
+        "out": "2026-03-10T09:12:04 198.51.100.23 POST /login 401 87\n2026-03-10T09:12:05 198.51.100.23 POST /login 401 87\n2026-03-10T09:12:09 203.0.113.7 GET /img/logo.png 200 20480\n--\n2026-03-10T09:12:09 203.0.113.7 GET /img/logo.png 200 20480\n2026-03-10T09:13:44 192.0.2.88 GET /admin 403 153\n2026-03-10T09:14:02 198.51.100.23 POST /login 200 1290\n2026-03-10T09:15:30 203.0.113.7 GET /api/pedidos 500 21\n2026-03-10T09:12:01 203.0.113.7 GET /index.html 200 512\n2026-03-10T09:12:04 198.51.100.23 POST /login 401 87\n--\n2026-03-10T09:12:09 203.0.113.7 GET /img/logo.png 200 20480\n2026-03-10T09:13:44 192.0.2.88 GET /admin 403 153\n",
+        "err": "",
+        "code": 0
+      },
+      {
+        "line": "grep Port sub; echo $?; grep Port naoexiste; echo $?; grep -s Port naoexiste; echo $?; grep -q uva frutas.txt; echo $?",
+        "out": "2\n2\n2\n0\n",
+        "err": "grep: sub: Is a directory\ngrep: naoexiste: No such file or directory\n",
+        "code": 0
+      },
+      {
+        "line": "grep; grep -y; echo $?",
+        "out": "2\n",
+        "err": "Usage: grep [OPTION]... PATTERNS [FILE]...\nTry 'grep --help' for more information.\nUsage: grep [OPTION]... PATTERNS [FILE]...\nTry 'grep --help' for more information.\n",
+        "code": 0
+      },
+      {
+        "line": "grep -E '(' h.csv; grep '\\(' h.csv; grep '[a' h.csv; echo $?",
+        "out": "2\n",
+        "err": "grep: Unmatched ( or \\(\ngrep: Unmatched ( or \\(\ngrep: Unmatched [, [^, [:, [., or [=\n",
+        "code": 0
+      },
+      {
+        "line": "grep 'Failed password' auth.log | awk '{print $(NF-3)}' | sort | uniq -c | sort -rn",
+        "out": "      3 203.0.113.9\n      1 198.51.100.4\n",
+        "err": "",
+        "code": 0
+      },
+      {
+        "line": "grep -oE '([0-9]{1,3}\\.){3}[0-9]{1,3}' log.txt | sort | uniq -c | sort -rn | head -2",
+        "out": "      3 203.0.113.7\n      3 198.51.100.23\n",
+        "err": "",
+        "code": 0
+      },
+      {
+        "line": "grep -oP 'from \\K\\S+' auth.log | sort -u; grep -Po '(?<=user )\\w+' auth.log",
+        "out": "192.0.2.14\n198.51.100.4\n203.0.113.9\nadmin\n",
+        "err": "",
+        "code": 0
+      },
+      {
+        "line": "ps_falso='root 1\nana 2'; echo \"$ps_falso\" | grep -v root; grep -vE '^(#|$)' sub/x.conf",
+        "out": "ana 2\nPort 22\nPermitRootLogin no\n",
+        "err": "",
+        "code": 0
+      },
+      {
+        "line": "grep --color=always uva frutas.txt | head -1 | od -c | head -3",
+        "out": "0000000 033   [   0   1   ;   3   1   m 033   [   K   u   v   a 033   [\n0000020   m 033   [   K  \\n\n0000025\n",
+        "err": "",
+        "code": 0
+      },
+      {
+        "line": "printf 'bin\\0ario uva\\n' > b.bin; grep uva b.bin; grep -a uva b.bin | wc -l",
+        "out": "1\n",
+        "err": "grep: b.bin: binary file matches\n",
+        "code": 0
+      },
+      {
+        "line": "grep 'a*' <<< xyz; grep -o 'x*' <<< xxyxx; grep -E 'a|' <<< q; grep -e '-x' <<< a-x; grep -nb kiwi frutas.txt",
+        "out": "xyz\nxx\nxx\nq\na-x\n7:37:kiwi\n",
+        "err": "",
+        "code": 0
+      },
+      {
+        "line": "grep -E '[[:digit:]]+' h.csv | head -1; grep '[[:upper:]]' frutas.txt; grep -i maçã frutas.txt; egrep -c uva frutas.txt 2>/dev/null",
+        "out": "ana,infra,40\nBanana\nmaçã\n3\n",
+        "err": "",
+        "code": 0
+      }
+    ]
+  },
+  {
+    "name": "sed",
+    "files": {
+      "h.csv": "nome,setor,horas\nana,infra,40\nbia,dados,32\ncaio,infra,20\nduda,web,40\neva,dados,8\n",
+      "c.conf": "# comentario\nPort 22\n\nPermitRootLogin yes\nUsePAM yes\n"
+    },
+    "cases": [
+      {
+        "line": "sed 's/infra/INFRA/' h.csv; sed 's/a/A/g' h.csv | head -2; sed 's/a/A/2' h.csv | head -2; sed 's/ANA/x/I' h.csv | sed -n 2p",
+        "out": "nome,setor,horas\nana,INFRA,40\nbia,dados,32\ncaio,INFRA,20\nduda,web,40\neva,dados,8\nnome,setor,horAs\nAnA,infrA,40\nnome,setor,horas\nanA,infra,40\nx,infra,40\n",
+        "err": "",
+        "code": 0
+      },
+      {
+        "line": "sed -n '2,3p' h.csv; sed -n '$p' h.csv; sed '1d' h.csv; sed '/infra/d' h.csv; sed -n '/bia/,/duda/p' h.csv",
+        "out": "ana,infra,40\nbia,dados,32\neva,dados,8\nana,infra,40\nbia,dados,32\ncaio,infra,20\nduda,web,40\neva,dados,8\nnome,setor,horas\nbia,dados,32\nduda,web,40\neva,dados,8\nbia,dados,32\ncaio,infra,20\nduda,web,40\n",
+        "err": "",
+        "code": 0
+      },
+      {
+        "line": "sed 's#/a/b#/c#' <<< /a/b/d; sed 's/\\(.*\\),\\(.*\\)/\\2-\\1/' <<< a,b; sed -E 's/(\\w+),(\\w+)/\\2 \\1/' h.csv | head -2; sed 's/[^,]*/[&]/' h.csv | tail -1",
+        "out": "/c/d\nb-a\nsetor nome,horas\ninfra ana,40\n[eva],dados,8\n",
+        "err": "",
+        "code": 0
+      },
+      {
+        "line": "sed -i 's/^Port .*/Port 2222/' c.conf; cat c.conf; sed -i.bak 's/yes/no/' c.conf; diff c.conf.bak c.conf; ls",
+        "out": "# comentario\nPort 2222\n\nPermitRootLogin yes\nUsePAM yes\n4,5c4,5\n< PermitRootLogin yes\n< UsePAM yes\n---\n> PermitRootLogin no\n> UsePAM no\nc.conf\nc.conf.bak\nh.csv\n",
+        "err": "",
+        "code": 0
+      },
+      {
+        "line": "sed '/^#/d;/^$/d' c.conf; sed -e 1d -e 's/no/NO/' c.conf; sed '/^\\s*$/d' c.conf | wc -l",
+        "out": "Port 2222\nPermitRootLogin no\nUsePAM no\nPort 2222\n\nPermitRootLogin NO\nUsePAM NO\n4\n",
+        "err": "",
+        "code": 0
+      },
+      {
+        "line": "sed '2i\\antes' h.csv | head -3; sed '2a depois' h.csv | head -3; sed '2c trocada' h.csv | head -3; sed '$a fim' h.csv | tail -1",
+        "out": "nome,setor,horas\nantes\nana,infra,40\nnome,setor,horas\nana,infra,40\ndepois\nnome,setor,horas\ntrocada\nbia,dados,32\nfim\n",
+        "err": "",
+        "code": 0
+      },
+      {
+        "line": "sed -n '/infra/=' h.csv; sed = h.csv | head -2; sed 'y/abc/xyz/' h.csv | head -2; sed 3q h.csv; sed -n '1~2p' h.csv; sed '0~2d' h.csv",
+        "out": "2\n4\n1\nnome,setor,horas\nnome,setor,horxs\nxnx,infrx,40\nnome,setor,horas\nana,infra,40\nbia,dados,32\nnome,setor,horas\nbia,dados,32\nduda,web,40\nnome,setor,horas\nbia,dados,32\nduda,web,40\n",
+        "err": "",
+        "code": 0
+      },
+      {
+        "line": "sed 'N;s/\\n/ /' h.csv; sed -n 'H;${x;s/\\n/;/g;p}' h.csv; sed '1!G;h;$!d' h.csv; sed ':a;N;$!ba;s/\\n/|/g' h.csv",
+        "out": "nome,setor,horas ana,infra,40\nbia,dados,32 caio,infra,20\nduda,web,40 eva,dados,8\n;nome,setor,horas;ana,infra,40;bia,dados,32;caio,infra,20;duda,web,40;eva,dados,8\neva,dados,8\nduda,web,40\ncaio,infra,20\nbia,dados,32\nana,infra,40\nnome,setor,horas\nnome,setor,horas|ana,infra,40|bia,dados,32|caio,infra,20|duda,web,40|eva,dados,8\n",
+        "err": "",
+        "code": 0
+      },
+      {
+        "line": "sed 's/ana/&-&/;t;s/$/ x/' h.csv | head -3; sed -n 's/infra/X/p' h.csv; sed 's/,/\\n/' h.csv | head -2; sed 's/\\t/T/' <<< $'a\\tb'",
+        "out": "nome,setor,horas x\nana-ana,infra,40\nbia,dados,32 x\nana,X,40\ncaio,X,20\nnome\nsetor,horas\naTb\n",
+        "err": "",
+        "code": 0
+      },
+      {
+        "line": "sed -E 's/\\b(.)/\\U\\1/g' <<< 'ana maria'; sed 's/.*/\\L&/' <<< ABC; sed -E 's/^(.)(.*)$/\\u\\1\\2/' <<< joao",
+        "out": "Ana Maria\nabc\nJoao\n",
+        "err": "",
+        "code": 0
+      },
+      {
+        "line": "sed 's/a/b' h.csv; sed 'k' h.csv; sed -n '/x' h.csv; echo $?; sed 's/a/b/' naoexiste; echo $?",
+        "out": "1\n2\n",
+        "err": "sed: -e expression #1, char 5: unterminated 's' command\nsed: -e expression #1, char 1: unknown command: 'k'\nsed: -e expression #1, char 2: unterminated address regex\nsed: can't read naoexiste: No such file or directory\n",
+        "code": 0
+      },
+      {
+        "line": "sed '2!d' h.csv; sed '/bia/!s/^/> /' h.csv | head -3; sed '2,4{/caio/d}' h.csv; sed '/ana/,+1d' h.csv; sed 'l;d' <<< $'a\\tb'",
+        "out": "ana,infra,40\n> nome,setor,horas\n> ana,infra,40\nbia,dados,32\nnome,setor,horas\nana,infra,40\nbia,dados,32\nduda,web,40\neva,dados,8\nnome,setor,horas\ncaio,infra,20\nduda,web,40\neva,dados,8\na\\tb$\n",
+        "err": "",
+        "code": 0
+      },
+      {
+        "line": "sed 's/x*/-/g' <<< abc; sed 's/b*/X/2' <<< abc; echo aaa | sed 's/a/b/2g'; sed -s -n '$=' h.csv c.conf; sed 'r c.conf' <<< topo | head -2; sed 's/a/\\//' <<< a",
+        "out": "-a-b-c-\naXc\nabb\n6\n5\ntopo\n# comentario\n/\n",
+        "err": "",
+        "code": 0
+      },
+      {
+        "line": "sed '/Port/s/2222/22/w saiu' c.conf > /dev/null; cat saiu; sed -z 's/\\n/,/g' h.csv; echo; sed '$!N;P;D' h.csv | wc -l; sed --expression='s/a/b/' <<< a; sed 5q <<< a; sed Q <<< a",
+        "out": "Port 22\nnome,setor,horas,ana,infra,40,bia,dados,32,caio,infra,20,duda,web,40,eva,dados,8,\n6\nb\na\n",
+        "err": "",
+        "code": 0
+      }
+    ]
+  },
+  {
+    "name": "awk",
+    "files": {
+      "log.txt": "2026-03-10T09:12:01 203.0.113.7 GET /index.html 200 512\n2026-03-10T09:12:04 198.51.100.23 POST /login 401 87\n2026-03-10T09:12:05 198.51.100.23 POST /login 401 87\n2026-03-10T09:12:09 203.0.113.7 GET /img/logo.png 200 20480\n2026-03-10T09:13:44 192.0.2.88 GET /admin 403 153\n2026-03-10T09:14:02 198.51.100.23 POST /login 200 1290\n2026-03-10T09:15:30 203.0.113.7 GET /api/pedidos 500 21\n",
+      "h.csv": "nome,setor,horas\nana,infra,40\nbia,dados,32\ncaio,infra,20\nduda,web,40\neva,dados,8\n",
+      "passwd": "root:x:0:0:root:/root:/bin/bash\nana:x:1000:1000:Ana:/home/ana:/bin/bash\nwww:x:33:33::/var/www:/usr/sbin/nologin\n"
+    },
+    "cases": [
+      {
+        "line": "awk '{print $1}' log.txt; awk '{print $NF, NF, NR}' log.txt | head -2; awk 'END{print NR}' log.txt",
+        "out": "2026-03-10T09:12:01\n2026-03-10T09:12:04\n2026-03-10T09:12:05\n2026-03-10T09:12:09\n2026-03-10T09:13:44\n2026-03-10T09:14:02\n2026-03-10T09:15:30\n512 6 1\n87 6 2\n7\n",
+        "err": "",
+        "code": 0
+      },
+      {
+        "line": "awk -F: '{print $1, $7}' passwd; awk -F: '$3 >= 1000 {print $1}' passwd; awk -F: -v OFS=- '{print $1,$3}' passwd; awk -F: '{$2=\"\"; print}' passwd",
+        "out": "root /bin/bash\nana /bin/bash\nwww /usr/sbin/nologin\nana\nroot-0\nana-1000\nwww-33\nroot  0 0 root /root /bin/bash\nana  1000 1000 Ana /home/ana /bin/bash\nwww  33 33  /var/www /usr/sbin/nologin\n",
+        "err": "",
+        "code": 0
+      },
+      {
+        "line": "awk -F, 'NR>1{s[$2]+=$3} END{for(k in s) print k, s[k]}' h.csv | sort; awk -F, 'NR>1{t+=$3; n++} END{print t/n}' h.csv",
+        "out": "dados 40\ninfra 60\nweb 40\n28\n",
+        "err": "",
+        "code": 0
+      },
+      {
+        "line": "awk '$5==401{c[$2]++} END{for(i in c) print i, c[i]}' log.txt; awk '/POST/ && $5!=200' log.txt; awk '!/GET/' log.txt | wc -l; awk '$4 ~ /img/' log.txt",
+        "out": "198.51.100.23 2\n2026-03-10T09:12:04 198.51.100.23 POST /login 401 87\n2026-03-10T09:12:05 198.51.100.23 POST /login 401 87\n3\n2026-03-10T09:12:09 203.0.113.7 GET /img/logo.png 200 20480\n",
+        "err": "",
+        "code": 0
+      },
+      {
+        "line": "awk 'BEGIN{printf \"%-5s|%5.2f|%03d\\n\", \"ab\", 3.14159, 7}'; awk 'BEGIN{print 1/3, 10/2, 2^10, 7%3, 1e6, 1e20, 0.1+0.2, 100000*100000}'",
+        "out": "ab   | 3.14|007\n0.333333 5 1024 1 1000000 100000000000000000000 0.3 10000000000\n",
+        "err": "",
+        "code": 0
+      },
+      {
+        "line": "awk 'BEGIN{print length(\"açaí\"), toupper(\"abc\"), substr(\"abcdef\",2,3), index(\"abc\",\"c\"), tolower(\"ABC\")}'; awk 'BEGIN{n=split(\"a:b:c\",v,\":\"); print n, v[1], v[3]}'",
+        "out": "4 ABC bcd 3 abc\n3 a c\n",
+        "err": "",
+        "code": 0
+      },
+      {
+        "line": "awk '{gsub(/GET/,\"get\"); print}' log.txt | head -1; awk '{sub(/0/,\"X\")}1' h.csv | sed -n 2p; awk 'match($0,/[0-9]+/){print RSTART,RLENGTH}' h.csv | head -1",
+        "out": "2026-03-10T09:12:01 203.0.113.7 get /index.html 200 512\nana,infra,4X\n11 2\n",
+        "err": "",
+        "code": 0
+      },
+      {
+        "line": "awk 'BEGIN{while(i<3){i++; if(i==2) continue; print i}; do{i--}while(i>0); print i; for(;;){break}; exit 3}'; echo $?",
+        "out": "1\n3\n0\n3\n",
+        "err": "",
+        "code": 0
+      },
+      {
+        "line": "awk 'NR==2,NR==4{print NR\": \"$0}' h.csv; awk 'NR%2' h.csv; awk 'length > 11' h.csv; awk 'BEGIN{RS=\",\"}{print}' <<< a,b",
+        "out": "2: ana,infra,40\n3: bia,dados,32\n4: caio,infra,20\nnome,setor,horas\nbia,dados,32\nduda,web,40\nnome,setor,horas\nana,infra,40\nbia,dados,32\ncaio,infra,20\na\nb\n\n",
+        "err": "",
+        "code": 0
+      },
+      {
+        "line": "awk 'function f(n){return n<=1?1:n*f(n-1)} BEGIN{print f(10)}'; awk 'BEGIN{a[1];a[2]; if(1 in a) print \"tem\"; delete a[1]; print length(a)}'; awk -v x=5 'BEGIN{print x*2; print x \"\" x}'",
+        "out": "3628800\ntem\n1\n10\n55\n",
+        "err": "",
+        "code": 0
+      },
+      {
+        "line": "awk 'BEGIN{\"echo oi\" | getline v; print v; print \"b\\na\" | \"sort\"; close(\"sort\"); print \"fim\"}'; awk 'BEGIN{while((getline l < \"h.csv\")>0) n++; print n}'; awk '{print > \"saida_\"NR}' <<< $'x\\ny'; cat saida_2",
+        "out": "oi\na\nb\nfim\n6\ny\n",
+        "err": "",
+        "code": 0
+      },
+      {
+        "line": "awk 'BEGIN{print substr(\"hello\",0,3), substr(\"hello\",-1), substr(\"hello\",4,10); print \"a\" > \"/dev/stderr\"; print -3%2, int(-3.7), sqrt(16), int(\"12abc\")}'",
+        "out": "hel hello lo\n-1 -3 4 12\n",
+        "err": "a\n",
+        "code": 0
+      },
+      {
+        "line": "awk 'BEGIN{x[\"a\",\"b\"]=1; for(k in x){split(k,p,SUBSEP); print p[1]p[2]}; print (1<2)?\"s\":\"n\"; print 1==1.0, \"10\"<\"9\", 10<9, \"a\"<\"b\"}'",
+        "out": "ab\ns\n1 1 0 1\n",
+        "err": "",
+        "code": 0
+      },
+      {
+        "line": "awk '{ print $1 ' h.csv; echo $?; awk 'BEGIN{print foo(1)}'; echo $?; awk '{print}' naoexiste; echo $?",
+        "out": "1\n2\n2\n",
+        "err": "awk: cmd. line:1: { print $1 \nawk: cmd. line:1:            ^ unexpected newline or end of string\nawk: cmd. line:1: fatal: function `foo' not defined\nawk: fatal: cannot open file `naoexiste' for reading: No such file or directory\n",
+        "code": 0
+      },
+      {
+        "line": "echo '5 apples' | awk '{$1=$1*2; print; print NF; $5=\"e\"; print; NF=2; print}'; echo ' a  b ' | awk '{print $1\"-\"$2; $1=$1; print}'",
+        "out": "10 apples\n2\n10 apples   e\n10 apples\na-b\na b\n",
+        "err": "",
+        "code": 0
+      },
+      {
+        "line": "awk -F'[:,]' '{print $2}' h.csv | head -2; awk 'BEGIN{FS=\",\"} $2==\"infra\"{print $1}' h.csv; awk -f <(echo '{print NR}') h.csv | tail -1; awk 'BEGIN{print ARGC, ARGV[1]}' x; awk '{print FILENAME, FNR}' h.csv | tail -1",
+        "out": "setor\ninfra\nana\ncaio\n6\n2 x\nh.csv 6\n",
+        "err": "",
+        "code": 0
+      },
+      {
+        "line": "awk 'BEGIN { printf \"%s %d%%\\n\", \"cpu\", 42.9; printf \"%c%c\\n\", 65, \"BC\"; printf \"%x %o %e\\n\", 255, 8, 12345.678; printf \"%5s%-5s|\\n\", \"a\", \"b\" }'",
+        "out": "cpu 42%\nAB\nff 10 1.234568e+04\n    ab    |\n",
+        "err": "",
+        "code": 0
+      },
+      {
+        "line": "awk '{a[NR]=$0} END{for(i=NR;i>0;i--) print a[i]}' h.csv | head -2; awk '!v[$2]++{print $2}' log.txt; awk 'NR==FNR{m[$1];next} $1 in m' <(echo ana,infra,40) h.csv",
+        "out": "eva,dados,8\nduda,web,40\n203.0.113.7\n198.51.100.23\n192.0.2.88\nana,infra,40\n",
+        "err": "",
+        "code": 0
+      },
+      {
+        "line": "awk 'BEGIN{s=sprintf(\"%05.1f\",3.14159); print s; print index(\"foobar\",\"bar\"); print \"A\" \"B\" 1+2; print 1 \" \" -1; print !0, !1, !\"\", !\"a\"}'; awk '/caio/{next} {print $1; if (NR==4) exit}' h.csv",
+        "out": "003.1\n4\nAB3\n1-1\n1 0 1 0\nnome,setor,horas\nana,infra,40\nbia,dados,32\nduda,web,40\neva,dados,8\n",
+        "err": "",
+        "code": 0
+      }
+    ]
+  },
+  {
+    "name": "find",
+    "files": {
+      "p/a.txt": "aaa\n",
+      "p/b.log": "b\n",
+      "p/q/c.txt": "",
+      "p/q/.d": "d\n",
+      "p/r/e.sh": "#!/bin/sh\n"
+    },
+    "cases": [
+      {
+        "line": "find p | sort; find p -type f | sort; find p -type d | sort; find p -name '*.txt' | sort; find p -iname 'A*'",
+        "out": "p\np/a.txt\np/b.log\np/q\np/q/.d\np/q/c.txt\np/r\np/r/e.sh\np/a.txt\np/b.log\np/q/.d\np/q/c.txt\np/r/e.sh\np\np/q\np/r\np/a.txt\np/q/c.txt\np/a.txt\n",
+        "err": "",
+        "code": 0
+      },
+      {
+        "line": "chmod 755 p/r/e.sh; find p -type f -perm 755; find p -type f -perm -u+x; find p -perm /111 -type f; find p -size 0; find p -empty; find p -type f -size -2 | sort",
+        "out": "p/r/e.sh\np/r/e.sh\np/r/e.sh\np/q/c.txt\np/q/c.txt\np/a.txt\np/b.log\np/q/.d\np/q/c.txt\np/r/e.sh\n",
+        "err": "",
+        "code": 0
+      },
+      {
+        "line": "find p -maxdepth 1 | sort; find p -mindepth 2 -type f | sort; find p -name '*.txt' -o -name '*.log' | sort; find p -type f ! -name '*.txt' | sort; find p \\( -name a.txt -o -name b.log \\) -print | sort",
+        "out": "p\np/a.txt\np/b.log\np/q\np/r\np/q/.d\np/q/c.txt\np/r/e.sh\np/a.txt\np/b.log\np/q/c.txt\np/b.log\np/q/.d\np/r/e.sh\np/a.txt\np/b.log\n",
+        "err": "",
+        "code": 0
+      },
+      {
+        "line": "find p -name '*.log' -exec echo achei {} \\;; find p -type f -exec echo {} + | tr ' ' '\\n' | sort | head -1; find p -name '*.txt' -print0 | sort -z | xargs -0 ls; find p -name a.txt -printf '%f %s %m %P %h\\n'",
+        "out": "achei p/b.log\np/a.txt\np/a.txt\np/q/c.txt\na.txt 4 644 a.txt p\n",
+        "err": "",
+        "code": 0
+      },
+      {
+        "line": "touch -d '3 days ago' p/a.txt; find p -type f -mtime +1; touch p/b.log; find p -type f -mtime -1 | sort; find p -newer p/a.txt -type f | sort; find p/b.log -mmin -5 | wc -l",
+        "out": "p/a.txt\np/b.log\np/q/.d\np/q/c.txt\np/r/e.sh\np/b.log\np/q/.d\np/q/c.txt\np/r/e.sh\n1\n",
+        "err": "",
+        "code": 0
+      },
+      {
+        "line": "find p/q -prune; find p -path p/q -prune -o -type f -print | sort; find p -path '*q*' | sort; find p -regex '.*\\.txt' | sort; find p -name '[ab]*' | sort",
+        "out": "p/q\np/a.txt\np/b.log\np/r/e.sh\np/q\np/q/.d\np/q/c.txt\np/a.txt\np/q/c.txt\np/a.txt\np/b.log\n",
+        "err": "",
+        "code": 0
+      },
+      {
+        "line": "find p -name '*.log' -delete; find p -name '*.log'; find naoexiste; echo $?; find p -foo; find p -name; find p -type z; find p -maxdepth 0",
+        "out": "1\np\n",
+        "err": "find: ‘naoexiste’: No such file or directory\nfind: unknown predicate `-foo'\nfind: missing argument to `-name'\nfind: Unknown argument to -type: z\n",
+        "code": 0
+      },
+      {
+        "line": "find p -type f -exec grep -l aaa {} \\;; find p -type f -exec false {} \\; -print; find . -type l; ln -s a.txt p/l; find p -type l; find -L p -type f -name l; find p -xtype f -name l",
+        "out": "p/a.txt\np/l\np/l\np/l\n",
+        "err": "",
+        "code": 0
+      },
+      {
+        "line": "cd p; find . -name '*.txt' | sort; find -name a.txt; cd ..; find p -type f | wc -l; find p -name 'c.txt' -ls | awk '{print $3, $NF}'; find p -depth -name 'q*'; find p/q p/r -type f | sort",
+        "out": "./a.txt\n./q/c.txt\n./a.txt\n4\n-rw-r--r-- p/q/c.txt\np/q\np/q/.d\np/q/c.txt\np/r/e.sh\n",
+        "err": "",
+        "code": 0
+      }
+    ]
+  },
+  {
+    "name": "diff, tar e compressão",
+    "files": {
+      "v1": "um\ndois\ntres\nquatro\ncinco\nseis\nsete\n",
+      "v2": "um\nDOIS\ntres\nquatro\ncinco\nseis\nsete\noito\n"
+    },
+    "cases": [
+      {
+        "line": "diff v1 v2; echo $?; diff v1 v1; echo $?; diff -q v1 v2; diff -s v1 v1; diff v1 naoexiste; echo $?",
+        "out": "2c2\n< dois\n---\n> DOIS\n7a8\n> oito\n1\n0\nFiles v1 and v2 differ\nFiles v1 and v1 are identical\n2\n",
+        "err": "diff: naoexiste: No such file or directory\n",
+        "code": 0
+      },
+      {
+        "line": "touch -d '2026-01-01 10:00:00' v1; touch -d '2026-01-02 10:00:00' v2; diff -u v1 v2; diff -y -W 30 v1 v2; diff -c v1 v2 | tail -n +4; diff -i v1 v2",
+        "out": "--- v1\t2026-01-01 10:00:00.000000000 +0000\n+++ v2\t2026-01-02 10:00:00.000000000 +0000\n@@ -1,7 +1,8 @@\n um\n-dois\n+DOIS\n tres\n quatro\n cinco\n seis\n sete\n+oito\num\t\tum\ndois\t      |\tDOIS\ntres\t\ttres\nquatro\t\tquatro\ncinco\t\tcinco\nseis\t\tseis\nsete\t\tsete\n\t      >\toito\n*** 1,7 ****\n  um\n! dois\n  tres\n  quatro\n  cinco\n  seis\n  sete\n--- 1,8 ----\n  um\n! DOIS\n  tres\n  quatro\n  cinco\n  seis\n  sete\n+ oito\n7a8\n> oito\n",
+        "err": "",
+        "code": 1
+      },
+      {
+        "line": "diff -u v1 v2 > r.patch; cp v1 v3; patch v3 r.patch; cmp v2 v3 && echo iguais; patch -R v3 < r.patch; cmp v1 v3 && echo voltou",
+        "out": "patching file v3\niguais\npatching file v3\nvoltou\n",
+        "err": "",
+        "code": 0
+      },
+      {
+        "line": "mkdir d1 d2; cp v1 d1/x; cp v2 d2/x; touch d1/so1 d2/so2; diff -r d1 d2; diff -rq d1 d2",
+        "out": "Only in d1: so1\nOnly in d2: so2\ndiff -r d1/x d2/x\n2c2\n< dois\n---\n> DOIS\n7a8\n> oito\nOnly in d1: so1\nOnly in d2: so2\nFiles d1/x and d2/x differ\n",
+        "err": "",
+        "code": 1
+      },
+      {
+        "line": "tar -cf t.tar d1; tar -tf t.tar; tar -czf t.tgz d1 v1; tar -tzf t.tgz; mkdir fora; tar -xzf t.tgz -C fora; ls -R fora; tar -xvf t.tar d1/x; tar -cvf u.tar v1 v2",
+        "out": "d1/\nd1/so1\nd1/x\nd1/\nd1/so1\nd1/x\nv1\nfora:\nd1\nv1\n\nfora/d1:\nso1\nx\nd1/x\nv1\nv2\n",
+        "err": "",
+        "code": 0
+      },
+      {
+        "line": "tar -tf naoexiste.tar; echo $?; tar -xf v1; echo $?; tar; echo $?; tar -cf vazio.tar; tar cf old.tar v1 && tar tf old.tar; tar -czf y.tgz naoha; echo $?",
+        "out": "2\n2\n2\nv1\n2\n",
+        "err": "tar: naoexiste.tar: Cannot open: No such file or directory\ntar: Error is not recoverable: exiting now\ntar: This does not look like a tar archive\ntar: Exiting with failure status due to previous errors\ntar: You must specify one of the '-Acdtrux', '--delete' or '--test-label' options\nTry 'tar --help' or 'tar --usage' for more information.\ntar: Cowardly refusing to create an empty archive\nTry 'tar --help' or 'tar --usage' for more information.\ntar: naoha: Cannot stat: No such file or directory\ntar: Exiting with failure status due to previous errors\n",
+        "code": 0
+      },
+      {
+        "line": "tar -tvf t.tar --full-time | awk '{print $1,$2,$3,$6}' | tail -1; tar --exclude='so*' -cf e.tar d1; tar -tf e.tar; tar -rf e.tar v1; tar -tf e.tar | tail -1; tar -xOf t.tar d1/x | head -1; tar -xf t.tgz --strip-components=1 -C fora d1/x; ls fora",
+        "out": "-rw-r--r-- ana/ana 36 d1/x\nd1/\nd1/x\nv1\num\nd1\nv1\nx\n",
+        "err": "",
+        "code": 0
+      },
+      {
+        "line": "cp v1 g; gzip g; ls g*; zcat g.gz | head -1; gunzip g.gz; ls g; gzip -k g; ls g*; gzip g; echo $?; gzip -d < g.gz | wc -l; gzip -c v1 | gunzip | cmp - v1 && echo igual; rm g; gunzip v1; echo $?",
+        "out": "g.gz\num\ng\ng\ng.gz\n2\n7\nigual\n2\n",
+        "err": "gzip: g.gz already exists;\tnot overwritten\ngzip: v1: unknown suffix -- ignored\n",
+        "code": 0
+      },
+      {
+        "line": "cp v1 b; bzip2 b; bzcat b.bz2 | wc -l; bunzip2 b.bz2; xz b; xzcat b.xz | head -1; unxz b.xz; ls b; file t.tar",
+        "out": "7\num\nb\nt.tar: POSIX tar archive (GNU)\n",
+        "err": "",
+        "code": 0
+      },
+      {
+        "line": "gzip naoexiste; echo $?; printf 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa%.0s' {1..500} > rep; gzip rep; [ $(stat -c %s rep.gz) -lt 400 ] && echo pequeno; zcat rep.gz | wc -c",
+        "out": "1\npequeno\n20000\n",
+        "err": "gzip: naoexiste: No such file or directory\n",
+        "code": 0
+      }
+    ]
+  },
+  {
+    "name": "datas e diversos",
+    "files": {},
+    "cases": [
+      {
+        "line": "date -u -d '2026-03-10 14:32:05' +'%Y-%m-%d %H:%M:%S %a %A %b %B %j %U %u %s %Z %z %p %I %y %e|%k|%D|%F|%T|%R'",
+        "out": "2026-03-10 14:32:05 Tue Tuesday Mar March 069 10 2 1773153125 UTC +0000 PM 02 26 10|14|03/10/26|2026-03-10|14:32:05|14:32\n",
+        "err": "",
+        "code": 0
+      },
+      {
+        "line": "date -u -d @0; date -d '2026-03-10 +1 day' +%F; date -d '2026-03-31 +1 month' +%F; date -d '2026-01-01 -1 day' +%F; date -d 'nada disso'; echo $?",
+        "out": "Thu Jan  1 00:00:00 UTC 1970\n2026-03-11\n2026-05-01\n2025-12-31\n1\n",
+        "err": "date: invalid date ‘nada disso’\n",
+        "code": 0
+      },
+      {
+        "line": "date -d '2026-03-10 14:00 UTC' -Iseconds; date -ud '10 mar 2026' +%d/%m/%Y; date -d '2026-03-10 14:32' +%s; date -d '2026-02-28 tomorrow' +%F; date -R -d @1700000000; date -d 'next friday 2026-03-10' +%F 2>&1 | wc -l",
+        "out": "2026-03-10T14:00:00+00:00\n10/03/2026\n1773153120\n2026-03-01\nTue, 14 Nov 2023 22:13:20 +0000\n1\n",
+        "err": "",
+        "code": 0
+      },
+      {
+        "line": "TZ=America/Sao_Paulo date -d @1700000000 '+%F %T %Z %z'; TZ=UTC date -d '2026-12-25 03:00' +%-d/%-m",
+        "out": "2023-11-14 19:13:20 -03 -0300\n25/12\n",
+        "err": "",
+        "code": 0
+      },
+      {
+        "line": "env -i A=1 B=2 env; env | grep -c '^HOME='; printenv HOME; printenv NAOTEM; echo $?; env -u HOME bash -c 'echo [$HOME]'",
+        "out": "A=1\nB=2\n1\n/home/ana\n1\n[]\n",
+        "err": "",
+        "code": 0
+      },
+      {
+        "line": "id -u; id -un; whoami; id -g; id naotem; echo $?; logname > /dev/null 2>&1; uname -s; uname -m",
+        "out": "1000\nana\nana\n1000\n1\nLinux\nx86_64\n",
+        "err": "id: ‘naotem’: no such user\n",
+        "code": 0
+      },
+      {
+        "line": "true --x; echo $?; false; echo $?; which ls cat; type -a echo | head -2; command -v ls; hash -r",
+        "out": "0\n1\n/usr/bin/ls\n/usr/bin/cat\necho is a shell builtin\necho is /usr/bin/echo\n/usr/bin/ls\n",
+        "err": "",
+        "code": 0
+      },
+      {
+        "line": "getent passwd ana; getent group ana; getent passwd 0 | cut -d: -f1; getent passwd naotem; echo $?; getent hosts 127.0.0.1 > /dev/null; echo $?",
+        "out": "ana:x:1000:1000:Ana:/home/ana:/bin/bash\nana:x:1000:\nroot\n2\n0\n",
+        "err": "",
+        "code": 0
+      },
+      {
+        "line": "sleep x; sleep; sleep 0 0; nohup true > /dev/null 2>&1; echo $?; timeout 1 true; echo $?; timeout x true; echo $?",
+        "out": "0\n0\n125\n",
+        "err": "sleep: invalid time interval ‘x’\nTry 'sleep --help' for more information.\nsleep: missing operand\nTry 'sleep --help' for more information.\ntimeout: invalid time interval ‘x’\nTry 'timeout --help' for more information.\n",
+        "code": 0
+      },
+      {
+        "line": "kill -0 $$; echo $?; kill 999999; echo $?; kill; echo $?; kill -9; kill -FOO 1",
+        "out": "0\n1\n2\n",
+        "err": "bash: kill: (999999) - No such process\nkill: usage: kill [-s sigspec | -n signum | -sigspec] pid | jobspec ... or kill -l [sigspec]\nkill: usage: kill [-s sigspec | -n signum | -sigspec] pid | jobspec ... or kill -l [sigspec]\nbash: kill: FOO: invalid signal specification\n",
+        "code": 1
+      },
+      {
+        "line": "basename; dirname; tee; echo a | tee /nao/x; realpath naoexiste/x; echo $?; readlink arq; echo $?; stat; wc naoexiste; sort naoexiste; uniq naoexiste; cut -c1 naoexiste; paste naoexiste; tr -x",
+        "out": "a\n1\n1\n",
+        "err": "basename: missing operand\nTry 'basename --help' for more information.\ndirname: missing operand\nTry 'dirname --help' for more information.\ntee: /nao/x: No such file or directory\nrealpath: naoexiste/x: No such file or directory\nstat: missing operand\nTry 'stat --help' for more information.\nwc: naoexiste: No such file or directory\nsort: cannot read: naoexiste: No such file or directory\nuniq: naoexiste: No such file or directory\ncut: naoexiste: No such file or directory\npaste: naoexiste: No such file or directory\ntr: invalid option -- 'x'\nTry 'tr --help' for more information.\n",
+        "code": 1
+      },
+      {
+        "line": "test 1 -lt; [ 5 -gt 3 -a 2 -lt 1 ]; echo $?; [ ! -e x ]; echo $?; [ \"\" ]; echo $?; [; echo $?; test; echo $?",
+        "out": "1\n0\n1\n2\n1\n",
+        "err": "bash: test: 1: unary operator expected\nbash: [: missing `]'\n",
+        "code": 0
+      },
+      {
+        "line": "ls -la /proc/self/fd/0 | cut -c1; cat /proc/sys/kernel/ostype; [ -c /dev/null ] && echo dispositivo; echo $SHLVL | wc -l; echo $RANDOM | grep -cE '^[0-9]+$'; echo ${#BASHPID} | wc -l",
+        "out": "l\nLinux\ndispositivo\n1\n1\n1\n",
+        "err": "",
+        "code": 0
+      }
+    ]
+  },
+  {
+    "name": "scripts de administração",
+    "files": {
+      "servidores.txt": "web01 192.0.2.11 ativo\nweb02 192.0.2.12 parado\ndb01 192.0.2.21 ativo\n",
+      "backup.sh": "#!/bin/bash\nset -euo pipefail\norigem=${1:?uso: backup.sh ORIGEM DESTINO}\ndestino=${2:?uso: backup.sh ORIGEM DESTINO}\nmkdir -p \"$destino\"\nfor f in \"$origem\"/*; do\n  [ -f \"$f\" ] || continue\n  cp -- \"$f\" \"$destino/$(basename \"$f\").bak\"\n  echo \"copiado: ${f##*/}\"\ndone\necho \"total: $(find \"$destino\" -type f | wc -l)\"\n",
+      "menu.sh": "#!/usr/bin/env bash\nuso() { echo \"uso: $0 start|stop\" >&2; exit 64; }\n[[ $# -eq 1 ]] || uso\ncase $1 in\n  start) echo iniciando ;;\n  stop) echo parando ;;\n  *) uso ;;\nesac\n",
+      "limpa.awk": "BEGIN { FS = \",\" }\n# soma por chave\n{ total[$1] += $2 }\nEND {\n  for (k in total)\n    printf \"%-6s %6.1f\\n\", k, total[k]\n}\n",
+      "dados.csv": "a,1.5\nb,2\na,3\n"
+    },
+    "cases": [
+      {
+        "line": "bash backup.sh; echo $?; mkdir o; echo 1 > o/um; echo 2 > 'o/dois tres'; chmod +x backup.sh; ./backup.sh o d; ls d; ./backup.sh o d",
+        "out": "1\ncopiado: dois tres\ncopiado: um\ntotal: 2\ndois tres.bak\num.bak\ncopiado: dois tres\ncopiado: um\ntotal: 2\n",
+        "err": "backup.sh: line 3: 1: uso: backup.sh ORIGEM DESTINO\n",
+        "code": 0
+      },
+      {
+        "line": "chmod +x menu.sh; ./menu.sh start; ./menu.sh; echo $?; ./menu.sh outro 2>/dev/null; echo $?",
+        "out": "iniciando\n64\n64\n",
+        "err": "uso: ./menu.sh start|stop\n",
+        "code": 0
+      },
+      {
+        "line": "while read -r nome ip estado; do if [[ $estado == ativo ]]; then printf '%-8s %s\\n' \"$nome\" \"$ip\"; fi; done < servidores.txt",
+        "out": "web01    192.0.2.11\ndb01     192.0.2.21\n",
+        "err": "",
+        "code": 0
+      },
+      {
+        "line": "awk '$3==\"parado\"{print $1}' servidores.txt | while read -r s; do echo \"alerta: $s\"; done; awk -f limpa.awk dados.csv | sort",
+        "out": "alerta: web02\na         4.5\nb         2.0\n",
+        "err": "",
+        "code": 0
+      },
+      {
+        "line": "total=0; for n in $(cut -d, -f2 dados.csv | cut -d. -f1); do total=$((total + n)); done; echo $total",
+        "out": "6\n",
+        "err": "",
+        "code": 0
+      },
+      {
+        "line": "log() { printf '[%s] %s\\n' \"$1\" \"${*:2}\"; }; log INFO tudo certo aqui; log ERRO \"disco cheio\" | tee -a registro.log; cat registro.log",
+        "out": "[INFO] tudo certo aqui\n[ERRO] disco cheio\n[ERRO] disco cheio\n",
+        "err": "",
+        "code": 0
+      },
+      {
+        "line": "cat > cfg.ini <<EOF\n[app]\nporta=${PORTA:-8080}\nhost=$(echo local)\nEOF\ncat cfg.ini; grep -oP '(?<=porta=).*' cfg.ini; sed -n 's/^host=//p' cfg.ini",
+        "out": "[app]\nporta=8080\nhost=local\n8080\nlocal\n",
+        "err": "",
+        "code": 0
+      },
+      {
+        "line": "for i in {1..3}; do echo \"linha $i\"; done > r.txt; while IFS= read -r l; do echo \"${l^^}\"; done < r.txt; mapfile -t a < r.txt; echo \"${#a[@]} ${a[2]}\"",
+        "out": "LINHA 1\nLINHA 2\nLINHA 3\n3 linha 3\n",
+        "err": "",
+        "code": 0
+      },
+      {
+        "line": "declare -A conta; while read -r _ _ e; do (( conta[$e]++ )); done < servidores.txt; for k in \"${!conta[@]}\"; do echo \"$k=${conta[$k]}\"; done | sort",
+        "out": "ativo=2\nparado=1\n",
+        "err": "",
+        "code": 0
+      },
+      {
+        "line": "x=10; (x=20; echo $x); echo $x; { x=30; }; echo $x; echo 5 | while read v; do x=$v; done; echo $x",
+        "out": "20\n10\n30\n30\n",
+        "err": "",
+        "code": 0
+      },
+      {
+        "line": "trap 'echo limpando' EXIT; trap; trap - EXIT; trap",
+        "out": "trap -- 'echo limpando' EXIT\n",
+        "err": "",
+        "code": 0
+      },
+      {
+        "line": "bash -c 'exit 7' || echo \"falhou com $?\"; bash -c 'echo $0 $1' nome arg; { bash -c 'kill -TERM $$'; } 2> /dev/null; echo $?",
+        "out": "falhou com 7\nnome arg\n143\n",
+        "err": "",
+        "code": 0
+      },
+      {
+        "line": "printf '%s\\n' web01 db01 web02 | sort | xargs -I% sh -c 'echo \"host: %\"'; seq 3 | while read n; do echo $((n*n)); done | paste -sd' '",
+        "out": "host: db01\nhost: web01\nhost: web02\n1 4 9\n",
+        "err": "",
+        "code": 0
+      },
+      {
+        "line": "f() { return 1; }; if ! f; then echo negou; fi; f || true; echo $?; g() { echo saida; return 2; }; v=$(g); echo \"$v $?\"",
+        "out": "negou\n0\nsaida 2\n",
+        "err": "",
+        "code": 0
+      },
+      {
+        "line": "cat <<'EOF' > s.sh\nfor arg; do\n  echo \"arg: $arg\"\ndone\nEOF\nbash s.sh a 'b c'; sh -c 'echo posix $((1+2))'",
+        "out": "arg: a\narg: b c\nposix 3\n",
+        "err": "",
+        "code": 0
+      },
+      {
+        "line": "a=$(cat servidores.txt); echo \"$a\" | wc -l; echo $a | wc -l; echo \"${a%%$'\\n'*}\"",
+        "out": "3\n1\nweb01 192.0.2.11 ativo\n",
+        "err": "",
+        "code": 0
+      },
+      {
+        "line": "[ -d /etc ] && [ -r /etc/passwd ] && echo legivel; [[ -v total ]] && echo definida; [[ -z ${nunca+x} ]] && echo nunca",
+        "out": "legivel\ndefinida\nnunca\n",
+        "err": "",
+        "code": 0
+      },
+      {
+        "line": "for f in *.sh; do n=$(wc -l < \"$f\"); echo \"$f $n\"; done; ls -1 | wc -l; ls *.txt | xargs wc -l | tail -1",
+        "out": "backup.sh 11\nmenu.sh 8\ns.sh 3\n11\n 6 total\n",
+        "err": "",
+        "code": 0
+      },
+      {
+        "line": "comando | cat; echo ${PIPESTATUS[0]}; ls | grep -c txt; echo a > 'arquivo com espaço'; for f in $(ls arquivo*); do echo \"<$f>\"; done",
+        "out": "127\n2\n<arquivo>\n<com>\n<espaço>\n",
+        "err": "bash: comando: command not found\n",
+        "code": 0
+      }
+    ]
+  }
+]

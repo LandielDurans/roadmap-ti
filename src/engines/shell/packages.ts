@@ -22,7 +22,7 @@ export interface Pkg {
 /** nome|versão|seção|kB|descrição|bins|sbins|dependências */
 const BASE = `
 bash|5.2.21-2ubuntu4|shells|1864|GNU Bourne Again SHell|bash rbash
-coreutils|9.4-3ubuntu6|utils|7232|GNU core utilities|[ arch b2sum base32 base64 basename cat chgrp chmod chown cp cut date dd df dir dirname du echo env expand expr factor false fmt fold groups head hostid id install join link ln logname ls md5sum mkdir mkfifo mknod mktemp mv nice nl nohup nproc numfmt od paste pathchk pinky pr printenv printf pwd readlink realpath rm rmdir seq sha1sum sha224sum sha256sum sha384sum sha512sum shred shuf sleep sort split stat stdbuf stty sum sync tac tail tee test timeout touch tr true truncate tsort tty uname unexpand uniq unlink users vdir wc who whoami yes|chroot
+coreutils|9.4-3ubuntu6|utils|7232|GNU core utilities|[ arch b2sum base32 base64 basename cat chgrp chmod chown cksum comm cp csplit cut date dd df dir dircolors dirname du echo env expand expr factor false fmt fold groups head hostid id install join link ln logname ls md5sum mkdir mkfifo mknod mktemp mv nice nl nohup nproc numfmt od paste pathchk pinky pr printenv printf ptx pwd readlink realpath rm rmdir seq sha1sum sha224sum sha256sum sha384sum sha512sum shred shuf sleep sort split stat stdbuf stty sum sync tac tail tee test timeout touch tr true truncate tsort tty uname unexpand uniq unlink users vdir wc who whoami yes|chroot
 grep|3.11-4build1|utils|496|GNU grep, egrep and fgrep|egrep fgrep grep
 sed|4.9-2build1|utils|792|GNU stream editor for filtering/transforming text|sed
 mawk|1.3.4.20240123-1build1|interpreters|289|Pattern scanning and text processing language|awk
