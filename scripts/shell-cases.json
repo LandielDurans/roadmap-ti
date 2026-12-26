@@ -461,5 +461,36 @@
       "for f in *.sh; do n=$(wc -l < \"$f\"); echo \"$f $n\"; done; ls -1 | wc -l; ls *.txt | xargs wc -l | tail -1",
       "comando | cat; echo ${PIPESTATUS[0]}; ls | grep -c txt; echo a > 'arquivo com espaço'; for f in $(ls arquivo*); do echo \"<$f>\"; done"
     ]
+  },
+  {
+    "name": "permissões",
+    "lines": [
+      "umask 022; umask; umask -S",
+      "touch a; mkdir d; stat -c '%a %A %n' a d",
+      "umask 037; touch b; mkdir e; stat -c '%a %n' b e; umask 077; touch c; mkdir f; stat -c '%a %n' c f; umask 022",
+      "chmod 044 a; cat a; chmod u+r a; stat -c %A a",
+      "chmod g+w,o-r a; stat -c %A a; chmod a=r a; stat -c %A a; chmod +x a; stat -c %A a",
+      "chmod u=rwx,g=rx,o= a; stat -c '%a %A' a; chmod g=u a; stat -c %a a; chmod o=g-w a 2>&1; stat -c %a a",
+      "chmod 999 a; chmod z+r a; chmod 644 naoexiste; chmod",
+      "mkdir cx; echo oi > cx/bilhete; chmod 444 cx/bilhete; echo mais >> cx/bilhete; rm -f cx/bilhete; ls cx",
+      "mkdir v; touch v/x; chmod 444 v; ls v; ls -l v; ls -s v; cat v/x; namei -l v/x; namei v/x",
+      "chmod 311 v; ls v; cat v/x; echo ok; touch v/novo; echo $?; chmod 555 v; touch v/outro; rm -f v/x; mv v/x v/y; chmod 755 v",
+      "mkdir -p s/docs s/bin; echo a > s/docs/a.txt; echo b > s/bin/run.sh; chmod -R 777 s; find s -printf '%m %p\\n' | sort -k2",
+      "chmod -R u=rwX,g=rX,o= s; find s -printf '%m %p\\n' | sort -k2",
+      "chmod -R a-x,u=rwX,g=rX,o= s; find s -printf '%m %p\\n' | sort -k2",
+      "chmod -R 644 s; ls s; chmod -R u=rwX,g=rX,o= s; find s -printf '%m %p\\n' | sort -k2",
+      "find s -type d -exec chmod 750 {} +; find s -type f -exec chmod 640 {} +; find s -printf '%m %p\\n' | sort -k2",
+      "find s -perm 640; find s -type f -perm /o+r; find s -perm -u+x | sort; find . -perm -o+w | sort",
+      "chmod -v 600 s/docs/a.txt; chmod -v 600 s/docs/a.txt; chmod -c 640 s/docs/a.txt; chmod -c 640 s/docs/a.txt",
+      "chmod --reference=s/bin s/docs/a.txt; stat -c %a s/docs/a.txt",
+      "mkdir -m 700 cofre; mkdir -m u=rwx,go= cofre2; install -m 600 a chave; stat -c '%a %n' cofre cofre2 chave",
+      "chmod 2775 d; stat -c '%a %A' d; chmod 755 d; stat -c %a d; chmod g-s d; stat -c %a d; chmod 1777 d; stat -c '%a %A' d",
+      "chmod 4755 a; stat -c %A a; chmod 4644 a; stat -c %A a; chmod 0644 a; stat -c %A a",
+      "ln -s a atalho; chmod 600 atalho; stat -c '%a %n' a atalho; namei atalho; namei -n atalho; namei -m naoexiste",
+      "cp a copia; cp -p a igual; stat -c '%a %n' copia igual; chmod 000 a; cp a z; chmod 644 a",
+      "test -r a && echo le; test -x a || echo 'não executa'; chmod u-w a; test -w a || echo 'não grava'; echo x > a; chmod 644 a",
+      "echo 'echo rodei' > r.sh; ./r.sh; bash r.sh; chmod +x r.sh; ./r.sh; chmod 311 r.sh; ./r.sh; echo $?; printf '#!/bin/bash\\necho oi\\n' > q.sh; chmod 311 q.sh; ./q.sh; echo $?",
+      "ls -ld d v s | cut -c1-10; ls -l s/docs | tail -n 1 | cut -c1-10"
+    ]
   }
 ]

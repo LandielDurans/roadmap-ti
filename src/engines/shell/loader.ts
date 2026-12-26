@@ -72,7 +72,7 @@ function start(k: Kernel, p: Proc, path: string, argv: string[], depth: number):
   if (!p.files.can(path, 4)) {
     return (function* (): Co {
       yield { t: "run" };
-      k.write(p, 2, `${argv[0]}: ${path}: Permission denied\n`);
+      k.write(p, 2, `bash: ${path}: Permission denied\n`);
       return 126;
     })();
   }

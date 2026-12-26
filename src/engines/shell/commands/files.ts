@@ -44,6 +44,8 @@ interface Item {
   name: string;
   path: string;
   node: Inode;
+  /** A pasta tem `r` e não tem `x`: só o nome e o tipo são conhecidos. */
+  lost?: boolean;
 }
 const versionSort = (a: string, b: string): number => {
   const x = a.match(/\d+|\D+/g) ?? [];
@@ -171,7 +173,7 @@ const ls: CommandFn = (c: Cmd) => {
   const show = (list: Item[], header: boolean) => {
     const blocks = (n: Inode) => c.k.fs.blocks(n);
     if (header && (long || o.has("s"))) {
-      const t = list.reduce((n, i) => n + blocks(i.node), 0);
+      const t = list.reduce((n, i) => n + (i.lost ? 0 : blocks(i.node)), 0);
       c.say(`total ${o.has("h") ? human(t * 1024) : t}`);
     }
     if (list.length === 0) return;
@@ -179,26 +181,30 @@ const ls: CommandFn = (c: Cmd) => {
     const shift = tty && !o.has("Q") && names.some((n) => n.startsWith("'") || n.startsWith('"'));
     const label = (i: Item, n: number) => {
       const s = names[n] as string;
-      const text = paint(s, color ? colorOf(c, i.path, i.node) : "");
+      const tint = i.lost ? (i.node.kind === "d" ? "01;34" : "") : colorOf(c, i.path, i.node);
+      const text = paint(s, color ? tint : "");
       return `${shift && !/^['"]/.test(s) ? " " : ""}${text}`;
     };
     const inoW = o.has("i") ? Math.max(...list.map((i) => String(i.node.ino).length)) : 0;
-    const blkW = o.has("s")
-      ? Math.max(
-          ...list.map(
-            (i) => (o.has("h") ? human(blocks(i.node) * 1024) : String(blocks(i.node))).length,
-          ),
-        )
-      : 0;
+    const used = (i: Item) =>
+      i.lost ? "?" : o.has("h") ? human(blocks(i.node) * 1024) : String(blocks(i.node));
+    const blkW = o.has("s") ? Math.max(...list.map((i) => used(i).length)) : 0;
     const lead = (i: Item) =>
-      (o.has("i") ? `${lpad(String(i.node.ino), inoW)} ` : "") +
-      (o.has("s")
-        ? `${lpad(o.has("h") ? human(blocks(i.node) * 1024) : String(blocks(i.node)), blkW)} `
-        : "");
+      (o.has("i") ? `${lpad(i.lost ? "?" : String(i.node.ino), inoW)} ` : "") +
+      (o.has("s") ? `${lpad(used(i), blkW)} ` : "");
     if (long) {
       const acc = c.k.accounts;
       const rows = list.map((i) => {
         const n = i.node;
+        if (i.lost)
+          return {
+            mode: `${modeString(n)[0]}?????????`,
+            links: "?",
+            user: "?",
+            group: "?",
+            size: "?",
+            date: "?".padStart(12),
+          };
         const bytes = c.k.fs.size(n);
         return {
           mode: modeString(n) + (n.acl ? "+" : ""),
@@ -227,7 +233,7 @@ const ls: CommandFn = (c: Cmd) => {
       ];
       for (const [n, i] of list.entries()) {
         const r = rows[n] as (typeof rows)[number];
-        const target = i.node.kind === "l" ? c.fs.target(i.node) : "";
+        const target = i.node.kind === "l" && !i.lost ? c.fs.target(i.node) : "";
         const to = target ? c.fs.look(i.path) : undefined;
         const arrow = target
           ? ` -> ${paint(quote(target), color ? (to ? colorOf(c, join(dirname(i.path), target), to) : "40;31;01") : "")}${to ? suffix(to) : ""}`
@@ -260,15 +266,30 @@ const ls: CommandFn = (c: Cmd) => {
     try {
       names = c.fs.readdir(path);
     } catch (e) {
-      if (title !== null && o.has("R")) c.say(`${first ? "" : "\n"}${title}:`);
       c.warn(`cannot open directory ${q(path)}: ${c.why(e)}`);
       code = code === 0 || !o.has("R") ? 2 : code;
       return;
     }
     if (title !== null) c.say(`${first ? "" : "\n"}${quote(title)}:`);
     const items: Item[] = [];
-    if (last === "a" || last === "f") {
-      items.push({ name: ".", path, node: c.fs.stat(path) });
+    const self = c.fs.stat(path);
+    const open = c.fs.can(path, 1);
+    const lose = (name: string, kind: Inode["kind"]) => {
+      // O tipo vem da própria pasta; o resto exigiria atravessá-la.
+      const asks = long || o.has("s") || o.has("i") || /[tS]/.test(sortKey);
+      if (asks || (kind !== "d" && (color || o.has("F")))) {
+        c.warn(
+          `cannot access ${q(name.startsWith(".") ? `${path}/${name}` : join(path, name))}: Permission denied`,
+        );
+        code = 1;
+      }
+      const times = { atime: 0, mtime: 0, ctime: 0 };
+      const node = { ...self, ...times, ino: 0, kind, mode: 0, data: "" };
+      items.push({ name, path: join(path, name), node, lost: true });
+    };
+    if (!open && (last === "a" || last === "f")) for (const n of [".", ".."]) lose(n, "d");
+    else if (last === "a" || last === "f") {
+      items.push({ name: ".", path, node: self });
       const up = c.fs.look(join(path, ".."));
       if (up) items.push({ name: "..", path: join(path, ".."), node: up });
     }
@@ -282,11 +303,9 @@ const ls: CommandFn = (c: Cmd) => {
         continue;
       const p = join(path, name);
       const node = c.fs.look(p, o.has("L")) ?? c.fs.look(p, false);
+      const ino = self.kids?.get(name);
       if (node) items.push({ name, path: p, node });
-      else if (long) {
-        c.warn(`cannot access ${q(p)}: Permission denied`);
-        code = 1;
-      } else items.push({ name, path: p, node: c.k.fs.make("f", 0, 0, 0) });
+      else lose(name, ino === undefined ? "f" : c.k.fs.get(ino).kind);
     }
     show(order(items), true);
     if (o.has("R"))
@@ -1808,28 +1827,77 @@ const split: CommandFn = function* (c: Cmd): Co {
 };
 
 const namei: CommandFn = (c: Cmd) => {
-  const o = c.opts("lmonx", { long: "l", modes: "m", owners: "o" });
+  const o = c.opts("lmnovx", {
+    long: "l",
+    modes: "m",
+    nosymlinks: "n",
+    owners: "o",
+    vertical: "v",
+    mountpoints: "x",
+  });
+  const modes = o.has("l") || o.has("m");
+  const owners = o.has("l") || o.has("o");
+  const flat = o.has("l") || o.has("v");
+  let code = 0;
+  let uw = 0;
+  let gw = 0;
   for (const path of o.rest) {
-    c.say(`f: ${path}`);
-    let at = path.startsWith("/") ? "/" : "";
-    const show = (p: string, name: string) => {
-      const n = c.fs.look(p, false);
-      if (!n) {
-        c.say(` ${name} - No such file or directory`);
-        return false;
+    const rows: { name: string; level: number; node?: Inode; at?: string; error?: string }[] = [];
+    /** Cada trecho do caminho; o destino de um link aparece recuado, logo abaixo dele. */
+    const walk = (at: string, parts: string[], level: number): string | undefined => {
+      let here = at;
+      for (const name of parts) {
+        const full = name === "/" ? "/" : here === "" ? name : join(here, name);
+        let node: Inode;
+        try {
+          node = c.fs.stat(full, false);
+        } catch (e) {
+          if (!(e instanceof FsError)) throw e;
+          rows.push({ name, level, error: e.message });
+          return undefined;
+        }
+        rows.push({ name, level, node, at: full });
+        if (node.kind === "l" && !o.has("n")) {
+          if (level >= 40) return undefined;
+          const to = c.fs.target(node);
+          const next = walk(to.startsWith("/") ? "" : here, pieces(to), level + 1);
+          if (next === undefined) return undefined;
+          here = next;
+        } else here = full;
       }
-      const head = o.has("l")
-        ? `${modeString(n)} ${c.k.accounts.userName(n.uid)} ${c.k.accounts.groupName(n.gid)} `
-        : ` ${n.kind === "f" ? "-" : n.kind} `;
-      c.say(`${head}${name}${n.kind === "l" ? ` -> ${c.fs.target(n)}` : ""}`);
-      return true;
+      return here;
     };
-    if (at === "/") show("/", "/");
-    for (const s of path.split("/").filter(Boolean)) {
-      at = join(at, s);
-      if (!show(at, s)) return 1;
+    const pieces = (p: string) => [
+      ...(p.startsWith("/") ? ["/"] : []),
+      ...p.split("/").filter(Boolean),
+    ];
+    walk("", pieces(path), 0);
+    for (const { node } of rows)
+      if (node) {
+        uw = Math.max(uw, c.k.accounts.userName(node.uid).length);
+        gw = Math.max(gw, c.k.accounts.groupName(node.gid).length);
+      }
+    c.say(`f: ${path}`);
+    for (const { name, level, node, at, error } of rows) {
+      if (!node) {
+        const pad = 3 + (modes ? 9 : 0) + (owners ? uw + gw + 2 : 0) + (flat ? 0 : 1) + level * 2;
+        c.say(`${" ".repeat(pad)}${name} - ${error}`);
+        code = 1;
+        break;
+      }
+      const real = o.has("x") && at ? c.fs.find(at, false).path : undefined;
+      const mark = real !== undefined && c.k.fs.mountOf(real).target === real;
+      const kind = mark ? "D" : node.kind === "f" ? "-" : node.kind;
+      const own = owners
+        ? ` ${c.k.accounts.userName(node.uid).padEnd(uw)} ${c.k.accounts.groupName(node.gid).padEnd(gw)}`
+        : "";
+      const to = node.kind === "l" ? ` -> ${c.fs.target(node)}` : "";
+      const pad = flat ? "" : " ".repeat(level * 2 + 1);
+      const deep = flat && level > 0 ? "  ".repeat(level) : "";
+      c.say(`${pad}${modes ? kind + modeString(node).slice(1) : kind}${own} ${deep}${name}${to}`);
     }
   }
+  return code;
 };
 
 export const FILES: Record<string, CommandFn> = {
