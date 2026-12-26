@@ -51,6 +51,11 @@ export function tzOffset(tz: string, at: number): number {
   const local = Date.UTC(p.year ?? 0, (p.month ?? 1) - 1, p.day, p.hour, p.minute, p.second);
   return Math.round((local - Math.floor(at / 1000) * 1000) / 60_000);
 }
+/** Fusos com arquivo em /usr/share/zoneinfo e no `timedatectl list-timezones`. */
+export const ZONES =
+  "Africa/Johannesburg Africa/Lagos America/Araguaina America/Argentina/Buenos_Aires America/Bahia America/Belem America/Bogota America/Campo_Grande America/Chicago America/Cuiaba America/Fortaleza America/Los_Angeles America/Maceio America/Manaus America/Mexico_City America/New_York America/Noronha America/Porto_Velho America/Recife America/Rio_Branco America/Santarem America/Santiago America/Sao_Paulo America/Toronto Asia/Kolkata Asia/Shanghai Asia/Tokyo Australia/Sydney Etc/UTC Europe/Berlin Europe/Lisbon Europe/London Europe/Madrid Europe/Paris UTC".split(
+    " ",
+  );
 export function validZone(tz: string): boolean {
   if (/^(?:Etc\/)?UTC$/.test(tz)) return true;
   if (!/^[A-Z][A-Za-z]+(\/[A-Za-z_+-]+)+\d*$/.test(tz)) return false;

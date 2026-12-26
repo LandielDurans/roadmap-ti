@@ -961,18 +961,50 @@ function resolve(
     add("SOA", [`${real.ns[0]} hostmaster.${name}. 2026021001 7200 3600 1209600 3600`]);
   return { status: "NOERROR", rows };
 }
+/** O servidor não atende: as linhas de erro do `dig`, do `host` e do `nslookup`, uma por tentativa. */
+function silent(c: Cmd, at: string, name: string, tries: number): string {
+  const setup = `;; UDP setup with ${at}#53(${at}) for ${name} failed: network unreachable.\n;; no servers could be reached\n`;
+  if (!reachable(c.k, at)) return setup.repeat(tries);
+  const why = isLocal(c.k, at) ? "connection refused" : "timed out";
+  return `;; communications error to ${at}#53: ${why}\n`.repeat(tries);
+}
+/** Servidores de DNS que existem nesta rede. */
+const RESOLVERS = /^127\.0\.0\.53$|^8\.8\.[48]\.[48]$|^1\.[01]\.[01]\.1$|^192\.168\.56\.1$/;
+/**
+ * Ninguém responde DNS neste endereço: ou a máquina não o conhece, ou nela a porta 53 está fechada.
+ * `asked`: a pessoa escolheu o servidor na linha de comando.
+ */
+const deaf = (c: Cmd, at: string, asked: boolean): boolean =>
+  (asked && !RESOLVERS.test(at)) ||
+  (isLocal(c.k, at) &&
+    !c.k.sys.ports.some(
+      (p) => p.port === 53 && [at, "0.0.0.0", "*"].includes(p.address.replace(/%.*/, "")),
+    ));
+/** Endereço do servidor escolhido na linha de comando, que pode ser um nome. */
+const chosen = (c: Cmd, server: string): string => {
+  const to = lookup(c.k, server);
+  return "fail" in to ? server : to.ip;
+};
+/** Servidor que o `/etc/resolv.conf` manda perguntar. */
+const nameserver = (c: Cmd): string =>
+  /^\s*nameserver\s+(\S+)/m.exec(asRoot(c).look("/etc/resolv.conf")?.data ?? "")?.[1] ??
+  "127.0.0.1";
 const TYPES = "A AAAA MX NS TXT CNAME SOA PTR ANY SRV CAA DNSKEY DS".split(" ");
 const dig: CommandFn = (c: Cmd) => {
   let server: string | undefined;
   let name: string | undefined;
   let type = "A";
   const plus = new Set<string>();
+  let tries = 3;
   const args = [...c.args];
   while (args.length > 0) {
     const a = args.shift() as string;
     if (a.startsWith("@")) server = a.slice(1);
-    else if (a.startsWith("+")) plus.add(a.slice(1).replace(/=.*/, ""));
-    else if (a === "-x") {
+    else if (a.startsWith("+")) {
+      plus.add(a.slice(1).replace(/=.*/, ""));
+      const n = /^\+(tries|retry)=(\d+)$/.exec(a);
+      if (n) tries = Math.max(1, Number(n[2]) + (n[1] === "retry" ? 1 : 0));
+    } else if (a === "-x") {
       const ipx = args.shift() ?? "";
       name = `${ipx.split(".").reverse().join(".")}.in-addr.arpa`;
       type = "PTR";
@@ -1013,22 +1045,17 @@ const dig: CommandFn = (c: Cmd) => {
       return 9;
     }
     at = to.ip;
-  } else
-    at =
-      /^\s*nameserver\s+(\S+)/m.exec(asRoot(c).look("/etc/resolv.conf")?.data ?? "")?.[1] ??
-      "127.0.0.1";
-  const answers =
-    server === undefined ||
-    /^127\.0\.0\.53$|^8\.8\.[48]\.[48]$|^1\.[01]\.[01]\.1$|^192\.168\.56\.1$/.test(at);
-  const r = answers ? resolve(c, name, type, server === undefined ? undefined : at) : "timeout";
+  } else at = nameserver(c);
+  const r = deaf(c, at, server !== undefined)
+    ? "timeout"
+    : resolve(c, name, type, server === undefined ? undefined : at);
   if (r === "outside") return outside(c, name);
   const banner = `\n; <<>> DiG 9.18.24-0ubuntu5-Ubuntu <<>> ${c.args.join(" ")}\n;; global options: +cmd`;
   if (r === "timeout") {
-    if (!plus.has("short"))
-      c.say(
-        `;; communications error to ${at}#53: ${isLocal(c.k, at) ? "connection refused" : "timed out"}\n${banner}\n;; no servers could be reached\n`,
-      );
-    else c.say(`;; communications error to ${at}#53: timed out\n;; no servers could be reached\n`);
+    const errors = silent(c, at, name, tries);
+    const quiet = plus.has("short") || plus.has("noall");
+    if (!reachable(c.k, at)) c.out(errors);
+    else c.say(`${errors}${quiet ? "" : `${banner}\n`};; no servers could be reached`);
     return 9;
   }
   if (plus.has("short")) {
@@ -1077,10 +1104,12 @@ const host: CommandFn = (c: Cmd) => {
   let any = false;
   let first: Answer | undefined;
   for (const t of types) {
-    const r = resolve(c, q, t, o.rest[1]);
+    const at = o.rest[1] ? chosen(c, o.rest[1]) : nameserver(c);
+    const r = deaf(c, at, o.rest[1] !== undefined) ? "timeout" : resolve(c, q, t, o.rest[1]);
     if (r === "outside") return outside(c, name);
     if (r === "timeout") {
-      c.say(";; connection timed out; no servers could be reached");
+      c.out(silent(c, at, q, 2));
+      if (reachable(c.k, at)) c.say(";; no servers could be reached");
       return 1;
     }
     first ??= r;
@@ -1130,19 +1159,18 @@ const nslookup: CommandFn = (c: Cmd) => {
       "Aqui, use `nslookup example.com`.",
     );
   const back = v4(name);
-  const r = resolve(
-    c,
-    back ? `${name.split(".").reverse().join(".")}.in-addr.arpa` : name,
-    back ? "PTR" : type,
-    rest[1],
-  );
+  const at = rest[1] ? chosen(c, rest[1]) : nameserver(c);
+  const asked = back ? `${name.split(".").reverse().join(".")}.in-addr.arpa` : name;
+  const r = deaf(c, at, rest[1] !== undefined)
+    ? "timeout"
+    : resolve(c, asked, back ? "PTR" : type, rest[1]);
   if (r === "outside") return outside(c, name);
-  const at = rest[1] ?? "127.0.0.53";
   if (r === "timeout") {
-    c.say(`;; communications error to ${at}#53: timed out\n;; no servers could be reached\n`);
+    c.out(silent(c, at, asked, 3));
+    c.say(reachable(c.k, at) ? ";; no servers could be reached\n" : "");
     return 1;
   }
-  c.say(`Server:\t\t${at}\nAddress:\t${at}#53\n`);
+  c.say(`Server:\t\t${rest[1] ?? at}\nAddress:\t${at}#53\n`);
   if (r.status !== "NOERROR") {
     c.say(`** server can't find ${name}: ${r.status}\n`);
     return 1;
@@ -1819,7 +1847,8 @@ const netplan: CommandFn = (c: Cmd) => {
         return 1;
       }
     }
-    const text = lines.map((l) => l.replace(/\s+#.*$/, "")).join("\n");
+    // No YAML, `#` abre comentário no começo da linha ou depois de espaço.
+    const text = lines.map((l) => l.replace(/(^|\s)#.*$/, "")).join("\n");
     const block = /^\s*addresses:\s*(\[[^\]]*\]|(?:\n\s*-\s*\S+)+)/m.exec(
       text.replace(/nameservers:[\s\S]*?(?=\n {0,6}\S|$)/, ""),
     );
