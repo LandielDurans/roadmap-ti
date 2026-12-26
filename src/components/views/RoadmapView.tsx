@@ -1,33 +1,56 @@
 "use client";
-import { useId, useState } from "react";
-import { filterTopics } from "@/application/filters/filters";
+import { useCallback, useId, useMemo, useRef, useState } from "react";
+import { filterTopics, type TopicFilters } from "@/application/filters/filters";
 import { useContent, useProgress } from "@/application/progress/ProgressProvider";
-import { percent, phaseProgress } from "@/application/progress/selectors";
-import { phaseLayer } from "@/components/area/identity";
-import { PhaseStrip, phaseState } from "@/components/area/PhaseTimeline";
-import { StoryboardSketch } from "@/components/illustrations/StoryboardSketch";
-import { TopicCard } from "@/components/topic/TopicCard";
+import { phaseProgress } from "@/application/progress/selectors";
+import { RoadMap } from "@/components/map/RoadMap";
+import { phaseState, useAreaMap } from "@/components/map/useAreaMap";
 import { TopicTable } from "@/components/topic/TopicTable";
 import { PRIORITY_LABEL, STATUS_LABEL } from "@/components/ui/Chips";
 import { EmptyState, SegmentedControl } from "@/components/ui/Controls";
-import { ProgressBar } from "@/components/ui/Progress";
-import type { Priority } from "@/domain/content";
+import { Icon } from "@/components/ui/icons";
+import type { Priority, Topic } from "@/domain/content";
 import type { PhaseId, TrackId } from "@/domain/ids";
 import type { TopicStatus } from "@/domain/state";
-import { AreaViewHeader, useRoadmapFilters } from "./shared";
+import { useRoadmapFilters } from "./shared";
+
+type Mode = "mapa" | "lista";
+/** Quem escolheu lista volta para a lista ao sair de um tópico. Vale até recarregar a página. */
+let lastMode: Mode = "mapa";
+
+/** Filtros além da fase: no mapa, a fase é a estação aberta. */
+const topicFilters = ({ phase: _, ...rest }: TopicFilters): TopicFilters => rest;
 
 export function RoadmapView() {
   const content = useContent();
+  const { area } = content;
   const { app } = useProgress();
   const { filters, setFilters } = useRoadmapFilters();
-  const [mode, setMode] = useState<"cards" | "tabela">("cards");
+  const [mode, setMode] = useState<Mode>(lastMode);
+  const [filtersOpen, setFiltersOpen] = useState(false);
   const id = useId();
-  const visible = filterTopics(content.topics, app, filters);
-  const active = Object.values(filters).some((v) => v);
+  const toggleRef = useRef<HTMLButtonElement>(null);
+
+  const matching = useMemo(
+    () => filterTopics(content.topics, app, topicFilters(filters)),
+    [content.topics, app, filters],
+  );
+  const matches = useMemo(() => new Set(matching.map((t) => t.id)), [matching]);
+  const keep = useCallback((t: Topic) => matches.has(t.id), [matches]);
+  const map = useAreaMap(keep);
+  const visible = filters.phase ? matching.filter((t) => t.phase === filters.phase) : matching;
+  const active = Object.values(filters).some(Boolean);
+  const count = Object.values(mode === "mapa" ? topicFilters(filters) : filters).filter(Boolean);
+
   // O botão some ao limpar; o foco volta ao primeiro filtro em vez de se perder.
   const clear = () => {
     setFilters({});
-    document.getElementById(`${id}-fase`)?.focus();
+    if (filtersOpen) document.getElementById(`${id}-fase`)?.focus();
+    else toggleRef.current?.focus();
+  };
+  const changeMode = (m: Mode) => {
+    lastMode = m;
+    setMode(m);
   };
 
   const select = (
@@ -38,7 +61,7 @@ export function RoadmapView() {
     onChange: (v: string) => void,
   ) => (
     <div className="grid min-w-0 gap-1.5">
-      <label htmlFor={`${id}-${key}`} className="label-mono">
+      <label htmlFor={`${id}-${key}`} className="text-sm text-text-muted">
         {label}
       </label>
       <select
@@ -58,14 +81,42 @@ export function RoadmapView() {
   );
 
   return (
-    <div>
-      <AreaViewHeader
-        view="roadmap"
-        eyebrow={`${content.phases.length} fases · ${content.topics.length} tópicos`}
-      />
+    <div className="grid gap-4">
+      <header className="map-head">
+        <h1 tabIndex={-1} data-view-title className="text-3xl font-bold outline-none">
+          {area.tabs.roadmap.title}
+        </h1>
+        <div className="flex flex-wrap items-center gap-2">
+          <SegmentedControl
+            label="Visualização"
+            hideLabel
+            value={mode}
+            onChange={changeMode}
+            options={[
+              { value: "mapa", label: "Mapa", icon: "map" },
+              { value: "lista", label: "Lista", icon: "table" },
+            ]}
+          />
+          <button
+            ref={toggleRef}
+            type="button"
+            className="btn"
+            aria-expanded={filtersOpen}
+            aria-controls={`${id}-filtros`}
+            onClick={() => setFiltersOpen((o) => !o)}
+          >
+            Filtros{count.length ? ` (${count.length})` : ""}
+            <Icon name="chevronDown" size={18} className={filtersOpen ? "rotate-180" : ""} />
+          </button>
+        </div>
+      </header>
 
-      <section aria-label="Filtros" className="card mb-6 grid gap-5">
-        <PhaseStrip />
+      <section
+        id={`${id}-filtros`}
+        aria-label="Filtros"
+        hidden={!filtersOpen}
+        className="map-filters"
+      >
         <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-5">
           {select(
             "fase",
@@ -96,7 +147,7 @@ export function RoadmapView() {
             (v) => setFilters({ ...filters, status: (v || null) as TopicStatus | null }),
           )}
           <div className="grid min-w-0 gap-1.5">
-            <label htmlFor={`${id}-q`} className="label-mono">
+            <label htmlFor={`${id}-q`} className="text-sm text-text-muted">
               Filtrar por texto
             </label>
             <input
@@ -109,84 +160,51 @@ export function RoadmapView() {
             />
           </div>
         </div>
-        <div className="flex flex-wrap items-end justify-between gap-3">
+        <div className="flex min-h-11 flex-wrap items-center gap-4">
           <p className="text-sm text-text-muted" aria-live="polite">
             {visible.length} de {content.topics.length} tópicos
           </p>
-          <div className="flex flex-wrap items-end gap-3">
-            {active ? (
-              <button type="button" className="btn" onClick={clear}>
-                Limpar filtros
-              </button>
-            ) : null}
-            <SegmentedControl
-              label="Visualização"
-              hideLabel
-              value={mode}
-              onChange={setMode}
-              options={[
-                { value: "cards", label: "Cartões", icon: "grid" },
-                { value: "tabela", label: "Tabela", icon: "table" },
-              ]}
-            />
-          </div>
+          {active ? (
+            <button type="button" className="btn" onClick={clear}>
+              Limpar filtros
+            </button>
+          ) : null}
         </div>
       </section>
 
-      {visible.length === 0 ? (
+      {active && (mode === "mapa" ? matching : visible).length === 0 ? (
         <EmptyState title="Nenhum tópico com esses filtros">
           <button type="button" className="btn mt-2" onClick={clear}>
             Limpar filtros
           </button>
         </EmptyState>
+      ) : mode === "mapa" ? (
+        <RoadMap
+          {...map}
+          area={area.id}
+          label={area.labels.timeline}
+          openId={filters.phase}
+          onOpen={(phase) => setFilters({ ...filters, phase: phase as PhaseId | null })}
+        />
       ) : (
         <div className="grid gap-10">
           {content.phases.map((p) => {
             const topics = visible.filter((t) => t.phase === p.id);
             if (topics.length === 0) return null;
-            const prog = phaseProgress(content, app, p.id);
-            const layer = phaseLayer(content.area.id, p);
+            const state = phaseState(phaseProgress(content, app, p.id));
             return (
-              <section key={p.id} aria-labelledby={`${id}-${p.id}`} className="grid gap-4">
-                <div className="grid gap-3 lg:grid-cols-[minmax(0,1fr)_minmax(0,22rem)] lg:items-start">
-                  <div className="scene-head" data-state={phaseState(prog)}>
-                    {content.area.id === "frontend" ? <StoryboardSketch order={p.order} /> : null}
-                    <div className="grid gap-2">
-                      <p className="label-mono">
-                        {p.code} · {layer ? `${layer.title} · ` : ""}
-                        {prog.totalHours} h · {percent(prog.completion)}% concluído
-                      </p>
-                      <h2 id={`${id}-${p.id}`} className="text-2xl font-bold">
-                        {p.title}
-                      </h2>
-                      <p className="max-w-3xl text-text-muted">{p.description}</p>
-                      <ProgressBar
-                        value={prog.completion}
-                        label={`Progresso: ${p.code}`}
-                        className="max-w-md"
-                      />
-                    </div>
-                  </div>
-                  <div className="card-flat">
-                    <p className="label-mono mb-2">Ao final você consegue</p>
-                    <ul className="grid list-disc gap-1 pl-5 text-sm text-text-muted">
-                      {p.outcomes.map((o) => (
-                        <li key={o}>{o}</li>
-                      ))}
-                    </ul>
-                  </div>
-                </div>
-                {mode === "cards" ? (
-                  <ul className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
-                    {topics.map((t) => (
-                      <li key={t.id}>
-                        <TopicCard topic={t} app={app} />
-                      </li>
-                    ))}
-                  </ul>
-                ) : (
-                  <TopicTable topics={topics} app={app} caption={`Tópicos: ${p.code}`} />
-                )}
+              <section key={p.id} aria-labelledby={`${id}-${p.id}`} className="grid gap-3">
+                <h2 id={`${id}-${p.id}`} className="flex items-baseline gap-3 text-2xl font-bold">
+                  <span className="font-mono text-lg text-primary-text">{p.order}</span>
+                  {p.title}
+                  {state === "done" ? (
+                    <>
+                      <Icon name="done" size={20} className="self-center text-success" />
+                      <span className="sr-only">, concluída</span>
+                    </>
+                  ) : null}
+                </h2>
+                <TopicTable topics={topics} app={app} caption={p.title} />
               </section>
             );
           })}

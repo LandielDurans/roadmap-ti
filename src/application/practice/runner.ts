@@ -60,6 +60,8 @@ export interface RunResult {
   status: RunStatus;
   stdout: string;
   error?: RunError;
+  /** O programa rodou, mas o compilador ou a placa desconfia de algo (o `-Wall` do gcc). */
+  warnings?: RunError[];
   /** Na ordem de `tests`. Vazio se o código não chegou a rodar. */
   tests: TestOutcome[];
   pins?: PinTrace[];
