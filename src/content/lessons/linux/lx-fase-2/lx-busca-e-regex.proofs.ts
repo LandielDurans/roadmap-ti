@@ -93,6 +93,10 @@ export const proofs: LessonProofs = {
           "echo '(^|[^[:digit:]:])(0[8-9]|1[0-7]):([0-4][0-9]|5[0-9])($|[^[:digit:]:])' > ~/horario.regex",
         ],
       },
+      // Só o que o enunciado cita em volta: espaço, vírgula e parêntese.
+      {
+        answer: ["echo '(^|[ (,])(0[89]|1[0-7]):[0-5][0-9]([ ,)]|$)' > ~/horario.regex"],
+      },
     ],
     reject: [
       {
@@ -165,7 +169,7 @@ export const proofs: LessonProofs = {
         answer: [GRANDES, REVISAO, `${PODA} -exec mv -t arquivo {} +`],
       },
       {
-        why: "`-size 1M` é 1 MiB certo, e não mais que isso",
+        why: "`-size 1M` pega de 1 byte até 1 MiB, porque o `find` arredonda para cima",
         answer: [
           "find entrada -type f -size 1M > grandes.txt",
           REVISAO,

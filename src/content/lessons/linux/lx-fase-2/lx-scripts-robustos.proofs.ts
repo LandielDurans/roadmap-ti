@@ -216,6 +216,13 @@ export const proofs: LessonProofs = {
           '#!/usr/bin/env bash\nset -euo pipefail\nlimpa() { rm -f "$tmp"; }\ntmp=$(mktemp /tmp/relatorio.XXXXXX)\ntrap limpa EXIT\ntrap "exit 130" INT\ntrap "exit 143" TERM\nsort "$1" > "$tmp"\nsleep 3\nuniq -c "$tmp" > "$2"',
         ),
       },
+      // Um `trap` só, com o fim e os dois sinais na mesma lista.
+      {
+        answer: script(
+          "relatorio.sh",
+          '#!/bin/bash\nt=$(mktemp) || exit 1\ntrap \'rm -f "$t"\' EXIT INT TERM\nsort "$1" > "$t" || exit 1\nsleep 3\nuniq -c "$t" > "$2"',
+        ),
+      },
       // Sem `EXIT`: os dois sinais no `trap` e um `rm` em cada saída.
       {
         answer: script(
