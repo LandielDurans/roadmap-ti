@@ -547,7 +547,7 @@ Os ajudantes aceitam elemento ou seletor. Se o elemento não existe, o teste fal
 - Compare medidas com folga: `Math.abs(a - b) < 1`. Com igualdade exata, um arredondamento reprova quem acertou.
 - `localStorage` funciona, em memória, e some quando a página recarrega. `alert`, `confirm` e `prompt` viram linha no console.
 - Imagem, fonte e script de fora são bloqueados. Use cor de fundo, SVG escrito no HTML ou `data:`.
-- O envio de formulário dispara `submit`, mas nunca sai da página.
+- O envio de formulário dispara `submit`, mas nunca sai da página. `method="dialog"` fecha o `<dialog>`.
 - `focus()` funciona nos testes. Na prévia ele só funciona depois que a pessoa clica nela, para não tirar o foco do editor. Se o site estiver embutido com `sandbox`, um exercício que usa foco responde `indisponivel`, e não errado.
 - Laço sem fim é interrompido e a linha dele aparece. A prévia pode parar por até 0,6 s.
 - Testes no Node não rodam este motor. Confira com `npm run verify:web -- <id-do-topico>`.

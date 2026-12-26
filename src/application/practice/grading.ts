@@ -336,8 +336,14 @@ export function gradeFindLine(e: FindLineExercise, answer: readonly number[]): G
     );
   return wrong(
     answer.length === 1
-      ? `A linha ${answer[0]} faz o que deveria. Pergunte de cada linha: o que acontece se ela rodar com o pior valor possível?`
-      : "As linhas marcadas fazem o que deveriam. O problema está em outro ponto.",
+      ? `A linha ${answer[0]} ${
+          e.lang === "texto"
+            ? "não tem o problema pedido. Releia o enunciado e procure a frase que o contraria."
+            : "faz o que deveria. Pergunte de cada linha: o que acontece se ela rodar com o pior valor possível?"
+        }`
+      : e.lang === "texto"
+        ? "Nenhuma das linhas marcadas tem o problema pedido."
+        : "As linhas marcadas fazem o que deveriam. O problema está em outro ponto.",
     marks,
   );
 }

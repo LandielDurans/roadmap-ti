@@ -189,9 +189,7 @@ function Card({ topicId, exercise }: Props) {
           </span>
         ) : null}
       </header>
-      <p className="ex-prompt">
-        <RichText text={exercise.prompt} />
-      </p>
+      <Statement text={exercise.prompt} />
       {answer ? (
         <Answer
           exercise={exercise}
