@@ -77,5 +77,11 @@ export const LESSON_TOPICS: ReadonlySet<string> = new Set([
   "lx-instalacao-e-laboratorio",
   "lx-o-que-e-linux",
   "lx-terminal-e-shell",
+  "lx-arquivos-e-links",
+  "lx-arvore-de-diretorios",
+  "lx-editor-de-texto",
+  "lx-permissoes-especiais-e-acl",
   "lx-permissoes",
+  "lx-root-e-sudo",
+  "lx-usuarios-e-grupos",
 ]);
