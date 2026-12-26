@@ -52,7 +52,13 @@ export const proofs: LessonProofs = {
         answer: [
           "cd conf",
           'for f in loja api relatorio; do cp "$f.conf" "$f.conf.bak"; done',
-          "sed -i -E -e '/^\\s*#/b' -e 's/10[.]0[.]0[.]5($|[^0-9])/10.0.0.9\\1/g' *.conf",
+          "sed -i -E -e '/^\\s*#/b' -e 's/\\<10[.]0[.]0[.]5\\>/10.0.0.9/g' *.conf",
+        ],
+      },
+      // Cerca com parênteses, repetida até não sobrar endereço colado por vírgula.
+      {
+        answer: [
+          "sed -i.bak -E -e '/^[[:space:]]*#/b' -e ':a' -e 's/(^|[^0-9])10\\.0\\.0\\.5([^0-9]|$)/\\110.0.0.9\\2/' -e 'ta' conf/*.conf",
         ],
       },
     ],
@@ -62,42 +68,50 @@ export const proofs: LessonProofs = {
         answer: ["sed -i.bak 's/10.0.0.5/10.0.0.9/g' conf/*.conf"],
       },
       {
-        why: "o `$` no fim esquece quem tem porta ou vírgula depois",
-        answer: ["sed -i.bak '/^[[:space:]]*#/!s/10\\.0\\.0\\.5$/10.0.0.9/' conf/*.conf"],
-      },
-      {
-        why: "sem o `g`, a segunda ocorrência da linha fica",
+        why: "cerca só à direita: `vpn=110.0.0.5` vira `110.0.0.9`",
         answer: [
-          "sed -i.bak -E '/^[[:space:]]*#/!s/10\\.0\\.0\\.5([^0-9]|$)/10.0.0.9\\1/' conf/*.conf",
+          "sed -i.bak -E '/^[[:space:]]*#/!s/10\\.0\\.0\\.5([^0-9]|$)/10.0.0.9\\1/g' conf/*.conf",
         ],
       },
       {
+        why: "a cerca dos dois lados gasta a vírgula, e o segundo endereço colado escapa",
+        answer: [
+          "sed -i.bak -E '/^[[:space:]]*#/!s/(^|[^0-9])10\\.0\\.0\\.5([^0-9]|$)/\\110.0.0.9\\2/g' conf/*.conf",
+        ],
+      },
+      {
+        why: "o `$` no fim esquece quem tem porta ou vírgula depois",
+        answer: ["sed -i.bak '/^[[:space:]]*#/!s/\\b10\\.0\\.0\\.5$/10.0.0.9/' conf/*.conf"],
+      },
+      {
+        why: "sem o `g`, a segunda ocorrência da linha fica",
+        answer: ["sed -i.bak '/^[[:space:]]*#/!s/\\b10\\.0\\.0\\.5\\b/10.0.0.9/' conf/*.conf"],
+      },
+      {
         why: "o comentário que começa com tab também muda",
-        answer: ["sed -i.bak -E '/^#/!s/10\\.0\\.0\\.5([^0-9]|$)/10.0.0.9\\1/g' conf/*.conf"],
+        answer: ["sed -i.bak '/^#/!s/\\b10\\.0\\.0\\.5\\b/10.0.0.9/g' conf/*.conf"],
       },
       {
         why: "a cerca engole a porta e a vírgula, que não voltam",
         answer: [
-          "sed -i.bak -E '/^[[:space:]]*#/!s/10\\.0\\.0\\.5([^0-9]|$)/10.0.0.9/g' conf/*.conf",
+          "sed -i.bak -E '/^[[:space:]]*#/!s/\\b10\\.0\\.0\\.5([^0-9]|$)/10.0.0.9/g' conf/*.conf",
         ],
       },
       {
         why: "gravou sem deixar cópia",
-        answer: [
-          "sed -i -E '/^[[:space:]]*#/!s/10\\.0\\.0\\.5([^0-9]|$)/10.0.0.9\\1/g' conf/*.conf",
-        ],
+        answer: ["sed -i '/^[[:space:]]*#/!s/\\b10\\.0\\.0\\.5\\b/10.0.0.9/g' conf/*.conf"],
       },
       {
         why: "a segunda rodada trocou a cópia pela versão já mudada",
         answer: [
           "sed -i.bak 's/^banco=10\\.0\\.0\\.5/banco=10.0.0.9/' conf/*.conf",
-          "sed -i.bak -E '/^[[:space:]]*#/!s/10\\.0\\.0\\.5([^0-9]|$)/10.0.0.9\\1/g' conf/*.conf",
+          "sed -i.bak '/^[[:space:]]*#/!s/\\b10\\.0\\.0\\.5\\b/10.0.0.9/g' conf/*.conf",
         ],
       },
       {
         why: "apagou os comentários para não ter que pular",
         answer: [
-          "sed -i.bak -E -e '/^[[:space:]]*#/d' -e 's/10\\.0\\.0\\.5([^0-9]|$)/10.0.0.9\\1/g' conf/*.conf",
+          "sed -i.bak -E -e '/^[[:space:]]*#/d' -e 's/\\b10\\.0\\.0\\.5\\b/10.0.0.9/g' conf/*.conf",
         ],
       },
     ],
@@ -174,6 +188,27 @@ export const proofs: LessonProofs = {
       {
         why: "ordenado pelo endereço, e não pela quantidade",
         answer: [RESUMO("| sort > resumo.txt")],
+      },
+    ],
+  },
+  "a-mudanca-em-quatro-passos": {
+    accept: [
+      { answer: ["-er", "select", "@tsv", "$3", "END", "-i.bak", "$", "-u"] },
+      { answer: ["-r -e", "select", "@tsv", "$NF", "END", "-Ei.bak", "\\b", "-C 3"] },
+      { answer: ["-re", "select", "@tsv", "$3", "END", "-i.bak -E", "\\>", "--context"] },
+    ],
+    reject: [
+      {
+        why: "`-e` sozinho acusa a falha, e as aspas e o `\\t` ficam",
+        answer: ["-e", "select", "@tsv", "$3", "END", "-i.bak", "$", "-u"],
+      },
+      {
+        why: "`-iE.bak` chama a cópia de `loja.confE.bak`",
+        answer: ["-r", "select", "@tsv", "$3", "END", "-iE.bak", "$", "-u"],
+      },
+      {
+        why: "o ponto pede mais um caractere, e o endereço acaba ali: nada muda",
+        answer: ["-r", "select", "@tsv", "$3", "END", "-i.bak", ".", "-u"],
       },
     ],
   },

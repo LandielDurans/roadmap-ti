@@ -16,7 +16,9 @@ modo=ensaio
 [ -n "$1" ] || uso "pasta vazia"
 alvo=$(cd -- "$1" 2>/dev/null && pwd -P) || uso "não entrei em $1"
 case $2 in '' | *[!0-9]*) uso "dias inválidos: $2" ;; esac
-case $alvo in / | "$HOME") uso "pasta protegida: $alvo" ;; esac
+casa=$(cd && pwd -P)
+case $casa/ in "$alvo"/*) uso "pasta protegida: $alvo" ;; esac
+[ "$alvo" != / ] || uso "pasta protegida: $alvo"
 
 exec 200>>"$HOME/.faxina.lock"
 if ! flock --nonblock 200; then
@@ -24,12 +26,14 @@ if ! flock --nonblock 200; then
   exit 1
 fi
 
-mapfile -d '' -t velhos < <(find "$alvo" -type f -mtime "+$2" -print0)
+saida=0
+mapfile -d '' -t velhos < <(find "$alvo" -type f -mtime "+$2" -print0 || printf 'FALHOU\\0')
+if [ \${#velhos[@]} -gt 0 ] && [ "\${velhos[-1]}" = FALHOU ]; then saida=1; unset 'velhos[-1]'; fi
 if [ "$modo" = ensaio ]; then
   [ \${#velhos[@]} -eq 0 ] || printf '%s\\n' "\${velhos[@]}"
-  exit 0
+  exit $saida
 fi
-n=0; b=0; saida=0
+n=0; b=0
 for v in "\${velhos[@]}"; do
   t=$(stat -c %s "$v")
   if rm -- "$v" < /dev/null; then n=$((n+1)); b=$((b+t)); else saida=1; fi
@@ -56,21 +60,31 @@ main() {
   [[ $2 =~ ^[0-9]+$ ]] || morre 2 "dias: [$2]"
   pasta=$(readlink -f -- "$1")
   casa=$(readlink -f -- ~)
-  [[ $pasta != / && $pasta != "$casa" ]] || morre 2 "recusada: $pasta"
+  while [[ $casa != "$pasta" && $casa != / ]]; do casa=$(dirname -- "$casa"); done
+  [[ $casa != "$pasta" ]] || morre 2 "recusada: $pasta contém a sua casa"
   exec 9> "$TRAVA"
   flock -n 9 || morre 1 "já em execução"
   tmp=$(mktemp -d)
-  find "$pasta" -type f -mtime +"$2" -print0 > "$tmp/lista"
+  find "$pasta" -type f -mtime +"$2" -print0 > "$tmp/lista" || ruins=1
   while IFS= read -r -d '' f; do
     if (( ! apagar )); then echo "[ensaio] $f"; continue; fi
-    t=$(stat --format=%s -- "$f")
+    t=$(stat --format=%s -- "$f") || { ruins=$((ruins + 1)); continue; }
     rm -f -- "$f" || { ruins=$((ruins + 1)); continue; }
     n=$((n + 1)) b=$((b + t))
   done < "$tmp/lista"
   if (( apagar )); then echo "$(date -Is) arquivos=$n bytes=$b" >> "$REGISTRO"; fi
-  (( ruins == 0 )) || morre 1 "$ruins arquivo(s) presos"
+  (( ruins == 0 )) || morre 1 "$ruins falha(s): arquivo preso ou pasta sem leitura"
 }
 main "$@"`;
+
+/** Recusa ponto e barra: as recusas que usam isto erram em outra coisa. */
+const SO_NOME = 'case $1 in . | .. | */*) echo "nome inválido" >&2; exit 1 ;; esac';
+
+/** Liga o modo sem grudar na última linha: as recusas abaixo erram em outra coisa. */
+const LIGA = `if ! grep -qxF 'MODO=producao' ~/loja/loja.conf; then
+  [ -z "$(tail -c 1 ~/loja/loja.conf)" ] || echo >> ~/loja/loja.conf
+  echo 'MODO=producao' >> ~/loja/loja.conf
+fi`;
 
 /** A faxina com vetor e um defeito só, para cada recusa. */
 const faxina = (de: string, para: string): string[] => {
@@ -88,14 +102,14 @@ export const proofs: LessonProofs = {
       {
         answer: script(
           "limpa-cache.sh",
-          '#!/bin/bash\nif [[ -z $1 ]]; then\n  echo "uso: limpa-cache.sh LOJA" >&2\n  exit 2\nfi\nrm -rf -- "$HOME/lojas/$1/cache"',
+          '#!/bin/bash\nif [[ -z $1 || $1 == . || $1 == .. || $1 == */* ]]; then\n  echo "uso: limpa-cache.sh LOJA" >&2\n  exit 2\nfi\nrm -rf -- "$HOME/lojas/$1/cache"',
         ),
       },
-      // Só edita as duas linhas do original.
+      // Edita as duas linhas do original e acrescenta uma recusa no meio.
       {
         answer: [
           // biome-ignore lint/suspicious/noTemplateCurlyInString: é expansão do shell, não template do JavaScript
-          'sed -i \'s|^loja=.*|loja="${1:?diga qual loja}"|; s|^rm -r .*|rm -r "/home/ana/lojas/$loja/cache"|\' limpa-cache.sh',
+          'sed -i \'s|^loja=.*|loja="${1:?diga qual loja}"|; s|^rm -r .*|case $loja in .\\|..\\|*/*) echo "nome inválido" >\\&2; exit 1;; esac\\nrm -r "/home/ana/lojas/$loja/cache"|\' limpa-cache.sh',
         ],
       },
       {
@@ -103,7 +117,7 @@ export const proofs: LessonProofs = {
           ...script(
             "limpa-cache.sh",
             // biome-ignore lint/suspicious/noTemplateCurlyInString: é expansão do shell, não template do JavaScript
-            '#!/usr/bin/env bash\nset -eu\n[ $# -eq 1 ] && [ -d ~/lojas/"${1:-/nada}" ] && [ -n "$1" ] || { echo "loja desconhecida" >&2; exit 1; }\ncd ~/lojas/"$1"\nrm -r ./cache',
+            '#!/usr/bin/env bash\nset -eu\nachou=nao\nfor d in ~/lojas/*/; do\n  if [ -d "$d/cache" ] && [ "$(basename "$d")" = "${1-}" ]; then achou=sim; fi\ndone\n[ $achou = sim ] || { echo "loja desconhecida: ${1-}" >&2; exit 1; }\ncd ~/lojas/"$1"\nrm -r ./cache',
           ),
           "./limpa-cache.sh centro",
         ],
@@ -112,37 +126,59 @@ export const proofs: LessonProofs = {
     reject: [
       {
         why: "só as aspas: o vazio ainda apaga a pasta de todas",
-        answer: script("limpa-cache.sh", '#!/bin/bash\nloja=$1\nrm -r ~/lojas/"$loja"/cache'),
+        answer: script(
+          "limpa-cache.sh",
+          `#!/bin/bash\n${SO_NOME}\nloja=$1\nrm -r ~/lojas/"$loja"/cache`,
+        ),
       },
       {
         why: "`set -u` pega o argumento ausente, e o vazio passa",
         answer: script(
           "limpa-cache.sh",
-          '#!/bin/bash\nset -euo pipefail\nrm -r ~/lojas/"$1"/cache',
+          `#!/bin/bash\nset -euo pipefail\n${SO_NOME}\nrm -r ~/lojas/"$1"/cache`,
         ),
       },
       {
         why: "recusa o vazio, mas o espaço ainda divide o nome",
         answer: script(
           "limpa-cache.sh",
-          // biome-ignore lint/suspicious/noTemplateCurlyInString: é expansão do shell, não template do JavaScript
-          "#!/bin/bash\nloja=${1:?informe a loja}\nrm -r ~/lojas/$loja/cache",
+          `#!/bin/bash\n${SO_NOME}\nloja=\${1:?informe a loja}\nrm -r ~/lojas/$loja/cache`,
         ),
       },
       {
         why: "com o `~` entre aspas, nada é apagado",
         answer: script(
           "limpa-cache.sh",
+          `#!/bin/bash\n${SO_NOME}\nloja=\${1:?informe a loja}\nrm -rf "~/lojas/$loja/cache"`,
+        ),
+      },
+      {
+        why: "recusa só o vazio: `.` apaga a pasta de todas, e `..` apaga `~/cache`",
+        answer: script(
+          "limpa-cache.sh",
           // biome-ignore lint/suspicious/noTemplateCurlyInString: é expansão do shell, não template do JavaScript
-          '#!/bin/bash\nloja=${1:?informe a loja}\nrm -rf "~/lojas/$loja/cache"',
+          '#!/bin/bash\nset -euo pipefail\nloja=${1:?informe a loja}\nrm -r -- ~/lojas/"$loja"/cache',
+        ),
+      },
+      {
+        why: "testa se a pasta existe, e `..` existe",
+        answer: script(
+          "limpa-cache.sh",
+          '#!/bin/bash\nif [[ -z $1 || ! -d ~/lojas/$1 ]]; then echo "loja desconhecida" >&2; exit 1; fi\nrm -r -- ~/lojas/"$1"/cache',
+        ),
+      },
+      {
+        why: "recusa `.` e `..` sozinhos, e `centro/..` chega ao mesmo lugar",
+        answer: script(
+          "limpa-cache.sh",
+          '#!/bin/bash\ncase $1 in "" | . | ..) echo "nome inválido" >&2; exit 2 ;; esac\nrm -r -- ~/lojas/"$1"/cache',
         ),
       },
       {
         why: "ficou no ensaio",
         answer: script(
           "limpa-cache.sh",
-          // biome-ignore lint/suspicious/noTemplateCurlyInString: é expansão do shell, não template do JavaScript
-          '#!/bin/bash\nloja=${1:?informe a loja}\necho rm -r ~/lojas/"$loja"/cache',
+          `#!/bin/bash\n${SO_NOME}\nloja=\${1:?informe a loja}\necho rm -r ~/lojas/"$loja"/cache`,
         ),
       },
       {
@@ -151,8 +187,7 @@ export const proofs: LessonProofs = {
           "./limpa-cache.sh 'loja sul'",
           ...script(
             "limpa-cache.sh",
-            // biome-ignore lint/suspicious/noTemplateCurlyInString: é expansão do shell, não template do JavaScript
-            '#!/bin/bash\nloja=${1:?informe a loja}\nrm -r ~/lojas/"$loja"/cache',
+            `#!/bin/bash\n${SO_NOME}\nloja=\${1:?informe a loja}\nrm -r ~/lojas/"$loja"/cache`,
           ),
         ],
       },
@@ -160,7 +195,7 @@ export const proofs: LessonProofs = {
         why: "a recusa sai com status 0",
         answer: script(
           "limpa-cache.sh",
-          '#!/bin/bash\nif [[ -z $1 ]]; then echo "informe a loja" >&2; exit; fi\nrm -r ~/lojas/"$1"/cache',
+          `#!/bin/bash\n${SO_NOME}\nif [[ -z $1 ]]; then echo "informe a loja" >&2; exit; fi\nrm -r ~/lojas/"$1"/cache`,
         ),
       },
     ],
@@ -179,6 +214,13 @@ export const proofs: LessonProofs = {
         answer: script(
           "relatorio.sh",
           '#!/usr/bin/env bash\nset -euo pipefail\nlimpa() { rm -f "$tmp"; }\ntmp=$(mktemp /tmp/relatorio.XXXXXX)\ntrap limpa EXIT\ntrap "exit 130" INT\ntrap "exit 143" TERM\nsort "$1" > "$tmp"\nsleep 3\nuniq -c "$tmp" > "$2"',
+        ),
+      },
+      // Sem `EXIT`: os dois sinais no `trap` e um `rm` em cada saída.
+      {
+        answer: script(
+          "relatorio.sh",
+          '#!/bin/bash\nt=$(mktemp) || exit 1\ntrap \'rm -f "$t"; exit 130\' INT TERM\nsort "$1" > "$t" || { rm -f "$t"; exit 1; }\nsleep 3\nuniq -c "$t" > "$2"\ns=$?\nrm -f "$t"\nexit $s',
         ),
       },
       // Sem rascunho nenhum: o pipe dispensa o arquivo.
@@ -209,6 +251,13 @@ export const proofs: LessonProofs = {
         answer: script(
           "relatorio.sh",
           '#!/bin/bash\nset -euo pipefail\ntmp=$(mktemp)\ntrap \'rm -f "$tmp"\' ERR\nsort "$1" > "$tmp"\nsleep 3\nuniq -c "$tmp" > "$2"\nrm "$tmp"',
+        ),
+      },
+      {
+        why: "cuida do `Ctrl+C`, e o `kill` ainda deixa o rascunho",
+        answer: script(
+          "relatorio.sh",
+          '#!/bin/bash\nt=$(mktemp) || exit 1\ntrap \'rm -f "$t"; exit 130\' INT\nsort "$1" > "$t" || { rm -f "$t"; exit 1; }\nsleep 3\nuniq -c "$t" > "$2"\ns=$?\nrm -f "$t"\nexit $s',
         ),
       },
       {
@@ -252,7 +301,7 @@ export const proofs: LessonProofs = {
         answer: [
           ...script(
             "prepara.sh",
-            "#!/bin/bash\nset -e\ncd ~/loja\nif [[ ! -d logs ]]; then mkdir logs; fi\nif ! grep -q '^MODO=producao$' loja.conf; then\n  echo 'MODO=producao' >> loja.conf\nfi\nrm -f atual\nln -s versao-2 atual",
+            "#!/bin/bash\nset -e\ncd ~/loja\nif [[ ! -d logs ]]; then mkdir logs; fi\nif ! grep -q '^MODO=producao$' loja.conf; then\n  if [[ -n $(tail -c 1 loja.conf) ]]; then echo >> loja.conf; fi\n  echo 'MODO=producao' >> loja.conf\nfi\nrm -f atual\nln -s versao-2 atual",
           ),
           "./prepara.sh && ./prepara.sh",
         ],
@@ -279,7 +328,28 @@ export const proofs: LessonProofs = {
         answer: [
           ...script(
             "prepara.sh",
-            "#!/bin/bash\nmkdir -p ~/loja/logs\ngrep -q 'MODO=producao' ~/loja/loja.conf || echo 'MODO=producao' >> ~/loja/loja.conf\nln -sfn ~/loja/versao-2 ~/loja/atual",
+            `#!/bin/bash\nmkdir -p ~/loja/logs\n${LIGA.replace("-qxF", "-q")}\nln -sfn ~/loja/versao-2 ~/loja/atual`,
+          ),
+          "./prepara.sh",
+        ],
+      },
+      {
+        why: "tudo certo, menos o fim do arquivo: `NOME=loja` vira `NOME=lojaMODO=producao`",
+        answer: [
+          ...script(
+            "prepara.sh",
+            "#!/bin/bash\nset -euo pipefail\nmkdir -p ~/loja/logs\ngrep -qxF 'MODO=producao' ~/loja/loja.conf || echo 'MODO=producao' >> ~/loja/loja.conf\nln -sfn ~/loja/versao-2 ~/loja/atual",
+          ),
+          "./prepara.sh",
+          "./prepara.sh",
+        ],
+      },
+      {
+        why: "sempre põe uma quebra antes, e o arquivo que já tinha a sua ganha uma linha vazia",
+        answer: [
+          ...script(
+            "prepara.sh",
+            "#!/bin/bash\nset -euo pipefail\nmkdir -p ~/loja/logs\ngrep -qxF 'MODO=producao' ~/loja/loja.conf || printf '\\nMODO=producao\\n' >> ~/loja/loja.conf\nln -sfn ~/loja/versao-2 ~/loja/atual",
           ),
           "./prepara.sh",
         ],
@@ -289,7 +359,7 @@ export const proofs: LessonProofs = {
         answer: [
           ...script(
             "prepara.sh",
-            "#!/bin/bash\nmkdir -p ~/loja/logs\ngrep -qxF 'MODO=producao' ~/loja/loja.conf || echo 'MODO=producao' >> ~/loja/loja.conf\nln -sf ~/loja/versao-2 ~/loja/atual",
+            `#!/bin/bash\nmkdir -p ~/loja/logs\n${LIGA}\nln -sf ~/loja/versao-2 ~/loja/atual`,
           ),
           "./prepara.sh",
           "./prepara.sh",
@@ -300,7 +370,7 @@ export const proofs: LessonProofs = {
         answer: [
           ...script(
             "prepara.sh",
-            "#!/bin/bash\nmkdir -p ~/loja/logs\necho 'MODO=producao' >> ~/loja/loja.conf\nln -sfn ~/loja/versao-2 ~/loja/atual",
+            "#!/bin/bash\nmkdir -p ~/loja/logs\nprintf '\\nMODO=producao\\n' >> ~/loja/loja.conf\nln -sfn ~/loja/versao-2 ~/loja/atual",
           ),
           "./prepara.sh",
         ],
@@ -310,7 +380,7 @@ export const proofs: LessonProofs = {
         answer: [
           ...script(
             "prepara.sh",
-            "#!/bin/bash\nmkdir ~/loja/logs 2>/dev/null || true\ngrep -qxF 'MODO=producao' ~/loja/loja.conf || echo 'MODO=producao' >> ~/loja/loja.conf\nln -s ~/loja/versao-2 ~/loja/atual 2>/dev/null || true",
+            `#!/bin/bash\nmkdir ~/loja/logs 2>/dev/null || true\n${LIGA}\nln -s ~/loja/versao-2 ~/loja/atual 2>/dev/null || true`,
           ),
           "./prepara.sh",
           "./prepara.sh",
@@ -330,7 +400,7 @@ export const proofs: LessonProofs = {
         why: "consertou o script e não rodou",
         answer: script(
           "prepara.sh",
-          "#!/bin/bash\nmkdir -p ~/loja/logs\ngrep -qxF 'MODO=producao' ~/loja/loja.conf || echo 'MODO=producao' >> ~/loja/loja.conf\nln -sfn ~/loja/versao-2 ~/loja/atual",
+          `#!/bin/bash\nmkdir -p ~/loja/logs\n${LIGA}\nln -sfn ~/loja/versao-2 ~/loja/atual`,
         ),
       },
     ],
@@ -338,6 +408,15 @@ export const proofs: LessonProofs = {
   "a-faxina-de-confianca": {
     accept: [
       { answer: script("faxina.sh", FAXINA_COM_VETOR) },
+      // O laço que aguenta vetor vazio com `set -u` em Bash antigo.
+      {
+        answer: faxina(
+          // biome-ignore lint/suspicious/noTemplateCurlyInString: é expansão do shell, não template do JavaScript
+          'n=0; b=0\nfor v in "${velhos[@]}"; do',
+          // biome-ignore lint/suspicious/noTemplateCurlyInString: é expansão do shell, não template do JavaScript
+          'n=0; b=0\nset -u\nfor v in ${velhos[@]+"${velhos[@]}"}; do',
+        ),
+      },
       {
         answer: [...script("faxina.sh", FAXINA_COM_FUNCOES), "./faxina.sh --apagar entregas 30"],
       },
@@ -384,7 +463,7 @@ export const proofs: LessonProofs = {
       {
         why: "separa os nomes por linha, e a quebra no nome vira dois arquivos",
         answer: faxina(
-          'mapfile -d \'\' -t velhos < <(find "$alvo" -type f -mtime "+$2" -print0)',
+          "mapfile -d '' -t velhos < <(find \"$alvo\" -type f -mtime \"+$2\" -print0 || printf 'FALHOU\\0')",
           'mapfile -t velhos < <(find "$alvo" -type f -mtime "+$2")',
         ),
       },
@@ -405,8 +484,8 @@ export const proofs: LessonProofs = {
       {
         why: "deixa a lista temporária em `/tmp`",
         answer: faxina(
-          'mapfile -d \'\' -t velhos < <(find "$alvo" -type f -mtime "+$2" -print0)',
-          'lista=$(mktemp)\nfind "$alvo" -type f -mtime "+$2" -print0 > "$lista"\nmapfile -d \'\' -t velhos < "$lista"',
+          "mapfile -d '' -t velhos < <(find \"$alvo\" -type f -mtime \"+$2\" -print0 || printf 'FALHOU\\0')",
+          'lista=$(mktemp)\nfind "$alvo" -type f -mtime "+$2" -print0 > "$lista" || saida=1\nmapfile -d \'\' -t velhos < "$lista"',
         ),
       },
       {
@@ -428,6 +507,26 @@ export const proofs: LessonProofs = {
       {
         why: "só as pastas de cima: os velhos das subpastas ficam",
         answer: faxina('find "$alvo" -type f', 'find "$alvo" -maxdepth 1 -type f'),
+      },
+      {
+        why: "protege a casa e a raiz, e aceita `/home`, que contém a casa",
+        answer: faxina('case $casa/ in "$alvo"/*)', 'case $casa in "$alvo")'),
+      },
+      {
+        why: "sem a barra antes do `*`, `/home/an` parece ser a casa da `ana`",
+        answer: faxina('case $casa/ in "$alvo"/*)', 'case $casa in "$alvo"*)'),
+      },
+      {
+        why: "protege a casa e o que está acima, e esquece a raiz, que já termina em barra",
+        answer: faxina('[ "$alvo" != / ] || uso "pasta protegida: $alvo"\n', ""),
+      },
+      {
+        why: "com `< <(find …)`, a subpasta que não abriu passa calada",
+        answer: faxina(" || printf 'FALHOU\\0'", ""),
+      },
+      {
+        why: "a subpasta que não abriu derruba tudo antes de apagar e de registrar",
+        answer: faxina("then saida=1; unset 'velhos[-1]'; fi", "then exit 1; fi"),
       },
       {
         why: "script certo, mas um teste apagou o documento antigo da casa",

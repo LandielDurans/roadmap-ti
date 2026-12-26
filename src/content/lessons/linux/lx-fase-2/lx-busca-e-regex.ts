@@ -1,8 +1,8 @@
 import type { Lesson } from "@/domain/lesson";
 
 const DEVE = `10/03 08:00 portao aberto
-10/03 09:41 entrega recebida
-10/03 10:05 visita do contador
+entrega recebida (09:41)
+visita do contador as 10:05, sem hora marcada
 10/03 17:59 portao fechado
 14:20 volta do almoco
 saida da ana 16:45
@@ -348,7 +348,7 @@ export const lesson: Lesson = {
             level: "pratica",
             title: "Das 08:00 às 17:59",
             prompt:
-              "Escreva em `~/horario.regex`, numa linha só, uma expressão estendida que case com linhas que têm um horário entre 08:00 e 17:59, no formato `HH:MM`.\n- `~/deve.txt` tem linhas que devem casar.\n- `~/nao-deve.txt` tem as que não podem: fora da faixa, minuto que não existe, horário com segundos e número comprido.\nO `-f` lê a expressão de um arquivo: `grep -cEf horario.regex deve.txt` precisa dar 6, e com `nao-deve.txt`, 0. A plataforma testa também com outras linhas dos mesmos tipos.",
+              "Escreva em `~/horario.regex`, numa linha só, uma expressão estendida que case com linhas que têm um horário entre 08:00 e 17:59, no formato `HH:MM`. Ele pode estar no começo, no meio ou no fim da linha, e colado em vírgula ou parêntese.\n- `~/deve.txt` tem linhas que devem casar.\n- `~/nao-deve.txt` tem as que não podem: fora da faixa, minuto que não existe, horário com segundos e número comprido.\nO `-f` lê a expressão de um arquivo: `grep -cEf horario.regex deve.txt` precisa dar 6, e com `nao-deve.txt`, 0. A plataforma testa também com outras linhas dos mesmos tipos.",
             setup: {
               files: { "/home/ana/deve.txt": DEVE, "/home/ana/nao-deve.txt": NAO_DEVE },
             },
@@ -356,8 +356,8 @@ export const lesson: Lesson = {
               {
                 name: "Casa com os horários de 08:00 a 17:59, em qualquer lugar da linha",
                 check:
-                  "r=/home/ana/horario.regex; [ -s $r ] && [ \"$(printf '10/03 08:00 a\\n10/03 08:59 a\\n09:41 b\\n10/03 10:05 c\\n10/03 12:30 c\\n13:00\\n10/03 15:09 d\\nsaida 16:45\\n10/03 17:59 e\\n' | grep -cEf $r)\" = 9 ]",
-                hint: "A hora tem duas formas: `08` ou `09`, e de `10` a `17`. O horário também pode estar no começo ou no fim da linha.",
+                  "r=/home/ana/horario.regex; [ -s $r ] && [ \"$(printf '10/03 08:00 a\\n10/03 08:59 a\\n09:41 b\\n10/03 10:05 c\\n10/03 12:30 c\\n13:00\\n10/03 15:09 d\\nsaida 16:45\\n10/03 17:59 e\\nchegou as 10:05, saiu\\n(14:00) cafe\\nfim=17:30;\\n' | grep -cEf $r)\" = 12 ]",
+                hint: "A hora tem duas formas: `08` ou `09`, e de `10` a `17`. O horário também pode estar no começo ou no fim da linha, ou colado em vírgula e parêntese: a cerca diz o que não pode encostar, e não o que precisa haver.",
               },
               {
                 name: "Recusa o que está fora da faixa e o minuto que não existe",
@@ -518,11 +518,25 @@ export const lesson: Lesson = {
             level: "pratica",
             title: "Arquive os logs velhos",
             prompt:
-              "A pasta `~/entrada` está cheia, e `~/arquivo` já existe para receber o que é velho.\n- Grave em `~/revisao.txt` os caminhos dos arquivos `.log` com mais de 30 dias, um por linha, em qualquer nível.\n- Fique fora de `~/entrada/legal`: os logs dali não podem sair, seja qual for a idade.\n- Depois mova esses arquivos para `~/arquivo`, com o mesmo nome.\nLogs recentes e arquivos de outro tipo ficam onde estão. `mv -t destino` recebe a pasta de destino primeiro, o que combina com o `{} +`.",
+              "A pasta `~/entrada` está cheia, e `~/arquivo` recebe o que é velho, todo mês.\n- Grave em `~/grandes.txt` os caminhos dos arquivos com mais de 1 MiB em `~/entrada`, de qualquer tipo e idade, em qualquer nível.\n- Grave em `~/revisao.txt` os caminhos dos arquivos `.log` com mais de 30 dias, um por linha, em qualquer nível.\n- Fique fora de `~/entrada/legal`: os logs dali não podem sair, seja qual for a idade.\n- Depois mova esses arquivos para `~/arquivo`, com o mesmo nome. Já existe um `estoque.log` arquivado, de outro mês: nenhum dos dois pode se perder. O que não couber sem sobrescrever fica na entrada.\nLogs recentes e arquivos de outro tipo ficam onde estão. `mv -t destino` recebe a pasta de destino primeiro, o que combina com o `{} +`, e `mv -n` não sobrescreve.",
             setup: {
-              dirs: [{ path: "/home/ana/arquivo" }],
               files: {
-                "/home/ana/entrada/pedidos.log": { content: "pedidos\n", mtime: "45 days ago" },
+                "/home/ana/arquivo/estoque.log": {
+                  content: "estoque de janeiro\n",
+                  mtime: "120 days ago",
+                },
+                "/home/ana/entrada/filial/video da loja.mp4": {
+                  content: "@tamanho:3M\nvideo\n",
+                  mtime: "2 days ago",
+                },
+                "/home/ana/entrada/filial/planta.pdf": {
+                  content: "@tamanho:1M\nplanta\n",
+                  mtime: "300 days ago",
+                },
+                "/home/ana/entrada/pedidos.log": {
+                  content: "@tamanho:2M\npedidos\n",
+                  mtime: "45 days ago",
+                },
                 "/home/ana/entrada/caixa da loja 2.log": {
                   content: "caixa\n",
                   mtime: "61 days ago",
@@ -545,36 +559,50 @@ export const lesson: Lesson = {
             },
             goals: [
               {
+                name: "`grandes.txt` lista os dois arquivos com mais de 1 MiB",
+                check:
+                  "[ \"$(sed 's|.*/||' /home/ana/grandes.txt | sort)\" = \"$(printf 'pedidos.log\\nvideo da loja.mp4')\" ] && [ \"$(grep -c '/' /home/ana/grandes.txt)\" = 2 ]",
+                hint: "`-size +1M` passa quem tem mais de 1 MiB, e `planta.pdf` tem 1 MiB certo. Faltou o `pedidos.log`? Liste antes de mover.",
+              },
+              {
                 name: "`revisao.txt` lista os três caminhos certos",
                 check:
                   "[ \"$(sed 's|.*/||' /home/ana/revisao.txt | sort)\" = \"$(printf 'caixa da loja 2.log\\nestoque.log\\npedidos.log')\" ] && [ \"$(grep -c '/' /home/ana/revisao.txt)\" = 3 ]",
                 hint: "A `auditoria.log` apareceu? A pasta `legal` precisa ficar de fora. Lista vazia? Grave antes de mover.",
               },
               {
-                name: "Os três estão em `~/arquivo`, com o conteúdo",
+                name: "Os dois de nome livre estão em `~/arquivo`, com o conteúdo",
                 check:
-                  "cd /home/ana/arquivo && grep -qx pedidos pedidos.log && grep -qx caixa 'caixa da loja 2.log' && grep -qx estoque estoque.log && [ \"$(find . -type f | wc -l)\" = 3 ]",
-                hint: "`find … -exec mv -t ~/arquivo {} +` entrega o nome com espaço inteiro.",
+                  "cd /home/ana/arquivo && grep -qx pedidos pedidos.log && grep -qx caixa 'caixa da loja 2.log' && [ -z \"$(find . -type f ! -name 'pedidos.log' ! -name 'caixa da loja 2.log' ! -name '*estoque*')\" ]",
+                hint: "`find … -exec mv -n -t ~/arquivo {} +` entrega o nome com espaço inteiro.",
+              },
+              {
+                name: "Nenhum `estoque.log` se perdeu: nem o de janeiro, nem o novo",
+                check:
+                  "cd /home/ana && grep -rqx 'estoque de janeiro' arquivo && grep -rqx estoque arquivo entrada",
+                hint: "O `mv` sozinho escreve por cima do que já estava arquivado, sem avisar. Reinicie o exercício e use `mv -n`.",
               },
               {
                 name: "Eles saíram da entrada, e o resto não se mexeu",
                 check:
-                  "cd /home/ana/entrada && [ ! -e pedidos.log ] && [ ! -e 'caixa da loja 2.log' ] && [ ! -e filial/estoque.log ] && [ -s hoje.log ] && [ -s filial/semana.log ] && [ -s contrato.pdf ] && [ -s legal/auditoria.log ]",
+                  "cd /home/ana/entrada && [ ! -e pedidos.log ] && [ ! -e 'caixa da loja 2.log' ] && [ -s hoje.log ] && [ -s filial/semana.log ] && [ -s contrato.pdf ] && [ -s filial/planta.pdf ] && [ -s 'filial/video da loja.mp4' ] && [ -s legal/auditoria.log ]",
                 hint: "Mover é diferente de copiar. E o contrato não é um `.log`.",
               },
             ],
             solution: [
+              "find entrada -type f -size +1M > grandes.txt",
               "find entrada -path entrada/legal -prune -o -type f -name '*.log' -mtime +30 -print > revisao.txt",
               "cat revisao.txt",
-              "find entrada -path entrada/legal -prune -o -type f -name '*.log' -mtime +30 -exec mv -t arquivo {} +",
+              "find entrada -path entrada/legal -prune -o -type f -name '*.log' -mtime +30 -exec mv -n -t arquivo {} +",
+              "find entrada -name '*.log' -mtime +30",
             ],
             hints: [
-              "Comece por `find ~/entrada -type f -name '*.log' -mtime +30` e leia o que veio a mais.",
+              "Os grandes saem com um teste só: `find ~/entrada -type f -size +1M`. Para os velhos, comece por `find ~/entrada -type f -name '*.log' -mtime +30` e leia o que veio a mais.",
               "Para pular a pasta: `-path ~/entrada/legal -prune -o` logo depois do ponto de partida, e `-print` no fim.",
-              "Com a lista revisada, repita a linha trocando `-print` por `-exec mv -t ~/arquivo {} +`.",
+              "Com a lista revisada, repita a linha trocando `-print` por `-exec mv -n -t ~/arquivo {} +`.",
             ],
             explain:
-              "A linha que lista e a que age são a mesma, com o final trocado, e por isso a revisão vale. Um cuidado que faltou aqui: dois arquivos com o mesmo nome em pastas diferentes, e o segundo `mv` cobriria o primeiro. Com `mv -n`, ele se recusa a sobrescrever.",
+              "A linha que lista e a que age são a mesma, com o final trocado, e por isso a revisão vale. O `-n` conta em toda tarefa que se repete: no primeiro mês a pasta de destino está vazia e tudo dá certo, e o estrago aparece no segundo. Rodar a busca de novo no fim mostra o que ficou para trás e precisa de outro nome.",
           },
         },
       ],

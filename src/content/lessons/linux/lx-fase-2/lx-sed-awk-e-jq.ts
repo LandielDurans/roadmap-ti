@@ -11,16 +11,17 @@ cache=10.0.0.55
 `;
 const RELATORIO = `# origem=10.0.0.5
 	# teste em 10.0.0.5:5432
-origem=10.0.0.5,10.0.0.7,10.0.0.5
+origem=10.0.0.5,10.0.0.5:5433,10.0.0.7
 destino=/srv/relatorios
 `;
 const FILA = `fila=10.0.0.50
 painel=10.0.0.51
+vpn=110.0.0.5
 `;
 const novo = (s: string) =>
   s
     .split("\n")
-    .map((l) => (/^\s*#/.test(l) ? l : l.replace(/10\.0\.0\.5(?!\d)/g, "10.0.0.9")))
+    .map((l) => (/^\s*#/.test(l) ? l : l.replace(/(?<!\d)10\.0\.0\.5(?!\d)/g, "10.0.0.9")))
     .join("\n");
 const igual = (path: string, text: string) => `[ "$(cat ${path})" = '${text.trimEnd()}' ]`;
 
@@ -191,11 +192,19 @@ export const lesson: Lesson = {
         },
         {
           k: "texto",
-          text: "A primeira linha é o ensaio que faltou na abertura. O `diff` com um traço compara o arquivo com o que chega pelo pipe, então você lê só o que vai mudar. Uma mudança, na linha 2: pode gravar. O `$` depois do 5 é a cerca que protege a fila, e os `\\.` impedem o ponto de casar com outra coisa. Com trinta arquivos, faça o ensaio em um ou dois, grave em todos e confira cada um contra o `.bak`.",
+          text: "A primeira linha é o ensaio que faltou na abertura. O `diff` com um traço compara o arquivo com o que chega pelo pipe, então você lê só o que vai mudar. Uma mudança, na linha 2: pode gravar. O `$` depois do 5 é a cerca que protege a fila, e os `\\.` impedem o ponto de casar com outra coisa.",
         },
         {
           k: "texto",
-          text: "Ler trinta `diff` cansa, e olho cansado aprova qualquer coisa. Para a conferência geral, pergunte pelo resultado: `grep '^banco=' *.conf` mostra numa tela só o nome de cada arquivo e o valor que ficou. Um valor diferente dos outros salta à vista. Depois, `grep '^[^#].*10\\.0\\.0\\.5$' *.conf` precisa sair vazio: seria o endereço antigo numa linha ativa.",
+          text: "Aqui o endereço ocupa o fim da linha, e o `^banco=` segura o começo. Quando ele pode aparecer em qualquer lugar, a cerca vai dos dois lados, porque `10.0.0.5` também está dentro de `110.0.0.5`. `\\b10\\.0\\.0\\.5\\b` resolve: `\\b` marca o ponto em que um número ou uma palavra começa ou acaba, sem gastar nenhum caractere.",
+        },
+        {
+          k: "texto",
+          text: 'E com trinta arquivos? O mesmo ensaio, em todos, dentro de um laço: `for f in *.conf; do sed \'…\' "$f" | diff -u "$f" -; done`. O `-u` escreve o nome do arquivo em cima de cada mudança, e o arquivo que não muda não aparece. Leu a lista inteira? Então grave em todos.',
+        },
+        {
+          k: "texto",
+          text: "Ler trinta `diff` cansa, e olho cansado aprova qualquer coisa. Depois de gravar, pergunte também pelo resultado: `grep '^banco=' *.conf` mostra numa tela só o nome de cada arquivo e o valor que ficou. Um valor diferente dos outros salta à vista. Depois, `grep '^[^#].*10\\.0\\.0\\.5$' *.conf` precisa sair vazio: seria o endereço antigo numa linha ativa.",
         },
         {
           k: "texto",
@@ -235,14 +244,14 @@ export const lesson: Lesson = {
               {
                 name: "O endereço novo está em todas as linhas ativas que tinham o antigo",
                 check:
-                  "cd /home/ana/conf && grep -qx 'banco=10.0.0.9' loja.conf && grep -qx 'banco=10.0.0.9:5432' api.conf && grep -qx '  reserva=10.0.0.9' api.conf && grep -qx 'origem=10.0.0.9,10.0.0.7,10.0.0.9' relatorio.conf",
-                hint: "Falta o `10.0.0.5:5432`? O `$` só serve quando o endereço termina a linha. Falta o segundo da mesma linha? É a letra `g`.",
+                  "cd /home/ana/conf && grep -qx 'banco=10.0.0.9' loja.conf && grep -qx 'banco=10.0.0.9:5432' api.conf && grep -qx '  reserva=10.0.0.9' api.conf && grep -qx 'origem=10.0.0.9,10.0.0.9:5433,10.0.0.7' relatorio.conf",
+                hint: "Falta o `10.0.0.5:5432`? O `$` só serve quando o endereço termina a linha. Falta o segundo da mesma linha? É a letra `g`. Com ela, uma cerca de parênteses dos dois lados ainda gasta a vírgula entre os dois, e o segundo escapa: `\\b` não gasta nada.",
               },
               {
-                name: "A fila, o cache e o painel não mudaram",
+                name: "A fila, o cache, o painel e a VPN não mudaram",
                 check:
-                  "cd /home/ana/conf && grep -qx 'fila=10.0.0.50' loja.conf && grep -qx 'cache=10.0.0.55' api.conf && grep -qx 'fila=10.0.0.50' fila.conf && grep -qx 'painel=10.0.0.51' fila.conf",
-                hint: "Depois do 5 não pode vir outro algarismo. Use uma cerca, como no tópico de busca.",
+                  "cd /home/ana/conf && grep -qx 'fila=10.0.0.50' loja.conf && grep -qx 'cache=10.0.0.55' api.conf && grep -qx 'fila=10.0.0.50' fila.conf && grep -qx 'painel=10.0.0.51' fila.conf && grep -qx 'vpn=110.0.0.5' fila.conf",
+                hint: "Nem depois do 5 nem antes do primeiro 1 pode haver outro algarismo: `110.0.0.5` também contém `10.0.0.5`. A cerca precisa existir dos dois lados.",
               },
               {
                 name: "Os comentários e o resto do texto estão intactos",
@@ -256,16 +265,16 @@ export const lesson: Lesson = {
               },
             ],
             solution: [
-              "sed -E '/^[[:space:]]*#/!s/10\\.0\\.0\\.5([^0-9]|$)/10.0.0.9\\1/g' conf/api.conf | diff conf/api.conf -",
-              "sed -i.bak -E '/^[[:space:]]*#/!s/10\\.0\\.0\\.5([^0-9]|$)/10.0.0.9\\1/g' conf/*.conf",
+              'for f in conf/*.conf; do sed \'/^[[:space:]]*#/!s/\\b10\\.0\\.0\\.5\\b/10.0.0.9/g\' "$f" | diff -u "$f" -; done',
+              "sed -i.bak '/^[[:space:]]*#/!s/\\b10\\.0\\.0\\.5\\b/10.0.0.9/g' conf/*.conf",
             ],
             hints: [
-              "Separe os dois problemas. Onde agir: em tudo que não é comentário, com `!` depois do endereço. O que trocar: `10.0.0.5` sem algarismo depois.",
-              "A cerca `([^0-9]|$)` consome o caractere que vem depois, então devolva-o com `\\1` no lado novo.",
-              "`sed -E '/^[[:space:]]*#/!s/10\\.0\\.0\\.5([^0-9]|$)/10.0.0.9\\1/g' ~/conf/*.conf`. Leu e está certo? Acrescente `-i.bak`.",
+              "Separe os dois problemas. Onde agir: em tudo que não é comentário, com `!` depois do endereço. O que trocar: `10.0.0.5` sem algarismo antes nem depois.",
+              "A cerca mais curta é `\\b` dos dois lados: `\\b10\\.0\\.0\\.5\\b`. Se preferir `([^0-9]|$)`, ela gasta o caractere que vem depois, e você o devolve com `\\1`.",
+              "`sed '/^[[:space:]]*#/!s/\\b10\\.0\\.0\\.5\\b/10.0.0.9/g' ~/conf/*.conf`. Leu e está certo? Acrescente `-i.bak`.",
             ],
             explain:
-              "No GNU `sed`, `\\b` faz a mesma cerca com menos letras. A forma com parênteses funciona em qualquer `sed`. Repare que as cópias `.bak` ficam na pasta de configuração: se o programa carrega tudo que há ali, mova-as para outro lugar depois de conferir.",
+              "O `\\b` é do GNU `sed`, o do Linux. Em outros sistemas a cerca vai com parênteses, e aí dois endereços colados por uma vírgula pedem cuidado. Repare que as cópias `.bak` ficam na pasta de configuração: se o programa carrega tudo que há ali, mova-as para outro lugar depois de conferir.",
           },
         },
       ],
@@ -745,14 +754,63 @@ sed {{6}} '/^banco=/s/10\\.0\\.0\\.5{{7}}/10.0.0.9/' conf/*.conf
 # 4. Mostra a mudança com as linhas de contexto em volta
 diff {{8}} conf/loja.conf.bak conf/loja.conf`,
     blanks: [
-      { accept: ["-r", "--raw-output"] },
+      {
+        accept: [
+          "-r",
+          "--raw-output",
+          "-er",
+          "-re",
+          "-r -e",
+          "-e -r",
+          "-r --exit-status",
+          "--exit-status -r",
+          "--raw-output --exit-status",
+          "--exit-status --raw-output",
+        ],
+      },
       { accept: ["select"] },
       { accept: ["@tsv"] },
       { accept: ["$3", "$NF", "$(3)", "$(NF)"] },
       { accept: ["END"] },
-      { accept: ["-i.bak", "--in-place=.bak", "-i'.bak'", '-i".bak"', "-i.bak -E", "-E -i.bak"] },
+      {
+        accept: [
+          "-i.bak",
+          "--in-place=.bak",
+          "-i'.bak'",
+          '-i".bak"',
+          "-i.bak -E",
+          "-E -i.bak",
+          "-Ei.bak",
+          "-i.bak -e",
+        ],
+      },
       { accept: ["$", "\\b", "\\>"] },
-      { accept: ["-u", "--unified", "-U3", "-U 3", "--unified=3", "-c"] },
+      {
+        accept: [
+          "-u",
+          "--unified",
+          "-U3",
+          "-U 3",
+          "--unified=3",
+          "-c",
+          "--context",
+          "-C3",
+          "-C 3",
+          "--context=3",
+          "-U1",
+          "-U 1",
+          "-U2",
+          "-U 2",
+          "-U5",
+          "-U 5",
+          "-C1",
+          "-C 1",
+          "-C2",
+          "-C 2",
+          "-C5",
+          "-C 5",
+        ],
+      },
     ],
     hints: [
       "Passo 1: uma opção para tirar as aspas, a função que deixa passar só quem cumpre a condição, e o formato de saída com tab.",
