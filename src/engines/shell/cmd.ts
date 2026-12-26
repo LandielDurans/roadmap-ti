@@ -59,6 +59,12 @@ export class Cmd {
     );
     throw new Quit(2);
   }
+  /** Limite do simulador que não é um comando faltando: a frase vai inteira. */
+  limit(text: string): never {
+    this.k.unsupported = true;
+    this.err(`[simulador] ${text}\n`);
+    throw new Quit(2);
+  }
   /** Mensagem de erro de arquivo, ou repassa o que não é erro de arquivo. */
   why(e: unknown): string {
     if (e instanceof FsError) return e.message;

@@ -132,6 +132,8 @@ export class System {
   plans = new Map<string, Omit<Port, "pid">[]>();
   /** Registros que a aula escreveu: o rsyslog não acrescenta nada neles. */
   frozen = new Set<number>();
+  /** Configuração do sshd na última partida ou `reload`. */
+  sshd?: Map<string, string[]>;
   private seed: number;
   private draws = 0;
 
@@ -172,6 +174,7 @@ export class System {
       "lastRun",
       "plans",
       "frozen",
+      "sshd",
     ] as const)
       (s as unknown as Record<string, unknown>)[key] = structuredClone(this[key]);
     return s;
