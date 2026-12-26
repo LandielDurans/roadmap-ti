@@ -1,28 +1,127 @@
 import type { Lesson } from "@/domain/lesson";
 
-const SACOLA_HTML = `<h1>Seu pedido</h1>
-<p id="total">contando</p>
-
-<script>
-  const itens = document.querySelectorAll("#sacola li");
-  document.querySelector("#total").textContent = itens.length + " itens na sacola";
-</script>
-
-<ul id="sacola">
-  <li>Pastel de queijo</li>
-  <li>Pastel de carne</li>
-  <li>Caldo de cana</li>
-</ul>
+const BASE_CSS = `* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  padding: 1.5rem 1rem;
+  font-family: system-ui, sans-serif;
+  line-height: 1.5;
+  color: #431407;
+  background: #ffedd5;
+}
+main {
+  max-width: 28rem;
+  margin: 0 auto;
+}
+h1 {
+  margin: 0 0 0.5rem;
+  font-size: 2rem;
+  line-height: 1.1;
+}
+button {
+  min-height: 48px;
+  padding: 0.75rem 1.25rem;
+  border: 0;
+  border-radius: 999px;
+  font: inherit;
+  font-weight: 700;
+  color: #ffffff;
+  background: #c2410c;
+}
+:focus-visible {
+  outline: 3px solid #431407;
+  outline-offset: 3px;
+}
 `;
 
-const GAVETA_HTML = `<button id="abrir" aria-expanded="false" aria-controls="menu">Cardápio</button>
+const SACOLA_HTML = `<main>
+  <h1>Seu pedido</h1>
+  <p id="total">contando</p>
 
-<nav id="menu" class="gaveta">
-  <a href="#pastel">Pastel</a>
-  <a href="#caldo">Caldo de cana</a>
-</nav>
+  <script>
+    const itens = document.querySelectorAll("#sacola li");
+    document.querySelector("#total").textContent = itens.length + " itens na sacola";
+  </script>
 
-<p>Aberto até 23h</p>
+  <ul id="sacola">
+    <li>Pastel de queijo</li>
+    <li>Pastel de carne</li>
+    <li>Caldo de cana</li>
+  </ul>
+</main>
+`;
+const SACOLA_CSS = `${BASE_CSS}#total {
+  margin: 0 0 1rem;
+  font-weight: 700;
+  color: #9a3412;
+}
+#sacola {
+  margin: 0;
+  padding: 0;
+  border-radius: 20px;
+  list-style: none;
+  background: #ffffff;
+}
+#sacola li {
+  padding: 0.9rem 1.25rem;
+}
+#sacola li + li {
+  border-top: 1px solid #fed7aa;
+}
+`;
+
+/** Meia-lua com a borda marcada a garfo e o queijo escapando. */
+const PASTEL =
+  '<path fill="#fef3c7" d="M0 0h600v240H0z"/><path fill="#fde047" d="M120 168h360v18q-60 14-90 0t-90 6-90-4-90-2z"/><path fill="#d97706" d="M80 170a220 130 0 0 1 440 0z"/><path stroke="#92400e" stroke-width="12" stroke-dasharray="5 13" d="M92 160h416"/>';
+
+const GAVETA_HTML = `<main>
+  <button id="abrir" aria-expanded="false" aria-controls="menu">Cardápio</button>
+
+  <nav id="menu" class="gaveta">
+    <a href="#pastel">Pastel</a>
+    <a href="#caldo">Caldo de cana</a>
+  </nav>
+
+  <svg class="foto" viewBox="0 0 600 240" aria-hidden="true">${PASTEL}</svg>
+  <h1>Pastel da Praça</h1>
+  <p>Aberto até 23h</p>
+</main>
+`;
+const GAVETA_CSS = `${BASE_CSS}main {
+  display: grid;
+  justify-items: start;
+  gap: 1rem;
+}
+.foto {
+  width: 100%;
+  border-radius: 20px;
+}
+main p {
+  margin: 0;
+}
+.gaveta {
+  position: fixed;
+  top: 84px;
+  left: -240px;
+  transition: left 250ms;
+  /* transform: translateX(-100%); */
+  width: 240px;
+  padding: 1rem;
+  border-radius: 0 20px 20px 0;
+  background: #fde68a;
+}
+.gaveta.aberta {
+  left: 0;
+  /* transform: none; */
+}
+.gaveta a {
+  display: block;
+  padding: 0.75rem;
+  font-weight: 700;
+  color: #7c2d12;
+}
 `;
 const GAVETA_JS = `const botao = document.querySelector("#abrir");
 const menu = document.querySelector("#menu");
@@ -35,29 +134,61 @@ botao.addEventListener("click", () => {
 });
 `;
 
-const PASTEL_CSS = `body {
-  margin: 16px;
-  font-family: sans-serif;
-  color: #1c1917;
-}
-img {
+const PASTEL_CSS = `${BASE_CSS}img {
   display: block;
   max-width: 100%;
+  /* height: auto; */
+  border-radius: 20px;
+}
+#sabores {
+  margin: 0 0 1rem;
+  font-weight: 700;
+  color: #9a3412;
 }
 #anuncio {
-  margin: 16px 0;
+  margin: 1rem 0;
+  /* min-height: 0; */
 }
 .promo {
-  box-sizing: border-box;
+  display: grid;
+  align-items: center;
   height: 90px;
   margin: 0;
-  padding: 16px;
+  padding: 1rem 1.25rem;
+  border-radius: 20px;
+  font-weight: 700;
   background: #fde68a;
 }
-button {
-  min-height: 44px;
-  padding: 8px 16px;
-  font: inherit;
+.acoes {
+  display: flex;
+  gap: 0.75rem;
+}
+#pedir {
+  flex: 1;
+}
+#ligar {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  padding: 0;
+  background: #7c2d12;
+}
+#ligar svg {
+  fill: currentColor;
+}
+#cardapio {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.75rem;
+  margin: 1.5rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+#cardapio li {
+  padding: 0.9rem 1.25rem;
+  border-radius: 16px;
+  font-weight: 700;
+  background: #ffffff;
 }
 `;
 const PASTEL_JS = `// Aqui dentro não há rede, então este script finge a espera.
@@ -76,7 +207,7 @@ function chegaFoto() {
   foto.src = desenho(
     600,
     240,
-    '<path fill="#fef3c7" d="M0 0h600v240H0z"/><path fill="#d97706" d="M80 170a220 130 0 0 1 440 0z"/><path fill="#fde047" d="M110 170h380v18H110z"/>',
+    '${PASTEL}',
   );
 }
 function chegaAnuncio() {
@@ -98,8 +229,10 @@ const PASTEL_HTML = `<main>
 
   <img id="foto" alt="Pastel aberto ao meio, com queijo derretido">
   <div id="anuncio"></div>
-  <button id="pedir">Pedir</button>
-  <button id="ligar">${TELEFONE}</button>
+  <div class="acoes">
+    <button id="pedir">Pedir</button>
+    <button id="ligar">${TELEFONE}</button>
+  </div>
 
   <ul id="cardapio">
     <li>Queijo</li>
@@ -114,7 +247,7 @@ export const lesson: Lesson = {
   topicId: "fe-como-o-navegador-monta-a-tela",
   opening:
     "No seu notebook, a página da pastelaria abre na hora. No celular do dono, na rua, a tela fica branca por três segundos. Depois o cardápio aparece, ele vai tocar em Pedir e o botão desce: chegou um anúncio por cima. Ele toca de novo, e nada responde por um instante. São três defeitos em três lugares diferentes do caminho. Você saberia dizer qual é qual?",
-  goal: "No fim você narra o caminho do endereço até os pixels, diz em qual etapa nasce um sintoma e conserta uma página que conta errado, pula e tem um botão sem nome.",
+  goal: "No fim você narra o caminho do endereço até os pixels, aponta a etapa em que um sintoma nasce e conserta uma página que conta errado, pula e tem um botão sem nome.",
   chapters: [
     {
       id: "antes-do-primeiro-byte",
@@ -224,13 +357,13 @@ export const lesson: Lesson = {
                   "Ajuda quem chegar daqui em diante. Quem já guardou a cópia tem ordem de usá-la por uma semana sem perguntar, então nem fica sabendo da mudança.",
               },
               {
-                text: "Publicar o estilo com outro nome, como `estilo.v2.css`, e apontar o HTML para ele.",
+                text: "Publicar o estilo como `estilo.v2.css` e trocar o nome no HTML.",
                 correct: true,
                 feedback:
                   "O HTML é conferido a cada visita e já chega com o nome novo. Para o navegador é outro arquivo, sem cópia guardada.",
               },
               {
-                text: "Esperar: a cada visita o navegador pergunta se o arquivo mudou.",
+                text: "Esperar, porque a cada visita o navegador pergunta se o arquivo mudou.",
                 correct: false,
                 feedback:
                   "Ele só pergunta depois que o prazo acaba. Dentro do `max-age`, usa a cópia direto.",
@@ -281,7 +414,7 @@ export const lesson: Lesson = {
               "O primeiro parágrafo termina antes da `div`. O `</p>` do final cria outro.",
             ],
             explain:
-              "São dois: um com o texto Hoje tem e outro vazio no fim. O pastel ficou do lado de fora, então o fundo que você deu a `.aviso` não chega nele. Quem olha só o arquivo procura o defeito no CSS por meia hora. A aba Elements mostra a árvore de verdade, e o conserto é trocar o `<p>` por uma `<div>`.",
+              'São dois: um com o texto "Hoje tem:" e outro vazio no fim. O pastel ficou do lado de fora, então o fundo que você deu a `.aviso` não chega nele. Quem olha só o arquivo procura o defeito no CSS por meia hora. A aba Elements mostra a árvore de verdade, e o conserto é trocar o `<p>` por uma `<div>`.',
           },
         },
         {
@@ -290,7 +423,7 @@ export const lesson: Lesson = {
         },
         {
           k: "texto",
-          text: "Do DOM o navegador tira uma segunda árvore, a de acessibilidade. É ela que o leitor de tela consulta. Cada controle entra ali com papel (o que é), nome (como se chama) e estado (marcado, aberto). O visual não conta: um ícone lindo sem nome vira apenas botão.",
+          text: 'Do DOM o navegador tira uma segunda árvore, a de acessibilidade. É ela que o leitor de tela consulta. Cada controle entra ali com papel (o que é), nome (como se chama) e estado (marcado, aberto). O visual não conta: um ícone lindo sem nome é lido apenas como "botão".',
         },
         {
           k: "tabela",
@@ -367,7 +500,7 @@ export const lesson: Lesson = {
             title: "Quem roda primeiro?",
             level: "pratica",
             prompt:
-              "No `<head>` estão, nesta ordem: `menu.js` clássico, que demora 300 ms para baixar; `precos.js` com `defer`, 400 ms; `pedido.js` com `defer`, 50 ms. No `<body>` está o parágrafo do cardápio e, no fim, um script curto escrito direto no HTML. Ponha os acontecimentos na ordem.",
+              "No `<head>` estão três scripts, nesta ordem:\n- `menu.js`, clássico, demora 300 ms para baixar;\n- `precos.js`, com `defer`, 400 ms;\n- `pedido.js`, com `defer`, 50 ms.\nNo `<body>` está o parágrafo do cardápio e, no fim, um script curto escrito direto no HTML. Ponha os acontecimentos na ordem.",
             items: [
               "`menu.js` roda",
               "O parágrafo do cardápio entra no DOM",
@@ -391,16 +524,16 @@ export const lesson: Lesson = {
             title: "O script apressado",
             level: "pratica",
             prompt:
-              "A sacola tem três itens, e a página diz 0. O script conta os itens da lista num momento em que o navegador ainda não leu a lista. Conserte sem tirar o `<script>` do lugar e sem mudar o que está dentro dele. Como este script está escrito no próprio HTML, `defer` não tem efeito nele.",
+              "A sacola tem três itens, e a página diz 0. O script conta os itens da lista num momento em que o navegador ainda não leu a lista. Faça a conta sair certa, mudando só a etiqueta `<script>`: ela fica no mesmo lugar, antes da lista, e o código de dentro continua igual. Como este script está escrito no próprio HTML, `defer` não tem efeito nele.",
             editable: ["html"],
             starter: {
               html: SACOLA_HTML,
-              css: "body {\n  margin: 16px;\n  font-family: sans-serif;\n}\n",
+              css: SACOLA_CSS,
               js: "",
             },
             solution: {
               html: SACOLA_HTML.replace("<script>", '<script type="module">'),
-              css: "body {\n  margin: 16px;\n  font-family: sans-serif;\n}\n",
+              css: SACOLA_CSS,
               js: "",
             },
             tests: [
@@ -408,13 +541,13 @@ export const lesson: Lesson = {
                 name: "o total conta os três itens",
                 hint: "Um dos quatro tipos de script espera o HTML inteiro, mesmo escrito dentro da página.",
                 check:
-                  "return $$('#sacola li').length === 3 && $('#total').textContent.trim() === '3 itens na sacola'",
+                  "return $$('#sacola li').length === 3 && textOf('#total') === '3 itens na sacola'",
               },
               {
-                name: "o script continua antes da lista",
+                name: "o script continua antes da lista, com o mesmo código",
                 hint: "Mover o script para o fim também funciona no trabalho. Aqui, o treino é mudar quando ele roda.",
                 check:
-                  "const s = $$('script').find((e) => e.textContent.includes('#total')); return Boolean(s) && Boolean(s.compareDocumentPosition($('#sacola')) & Node.DOCUMENT_POSITION_FOLLOWING)",
+                  "const s = $$('script').find((e) => e.textContent.includes('#total')); return Boolean(s) && !/setTimeout|addEventListener|requestAnimationFrame/.test(s.textContent) && s.textContent.includes('itens.length + \" itens na sacola\"') && Boolean(s.compareDocumentPosition($('#sacola')) & Node.DOCUMENT_POSITION_FOLLOWING)",
               },
             ],
             hints: [
@@ -455,7 +588,7 @@ export const lesson: Lesson = {
           k: "pense",
           question: "Como descobrir, sem ver o código do servidor, de que jeito uma página nasce?",
           answer:
-            "Desligue o JavaScript e recarregue. No Chrome, abra o DevTools, aperte `Ctrl+Shift+P` e procure por Disable JavaScript. Se o conteúdo continua ali, ele veio no HTML. Se sobra uma tela vazia, ele nasce no navegador. Ver o código-fonte da página conta a mesma história: procure ali uma frase que você leu na tela.",
+            "Desligue o JavaScript e recarregue. No Chrome, abra o DevTools, aperte `Ctrl+Shift+P` e procure por `Disable JavaScript`. Se o conteúdo continua ali, ele veio no HTML. Se sobra uma tela vazia, ele nasce no navegador. Ver o código-fonte da página conta a mesma história: procure ali uma frase que você leu na tela.",
         },
       ],
     },
@@ -507,59 +640,15 @@ export const lesson: Lesson = {
             title: "Uma gaveta que não mexe no layout",
             level: "pratica",
             prompt:
-              "Esta gaveta abre mudando `left`, e o layout é refeito a cada quadro. Faça o mesmo movimento com `transform`: fechada, ela fica toda fora da tela, à esquerda; aberta, encosta na borda esquerda; e a transição passa a ser do `transform`. Mude só o CSS.",
+              "Esta gaveta abre mudando `left`, e o layout é refeito a cada quadro. Faça o mesmo movimento com `transform`, mudando só o CSS. As linhas novas já estão lá, dentro de comentários:\n- Fechada, a gaveta fica toda fora da tela, à esquerda.\n- Aberta, ela encosta na borda esquerda.\n- O valor de `left` é o mesmo nos dois estados.\n- A transição passa a ser do `transform`, com a duração que você quiser.",
             editable: ["css"],
-            starter: {
-              html: GAVETA_HTML,
-              css: `body {
-  margin: 16px;
-  font-family: sans-serif;
-}
-.gaveta {
-  position: fixed;
-  top: 72px;
-  left: -240px;
-  box-sizing: border-box;
-  width: 240px;
-  padding: 16px;
-  background: #fde68a;
-  transition: left 100ms;
-}
-.gaveta.aberta {
-  left: 0;
-}
-.gaveta a {
-  display: block;
-  padding: 8px 0;
-}
-`,
-              js: GAVETA_JS,
-            },
+            starter: { html: GAVETA_HTML, css: GAVETA_CSS, js: GAVETA_JS },
             solution: {
               html: GAVETA_HTML,
-              css: `body {
-  margin: 16px;
-  font-family: sans-serif;
-}
-.gaveta {
-  position: fixed;
-  top: 72px;
-  left: 0;
-  box-sizing: border-box;
-  width: 240px;
-  padding: 16px;
-  background: #fde68a;
-  transform: translateX(-100%);
-  transition: transform 100ms;
-}
-.gaveta.aberta {
-  transform: none;
-}
-.gaveta a {
-  display: block;
-  padding: 8px 0;
-}
-`,
+              css: GAVETA_CSS.replace(
+                "  left: -240px;\n  transition: left 250ms;\n  /* transform: translateX(-100%); */\n",
+                "  left: 0;\n  transition: transform 250ms;\n  transform: translateX(-100%);\n",
+              ).replace("  left: 0;\n  /* transform: none; */\n", "  transform: none;\n"),
               js: GAVETA_JS,
             },
             tests: [
@@ -572,13 +661,13 @@ export const lesson: Lesson = {
                 name: "aberta, ela encosta na borda esquerda",
                 hint: "Na regra `.aberta`, desfaça o deslocamento. A posição base já precisa ser `left: 0`.",
                 check:
-                  "await click('#abrir'); await wait(180); return Math.abs(box('.gaveta').left) < 1",
+                  "await click('#abrir'); await settle(); return textOf('.gaveta') !== '' && Math.abs(box('.gaveta').left) < 1",
               },
               {
-                name: "abrir não muda a posição dela no layout",
+                name: "abrir não muda a posição dela no layout, só a imagem se move",
                 hint: "`left` ainda muda entre fechada e aberta. Deixe o mesmo valor nas duas.",
                 check:
-                  "const g = $('.gaveta'); const lugar = () => [g.offsetLeft, g.offsetTop, g.offsetWidth, g.offsetHeight].join(); const antes = lugar(); const x = box(g).left; await click('#abrir'); await wait(180); return lugar() === antes && Math.abs(box(g).left - x) > 100",
+                  "const g = $('.gaveta'); const lugar = () => [g.offsetLeft, g.offsetTop, g.offsetWidth, g.offsetHeight].join(); const antes = lugar(); const x = box(g).left; await click('#abrir'); await settle(); return lugar() === antes && Math.abs(box(g).left - x) > 100",
               },
               {
                 name: "a transição é do `transform`",
@@ -588,9 +677,9 @@ export const lesson: Lesson = {
               },
             ],
             hints: [
-              "São três trocas: a posição base, o deslocamento e a propriedade da transição.",
+              "São três trocas: a posição base, o deslocamento e a propriedade citada na transição.",
               "Na `.gaveta`, `left: 0` com `transform: translateX(-100%)`. O que a `.aberta` precisa desfazer?",
-              "`.gaveta.aberta { transform: none; }` e `transition: transform 100ms`.",
+              "Na `.aberta`, troque `left: 0` por `transform: none`. Na `.gaveta`, escreva `transition: transform 250ms`.",
             ],
             explain:
               "Para o layout, a gaveta nunca saiu do lugar: só a imagem dela deslizou. O terceiro teste mediu isso com `offsetLeft`, que ignora o `transform`. A regra que sobra para o dia a dia: para mover e aparecer, tente primeiro `transform` e `opacity`.",
@@ -656,42 +745,95 @@ export const lesson: Lesson = {
           ],
         },
         {
+          k: "texto",
+          text: "Agora dá para ler uma reclamação como quem lê um mapa. Antes de abrir o código, pergunte em que momento o sintoma aparece: antes de ver qualquer coisa, enquanto as peças chegam ou depois de tudo pronto.",
+        },
+        {
+          k: "tabela",
+          caption: "Da reclamação à etapa",
+          head: ["O que a pessoa conta", "Onde olhar primeiro"],
+          rows: [
+            [
+              "Fica tudo branco e, de repente, aparece a página inteira",
+              "CSS ou script clássico no `<head>` segurando a pintura",
+            ],
+            ["O texto desce quando a foto aparece", "Layout: imagem sem `width` e `height`"],
+            [
+              "Toco no botão e ele demora um segundo para reagir",
+              "Thread principal: tarefa longa na frente do clique",
+            ],
+            ["Aqui ainda está o preço do mês passado", "Cache: cópia guardada dentro do prazo"],
+            [
+              "O leitor de tela lê só a palavra botão",
+              "Árvore de acessibilidade: controle sem nome",
+            ],
+          ],
+        },
+        {
           k: "exercicio",
           exercise: {
-            kind: "associar",
-            id: "sintoma-e-etapa",
-            title: "Que etapa investigar?",
-            level: "aquecimento",
+            kind: "texto",
+            id: "narre-o-caminho",
+            title: "Do Enter aos pixels, com as suas palavras",
+            level: "pratica",
             prompt:
-              "Cinco reclamações chegaram ao dono da pastelaria. Ligue cada uma ao primeiro lugar em que você olharia.",
-            pairs: [
+              "O dono da pastelaria pergunta o que acontece entre o Enter e a tela. Conte o caminho em oito linhas, uma por etapa, na ordem em que elas acontecem. Cada linha começa com o nome da etapa e dois-pontos e diz o que é feito ali. Os nomes, em ordem alfabética:\n- `Composição:`, `Conexão:`, `DNS:`, `DOM:`\n- `Estilo:`, `Layout:`, `Pedido:`, `Pintura:`\nTermine com dois diagnósticos, cada um com o nome de uma das oito etapas:\n- `Servidor não encontrado:` a etapa que falhou quando o navegador diz isso.\n- `Botão que desce:` a etapa refeita quando a foto chega e empurra o botão.",
+            starter:
+              "Composição:\nConexão:\nDNS:\nDOM:\nEstilo:\nLayout:\nPedido:\nPintura:\n\nServidor não encontrado:\nBotão que desce:",
+            rules: [
               {
-                left: "Fica tudo branco e, de repente, aparece a página inteira",
-                right: "O que segura a primeira pintura: CSS ou script clássico no `<head>`",
+                name: "As oito etapas estão explicadas",
+                must: [
+                  "^[\\W\\d]{0,8}dns[\\s*]*:.*\\p{L}.{17,}",
+                  "^[\\W\\d]{0,8}conex[ãa]o[\\s*]*:.*\\p{L}.{17,}",
+                  "^[\\W\\d]{0,8}pedido[\\s*]*:.*\\p{L}.{17,}",
+                  "^[\\W\\d]{0,8}dom[\\s*]*:.*\\p{L}.{17,}",
+                  "^[\\W\\d]{0,8}estilo[\\s*]*:.*\\p{L}.{17,}",
+                  "^[\\W\\d]{0,8}layout[\\s*]*:.*\\p{L}.{17,}",
+                  "^[\\W\\d]{0,8}pintura[\\s*]*:.*\\p{L}.{17,}",
+                  "^[\\W\\d]{0,8}composi[çc][ãa]o[\\s*]*:.*\\p{L}.{17,}",
+                ],
+                fix: "Alguma etapa ficou sem linha própria, ou com uma palavra só. Diga o que entra e o que sai dela.",
               },
               {
-                left: "O texto desce quando a foto aparece",
-                right: "Layout: imagem sem `width` e `height`",
+                name: "Primeiro a rede: endereço, conexão, pedido",
+                must: [
+                  "^[\\W\\d]{0,8}dns[\\s*]*:[\\s\\S]*^[\\W\\d]{0,8}conex[ãa]o[\\s*]*:",
+                  "^[\\W\\d]{0,8}conex[ãa]o[\\s*]*:[\\s\\S]*^[\\W\\d]{0,8}pedido[\\s*]*:",
+                  "^[\\W\\d]{0,8}pedido[\\s*]*:[\\s\\S]*^[\\W\\d]{0,8}dom[\\s*]*:",
+                ],
+                fix: "Volte ao desenho do primeiro capítulo. Sem saber o número do servidor, dá para conversar com ele? E dá para pedir antes de conversar?",
               },
               {
-                left: "Toco no botão e ele demora um segundo para reagir",
-                right: "Thread principal: tarefa longa na frente do clique",
+                name: "Depois a tela: da árvore às camadas",
+                must: [
+                  "^[\\W\\d]{0,8}dom[\\s*]*:[\\s\\S]*^[\\W\\d]{0,8}estilo[\\s*]*:",
+                  "^[\\W\\d]{0,8}estilo[\\s*]*:[\\s\\S]*^[\\W\\d]{0,8}layout[\\s*]*:",
+                  "^[\\W\\d]{0,8}layout[\\s*]*:[\\s\\S]*^[\\W\\d]{0,8}pintura[\\s*]*:",
+                  "^[\\W\\d]{0,8}pintura[\\s*]*:[\\s\\S]*^[\\W\\d]{0,8}composi[çc][ãa]o[\\s*]*:",
+                ],
+                fix: "Uma etapa usa o resultado da outra. Para pintar uma caixa, o que já precisa estar decidido?",
               },
               {
-                left: "Aqui ainda está o preço do mês passado",
-                right: "Cache: cópia guardada dentro do prazo",
+                name: "Servidor não encontrado: a etapa certa",
+                must: ["^[\\W\\d]{0,8}servidor n[ãa]o encontrado[\\s*]*:.*\\bdns\\b"],
+                fix: "O navegador nem chegou a conversar com o servidor. Que pergunta ficou sem resposta?",
               },
               {
-                left: "O leitor de tela só diz botão",
-                right: "Árvore de acessibilidade: controle sem nome",
+                name: "Botão que desce: a etapa certa",
+                must: ["^[\\W\\d]{0,8}bot[ãa]o que desce[\\s*]*:.*\\blayout\\b"],
+                fix: "A cor do botão é a mesma. O que mudou nele?",
               },
             ],
+            model:
+              "DNS: o navegador pergunta qual é o número de IP daquele endereço.\nConexão: os dois lados se cumprimentam e combinam a criptografia.\nPedido: o navegador pede a página, e o servidor responde com o HTML.\nDOM: o texto do HTML vira uma árvore de objetos na memória.\nEstilo: para cada elemento, decide que regras do CSS valem.\nLayout: calcula o tamanho e a posição de cada caixa.\nPintura: letras, cores e bordas viram pixels.\nComposição: as camadas pintadas são empilhadas na tela.\n\nServidor não encontrado: DNS\nBotão que desce: layout",
             hints: [
-              "Pergunte em que momento o sintoma aparece: antes de ver algo, enquanto as coisas chegam ou depois de tudo pronto.",
-              "Se um celular mostra uma versão e outro mostra outra, o servidor provavelmente está certo.",
+              "São três etapas de rede, uma que lê o HTML e quatro que terminam na tela.",
+              "Para cada etapa, complete: recebe tal coisa e entrega tal outra. A entrega de uma é o que a seguinte recebe.",
+              "A ordem começa em DNS, conexão, pedido e DOM. As outras quatro estão no diagrama do capítulo anterior.",
             ],
             explain:
-              "Com o mapa na cabeça, você deixa de chutar consertos. O próximo passo é sempre medir: Network para rede e cache, Performance para a fila e o layout, Elements e o painel de acessibilidade para as duas árvores.",
+              "Se você consegue contar para o dono, consegue usar para investigar: cada etapa tem um painel. Network mostra a rede e o cache, Performance mostra a fila, o layout e a pintura, e Elements mostra o DOM. A plataforma conferiu a ordem e os dois diagnósticos. O resto, confira lendo em voz alta para alguém que não programa.",
           },
         },
       ],
@@ -703,7 +845,7 @@ export const lesson: Lesson = {
     title: "A pastelaria no celular do dono",
     level: "desafio",
     prompt:
-      "Esta é a página do começo da aula, com a rede lenta simulada pelo JavaScript: a foto chega em 0,7 segundo e o anúncio, em 1,5. Olhe a prévia e veja o botão Pedir descer duas vezes. Conserte o HTML e o CSS. A página diz 0 sabores, e o cardápio tem quatro: quem escreve o número certo continua sendo o script. Nem a foto nem o anúncio podem mexer no botão Pedir. A foto original tem 600 por 240 pixels e não pode sair espremida. O anúncio tem 90 pixels de altura. E o botão do telefone precisa ter um nome.",
+      "Esta é a página do começo da aula, com a rede lenta simulada pelo JavaScript: a foto chega em 0,7 segundo e o anúncio, em 1,5. Olhe a prévia e veja os botões descerem duas vezes. Conserte o HTML e o CSS:\n- A página diz 0 sabores, e o cardápio tem quatro. Quem escreve o número certo continua sendo o script.\n- Nem a foto nem o anúncio podem mexer no botão Pedir.\n- A foto original tem 600 por 240 pixels e não pode sair espremida, nem em 320 pixels de largura.\n- O anúncio tem 90 pixels de altura, e o espaço guardado para ele não passa de 120.\n- O botão do telefone precisa de um nome que diga para que ele serve. Botão e ícone não dizem.",
     editable: ["html", "css"],
     starter: {
       html: PASTEL_HTML,
@@ -714,10 +856,10 @@ export const lesson: Lesson = {
       html: PASTEL_HTML.replace("<script>", '<script type="module">')
         .replace('id="foto"', 'id="foto" width="600" height="240"')
         .replace('id="ligar"', 'id="ligar" aria-label="Ligar para a pastelaria"'),
-      css: PASTEL_CSS.replace(
-        "  max-width: 100%;\n",
-        "  max-width: 100%;\n  height: auto;\n",
-      ).replace("  margin: 16px 0;\n", "  min-height: 90px;\n  margin: 16px 0;\n"),
+      css: PASTEL_CSS.replace("  /* height: auto; */\n", "  height: auto;\n").replace(
+        "  /* min-height: 0; */\n",
+        "  min-height: 90px;\n",
+      ),
       js: PASTEL_JS,
     },
     tests: [
@@ -725,7 +867,7 @@ export const lesson: Lesson = {
         name: "o script conta os quatro sabores",
         hint: "Ele roda antes de o navegador ler o cardápio. Mude quando ele roda, ou de lugar.",
         check:
-          "return $$('#cardapio li').length === 4 && $$('script').some((s) => s.textContent.includes('#cardapio li')) && $('#sabores').textContent.trim() === '4 sabores hoje'",
+          "return $$('#cardapio li').length === 4 && $$('script').some((s) => s.textContent.includes('#cardapio li')) && textOf('#sabores') === '4 sabores hoje'",
       },
       {
         name: "em 360 pixels, a foto chega e o botão Pedir não se mexe",
@@ -735,9 +877,9 @@ export const lesson: Lesson = {
       },
       {
         name: "em 360 pixels, o anúncio chega e o botão Pedir não se mexe",
-        hint: "Reserve em `#anuncio` a altura que ele vai ocupar.",
+        hint: "Reserve em `#anuncio` a altura que ele vai ocupar, sem deixar um buraco maior que o anúncio.",
         check:
-          "await width(360); const y = box('#pedir').top; chegaAnuncio(); await wait(30); return Math.abs(box('#pedir').top - y) < 1 && box('.promo').height > 60",
+          "await width(360); const y = box('#pedir').top; const vazio = box('#anuncio').height; chegaAnuncio(); await wait(30); return Math.abs(box('#pedir').top - y) < 1 && box('.promo').height > 60 && vazio <= 121",
       },
       {
         name: "em 320 pixels, a foto cabe e mantém a proporção",
@@ -746,16 +888,16 @@ export const lesson: Lesson = {
           "await width(320); const f = $('#foto'); chegaFoto(); await f.decode(); await wait(30); const b = box(f); return b.width > 200 && Math.abs(b.width / b.height - 2.5) < 0.05 && document.documentElement.scrollWidth <= innerWidth",
       },
       {
-        name: "o botão do telefone tem nome na árvore de acessibilidade",
-        hint: "O ícone não vira nome. Um atributo no botão resolve.",
+        name: "o botão do telefone tem um nome que diz para que serve",
+        hint: "O ícone não vira nome. Um atributo no botão resolve, com um verbo ou um destino dentro.",
         check:
-          "const b = $('#ligar'); const id = b.getAttribute('aria-labelledby'); const nome = (id && document.getElementById(id)?.textContent) || b.getAttribute('aria-label') || b.textContent || b.title; return b.matches('button, a[href]') && nome.trim().length >= 3",
+          "const nome = nameOf('#ligar').toLowerCase().replace(/bot[ãa]o|[íi]cone|button|icon|clique|toque|aqui|\\b(de|do|da|o|um)\\b/g, ' ').trim(); return $('#ligar').matches('button, a[href]') && /\\p{L}{3,}/u.test(nome)",
       },
     ],
     hints: [
       "Cada defeito mora numa etapa: script, layout duas vezes e árvore de acessibilidade. Conserte um por vez e olhe a prévia.",
       '`type="module"` no script, `width="600" height="240"` na foto e `aria-label` no botão resolvem o HTML.',
-      "No CSS faltam duas linhas: `height: auto` na regra `img` e `min-height: 90px` em `#anuncio`.",
+      "No CSS as duas linhas que faltam estão comentadas: `height: auto` na regra `img` e `min-height` em `#anuncio`. A segunda precisa do número certo.",
     ],
     explain:
       "Os saltos não apareciam no seu notebook, porque ali tudo chega antes de você piscar. O zero e o botão sem nome estavam lá o tempo todo, esperando alguém conferir. Na sua máquina, repita com um site de verdade: aba Network com a rede lenta ligada, uma correção por vez, medindo antes e depois. Os tempos daqui são simulados e servem para enxergar o efeito, não para comparar desempenho.",
