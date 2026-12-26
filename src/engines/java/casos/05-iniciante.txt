@@ -1,0 +1,611 @@
+### string-igual-igual
+public class Main {
+    public static void main(String[] args) {
+        String a = "java";
+        String b = "java";
+        String c = new String("java");
+        String d = "ja" + "va";
+        String e = "ja";
+        String f = e + "va";
+        final String g = "ja";
+        String h = g + "va";
+        System.out.println(a == b);
+        System.out.println(a == c);
+        System.out.println(a == d);
+        System.out.println(a == f);
+        System.out.println(a == h);
+        System.out.println(a == f.intern());
+        System.out.println(a.equals(c) && a.equals(f));
+        System.out.println("" + (a == b) + a.equals(b));
+        System.out.println("a == b? " + a == b);
+    }
+}
+### integer-igual-igual
+public class Main {
+    public static void main(String[] args) {
+        Integer a = 127, b = 127, c = 128, d = 128;
+        System.out.println((a == b) + " " + (c == d) + " " + c.equals(d));
+        Long l = 128L;
+        System.out.println(l.equals(128) + " " + l.equals(128L) + " " + (l == 128));
+        System.out.println(c == 128);
+        Character x = 'a', y = 'a';
+        System.out.println(x == y);
+        Double p = 1.0, q = 1.0;
+        System.out.println(p == q);
+        System.out.println(p.equals(q));
+    }
+}
+### media-com-divisao-inteira
+public class Main {
+    public static void main(String[] args) {
+        int soma = 7 + 8;
+        int qtd = 2;
+        double media = soma / qtd;
+        System.out.println(media);
+        System.out.println((double) soma / qtd);
+        System.out.println((double) (soma / qtd));
+        System.out.println(soma / 2.0);
+        System.out.println(1 / 2 * 10 + " " + 10 * 1 / 2);
+        System.out.println(-7 / 2 + " " + -7 % 2 + " " + Math.floorDiv(-7, 2) + " " + Math.floorMod(-7, 2));
+        int percentual = 45 / 60 * 100;
+        System.out.println(percentual + "% " + 45 * 100 / 60 + "%");
+    }
+}
+### estouro-de-inteiro
+public class Main {
+    static long fatorial(int n) { return n <= 1 ? 1 : n * fatorial(n - 1); }
+    static int fatInt(int n) { return n <= 1 ? 1 : n * fatInt(n - 1); }
+    public static void main(String[] args) {
+        int max = Integer.MAX_VALUE;
+        System.out.println(max + 1);
+        System.out.println(max + 1L);
+        System.out.println(fatInt(13) + " " + fatorial(13));
+        System.out.println(fatorial(20) + " " + fatorial(21));
+        long segundos = 1000 * 60 * 60 * 24 * 365;
+        long certo = 1000L * 60 * 60 * 24 * 365;
+        System.out.println(segundos + " " + certo);
+        byte b = (byte) 200;
+        System.out.println(b + " " + (b & 0xFF));
+        System.out.println(Math.abs(Integer.MIN_VALUE));
+        try { Math.addExact(max, 1); } catch (ArithmeticException e) { System.out.println(e.getMessage()); }
+        try { Math.toIntExact(1L << 40); } catch (ArithmeticException e) { System.out.println(e.getMessage()); }
+    }
+}
+### npe-string-nula
+public class Main {
+    public static void main(String[] args) {
+        String nome = null;
+        System.out.println("Nome: " + nome);
+        System.out.println(nome.length());
+    }
+}
+### npe-array-de-objetos
+public class Main {
+    static class Pessoa { String nome; }
+    public static void main(String[] args) {
+        Pessoa[] ps = new Pessoa[2];
+        ps[0] = new Pessoa();
+        System.out.println(ps[0].nome);
+        ps[0].nome = "Ana";
+        System.out.println(ps[0].nome.toUpperCase());
+        System.out.println(ps[1].nome);
+    }
+}
+### npe-unboxing
+import java.util.*;
+public class Main {
+    public static void main(String[] args) {
+        Map<String, Integer> estoque = new HashMap<>();
+        estoque.put("caneta", 3);
+        int c = estoque.get("caneta");
+        System.out.println(c);
+        int l = estoque.get("lapis");
+        System.out.println(l);
+    }
+}
+### indice-fora-do-laco
+public class Main {
+    public static void main(String[] args) {
+        int[] notas = {7, 8, 9};
+        for (int i = 0; i <= notas.length; i++) {
+            System.out.println(notas[i]);
+        }
+    }
+}
+### indice-fora-da-string
+public class Main {
+    public static void main(String[] args) {
+        String s = "abc";
+        try { s.charAt(3); } catch (StringIndexOutOfBoundsException e) { System.out.println(e.getMessage()); }
+        try { s.substring(2, 5); } catch (StringIndexOutOfBoundsException e) { System.out.println(e.getMessage()); }
+        try { s.substring(4); } catch (StringIndexOutOfBoundsException e) { System.out.println(e.getMessage()); }
+        try { s.substring(2, 1); } catch (IndexOutOfBoundsException e) { System.out.println(e); }
+        try { new StringBuilder(s).insert(9, "x"); } catch (StringIndexOutOfBoundsException e) { System.out.println(e.getMessage()); }
+        try { new StringBuilder(s).deleteCharAt(3); } catch (StringIndexOutOfBoundsException e) { System.out.println(e.getMessage()); }
+        try { new StringBuilder(s).setCharAt(5, 'x'); } catch (StringIndexOutOfBoundsException e) { System.out.println(e.getMessage()); }
+        System.out.println(s.substring(3).isEmpty());
+        s.charAt(-1);
+    }
+}
+### lista-get-fora
+import java.util.*;
+public class Main {
+    public static void main(String[] args) {
+        List<String> l = new ArrayList<>(List.of("a", "b"));
+        try { l.get(2); } catch (IndexOutOfBoundsException e) { System.out.println(e.getMessage()); }
+        try { l.add(5, "x"); } catch (IndexOutOfBoundsException e) { System.out.println(e.getMessage()); }
+        try { l.remove(-1); } catch (IndexOutOfBoundsException e) { System.out.println(e.getMessage()); }
+        try { l.set(2, "z"); } catch (IndexOutOfBoundsException e) { System.out.println(e.getMessage()); }
+        try { List.of(1, 2).get(2); } catch (IndexOutOfBoundsException e) { System.out.println(e.getMessage()); }
+        try { Arrays.asList(1, 2).get(5); } catch (IndexOutOfBoundsException e) { System.out.println(e.getMessage()); }
+        try { new LinkedList<>(l).get(9); } catch (IndexOutOfBoundsException e) { System.out.println(e.getMessage()); }
+        try { new ArrayList<Integer>().getFirst(); } catch (NoSuchElementException e) { System.out.println(e.getMessage()); }
+        l.get(7);
+    }
+}
+### remover-no-for-each
+import java.util.*;
+public class Main {
+    public static void main(String[] args) {
+        List<Integer> l = new ArrayList<>(List.of(1, 2, 3, 4));
+        for (Integer n : l) {
+            System.out.println(n);
+            if (n % 2 == 0) l.remove(n);
+        }
+    }
+}
+### remover-do-jeito-certo
+import java.util.*;
+public class Main {
+    public static void main(String[] args) {
+        List<Integer> l = new ArrayList<>(List.of(1, 2, 2, 3, 4));
+        for (int i = 0; i < l.size(); i++) if (l.get(i) == 2) l.remove(i);
+        System.out.println(l);
+        Iterator<Integer> it = l.iterator();
+        while (it.hasNext()) if (it.next() % 2 == 0) it.remove();
+        System.out.println(l);
+        l.addAll(List.of(10, 20, 30));
+        l.removeIf(n -> n > 15);
+        System.out.println(l);
+        l.remove(Integer.valueOf(10));
+        l.remove(0);
+        System.out.println(l);
+        List<String> penultimo = new ArrayList<>(List.of("a", "b", "c"));
+        for (String s : penultimo) if (s.equals("b")) penultimo.remove(s);
+        System.out.println(penultimo);
+        Map<String, Integer> m = new HashMap<>(Map.of("a", 1, "b", 2));
+        try { for (String k : m.keySet()) m.put(k + k, 0); } catch (ConcurrentModificationException e) { System.out.println("CME " + e.getMessage()); }
+    }
+}
+### switch-sem-break
+public class Main {
+    static String dia(int d) {
+        String r = "";
+        switch (d) {
+            case 1: r += "seg ";
+            case 2: r += "ter ";
+            case 3: r += "qua "; break;
+            case 6:
+            case 7: r += "fim "; break;
+            default: r += "? ";
+        }
+        return r;
+    }
+    public static void main(String[] args) {
+        for (int i = 0; i <= 7; i++) System.out.println(i + ": " + dia(i));
+        char op = '+';
+        int a = 6, b = 3;
+        switch (op) {
+            case '+': System.out.println(a + b);
+            case '-': System.out.println(a - b);
+            case '*': System.out.println(a * b);
+        }
+    }
+}
+### equals-sem-hashcode
+import java.util.*;
+public class Main {
+    static class Ponto {
+        int x, y;
+        Ponto(int x, int y) { this.x = x; this.y = y; }
+        @Override public boolean equals(Object o) {
+            if (this == o) return true;
+            if (!(o instanceof Ponto)) return false;
+            Ponto p = (Ponto) o;
+            return x == p.x && y == p.y;
+        }
+    }
+    static class Certo extends Ponto {
+        Certo(int x, int y) { super(x, y); }
+        @Override public int hashCode() { return Objects.hash(x, y); }
+    }
+    public static void main(String[] args) {
+        List<Ponto> l = new ArrayList<>();
+        l.add(new Ponto(1, 2));
+        System.out.println(l.contains(new Ponto(1, 2)) + " " + l.indexOf(new Ponto(1, 2)));
+        Set<Ponto> s = new HashSet<>();
+        s.add(new Certo(1, 2));
+        s.add(new Certo(1, 2));
+        System.out.println(s.size() + " " + s.contains(new Certo(1, 2)) + " " + new Certo(1, 2).hashCode());
+        Ponto semHash = new Ponto(1, 2);
+        System.out.println(semHash.equals(new Ponto(1, 2)) + " " + (semHash.hashCode() == semHash.hashCode()));
+    }
+}
+### passagem-por-valor
+import java.util.*;
+public class Main {
+    static void dobra(int n) { n = n * 2; }
+    static void dobra(int[] v) { for (int i = 0; i < v.length; i++) v[i] *= 2; }
+    static void troca(String s) { s = "outra"; }
+    static void acrescenta(List<String> l) { l.add("novo"); l = new ArrayList<>(); l.add("perdido"); }
+    static void troca(int a, int b) { int t = a; a = b; b = t; }
+    public static void main(String[] args) {
+        int n = 5;
+        dobra(n);
+        int[] v = {1, 2, 3};
+        dobra(v);
+        String s = "original";
+        troca(s);
+        List<String> l = new ArrayList<>();
+        acrescenta(l);
+        int a = 1, b = 2;
+        troca(a, b);
+        System.out.println(n + " " + Arrays.toString(v) + " " + s + " " + l + " " + a + b);
+    }
+}
+### string-imutavel
+public class Main {
+    public static void main(String[] args) {
+        String s = "  Olá, Mundo  ";
+        s.trim();
+        s.toUpperCase();
+        System.out.println("[" + s + "]");
+        s = s.trim().toUpperCase();
+        System.out.println("[" + s + "]");
+        s.concat("!");
+        System.out.println(s.replace('O', '0').concat("!"));
+        String t = s;
+        s += "?";
+        System.out.println(t + " " + s);
+    }
+}
+### igual-de-double
+public class Main {
+    public static void main(String[] args) {
+        System.out.println(0.1 + 0.2);
+        System.out.println(0.1 + 0.2 == 0.3);
+        System.out.println(Math.abs(0.1 + 0.2 - 0.3) < 1e-9);
+        double total = 0;
+        for (int i = 0; i < 10; i++) total += 0.1;
+        System.out.println(total);
+        float f = 0.1f;
+        System.out.println(f == 0.1);
+        System.out.println(f + 0.2f);
+        System.out.println((double) f);
+        System.out.println(1.1f * 1.1f + " " + 1.1 * 1.1);
+        System.out.println(100 * 1.1 + " " + 3 * 0.1 + " " + 4.35 * 100);
+        System.out.println((int) (4.35 * 100) + " " + Math.round(4.35 * 100));
+    }
+}
+### ponto-e-virgula-no-laco
+public class Main {
+    public static void main(String[] args) {
+        int i;
+        for (i = 0; i < 3; i++);
+        System.out.println(i);
+        if (i > 100);
+        { System.out.println("sempre"); }
+        int n = 3;
+        while (n --> 0) System.out.print(n + " ");
+        System.out.println();
+    }
+}
+### precedencia
+public class Main {
+    static boolean t(String s) { System.out.print(s); return true; }
+    static boolean f(String s) { System.out.print(s); return false; }
+    public static void main(String[] args) {
+        System.out.println(2 + 3 * 4 - 10 / 4 % 3);
+        System.out.println(1 + 2 + "3" + 4 + 5);
+        System.out.println("" + 'a' + 1 + " " + ('a' + 1) + " " + (char) ('a' + 1));
+        System.out.println(true || false && false);
+        System.out.println(f("a") && t("b") || t("c"));
+        System.out.println(f("a") & t("b") | t("c"));
+        System.out.println(!true == false);
+        System.out.println(5 & 3 | 4 ^ 1);
+        System.out.println(1 << 2 + 1);
+        int x = 5;
+        x += 3.7;
+        System.out.println(x);
+        x = x++ + ++x;
+        System.out.println(x);
+        System.out.println(5 > 3 == true);
+        System.out.println(-5 >> 1 | 0);
+        System.out.println(-5 >>> 28);
+    }
+}
+### ternario
+public class Main {
+    static String faixa(int idade) { return idade < 12 ? "criança" : idade < 18 ? "adolescente" : idade < 60 ? "adulto" : "idoso"; }
+    public static void main(String[] args) {
+        for (int i : new int[]{5, 12, 17, 18, 59, 60}) System.out.println(i + " " + faixa(i));
+        Object o = true ? 1 : 2.0;
+        System.out.println(o);
+        char c = 'x';
+        int i = 0;
+        System.out.println(true ? c : 0);
+        System.out.println(true ? c : i);
+        Integer nulo = null;
+        try { int n = true ? nulo : 0; } catch (NullPointerException e) { System.out.println("npe"); }
+        System.out.println(false ? 1 : 'a');
+        long l = true ? 1 : 2L;
+        System.out.println(l);
+    }
+}
+### tabuada
+public class Main {
+    public static void main(String[] args) {
+        for (int i = 1; i <= 3; i++) {
+            for (int j = 1; j <= 10; j++) {
+                System.out.printf("%d x %2d = %3d%n", i, j, i * j);
+            }
+            System.out.println("-".repeat(12));
+        }
+    }
+}
+### fizzbuzz
+public class Main {
+    public static void main(String[] args) {
+        for (int i = 1; i <= 20; i++) {
+            if (i % 15 == 0) System.out.println("FizzBuzz");
+            else if (i % 3 == 0) System.out.println("Fizz");
+            else if (i % 5 == 0) System.out.println("Buzz");
+            else System.out.println(i);
+        }
+    }
+}
+### desenhos-com-lacos
+public class Main {
+    public static void main(String[] args) {
+        int n = 5;
+        for (int i = 1; i <= n; i++) {
+            for (int j = 0; j < n - i; j++) System.out.print(' ');
+            for (int j = 0; j < 2 * i - 1; j++) System.out.print('*');
+            System.out.println();
+        }
+        fora:
+        for (int i = 0; i < 5; i++) {
+            for (int j = 0; j < 5; j++) {
+                if (j == 3) continue fora;
+                if (i == 3) break fora;
+                System.out.print(i * j + "\t");
+            }
+        }
+        System.out.println("|");
+        int k = 10;
+        do { k -= 3; } while (k > 0);
+        System.out.println(k);
+    }
+}
+### primos-e-divisores
+import java.util.*;
+public class Main {
+    static boolean primo(int n) {
+        if (n < 2) return false;
+        for (int i = 2; (long) i * i <= n; i++) if (n % i == 0) return false;
+        return true;
+    }
+    static int mdc(int a, int b) { return b == 0 ? a : mdc(b, a % b); }
+    public static void main(String[] args) {
+        List<Integer> p = new ArrayList<>();
+        for (int i = 0; i < 60; i++) if (primo(i)) p.add(i);
+        System.out.println(p);
+        System.out.println(primo(2147483647) + " " + mdc(48, 36) + " " + 48 / mdc(48, 36) * 36);
+        boolean[] composto = new boolean[50];
+        for (int i = 2; i < 50; i++) if (!composto[i]) for (int j = i * i; j < 50; j += i) composto[j] = true;
+        StringBuilder sb = new StringBuilder();
+        for (int i = 2; i < 50; i++) if (!composto[i]) sb.append(i).append(i < 47 ? "," : ".");
+        System.out.println(sb);
+        System.out.println(Integer.toBinaryString(42) + " " + Integer.toHexString(255) + " " + Integer.parseInt("1010", 2) + " " + Integer.toString(255, 36));
+    }
+}
+### notas-do-stdin
+//stdin 3\nAna 7.5 8.0\nBia 5 4.5\nCaio 9 10\n
+import java.util.*;
+public class Main {
+    public static void main(String[] args) {
+        Scanner in = new Scanner(System.in).useLocale(Locale.US);
+        int n = in.nextInt();
+        for (int i = 0; i < n; i++) {
+            String nome = in.next();
+            double a = in.nextDouble(), b = in.nextDouble();
+            double m = (a + b) / 2;
+            System.out.println(nome + ": " + m + (m >= 6 ? " aprovado" : " reprovado"));
+        }
+        System.out.println(in.hasNext());
+    }
+}
+### scanner-nextline-depois-de-nextint
+//stdin 30\nAna Maria\nSão Luís\n
+import java.util.Scanner;
+public class Main {
+    public static void main(String[] args) {
+        Scanner in = new Scanner(System.in);
+        int idade = in.nextInt();
+        String nome = in.nextLine();
+        System.out.println("[" + nome + "] " + idade);
+        nome = in.nextLine();
+        System.out.println("[" + nome + "]");
+        while (in.hasNextLine()) System.out.println(in.nextLine().toUpperCase());
+    }
+}
+### soma-ate-zero
+//stdin 5 10\n-3\n0 99
+import java.util.Scanner;
+public class Main {
+    public static void main(String[] args) {
+        Scanner in = new Scanner(System.in);
+        int soma = 0, n;
+        while ((n = in.nextInt()) != 0) soma += n;
+        System.out.println("Soma: " + soma);
+        Scanner t = new Scanner("a b\tc");
+        while (t.hasNext()) System.out.print(t.next() + "|");
+        System.out.println();
+        Scanner u = new Scanner("12 abc 3,5");
+        System.out.println(u.hasNextInt() + " " + u.nextInt() + " " + u.hasNextInt() + " " + u.next());
+    }
+}
+### converter-texto-em-numero
+public class Main {
+    static int ler(String s) {
+        try { return Integer.parseInt(s); }
+        catch (NumberFormatException e) { System.out.println(e.getMessage()); return -1; }
+    }
+    public static void main(String[] args) {
+        System.out.println(ler("42") + ler("-7") + ler("+3"));
+        ler("abc"); ler(""); ler(" 5"); ler("2147483648"); ler("1.5"); ler(null);
+        System.out.println(Double.parseDouble("3.14") + Double.parseDouble(" 2e3 ") + " " + Double.valueOf("NaN"));
+        try { Double.parseDouble("1,5"); } catch (NumberFormatException e) { System.out.println(e.getMessage()); }
+        try { Double.parseDouble(""); } catch (NumberFormatException e) { System.out.println(e.getMessage()); }
+        try { Long.parseLong("9L"); } catch (NumberFormatException e) { System.out.println(e.getMessage()); }
+        System.out.println(Boolean.parseBoolean("TRUE") + " " + Boolean.parseBoolean("sim"));
+        System.out.println(String.valueOf(3.0) + String.valueOf(true) + String.valueOf(new char[]{'o', 'k'}) + (1 + ""));
+        Integer.parseInt("dez");
+    }
+}
+### vetor-maior-menor
+import java.util.Arrays;
+public class Main {
+    static int maior(int[] v) { int m = v[0]; for (int x : v) if (x > m) m = x; return m; }
+    static double media(int... v) { int s = 0; for (int x : v) s += x; return v.length == 0 ? 0 : (double) s / v.length; }
+    static int[] inverte(int[] v) { int[] r = new int[v.length]; for (int i = 0; i < v.length; i++) r[v.length - 1 - i] = v[i]; return r; }
+    public static void main(String[] args) {
+        int[] v = {4, 9, 1, 7};
+        System.out.println(maior(v) + " " + media(v) + " " + media() + " " + media(1, 2) + " " + Arrays.toString(inverte(v)));
+        int[] c = v;
+        c[0] = 100;
+        System.out.println(v[0] + " " + (c == v) + " " + Arrays.equals(v, new int[]{100, 9, 1, 7}));
+        Arrays.sort(v);
+        System.out.println(Arrays.toString(v) + Arrays.binarySearch(v, 9) + " " + Arrays.stream(v).sum());
+        String[] nomes = new String[3];
+        char[] vazio = new char[1];
+        System.out.println(Arrays.toString(nomes) + new int[0].length + Arrays.toString(new boolean[2]) + Arrays.toString(new double[1]) + (int) vazio[0]);
+    }
+}
+### busca-e-ordenacao
+import java.util.Arrays;
+public class Main {
+    static int busca(int[] v, int alvo) {
+        int ini = 0, fim = v.length - 1, passos = 0;
+        while (ini <= fim) {
+            int meio = (ini + fim) >>> 1;
+            passos++;
+            if (v[meio] == alvo) { System.out.print("(" + passos + ") "); return meio; }
+            if (v[meio] < alvo) ini = meio + 1; else fim = meio - 1;
+        }
+        return -1;
+    }
+    static void bolha(int[] v) {
+        boolean trocou;
+        do {
+            trocou = false;
+            for (int i = 0; i + 1 < v.length; i++)
+                if (v[i] > v[i + 1]) { int t = v[i]; v[i] = v[i + 1]; v[i + 1] = t; trocou = true; }
+        } while (trocou);
+    }
+    static void insercao(int[] v) {
+        for (int i = 1; i < v.length; i++) { int x = v[i], j = i - 1; while (j >= 0 && v[j] > x) { v[j + 1] = v[j]; j--; } v[j + 1] = x; }
+    }
+    static void quick(int[] v, int a, int b) {
+        if (a >= b) return;
+        int p = v[(a + b) / 2], i = a, j = b;
+        while (i <= j) { while (v[i] < p) i++; while (v[j] > p) j--; if (i <= j) { int t = v[i]; v[i++] = v[j]; v[j--] = t; } }
+        quick(v, a, j); quick(v, i, b);
+    }
+    public static void main(String[] args) {
+        int[] a = {5, 2, 9, 1, 5, 6, -3}, b = a.clone(), c = Arrays.copyOf(a, a.length);
+        bolha(a); insercao(b); quick(c, 0, c.length - 1);
+        System.out.println(Arrays.toString(a) + Arrays.equals(a, b) + Arrays.equals(b, c));
+        System.out.println(busca(a, 9) + " " + busca(a, 4) + " " + busca(a, -3));
+    }
+}
+### palindromo-e-vogais
+public class Main {
+    static boolean palindromo(String s) {
+        String l = s.toLowerCase().replaceAll("[^a-z]", "");
+        return new StringBuilder(l).reverse().toString().equals(l);
+    }
+    static int vogais(String s) { int n = 0; for (char c : s.toCharArray()) if ("aeiou".indexOf(Character.toLowerCase(c)) >= 0) n++; return n; }
+    static String cesar(String s, int k) {
+        StringBuilder sb = new StringBuilder();
+        for (char c : s.toCharArray()) sb.append(Character.isLetter(c) ? (char) ((c - (Character.isUpperCase(c) ? 'A' : 'a') + k + 26) % 26 + (Character.isUpperCase(c) ? 'A' : 'a')) : c);
+        return sb.toString();
+    }
+    public static void main(String[] args) {
+        System.out.println(palindromo("A man, a plan, a canal: Panama") + " " + palindromo("java"));
+        System.out.println(vogais("Programar em Java") + " " + cesar("Ola, Mundo!", 3) + " " + cesar(cesar("Ola, Mundo!", 3), -3));
+        String frase = "o rato roeu a roupa do rei de roma";
+        int[] cont = new int[26];
+        for (char c : frase.toCharArray()) if (c != ' ') cont[c - 'a']++;
+        for (int i = 0; i < 26; i++) if (cont[i] > 0) System.out.print((char) ('a' + i) + "" + cont[i] + " ");
+        System.out.println();
+        String[] ps = frase.split(" ");
+        for (int i = ps.length - 1; i >= 0; i--) System.out.print(ps[i] + (i > 0 ? " " : "\n"));
+    }
+}
+### conta-bancaria
+public class Main {
+    static class SaldoInsuficienteException extends Exception {
+        private final double falta;
+        SaldoInsuficienteException(double falta) { super("Saldo insuficiente: faltam R$ " + falta); this.falta = falta; }
+        double getFalta() { return falta; }
+    }
+    static class Conta {
+        private static int proximo = 1;
+        private final int numero;
+        private double saldo;
+        Conta(double inicial) { numero = proximo++; saldo = inicial; }
+        void depositar(double v) { if (v <= 0) throw new IllegalArgumentException("Valor inválido: " + v); saldo += v; }
+        void sacar(double v) throws SaldoInsuficienteException { if (v > saldo) throw new SaldoInsuficienteException(v - saldo); saldo -= v; }
+        void transferir(Conta outra, double v) throws SaldoInsuficienteException { sacar(v); outra.depositar(v); }
+        @Override public String toString() { return "Conta " + numero + ": " + String.format("%.2f", saldo).replace(',', '.'); }
+    }
+    public static void main(String[] args) {
+        Conta a = new Conta(100), b = new Conta(50);
+        try {
+            a.transferir(b, 30);
+            System.out.println(a + " | " + b);
+            a.sacar(200);
+            System.out.println("nunca");
+        } catch (SaldoInsuficienteException e) {
+            System.out.println(e.getMessage() + " " + e.getFalta());
+        } finally {
+            System.out.println("fim");
+        }
+        try { b.depositar(-1); } catch (IllegalArgumentException e) { System.out.println(e); }
+        b.depositar(0);
+    }
+}
+### this-e-sombra
+public class Main {
+    int x = 1;
+    static int total;
+    Main() { this(10); total++; System.out.println("sem args"); }
+    Main(int x) { x = x + 1; this.x = x; total++; }
+    void muda(int x) { x = 5; System.out.println(x + " " + this.x); }
+    Main soma(int n) { x += n; return this; }
+    public static void main(String[] args) {
+        Main m = new Main();
+        m.muda(3);
+        System.out.println(m.soma(1).soma(2).x + " " + Main.total);
+        int total = 7;
+        System.out.println(total + Main.total);
+    }
+}
+### metodo-sem-main
+void ola(String nome) { System.out.println("Oi, " + nome); }
+int dobro(int n) { return n * 2; }
+void main() {
+    ola("Ana");
+    System.out.println(dobro(21));
+}

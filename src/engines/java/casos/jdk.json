@@ -1,0 +1,1265 @@
+{
+  "ola": {
+    "id": "85be999f61cd",
+    "stdout": "Olá, mundo!\n"
+  },
+  "tipos-primitivos": {
+    "id": "b17a383c8ffc",
+    "stdout": "127 -32768 2147483647 9223372036854775807 1.1 0.1 A true\n-128 32767 -2147483648 -9223372036854775808 B\n1.200000023841858\n1.21\n-56 4464 b 3 -3\n98\nb\n195cab\n"
+  },
+  "divisao-inteira": {
+    "id": "a418f67b1fe3",
+    "stdout": "3\n3.5\n3.0\n1 -1 1 -3\n1.5 -1.5\n5.0\n0 1.0\n-727379968 1000000000000\n"
+  },
+  "estouro": {
+    "id": "f059f00d5fc2",
+    "stdout": "-2147483648\n2147483647\n-2147483648\n-2147483648\n-9223372036854775808\n-2\n-9223372036854775808\n2004310016\n-4288305131767734209\ninteger overflow\njava.lang.ArithmeticException: long overflow\njava.lang.ArithmeticException: integer overflow\n"
+  },
+  "bits": {
+    "id": "be839c92d072",
+    "stdout": "8 14 6 -13 15\n-2147483648 1 2 -4 15\n-9223372036854775808 1 15 -1 -72057594037927936\n101010 11111111111111111111111111111000 ffffffff 100\n8000000000000000 101 ff\n8 64 3 31 -2147483648\n8\n-4\nfalse true true false\n4294967295 4294905615 -4294967296\n"
+  },
+  "incremento": {
+    "id": "1ac8359c8045",
+    "stdout": "12\n7\n7\n15\n12 2 3 1\n6 2\n7\n5\nz\n1.5\n13\n-84\n25\n16\n"
+  },
+  "ponto-flutuante": {
+    "id": "09310aacc1cf",
+    "stdout": "0.30000000000000004\nInfinity -Infinity NaN\ntrue\nfalse\n1 false\n1.0E10 1.0E7 9999999.0 0.001 1.0E-4 1.23456789123E8\n100.0 1.0E10 0.1 3.4E38 1.0E-5 1.6777216E7\n0.1 0.10000000149011612 0.3 false\n1.7976931348623157E308 4.9E-324 3.4028235E38 1.4E-45\n0 2147483647 9223372036854775807 -9223372036854775808 44 A\n0.6666666666666666 0.6666667 2.5 1.0E-10\n1000000000000000001 9.223372036854776E18 1.2345679E8\n434.99999999999994 3.3000000000000003 1004.9999999999999\n"
+  },
+  "math": {
+    "id": "38581cf2ed0f",
+    "stdout": "7 1.0 2 2.5\n1024.0 12.0 3.0 5.0\n3 -2 2 0\n-2.0 -1.0 2.0 2.0 4.0 -0.0\n-4 2 -2 -1\n-1.0 -1 3.141592653589793 2.718281828459045\n180.0 3.141592653589793 0.0 1.0\n3.0 1.0 0.0 NaN\n10 -1.0\n"
+  },
+  "se-senao": {
+    "id": "dee2479afcd7",
+    "stdout": "A A B C D \ngrande\nb\natribuiu\ntrue\n1\n1.0\nb\nx\n120\nnull\n"
+  },
+  "lacos": {
+    "id": "86dd604c38d5",
+    "stdout": "0 1 2 \n3 -1 \numa vez \n0-10 2-9 4-8 6-7 \n11 21 \n*\n**\n***\n****\n7\nabcde\n0.0 0.25 0.5 0.75 \n1 1000 1000000 1000000000 \n"
+  },
+  "switch-classico": {
+    "id": "f199d554fc9d",
+    "stdout": "um\ndois\ndois\ntres\noutro\nB ou C\npadrao\ncaiu\nz\n02\ncaixa\n"
+  },
+  "switch-seta": {
+    "id": "5c0a9325a39f",
+    "stdout": "8 8 4 0 \ndois ou tres\nseta\n1\n1.5\nNPE\n"
+  },
+  "arrays": {
+    "id": "94e7a5e13a01",
+    "stdout": "9 3 [9, 1, 2]\n[18, 2, 4]\n[2, 4, 18] 1 -3\n[[0, 0, 0], [0, 0, 7]]\n1 2 0 \nnull [null, null]\n2 100 false true\n[2, 4, 18, 0, 0][4, 18]\nfalse 0.0 0 2\noi\noioi\n[1.5]\n6\ntrue\n[3, 2, 1]\n[]2431855\n"
+  },
+  "array-fora": {
+    "id": "cf6bcc56ee34",
+    "stdout": "0\n1\n2\n",
+    "error": "Exception in thread \"main\" java.lang.ArrayIndexOutOfBoundsException: Index 3 out of bounds for length 3\n\tat Main.main(Main.java:5)"
+  },
+  "divisao-por-zero": {
+    "id": "ecd380e09e16",
+    "stdout": "Infinity\n2\n",
+    "error": "Exception in thread \"main\" java.lang.ArithmeticException: / by zero\n\tat Main.dividir(Main.java:3)\n\tat Main.main(Main.java:8)"
+  },
+  "escopo-e-metodos": {
+    "id": "4226828912ef",
+    "stdout": "3 3.5 ab 0 6\n1 2\noi!\n6765 12\n12\n0\n1\n"
+  },
+  "sobrecarga": {
+    "id": "b3d0f668e4d6",
+    "stdout": "intintintintlongdoubledoubleObjectIntegervarargsvarargs\nlong String String Object charintchar\n"
+  },
+  "inteiros-caixa": {
+    "id": "c74efa0b0dbc",
+    "stdout": "true false true\nfalse true true\n8\n255\n43 7 3.5 true -9\n-1 1 -2 1\n7 1 1073217536 1231 96354 97\n2147483647 -9223372036854775808 127 -32768 65535\ntrue\ntrue false\n98\nigual\n-1 3 4 127.0 1\n"
+  },
+  "caracteres": {
+    "id": "e8c127090fe7",
+    "stdout": "LUx Llx Dx W- Llx - LUx W- \nÇé77qw\nc\n100\nd\n\t|'\"\"\\Aé\n3 1 2\ntrue 98 15\n"
+  },
+  "entrada-scanner": {
+    "id": "0533de9110b7",
+    "stdout": "soma 60\n[]\nnome Maria da Silva\n1.5\n[]\nfim\nfalse false\n"
+  },
+  "entrada-buffered": {
+    "id": "55b3c9d1ccff",
+    "stdout": "PRIMEIRA LINHA 43\n<>\n<ultima>\n"
+  },
+  "scanner-sem-entrada": {
+    "id": "8d0fc518c678",
+    "stdout": "false\n",
+    "error": "Exception in thread \"main\" java.util.NoSuchElementException\n\tat Main.main(Main.java:6)"
+  },
+  "scanner-tipo-errado": {
+    "id": "04d0b618ed19",
+    "stdout": "nao era numero: abc\n5\n1 false 2,5xtrue99999999997\n",
+    "error": "Exception in thread \"main\" java.util.NoSuchElementException\n\tat Main.main(Main.java:9)"
+  },
+  "compacto": {
+    "id": "2520e4270529",
+    "stdout": "compacto 42\n[1, 2, 3]\n"
+  },
+  "compacto-com-classe": {
+    "id": "5b375f2a6bf3",
+    "stdout": "3 Ponto[x=1, y=2]\n"
+  },
+  "recursao-infinita": {
+    "id": "8700d328c6a7",
+    "stdout": "estourou true\nseguiu\n"
+  },
+  "var-e-final": {
+    "id": "fd758925abc2",
+    "stdout": "a1\n11txt1.5c1\n5\n2\n9\n"
+  },
+  "inicializacao": {
+    "id": "50a5f3177b7e",
+    "stdout": "campo a\nstatic 1\nmain\ncampo b\ninstancia 2\nconstrutor\ncampo b\ninstancia 2\nconstrutor\n5\ncarregou\n6\n"
+  },
+  "texto-em-bloco": {
+    "id": "d3422ee4747a",
+    "stdout": "{\n  \"nome\": \"Ana\",\n  \"idade\": 3\n}\nlinha 1 continua\n  recuada\tfim\n\"aspas\" e \"\"\" tres\nespaco \nfim\noi Bia\n2\n"
+  },
+  "ordem-de-avaliacao": {
+    "id": "75af552c9b69",
+    "stdout": "1 2 3 4 3\na c d true\na b c true\n1 2 0 5 5 7\n1 2 3 3\n7 8 x15\n"
+  },
+  "numeros-literais": {
+    "id": "c3d53e3cb23b",
+    "stdout": "1000000 65535 170 1.05E-9 0.5 5.0 1000.0 8.0 10.0 0 63\n-2147483648 -9223372036854775808 -2147483648 -1 A \u0000|\n3345\n127c1.0nulltrue\n"
+  },
+  "sair": {
+    "id": "b5df91b48eec",
+    "stdout": "antes\n"
+  },
+  "classe-simples": {
+    "id": "e4b21437d742",
+    "stdout": "true false\nConta[Ana, 70.0] 5.0 2\n71.0 true\nvalor inválido: -1.0\n"
+  },
+  "varias-classes": {
+    "id": "a1e301cd26fe",
+    "stdout": "Rex faz au\ngato faz ...miau\nbicho faz ...\narranhou\narranhou\ntrue\nCachorro Gato\ncce\n"
+  },
+  "interfaces": {
+    "id": "d901d4809c14",
+    "stdout": "círculo de área 3.141592653589793\nretângulo de área 6.0\nretângulo de área 4.0\n-1\nAB\n1.0\n"
+  },
+  "abstrata": {
+    "id": "78c106d97ac6",
+    "stdout": "bonus ainda vale 0.0\nLia: 1510.00\niniciar base\nZé: 100.00 Zé\n"
+  },
+  "records": {
+    "id": "002ddc2e9459",
+    "stdout": "Ponto[x=3, y=4] 3 true false 97\n5.0 Ponto[x=7, y=7] Ponto[x=9, y=4]\nPar[a=a, b=1] 32 Vazio[]0\nMisto[b=1, d=2.5, s=s, v=null, c=c, z=true, l=8589934592, f=1.5] -1725855146 true\ntrue\nx negativo\n"
+  },
+  "enums": {
+    "id": "8f1df88f03c6",
+    "stdout": "ALTO 2 MEDIO 3\n-2 true\nTERRA 9.81\nMARTE 3.73\nSOMA+7class Main$Op$1class Main$Op\nVEZES*12class Main$Op$2class Main$Op\nNo enum constant Main.Nivel.X\n{BAIXO=1, ALTO=3}\n[BAIXO, ALTO] [BAIXO, ALTO][BAIXO, MEDIO, ALTO][]\nm\n"
+  },
+  "selada-e-padroes": {
+    "id": "29442d8a7b2b",
+    "stdout": "3.141592653589793\n4.0\n6.0\nnulo\ninteiro 5\ninteiro grande 50\ntexto vazio\ntexto 3\narray de 3\nvertical em 1 de 2\nlinha\nlista 2\nDouble\nCharacter\n9\n4\n"
+  },
+  "genericos": {
+    "id": "45956aa26af9",
+    "stdout": "Caixa(6) Caixa(2)\n9z\n6.5\n[0, 1, 2, 2.5]\nbab\n[x, y, z]\n{k=[1, 2]}\n"
+  },
+  "heranca-e-polimorfismo": {
+    "id": "e42d18c68a5f",
+    "stdout": "campo A campo B campo A B BprivA\nA.Object B.String A.Object est A est B\ncampo AAcampo A\nC B\nsim\n"
+  },
+  "internas-e-anonimas": {
+    "id": "6720d8673cd1",
+    "stdout": "31\n31\n1 12\n2 14\nOlá, Ana\nOlá, local\nOlá, local\nOlá, local!\n1\n8 Q3\nanon\n"
+  },
+  "igualdade": {
+    "id": "cfc15d0002c7",
+    "stdout": "true false true true false true true\nfalse true true\n1 true\n2\ntrue -1\ntrue false false 33759 0\ntrue true true\n"
+  },
+  "excecoes": {
+    "id": "e88e2f920514",
+    "stdout": "sacou\nfaltam 5.0 5.0 Main$SaldoInsuficiente: faltam 5.0\nfinally\n1 2 1\nabre a\nabre b\nusa\nfecha b\nfecha a\npegou erro\nfim\ncorpo suprimida ao fechar\nClassCastException: class java.lang.String cannot be cast to class java.lang.Integer (java.lang.String and java.lang.Integer are in module java.base of loader 'bootstrap')\nembrulhada <- For input string: \"abc\" java.lang.NumberFormatException\nIndex 3 out of bounds for length 1\nIndex 5 out of bounds for length 3\nRange [2, 1) out of bounds for length 3\nnull\n-1\njava.lang.Integer\nfaltou\njava.lang.Error: erro\n0ff2f\n"
+  },
+  "excecao-nao-tratada": {
+    "id": "78e617fd5927",
+    "stdout": "inicio\n",
+    "error": "Exception in thread \"main\" Main$MinhaException: falhou aqui\n\tat Main.a(Main.java:6)\n\tat Main.a(Main.java:9)\n\tat Main.a(Main.java:9)\n\tat Main.main(Main.java:16)\nCaused by: java.lang.NullPointerException: Cannot invoke \"String.length()\" because \"s\" is null\n\tat Main.b(Main.java:12)\n\tat Main.a(Main.java:5)"
+  },
+  "npe-mensagens": {
+    "id": "061e9e6545e8",
+    "stdout": "Cannot assign field \"v\" because \"n.prox\" is null\nCannot read field \"nome\" because the return value of \"Main$No.p()\" is null\nCannot invoke \"String.length()\" because the return value of \"Main.nada()\" is null\nCannot invoke \"String.trim()\" because \"n.nome\" is null\nCannot load from int array because \"n.arr\" is null\nCannot read field \"v\" because \"Main.raiz\" is null\nCannot read the array length because \"n.arr\" is null\nCannot invoke \"String.length()\" because \"s\" is null\nCannot store to int array because \"v\" is null\nCannot invoke \"java.lang.Integer.intValue()\" because \"caixa\" is null\nCannot invoke \"String.length()\" because \"nomes[1]\" is null\nCannot invoke \"java.lang.Integer.intValue()\" because the return value of \"java.util.Map.get(Object)\" is null\nCannot read the array length because \"<local7>\" is null\nCannot throw exception because \"null\" is null\nCannot enter synchronized block because \"s\" is null\nCannot invoke \"java.util.List.iterator()\" because \"l\" is null\nCannot invoke \"String.hashCode()\" because \"<local8>\" is null\n"
+  },
+  "metodos-de-object": {
+    "id": "da986de01b70",
+    "stdout": "1 9 true\njava.lang.CloneNotSupportedException: Main$Q\ntrue true true\ntrue class java.lang.String int[] java.lang.Integer P int String[]\ntrue true\n"
+  },
+  "lista-ligada": {
+    "id": "015799589cd2",
+    "stdout": "[0 -> 1 -> 4 -> 9 -> 16] truefalse 4\n[16 -> 9 -> 1 -> 0]\n"
+  },
+  "arvore-binaria": {
+    "id": "5e64d91f8a4d",
+    "stdout": "<20, 30, 40, 50, 60, 70, 80> 7 3 [50, 30, 70, 20, 40, 60, 80]\n"
+  },
+  "modificadores-e-estaticos": {
+    "id": "25a3cf01445a",
+    "stdout": "2 2\n3 true\n1134903170 0.30000000000000004\n0.1\n"
+  },
+  "encadeamento-e-builder": {
+    "id": "99245461928a",
+    "stdout": "Ana[pão, leite]\n"
+  },
+  "comparavel": {
+    "id": "f4dfc23b250a",
+    "stdout": "[Duda20, Ana25, Bia30, Caio30]\n[Ana25, Bia30, Caio30, Duda20]\n[Caio30, Bia30, Ana25, Duda20]\n[Duda20, Ana25, Caio30, Bia30] Caio30Ana25\n[Duda20, Caio30, Bia30, Ana25]\n[null, a, b]\n[Duda20, Ana25, Caio30] Duda20\n"
+  },
+  "interface-funcional": {
+    "id": "e3054234d63b",
+    "stdout": "10\n5 9 13\n22 12 7\ntrue true false falsetrue\nforn 4\nababab\nX\n8\n2\ntrue 3 3\n15\n3\n"
+  },
+  "dispatch-super-interface": {
+    "id": "23e19994f4f7",
+    "stdout": "Olá, base, tudo bem?\nH2\nOlá, base, tudo bem?\nOlá, lambda\n"
+  },
+  "lambda-captura": {
+    "id": "07ecc5b735ea",
+    "stdout": "5 15 25 1 2 oi!\n32\n3628800\n"
+  },
+  "instanceof-e-escopo": {
+    "id": "4353deceeb1d",
+    "stdout": "longo abcdoutrodobro 88\ntrue 6\n3\n"
+  },
+  "yield-e-switch-aninhado": {
+    "id": "50965cf0d8c4",
+    "stdout": "5 20 4\ndivisão por zero\noperador %\ndois\n122\n"
+  },
+  "arraylist": {
+    "id": "8e3f8eb0b3f1",
+    "stdout": "[7, 10, 20, 30] 4 20 true 3 false\n[99, 7, 10, 20, 30, 1, 2, 3]\n[10, 20, 30, 2]\n[11, 21, 31, 3]\n[11, 21] true 1272367\n[3, 31, 21, 11]\n[31, 3, 21, 11] 31 3 1\n[31, 3, 21]\n[] true\n3 3\na\n[1, 5, 6]\n[1, 50, 55, 6]\n6 55 50 1 \n[1, 2][][[1], []][6, 55, 50, 1]16-1\n[a, b, z]a-b-z\n[7, 7, 7]\n1;50;55;6;\n"
+  },
+  "hashmap-ordem": {
+    "id": "aa759927324a",
+    "stdout": "{com=1, a=1, de=2, roma=2, e=1, ficou=1, do=2, o=2, raiva=1, roupa=1, rei=2, roeu=1, rato=2}\n[com, a, de, roma, e, ficou, do, o, raiva, roupa, rei, roeu, rato]\n[1, 1, 2, 2, 1, 1, 2, 2, 1, 1, 2, 1, 2]\n[com=1, a=1, de=2, roma=2, e=1, ficou=1, do=2, o=2, raiva=1, roupa=1, rei=2, roeu=1, rato=2]\nde=2 roma=2 do=2 o=2 rei=2 rato=2 \n{930=v30, 2883=v93, 1798=v58, 713=v23, 2666=v86, 1581=v51, 496=v16, 2449=v79, 1364=v44, 279=v9, 2232=v72, 1147=v37, 3100=v100, 62=v2, 2015=v65}\n{null=8, Aa=6, BB=7, a=2, 2.5=3, -7=5, true=4} 8 7\n[banana, uva, kiwi, maçã, figo, caju, goiaba, pera, melancia, abacaxi, manga, laranja, limão]\n[banana, kiwi, maçã, figo, caju, goiaba, pera, melancia, abacaxi, amora, manga, laranja, limão]\n[p, a, r, ã, g, ç, m, o]\n[16, 64, -1, 17, 33, 1, 5, 1000]\n[0.1, 1.5, 100.0, -3.25]\n[1099511627776, 7, -9]\n"
+  },
+  "map-metodos": {
+    "id": "9b0112b07f9d",
+    "stdout": "null 1 2 null\nnull true true 3 null 1\n{a=24, d=1, e=1}\na25 d2 e2 25 null\n{e=2}\n{e=2, z=26} 199 true\n{z=27}\n{a=[ana, alex], b=[bia, beto]}\nk=1 kq=2\nimutável\nduplicate key: a\nsem null\n{a=1, c=3}\n"
+  },
+  "treemap-treeset": {
+    "id": "981974b5e935",
+    "stdout": "{a=4, c=2, m=1, z=3} a z=3 c m null a=4\n{a=4, c=2} {m=1, z=3} {c=2, m=1} {a=4, c=2, m=1} {z=3, m=1, c=2, a=4} a=4 {c=2, m=1, z=3}\n[1, 3, 5, 9] 19 35null3 [1, 3][5, 9][1, 3, 5][9, 5, 3, 1]1[3, 5, 9]\n[b, a, bb, aa, ccc]\n{a=2, B=3}\nnão comparável\nsem null\n"
+  },
+  "filas-e-pilhas": {
+    "id": "67faa9303d94",
+    "stdout": "[3, 2, 1] 3 3 [2, 1]\naabnullnull\n[7, 9, 2, 1, 8] 78873\nvazia null\n[1, 3, 2, 5, 9, 8]\n1 2 3 5 8 9 \n[um, quatro, tres, dois, cinco] um\n[um, quatro, cinco, dois]\n[1, 2] 22false1\njava.util.EmptyStackException\n[0, 7, 1, 2] 021\n2170\n"
+  },
+  "modificar-durante-o-laco": {
+    "id": "fc03408697aa",
+    "stdout": "cme null [1, 3, 4]\npenúltimo escapa [1, 3]\nmap cme\n[4]\n",
+    "error": "Exception in thread \"main\" java.util.ConcurrentModificationException\n\tat Main.main(Main.java:7)"
+  },
+  "collections-utilitarios": {
+    "id": "ba2aa419462e",
+    "stdout": "[5, 7, 3, 2, 8, 10, 9, 6, 4, 1]\n[10, 9, 8, 7, 6, 5, 4, 3, 2, 1]\n[3, 2, 1, 10, 9, 8, 7, 6, 5, 4]\n2 -3\n36 64 -1077308326 0.00962895673974895 false -1894902459288369262 5 0.08956475003688573\nnull\n77\n[][1]{}true\n[3, 1, 2] [1]{1=a, 2=b}\n[2, 3]\n[2, 3, 4] true\n[1, 5, 2, 1, 8]\n"
+  },
+  "streams-basico": {
+    "id": "de98e8696510",
+    "stdout": "[Ana, Caio, Duda]\n23500.0 30.6 41\n{TI=[P[nome=Ana, depto=TI, sal=5000.0, idade=30], P[nome=Caio, depto=TI, sal=7000.0, idade=41]], RH=[P[nome=Bia, depto=RH, sal=4000.0, idade=25], P[nome=Duda, depto=RH, sal=4500.0, idade=35]], ADM=[P[nome=Eva, depto=ADM, sal=3000.0, idade=22]]}\n{TI=2, RH=2, ADM=1}\n{ADM=3000.0, RH=4250.0, TI=6000.0}\n{false=Bia/Eva, true=Ana/Caio/Duda}\n{Eva=22, Ana=30, Bia=25, Caio=41, Duda=35}\n[Caio, Ana]\nCaio truefalsetrue 3\n23500.0 AnaBiaCaioDudaEva 153\nIntSummaryStatistics{count=5, sum=153, min=22, average=30.600000, max=41}\n[Ana, Bia, Caio, Duda, Eva]\nP[nome=Duda, depto=RH, sal=4500.0, idade=35]\nP[nome=Eva, depto=ADM, sal=3000.0, idade=22]\nDuplicate key TI (attempted merging values Ana and Caio)\n{TI=Ana+Caio, RH=Bia+Duda, ADM=Eva}\n"
+  },
+  "streams-primitivos": {
+    "id": "cb702c32dfcb",
+    "stdout": "15 [0, 1, 2, 3, 4] 1,2,3\n13 [1, 2, 4, 8, 16, 32, 64, 128] 120\n[1, 3, 9, 27, 81] [a, b, c] zzz\n3 a|b|c 532\nOptionalInt.empty OptionalDouble[1.5] OptionalInt[3] 4.0 2432902008176640000\nIntSummaryStatistics{count=2, sum=12, min=4, average=6.000000, max=8} DoubleSummaryStatistics{count=3, sum=7.000000, min=1.000000, average=2.333333, max=4.000000}\n[5, 4, 3, 1] [2, 3] [1, 2]\nf1 f2 m2 20\nx.y.[X, Y]\nstream has already been operated upon or closed\n10/4 [1, 2]7 [1, -1, 2, -2, 3, -3][0:0, 1:1, 2:4]\n"
+  },
+  "optional": {
+    "id": "2ceafa46c986",
+    "stdout": "Optional[Ana] Optional.empty Ana ninguém falsetrue\n3 false x Ana!\nAna\nvazio\nNo value present\nsem id\ntrue true g 1\nnpe\n",
+    "error": "Exception in thread \"main\" java.util.NoSuchElementException: No value present\n\tat Main.main(Main.java:6)"
+  },
+  "string-metodos": {
+    "id": "3040dea1c08a",
+    "stdout": "[Olá, Mundo Java][Olá, Mundo Java][Olá, Mundo Java  ][  Olá, Mundo Java]19falsetrue\nOLÁ, MUNDO JAVAolá, mundo javal121414-1truetruetruetrue\nMundo Java|Mundo|Olá, Mundo J4v4|Olá, Mundo Kotlin|Olá, M*nd* J*v*|Olá, M#ndo Java\n[a, b, , c][a, b, , c, , ][a, b, c][a, b, , c][a, b][a, b, c][a, |, b][x, y-z]1\n1 -1 1 -32 -1 132\na, bx/yababababcd3.0truecfalsetrue 96354231\n1 cba a\tb\\n[a, b, , c]    x$   y$5%974321122112falseSSfalseq121\nnullxnulla1\n3seq[97, 88, 98, 88]um dois!1a\tb\n"
+  },
+  "stringbuilder": {
+    "id": "620ad23f65ad",
+    "stdout": "abc1d2.5truexynull31.5 22\nZQabc1d2.5truexynull31.5\n6 19 a bc1d2.5truexynull31.5 Qab false\nZQa|aQZ|falsefalse-1\n01234\n1x\nbc😀\nIndex 99 out of bounds for length 4\nRange [50, 4) out of bounds for length 4\nIndex -1 out of bounds for length 4\n"
+  },
+  "formatacao": {
+    "id": "f6d4aa35e003",
+    "stdout": "42|42   |00042|+42|1,234,567|ff|FF|10|s|       dir|esq       |abc|c|true|%|\n3.14 3      2.718 1.1       | 1.234568e+04 1.200e-04 0.500000 9,876,543.22 (5.50) -0003.14  7\na 1 ABC 1 1 a\n0.13 0.14 0.3 1.01 0.4null 0 1.0false true  a|b  |1 2 3\n0.3331.50000010000000000.00|0.1000000000000000.10000000000000000000NaN Infinity0xff ffffffffff\nIllegalFormatConversionException d != java.lang.Double\nFormat specifier '%d'\nConversion = 'q'\n2\n",
+    "error": "Exception in thread \"main\" java.util.IllegalFormatConversionException: f != java.lang.Integer\n\tat Main.main(Main.java:4)"
+  },
+  "bigdecimal": {
+    "id": "3cfd6a4789d5",
+    "stdout": "0.3 0.1000000000000000055511151231257827021181583404541015625 0.1 false 0 3412\n3.33 30.00 7.00 -10.00 2 4 10.0 1E+1 10 1000.000000 1.00 10.0011010.0\nNon-terminating decimal expansion; no exact representable decimal result.\n3,-3,1 2,-2,1 2,-2,1 3,-3,2 2,-2,1 3,-2,2 2,-3,1 \n11 1E+3 1000 1E-7 123.5 0.05 0.3333333 12.5 2.35 2.345\n15511210043330985984000000 913534 123456789012345678901234567900 1267650600228229401496703205376 true12 84 ff-34 7034535277573963776 2118159888true1\n3.75\n",
+    "error": "Exception in thread \"main\" java.lang.NumberFormatException: Character a is neither a decimal digit number, decimal point, nor \"e\" notation exponential mark.\n\tat Main.main(Main.java:6)"
+  },
+  "datas": {
+    "id": "1dc3661ba5a6",
+    "stdout": "2024-01-31 2024-02-29 2024-03-01 2023-01-31 WEDNESDAY JANUARY 31 true 31 2024-01-01 1\ntrue 409 P1Y1M15D 1 15/03/2025 2023-04-05 -1true13\n2024-02-29T13:05 2024-03-01T01:05 2024-02-29 13:05:00 2024-02-29 13:05 PT2H15M 61 00:01 PT1H30M\nInvalid date 'FEBRUARY 30'\nText '31/12/2023' could not be parsed at index 0\nTHURSDAY false [2024-01-31, 2024-02-01, 2024-02-02]2024-01-31T00:00\n",
+    "error": "Exception in thread \"main\" java.time.DateTimeException: Invalid value for MonthOfYear (valid values 1 - 12): 13\n\tat Main.main(Main.java:6)"
+  },
+  "regex": {
+    "id": "16361587c2df",
+    "stdout": "ana@mail.com ana mail 0-12\nbia@site.com bia site 14-26\ntrue a<1>b<2> true [um, dois, tres] 05-2024\n2 xx 2\n",
+    "error": "Exception in thread \"main\" java.util.regex.PatternSyntaxException: Dangling meta character '*' near index 0\n*\n^\n\tat Main.main(Main.java:5)"
+  },
+  "iteraveis-e-atomicos": {
+    "id": "b7dbca30c253",
+    "stdout": "10\n012\n6 778\n",
+    "error": "Exception in thread \"main\" java.util.NoSuchElementException\n\tat Main$Faixa$1.next(Main.java:4)\n\tat Main$Faixa$1.next(Main.java:4)\n\tat Main.main(Main.java:5)"
+  },
+  "matriz-e-algoritmos": {
+    "id": "721dd61fc86d",
+    "stdout": "[[19, 22], [43, 50]]\n[-3, 1, 2, 5, 5, 6, 9]\n[-3, 1, 2, 5, 5, 6, 9][-3, 1, 2, 5, 5, 6, 9]5-1\n2 3 5 7 11 13 17 19 23 29 \n15\ntrue\n54321\n101010\n"
+  },
+  "grafo-e-memoizacao": {
+    "id": "a4f2bdd032ff",
+    "stdout": "[a, b, c] [] 2880067194370816120\n{a=0, b=3, c=1}\n"
+  },
+  "arrays-utilitarios": {
+    "id": "16725f7459c7",
+    "stdout": "[uva, pera, abacaxi][uva, pera, abacaxi]uva+pera+abacaxiuva pera abacaxi\n[5, 2, 3, 4, 1]5falsetrue\ntrue 2 1\n[0, 1, 4, 9, 16]\n[0, 0, 1, 4, 9][0, 0, 1, 4, 9]\naberz3[a, b, e, r, z][1.0, 2.5][false, false]null-10\n2\nfixa\n[2, 4, 6]\n"
+  },
+  "erro-texto-em-int": {
+    "id": "3759a8f4753f",
+    "compile": "Main.java:3: error: incompatible types: String cannot be converted to int\n    int x = \"5\";\n            ^\n1 error"
+  },
+  "erro-perda-de-precisao": {
+    "id": "d29941ef28d8",
+    "compile": "Main.java:4: error: incompatible types: possible lossy conversion from double to int\n    int i = d;\n            ^\nMain.java:6: error: incompatible types: possible lossy conversion from long to int\n    int j = l;\n            ^\nMain.java:7: error: incompatible types: possible lossy conversion from double to float\n    float f = 1.5;\n              ^\n3 errors"
+  },
+  "erro-int-em-byte": {
+    "id": "3d2fb992133c",
+    "compile": "Main.java:3: error: incompatible types: possible lossy conversion from int to byte\n    byte b = 200;\n             ^\nMain.java:5: error: incompatible types: possible lossy conversion from int to byte\n    byte c = i;\n             ^\nMain.java:7: error: incompatible types: possible lossy conversion from int to short\n    s = s + 1;\n          ^\n3 errors"
+  },
+  "erro-variavel-inexistente": {
+    "id": "91816180babc",
+    "compile": "Main.java:4: error: cannot find symbol\n    System.out.println(totall);\n                       ^\n  symbol:   variable totall\n  location: class Main\n1 error"
+  },
+  "erro-nao-inicializada": {
+    "id": "b7089abf375f",
+    "compile": "Main.java:5: error: variable x might not have been initialized\n    System.out.println(x);\n                       ^\n1 error"
+  },
+  "erro-ja-declarada": {
+    "id": "2fa23d792083",
+    "compile": "Main.java:4: error: variable x is already defined in method main(String[])\n    int x = 2;\n        ^\nMain.java:5: error: variable x is already defined in method main(String[])\n    for (int i = 0; i < 2; i++) { int x = 3; }\n                                      ^\n2 errors"
+  },
+  "erro-ponto-e-virgula": {
+    "id": "22bbce809ecc",
+    "compile": "Main.java:3: error: ';' expected\n    int x = 1\n             ^\n1 error"
+  },
+  "erro-chave-faltando": {
+    "id": "f440f84f0717",
+    "compile": "Main.java:6: error: reached end of file while parsing\n}\n ^\n1 error"
+  },
+  "erro-chave-sobrando": {
+    "id": "7ca74481a9b2",
+    "compile": "Main.java:6: error: class, interface, enum, or record expected\n}\n^\n1 error"
+  },
+  "erro-parentese": {
+    "id": "d22bd1fc28df",
+    "compile": "Main.java:3: error: ')' or ',' expected\n    System.out.println(\"a\";\n                          ^\nMain.java:4: error: ')' expected\n    int y = (1 + 2;\n                  ^\n2 errors"
+  },
+  "erro-aspas-abertas": {
+    "id": "5aa4e48080a7",
+    "compile": "Main.java:3: error: unclosed string literal\n    String s = \"abc;\n               ^\n1 error"
+  },
+  "erro-char-longo": {
+    "id": "c9160e741579",
+    "compile": "Main.java:3: error: unclosed character literal\n    char c = 'ab';\n             ^\nMain.java:3: error: unclosed character literal\n    char c = 'ab';\n                ^\nMain.java:3: error: not a statement\n    char c = 'ab';\n               ^\nMain.java:4: error: empty character literal\n    char d = '';\n             ^\n4 errors"
+  },
+  "erro-return-faltando": {
+    "id": "66b600d4559a",
+    "compile": "Main.java:4: error: missing return statement\n  }\n  ^\n1 error"
+  },
+  "erro-return-em-void": {
+    "id": "a306d23d2e00",
+    "compile": "Main.java:3: error: incompatible types: unexpected return value\n    return 1;\n           ^\nMain.java:7: error: incompatible types: void cannot be converted to int\n    int x = f();\n             ^\n2 errors"
+  },
+  "erro-return-vazio": {
+    "id": "ae20649092fd",
+    "compile": "Main.java:3: error: incompatible types: missing return value\n    return;\n    ^\n1 error"
+  },
+  "erro-tipo-do-return": {
+    "id": "c4777f224b91",
+    "compile": "Main.java:3: error: incompatible types: String cannot be converted to int\n    return \"a\";\n           ^\nMain.java:6: error: incompatible types: int cannot be converted to String\n    return 1;\n           ^\n2 errors"
+  },
+  "erro-metodo-inexistente": {
+    "id": "edbd4ee31abc",
+    "compile": "Main.java:4: error: cannot find symbol\n    s.tamanho();\n     ^\n  symbol:   method tamanho()\n  location: variable s of type String\nMain.java:5: error: cannot find symbol\n    s.lenght();\n     ^\n  symbol:   method lenght()\n  location: variable s of type String\nMain.java:6: error: cannot find symbol\n    foo(1);\n    ^\n  symbol:   method foo(int)\n  location: class Main\n3 errors"
+  },
+  "erro-argumentos": {
+    "id": "373b48e8a784",
+    "compile": "Main.java:4: error: incompatible types: String cannot be converted to int\n    f(\"a\");\n      ^\nMain.java:5: error: method f in class Main cannot be applied to given types;\n    f(1, 2);\n    ^\n  required: int\n  found:    int,int\n  reason: actual and formal argument lists differ in length\nMain.java:6: error: method f in class Main cannot be applied to given types;\n    f();\n    ^\n  required: int\n  found:    no arguments\n  reason: actual and formal argument lists differ in length\nNote: Some messages have been simplified; recompile with -Xdiags:verbose to get full output\n3 errors"
+  },
+  "erro-construtor": {
+    "id": "68b802d3bf54",
+    "compile": "Main.java:4: error: constructor Ponto in class Ponto cannot be applied to given types;\n    Ponto p = new Ponto();\n              ^\n  required: int\n  found:    no arguments\n  reason: actual and formal argument lists differ in length\n1 error"
+  },
+  "erro-excecao-verificada": {
+    "id": "7c87e36cff07",
+    "compile": "Main.java:4: error: unreported exception Exception; must be caught or declared to be thrown\n    throw new Exception(\"a\");\n    ^\n1 error"
+  },
+  "erro-excecao-em-metodo": {
+    "id": "b09df90414b9",
+    "compile": "Main.java:4: error: unreported exception IOException; must be caught or declared to be thrown\n  static void a() { le(); }\n                      ^\nMain.java:9: error: exception IOException is never thrown in body of corresponding try statement\n    try { int x = 1; } catch (IOException e) { }\n                       ^\nMain.java:6: error: unreported exception IOException; must be caught or declared to be thrown\n    le();\n      ^\nMain.java:7: error: unreported exception IOException; must be caught or declared to be thrown\n    try { le(); } catch (IllegalArgumentException e) { }\n            ^\n4 errors"
+  },
+  "erro-final": {
+    "id": "f9fdf5eca7ca",
+    "compile": "Main.java:4: error: cannot assign a value to final variable x\n    x = 2;\n    ^\nMain.java:5: error: cannot assign a value to final variable x\n    x++;\n    ^\n2 errors"
+  },
+  "erro-campo-final": {
+    "id": "e31ad4351682",
+    "compile": "Main.java:5: error: cannot assign a value to static final variable LIMITE\n  void f() { LIMITE = 5; nome = \"a\"; }\n             ^\nMain.java:5: error: cannot assign a value to final variable nome\n  void f() { LIMITE = 5; nome = \"a\"; }\n                         ^\nMain.java:6: error: cannot assign a value to static final variable LIMITE\n  public static void main(String[] args) { LIMITE++; }\n                                           ^\n3 errors"
+  },
+  "erro-static": {
+    "id": "1be6e9c5be46",
+    "compile": "Main.java:5: error: non-static variable contador cannot be referenced from a static context\n    contador++;\n    ^\nMain.java:6: error: non-static method soma() cannot be referenced from a static context\n    soma();\n    ^\nMain.java:7: error: non-static variable this cannot be referenced from a static context\n    System.out.println(this.contador);\n                       ^\n3 errors"
+  },
+  "erro-inalcancavel": {
+    "id": "497a5850a14e",
+    "compile": "Main.java:5: error: unreachable statement\n    System.out.println(\"b\");\n    ^\n1 error"
+  },
+  "erro-inalcancavel-laco": {
+    "id": "e414e52b3e6d",
+    "compile": "Main.java:4: error: unreachable statement\n    System.out.println(\"b\");\n    ^\n1 error"
+  },
+  "erro-break-fora": {
+    "id": "2e7bcdcf5508",
+    "compile": "Main.java:4: error: break outside switch or loop\n    if (x == 1) break;\n                ^\nMain.java:5: error: continue outside of loop\n    continue;\n    ^\n2 errors"
+  },
+  "erro-apos-break": {
+    "id": "8c5bdf1bfe17",
+    "compile": "Main.java:5: error: unreachable statement\n      System.out.println(i);\n      ^\n1 error"
+  },
+  "erro-interface": {
+    "id": "0d576fa2e062",
+    "compile": "Main.java:2: error: Quadrado is not abstract and does not override abstract method nome() in Forma\nclass Quadrado implements Forma {\n^\nMain.java:6: error: area() in Circulo cannot implement area() in Forma\n  double area() { return 1; }\n         ^\n  attempting to assign weaker access privileges; was public\nMain.java:9: error: Forma is abstract; cannot be instantiated\npublic class Main { public static void main(String[] args) { Forma f = new Forma(); } }\n                                                                       ^\n3 errors"
+  },
+  "erro-override": {
+    "id": "f75ae4bf8f2f",
+    "compile": "Main.java:8: error: cannot inherit from final Fim\nclass X extends Fim { }\n                ^\nMain.java:3: error: method does not override or implement a method from a supertype\n  @Override String son() { return \"miau\"; }\n  ^\nMain.java:4: error: som() in Gato cannot override som() in Animal\n  @Override int som() { return 1; }\n                ^\n  return type int is not compatible with String\nMain.java:4: error: method does not override or implement a method from a supertype\n  @Override int som() { return 1; }\n  ^\nMain.java:5: error: anda() in Gato cannot override anda() in Animal\n  void anda() { }\n       ^\n  overridden method is final\n5 errors"
+  },
+  "erro-private": {
+    "id": "d62bc6e671d3",
+    "compile": "Main.java:5: error: saldo has private access in Conta\n    c.saldo = 10;\n     ^\nMain.java:6: error: zera() has private access in Conta\n    c.zera();\n     ^\nMain.java:7: error: cannot find symbol\n    System.out.println(c.limite);\n                        ^\n  symbol:   variable limite\n  location: variable c of type Conta\n3 errors"
+  },
+  "erro-super": {
+    "id": "68ba5b299ae0",
+    "compile": "Main.java:2: error: constructor Animal in class Animal cannot be applied to given types;\nclass Gato extends Animal { }\n^\n  required: String\n  found:    no arguments\n  reason: actual and formal argument lists differ in length\nMain.java:4: error: constructor Animal in class Animal cannot be applied to given types;\n  Cao() { System.out.println(\"cao\"); }\n        ^\n  required: String\n  found:    no arguments\n  reason: actual and formal argument lists differ in length\nMain.java:7: error: incompatible types: int cannot be converted to String\n  Boi() { super(1); }\n                ^\nNote: Some messages have been simplified; recompile with -Xdiags:verbose to get full output\n3 errors"
+  },
+  "erro-condicao": {
+    "id": "fb066048f69c",
+    "compile": "Main.java:4: error: incompatible types: int cannot be converted to boolean\n    if (x) { }\n        ^\nMain.java:5: error: incompatible types: int cannot be converted to boolean\n    if (x = 2) { }\n          ^\nMain.java:6: error: incompatible types: int cannot be converted to boolean\n    while (1) { }\n           ^\nMain.java:7: error: bad operand type int for unary operator '!'\n    boolean b = !x;\n                ^\n4 errors"
+  },
+  "erro-operadores": {
+    "id": "f85afa542136",
+    "compile": "Main.java:3: error: bad operand types for binary operator '-'\n    String s = \"a\" - \"b\";\n                   ^\n  first type:  String\n  second type: String\nMain.java:4: error: bad operand types for binary operator '>'\n    boolean b = \"a\" > \"b\";\n                    ^\n  first type:  String\n  second type: String\nMain.java:5: error: bad operand types for binary operator '+'\n    int x = true + 1;\n                 ^\n  first type:  boolean\n  second type: int\nMain.java:6: error: bad operand types for binary operator '&&'\n    boolean c = 1 && 2;\n                  ^\n  first type:  int\n  second type: int\nMain.java:7: error: bad operand types for binary operator '*'\n    int y = \"a\" * 2;\n                ^\n  first type:  String\n  second type: int\n5 errors"
+  },
+  "erro-comparar-tipos": {
+    "id": "b1c77943b778",
+    "compile": "Main.java:5: error: bad operand types for binary operator '=='\n    if (s == x) { }\n          ^\n  first type:  String\n  second type: int\nMain.java:7: error: incomparable types: Integer and String\n    if (i == s) { }\n          ^\n2 errors"
+  },
+  "erro-lista-de-tipo-errado": {
+    "id": "2d4188a4d823",
+    "compile": "Main.java:5: error: incompatible types: String cannot be converted to Integer\n    l.add(\"a\");\n          ^\nMain.java:6: error: incompatible types: List<Integer> cannot be converted to List<String>\n    List<String> s = l;\n                     ^\nMain.java:7: error: incompatible types: Integer cannot be converted to String\n    String t = l.get(0);\n                    ^\nMain.java:8: error: cannot find symbol\n    int n = l.size;\n             ^\n  symbol:   variable size\n  location: variable l of type List<Integer>\nNote: Some messages have been simplified; recompile with -Xdiags:verbose to get full output\n4 errors"
+  },
+  "erro-sem-import": {
+    "id": "7f83cb6c6bbc",
+    "compile": "Main.java:3: error: cannot find symbol\n    List<String> l = new ArrayList<>();\n    ^\n  symbol:   class List\n  location: class Main\nMain.java:3: error: cannot find symbol\n    List<String> l = new ArrayList<>();\n                         ^\n  symbol:   class ArrayList\n  location: class Main\nMain.java:4: error: cannot find symbol\n    Scanner s = new Scanner(System.in);\n    ^\n  symbol:   class Scanner\n  location: class Main\nMain.java:4: error: cannot find symbol\n    Scanner s = new Scanner(System.in);\n                    ^\n  symbol:   class Scanner\n  location: class Main\n4 errors"
+  },
+  "erro-generico-primitivo": {
+    "id": "279cb9c85532",
+    "compile": "Main.java:4: error: unexpected type\n    List<int> l = new ArrayList<>();\n         ^\n  required: reference\n  found:    int\nMain.java:5: error: unexpected type\n    Map<String, double> m = null;\n                ^\n  required: reference\n  found:    double\n2 errors"
+  },
+  "erro-switch-duplicado": {
+    "id": "87759f8f0cc0",
+    "compile": "Main.java:6: error: duplicate case label\n      case 1: break;\n      ^\nMain.java:7: error: incompatible types: String cannot be converted to int\n      case \"a\": break;\n           ^\n2 errors"
+  },
+  "erro-switch-incompleto": {
+    "id": "b3328e4bff45",
+    "compile": "Main.java:8: error: the switch expression does not cover all possible input values\n    int x = switch (c) { case AZUL -> 1; case VERDE -> 2; };\n            ^\nMain.java:10: error: the switch expression does not cover all possible input values\n    String s = switch (f) { case A a -> \"a\"; };\n               ^\nMain.java:11: error: the switch expression does not cover all possible input values\n    int n = switch (x) { case 1 -> 2; };\n            ^\n3 errors"
+  },
+  "erro-switch-dominado": {
+    "id": "f53acf4aa4ba",
+    "compile": "Main.java:6: error: this case label is dominated by a preceding case label\n      case Integer i -> \"i\";\n           ^\n1 error"
+  },
+  "erro-lambda-captura": {
+    "id": "fe494c93a6aa",
+    "compile": "Main.java:4: error: local variables referenced from a lambda expression must be final or effectively final\n    Runnable r = () -> x++;\n                       ^\nMain.java:7: error: local variables referenced from a lambda expression must be final or effectively final\n    Runnable q = () -> System.out.println(y);\n                                          ^\n2 errors"
+  },
+  "erro-lambda-tipo": {
+    "id": "d4e9560e228a",
+    "compile": "Main.java:4: error: incompatible types: bad return type in lambda expression\n    Function<String, Integer> f = s -> s.toUpperCase();\n                                                    ^\n    String cannot be converted to Integer\nMain.java:5: error: incompatible types: incompatible parameter types in lambda expression\n    Runnable r = x -> { };\n                 ^\nMain.java:6: error: incompatible types: bad return type in lambda expression\n    Supplier<String> q = () -> { };\n                         ^\n    missing return value\nMain.java:7: error: incompatible types: Object is not a functional interface\n    Object o = () -> 1;\n               ^\n4 errors"
+  },
+  "erro-var": {
+    "id": "1bad20da721f",
+    "compile": "Main.java:3: error: cannot infer type for local variable x\n    var x;\n        ^\n  (cannot use 'var' on variable without initializer)\nMain.java:4: error: cannot infer type for local variable y\n    var y = null;\n        ^\n  (variable initializer is 'null')\nMain.java:5: error: cannot infer type for local variable z\n    var z = {1, 2};\n        ^\n  (array initializer needs an explicit target-type)\nMain.java:6: error: cannot infer type for local variable f\n    var f = () -> 1;\n        ^\n  (lambda expression needs an explicit target-type)\n4 errors"
+  },
+  "erro-array": {
+    "id": "436184a2aaf7",
+    "compile": "Main.java:3: error: incompatible types: String cannot be converted to int\n    int[] v = {1, \"a\"};\n                  ^\nMain.java:4: error: cannot find symbol\n    int n = v.length();\n             ^\n  symbol:   method length()\n  location: variable v of type int[]\nMain.java:5: error: incompatible types: int cannot be converted to String\n    String s = v[0];\n                ^\nMain.java:6: error: incompatible types: String cannot be converted to int\n    int w = v[\"a\"];\n              ^\nMain.java:8: error: array required, but int found\n    k[0] = 1;\n     ^\nMain.java:9: error: incompatible types: possible lossy conversion from double to int\n    int[] z = new int[2.5];\n                      ^\n6 errors"
+  },
+  "erro-instanceof": {
+    "id": "d263223efb44",
+    "compile": "Main.java:4: error: incompatible types: Integer cannot be converted to String\n    if (i instanceof String) { }\n        ^\nMain.java:5: error: incompatible types: Integer cannot be converted to String\n    String s = (String) i;\n                        ^\nMain.java:7: error: incompatible types: Object cannot be converted to String\n    String t = o;\n               ^\n3 errors"
+  },
+  "erro-enum": {
+    "id": "62a801397c20",
+    "compile": "Main.java:4: error: enum classes may not be instantiated\n    Cor c = new Cor();\n            ^\nMain.java:5: error: cannot find symbol\n    Cor d = Cor.ROXO;\n               ^\n  symbol:   variable ROXO\n  location: class Cor\nMain.java:6: error: incompatible types: String cannot be converted to Cor\n    Cor e = \"AZUL\";\n            ^\n3 errors"
+  },
+  "erro-record": {
+    "id": "85eede127efb",
+    "compile": "Main.java:4: error: constructor P in record P cannot be applied to given types;\n    P p = new P(1);\n          ^\n  required: int,int\n  found:    int\n  reason: actual and formal argument lists differ in length\nMain.java:5: error: cannot assign a value to final variable x\n    p.x = 3;\n     ^\nMain.java:6: error: cannot find symbol\n    System.out.println(p.getX());\n                        ^\n  symbol:   method getX()\n  location: variable p of type P\n3 errors"
+  },
+  "erro-palavra-reservada": {
+    "id": "dbab40ecbc6f",
+    "compile": "Main.java:3: error: not a statement\n    int class = 1;\n    ^\nMain.java:3: error: ';' expected\n    int class = 1;\n       ^\nMain.java:3: error: <identifier> expected\n    int class = 1;\n             ^\n3 errors"
+  },
+  "erro-nome-com-numero": {
+    "id": "21a0ee068f55",
+    "compile": "Main.java:3: error: not a statement\n    int 2x = 1;\n    ^\nMain.java:3: error: ';' expected\n    int 2x = 1;\n       ^\n2 errors"
+  },
+  "erro-else-sem-if": {
+    "id": "20593db47279",
+    "compile": "Main.java:6: error: 'else' without 'if'\n    else\n    ^\n1 error"
+  },
+  "erro-numero-grande": {
+    "id": "9865ab7b7c1b",
+    "compile": "Main.java:3: error: integer number too large\n    int x = 3000000000;\n            ^\nMain.java:4: error: integer number too large\n    long y = 3000000000;\n             ^\n2 errors"
+  },
+  "erro-expressao-solta": {
+    "id": "f64d1ebd5776",
+    "compile": "Main.java:4: error: not a statement\n    x + 1;\n      ^\nMain.java:5: error: not a statement\n    \"a\";\n    ^\n2 errors"
+  },
+  "erro-metodo-dentro-de-metodo": {
+    "id": "7d17548cdc94",
+    "compile": "Main.java:3: error: illegal start of expression\n    void f() { }\n    ^\nMain.java:3: error: ';' expected\n    void f() { }\n          ^\n2 errors"
+  },
+  "erro-string-nao-tem-indice": {
+    "id": "a278ce33da54",
+    "compile": "Main.java:5: error: not a statement\n    s.length;\n     ^\n1 error"
+  },
+  "erro-primitivo-com-metodo": {
+    "id": "d880528dc4bd",
+    "compile": "Main.java:4: error: int cannot be dereferenced\n    x.toString();\n     ^\nMain.java:6: error: double cannot be dereferenced\n    d.equals(2.0);\n     ^\n2 errors"
+  },
+  "erro-metodo-duplicado": {
+    "id": "922220aca546",
+    "compile": "Main.java:3: error: method f(int) is already defined in class Main\n  static int f(int b) { return b; }\n             ^\n1 error"
+  },
+  "erro-classe-duplicada": {
+    "id": "64d9f8ba7592",
+    "compile": "Main.java:2: error: duplicate class: A\nclass A { }\n^\nMain.java:3: error: cannot find symbol\nclass B extends C { }\n                ^\n  symbol: class C\nMain.java:4: error: interface expected here\nclass D implements A { }\n                   ^\nMain.java:5: error: no interface expected here\nclass E extends Runnable { }\n                ^\n4 errors"
+  },
+  "erro-classe-abstrata": {
+    "id": "35d6dcb6286c",
+    "compile": "Main.java:1: error: abstract methods cannot have a body\nabstract class Forma { abstract double area(); void f() { } abstract int g() { return 1; } int h(); }\n                                                                         ^\nMain.java:1: error: missing method body, or declare abstract\nabstract class Forma { abstract double area(); void f() { } abstract int g() { return 1; } int h(); }\n                                                                                               ^\nMain.java:2: error: Q is not abstract and does not override abstract method g() in Forma\nclass Q extends Forma { }\n^\nMain.java:3: error: Forma is abstract; cannot be instantiated\npublic class Main { public static void main(String[] args) { new Forma(); } }\n                                                             ^\n4 errors"
+  },
+  "erro-generico-limite": {
+    "id": "254c7c6a41d6",
+    "compile": "Main.java:7: error: type argument String is not within bounds of type-variable T\n    Caixa<String> c = null;\n          ^\n  where T is a type-variable:\n    T extends Number declared in class Caixa\nMain.java:8: error: method maior in class Main cannot be applied to given types;\n    maior(new Pessoa(), new Pessoa());\n    ^\n  required: T,T\n  found:    Pessoa,Pessoa\n  reason: inference variable T has incompatible bounds\n    upper bounds: Comparable<T>\n    lower bounds: Pessoa\n  where T is a type-variable:\n    T extends Comparable<T> declared in method <T>maior(T,T)\nMain.java:10: error: no suitable method found for sort(List<Pessoa>)\n    Collections.sort(l);\n               ^\n    method Collections.<T#1>sort(List<T#1>) is not applicable\n      (inference variable T#1 has incompatible bounds\n        equality constraints: Pessoa\n        upper bounds: Comparable<? super T#1>)\n    method Collections.<T#2>sort(List<T#2>,Comparator<? super T#2>) is not applicable\n      (cannot infer type-variable(s) T#2\n        (actual and formal argument lists differ in length))\n  where T#1,T#2 are type-variables:\n    T#1 extends Comparable<? super T#1> declared in method <T#1>sort(List<T#1>)\n    T#2 extends Object declared in method <T#2>sort(List<T#2>,Comparator<? super T#2>)\nMain.java:11: error: cannot find symbol\n    T x = null;\n    ^\n  symbol:   class T\n  location: class Main\n4 errors"
+  },
+  "erro-dentro-de-T": {
+    "id": "7490fa8cdcdf",
+    "compile": "Main.java:5: error: non-static type variable T cannot be referenced from a static context\n  static T y;\n         ^\nMain.java:4: error: unexpected type\n  T topo() { T x = new T(); return l.get(0).nome(); }\n                       ^\n  required: class\n  found:    type parameter T\n  where T is a type-variable:\n    T extends Object declared in class Pilha\nMain.java:4: error: cannot find symbol\n  T topo() { T x = new T(); return l.get(0).nome(); }\n                                           ^\n  symbol:   method nome()\n  location: class Object\nMain.java:6: error: bad operand types for binary operator '+'\n  int soma() { int s = 0; for (T t : l) s += t; return s; }\n                                          ^\n  first type:  int\n  second type: T\n  where T is a type-variable:\n    T extends Object declared in class Pilha\nMain.java:8: error: cannot find symbol\npublic class Main { public static void main(String[] args) { Pilha<Integer> p = new Pilha<>(); p.topo().length(); } }\n                                                                                                       ^\n  symbol:   method length()\n  location: class Integer\n5 errors"
+  },
+  "erro-ternario": {
+    "id": "e38b3ad27849",
+    "compile": "Main.java:5: error: not a statement\n    x > 0 ? f() : g();\n          ^\n1 error"
+  },
+  "erro-try": {
+    "id": "050dbeb27fab",
+    "compile": "Main.java:3: error: 'try' without 'catch', 'finally' or resource declarations\n    try { int x = 1; }\n    ^\n1 error"
+  },
+  "erro-catch-ordem": {
+    "id": "3677e2f3f7e7",
+    "compile": "Main.java:5: error: exception NumberFormatException has already been caught\n    catch (NumberFormatException e) { }\n    ^\n1 error"
+  },
+  "erro-foreach": {
+    "id": "c3266618284a",
+    "compile": "Main.java:5: error: for-each not applicable to expression type\n    for (int i : x) { }\n                 ^\n  required: array or java.lang.Iterable\n  found:    int\nMain.java:6: error: incompatible types: String cannot be converted to int\n    for (int s : List.of(\"a\")) { }\n                        ^\nMain.java:7: error: incompatible types: int cannot be converted to String\n    for (String t : new int[2]) { }\n                    ^\n3 errors"
+  },
+  "erro-escopo-do-for": {
+    "id": "2314819388b0",
+    "compile": "Main.java:4: error: cannot find symbol\n    System.out.println(i);\n                       ^\n  symbol:   variable i\n  location: class Main\nMain.java:5: error: cannot find symbol\n    System.out.println(q);\n                       ^\n  symbol:   variable q\n  location: class Main\n2 errors"
+  },
+  "erro-stream": {
+    "id": "579745da8fb1",
+    "compile": "Main.java:5: error: incompatible types: List<String> cannot be converted to List<Integer>\n    List<Integer> r = l.stream().map(s -> s.toUpperCase()).toList();\n                                                                 ^\nMain.java:6: error: incompatible types: possible lossy conversion from long to int\n    int n = l.stream().count();\n                            ^\nMain.java:7: error: cannot find symbol\n    l.stream().map(s -> s.tamanho()).toList();\n                         ^\n  symbol:   method tamanho()\n  location: variable s of type String\nMain.java:8: error: incompatible types: bad return type in lambda expression\n    l.stream().filter(s -> s.length()).toList();\n                                   ^\n    int cannot be converted to boolean\nNote: Some messages have been simplified; recompile with -Xdiags:verbose to get full output\n4 errors"
+  },
+  "erro-optional": {
+    "id": "24f7c5f17172",
+    "compile": "Main.java:4: error: incompatible types: inference variable T has incompatible bounds\n    Optional<String> o = Optional.of(1);\n                                    ^\n    equality constraints: String\n    lower bounds: Integer\n  where T is a type-variable:\n    T extends Object declared in method <T>of(T)\nMain.java:5: error: incompatible types: no instance(s) of type variable(s) T exist so that Optional<T> conforms to String\n    String s = Optional.of(\"a\");\n                          ^\n  where T is a type-variable:\n    T extends Object declared in method <T>of(T)\nMain.java:6: error: incompatible types: String cannot be converted to int\n    int n = Optional.of(\"a\").get();\n                                ^\n3 errors"
+  },
+  "erro-classe-sem-chave": {
+    "id": "06fa358d74fe",
+    "compile": "Main.java:1: error: '{' expected\npublic class Main\n                 ^\nMain.java:2: error: unnamed classes are a preview feature and are disabled by default.\n  public static void main(String[] args) {\n                ^\n  (use --enable-preview to enable unnamed classes)\nMain.java:5: error: class, interface, enum, or record expected\n}\n^\n3 errors"
+  },
+  "erro-maiuscula": {
+    "id": "5d7f69369f64",
+    "compile": "Main.java:2: error: cannot find symbol\n  public static void main(string[] args) {\n                          ^\n  symbol:   class string\n  location: class Main\nMain.java:3: error: package system does not exist\n    system.out.println(\"a\");\n          ^\nMain.java:4: error: cannot find symbol\n    System.out.printn(\"a\");\n              ^\n  symbol:   method printn(String)\n  location: variable out of type PrintStream\nMain.java:5: error: package Sytem does not exist\n    Sytem.out.println(\"a\");\n         ^\n4 errors"
+  },
+  "erro-import": {
+    "id": "5716bfe83c3b",
+    "compile": "Main.java:1: error: cannot find symbol\nimport java.util.Lista;\n                ^\n  symbol:   class Lista\n  location: package java.util\nMain.java:2: error: package java.utl does not exist\nimport java.utl.List;\n               ^\nMain.java:3: error: cannot find symbol\nimport java.util.scanner;\n                ^\n  symbol:   class scanner\n  location: package java.util\n3 errors"
+  },
+  "erro-heranca-ciclica": {
+    "id": "abdfc0339e20",
+    "compile": "Main.java:1: error: cyclic inheritance involving A\nclass A extends B { }\n^\n1 error"
+  },
+  "erro-sealed": {
+    "id": "84b927a8cfee",
+    "compile": "Main.java:3: error: class is not allowed to extend sealed class: F (as it is not listed in its 'permits' clause)\nrecord B() implements F { }\n^\nMain.java:5: error: class is not allowed to extend sealed class: F (as it is not listed in its 'permits' clause)\nclass D extends C implements F { }\n^\n2 errors"
+  },
+  "erro-this-em-static": {
+    "id": "e5a37837c44a",
+    "compile": "Main.java:4: error: non-static variable this cannot be referenced from a static context\n  static void f() { this.nome = \"a\"; Interna i = new Interna(); }\n                    ^\nMain.java:4: error: non-static variable this cannot be referenced from a static context\n  static void f() { this.nome = \"a\"; Interna i = new Interna(); }\n                                                 ^\nMain.java:5: error: non-static method g() cannot be referenced from a static context\n  public static void main(String[] args) { Main.g(); }\n                                               ^\n3 errors"
+  },
+  "erro-metodo-sem-tipo": {
+    "id": "ead350886f01",
+    "compile": "Main.java:2: error: invalid method declaration; return type required\n  static soma(int a, int b) { return a + b; }\n         ^\n1 error"
+  },
+  "erro-inicio-de-expressao": {
+    "id": "24561d1c909a",
+    "compile": "Main.java:3: error: illegal start of expression\n    int x = ;\n            ^\nMain.java:4: error: array dimension missing\n    int[] v = new int[];\n                       ^\nMain.java:5: error: illegal start of expression\n    x = 1 +;\n           ^\n3 errors"
+  },
+  "erro-private-local": {
+    "id": "a74f848fd018",
+    "compile": "Main.java:3: error: illegal start of expression\n    private int x = 1;\n    ^\nMain.java:4: error: <identifier> expected\n    System.out.println(x);\n                      ^\nMain.java:4: error: <identifier> expected\n    System.out.println(x);\n                        ^\nMain.java:6: error: class, interface, enum, or record expected\n}\n^\n4 errors"
+  },
+  "erro-comentario-aberto": {
+    "id": "d2d2338b30bb",
+    "compile": "Main.java:3: error: unclosed comment\n    /* nunca fecha\n    ^\nMain.java:7: error: reached end of file while parsing\n2 errors"
+  },
+  "erro-void-em-println": {
+    "id": "07a890351137",
+    "compile": "Main.java:4: error: 'void' type not allowed here\n    System.out.println(f());\n                        ^\nMain.java:5: error: 'void' type not allowed here\n    String s = \"a\" + f();\n                      ^\n2 errors"
+  },
+  "erro-atribuicao-invalida": {
+    "id": "356de3500421",
+    "compile": "Main.java:5: error: unexpected type\n    x + 1 = 2;\n      ^\n  required: variable\n  found:    value\nMain.java:6: error: unexpected type\n    5 = x;\n    ^\n  required: variable\n  found:    value\nMain.java:7: error: unexpected type\n    f() = 3;\n     ^\n  required: variable\n  found:    value\nMain.java:8: error: unexpected type\n    x++ ++;\n     ^\n  required: variable\n  found:    value\n4 errors"
+  },
+  "erro-laco-for-virgula": {
+    "id": "b5114565a268",
+    "compile": "Main.java:3: error: ';' expected\n    for (int i = 0, i < 3, i++) { }\n                     ^\nMain.java:3: error: illegal start of type\n    for (int i = 0, i < 3, i++) { }\n                        ^\n2 errors"
+  },
+  "erro-integer-em-long": {
+    "id": "d06b1ef9b121",
+    "compile": "Main.java:4: error: incompatible types: Integer cannot be converted to Long\n    Long l = i;\n             ^\nMain.java:5: error: incompatible types: int cannot be converted to Long\n    Long k = 1;\n             ^\nMain.java:6: error: incompatible types: int cannot be converted to Double\n    Double d = 1;\n               ^\nMain.java:9: error: incompatible types: Object cannot be converted to int\n    int z = o;\n            ^\n4 errors"
+  },
+  "erro-inferencia": {
+    "id": "c4cc8f8b5d6b",
+    "compile": "Main.java:4: error: incompatible types: cannot infer type arguments for ArrayList<>\n    List<Integer> a = new ArrayList<>(List.of(\"a\"));\n                                   ^\n    reason: inference variable E#1 has incompatible bounds\n      equality constraints: Integer\n      lower bounds: E#2,String\n  where E#1,E#2 are type-variables:\n    E#1 extends Object declared in class ArrayList\n    E#2 extends Object declared in method <E#2>of(E#2)\nMain.java:5: error: incompatible types: inference variable E has incompatible bounds\n    List<Integer> b = List.of(\"a\", \"b\");\n                             ^\n    equality constraints: Integer\n    lower bounds: String\n  where E is a type-variable:\n    E extends Object declared in method <E>of(E,E)\nMain.java:6: error: incompatible types: inference variable V has incompatible bounds\n    Map<String, Integer> m = Map.of(\"a\", \"b\");\n                                   ^\n    equality constraints: Integer\n    lower bounds: String\n  where V,K are type-variables:\n    V extends Object declared in method <K,V>of(K,V)\n    K extends Object declared in method <K,V>of(K,V)\nMain.java:7: error: incompatible types: no instance(s) of type variable(s) T exist so that Optional<T> conforms to int\n    int n = Optional.of(1);\n                       ^\n  where T is a type-variable:\n    T extends Object declared in method <T>of(T)\nMain.java:8: error: incompatible types: inference variable T has incompatible bounds\n    List<String> c = Arrays.asList(1, 2);\n                                  ^\n    equality constraints: String\n    lower bounds: Integer\n  where T is a type-variable:\n    T extends Object declared in method <T>asList(T...)\nMain.java:9: error: incompatible types: HashSet<String> cannot be converted to Set<Integer>\n    Set<Integer> d = new HashSet<String>();\n                     ^\nMain.java:10: error: incompatible types: String cannot be converted to int\n    int e = List.of(\"a\").get(0);\n                            ^\n7 errors"
+  },
+  "erro-coletor": {
+    "id": "b365079d5267",
+    "compile": "Main.java:6: error: incompatible types: inference variable K has incompatible bounds\n    Map<Integer, List<String>> m = l.stream().collect(Collectors.groupingBy(s -> s));\n                                                     ^\n    equality constraints: Integer\n    lower bounds: String\n  where K,T are type-variables:\n    K extends Object declared in method <T,K>groupingBy(Function<? super T,? extends K>)\n    T extends Object declared in method <T,K>groupingBy(Function<? super T,? extends K>)\nMain.java:7: error: incompatible types: inference variable T has incompatible bounds\n    List<Integer> n = l.stream().collect(Collectors.toList());\n                                        ^\n    equality constraints: Integer\n    lower bounds: String\n  where T is a type-variable:\n    T extends Object declared in method <T>toList()\nMain.java:8: error: incompatible types: int cannot be converted to CharSequence\n    String s = l.stream().collect(Collectors.joining(1));\n                                                     ^\nMain.java:9: error: incompatible types: bad return type in lambda expression\n    int t = l.stream().mapToInt(x -> x).sum();\n                                     ^\n    String cannot be converted to int\nNote: Some messages have been simplified; recompile with -Xdiags:verbose to get full output\n4 errors"
+  },
+  "erro-switch-tipos": {
+    "id": "34c904adb6de",
+    "compile": "Main.java:4: error: incompatible types: int cannot be converted to String\n    switch (s) { case 1: break; }\n                      ^\nMain.java:6: error: constant label of type String is not compatible with switch selector type Object\n    switch (o) { case \"a\": break; default: }\n                      ^\nMain.java:8: error: selector type long is not allowed\n    switch (g) { case 1: break; }\n           ^\nMain.java:10: error: constant expression required\n    switch (k) { case k: break; }\n                      ^\nMain.java:11: error: incompatible types: bad type in switch expression\n    int r = switch (k) { case 1 -> \"a\"; default -> 2; };\n                                   ^\n    String cannot be converted to int\n5 errors"
+  },
+  "erro-comparator": {
+    "id": "57c44c78cab2",
+    "compile": "Main.java:5: error: incompatible types: bad return type in lambda expression\n    l.sort((a, b) -> a.length() > b.length());\n                                ^\n    boolean cannot be converted to int\nMain.java:6: error: cannot find symbol\n    l.sort(Comparator.comparing(x -> x.size()));\n                                      ^\n  symbol:   method size()\n  location: variable x of type String\nMain.java:7: error: no suitable method found for sort(List<String>,(a)->1)\n    Collections.sort(l, (a) -> 1);\n               ^\n    method Collections.<T#1>sort(List<T#1>) is not applicable\n      (cannot infer type-variable(s) T#1\n        (actual and formal argument lists differ in length))\n    method Collections.<T#2>sort(List<T#2>,Comparator<? super T#2>) is not applicable\n      (cannot infer type-variable(s) T#2\n        (argument mismatch; incompatible parameter types in lambda expression))\n  where T#1,T#2 are type-variables:\n    T#1 extends Comparable<? super T#1> declared in method <T#1>sort(List<T#1>)\n    T#2 extends Object declared in method <T#2>sort(List<T#2>,Comparator<? super T#2>)\nMain.java:8: error: invalid method reference\n    l.forEach(System.out::printn);\n              ^\n  cannot find symbol\n    symbol:   method printn(T)\n    location: class PrintStream\n  where T is a type-variable:\n    T extends Object declared in interface Iterable\nMain.java:9: error: incompatible types: bad return type in method reference\n    l.removeIf(String::length);\n               ^\n    int cannot be converted to boolean\nNote: Some messages have been simplified; recompile with -Xdiags:verbose to get full output\n5 errors"
+  },
+  "erro-parametro-final": {
+    "id": "e790c07d0c79",
+    "compile": "Main.java:2: error: final parameter x may not be assigned\n  static void f(final int x) { x = 2; }\n                               ^\nMain.java:5: error: variable s might already have been assigned\n    for (final String s : args) { s = \"\"; }\n                                  ^\n2 errors"
+  },
+  "erro-interface-funcional": {
+    "id": "d54a6fa24b70",
+    "compile": "Main.java:9: error: not a statement\n    Soma t = (a, b) -> { a + b; };\n                           ^\n1 error"
+  },
+  "erro-variavel-de-lambda-repetida": {
+    "id": "7380c18ca83b",
+    "compile": "Main.java:5: error: variable x is already defined in method main(String[])\n    Function<Integer, Integer> f = x -> x + 1;\n                                   ^\nMain.java:6: error: variable x is already defined in method main(String[])\n    Function<Integer, Integer> g = y -> { int x = 2; return y; };\n                                              ^\n2 errors"
+  },
+  "erro-checada-em-lambda": {
+    "id": "a7df0fd127ce",
+    "compile": "Main.java:6: error: incompatible thrown types Exception in functional expression\n    List.of(\"a\").forEach(Main::le);\n                         ^\n1 error"
+  },
+  "erro-this-antes-do-super": {
+    "id": "067379a958a7",
+    "compile": "Main.java:2: error: cannot reference y before supertype constructor has been called\nclass B extends A { int y; B() { super(y); } void f() { super(); } B(int z) { this.y = z; super(z); } }\n                                       ^\nMain.java:2: error: call to super must be first statement in constructor\nclass B extends A { int y; B() { super(y); } void f() { super(); } B(int z) { this.y = z; super(z); } }\n                                                             ^\nMain.java:2: error: constructor A in class A cannot be applied to given types;\nclass B extends A { int y; B() { super(y); } void f() { super(); } B(int z) { this.y = z; super(z); } }\n                                                        ^\n  required: int\n  found:    no arguments\n  reason: actual and formal argument lists differ in length\nMain.java:2: error: call to super must be first statement in constructor\nclass B extends A { int y; B() { super(y); } void f() { super(); } B(int z) { this.y = z; super(z); } }\n                                                                                               ^\n4 errors"
+  },
+  "erro-record-invalido": {
+    "id": "adf9d73aaa80",
+    "compile": "Main.java:1: error: field declaration must be static\nrecord P(int x) { int z; P(int x, int y) { } P { return; } }\n                      ^\n  (consider replacing field with record component)\nMain.java:2: error: '{' expected\nrecord Q(int x) extends Object { }\n               ^\n2 errors"
+  },
+  "erro-record-campo": {
+    "id": "628f5835a549",
+    "compile": "Main.java:1: error: field declaration must be static\nrecord P(int x) { int z; }\n                      ^\n  (consider replacing field with record component)\n1 error"
+  },
+  "erro-acesso-a-interna": {
+    "id": "45d59379eb5e",
+    "compile": "Main.java:5: error: non-static variable v cannot be referenced from a static context\n    A.v = 1;\n     ^\nMain.java:6: error: non-static variable this cannot be referenced from a static context\n    B b = new B();\n          ^\nMain.java:8: error: cannot find symbol\n    a.f();\n     ^\n  symbol:   method f()\n  location: variable a of type A\nMain.java:9: error: cannot find symbol\n    A.g();\n     ^\n  symbol:   method g()\n  location: class A\nMain.java:10: error: cannot find symbol\n    int n = a.v + a.w;\n                   ^\n  symbol:   variable w\n  location: variable a of type A\n5 errors"
+  },
+  "erro-modificador": {
+    "id": "43d4cc18842c",
+    "compile": "Main.java:3: error: repeated modifier\n  static static int y;\n         ^\nMain.java:7: error: illegal start of expression\n  public static void main(String[] args) { static int z = 1; }\n                                           ^\nMain.java:8: error: class, interface, enum, or record expected\n}\n^\n3 errors"
+  },
+  "erro-abstrato-em-concreta": {
+    "id": "f104bb3e0c17",
+    "compile": "Main.java:1: error: Main is not abstract and does not override abstract method f() in Main\npublic class Main {\n       ^\nMain.java:3: error: missing method body, or declare abstract\n  void g();\n       ^\n2 errors"
+  },
+  "erro-interface-corpo": {
+    "id": "8b64d5b64546",
+    "compile": "Main.java:1: error: = expected\ninterface A { int x; void f() { } private void g(); default void h(); }\n                   ^\n1 error"
+  },
+  "erro-default-conflito": {
+    "id": "58d35c46ba61",
+    "compile": "Main.java:3: error: types A and B are incompatible;\nclass C implements A, B { }\n^\n  class C inherits unrelated defaults for f() from types A and B\n1 error"
+  },
+  "erro-throws-menor": {
+    "id": "565afa633b91",
+    "compile": "Main.java:2: error: f() in B cannot override f() in A\nclass B extends A { void f() throws Exception { } void g() { } }\n                         ^\n  overridden method does not throw Exception\nMain.java:2: error: g() in B cannot override g() in A\nclass B extends A { void f() throws Exception { } void g() { } }\n                                                       ^\n  attempting to assign weaker access privileges; was public\nMain.java:3: error: f() in C cannot override f() in A\nclass C extends A { private void f() { } static void g() { } }\n                                 ^\n  attempting to assign weaker access privileges; was package\nMain.java:3: error: g() in C cannot override g() in A\nclass C extends A { private void f() { } static void g() { } }\n                                                     ^\n  overriding method is static\n4 errors"
+  },
+  "erro-fluxo-while": {
+    "id": "31a07e25aac9",
+    "compile": "Main.java:5: error: variable x might not have been initialized\n    System.out.println(x);\n                       ^\nMain.java:8: error: variable y might not have been initialized\n    System.out.println(y);\n                       ^\nMain.java:11: error: variable z might not have been initialized\n    System.out.println(z);\n                       ^\n3 errors"
+  },
+  "erro-duas-entradas": {
+    "id": "f1e4cddeff23",
+    "compile": "Main.java:5: error: incompatible types: String cannot be converted to int\n    int x = sc.nextLine();\n                       ^\nMain.java:6: error: incompatible types: int cannot be converted to String\n    String s = sc.nextInt();\n                         ^\nMain.java:7: error: incompatible types: int cannot be converted to String\n    int y = Integer.parseInt(5);\n                             ^\nMain.java:8: error: incompatible types: String cannot be converted to int\n    String t = Integer.toString(\"5\");\n                                ^\nMain.java:9: error: incompatible types: String cannot be converted to char\n    char c = sc.next();\n                    ^\nMain.java:10: error: incompatible types: String cannot be converted to char\n    char d = \"a\";\n             ^\nMain.java:11: error: incompatible types: char cannot be converted to String\n    String u = 'a';\n               ^\nNote: Some messages have been simplified; recompile with -Xdiags:verbose to get full output\n7 errors"
+  },
+  "erro-println-virgula": {
+    "id": "993e3d1a1a13",
+    "compile": "Main.java:3: error: no suitable method found for println(String,int)\n    System.out.println(\"a\", 1);\n              ^\n    method PrintStream.println() is not applicable\n      (actual and formal argument lists differ in length)\n    method PrintStream.println(boolean) is not applicable\n      (actual and formal argument lists differ in length)\n    method PrintStream.println(char) is not applicable\n      (actual and formal argument lists differ in length)\n    method PrintStream.println(int) is not applicable\n      (actual and formal argument lists differ in length)\n    method PrintStream.println(long) is not applicable\n      (actual and formal argument lists differ in length)\n    method PrintStream.println(float) is not applicable\n      (actual and formal argument lists differ in length)\n    method PrintStream.println(double) is not applicable\n      (actual and formal argument lists differ in length)\n    method PrintStream.println(char[]) is not applicable\n      (actual and formal argument lists differ in length)\n    method PrintStream.println(String) is not applicable\n      (actual and formal argument lists differ in length)\n    method PrintStream.println(Object) is not applicable\n      (actual and formal argument lists differ in length)\nMain.java:4: error: cannot find symbol\n    System.out.printl(\"a\");\n              ^\n  symbol:   method printl(String)\n  location: variable out of type PrintStream\nMain.java:5: error: no suitable method found for print(no arguments)\n    System.out.print();\n              ^\n    method PrintStream.print(boolean) is not applicable\n      (actual and formal argument lists differ in length)\n    method PrintStream.print(char) is not applicable\n      (actual and formal argument lists differ in length)\n    method PrintStream.print(int) is not applicable\n      (actual and formal argument lists differ in length)\n    method PrintStream.print(long) is not applicable\n      (actual and formal argument lists differ in length)\n    method PrintStream.print(float) is not applicable\n      (actual and formal argument lists differ in length)\n    method PrintStream.print(double) is not applicable\n      (actual and formal argument lists differ in length)\n    method PrintStream.print(char[]) is not applicable\n      (actual and formal argument lists differ in length)\n    method PrintStream.print(String) is not applicable\n      (actual and formal argument lists differ in length)\n    method PrintStream.print(Object) is not applicable\n      (actual and formal argument lists differ in length)\nMain.java:6: error: cannot find symbol\n    System.println(\"a\");\n          ^\n  symbol:   method println(String)\n  location: class System\nMain.java:7: error: cannot find symbol\n    out.println(\"a\");\n    ^\n  symbol:   variable out\n  location: class Main\nMain.java:8: error: cannot find symbol\n    println(\"a\");\n    ^\n  symbol:   method println(String)\n  location: class Main\n6 errors"
+  },
+  "erro-igual-atribuicao": {
+    "id": "73eb9f5858cc",
+    "compile": "Main.java:4: error: not a statement\n    if (x == 1) then { }\n                ^\nMain.java:4: error: ';' expected\n    if (x == 1) then { }\n                    ^\nMain.java:5: error: illegal start of expression\n    boolean b = x === 1;\n                    ^\n3 errors"
+  },
+  "erro-faltou-operador": {
+    "id": "0bbb9d838750",
+    "compile": "Main.java:3: error: ';' expected\n    int x = 2 3;\n             ^\nMain.java:4: error: ';' expected\n    int y = (2 + 3) 4;\n                   ^\n2 errors"
+  },
+  "erro-varargs": {
+    "id": "2920cde3fc8d",
+    "compile": "Main.java:5: error: method f in class Main cannot be applied to given types;\n    f(\"a\", 1);\n    ^\n  required: String[]\n  found:    String,int\n  reason: varargs mismatch; int cannot be converted to String\nMain.java:7: error: method g in class Main cannot be applied to given types;\n    g(1, 2);\n    ^\n  required: int,String[]\n  found:    int,int\n  reason: varargs mismatch; int cannot be converted to String\n2 errors"
+  },
+  "erro-ambiguo": {
+    "id": "6b4169b156ad",
+    "compile": "Main.java:7: error: reference to f is ambiguous\n    f(null);\n    ^\n  both method f(String) in Main and method f(Integer) in Main match\nMain.java:8: error: reference to g is ambiguous\n    g(1, 1);\n    ^\n  both method g(int,double) in Main and method g(double,int) in Main match\n2 errors"
+  },
+  "erro-tipos-genericos": {
+    "id": "1714db89f3db",
+    "compile": "Main.java:4: error: wrong number of type arguments; required 2\n    Map<String> m = null;\n       ^\nMain.java:5: error: type String does not take parameters\n    String<Integer> s = null;\n          ^\nMain.java:6: error: incompatible types: ArrayList<Integer> cannot be converted to List<String>\n    List<String> l = new ArrayList<Integer>();\n                     ^\nMain.java:7: error: incompatible types: ArrayList<String> cannot be converted to List<Object>\n    List<Object> o = new ArrayList<String>();\n                     ^\nMain.java:10: error: incompatible types: Object cannot be converted to int\n    int y = x.get(0);\n                 ^\n5 errors"
+  },
+  "erro-clas": {
+    "id": "cd122ef391a6",
+    "compile": "Main.java:1: error: class, interface, enum, or record expected\npublic clas Main {\n       ^\nMain.java:3: error: class, interface, enum, or record expected\n}\n^\n2 errors"
+  },
+  "erro-chamada-com-tipos": {
+    "id": "446c4d95fea1",
+    "compile": "Main.java:4: error: '.class' expected\n        System.out.println(soma(int 1, int 2));\n                                    ^\nMain.java:4: error: not a statement\n        System.out.println(soma(int 1, int 2));\n                                       ^\nMain.java:4: error: ';' expected\n        System.out.println(soma(int 1, int 2));\n                                          ^\n3 errors"
+  },
+  "erro-var-fora-do-lugar": {
+    "id": "915d64b6e1bd",
+    "compile": "Main.java:2: error: 'var' is not allowed here\n    var x = 1;\n    ^\nMain.java:3: error: 'var' is not allowed here\n    static var f() { return 1; }\n           ^\nMain.java:4: error: 'var' is not allowed here\n    static void g(var a) { }\n                  ^\nMain.java:5: error: 'var' is not allowed here\n    static void h(var[] a) { }\n                     ^\nMain.java:6: error: 'var' is not allowed as an element type of an array\n    public static void main(String[] args) { var v; var n = null; var a = {1}; var[] b = new int[1]; var x = 1, y = 2; }\n                                                                               ^\nMain.java:6: error: 'var' is not allowed in a compound declaration\n    public static void main(String[] args) { var v; var n = null; var a = {1}; var[] b = new int[1]; var x = 1, y = 2; }\n                                                                                                     ^\n6 errors"
+  },
+  "erro-ponto-duplo": {
+    "id": "21c46e9e7267",
+    "compile": "Main.java:3: error: illegal '.'\n        System..out.println(\"a\");\n               ^\nMain.java:3: error: not a statement\n        System..out.println(\"a\");\n        ^\n2 errors"
+  },
+  "erro-void-sem-parenteses": {
+    "id": "33ed8181ae55",
+    "compile": "Main.java:2: error: '(' expected\n    static void soma { }\n                     ^\n1 error"
+  },
+  "erro-anotacao-errada": {
+    "id": "45265b91ce12",
+    "compile": "Main.java:2: error: cannot find symbol\nclass B extends A { @Overide void f() { } }\n                     ^\n  symbol:   class Overide\n  location: class B\n1 error"
+  },
+  "erro-case-double": {
+    "id": "86700c63a1b4",
+    "compile": "Main.java:4: error: incompatible types: possible lossy conversion from double to int\n        switch (x) { case 1.5: break; }\n                          ^\nMain.java:6: error: duplicate case label\n        switch (x) { case 1 -> { } case 1 -> { } }\n                                   ^\n2 errors"
+  },
+  "erro-throws-esquecido": {
+    "id": "79f5a23f952a",
+    "compile": "Main.java:2: error: ';' expected\n    static void f() Exception { }\n                   ^\n1 error"
+  },
+  "erro-ternario-sem-dois-pontos": {
+    "id": "3446a60f1115",
+    "compile": "Main.java:4: error: : expected\n        String s = x > 0 ? \"a\";\n                              ^\n1 error"
+  },
+  "erro-type-void": {
+    "id": "ee5c3f325cbf",
+    "compile": "Main.java:4: error: illegal start of type\n        List<void> l = null;\n             ^\n1 error"
+  },
+  "erro-duas-publicas": {
+    "id": "33f34b076b68",
+    "compile": "Main.java:2: error: class Outra is public, should be declared in a file named Outra.java\npublic class Outra { }\n       ^\n1 error"
+  },
+  "erro-object-igual-int": {
+    "id": "1bc18767ceb4",
+    "compile": "Main.java:4: error: bad operand types for binary operator '=='\n        System.out.println(o == 1);\n                             ^\n  first type:  Object\n  second type: int\n1 error"
+  },
+  "erro-heranca-de-interface": {
+    "id": "f1a749750c1a",
+    "compile": "Main.java:3: error: nome() in Base cannot implement nome() in Nomeavel\nclass Fim extends Base implements Nomeavel { }\n^\n  attempting to assign weaker access privileges; was public\nMain.java:4: error: nome() in <anonymous Main$1> cannot implement nome() in Nomeavel\npublic class Main { public static void main(String[] args) { new Nomeavel() { String nome() { return \"\"; } }; } }\n                                                                                     ^\n  attempting to assign weaker access privileges; was public\n2 errors"
+  },
+  "erro-static-de-interface": {
+    "id": "d59817fabc98",
+    "compile": "Main.java:2: error: cannot find symbol\nclass B implements A { void g() { f(); this.f(); } }\n                                  ^\n  symbol:   method f()\n  location: class B\nMain.java:2: error: cannot find symbol\nclass B implements A { void g() { f(); this.f(); } }\n                                           ^\n  symbol: method f()\nMain.java:3: error: illegal static interface method call\npublic class Main { public static void main(String[] args) { A a = new B(); a.f(); B.f(); } }\n                                                                               ^\n  the receiver expression should be replaced with the type qualifier 'A'\nMain.java:3: error: cannot find symbol\npublic class Main { public static void main(String[] args) { A a = new B(); a.f(); B.f(); } }\n                                                                                    ^\n  symbol:   method f()\n  location: class B\n4 errors"
+  },
+  "erro-modificador-invalido": {
+    "id": "28ec38a8b3a4",
+    "compile": "Main.java:6: error: modifier static not allowed here\n    static void m(static int x) { }\n                         ^\nMain.java:7: error: illegal start of expression\n    public static void main(String[] args) { public int z = 1; }\n                                             ^\nMain.java:8: error: class, interface, enum, or record expected\n}\n^\n3 errors"
+  },
+  "erro-lambda-tipo-errado": {
+    "id": "f96983571df5",
+    "compile": "Main.java:6: error: incompatible types: Consumer<Integer> cannot be converted to Consumer<? super String>\n        assina((Integer o) -> { });\n               ^\nNote: Some messages have been simplified; recompile with -Xdiags:verbose to get full output\n1 error"
+  },
+  "erro-switch-default-sobrando": {
+    "id": "5668411889ae",
+    "compile": "Main.java:7: error: switch has both an unconditional pattern and a default label\n            default -> \"nunca\";\n            ^\n1 error"
+  },
+  "string-igual-igual": {
+    "id": "792508f36f79",
+    "stdout": "true\nfalse\ntrue\nfalse\ntrue\ntrue\ntrue\ntruetrue\nfalse\n"
+  },
+  "integer-igual-igual": {
+    "id": "9a3c7aad31a9",
+    "stdout": "true false true\nfalse true true\ntrue\ntrue\nfalse\ntrue\n"
+  },
+  "media-com-divisao-inteira": {
+    "id": "92f53e4ee746",
+    "stdout": "7.0\n7.5\n7.0\n7.5\n0 5\n-3 -1 -4 1\n0% 75%\n"
+  },
+  "estouro-de-inteiro": {
+    "id": "22e5ce07fc59",
+    "stdout": "-2147483648\n2147483648\n1932053504 6227020800\n2432902008176640000 -4249290049419214848\n1471228928 31536000000\n-56 200\n-2147483648\ninteger overflow\ninteger overflow\n"
+  },
+  "npe-string-nula": {
+    "id": "3dac20cb0bc3",
+    "stdout": "Nome: null\n",
+    "error": "Exception in thread \"main\" java.lang.NullPointerException: Cannot invoke \"String.length()\" because \"nome\" is null\n\tat Main.main(Main.java:5)"
+  },
+  "npe-array-de-objetos": {
+    "id": "ce6edf90f627",
+    "stdout": "null\nANA\n",
+    "error": "Exception in thread \"main\" java.lang.NullPointerException: Cannot read field \"nome\" because \"ps[1]\" is null\n\tat Main.main(Main.java:9)"
+  },
+  "npe-unboxing": {
+    "id": "da5880e7d144",
+    "stdout": "3\n",
+    "error": "Exception in thread \"main\" java.lang.NullPointerException: Cannot invoke \"java.lang.Integer.intValue()\" because the return value of \"java.util.Map.get(Object)\" is null\n\tat Main.main(Main.java:8)"
+  },
+  "indice-fora-do-laco": {
+    "id": "a84b2404e332",
+    "stdout": "7\n8\n9\n",
+    "error": "Exception in thread \"main\" java.lang.ArrayIndexOutOfBoundsException: Index 3 out of bounds for length 3\n\tat Main.main(Main.java:5)"
+  },
+  "indice-fora-da-string": {
+    "id": "b1da02a90e92",
+    "stdout": "Index 3 out of bounds for length 3\nRange [2, 5) out of bounds for length 3\nRange [4, 3) out of bounds for length 3\njava.lang.StringIndexOutOfBoundsException: Range [2, 1) out of bounds for length 3\nRange [9, 3) out of bounds for length 3\nIndex 3 out of bounds for length 3\nIndex 5 out of bounds for length 3\ntrue\n",
+    "error": "Exception in thread \"main\" java.lang.StringIndexOutOfBoundsException: Index -1 out of bounds for length 3\n\tat Main.main(Main.java:12)"
+  },
+  "lista-get-fora": {
+    "id": "1726e2c0aec7",
+    "stdout": "Index 2 out of bounds for length 2\nIndex: 5, Size: 2\nIndex -1 out of bounds for length 2\nIndex 2 out of bounds for length 2\nIndex: 2 Size: 2\nIndex 5 out of bounds for length 2\nIndex: 9, Size: 2\nnull\n",
+    "error": "Exception in thread \"main\" java.lang.IndexOutOfBoundsException: Index 7 out of bounds for length 2\n\tat Main.main(Main.java:13)"
+  },
+  "remover-no-for-each": {
+    "id": "be9608037042",
+    "stdout": "1\n2\n",
+    "error": "Exception in thread \"main\" java.util.ConcurrentModificationException\n\tat Main.main(Main.java:5)"
+  },
+  "remover-do-jeito-certo": {
+    "id": "68f4b9221d8d",
+    "stdout": "[1, 2, 3, 4]\n[1, 3]\n[1, 3, 10]\n[3]\n[a, c]\nCME null\n"
+  },
+  "switch-sem-break": {
+    "id": "82b8e2292f51",
+    "stdout": "0: ? \n1: seg ter qua \n2: ter qua \n3: qua \n4: ? \n5: ? \n6: fim \n7: fim \n9\n3\n18\n"
+  },
+  "equals-sem-hashcode": {
+    "id": "9061ba130ec7",
+    "stdout": "true 0\n1 true 994\ntrue true\n"
+  },
+  "passagem-por-valor": {
+    "id": "50f5064f54f9",
+    "stdout": "5 [2, 4, 6] original [novo] 12\n"
+  },
+  "string-imutavel": {
+    "id": "e8be779250d1",
+    "stdout": "[  Olá, Mundo  ]\n[OLÁ, MUNDO]\n0LÁ, MUND0!\nOLÁ, MUNDO OLÁ, MUNDO?\n"
+  },
+  "igual-de-double": {
+    "id": "e09149fa33cd",
+    "stdout": "0.30000000000000004\nfalse\ntrue\n0.9999999999999999\nfalse\n0.3\n0.10000000149011612\n1.21 1.2100000000000002\n110.00000000000001 0.30000000000000004 434.99999999999994\n434 435\n"
+  },
+  "ponto-e-virgula-no-laco": {
+    "id": "4c8a4cfd04c2",
+    "stdout": "3\nsempre\n2 1 0 \n"
+  },
+  "precedencia": {
+    "id": "9ce7211cfe64",
+    "stdout": "12\n3345\na1 98 b\ntrue\nactrue\nabctrue\ntrue\n5\n8\n8\n18\ntrue\n-3\n15\n"
+  },
+  "ternario": {
+    "id": "4a58268cb57a",
+    "stdout": "5 criança\n12 adolescente\n17 adolescente\n18 adulto\n59 adulto\n60 idoso\n1.0\nx\n120\nnpe\na\n1\n"
+  },
+  "tabuada": {
+    "id": "dce75a16cc92",
+    "stdout": "1 x  1 =   1\n1 x  2 =   2\n1 x  3 =   3\n1 x  4 =   4\n1 x  5 =   5\n1 x  6 =   6\n1 x  7 =   7\n1 x  8 =   8\n1 x  9 =   9\n1 x 10 =  10\n------------\n2 x  1 =   2\n2 x  2 =   4\n2 x  3 =   6\n2 x  4 =   8\n2 x  5 =  10\n2 x  6 =  12\n2 x  7 =  14\n2 x  8 =  16\n2 x  9 =  18\n2 x 10 =  20\n------------\n3 x  1 =   3\n3 x  2 =   6\n3 x  3 =   9\n3 x  4 =  12\n3 x  5 =  15\n3 x  6 =  18\n3 x  7 =  21\n3 x  8 =  24\n3 x  9 =  27\n3 x 10 =  30\n------------\n"
+  },
+  "fizzbuzz": {
+    "id": "61a905afe797",
+    "stdout": "1\n2\nFizz\n4\nBuzz\nFizz\n7\n8\nFizz\nBuzz\n11\nFizz\n13\n14\nFizzBuzz\n16\n17\nFizz\n19\nBuzz\n"
+  },
+  "desenhos-com-lacos": {
+    "id": "7dbe99cbbbf3",
+    "stdout": "    *\n   ***\n  *****\n *******\n*********\n0\t0\t0\t0\t1\t2\t0\t2\t4\t|\n-2\n"
+  },
+  "primos-e-divisores": {
+    "id": "a337ad3abd97",
+    "stdout": "[2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37, 41, 43, 47, 53, 59]\ntrue 12 144\n2,3,5,7,11,13,17,19,23,29,31,37,41,43,47.\n101010 ff 10 73\n"
+  },
+  "notas-do-stdin": {
+    "id": "82da79cfeef6",
+    "stdout": "Ana: 7.75 aprovado\nBia: 4.75 reprovado\nCaio: 9.5 aprovado\nfalse\n"
+  },
+  "scanner-nextline-depois-de-nextint": {
+    "id": "749d5f8bc9aa",
+    "stdout": "[] 30\n[Ana Maria]\nSÃO LUÍS\n"
+  },
+  "soma-ate-zero": {
+    "id": "05aa35db3009",
+    "stdout": "Soma: 12\na|b|c|\ntrue 12 false abc\n"
+  },
+  "converter-texto-em-numero": {
+    "id": "43fa9db0068a",
+    "stdout": "38\nFor input string: \"abc\"\nFor input string: \"\"\nFor input string: \" 5\"\nFor input string: \"2147483648\"\nFor input string: \"1.5\"\nCannot parse null string\n2003.14 NaN\nFor input string: \"1,5\"\nempty String\nFor input string: \"9L\"\ntrue false\n3.0trueok1\n",
+    "error": "Exception in thread \"main\" java.lang.NumberFormatException: For input string: \"dez\"\n\tat Main.main(Main.java:15)"
+  },
+  "vetor-maior-menor": {
+    "id": "bd48bb8a7cf6",
+    "stdout": "9 5.25 0.0 1.5 [7, 1, 9, 4]\n100 true true\n[1, 7, 9, 100]2 117\n[null, null, null]0[false, false][0.0]0\n"
+  },
+  "busca-e-ordenacao": {
+    "id": "2f8e502bd2ba",
+    "stdout": "[-3, 1, 2, 5, 5, 6, 9]truetrue\n(3) (3) 6 -1 0\n"
+  },
+  "palindromo-e-vogais": {
+    "id": "cd564ecbbbe2",
+    "stdout": "true false\n6 Rod, Pxqgr! Ola, Mundo!\na4 d2 e3 i1 m1 o6 p1 r5 t1 u2 \nroma de rei do roupa a roeu rato o\n"
+  },
+  "conta-bancaria": {
+    "id": "79e9a9ca3495",
+    "stdout": "Conta 1: 70.00 | Conta 2: 80.00\nSaldo insuficiente: faltam R$ 130.0 130.0\nfim\njava.lang.IllegalArgumentException: Valor inválido: -1.0\n",
+    "error": "Exception in thread \"main\" java.lang.IllegalArgumentException: Valor inválido: 0.0\n\tat Main$Conta.depositar(Main.java:12)\n\tat Main.main(Main.java:30)"
+  },
+  "this-e-sombra": {
+    "id": "00131007ad81",
+    "stdout": "sem args\n5 11\n14 2\n9\n"
+  },
+  "metodo-sem-main": {
+    "id": "a5f0a290fc2e",
+    "stdout": "Oi, Ana\n42\n"
+  },
+  "formas-polimorficas": {
+    "id": "391fe2a7484c",
+    "stdout": "Circulo de área 3.14\nRetângulo: Retangulo de área 7.00\nQuadrado: Retangulo de área 16.00\n[Circulo[raio=1.0], Retangulo[l=2.0, a=3.5], Retangulo[l=4.0, a=4.0]]\ntrue true\n",
+    "error": "Exception in thread \"main\" java.lang.IllegalArgumentException: lado negativo\n\tat Retangulo.<init>(Main.java:5)\n\tat Main.main(Main.java:16)"
+  },
+  "funcionarios": {
+    "id": "6e26ce90aa54",
+    "stdout": "[Ana=3500.0, V:Bia=1150.0, V:Caio=1000.0]\n5650.0\nAna 3000.0\n"
+  },
+  "pilha-generica": {
+    "id": "10c32c2c9f23",
+    "stdout": "edcba ed\ntrue false false\n",
+    "error": "Exception in thread \"main\" java.util.NoSuchElementException: pilha vazia\n\tat Pilha.desempilha(Main.java:6)\n\tat Main.main(Main.java:36)"
+  },
+  "contagem-de-palavras": {
+    "id": "f84c95bb8e18",
+    "stdout": "{perguntou=1, tempo=4, tem=1, ao=1, quanto=1, o=2}\n{ao=1, o=2, perguntou=1, quanto=1, tem=1, tempo=4}\ntempo -> 4\no -> 2\nao -> 1\nperguntou -> 1\nquanto -> 1\ntem -> 1\n{a=[ao], o=[o, o], p=[perguntou], q=[quanto], t=[tempo, tempo, tempo, tempo, tem]}\n[tempo, o] [4, 2] false\n"
+  },
+  "agenda": {
+    "id": "22ea83c75572",
+    "stdout": "true false true\n98888-0001\nnão achei\nachei Contato[nome=Bia, fone=98888-0002]\nContato[nome=Bia, fone=98888-0002] null\n",
+    "error": "Exception in thread \"main\" java.lang.IllegalStateException: contato removido\n\tat Main.lambda$main$2(Main.java:17)\n\tat Main.main(Main.java:17)"
+  },
+  "maquina-de-estados": {
+    "id": "7487a7aaa315",
+    "stdout": "CRIADO > PAGO > ENVIADO 2 class Main$Pedido$3 class Main$Pedido\n10 -1\n{BAIXA=[café], ALTA=[backup]} [BAIXA, MEDIA][BAIXA, MEDIA, ALTA][]\nm\ncaiu\n",
+    "error": "Exception in thread \"main\" java.lang.IllegalArgumentException: No enum constant Main.Prioridade.URGENTE\n\tat Main$Prioridade.valueOf(Main.java:10)\n\tat Main.main(Main.java:27)"
+  },
+  "avaliador-selado": {
+    "id": "2b81a77b3292",
+    "stdout": "14 (2 + 3*?) Soma[a=Num[v=2], b=Mult[a=Num[v=3], b=Neg[e=Neg[e=Num[v=4]]]]]\nnulo\ninteiro 7\ninteiro grande\ntexto vazio\ntexto 3\narray 3\nexpressão 14\njava.lang.Double\njava.lang.Character\n"
+  },
+  "fila-de-atendimento": {
+    "id": "3e19fd46acfd",
+    "stdout": "5 Paciente[nome=Bia, urgencia=5, chegada=1]\nBia Duda Ana Caio Eva null\n[1, 2, 4, 5, 3]\n[0, 1, 3, 5, 2] true\n",
+    "error": "Exception in thread \"main\" java.util.NoSuchElementException\n\tat Main.main(Main.java:19)"
+  },
+  "recurso-que-fecha": {
+    "id": "4cfa981a9515",
+    "stdout": "abre a\nabre b\nusa a\nusa b\nfecha b\nfecha a\npegou erro no uso\nfinally\nabre teimosa\nusa teimosa\nfecha teimosa\nerro no uso + não fecha\nabre x\nabre ruim\nfecha x\njava.lang.IllegalStateException: não abriu\nfinally roda antes de devolver\n1 2 1\n"
+  },
+  "causa-encadeada": {
+    "id": "7ffd29ab375a",
+    "stdout": "não salvou <- disco cheio java.io.IOException\nclass java.lang.String cannot be cast to class java.lang.Integer (java.lang.String and java.lang.Integer are in module java.base of loader 'bootstrap')\njava.lang.ArrayStoreException: java.lang.Integer\njava.lang.NegativeArraySizeException: -1\nthrow null\n",
+    "error": "Exception in thread \"main\" Main$ServicoException: não salvou\n\tat Main.servico(Main.java:6)\n\tat Main.main(Main.java:18)\nCaused by: java.io.IOException: disco cheio\n\tat Main.banco(Main.java:3)\n\tat Main.servico(Main.java:5)"
+  },
+  "jogo-da-velha": {
+    "id": "bd1259cb9620",
+    "stdout": "ocupado 2,0\nO . X\nX X O\nO X .\nvencedor: [ ]\n"
+  },
+  "hanoi-fibonacci-potencia": {
+    "id": "73aa8fc965e3",
+    "stdout": "A->C\nC->B\nB->A\nA->C\n31 2880067194370816120 6765 976371285\n[abc, acb, bac, bca, cab, cba]\n9\n"
+  },
+  "biblioteca": {
+    "id": "9580e5bf082a",
+    "stdout": "Código Limpo; Java Efetivo\n{código=2, java=1, prática=2}\n[B, F, M]\n{Martin=2008, Fowler=1999, Bloch=2018}\nLivro[titulo=Refatoração, autor=Fowler, ano=1999, temas=[código]]\n",
+    "error": "Exception in thread \"main\" java.lang.UnsupportedOperationException\n\tat Main.main(Main.java:22)"
+  },
+  "imutaveis": {
+    "id": "2c1e81f6b8ca",
+    "stdout": "[1, 2, 3, 4] [1, 2, 3]\nUnsupportedOperationException null\nUnsupportedOperationException null\nUnsupportedOperationException null\nUnsupportedOperationException null\nUnsupportedOperationException null\nUnsupportedOperationException null\nUnsupportedOperationException null\nNullPointerException null\nUnsupportedOperationException null\nIllegalArgumentException duplicate key: a\nIllegalArgumentException duplicate element: 1\nNullPointerException null\n[7, 2, 3]\n"
+  },
+  "comparadores": {
+    "id": "a24fe7e34f69",
+    "stdout": "<Duda,ana,Bia,Caio>\n<Bia,Caio,Duda,ana>\n<ana,Bia,Caio,Duda>\n<ana,Caio,Bia,Duda>\n<ana,Caio,Bia>\n<ana,Caio,Bia>\n<Caio,ana,Bia>\nCaioBia\n[b, a, null]\n",
+    "error": "Exception in thread \"main\" java.lang.NullPointerException: Cannot invoke \"java.lang.Comparable.compareTo(Object)\" because \"a[runHi]\" is null\n\tat Main.main(Main.java:26)"
+  },
+  "inversao-de-dependencia": {
+    "id": "97f2aa34a492",
+    "stdout": "true false [ana@x.com:bem-vindo]\n[console] abc bem-vindo\ntrue false false\n",
+    "error": "Exception in thread \"main\" java.lang.NullPointerException: notificador\n\tat Cadastro.<init>(Main.java:7)\n\tat Main.main(Main.java:17)"
+  },
+  "estatico-e-instancia": {
+    "id": "47a78e595136",
+    "stdout": "static da Main\nmain 3\nstatic do Contador\nbloco\nconstrutor 1\nbloco\nconstrutor 2\nbloco\nconstrutor 3\ncampo\nbloco do filho 7\nfilho\n3 12\n5\nstatic do Preg\n6\n"
+  },
+  "despacho-dinamico": {
+    "id": "067d6efd5580",
+    "stdout": "B.quem B/A/A.quem A A B\nA.s B.s\nobj str obj int obj\nlong 5\nlong 5\nlong 99\ndouble 5.0\nlong 3\nobject 9\nvarargs 2\nvarargs 0\n"
+  },
+  "matrizes": {
+    "id": "eeb91473cfb8",
+    "stdout": "[[14, 32], [32, 77]]\n[[0], [1, 1], [2, 2, 2]] 3\n   1\n   1   1\n   1   2   1\n   1   3   3   1\n   1   4   6   4   1\n   1   5  10  10   5   1\n100 3 false\n[[null, x], [null, null]]null\n2\n",
+    "error": "Exception in thread \"main\" java.lang.NullPointerException: Cannot read the array length because \"nula[0]\" is null\n\tat Main.main(Main.java:26)"
+  },
+  "carrinho-de-compras": {
+    "id": "4fe819a8a869",
+    "stdout": "Livro 119.80\nCaneta 5.97\n125.77 - 12.58 = 113.19\ntrue\nfalse 0\n0.1000000000000000055511151231257827021181583404541015625\n3.3333 2.5 1E+2 100\n35 1267650600228229401496703205376\n",
+    "error": "Exception in thread \"main\" java.lang.ArithmeticException: Non-terminating decimal expansion; no exact representable decimal result.\n\tat Main.main(Main.java:19)"
+  },
+  "laco-com-iterador-proprio": {
+    "id": "24ff2cd8ec67",
+    "stdout": "10\n0;1;2;\nremove\n",
+    "error": "Exception in thread \"main\" java.util.NoSuchElementException\n\tat Main$Faixa$It.next(Main.java:7)\n\tat Main$Faixa$It.next(Main.java:7)\n\tat Main.main(Main.java:18)"
+  },
+  "observador-e-callbacks": {
+    "id": "1fe3988bf386",
+    "stdout": "1a2a2b\n16\n42\n11\ndentro\n9X4[]3\n",
+    "error": "Exception in thread \"main\" java.lang.IllegalArgumentException: operador /\n\tat Main.op(Main.java:6)\n\tat Main.main(Main.java:20)"
+  },
+  "rpn-calculadora": {
+    "id": "69495bbb1438",
+    "stdout": "3 4 + 2 * = 14\n5 1 2 + 4 * + 3 - = 14\n1 0 / -> java.lang.ArithmeticException: / by zero\n+ -> java.util.NoSuchElementException\n"
+  },
+  "lru-com-linkedhashmap": {
+    "id": "03479a56a8b9",
+    "stdout": "{c=3, a=1, d=4} false -1\n{c=3, a=11}\n{c=0}\n"
+  },
+  "labirinto-bfs": {
+    "id": "744e1af323a0",
+    "stdout": "saída em 15 passos\n  0  1  #  7  8  9 10 11\n  1  2  #  6  #  #  # 12\n  2  3  4  5  # 15 14 13\n  3  #  #  6  #  #  # 14\n  4  5  6  #  #  #  # 15\n"
+  },
+  "dijkstra": {
+    "id": "1bc99bae080c",
+    "stdout": "{A=0, B=3, C=1, D=8, E=11}\nA > C > B > D > E\n"
+  },
+  "texto-tabela": {
+    "id": "1fc51a521a91",
+    "stdout": "|Produto      |  Qtd|\n|Café         |   12|\n|Pão de queijo|    7|\n3 nome|idade|cidade\n3 Ana|30|\"São Luís\"\n3 Bia||Recife\n[Ana, Bia]\n2 4 2 1 3\n  3.1|ab      |00000042|+5|ff|z|true|1.234568e+04|1,234,567|%\n"
+  },
+  "ordem-de-hashset": {
+    "id": "806e7890c548",
+    "stdout": "[banana, uva, kiwi, maçã, figo, jaca, caju, goiaba, pera, abacaxi, amora, manga, limão]\n[16, -1, 17, 33, 1, 100, 5]\n[-1, 0, 33, 1, 100, 5, 168, 105, 42, 16, 17, 147, 84, 21, 189, 126, 63]\n[p, a, r, c, g, m, o]\n[2, 3] [1, 2, 3, 4] [1] true\n{-2.0=true, 0.1=false, 1.5=true, 100.0=null}\n{-1=y, 3=z, 5000000000=x}\n[false, true] 2112 2112 [BB, Aa, C#]\n"
+  },
+  "stream-map-filter-reduce": {
+    "id": "21b26f1c728e",
+    "stdout": "[25, 9, 1, 81]\n28 9 4.666666666666667\n<1-2-3>\n[2, 1] 6\ntrue true true Optional.empty\n[a, b, c] x\np5 5\n[5, 3, 8][1, 9, 2]\n10\n[1, 2, 4, 8, 16, 32, 64, 128] [1, 3, 9, 27]\n",
+    "error": "Exception in thread \"main\" java.lang.IllegalStateException: stream has already been operated upon or closed\n\tat Main.main(Main.java:18)"
+  },
+  "stream-agrupar": {
+    "id": "915acf34b9e1",
+    "stdout": "{FRUTA=[maçã, uva, caqui], LEGUME=[cenoura, batata]}\n{FRUTA=41.0, LEGUME=26.0}\n{false=3, true=2} 2\nFRUTA: uva\nLEGUME: batata\n8.0 [uva, batata, maçã, cenoura, caqui]\n4.6 23\n3=[uva]\n1.25 8.0 3.75 18.75 5\nDoubleSummaryStatistics{count=5, sum=18.750000, min=1.250000, average=3.750000, max=8.000000}\n5 23\n5/3.75\n[FRUTA, LEGUME]\n{LEGUME=cenoura+batata, FRUTA=maçã}\n",
+    "error": "Exception in thread \"main\" java.lang.IllegalStateException: Duplicate key FRUTA (attempted merging values maçã and uva)\n\tat Main.main(Main.java:28)"
+  },
+  "stream-numerico": {
+    "id": "db3baf159ca7",
+    "stdout": "15 [0, 1, 2, 3, 4] 120\nn1,n2,n3 [1, 3, 5, 7, 9]\n4.0 2432902008176640000 OptionalDouble.empty\n3 bcd\n36 [a, b] IntSummaryStatistics{count=4, sum=18, min=0, average=4.500000, max=9}\n[1.0, 2.0, 3.0]\n3[1, 2, 3] [1, 2]\n10 [1, 2]|[3, 4]\n1\n1 2\n1 2 3\n[x, x, x] [30, 63, 48] [0.0, 0.5, 1.0]\n",
+    "error": "Exception in thread \"main\" java.util.NoSuchElementException: No value present\n\tat Main.main(Main.java:17)"
+  },
+  "optional-uso": {
+    "id": "e35f9e1d39bb",
+    "stdout": "65000-000, sem cep, sem cep, sem cep\nOptional.empty Optional[a] falsetruetrue true\nbca1\na\nNo value present\nof(null)\nOptionalInt[3] 1.5\n",
+    "error": "Exception in thread \"main\" java.util.NoSuchElementException: No value present\n\tat Main.main(Main.java:15)"
+  },
+  "string-completo": {
+    "id": "08e7dc0373f3",
+    "stdout": "15 3 14 6 -1 J 65\ntrue true true true false true\nJava|Apre|Aprendendo SQL|AprEndendo Java|Apr*nd*nd* J*v*\n1 -1 -2 -32 0 true\nx y|x|x|ababab|a, b|1-z\nÇÃOção STRASSE 110244 0 6AA\n[um][dois][tres] b-c-d 3 3\noibc true xy532\naajv4null\n4 true false 2\nx=1.0c2nulltrue1.0E101.0E-5100.01234567.01.23456789E70.0013\ntrue 1    indent\nfim\n",
+    "error": "Exception in thread \"main\" java.lang.IllegalArgumentException: count is negative: -1\n\tat Main.main(Main.java:17)"
+  },
+  "stringbuilder-uso": {
+    "id": "be830d9929ce",
+    "stdout": "0,1,2,3,4 9 6 1\n]4,3,2,1,0[\n!2,1,0[ false false false -1\nabc12.5ctruenullxyel31.5o true 12.5ctruenullxyel31.5o ab 7\ntrue\n1b\n65A6565\n"
+  },
+  "formatacao-detalhada": {
+    "id": "0811ff6f9691",
+    "stdout": "3.14|     2.718|1.1       |-000003.50|+2.0|1,234,567.89|(4.3)\n   42|42   |00042|ff|FF|10|1,000,000|-7\njava|      java|java      |jav|JAVA|j|true|\nb a a1.234568e+04 3 0.000123450\nnull [1, 2] 0false false%0003.142\n0.3 0.4 0.5 100.5 1 2 3| 45.68%|\nIllegalFormatConversionException: d != java.lang.String\nMissingFormatArgumentException: Format specifier '%s'\nIllegalFormatPrecisionException: 2\nUnknownFormatConversionException: Conversion = 'q'\nMissingFormatWidthException: %-d\nIllegalFormatConversionException: c != java.lang.String\n",
+    "error": "Exception in thread \"main\" java.util.IllegalFormatConversionException: d != java.lang.Double\n\tat Main.main(Main.java:14)"
+  },
+  "math-completo": {
+    "id": "c5c5bd6549de",
+    "stdout": "7 -1.5 3.2 1024.0 1.4142135623730951 3.0 5.0\n3 -2 2 3.0 -3.0 2.0 4.0 -0.0\n3.141592653589793 2.718281828459045 0.49999999999999994 1.0 0.7853981633974483 180.0 3.141592653589793 1.0 3.0 2.718281828459045\nNaN Infinity -Infinity NaN true 1 false true 0 2147483647 -9223372036854775808\n3 -3 a 122 4464 0.33333334 0.3333333333333333 3.0 -1\n2147483647 -2147483648 9223372036854775807 -128 1.7976931348623157E308 1.4E-45 65535\n10 -1.0 4 12 4 -1 -1 8 -2147483648 64\n0.3 0.30000000149011613 1.0E16 1.23456789E9 1.0E-4 1.0E-5 1.6777216E7 2.8E-45 9007199254740993 9.007199254740992E15\ntrue\nInfinity NaN\n",
+    "error": "Exception in thread \"main\" java.lang.ArithmeticException: / by zero\n\tat Main.main(Main.java:13)"
+  },
+  "random-com-semente": {
+    "id": "a5cb38a479f5",
+    "stdout": "-1156638823 4 10 0.00962895673974895 false -1894902459288369262 0.70817715 0.08956475003688573\n[5, 3, 1, 2, 6, 4]\n[99, 100, 101, 100, 100, 100]\n",
+    "error": "Exception in thread \"main\" java.lang.IllegalArgumentException: bound must be positive\n\tat Main.main(Main.java:12)"
+  },
+  "listas-operacoes": {
+    "id": "e1985a2719a7",
+    "stdout": "[a, x, y, b, c, d] 6 4 -1 true false aA\ntrue false A [y, b, c, d] [b, c] true 4625579\n[c, d]\n[C, D] [D, C]CDD[C]\n3q\n[9, 1, 2, 3, 4] 91431\n3,21,20,1\n[[0], [0, 1], [0, 2, 4]]\ntrue [][z, z, z]2true\n[30]\n[[0, 2, 4], [0], [0, 1]]\n[30, 1, 2, 3] 301\n",
+    "error": "Exception in thread \"main\" java.util.NoSuchElementException\n\tat Main.main(Main.java:17)"
+  },
+  "mapas-operacoes": {
+    "id": "cfe01011408f",
+    "stdout": "null 1 2 null 0 1true\n{null=0, a=2, b=13, d=1} 2null false13null\nnull;b;d;0;7;1;null=1;b=8;d=2;\nnull1 b8 d2 true 209 true\n10 40=quarenta 2030nullnull {10=dez}{10=dez, 20=vinte}{30=trinta, 40=quarenta}{10=dez, 20=vinte}{40=quarenta, 30=trinta, 20=vinte, 10=dez}10=dez{20=vinte, 30=trinta, 40=quarenta}\nTreeMap não aceita null\n{z=3, a=2} z=3a=2\n{a=2, B=3}\nok{2=2, 1=1}\n[null=1, d=2, b=8]\n",
+    "error": "Exception in thread \"main\" java.lang.UnsupportedOperationException\n\tat Main.main(Main.java:17)"
+  },
+  "conjuntos-e-filas": {
+    "id": "e8e642d72adc",
+    "stdout": "false true [c, a, b, d]true[a, b, d]true\n[1, 3, 5, 9] 19 35nullnull [1, 3][5, 9][1, 3, 5][9, 5, 3, 1]1[3, 5, 9]\n[0, 1, 2, 3] 03032[1, 2]\n21\nxxynullnull[]\n[1, 2] 221false1\nArrayDeque não aceita null\nnull\nsem Comparable\njava.util.NoSuchElementException\n",
+    "error": "Exception in thread \"main\" java.util.EmptyStackException\n\tat Main.main(Main.java:13)"
+  },
+  "datas-uso": {
+    "id": "647dfdd893d5",
+    "stdout": "2024-02-28 2024-03-01 2025-02-28 2023-02-28 true WEDNESDAY FEBRUARY 2 29 59\n2024-02-29 2024-02-01 true true 27\n308 P33Y9M11D 33 43\n28/02/2024 2023-11-05 2024-02-28\n2024-12-31T23:59:30 2025-01-01T00:00:15 2024-12-31 23:59:30 2024-12-31 23:59:30\n11:10 PT2H15M 9 1 TUESDAY\nInvalid date 'February 29' as '2023' is not a leap year\nInvalid value for MonthOfYear (valid values 1 - 12): 13\n",
+    "error": "Exception in thread \"main\" java.time.format.DateTimeParseException: Text '2024-2-1' could not be parsed at index 5\n\tat Main.main(Main.java:16)"
+  },
+  "regex-uso": {
+    "id": "9a8712d79a3f",
+    "stdout": "ana@site.com ana site 0-12\nbia@loja.com bia loja 14-26\ntrue 15/01/2024 a#b##\n07092\n2 [a, b, c] true\nOla Mundo Java \\Qa.b\\E b\nNo match found\n",
+    "error": "Exception in thread \"main\" java.util.regex.PatternSyntaxException: Unclosed group near index 4\n(abc\n\tat Main.main(Main.java:13)"
+  },
+  "objects-e-wrappers": {
+    "id": "ba3b17932ebf",
+    "stdout": "true false 33759 0 null padrão 3 truetrue\n65 1231 1073217536 97 2 994 994 96 7\ntrue false true 9 É c 99 a true A\n22.0 true -1truefalse 5.02\n11111111 10 -255 12 101 3 2 1.0 4.9E-324 ffffffff 12 327671.25\n10.5 2\n",
+    "error": "Exception in thread \"main\" java.lang.NullPointerException: o nome é obrigatório\n\tat Main.main(Main.java:10)"
+  },
+  "colecoes-genericas-funcionais": {
+    "id": "e4611141abbc",
+    "stdout": "[3, 8, 4] [bernardo, caio] 15 cba\nb=7 6.5 z [1, 2, 3]\n[0, 1, 2, fim]\n[2, 4][1, 3]\n{k=[1]}\n6\n[a, cc, bb, aaa]\n[0, 1, 4]\n"
+  },
+  "iteracao-simultanea": {
+    "id": "d0ba0ac1e0d5",
+    "stdout": "Ana30Bia\nBia25Ana\n1a 2b 3c 3\n10\n{Ana=30, Bia=25}\nabcde 0.0 0.25 0.5 0.75 1 1024 1048576 1073741824\nk1\nBiaAna\n3\n"
+  },
+  "saida-variada": {
+    "id": "87ecb89576c6",
+    "stdout": "sem quebra\n\nc\n1\n1.5\ntrue\nnull\noi\naspas \" barra \\ tab\t| unicode é ' ' 1\nOi,\n  \"mundo\" na mesma linha\nfim\tcom tab\n\nx\napp\nnull\nnull1\nnull\n98bc1\nbb\n195\n",
+    "error": "Exception in thread \"main\" java.lang.NullPointerException: Cannot read the array length because \"cbuf\" is null\n\tat Main.main(Main.java:10)"
+  },
+  "compacto-com-campos": {
+    "id": "6aabb3c9ed81",
+    "stdout": "acumulador 15 45\n"
+  },
+  "varias-classes-de-topo": {
+    "id": "5a64f6685e54",
+    "stdout": "2 Ana Beatriz\nnome vazio\n",
+    "error": "Exception in thread \"main\" NaoEncontrado: usuário 9 não encontrado\n\tat RepositorioEmMemoria.busca(Main.java:6)\n\tat RepositorioEmMemoria.busca(Main.java:3)\n\tat ServicoDeUsuario.renomeia(Main.java:14)\n\tat Main.main(Main.java:22)"
+  },
+  "main-em-outra-ordem": {
+    "id": "71586fbc12f4",
+    "stdout": "ajuda 0\n"
+  },
+  "interna-acessa-externa": {
+    "id": "2371a6a30450",
+    "stdout": "332111 1 pn51\na23 3\n8\n1b\nzz\n"
+  },
+  "genericos-avancados": {
+    "id": "e3cd8055d35b",
+    "stdout": "10 20 30 40 50 60 70 80 h=4\nPar[a=1, b=x] true 2\nmiau1 miau2 \nOk[v=3] Erro[m=ruim]\ncba20\n2\n",
+    "error": "Exception in thread \"main\" java.lang.ClassCastException: class java.lang.String cannot be cast to class java.lang.Integer (java.lang.String and java.lang.Integer are in module java.base of loader 'bootstrap')\n\tat Main.main(Main.java:17)"
+  },
+  "interface-com-tudo": {
+    "id": "f25263072f1a",
+    "stdout": "[log] INFO: oi\n[log] direto\n...ALTO6\nantes passo depois\nextra\n...ALTO\nroda\ntrue\n"
+  },
+  "records-avancados": {
+    "id": "589d15aaa30b",
+    "stdout": "Ponto[x=3, y=4] 40 4 5.0 Ponto[x=1, y=4] true 97 [Ponto[x=0, y=0], Ponto[x=1, y=1], Ponto[x=3, y=4]]\nTurma[nome=A, alunos=[a]] 2Vazio[]true\nArr[v=null, d=1.0, f=2.0, c=c, l=5, s=null] true false\ndesmontado 3,40\nimutável null\n",
+    "error": "Exception in thread \"main\" java.lang.IllegalArgumentException: x negativo: -1\n\tat Main$Ponto.<init>(Main.java:3)\n\tat Main.main(Main.java:12)"
+  },
+  "excecoes-personalizadas": {
+    "id": "03806dbce5be",
+    "stdout": "ok1 [1] ErroDeNegocio#422: negativo | negativo\n[-1] fatal 500\n[10] java.lang.IllegalStateException\n[5] \nlimpa\nvalida 5 true\njava.lang.Error: grave\njava.lang.RuntimeException: raiz\nnull java.lang.Exception java.lang.Exception: dentro\n1\n",
+    "error": "Exception in thread \"main\" ErroDeNegocio#500: fatal\n\tat Main.valida(Main.java:5)\n\tat Main.main(Main.java:18)"
+  },
+  "switch-moderno": {
+    "id": "4a9dbb83758f",
+    "stdout": "6 7 5 6 6 8 6 \nA B C+ C D 98\ntchau mesmo\nswitch com null\n48\ntrês\n",
+    "error": "Exception in thread \"main\" java.lang.IllegalArgumentException: nota -5\n\tat Main.nota(Main.java:4)\n\tat Main.main(Main.java:12)"
+  },
+  "lambdas-e-escopo": {
+    "id": "9ff77848644c",
+    "stdout": "221 7\n[a, b] 1\n4\n30\n+=7.0 *=12.0 max=4.0 \n012xy\n13 16\n1\ncb z\npq\n10\n",
+    "error": "Exception in thread \"main\" java.lang.ArithmeticException: / by zero\n\tat Main.lambda$main$11(Main.java:17)\n\tat Main.main(Main.java:17)"
+  },
+  "conversoes-implicitas": {
+    "id": "45f83e2ea2ea",
+    "stdout": "60.0\nd97.0\nd9.007199254740992E15\n97\n32 4 8 245\nc 100 dc\n198\n194 -2147483648 0.0 0.5\nIntegerFloat-1\n100.0\n44 127 -25536 2147483647 A 65535 9223372036854775807 -1 -2 1015 1000 48 -8 3 15\n0.30000000000000004 0.1 0.10000000149011612 0.33333334 33.333333333333336 1.0E7 0.001 1.2345679E8 0.3 2.0 1.0E23 4.9E-324 0.002\n2 16\nfalse 0false\n8b0.3333333333333333\n12\n"
+  },
+  "simulador-de-elevador": {
+    "id": "57259a0cab71",
+    "stdout": "[para em 3, para em 5, para em 7, para em 1] 17 passos PARADO 1\n",
+    "error": "Exception in thread \"main\" java.lang.IllegalArgumentException: andar inexistente: 11\n\tat Main$Elevador.chama(Main.java:4)\n\tat Main.main(Main.java:5)"
+  },
+  "texto-em-matriz": {
+    "id": "96a451cb4e05",
+    "stdout": "parede em 1,4\nparede em 3,3\n#####\n#...#\n#..@#\n#####\n20\n"
+  },
+  "vida": {
+    "id": "e88f26b6e742",
+    "stdout": "........\n........\n........\n....#...\n.....#..\n...###..\n........\n........\n"
+  },
+  "inventario-stdin": {
+    "id": "32151a66d69f",
+    "stdout": "só há 5 de lapis\ncaneta    7\nlapis     5\ncomando desconhecido: foo\nnúmero inválido: x\n{caneta=7, lapis=5}\n"
+  },
+  "pilha-de-chamadas": {
+    "id": "7dd31125756e",
+    "stdout": "b:5\na:2\nb:7\na:2\nb:7\na:2\nmain:12\n3 <init>\n",
+    "error": "Exception in thread \"main\" java.lang.ArithmeticException: / by zero\n\tat Main.calcula(Main.java:10)\n\tat Main.<init>(Main.java:9)\n\tat Main.lambda$main$0(Main.java:14)\n\tat Main.main(Main.java:14)"
+  },
+  "erro-em-static": {
+    "id": "50e0096e6559",
+    "stdout": "java.lang.NumberFormatException: For input string: \"abc\"\nCould not initialize class Main$Config\n",
+    "error": "Exception in thread \"main\" java.lang.ClassCastException: class java.lang.String cannot be cast to class java.lang.Number (java.lang.String and java.lang.Number are in module java.base of loader 'bootstrap')\n\tat Main.main(Main.java:6)"
+  },
+  "hashcode-e-equals-em-mapa": {
+    "id": "6a87c175addd",
+    "stdout": "Ana {123.***=Ana} false\nfalse false 1 2\n2\n",
+    "error": "Exception in thread \"main\" java.lang.IllegalArgumentException: CPF com 3 dígitos\n\tat Main$Cpf.<init>(Main.java:3)\n\tat Main.main(Main.java:8)"
+  },
+  "bits-e-mascaras": {
+    "id": "5f1935e40e33",
+    "stdout": "r-xrwx--x-wx\n     101|1111|fffffffc\n255,136,0 1099511627776 256 2147483647 9223372036854775807 64 -64\n3 5 -1 7 1 6\n9 3\n"
+  },
+  "classe-com-main-e-testes-manuais": {
+    "id": "1bd0d17f0763",
+    "stdout": "ok   inverte\nok   vazio\nok   divide\nERRO divide double: esperado <2.5> mas veio <2>\nok   zero\nok   npe\nERRO nada: esperado <RuntimeException> mas veio <nada>\n5 ok, 2 falhas\n"
+  }
+}

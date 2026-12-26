@@ -1,6 +1,6 @@
-# Roadmap TI — Hardware, Back-end, Front-end, IA e Cibersegurança
+# Roadmap TI — Hardware, Back-end, Front-end, IA, Cibersegurança e Linux
 
-Cinco roadmaps de estudo interativos, em português do Brasil, do zero ao avançado. Foram feitos para um
+Seis roadmaps de estudo interativos, em português do Brasil, do zero ao avançado. Foram feitos para um
 grupo de amigos estudar junto. Cada pessoa escolhe um ou mais roadmaps e acompanha o próprio progresso
 no navegador, sem conta e sem servidor.
 
@@ -15,8 +15,14 @@ no navegador, sem conta e sem servidor.
   - Modelos por dentro: treinar, comprimir e servir um modelo.
 - **Cibersegurança: do zero ao nível de Estado:** defesa, hacking ético, red team e defesa nacional,
   sempre com escopo e autorização.
+- **Linux:** do primeiro comando à administração de servidores, com terminal simulado dentro do site.
 
-Cada roadmap tem abas, cores e ilustração próprias.
+Cada roadmap tem abas, cores, ilustração e mapa próprios.
+
+**O estudo acontece aqui dentro.** Cada tópico tem uma página só dele. Nos que já têm aula completa, a pessoa
+lê, experimenta e resolve exercícios que o próprio site corrige: escreve Java, Python, SQL, C, HTML, CSS e
+JavaScript num editor, usa um terminal Linux e calcula circuitos. As aulas estão sendo escritas por etapas. Os
+outros tópicos têm o roteiro de estudo, com links e critérios de domínio.
 
 É um app Next.js exportado como site estático. Ele funciona na Vercel e também como página estática
 servida em qualquer subcaminho, inclusive dentro de um iframe com sandbox.
@@ -24,22 +30,24 @@ servida em qualquer subcaminho, inclusive dentro de um iframe com sandbox.
 ## O que tem dentro
 
 Contagens da revisão de conteúdo `2026-12` (`src/content/meta.ts`), tiradas do próprio `CONTENT`
-(`src/content/index.ts`) em 25/12/2026:
+(`src/content/index.ts`) em 26/12/2026:
 
-| Item                            | Hardware | Back-end | Front-end |    IA | Ciber | Total |
-| ------------------------------- | -------: | -------: | --------: | ----: | ----: | ----: |
-| Fases                           |       11 |       10 |        10 |    14 |    11 |    56 |
-| Trilhas                         |        8 |       10 |         9 |    12 |    10 |    49 |
-| Tópicos                         |       77 |       60 |        54 |    87 |    68 |   346 |
-| Subtópicos marcáveis            |      699 |      490 |       509 |   719 |   571 | 2.988 |
-| Horas estimadas                 |    1.484 |    1.229 |       652 | 1.166 | 1.215 | 5.746 |
-| Horas só dos tópicos essenciais |      904 |    1.005 |       532 |   714 |   687 | 3.842 |
-| Projetos de portfólio           |       12 |        8 |         8 |    11 |    10 |    49 |
-| Perguntas de entrevista         |       60 |       40 |        42 |    56 |    44 |   242 |
-| Termos do glossário             |      198 |       95 |        95 |   146 |   105 |   639 |
-| Cursos e certificações          |        0 |       14 |        21 |    35 |    26 |    96 |
-| Cargos descritos                |        8 |        7 |         8 |     8 |     8 |    39 |
-| Itens do checklist de carreira  |       21 |       20 |        20 |    19 |    19 |    99 |
+| Item                            | Hardware | Back-end | Front-end |    IA | Ciber | Linux | Total |
+| ------------------------------- | -------: | -------: | --------: | ----: | ----: | ----: | ----: |
+| Fases                           |       11 |       10 |        10 |    14 |    11 |    11 |    67 |
+| Trilhas                         |        8 |       10 |         9 |    12 |    10 |    10 |    59 |
+| Tópicos                         |       77 |       60 |        54 |    87 |    68 |    64 |   410 |
+| Subtópicos marcáveis            |      699 |      490 |       509 |   719 |   571 |   495 | 3.483 |
+| Horas estimadas                 |    1.484 |    1.229 |       652 | 1.166 | 1.215 |   809 | 6.555 |
+| Horas só dos tópicos essenciais |      904 |    1.005 |       532 |   714 |   687 |   565 | 4.407 |
+| Projetos de portfólio           |       12 |        8 |         8 |    11 |    10 |     8 |    57 |
+| Perguntas de entrevista         |       60 |       40 |        42 |    56 |    44 |    39 |   281 |
+| Termos do glossário             |      198 |       95 |        95 |   146 |   105 |   100 |   739 |
+| Cursos e certificações          |        0 |       14 |        21 |    35 |    26 |    18 |   114 |
+| Cargos descritos                |        8 |        7 |         8 |     8 |     8 |     8 |    47 |
+| Itens do checklist de carreira  |       21 |       20 |        20 |    19 |    19 |    20 |   119 |
+| Aulas completas                 |       14 |        2 |        11 |    11 |     0 |     1 |    39 |
+| Exercícios corrigidos pelo site |      133 |       18 |        97 |    84 |     0 |     8 |   340 |
 
 Cada tópico traz:
 
@@ -53,6 +61,23 @@ Cada tópico traz:
 
 As horas são estimativas didáticas para planejar o estudo. Não são medições.
 
+### Aulas e exercícios
+
+Uma aula tem capítulos curtos, exemplos com a saída real, exercícios no meio do texto e um desafio final. O site
+corrige na hora e explica o porquê. Nada é enviado: tudo roda no navegador.
+
+| Onde se pratica           | O que roda por baixo                                                            |
+| ------------------------- | ------------------------------------------------------------------------------- |
+| Java                      | interpretador próprio de um subconjunto da linguagem, conferido contra o JDK 21 |
+| Python e SQL              | Pyodide (CPython) e sql.js (SQLite), em WebAssembly                             |
+| HTML, CSS e JavaScript    | o próprio navegador, numa moldura isolada                                       |
+| C para microcontroladores | interpretador próprio com uma placa simulada: pinos, tempo, ADC e serial        |
+| Terminal Linux            | shell e utilitários próprios, com arquivos em memória                           |
+| Bancada                   | contas de circuito, sinal e registrador                                         |
+
+Cada motor só é baixado quando a pessoa chega ao exercício. O que um motor não simula aparece como "não
+suportado", nunca como erro de quem está estudando.
+
 ## Como usar
 
 O site abre na **escolha de roadmap**. Cada roadmap tem sete telas: início, roadmap, trilhas, projetos,
@@ -61,6 +86,8 @@ de estudo", e o do Front-end, o "Storyboard". Em telas estreitas, a navegação 
 botão "Mais". A tela **Sobre** e o botão **Dados** valem para o site inteiro. A busca no topo procura em
 todos os roadmaps, com o atual primeiro, inclusive digitando sem acento.
 
+- **Aula:** abra um tópico pelo mapa. Exercício resolvido fica salvo, e o rascunho do código também, mas o
+  rascunho não entra na exportação.
 - **Progresso:** marque os subtópicos e o status de cada tópico (a fazer, em andamento, concluído) e escreva
   anotações. Tudo fica salvo **só neste navegador, neste endereço**, no `localStorage`. Não há conta nem
   envio de dados. Aba anônima, outro navegador ou outro endereço começam do zero. Se o navegador bloquear
@@ -105,6 +132,7 @@ Hardware:
 - **Next.js 16** (App Router) com `output: "export"`: site 100% estático, sem backend.
 - **React 19** e **TypeScript 5.9** estrito.
 - **Tailwind CSS 4**, com tokens em `@theme`. O tema é escuro, com cores próprias por roadmap.
+- **CodeMirror 6** no editor das aulas; **Pyodide** e **sql.js** nos motores de Python e SQL.
 - Ícones `lucide-react`. Fontes Manrope e JetBrains Mono via `next/font`, servidas pelo próprio site.
 - Qualidade:
   - **Biome** para lint e formatação;
@@ -112,8 +140,9 @@ Hardware:
   - **Playwright** (Chromium) para os testes e2e do export.
 - O pós-build `scripts/relativize-export.mjs` torna todos os caminhos de `out/` relativos, para o site
   funcionar num subcaminho desconhecido ([ADR 0001](docs/adr/0001-export-estatico-relativo.md)).
-- O conteúdo dos cinco roadmaps vai num arquivo só. Em rede lenta, a primeira abertura demora: tempos
-  medidos e melhoria sugerida no [ADR 0010](docs/adr/0010-multiplas-areas.md).
+- O roteiro dos seis roadmaps vai num arquivo só, e em rede lenta a primeira abertura demora: tempos medidos no
+  [ADR 0010](docs/adr/0010-multiplas-areas.md). Aulas e motores são baixados sob demanda
+  ([ADR 0011](docs/adr/0011-aulas-sob-demanda-e-pratica.md)).
 
 As versões exatas estão em `package.json`.
 
@@ -135,11 +164,14 @@ npm run dev        # http://localhost:3210  (a porta 3000 não é usada de prop�
 | `npm run typecheck`                                | `tsc --noEmit`                                                                                                                                                                 |
 | `npm test` / `npm run test:watch`                  | Vitest                                                                                                                                                                         |
 | `npm run verify:export`                            | confere que todo asset de `out/` resolve sob um subcaminho (rode depois do build)                                                                                              |
+| `npm run verify:web -- <aulas>`                    | roda no Chromium os exercícios de HTML, CSS e JavaScript, com as provas de cada um                                                                                             |
+| `npm run verify:lessons -- <aulas>`                | abre `out/` no Chromium e resolve os exercícios de código, web e terminal como uma pessoa faria                                                                                |
+| `npm run lessons:index`                            | gera os índices das aulas                                                                                                                                                      |
 | `npm run test:e2e`                                 | Playwright contra `out/` servido em `/x/y/` na porta 3211, incluindo o cenário de iframe sandbox                                                                               |
 | `npm run ids:freeze`                               | grava os ids novos na lista que protege o progresso salvo                                                                                                                      |
 | `npm run links:check`                              | manual, usa a rede: testa se os links do conteúdo respondem (alguns sites oficiais bloqueiam robôs com 403). Só uma parte: `node scripts/check-links.mjs src/content/areas/ia` |
 | `npm run package:claude` / `npm run verify:claude` | gera e confere `dist-claude/`, o pacote de `out/` sem caminhos iniciados por `_` (RUNBOOK §3.4)                                                                                |
-| `npm run check`                                    | cadeia completa: variáveis de ambiente, lint, typecheck, testes, build, verify:export, package:claude, verify:claude e e2e                                                     |
+| `npm run check`                                    | cadeia completa: variáveis de ambiente, lint, typecheck, testes, verify:web, build, verify:lessons, verify:export, package:claude, verify:claude e e2e                         |
 
 `npm run check` precisa passar antes de qualquer entrega. Ele se recusa a rodar com `AREA`, `AREA_PARTIAL` ou
 `CONTENT_PARTIAL` no ambiente, porque essas variáveis afrouxam os testes de conteúdo. O `preview` e o `test:e2e` usam a mesma porta
@@ -172,7 +204,8 @@ src/
   app/              layout, página única, estilos globais (tokens), telas de erro, ícone
   domain/           tipos puros: ids, conteúdo, estado v2 e chaves de armazenamento
   content/          todo o conteúdo pt-BR (ver "Contribuir com conteúdo")
-  application/      progresso (reducer, store, provider), busca, plano semanal, filtros, rotas por #hash
+  application/      progresso (reducer, store, provider), busca, plano semanal, filtros, correção dos exercícios, rotas por #hash
+  engines/          motores dos exercícios: Java, Python, SQL, web, C, terminal e bancada
   infrastructure/   storage seguro, persistência, migração v1→v2, importação/exportação, clipboard
   components/       interface: telas (views), layout, identidade das áreas (area), tópico, UI base e ilustrações SVG
   test/             setup do Vitest, testes de acessibilidade dos tokens e fixtures
@@ -192,7 +225,7 @@ A navegação usa uma rota só (`/`), com telas escolhidas por `#hash` simples: 
 ## Contribuir com conteúdo
 
 O conteúdo é código TypeScript tipado. Hardware fica direto em `src/content/`; os outros roadmaps, em
-`src/content/areas/<área>/` (`backend`, `frontend`, `ia`, `ciber`):
+`src/content/areas/<área>/` (`backend`, `frontend`, `ia`, `ciber`, `linux`):
 
 | O quê                                                                                 | Hardware (`src/content/`)                 | Outros (`src/content/areas/<área>/`) |
 | ------------------------------------------------------------------------------------- | ----------------------------------------- | ------------------------------------ |
@@ -203,6 +236,7 @@ O conteúdo é código TypeScript tipado. Hardware fica direto em `src/content/`
 | Perguntas de entrevista                                                               | `interview.ts`                            | `questions.ts` + `categories.ts`     |
 | Glossário, cargos e checklist                                                         | `glossary.ts`, `roles.ts`, `checklist.ts` | os mesmos nomes                      |
 | Cursos e certificações                                                                | ainda não tem                             | `courses.ts`                         |
+| Aulas (`<id do tópico>.ts` e as provas, `.proofs.ts`)                                 | `lessons/hardware/<fase>/`                | `../../lessons/<área>/<fase>/`       |
 | Fases e trilhas                                                                       | `phases.ts`, `tracks.ts`                  | `phases.ts`, `tracks.ts`             |
 | Domínios permitidos nos links                                                         | `linkPolicy.ts`                           | `domains.ts`                         |
 | Testes de integridade e regras editoriais                                             | `content.test.ts`                         | `../areas.test.ts`                   |
@@ -211,8 +245,13 @@ Na IA, parte do conteúdo fica em arquivos `*-ampliacao.ts` e em `projects-model
 regras de texto: [guia de conteúdo](docs/pipeline/09-guia-conteudo-areas.md). Para criar um roadmap novo, siga a
 lista do [ADR 0010](docs/adr/0010-multiplas-areas.md).
 
+Para escrever uma aula: [guia de aulas](docs/pipeline/15-guia-aulas.md), que traz o portão, e os manuais dos
+motores em [`docs/motores/`](docs/motores/).
+
 Regras:
 
+- **Aulas:** todo exercício executável é provado nos testes. A solução passa, o ponto de partida falha, respostas
+  certas diferentes são aceitas e erros reais são recusados.
 - **Links ([ADR 0007](docs/adr/0007-politica-de-conteudo-e-links.md)):** só `https` e só domínios de
   `linkPolicy.ts` ou do `domains.ts` da área: documentação oficial, fabricantes, organismos de norma e
   governo, instituições educacionais abertas. Incluir um domínio novo exige um comentário de uma linha
@@ -228,15 +267,15 @@ Regras:
   Código inline vai entre crases.
 - **Ids estáveis ([ADR 0004](docs/adr/0004-ids-estaveis-e-estado-v2.md)):** o progresso é guardado por
   id, não por posição.
-  - Id novo começa com o prefixo da área: `be-`, `fe-`, `ia-` ou `cs-`. Hardware não tem prefixo.
-  - **Nunca renomeie nem reutilize** o id de um tópico, subtópico, projeto, entregável, pergunta, termo
-    ou item de checklist publicado.
+  - Id novo começa com o prefixo da área: `be-`, `fe-`, `ia-`, `cs-` ou `lx-`. Hardware não tem prefixo.
+  - **Nunca renomeie nem reutilize** o id de um tópico, subtópico, projeto, entregável, pergunta, termo,
+    item de checklist ou exercício publicado.
   - Subtópico novo recebe `<id-do-tópico>--<slug>` e mantém esse id mesmo se for movido para outro
     tópico.
   - Pode reordenar e reescrever o texto à vontade, desde que o sentido do item continue o mesmo.
   - Um id removido não apaga o progresso de ninguém: o estado salvo guarda o id desconhecido à parte
     (`orphaned`) e o devolve ao lugar se ele voltar a existir. Mesmo assim, evite remover.
-  - Ao criar tópico, projeto, pergunta ou item de checklist, rode `npm run ids:freeze`. A lista em
+  - Ao criar tópico, projeto, pergunta, item de checklist ou exercício, rode `npm run ids:freeze`. A lista em
     `src/content/saved-ids.json` só cresce, e um teste falha se um id gravado sumir.
 - **Mapa legado:** os 23 tópicos, 120 subtópicos e 7 itens de checklist da v1 estão em
   `docs/pipeline/migracao/legacy-map.json`, espelhado em `src/infrastructure/migration/legacyMap.ts` e
@@ -257,8 +296,9 @@ Regras:
 - [`docs/RUNBOOK.md`](docs/RUNBOOK.md): operação, publicação e problemas conhecidos.
 - [`docs/adr/`](docs/adr/): decisões de arquitetura (export relativo, TypeScript e Biome, Tailwind, ids
   estáveis, validação da importação, rota única, política de conteúdo, migração v1→v2, recuperação do
-  armazenamento e múltiplos roadmaps).
+  armazenamento, múltiplos roadmaps e aulas sob demanda).
+- [`docs/motores/`](docs/motores/): o que cada motor de exercício aceita e simula.
 - [`docs/pipeline/`](docs/pipeline/): relatórios do pipeline de engenharia que construiu esta versão
-  (consulta, arquitetura, migração, execução, auditoria e fechamento) e a ampliação para cinco roadmaps
-  (documentos 09 a 13, com os relatórios em `auditoria/`).
+  (consulta, arquitetura, migração, execução, auditoria e fechamento), a ampliação para cinco roadmaps
+  (documentos 09 a 13, com os relatórios em `auditoria/`) e as aulas (14 a 17).
 - [`CHANGELOG.md`](CHANGELOG.md): o que mudou em cada versão.

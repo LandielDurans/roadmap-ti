@@ -3,13 +3,13 @@
 // identidade de cada área (ADR 0010).
 import fs from "node:fs";
 import path from "node:path";
-import { expect, type Page, test } from "@playwright/test";
+import { expect, type FrameLocator, type Locator, type Page, test } from "@playwright/test";
 
 const BASE = "/x/y/";
 const V1_KEY = "roadmap_ti_2026_state_v1";
 const V2_KEY = "roadmap_ti_2026_state_v2";
 
-/** Áreas e o que as distingue na página inicial (título, ilustração e linha do tempo). */
+/** Áreas e o que as distingue na página inicial (título, ilustração e nome do mapa). */
 const AREAS = [
   {
     id: "hardware",
@@ -36,6 +36,7 @@ const AREAS = [
     timeline: "Camadas do aprendizado",
   },
   { id: "ciber", h1: /Cibersegurança/, art: /Radar/, timeline: "Níveis de acesso" },
+  { id: "linux", h1: /Linux/, art: /Iceberg/, timeline: "Etapas da travessia" },
 ] as const;
 const AREA_VIEWS = ["", "-roadmap", "-trilhas", "-projetos", "-carreira", "-glossario", "-plano"];
 
@@ -55,6 +56,17 @@ function collectErrors(page: Page) {
 async function hydrated(page: Page) {
   await expect(page.locator("html[data-hydrated='true']")).toHaveCount(1);
 }
+
+/** Página do tópico aberto. A lista fica montada atrás, escondida, para a volta ser no mesmo ponto. */
+const topicPage = (root: Page | FrameLocator) => root.locator("article.aula");
+/** Na página com aula, o material de apoio fica recolhido em "Para ir além". */
+const openFold = (topic: Locator, title: string) =>
+  topic.locator(".fold > summary", { hasText: title }).click();
+/** No mapa, os tópicos de uma fase aparecem ao abrir a estação dela. */
+const station = (root: Page | FrameLocator, title: RegExp) =>
+  root.locator(".map").getByRole("button", { name: title });
+/** Fase onde está `c-para-embarcados`. */
+const FIRMWARE = /Arquitetura de MCUs/;
 
 /** Espera as animações finitas (fade-in com translate gera alturas fracionárias no meio). */
 async function settleAnimations(page: Page) {
@@ -110,9 +122,7 @@ test.describe("subdiretório /x/y/", () => {
   });
 
   for (const a of AREAS) {
-    test(`${a.id}: do cartão à página inicial, com herói, anéis e linha do tempo`, async ({
-      page,
-    }) => {
+    test(`${a.id}: do cartão à página inicial, com herói, anéis e mapa`, async ({ page }) => {
       const errors = collectErrors(page);
       await page.goto(BASE);
       await hydrated(page);
@@ -123,6 +133,7 @@ test.describe("subdiretório /x/y/", () => {
       await expect(page.getByRole("img", { name: a.art })).toBeVisible();
       await expect(page.getByRole("img", { name: /Progresso\. Geral/ })).toBeVisible();
       await expect(page.getByRole("heading", { level: 2, name: a.timeline })).toBeVisible();
+      await expect(page.locator(".map")).toHaveAttribute("data-scene", a.id);
       expect(errors).toEqual([]);
     });
   }
@@ -131,7 +142,7 @@ test.describe("subdiretório /x/y/", () => {
     await page.goto(`${BASE}#backend-plano`);
     await hydrated(page);
     const colors = new Set<string>();
-    for (const id of ["ciber", "ia", "frontend", "hardware", "backend"]) {
+    for (const id of ["linux", "ciber", "ia", "frontend", "hardware", "backend"]) {
       await page.locator(`.sidebar .area-switch a[data-area="${id}"]`).click();
       await expect(page).toHaveURL(new RegExp(`#${id}-plano$`));
       await expect(page.locator("html")).toHaveAttribute("data-area", id);
@@ -145,28 +156,40 @@ test.describe("subdiretório /x/y/", () => {
     expect(colors.size).toBe(AREAS.length);
   });
 
-  test("celular: cinco roadmaps na barra inferior e no seletor, cada nome inteiro na sua coluna", async ({
+  test("celular: seis roadmaps na barra inferior e no seletor, cada nome inteiro na sua coluna", async ({
     page,
   }) => {
-    await page.setViewportSize({ width: 360, height: 800 });
-    for (const [hash, selector] of [
-      ["inicio", ".bottom-nav a"],
-      ["frontend", "header .area-pill"],
-    ]) {
+    // Linhas esperadas por largura: onde seis nomes não cabem lado a lado, viram três e três.
+    for (const [width, hash, selector, rows] of [
+      [320, "inicio", ".bottom-nav a", 2],
+      [360, "inicio", ".bottom-nav a", 1],
+      [320, "frontend", "header .area-pill", 2],
+      [360, "frontend", "header .area-pill", 2],
+      [390, "frontend", "header .area-pill", 1],
+    ] as const) {
+      const at = `${hash} em ${width}px`;
+      await page.setViewportSize({ width, height: 800 });
       await page.goto(`${BASE}#${hash}`);
       await hydrated(page);
-      const items = page.locator(selector as string);
+      const items = page.locator(selector);
       await expect(items).toHaveCount(AREAS.length);
       const boxes = await items.evaluateAll((els) =>
         els.map((el) => {
           const label = Array.from(el.querySelectorAll("span")).find((s) => s.offsetWidth > 0);
-          const { top, left, right } = el.getBoundingClientRect();
+          const { top, left, right, width, height } = el.getBoundingClientRect();
           const text = label?.getBoundingClientRect();
-          return { top, free: Math.min((text?.left ?? 0) - left, right - (text?.right ?? 0)) };
+          return {
+            top,
+            side: Math.min(width, height),
+            free: Math.min((text?.left ?? 0) - left, right - (text?.right ?? 0)),
+          };
         }),
       );
-      expect(new Set(boxes.map((b) => Math.round(b.top))).size, `${hash}: uma linha só`).toBe(1);
-      for (const b of boxes) expect(b.free, `${hash}: folga lateral`).toBeGreaterThanOrEqual(2);
+      expect(new Set(boxes.map((b) => Math.round(b.top))).size, `${at}: linhas`).toBe(rows);
+      for (const b of boxes) {
+        expect(b.free, `${at}: folga lateral`).toBeGreaterThanOrEqual(2);
+        expect(b.side, `${at}: alvo de toque`).toBeGreaterThanOrEqual(44);
+      }
     }
   });
 
@@ -179,10 +202,10 @@ test.describe("subdiretório /x/y/", () => {
       ["Modelos por dentro", 3],
     ] as const) {
       const layer = page.getByRole("region", { name, exact: true });
-      await expect(layer.locator(".phase-row")).toHaveCount(n);
+      await expect(layer.locator(".map-station")).toHaveCount(n);
     }
     await page.goto(`${BASE}#ia-roadmap`);
-    await expect(page.locator(".phase-step")).toHaveCount(14);
+    await expect(page.locator(".map-station")).toHaveCount(14);
   });
 
   test("Carreira: cursos com filtro, ressalva à vista e link externo seguro", async ({ page }) => {
@@ -213,15 +236,15 @@ test.describe("subdiretório /x/y/", () => {
     const errors = collectErrors(page);
     await page.goto(`${BASE}#topico-c-para-embarcados`);
     await hydrated(page);
-    const dialog = page.getByRole("dialog");
-    await expect(dialog).toBeVisible();
-    await expect(dialog.getByRole("heading", { level: 2 }).first()).toContainText(
+    const topic = topicPage(page);
+    await expect(page.getByRole("heading", { level: 1 })).toContainText(
       /C moderna para embarcados/,
     );
-    await expect(dialog.locator("code", { hasText: "<stdint.h>" }).first()).toBeVisible();
-    const first = dialog.getByRole("checkbox").first();
-    await first.check();
-    await expect(dialog.getByRole("radio", { name: "Em andamento" })).toHaveAttribute(
+    await expect(topic.locator("code", { hasText: "<stdint.h>" }).first()).toBeVisible();
+    await openFold(topic, "Subtópicos, um a um");
+    const subtopic = topic.locator(".further").getByRole("checkbox").first();
+    await subtopic.check();
+    await expect(topic.getByRole("radio", { name: "Em andamento" })).toHaveAttribute(
       "aria-checked",
       "true",
     );
@@ -231,11 +254,76 @@ test.describe("subdiretório /x/y/", () => {
     );
     await page.reload();
     await hydrated(page);
-    await expect(page.getByRole("dialog").getByRole("checkbox").first()).toBeChecked();
-    await page.keyboard.press("Escape");
-    await expect(page.getByRole("dialog")).toHaveCount(0);
+    await openFold(topic, "Subtópicos, um a um");
+    await expect(subtopic).toBeChecked();
+    // Link direto: não há lista para voltar, então o caminho é o mapa da área.
+    await topic.getByRole("link", { name: "Roadmap" }).click();
+    await expect(topic).toHaveCount(0);
     await expect(page).toHaveURL(/#hardware-roadmap$/);
     expect(errors).toEqual([]);
+  });
+
+  test("aula: baixada só ao abrir o tópico, capítulo concluído persiste, rede que falha oferece repetir", async ({
+    page,
+  }) => {
+    const errors = collectErrors(page);
+    await page.goto(`${BASE}#frontend-roadmap`);
+    await hydrated(page);
+    const scripts: string[] = [];
+    page.on("request", (q) => {
+      if (/\.js(\?|$)/.test(q.url())) scripts.push(q.url());
+    });
+    await page.locator(".map-station").first().click();
+    await page.locator('a[href="#topico-fe-como-usar-este-roadmap"]').first().click();
+    const topic = topicPage(page);
+    await expect(topic.getByText(/Você pede à IA a página de uma feira de bairro/)).toBeVisible();
+    await expect(page.getByRole("heading", { level: 1 })).toBeFocused();
+    expect(scripts.length, "o arquivo da aula vem na hora").toBeGreaterThan(0);
+    await topic.getByRole("button", { name: "Começar" }).click();
+    await expect(
+      topic.getByRole("heading", { level: 2, name: "O que a IA não viu" }),
+    ).toBeFocused();
+    await topic
+      .getByRole("button", { name: /Concluir e seguir/ })
+      .first()
+      .click();
+    await expect(
+      topic.getByRole("heading", { level: 2, name: "Uma bancada que mostra defeito" }),
+    ).toBeFocused();
+    await expect(topic.getByRole("radio", { name: "Em andamento" })).toHaveAttribute(
+      "aria-checked",
+      "true",
+    );
+    await page.waitForFunction(
+      (k) => localStorage.getItem(k)?.includes("divisao-de-trabalho"),
+      V2_KEY,
+    );
+    await page.reload();
+    await hydrated(page);
+    await expect(topic.getByRole("button", { name: "Continuar no capítulo 2" })).toBeVisible();
+    expect(errors).toEqual([]);
+
+    // Sem rede no meio do caminho: a página diz o que houve e a segunda tentativa funciona.
+    await page.goto(`${BASE}#frontend-roadmap`);
+    await page.reload();
+    await hydrated(page);
+    await page.route(/\.js(\?|$)/, (route) => route.abort());
+    await page.locator(".map-station").first().click();
+    await page.locator('a[href="#topico-fe-como-usar-este-roadmap"]').first().click();
+    await expect(topic.getByRole("alert")).toContainText("A aula não chegou");
+    await page.unroute(/\.js(\?|$)/);
+    await topic.getByRole("button", { name: "Tentar de novo" }).click();
+    await expect(topic.getByRole("button", { name: "Continuar no capítulo 2" })).toBeVisible();
+  });
+
+  test("modo foco: esconde menu e busca, e Esc traz de volta", async ({ page }) => {
+    await page.goto(`${BASE}#topico-c-para-embarcados`);
+    await hydrated(page);
+    await page.getByRole("button", { name: "Modo foco" }).click();
+    await expect(page.locator(".sidebar")).toHaveCount(0);
+    await expect(page.getByRole("combobox")).toHaveCount(0);
+    await page.keyboard.press("Escape");
+    await expect(page.locator(".sidebar")).toBeVisible();
   });
 
   test("anotação digitada e aba fechada NA HORA continua salva (auditoria #1)", async ({
@@ -244,45 +332,97 @@ test.describe("subdiretório /x/y/", () => {
     const page = await context.newPage();
     await page.goto(`${BASE}#topico-c-para-embarcados`);
     await hydrated(page);
-    const area = page.getByRole("dialog").getByLabel("Minhas anotações");
-    await area.pressSequentially("nota rapida");
+    await topicPage(page).getByRole("button", { name: "Anotar" }).click();
+    await page.getByRole("dialog").getByLabel("Minhas anotações").pressSequentially("nota rapida");
     await page.close({ runBeforeUnload: true }); // sem esperar debounce nenhum
     const again = await context.newPage();
     await again.goto(`${BASE}#topico-c-para-embarcados`);
     await hydrated(again);
     const saved = await again.evaluate((k) => localStorage.getItem(k), V2_KEY);
     expect(JSON.parse(saved ?? "{}").topics?.["c-para-embarcados"]?.notes).toBe("nota rapida");
+    await topicPage(again).getByRole("button", { name: "Anotar" }).click();
     await expect(again.getByRole("dialog").getByLabel("Minhas anotações")).toHaveValue(
       "nota rapida",
     );
   });
 
-  test("fechar o drawer e apertar Voltar não reabre o drawer (auditoria #14)", async ({ page }) => {
+  test("sair do tópico pelo link e apertar Voltar não reabre o tópico (auditoria #14)", async ({
+    page,
+  }) => {
     await page.goto(`${BASE}#inicio`);
     await hydrated(page);
     await page.goto(`${BASE}#roadmap`);
+    await station(page, FIRMWARE).click();
     await page.locator('a[href="#topico-c-para-embarcados"]').first().click();
-    await expect(page.getByRole("dialog")).toBeVisible();
-    await page.keyboard.press("Escape");
+    await expect(topicPage(page)).toBeVisible();
+    await topicPage(page).getByRole("link", { name: "Roadmap" }).click();
     await expect(page).toHaveURL(/#roadmap$/);
-    await expect(page.getByRole("dialog")).toHaveCount(0);
+    await expect(topicPage(page)).toHaveCount(0);
     await page.goBack();
     await expect(page).toHaveURL(/#inicio$/);
-    await expect(page.getByRole("dialog")).toHaveCount(0);
+    await expect(topicPage(page)).toHaveCount(0);
   });
 
-  test("teclado: Enter no card abre o drawer e Esc devolve o foco ao card", async ({ page }) => {
+  test("teclado: Enter abre a estação e o tópico; Voltar devolve foco e posição, e Esc a parada", async ({
+    page,
+  }) => {
     await page.goto(`${BASE}#roadmap`);
     await hydrated(page);
+    await page.locator(".map-station").first().focus();
+    await page.keyboard.press("ArrowRight");
+    await expect(page.locator(".map-station").nth(1)).toBeFocused();
+    await page.keyboard.press("ArrowLeft");
+    await page.keyboard.press("Enter");
     const card = page.locator('a[href="#topico-como-estudar-engenharia"]').first();
     await card.focus();
+    await card.evaluate((el) => el.scrollIntoView({ block: "start" }));
+    const before = await page.evaluate(() => window.scrollY);
+    expect(before, "a tela está rolada ao abrir").toBeGreaterThan(200);
     await page.keyboard.press("Enter");
-    const dialog = page.getByRole("dialog");
-    await expect(dialog).toBeVisible();
-    await expect(dialog.getByRole("heading", { level: 2 }).first()).toBeFocused();
-    await page.keyboard.press("Escape");
-    await expect(dialog).toHaveCount(0);
+    await expect(topicPage(page)).toBeVisible();
+    await expect(page.getByRole("heading", { level: 1 })).toBeFocused();
+    expect(await page.evaluate(() => window.scrollY)).toBe(0);
+    await page.goBack();
+    await expect(topicPage(page)).toHaveCount(0);
     await expect(card).toBeFocused();
+    expect(Math.abs((await page.evaluate(() => window.scrollY)) - before)).toBeLessThan(4);
+    await page.keyboard.press("Escape");
+    await expect(page.locator(".map-panel")).toHaveCount(0);
+    await expect(page.locator(".map-station").first()).toBeFocused();
+  });
+
+  test("celular: a rota desce em ordem, e abrir uma estação mostra o painel sem rolar", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 360, height: 800 });
+    for (const { id } of AREAS) {
+      await page.goto(`${BASE}#${id}-roadmap`);
+      await hydrated(page);
+      const tops = await page
+        .locator(".map-station")
+        .evaluateAll((els) => els.map((el) => el.getBoundingClientRect().top));
+      expect(tops, id).toEqual([...tops].sort((a, b) => a - b));
+      const last = page.locator(".map-station").nth(6);
+      await last.click();
+      await expect(last).toHaveAttribute("aria-expanded", "true");
+      const go = page.locator(".map-panel .btn-primary");
+      await expect(go, id).toBeInViewport({ ratio: 1 });
+      await expect(last, id).toBeInViewport();
+    }
+  });
+
+  test("trocar de estação mantém a clicada e o painel dela à vista", async ({ page }) => {
+    await page.goto(`${BASE}#backend-roadmap`);
+    await hydrated(page);
+    await page.locator(".map-station").first().click();
+    await expect(page.locator(".map-panel")).toBeVisible();
+    const target = page.locator(".map-station").nth(5);
+    await target.scrollIntoViewIfNeeded();
+    await target.click();
+    await expect(target).toHaveAttribute("aria-expanded", "true");
+    await expect(page.locator(".map-panel")).toHaveCount(1);
+    await expect(page.locator(".map-panel .btn-primary")).toBeInViewport({ ratio: 1 });
+    await expect(target).toBeInViewport();
   });
 
   test("busca global sem acento encontra e navega", async ({ page }) => {
@@ -357,7 +497,12 @@ test.describe("subdiretório /x/y/", () => {
 
   test("reduced motion: nenhuma animação rodando", async ({ page }) => {
     await page.emulateMedia({ reducedMotion: "reduce" });
-    for (const hash of ["inicio", ...AREAS.map((a) => a.id)]) {
+    for (const hash of [
+      "inicio",
+      ...AREAS.flatMap((a) => [a.id, `${a.id}-roadmap`]),
+      "topico-c-para-embarcados",
+      "topico-fe-como-usar-este-roadmap",
+    ]) {
       await page.goto(`${BASE}#${hash}`);
       await hydrated(page);
       const running = await page.evaluate(() => document.getAnimations().length);
@@ -380,9 +525,10 @@ test.describe("storage bloqueado", () => {
     await page.goto(`${BASE}#roadmap`);
     await hydrated(page);
     await expect(page.getByText(/progresso não será salvo/)).toBeVisible();
+    await station(page, FIRMWARE).click();
     await page.locator('a[href="#topico-c-para-embarcados"]').first().click();
-    await page.getByRole("dialog").getByRole("checkbox").first().check();
-    await expect(page.getByRole("dialog").getByRole("checkbox").first()).toBeChecked();
+    await topicPage(page).getByRole("checkbox").first().check();
+    await expect(topicPage(page).getByRole("checkbox").first()).toBeChecked();
     expect(errors).toEqual([]);
   });
 });
@@ -397,13 +543,17 @@ test.describe("iframe sandbox (origem opaca)", () => {
     await frame.locator('a[href="#hardware"]').first().click();
     await frame.locator('a[href="#hardware-roadmap"]').first().click();
     await expect(frame.getByRole("heading", { level: 1, name: "Roadmap" })).toBeVisible();
+    await station(frame, FIRMWARE).click();
     await frame.locator('a[href="#topico-c-para-embarcados"]').first().click();
-    const dialog = frame.getByRole("dialog");
-    await expect(dialog.locator("code", { hasText: "<stdint.h>" }).first()).toBeVisible();
-    await dialog.getByRole("checkbox").first().check();
-    await expect(dialog.getByRole("checkbox").first()).toBeChecked();
+    const topic = topicPage(frame);
+    await expect(topic.locator("code", { hasText: "<stdint.h>" }).first()).toBeVisible();
+    await openFold(topic, "Subtópicos, um a um");
+    const subtopic = topic.locator(".further").getByRole("checkbox").first();
+    await subtopic.check();
+    await expect(subtopic).toBeChecked();
     // Copiar no sandbox: sem permissão de clipboard, cai no fallback.
-    await dialog.getByRole("button", { name: "Copiar prompt" }).click();
+    await openFold(topic, "Estudar com IA");
+    await topic.getByRole("button", { name: "Copiar prompt" }).click();
     await expect(frame.getByLabel("Texto para copiar")).toBeVisible();
     expect(errors).toEqual([]);
   });
@@ -429,24 +579,34 @@ test.describe("iframe sandbox (origem opaca)", () => {
   });
 });
 
-/** Telas de uma área e, por último, os painéis de um tópico e de um projeto dela. */
+/** Telas de uma área, o mapa com uma fase aberta, a página de um tópico, um projeto e a lista. */
 async function openScreens(page: Page, area: string, visit: (name: string) => Promise<void>) {
   for (const v of AREA_VIEWS) {
     await page.goto(`${BASE}#${area}${v}`);
     await hydrated(page);
     await visit(`${area}${v}`);
   }
-  for (const [view, prefix] of [
-    ["roadmap", "topico"],
-    ["projetos", "projeto"],
-  ]) {
-    await page.goto(`${BASE}#${area}-${view}`);
-    await page.locator(`main a[href^="#${prefix}-"]`).first().click();
-    await expect(page.getByRole("dialog")).toBeVisible();
-    await visit(`${area}: painel de ${prefix}`);
-    await page.keyboard.press("Escape");
-    await expect(page.getByRole("dialog")).toHaveCount(0);
-  }
+  await page.goto(`${BASE}#${area}-roadmap`);
+  await page.locator(".map-station").first().click();
+  await page.getByRole("button", { name: "Detalhes" }).click();
+  await visit(`${area}: fase aberta`);
+  await page.locator('main a[href^="#topico-"]').first().click();
+  await expect(topicPage(page).locator(".aula-flow")).toBeVisible();
+  // Tudo aberto: o material de apoio recolhido também é medido.
+  await topicPage(page).evaluate((el) => {
+    for (const d of el.querySelectorAll("details")) d.open = true;
+  });
+  await visit(`${area}: página de tópico`);
+  await page.goto(`${BASE}#${area}-projetos`);
+  await page.locator('main a[href^="#projeto-"]').first().click();
+  await expect(page.getByRole("dialog")).toBeVisible();
+  await visit(`${area}: painel de projeto`);
+  await page.keyboard.press("Escape");
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+  await page.goto(`${BASE}#${area}-roadmap`);
+  await page.getByRole("radio", { name: "Lista" }).click();
+  await page.getByRole("button", { name: /^Filtros/ }).click();
+  await visit(`${area}: lista e filtros`);
 }
 
 for (const width of [360, 700, 1280]) {
@@ -502,7 +662,7 @@ test("controle negativo: o detector de overflow acusa conteúdo largo", async ({
 async function smallTargets(page: Page) {
   return page.evaluate(() => {
     const sel =
-      "button, select, input:not([type=checkbox]):not([type=file]):not([type=hidden]), textarea, [role=tab], [role=radio], .btn, .side-tab, .area-pill, .bottom-nav a, .check-row, .card-link, .phase-row";
+      "button, select, input:not([type=checkbox]):not([type=file]):not([type=hidden]), textarea, [role=tab], [role=radio], .btn, .side-tab, .area-pill, .bottom-nav a, .check-row, .card-link, .map-station, .stop, .track-head, .track-body a, .next-steps a";
     const out: string[] = [];
     for (const el of Array.from(document.querySelectorAll<HTMLElement>(sel))) {
       const r = el.getBoundingClientRect();
@@ -528,11 +688,17 @@ for (const width of [360, 1024, 1280]) {
       "inicio",
       "sobre",
       "topico-c-para-embarcados",
-      ...AREAS.flatMap((a) => ["", "-roadmap", "-carreira", "-plano"].map((v) => `${a.id}${v}`)),
+      "topico-fe-como-usar-este-roadmap",
+      ...AREAS.flatMap((a) =>
+        ["", "-roadmap", "-trilhas", "-carreira", "-plano"].map((v) => `${a.id}${v}`),
+      ),
     ];
     for (const v of hashes) {
       await page.goto(`${BASE}#${v}`);
       await hydrated(page);
+      // O id de um tópico também pode terminar em "-roadmap".
+      if (/^[a-z]+-roadmap$/.test(v)) await page.locator(".map-station").first().click();
+      if (v.endsWith("-trilhas")) await page.locator(".track-head").first().click();
       await settleAnimations(page);
       small.push(...(await smallTargets(page)).map((f) => `${v}: ${f}`));
     }
