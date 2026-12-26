@@ -849,7 +849,7 @@ export class Machine {
   }
   expired(loc?: Loc): never {
     throw new Timeout(
-      "O programa não terminou: ele deu passos demais e continua no mesmo laço. Confira se a condição do laço muda a cada volta e se uma hora fica falsa.",
+      "O programa não terminou: ele deu passos demais e continua no mesmo laço. Confira se a condição do laço muda a cada volta e se uma hora fica falsa. Se a conta é mesmo longa, diminua: o limite aqui fica perto de 10 milhões de voltas.",
       loc ?? this.locOf(),
     );
   }
