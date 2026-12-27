@@ -3,6 +3,33 @@
 Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e versionamento
 [SemVer](https://semver.org/lang/pt-BR/).
 
+## [2.4.0] - 2026-12-27
+
+Mais 18 aulas completas, que levam o total a 99 tópicos e 895 exercícios.
+
+### Adicionado
+
+- Aulas completas em 18 tópicos: IA & Claude fase 0, Hardware fase 0 e Front-end fase 2. São 162 exercícios
+  novos corrigidos pelo site.
+- Terminal simulado: `exec {nome}> arquivo`, `ExecStopPost=`, `SuccessExitStatus=`, `KillSignal=` e
+  `TimeoutStopSec=` nas unidades do systemd.
+
+### Alterado
+
+- No terminal simulado, um serviço que para tem tempo de terminar o `trap`, e `After=` e `Before=` mandam na
+  ordem de partida.
+- Resposta em número aceita `uF` e `us` no lugar de `µF` e `µs`.
+- Em Python, conta com `0,5` avisa que o decimal se escreve com ponto.
+
+### Corrigido
+
+- O contraste medido nos exercícios de página conta a `opacity` do texto e do que está em volta.
+- A aula de terminal do Back-end tinha um serviço que, num servidor real, gravaria os pedidos mesmo depois do
+  `kill -9`, ao contrário do que o exercício ensinava.
+- Terminal simulado: `timeout` espera o programa terminar, `/dev/null` lido como arquivo é vazio, `find` recusa
+  `-prune` com `-delete`, e outras diferenças em `sed`, `file`, `sha256sum -c`, `wait`, `mkdir -p`, `ufw` e
+  `ssh`, conferidas nas ferramentas reais.
+
 ## [2.3.0] - 2026-12-27
 
 O site fica pronto para 20 roadmaps: abre mais rápido, organiza os roadmaps por família e deixa cada um entrar
