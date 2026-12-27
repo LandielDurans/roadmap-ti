@@ -6,6 +6,7 @@ export const PHASES: Phase[] = [
     order: 0,
     code: "FASE 0",
     title: "Antes do primeiro servidor",
+    short: "Antes do servidor",
     description:
       "O que um back-end faz, lógica de programação, terminal, Git e o caminho de uma requisição HTTP.",
     outcomes: [
@@ -20,6 +21,7 @@ export const PHASES: Phase[] = [
     order: 1,
     code: "FASE 1",
     title: "Java do zero",
+    short: "Java do zero",
     description:
       "JDK e JVM, sintaxe, orientação a objetos, exceções, coleções, streams e os recursos modernos da linguagem.",
     outcomes: [
@@ -35,6 +37,7 @@ export const PHASES: Phase[] = [
     order: 2,
     code: "FASE 2",
     title: "Java profissional",
+    short: "Java profissional",
     description:
       "Algoritmos, build, testes, código limpo, JSON e datas, concorrência com virtual threads e a JVM por dentro.",
     outcomes: [
@@ -50,6 +53,7 @@ export const PHASES: Phase[] = [
     order: 3,
     code: "FASE 3",
     title: "Dados e persistência",
+    short: "Dados e persistência",
     description:
       "SQL e modelagem, PostgreSQL com índices e transações, JDBC, JPA/Hibernate, migrações, NoSQL e cache.",
     outcomes: [
@@ -65,6 +69,7 @@ export const PHASES: Phase[] = [
     order: 4,
     code: "FASE 4",
     title: "Spring e APIs",
+    short: "Spring e APIs",
     description:
       "Spring Boot, REST, validação e erros padronizados, Spring Data, segurança com OAuth 2.0 e testes com banco real.",
     outcomes: [
@@ -80,6 +85,7 @@ export const PHASES: Phase[] = [
     order: 5,
     code: "FASE 5",
     title: "Arquitetura e sistemas distribuídos",
+    short: "Sistemas distribuídos",
     description:
       "Limites de módulo, eventos com Kafka e RabbitMQ, microsserviços, consistência entre serviços e system design.",
     outcomes: [
@@ -95,6 +101,7 @@ export const PHASES: Phase[] = [
     order: 6,
     code: "FASE 6",
     title: "No ar: nuvem, entrega e segurança",
+    short: "Nuvem e entrega",
     description:
       "Docker, CI/CD, observabilidade, nuvem, Kubernetes, carga e as falhas do OWASP no contexto Java.",
     outcomes: [
@@ -110,6 +117,7 @@ export const PHASES: Phase[] = [
     order: 7,
     code: "FASE 7",
     title: "IA para quem é back-end",
+    short: "IA no back-end",
     description:
       "Assistentes no fluxo de desenvolvimento, fundamentos de LLMs, API do Claude em Java, saídas estruturadas, Spring AI e LangChain4j.",
     outcomes: [
@@ -125,6 +133,7 @@ export const PHASES: Phase[] = [
     order: 8,
     code: "FASE 8",
     title: "IA em produção com Java",
+    short: "IA em produção",
     description:
       "Busca vetorial com pgvector, RAG, agentes e MCP, avaliação, segurança, custo e modelos de ML servidos na JVM.",
     outcomes: [
@@ -140,6 +149,7 @@ export const PHASES: Phase[] = [
     order: 9,
     code: "FASE 9",
     title: "Carreira e conquista da vaga",
+    short: "Carreira",
     description:
       "Portfólio, inglês e comunicação, entrevistas técnicas e o que muda de júnior a sênior.",
     outcomes: [

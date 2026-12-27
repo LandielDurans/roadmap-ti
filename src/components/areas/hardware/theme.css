@@ -1,0 +1,77 @@
+/* Hardware: a placa de circuito. */
+
+[data-scene="hardware"] .piece .line {
+  stroke-width: 4;
+}
+[data-scene="hardware"] .piece .metal {
+  fill: var(--ink);
+}
+[data-scene="hardware"] .piece[data-lit] .pulse {
+  stroke: #fff;
+  stroke-dasharray: 4 96;
+  opacity: 0.9;
+}
+[data-area="hardware"] .aula {
+  --scene-radius: 20px;
+}
+.hw-pin {
+  fill: #d8dbe8;
+}
+.hw-pads .hw-pin {
+  fill: #a87f3a;
+}
+.hw-tip {
+  fill: #f0b94e;
+}
+.hw-pulse {
+  position: absolute;
+  width: 34px;
+  height: 34px;
+  margin: -17px;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    #fff 0 14%,
+    #ffe9a8 26%,
+    rgba(255, 201, 60, 0.45) 42%,
+    transparent 70%
+  );
+}
+@media (prefers-reduced-motion: no-preference) {
+  .hw-lift {
+    animation: c-bob 2.8s ease-in-out infinite;
+  }
+  .hw-glow {
+    animation: c-breathe 3.6s ease-in-out infinite;
+  }
+}
+@layer components {
+  :root[data-area="hardware"] .side-tab[aria-current="page"] {
+    background: linear-gradient(100deg, #7c3aed, #6d28d9);
+  }
+  :root[data-area="hardware"] .side-tab {
+    border-radius: 999px;
+  }
+  @media (max-width: 1279px) {
+    :root[data-area="hardware"] .side-tab {
+      border-radius: 20px;
+    }
+  }
+  @media (min-width: 1280px) {
+    :root[data-area="hardware"] .side-tab[aria-current="page"]::after {
+      content: "";
+      position: absolute;
+      right: 5px;
+      width: 8px;
+      height: 8px;
+      border: 2px solid #f0abfc;
+      border-radius: 999px;
+    }
+  }
+  :root[data-area="hardware"] .view-icon {
+    border: 0;
+    border-radius: 999px;
+    background: linear-gradient(135deg, #4c3bd0, #7c3aed 55%, #a21caf);
+    color: #fff;
+  }
+}

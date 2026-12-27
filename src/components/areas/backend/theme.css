@@ -1,0 +1,80 @@
+/* Back-end: console e pipeline. */
+
+[data-scene="backend"] .piece .line {
+  stroke: var(--color-line-strong);
+  stroke-width: 1.5;
+}
+[data-scene="backend"] .piece .fill {
+  fill: color-mix(in oklab, var(--hue) var(--k), var(--under));
+}
+[data-scene="backend"] .piece .edge {
+  fill: var(--hue);
+}
+[data-area="backend"] .rail-base {
+  stroke-dasharray: 3 7;
+}
+[data-area="backend"] .aula {
+  --ls-h: 3px;
+  --ls-radius: 0;
+}
+[data-area="backend"] :is(.scene-eyebrow, .next-verb, .hero-meta) {
+  font-family: var(--font-mono);
+}
+[data-area="backend"] .stop-dot {
+  border-radius: var(--radius-sm);
+}
+.be-packet {
+  position: absolute;
+  width: 26px;
+  height: 26px;
+  margin: -20px 0 0 -13px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .be-ok {
+    animation: c-breathe 2.6s ease-in-out infinite;
+  }
+  .be-wait {
+    animation: c-breathe 1.1s ease-in-out infinite;
+  }
+  .be-steam {
+    animation: c-breathe 3s ease-in-out infinite;
+  }
+}
+@layer components {
+  :root[data-area="backend"] .side-tab {
+    border-radius: 4px;
+    border-left: 3px solid transparent;
+  }
+  :root[data-area="backend"] .side-name {
+    font-family: var(--font-mono);
+    letter-spacing: -0.02em;
+  }
+  :root[data-area="backend"] .side-tab[aria-current="page"] {
+    border-left-color: var(--color-primary);
+    background: var(--color-surface-3);
+    color: var(--color-primary-text);
+  }
+  :root[data-area="backend"] .side-tab[aria-current="page"] .side-name::after {
+    content: "_";
+    color: var(--color-primary);
+  }
+  :root[data-area="backend"] .bottom-nav [aria-current="page"] {
+    border-radius: 0 0 4px 4px;
+    box-shadow: inset 0 3px 0 var(--color-primary);
+  }
+  :root[data-area="backend"] .view-head {
+    padding: 16px;
+    border: 1px solid var(--color-line);
+    border-left: 3px solid var(--color-primary);
+    border-radius: var(--radius-lg);
+    background: var(--color-surface);
+  }
+  :root[data-area="backend"] .view-eyebrow {
+    text-transform: none;
+    letter-spacing: 0;
+  }
+  :root[data-area="backend"] .view-eyebrow::before {
+    content: "$ ";
+    color: var(--color-primary);
+  }
+}

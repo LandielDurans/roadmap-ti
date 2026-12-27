@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
+import { VISUALS } from "@/test/visuals";
 import { balanced, buildGeometry, lengthOf, samplePath, splitRows } from "./geometry";
-import { SCENES } from "./scenes";
 
 const WIDTHS = [328, 700, 1078];
 /** Quantidades reais: áreas de 10 e 11 fases num grupo só e a IA, com 14 em três camadas. */
@@ -9,13 +9,13 @@ const each = (
   fn: (name: string, geo: ReturnType<typeof buildGeometry>, n: number) => void,
   extra: { compact?: boolean; open?: number; bandHeight?: number } = {},
 ) => {
-  for (const [scene, { layout }] of Object.entries(SCENES))
+  for (const [area, { scene }] of VISUALS)
     for (const groups of GROUPS)
       for (const width of WIDTHS) {
         const n = groups.reduce((a, b) => a + b, 0);
         fn(
-          `${scene}, ${n} fases, ${width}px`,
-          buildGeometry({ layout, groups, width, ...extra }),
+          `${area}, ${n} fases, ${width}px`,
+          buildGeometry({ layout: scene.layout, groups, width, ...extra }),
           n,
         );
       }
@@ -85,7 +85,7 @@ describe("buildGeometry", () => {
   it("abrir uma estação abre espaço logo abaixo da linha dela e empurra só o que vem depois", () => {
     each(
       (name, geo) => {
-        const { layout } = SCENES[name.split(",")[0] as string] ?? {};
+        const layout = VISUALS.find(([area]) => name.startsWith(`${area},`))?.[1].scene.layout;
         if (!layout || !geo.band) throw new Error(name);
         const { band } = geo;
         const closed = buildGeometry({

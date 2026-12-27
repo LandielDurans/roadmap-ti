@@ -107,9 +107,21 @@ try {
   server.close();
 }
 
-const bytes = files.reduce((s, f) => s + fs.statSync(path.join(dist, f)).size, 0);
+// ---------- 4) limites do host ----------
+// 32 MiB por arquivo; 256 arquivos e 64 MiB por envio; resumo da busca com menos de 600 caracteres.
+const MIB = 1024 * 1024;
+const sizes = files.map((f) => ({ f, size: fs.statSync(path.join(dist, f)).size }));
+for (const { f, size } of sizes) check(size <= 32 * MIB, `${f}: ${size} bytes, acima de 32 MiB`);
+const search = /<meta name="claude:search" content="([^"]*)"/.exec(
+  fs.readFileSync(path.join(dist, "index.html"), "utf8"),
+);
+check((search?.[1] ?? "").length > 0, "index.html sem o resumo claude:search");
+check((search?.[1] ?? "").length < 600, `claude:search com ${search?.[1]?.length} caracteres`);
+
+const bytes = sizes.reduce((s, { size }) => s + size, 0);
+const sends = Math.max(Math.ceil(files.length / 256), Math.ceil(bytes / (64 * MIB)));
 console.log(
-  `verify:claude: Total ${total} · OK ${total - failures.length} · Falhas ${failures.length} · ${files.length} arquivos, ${(bytes / 1024).toFixed(1)} KiB`,
+  `verify:claude: Total ${total} · OK ${total - failures.length} · Falhas ${failures.length} · ${files.length} arquivos, ${(bytes / 1024).toFixed(1)} KiB, ${sends} envio(s)`,
 );
 if (failures.length) {
   for (const f of failures) console.error(`  ✗ ${f}`);

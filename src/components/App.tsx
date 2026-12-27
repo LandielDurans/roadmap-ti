@@ -10,81 +10,66 @@ import {
   useRef,
   useState,
 } from "react";
-import {
-  AreaProvider,
-  ProgressProvider,
-  useProgress,
-  useSite,
-} from "@/application/progress/ProgressProvider";
+import { ProgressProvider, useProgress, useSite } from "@/application/progress/ProgressProvider";
+import { lastActiveTopic } from "@/application/progress/selectors";
 import {
   areaHref,
+  familyHref,
   formatRoute,
   type Route,
-  type RouteLookup,
+  routeLookup,
 } from "@/application/routing/hashRoute";
 import { useHashRoute } from "@/application/routing/useHashRoute";
+import { AreaGate } from "@/components/area/AreaGate";
+import type { OpenArea, Screens } from "@/components/area/openArea";
+import { preloadAddress, preloadOnIntent, preloadWhenIdle } from "@/components/area/preload";
 import { AreaSwitch } from "@/components/layout/AreaSwitch";
 import { DataPanel } from "@/components/layout/DataPanel";
 import { GlobalSearch } from "@/components/layout/GlobalSearch";
 import { BottomNav, Sidebar } from "@/components/layout/Navigation";
 import { LoadNotices } from "@/components/layout/Notices";
 import { SITE_TITLES } from "@/components/layout/nav";
-import { TopicPage } from "@/components/lesson/TopicPage";
-import { holdScroll, type Place, useScrollMemory } from "@/components/lesson/useScrollMemory";
+import {
+  holdScroll,
+  linkAgain,
+  type Place,
+  useScrollMemory,
+} from "@/components/lesson/useScrollMemory";
 import { Banner } from "@/components/ui/Controls";
 import { Dialog } from "@/components/ui/Dialog";
 import { Icon } from "@/components/ui/icons";
 import { Toaster } from "@/components/ui/Toaster";
 import { AboutView } from "@/components/views/AboutView";
-import { CareerView } from "@/components/views/CareerView";
 import { ChoiceView } from "@/components/views/ChoiceView";
-import { GlossaryView } from "@/components/views/GlossaryView";
-import { HomeView } from "@/components/views/HomeView";
-import { PlanView } from "@/components/views/PlanView";
-import { ProjectsView } from "@/components/views/ProjectsView";
-import { RoadmapView } from "@/components/views/RoadmapView";
 import { FiltersProvider } from "@/components/views/shared";
-import { TracksView } from "@/components/views/TracksView";
-import { CONTENT } from "@/content";
 import { APP_NAME } from "@/content/meta";
-import type { SiteContent } from "@/domain/content";
-import { type AreaId, DEFAULT_AREA } from "@/domain/ids";
-
-/** Área dona de cada id (os ids são únicos no site inteiro). */
-function buildLookup(site: SiteContent): RouteLookup {
-  const owners = (pick: (a: SiteContent["areas"][number]) => { id: string }[]) => {
-    const map = new Map<string, AreaId>(
-      site.areas.flatMap((a) => pick(a).map((x): [string, AreaId] => [x.id, a.area.id])),
-    );
-    return (id: string) => map.get(id) ?? null;
-  };
-  return {
-    topic: owners((a) => a.topics),
-    project: owners((a) => a.projects),
-    term: owners((a) => a.glossary),
-    question: owners((a) => a.questions),
-  };
-}
+import type { AreaViewId } from "@/domain/content";
+import { DEFAULT_AREA } from "@/domain/ids";
+import { type PackedSiteIndex, unpackSiteIndex } from "@/domain/site-index";
 
 function Shell() {
   const site = useSite();
-  const { persistence } = useProgress();
+  const { persistence, app, hydrated } = useProgress();
   const [dataOpen, setDataOpen] = useState(false);
   const mainRef = useRef<HTMLElement>(null);
+  const searchRef = useRef<HTMLInputElement>(null);
 
-  const lookup = useMemo(() => buildLookup(site), [site]);
+  const lookup = useMemo(() => routeLookup(site), [site]);
   const { route, hash, navigate } = useHashRoute(lookup);
   const areaId = "area" in route ? route.area : null;
   const topicId = "topicId" in route ? route.topicId : undefined;
   const projectId = "projectId" in route ? route.projectId : undefined;
   const termId = "termId" in route ? route.termId : undefined;
   const questionId = "questionId" in route ? route.questionId : undefined;
+  const family = "family" in route ? route.family : undefined;
   const topic = useMemo(
     () => (topicId ? (site.topics.find((t) => t.id === topicId) ?? null) : null),
     [site, topicId],
   );
-  /** Muda ao trocar de tela, de área ou de tópico: leva a rolagem e o foco para o lugar certo. */
-  const screenKey = topic ? `topico-${topic.id}` : `${areaId ?? "site"}-${route.view}`;
+  /** Muda ao trocar de tela, de área, de família ou de tópico: leva a rolagem e o foco ao lugar certo. */
+  const screenKey = topic
+    ? `topico-${topic.id}`
+    : [areaId ?? "site", route.view, family].filter(Boolean).join("-");
   const [focusMode, setFocusMode] = useState(false);
   const quiet = focusMode && topic !== null;
 
@@ -102,10 +87,21 @@ function Shell() {
     if (!topicId && current === hash) lastList.current = { route, hash };
   }, [route, hash, topicId]);
   const list = topic ? (lastList.current?.route ?? null) : route;
+  const listArea =
+    list && "area" in list ? site.areas.find((a) => a.area.id === list.area)?.area : undefined;
 
   useEffect(() => {
     document.documentElement.dataset.hydrated = "true";
   }, []);
+  useEffect(() => preloadOnIntent(lookup), [lookup]);
+  // Quem volta costuma continuar de onde parou.
+  const continueArea = useMemo(() => {
+    const last = hydrated ? lastActiveTopic(site, app) : null;
+    return last && lookup.topic(last.id);
+  }, [hydrated, app, site, lookup]);
+  useEffect(() => {
+    if (continueArea && !areaId) return preloadWhenIdle(continueArea);
+  }, [continueArea, areaId]);
 
   // O tema da área fica no <html> para os <dialog> também herdarem. Antes da pintura, para a
   // tela nova não piscar com as cores da anterior.
@@ -144,12 +140,17 @@ function Shell() {
     // A aula pode ainda estar chegando: nesse caso o lugar é devolvido em `onReady`.
     pendingPlace.current = topicId ? place : null;
     stopScroll.current();
+    const section = family && !place ? document.getElementById(familyHref(family).slice(1)) : null;
+    if (section) {
+      section.scrollIntoView({ block: "start" });
+      section.querySelector<HTMLElement>("[data-family-title]")?.focus({ preventScroll: true });
+      return;
+    }
     stopScroll.current = holdScroll(topicId ? 0 : (place?.y ?? 0));
-    const { el } = place ?? {};
-    if (!topicId && el?.isConnected && mainRef.current?.contains(el))
-      el.focus({ preventScroll: true });
+    const link = topicId ? null : linkAgain(mainRef.current, place?.el ?? null);
+    if (link) link.focus({ preventScroll: true });
     else focusTitle();
-  }, [screenKey, topicId, projectId, memory, focusTitle]);
+  }, [screenKey, topicId, projectId, family, memory, focusTitle]);
   const restorePlace = useCallback(() => {
     const place = pendingPlace.current;
     pendingPlace.current = null;
@@ -220,46 +221,62 @@ function Shell() {
     [memory, navigate],
   );
 
-  // Com a tela de escolha ou Sobre abertas não há área; o provider só precisa de um valor válido.
-  const providerArea = areaId ?? DEFAULT_AREA;
-  const renderList = (r: Route) => {
-    switch (r.view) {
+  // Na escolha e no Sobre não há área, e nada do que usa este valor está na tela.
+  const currentArea = areaId ?? DEFAULT_AREA;
+  const renderView = (screens: Screens, view: AreaViewId) => {
+    switch (view) {
       case "inicio":
-        return <HomeView />;
+        return <screens.HomeView />;
       case "roadmap":
-        return <RoadmapView />;
+        return <screens.RoadmapView />;
       case "trilhas":
-        return <TracksView />;
+        return <screens.TracksView />;
       case "projetos":
         return (
-          <ProjectsView
+          <screens.ProjectsView
             projectId={projectId}
-            onCloseProject={() => closeDetail("#projeto-", areaHref(providerArea, "projetos"))}
+            onCloseProject={() => closeDetail("#projeto-", areaHref(currentArea, "projetos"))}
           />
         );
       case "carreira":
-        return <CareerView questionId={questionId} />;
+        return <screens.CareerView questionId={questionId} />;
       case "glossario":
-        return <GlossaryView termId={termId} />;
+        return <screens.GlossaryView termId={termId} />;
       case "plano":
-        return <PlanView />;
-      case "sobre":
-        return <AboutView />;
-      default:
-        return <ChoiceView />;
+        return <screens.PlanView />;
     }
   };
 
+  const titleOf = (r: Route): string | undefined => {
+    if (r.view === "escolha" || r.view === "sobre") return SITE_TITLES[r.view];
+    return site.areas.find((a) => a.area.id === r.area)?.area.tabs[r.view].title;
+  };
   // Do tópico, voltar é para a tela de onde a pessoa veio; em link direto, para o mapa da área.
-  const origin: Route = lastList.current?.route ?? { view: "roadmap", area: providerArea };
-  const originTitle =
-    origin.view === "escolha" || origin.view === "sobre"
-      ? SITE_TITLES[origin.view]
-      : site.areas.find((a) => a.area.id === origin.area)?.area.tabs[origin.view].title;
+  const origin: Route = lastList.current?.route ?? { view: "roadmap", area: currentArea };
   const originHref = formatRoute(origin);
+  const renderTopic = ({ content, screens }: OpenArea, id: string) => {
+    const full = content.topics.find((t) => t.id === id);
+    if (!full) throw new Error(`tópico do índice sem conteúdo: ${id}`);
+    return (
+      <screens.TopicPage
+        topic={full}
+        back={{
+          href: originHref,
+          label: titleOf(origin) ?? "Roadmap",
+          onBack: () => {
+            memory.goingBack(lastList.current?.hash ?? "", originHref);
+            closeDetail("#topico-", originHref);
+          },
+        }}
+        focusMode={focusMode}
+        onFocusMode={setFocusMode}
+        onReady={restorePlace}
+      />
+    );
+  };
 
   return (
-    <AreaProvider area={providerArea}>
+    <>
       <button
         type="button"
         className="skip-link"
@@ -286,19 +303,23 @@ function Shell() {
               >
                 <Icon name="signpost" size={22} />
               </a>
-              <GlobalSearch site={site} area={areaId} onNavigate={visit} />
+              <GlobalSearch site={site} area={areaId} inputRef={searchRef} onNavigate={visit} />
               <button
                 type="button"
                 className="btn flex-none max-sm:w-11 max-sm:px-0"
                 onClick={() => setDataOpen(true)}
-                aria-label="Dados: exportar e importar"
+                aria-label="Backup: exportar e importar"
               >
                 <Icon name="data" size={18} />
-                <span className="max-sm:hidden">Dados</span>
+                <span className="max-sm:hidden">Backup</span>
               </button>
-              {route.view === "escolha" ? null : (
-                <AreaSwitch current={route.view} area={areaId} className="basis-full xl:hidden" />
-              )}
+              {areaId ? (
+                <AreaSwitch
+                  current={route.view}
+                  area={areaId}
+                  className="max-sm:basis-full xl:hidden"
+                />
+              ) : null}
             </header>
           )}
           <main ref={mainRef} id="conteudo" className="grid gap-6">
@@ -306,32 +327,20 @@ function Shell() {
               <Banner kind="aviso">
                 Seu progresso não será salvo neste ambiente: o navegador bloqueou o armazenamento
                 local (comum quando a página está embutida em outra). Tudo funciona, mas exporte o
-                JSON em Dados antes de sair.
+                JSON em Backup antes de sair.
               </Banner>
             ) : null}
             {persistence === "erro" ? (
               <Banner kind="erro">
                 Não foi possível salvar a última alteração (armazenamento cheio ou bloqueado).
-                Exporte o JSON em Dados para não perder o progresso.
+                Exporte o JSON em Backup para não perder o progresso.
               </Banner>
             ) : null}
             <LoadNotices />
             {topic ? (
-              <TopicPage
-                key={topic.id}
-                topic={topic}
-                back={{
-                  href: originHref,
-                  label: originTitle ?? "Roadmap",
-                  onBack: () => {
-                    memory.goingBack(lastList.current?.hash ?? "", originHref);
-                    closeDetail("#topico-", originHref);
-                  },
-                }}
-                focusMode={focusMode}
-                onFocusMode={setFocusMode}
-                onReady={restorePlace}
-              />
+              <AreaGate key={topic.id} area={currentArea} title={topic.title}>
+                {(open) => renderTopic(open, topic.id)}
+              </AreaGate>
             ) : null}
             {list ? (
               <div
@@ -340,26 +349,54 @@ function Shell() {
                 hidden={topic !== null}
               >
                 <Activity mode={topic ? "hidden" : "visible"}>
-                  <AreaProvider area={"area" in list ? list.area : providerArea}>
-                    {renderList(list)}
-                  </AreaProvider>
+                  {"area" in list ? (
+                    <AreaGate
+                      area={list.area}
+                      title={(list.view === "inicio" ? listArea?.headline : titleOf(list)) ?? ""}
+                    >
+                      {({ screens }) => renderView(screens, list.view)}
+                    </AreaGate>
+                  ) : list.view === "sobre" ? (
+                    <AboutView />
+                  ) : (
+                    <ChoiceView />
+                  )}
                 </Activity>
               </div>
             ) : null}
           </main>
         </div>
       </div>
-      {quiet ? null : <BottomNav current={route.view} area={areaId} />}
-      <Dialog open={dataOpen} onClose={() => setDataOpen(false)} title="Dados: exportar e importar">
+      {quiet ? null : (
+        <BottomNav
+          current={route.view}
+          area={areaId}
+          onData={() => setDataOpen(true)}
+          onSearch={() => {
+            window.scrollTo({ top: 0 });
+            searchRef.current?.focus();
+          }}
+        />
+      )}
+      <Dialog
+        open={dataOpen}
+        onClose={() => setDataOpen(false)}
+        title="Backup: exportar e importar"
+      >
         <DataPanel />
       </Dialog>
-    </AreaProvider>
+    </>
   );
 }
 
-export function App({ content = CONTENT }: { content?: SiteContent }) {
+export function App({ index }: { index: PackedSiteIndex }) {
+  const [site] = useState(() => {
+    const unpacked = unpackSiteIndex(index);
+    preloadAddress(unpacked);
+    return unpacked;
+  });
   return (
-    <ProgressProvider content={content}>
+    <ProgressProvider content={site}>
       <Toaster>
         <FiltersProvider>
           <Shell />

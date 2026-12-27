@@ -1,9 +1,11 @@
 // Contas da página da aula: realce, fluxo, trilho e o desenho que acende.
 import { render } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
+import { VisualProvider } from "@/components/area/VisualProvider";
 import { LESSONS } from "@/content/lessons/frontend/fe-fase-0";
-import { AREA_IDS } from "@/domain/ids";
+import type { AreaId } from "@/domain/ids";
 import type { CodeLang } from "@/domain/lesson";
+import { VISUALS } from "@/test/visuals";
 import { notesFitBeside } from "./CodeView";
 import {
   type Box,
@@ -195,8 +197,8 @@ it("código: a nota só vai para o lado quando nenhuma linha quebra", () => {
 
 describe("trilho", () => {
   it("toda área tem um caminho que passa por todas as paradas e cabe na largura", () => {
-    for (const area of [...AREA_IDS, "area-nova"]) {
-      const { d, stops, height } = trailPath(area, 7, 60);
+    for (const [area, { rail }] of VISUALS) {
+      const { d, stops, height } = trailPath(rail, 7, 60);
       expect(stops, area).toHaveLength(7);
       expect(d.startsWith("M"), area).toBe(true);
       for (const [i, s] of stops.entries()) {
@@ -218,13 +220,18 @@ describe("trilho", () => {
 });
 
 describe("o desenho da aula", () => {
-  const draw = (area: string, topicId: string, lit: boolean[]) =>
-    render(
-      <LessonArt area={area as (typeof AREA_IDS)[number]} topicId={topicId} lit={lit} next={1} />,
+  const draw = (area: AreaId, topicId: string, lit: boolean[]) => {
+    const visual = VISUALS.find(([id]) => id === area)?.[1];
+    if (!visual) throw new Error(`sem desenhos: ${area}`);
+    return render(
+      <VisualProvider visual={visual}>
+        <LessonArt area={area} topicId={topicId} lit={lit} next={1} />
+      </VisualProvider>,
     ).container;
+  };
 
   it("em toda área: uma peça por etapa, acesa quando concluída, sempre igual para o mesmo tópico", () => {
-    for (const area of [...AREA_IDS, "linux", "area-nova"])
+    for (const [area] of VISUALS)
       for (const n of [1, 3, 6, 12]) {
         const lit = Array.from({ length: n }, (_, i) => i === 0);
         const box = draw(area, "topico-a", lit);

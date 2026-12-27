@@ -4,7 +4,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
 import { SLUG_RE, SUBTOPIC_ID_RE, TRACK_IDS } from "@/domain/ids";
-import { HARDWARE_AREA } from "./areas/hardware";
+import { AREA_CONTENT as HARDWARE } from "./areas/hardware";
 import { BLUEPRINT_BY_ID, TOPIC_BLUEPRINT } from "./blueprint";
 import { CHECKLIST } from "./checklist";
 import { GLOSSARY } from "./glossary";
@@ -298,7 +298,7 @@ describe("carreira", () => {
 
 describe("bundle", () => {
   it("expõe todas as coleções", () => {
-    expect(HARDWARE_AREA.topics).toBe(TOPICS);
+    expect(HARDWARE?.topics).toBe(TOPICS);
     expect(CONTENT.topics.slice(0, TOPICS.length)).toEqual(TOPICS);
     expect(CONTENT.revision).toMatch(/^\d{4}-\d{2}$/);
   });

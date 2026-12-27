@@ -16,6 +16,7 @@ import {
   STORAGE_KEY_V2_CORRUPT,
 } from "@/domain/state";
 import { createMemoryStorage, createSafeStorage } from "@/infrastructure/storage/safeStorage";
+import { SITE } from "@/test/site";
 import {
   ProgressProvider,
   useProgress,
@@ -65,7 +66,7 @@ function harness(initial: Record<string, string> = {}, failFor: string[] = []) {
   const api = {} as Api;
   const utils = render(
     <ProgressProvider
-      content={CONTENT}
+      content={SITE}
       storageFactory={() => createSafeStorage(() => spy)}
       clock={() => NOW}
     >
@@ -290,7 +291,7 @@ describe("useLessonProgress", () => {
     const [a, ...rest] = topic.subtopics.map((s) => s.id) as [string, ...string[]];
     const wrapper = ({ children }: { children: ReactNode }) => (
       <ProgressProvider
-        content={CONTENT}
+        content={SITE}
         storageFactory={() => createSafeStorage(() => createMemoryStorage())}
       >
         {children}

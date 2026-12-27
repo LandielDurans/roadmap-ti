@@ -1,6 +1,7 @@
 import type { AreaContent } from "@/domain/content";
 import { CONTENT_REVISION } from "../../meta";
 import { AREA } from "./area";
+import { BRIDGES } from "./bridges";
 import { QUESTION_CATEGORIES } from "./categories";
 import { CHECKLIST } from "./checklist";
 import { COURSES } from "./courses";
@@ -12,7 +13,7 @@ import { ROLES } from "./roles";
 import { TOPICS } from "./topics";
 import { TRACKS } from "./tracks";
 
-export const LINUX_AREA: AreaContent = {
+export const AREA_CONTENT: AreaContent = {
   area: AREA,
   tracks: TRACKS,
   phases: PHASES,
@@ -24,5 +25,6 @@ export const LINUX_AREA: AreaContent = {
   roles: ROLES,
   checklist: CHECKLIST,
   courses: COURSES,
+  bridges: BRIDGES,
   revision: CONTENT_REVISION,
 };
