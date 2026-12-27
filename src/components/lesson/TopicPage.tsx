@@ -14,6 +14,7 @@ import type { CompanionMood } from "@/components/area/visual";
 import { PRIORITY_LABEL } from "@/components/ui/Chips";
 import { Dialog } from "@/components/ui/Dialog";
 import { Icon } from "@/components/ui/icons";
+import { LoadAlert } from "@/components/ui/LoadAlert";
 import { RichText } from "@/components/ui/RichText";
 import { useOverdue } from "@/components/ui/useOverdue";
 import { useIndexes } from "@/components/useIndexes";
@@ -409,28 +410,17 @@ function Waiting({ retry, topicId }: { retry?: () => void; topicId: string }) {
   const late = useOverdue(!retry, topicId);
   if (retry)
     return (
-      <div role="alert" className="load-error">
+      <LoadAlert key="erro">
         <p>A aula não chegou. Confira a conexão e tente de novo: o seu progresso está guardado.</p>
-        <button
-          type="button"
-          className="btn btn-primary"
-          onClick={(e) => {
-            // O botão some ao repetir: sem isto, o teclado volta ao começo da página.
-            e.currentTarget
-              .closest("article")
-              ?.querySelector<HTMLElement>("[data-view-title]")
-              ?.focus({ preventScroll: true });
-            retry();
-          }}
-        >
+        <button type="button" className="btn btn-primary" onClick={() => retry()}>
           <Icon name="reset" size={18} />
           Tentar de novo
         </button>
-      </div>
+      </LoadAlert>
     );
   if (late)
     return (
-      <div role="alert" className="load-error">
+      <LoadAlert key="demora">
         <p>
           A aula está demorando mais que o normal. Se a conexão estiver lenta, pode esperar: ela
           aparece sozinha quando chegar. Se não, recarregue a página.
@@ -440,7 +430,7 @@ function Waiting({ retry, topicId }: { retry?: () => void; topicId: string }) {
           <Icon name="reset" size={18} />
           Recarregar a página
         </button>
-      </div>
+      </LoadAlert>
     );
   return (
     <div className="load-lines" role="status">

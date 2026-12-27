@@ -234,6 +234,28 @@ test.describe("subdiretório /x/y/", () => {
     await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(100);
   });
 
+  test("Voltar, Avançar e Voltar de novo: o mesmo cartão, no mesmo lugar", async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 640 });
+    await page.goto(`${BASE}#inicio`);
+    await hydrated(page);
+    const card = page.locator('article[data-area="linux"] a');
+    await card.click();
+    await expect(page.locator("html")).toHaveAttribute("data-area", "linux");
+    const places: number[] = [];
+    for (let turn = 0; turn < 3; turn++) {
+      await page.goBack();
+      await expect(card, `volta ${turn + 1}`).toBeFocused();
+      // Passado o prazo em que a rolagem fica presa, o lugar não pode mais mudar.
+      await page.waitForTimeout(400);
+      places.push(await page.evaluate(() => window.scrollY));
+      await page.goForward();
+      await expect(page.locator("html")).toHaveAttribute("data-area", "linux");
+      await page.waitForTimeout(400);
+    }
+    expect(places[0]).toBeGreaterThan(100);
+    expect(Math.max(...places) - Math.min(...places), places.join(", ")).toBeLessThanOrEqual(2);
+  });
+
   test("IA: catorze fases em três camadas, na página inicial e no roadmap", async ({ page }) => {
     await page.goto(`${BASE}#ia`);
     await hydrated(page);

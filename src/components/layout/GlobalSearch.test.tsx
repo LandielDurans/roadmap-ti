@@ -1,6 +1,6 @@
 // Busca global com o texto chegando depois: título na hora, texto por área, falha dita em voz alta.
 import { runInNewContext } from "node:vm";
-import { act, render, screen } from "@testing-library/react";
+import { act, fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, expect, it, vi } from "vitest";
 import { seedAreas } from "@/application/content/loadArea";
@@ -129,6 +129,23 @@ it("pelo teclado: Tab chega ao Tentar de novo sem fechar a lista, e o cursor vol
   await user.tab();
   await act(() => new Promise((r) => setTimeout(r, 200)));
   expect(box).toHaveAttribute("aria-expanded", "false");
+});
+
+it("ponteiro parado sobre a lista não muda a escolha das setas; andando, muda", async () => {
+  const { user, box } = setup();
+  await user.type(box, "docker");
+  await user.keyboard("{ArrowDown}");
+  const [first, second] = screen.getAllByRole("option") as [HTMLElement, HTMLElement];
+  const over = (el: HTMLElement, step: number) => {
+    const move = new MouseEvent("mousemove", { bubbles: true });
+    Object.defineProperties(move, { movementX: { value: step }, movementY: { value: 0 } });
+    fireEvent.mouseEnter(el);
+    fireEvent(el, move);
+  };
+  over(first, 0);
+  expect(second).toHaveAttribute("aria-selected", "true");
+  over(first, 3);
+  expect(first).toHaveAttribute("aria-selected", "true");
 });
 
 it("as setas trazem o item escolhido para a parte visível da lista", async () => {

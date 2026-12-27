@@ -97,7 +97,9 @@ export function importLoss(
 export function storedLoss(now: AppStateV2, next: AppStateV2): number {
   const lost = (a: object, b: object) => Object.keys(a).filter((k) => !Object.hasOwn(b, k)).length;
   const subtopics = Object.entries(now.orphaned.subtopics).reduce((sum, [key, ids]) => {
-    const kept = new Set(next.orphaned.subtopics[key]);
+    const kept = new Set(
+      Object.hasOwn(next.orphaned.subtopics, key) ? next.orphaned.subtopics[key] : [],
+    );
     return sum + ids.filter((id) => !kept.has(id)).length;
   }, 0);
   return (

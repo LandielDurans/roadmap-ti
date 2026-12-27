@@ -10,7 +10,8 @@ sem mexer nos outros. O conteúdo dos seis roadmaps e o progresso salvo não mud
 
 ### Adicionado
 
-- Roadmaps agrupados em cinco famílias na tela de escolha, com endereço próprio (`#familia-<nome>`).
+- Roadmaps agrupados por família na tela de escolha, cada uma com endereço próprio (`#familia-<nome>`). Família
+  sem roadmap no ar não aparece.
 - **Trocar de roadmap** abre uma lista com os recentes, as famílias e um filtro por nome ou assunto, e mantém a
   tela em que a pessoa está.
 - Pontes entre roadmaps: um tópico mostra o que o prepara ou o aprofunda em outro.
@@ -27,7 +28,7 @@ sem mexer nos outros. O conteúdo dos seis roadmaps e o progresso salvo não mud
 - O texto da busca só desce quando a pessoa digita. Até ele chegar, a busca acha pelos títulos.
 - As 20 áreas já têm vaga no código, e um roadmap novo entra só com as pastas dele
   ([ADR 0014](docs/adr/0014-area-em-vaga-reservada.md), [guia](docs/pipeline/20-guia-area-nova.md)).
-- O botão **Dados** passa a se chamar **Backup**: "Dados" agora é uma família de roadmaps.
+- O botão **Dados** passa a se chamar **Backup**: "Dados" é o nome da família dos roadmaps de dados que vêm aí.
 - A tela de escolha diz que as aulas completas chegam por fase.
 - Porcentagem: 100% só para quem terminou, 0% só para quem não começou.
 
