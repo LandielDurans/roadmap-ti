@@ -3,7 +3,7 @@
 Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e versionamento
 [SemVer](https://semver.org/lang/pt-BR/).
 
-## [Não lançado]
+## [2.3.0] - 2026-12-27
 
 O site fica pronto para 20 roadmaps: abre mais rápido, organiza os roadmaps por família e deixa cada um entrar
 sem mexer nos outros. O conteúdo dos seis roadmaps e o progresso salvo não mudam.
