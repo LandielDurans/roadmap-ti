@@ -10,7 +10,7 @@ import {
   projectsProgress,
 } from "@/application/progress/selectors";
 import { areaHref } from "@/application/routing/hashRoute";
-import { AreaArt } from "@/components/area/AreaArt";
+import { useVisual } from "@/components/area/VisualProvider";
 import { RoadMap } from "@/components/map/RoadMap";
 import { useAreaMap } from "@/components/map/useAreaMap";
 import { Icon } from "@/components/ui/icons";
@@ -24,6 +24,7 @@ const NEXT_STEPS = 4;
 
 export function HomeView() {
   const content = useContent();
+  const { Hero } = useVisual();
   const { area } = content;
   const { app, hydrated } = useProgress();
   const { filters, setFilters } = useRoadmapFilters();
@@ -71,7 +72,7 @@ export function HomeView() {
               </a>
             </div>
           </div>
-          <AreaArt area={area.id} />
+          <Hero />
         </div>
       </section>
 

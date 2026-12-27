@@ -11,8 +11,9 @@ import { ROLES } from "../../roles";
 import { TOPICS } from "../../topics";
 import { TRACKS } from "../../tracks";
 import { AREA } from "./area";
+import { BRIDGES } from "./bridges";
 
-export const HARDWARE_AREA: AreaContent = {
+export const AREA_CONTENT: AreaContent = {
   area: AREA,
   tracks: TRACKS,
   phases: PHASES,
@@ -24,5 +25,6 @@ export const HARDWARE_AREA: AreaContent = {
   roles: ROLES,
   checklist: CHECKLIST,
   courses: [],
+  bridges: BRIDGES,
   revision: CONTENT_REVISION,
 };

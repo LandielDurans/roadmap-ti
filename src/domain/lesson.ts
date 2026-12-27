@@ -31,6 +31,9 @@ export interface Lesson {
   recap: string[];
 }
 
+/** Id da fase → aulas dela, num arquivo à parte. */
+export type LessonLoaders = Readonly<Record<string, () => Promise<{ LESSONS: readonly Lesson[] }>>>;
+
 export interface Chapter {
   /** Slug único na aula. */
   id: string;

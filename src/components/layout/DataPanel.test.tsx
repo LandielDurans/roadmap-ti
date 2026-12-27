@@ -1,9 +1,9 @@
-import { render, screen, waitFor, within } from "@testing-library/react";
+import { screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it } from "vitest";
-import { App } from "@/components/App";
 import { AREAS } from "@/content";
 import { createDefaultState, STORAGE_KEY_V2 } from "@/domain/state";
+import { renderApp } from "@/test/site";
 
 const NOW = "2026-12-25T12:00:00.000Z";
 const topicOf = (area: string) => {
@@ -19,7 +19,7 @@ const withTopic = (area: string) => ({
 });
 
 async function preview(json: string) {
-  render(<App />);
+  renderApp();
   await waitFor(() => expect(document.documentElement.dataset.hydrated).toBe("true"));
   const user = userEvent.setup();
   await user.click(screen.getByLabelText("Ou cole o JSON aqui"));
@@ -45,6 +45,22 @@ describe("prévia da importação", () => {
       expect(localStorage.getItem(STORAGE_KEY_V2)).toContain(topicOf("hardware")),
     );
     expect(localStorage.getItem(STORAGE_KEY_V2)).not.toContain(topicOf("backend"));
+  });
+
+  it("avisa também do que está guardado à parte e em nenhuma tela", async () => {
+    const stored = {
+      ...createDefaultState(NOW),
+      orphaned: {
+        topics: { "zz-topico": { status: "done" } },
+        subtopics: { "zz-topico": ["zz-topico--a", "zz-topico--b"] },
+        checklist: {},
+      },
+    };
+    localStorage.setItem(STORAGE_KEY_V2, JSON.stringify(stored));
+    const { region } = await preview(JSON.stringify(withTopic("hardware")));
+    expect(region).toHaveTextContent(
+      "Guardado à parte, de conteúdo que não está no ar agora: 3 itens",
+    );
   });
 
   it("sem perda, não assusta à toa", async () => {

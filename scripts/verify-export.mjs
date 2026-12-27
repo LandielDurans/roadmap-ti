@@ -98,6 +98,11 @@ try {
     ))
       refs.add(m[1]);
     for (const m of doc.text.matchAll(/\.{1,2}\/_next\/[^"'\\\s)]+/g)) refs.add(m[0]);
+    const packs = [...doc.text.matchAll(/["'](busca\/[^"'\\]+\.js)\\?["']/g)].map(
+      (m) => `./${m[1]}`,
+    );
+    if (packs.length === 0) fail(`${docPath}: nenhum arquivo de texto da busca no índice`);
+    for (const p of packs) refs.add(p);
     if (refs.size === 0) fail(`${docPath}: nenhum asset encontrado (varredura vazia)`);
     const jsFiles = [];
     const cssFiles = [];

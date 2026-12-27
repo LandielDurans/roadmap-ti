@@ -1,7 +1,7 @@
 // O que a importação tira do progresso atual, por roadmap. Importar substitui tudo (ADR 0008):
 // um arquivo antigo, só de Hardware, apagaria os outros roadmaps sem a pessoa perceber.
-import type { AreaContent, SiteContent } from "@/domain/content";
 import type { AreaId } from "@/domain/ids";
+import type { AreaIndex, SiteIndex } from "@/domain/site-index";
 import type { AppStateV2, TopicStatus } from "@/domain/state";
 
 export interface AreaLoss {
@@ -33,7 +33,7 @@ function regresses(now: Entry, next: Entry | undefined): boolean {
 const losesNote = (now: Entry, next: Entry | undefined) =>
   now.notes.trim() !== "" && (next?.notes ?? "").trim() === "";
 
-function lossOf(content: AreaContent, now: AppStateV2, next: AppStateV2): AreaLoss {
+function lossOf(content: AreaIndex, now: AppStateV2, next: AppStateV2): AreaLoss {
   const topic = (app: AppStateV2, id: string): Entry | undefined => {
     const e = app.topics[id];
     return e && { status: e.status, items: e.checked, notes: e.notes };
@@ -80,10 +80,33 @@ function lossOf(content: AreaContent, now: AppStateV2, next: AppStateV2): AreaLo
 }
 
 /** Só os roadmaps que perdem alguma coisa, na ordem do site. */
-export function importLoss(site: SiteContent, now: AppStateV2, next: AppStateV2): AreaLoss[] {
+export function importLoss(
+  site: Pick<SiteIndex, "areas">,
+  now: AppStateV2,
+  next: AppStateV2,
+): AreaLoss[] {
   return site.areas
     .map((a) => lossOf(a, now, next))
     .filter((l) => l.topics + l.exercises + l.notes + l.projects + l.questions + l.checklist > 0);
+}
+
+/**
+ * Quantos itens guardados à parte (`orphaned`) o arquivo não traz: progresso de um roadmap fora do ar
+ * ou de id que mudou. Não aparece em nenhuma tela, então só este aviso conta que ele vai sair.
+ */
+export function storedLoss(now: AppStateV2, next: AppStateV2): number {
+  const lost = (a: object, b: object) => Object.keys(a).filter((k) => !Object.hasOwn(b, k)).length;
+  const subtopics = Object.entries(now.orphaned.subtopics).reduce((sum, [key, ids]) => {
+    const kept = new Set(
+      Object.hasOwn(next.orphaned.subtopics, key) ? next.orphaned.subtopics[key] : [],
+    );
+    return sum + ids.filter((id) => !kept.has(id)).length;
+  }, 0);
+  return (
+    lost(now.orphaned.topics, next.orphaned.topics) +
+    lost(now.orphaned.checklist, next.orphaned.checklist) +
+    subtopics
+  );
 }
 
 const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
