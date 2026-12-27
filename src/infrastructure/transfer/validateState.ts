@@ -1,15 +1,16 @@
 // Validador tolerante do estado v2 (ADR 0005): campo inválido vira aviso + padrão;
 // só a estrutura raiz inválida é erro. Usado na importação e na carga do storage.
-import type { ContentBundle } from "@/domain/content";
+
 import {
-  AREA_IDS,
   AREA_PREFIX,
   type AreaId,
   DEFAULT_AREA,
   isSlug,
+  type NewAreaId,
   TRACK_IDS,
   type TrackId,
 } from "@/domain/ids";
+import type { ProgressCatalog } from "@/domain/site-index";
 import {
   type AppStateV2,
   CONFIDENCE_LEVELS,
@@ -70,9 +71,6 @@ function readStringArray(v: unknown, path: string, issues: IssueList): string[] 
   return out;
 }
 
-const isNewArea = (id: string): id is Exclude<AreaId, "hardware"> =>
-  id !== DEFAULT_AREA && (AREA_IDS as readonly string[]).includes(id);
-
 /** Trilha pode ser foco do plano da área? (existe no conteúdo e pertence à área) */
 function isTrackOf(area: AreaId, v: unknown, trackIds: ReadonlySet<string>): v is TrackId {
   if (!isStr(v)) return false;
@@ -125,7 +123,11 @@ function restore(
 
 const record = (v: unknown): Record<string, unknown> => (isPlainObject(v) ? { ...v } : {});
 
-export function validateState(value: unknown, content: ContentBundle, now: string): ValidateResult {
+export function validateState(
+  value: unknown,
+  content: ProgressCatalog,
+  now: string,
+): ValidateResult {
   const issues = new IssueList();
   if (!isPlainObject(value)) {
     issues.add("$", "nao_objeto", "erro");
@@ -146,6 +148,9 @@ export function validateState(value: unknown, content: ContentBundle, now: strin
   const projectsById = new Map(content.projects.map((p) => [p.id, p]));
   const checklistIds = new Set(content.checklist.map((c) => c.id));
   const questionIds = new Set(content.questions.map((q) => q.id));
+  /** Só área publicada: plano de área que este site não conhece fica guardado em `orphaned`. */
+  const areaIds = new Set<string>(content.areas.map((a) => a.area.id));
+  const isNewArea = (id: string): id is NewAreaId => id !== DEFAULT_AREA && areaIds.has(id);
 
   const date = (v: unknown, path: string) => {
     if (isStr(v) && v.length > 0 && v.length <= 40) return v;
@@ -217,9 +222,13 @@ export function validateState(value: unknown, content: ContentBundle, now: strin
     }
   }
 
+  /** O que cada lista de `orphaned.subtopics` já tem: procurar na lista trava com milhares de itens. */
+  const seen = new Map<string, Set<string>>();
   const orphanSub = (key: string, id: string) => {
     const list = orphaned.subtopics[key] ?? [];
-    if (!list.includes(id)) list.push(id);
+    const has = seen.get(key) ?? new Set(list);
+    if (!has.has(id)) list.push(id);
+    seen.set(key, has.add(id));
     orphaned.subtopics[key] = list;
   };
 

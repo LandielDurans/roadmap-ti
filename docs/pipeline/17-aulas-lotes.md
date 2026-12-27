@@ -22,7 +22,7 @@ tópicos.
   em `goal`.
 - Edite **só** `src/content/lessons/<área>/<id exato da fase>/<id do tópico>.ts` e o `.proofs.ts` ao lado. Achou erro no tópico,
   no motor ou no site? Relate; não conserte.
-- `index.ts` das fases, `loaders.ts` e `saved-ids.json` são gerados. Rode `npm run lessons:index` para
+- `index.ts` das fases, `loaders.ts` e o `saved-ids.json` da área são gerados. Rode `npm run lessons:index` para
   testar, mas **não commite** esses arquivos: a integração refaz.
 - Uma aula por vez, inteira: escrever, testar, commitar, passar à próxima. Assim uma interrupção perde
   no máximo uma aula. Commits locais na sua branch são permitidos: `feat(aulas): <id do tópico>`. Sem

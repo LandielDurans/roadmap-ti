@@ -1,6 +1,6 @@
 // Migração v1 → v2 (03 §3.3). Função pura, determinística e idempotente; serve também de dry-run.
 // Nunca lê relógio, storage, DOM ou Math.random; nunca muta a entrada; nunca põe notas no relatório.
-import type { ContentBundle } from "@/domain/content";
+import type { ProgressCatalog } from "@/domain/site-index";
 import {
   type AppStateV2,
   createDefaultState,
@@ -157,7 +157,7 @@ function rejected(
 
 export function migrateV1(
   raw: unknown,
-  content: ContentBundle,
+  content: ProgressCatalog,
   now: string,
   opts: MigrateOptions = {},
 ): MigrationResult {
