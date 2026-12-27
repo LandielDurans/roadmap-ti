@@ -1,5 +1,12 @@
 "use client";
-import { type KeyboardEvent, type ReactNode, useId, useRef, useState } from "react";
+import {
+  type CSSProperties,
+  type KeyboardEvent,
+  type ReactNode,
+  useId,
+  useRef,
+  useState,
+} from "react";
 import { Icon } from "./icons";
 
 /** radiogroup com setas, Home/End (02 §6.3). */
@@ -51,9 +58,7 @@ export function SegmentedControl<T extends string>({
         role="radiogroup"
         aria-labelledby={id}
         className={equal ? "segmented segmented-equal" : "segmented"}
-        style={
-          equal ? { gridTemplateColumns: `repeat(${options.length}, minmax(0, 1fr))` } : undefined
-        }
+        style={equal ? ({ "--options": options.length } as CSSProperties) : undefined}
         onKeyDown={onKey}
       >
         {options.map((o, i) => (
