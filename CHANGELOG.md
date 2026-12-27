@@ -18,7 +18,8 @@ Mais 18 aulas completas, que levam o total a 99 tópicos e 895 exercícios.
 
 - No terminal simulado, um serviço que para tem tempo de terminar o `trap`, e `After=` e `Before=` mandam na
   ordem de partida.
-- Resposta em número aceita `uF` e `us` no lugar de `µF` e `µs`.
+- Resposta em número aceita `uF` e `us` no lugar de `µF` e `µs`, a unidade por extenso (`15 segundos`) e o `R$`
+  antes do valor.
 - Em Python, conta com `0,5` avisa que o decimal se escreve com ponto.
 
 ### Corrigido
