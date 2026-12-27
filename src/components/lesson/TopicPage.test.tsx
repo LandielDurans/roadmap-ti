@@ -128,6 +128,7 @@ describe("tópico com aula", () => {
     await within(page).findByText(lesson.goal);
     expect(loadLesson).toHaveBeenCalledTimes(asked + 1);
     expect(within(page).getByRole("heading", { level: 1 })).toBe(title);
+    expect(title).toHaveFocus();
   });
 
   it("aula que demora e chega com o foco em Recarregar: o foco passa ao título", async () => {
