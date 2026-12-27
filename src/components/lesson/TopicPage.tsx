@@ -9,11 +9,14 @@ import {
 } from "@/application/progress/ProgressProvider";
 import { topicStatus } from "@/application/progress/selectors";
 import { type LessonProgress, useLessonProgress } from "@/application/progress/useLessonProgress";
-import type { CompanionMood } from "@/components/area/Companion";
+import { SaveFirst } from "@/components/area/AreaGate";
+import type { CompanionMood } from "@/components/area/visual";
 import { PRIORITY_LABEL } from "@/components/ui/Chips";
 import { Dialog } from "@/components/ui/Dialog";
 import { Icon } from "@/components/ui/icons";
+import { LoadAlert } from "@/components/ui/LoadAlert";
 import { RichText } from "@/components/ui/RichText";
+import { useOverdue } from "@/components/ui/useOverdue";
 import { useIndexes } from "@/components/useIndexes";
 import { hasLesson } from "@/content/lessons";
 import type { Topic } from "@/domain/content";
@@ -403,16 +406,31 @@ function GuideBody({ topic, lit }: { topic: Topic; lit: readonly boolean[] }) {
   );
 }
 
-function Waiting({ retry }: { retry?: () => void }) {
+function Waiting({ retry, topicId }: { retry?: () => void; topicId: string }) {
+  const late = useOverdue(!retry, topicId);
   if (retry)
     return (
-      <div role="alert" className="load-error">
+      <LoadAlert key="erro">
         <p>A aula não chegou. Confira a conexão e tente de novo: o seu progresso está guardado.</p>
-        <button type="button" className="btn btn-primary" onClick={retry}>
+        <button type="button" className="btn btn-primary" onClick={() => retry()}>
           <Icon name="reset" size={18} />
           Tentar de novo
         </button>
-      </div>
+      </LoadAlert>
+    );
+  if (late)
+    return (
+      <LoadAlert key="demora">
+        <p>
+          A aula está demorando mais que o normal. Se a conexão estiver lenta, pode esperar: ela
+          aparece sozinha quando chegar. Se não, recarregue a página.
+        </p>
+        <SaveFirst />
+        <button type="button" className="btn btn-primary" onClick={() => window.location.reload()}>
+          <Icon name="reset" size={18} />
+          Recarregar a página
+        </button>
+      </LoadAlert>
     );
   return (
     <div className="load-lines" role="status">
@@ -485,7 +503,7 @@ export function TopicPage({ topic, back, focusMode, onFocusMode, onReady }: Topi
             </p>
           </>
         ) : (
-          <Waiting retry={state.status === "erro" ? state.retry : undefined} />
+          <Waiting retry={state.status === "erro" ? state.retry : undefined} topicId={topic.id} />
         )}
       </Hero>
       {lesson ? (

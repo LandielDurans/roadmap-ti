@@ -1,0 +1,134 @@
+{
+  "mutex": [
+    "termo:mutex",
+    "pergunta:mutex-x-semaforo",
+    "topico:sistemas-operacionais-e-concorrencia",
+    "topico:cpp-embarcado-e-rust",
+    "topico:rtos-freertos-e-zephyr"
+  ],
+  "docker": [
+    "topico:be-docker-para-java",
+    "topico:lx-conteineres-com-podman",
+    "topico:ci-cd-para-firmware",
+    "topico:be-sql-e-modelagem",
+    "topico:ia-crewai-e-smolagents"
+  ],
+  "RAG": [
+    "termo:rag",
+    "termo:be-rag",
+    "termo:ia-rag",
+    "topico:be-rag-com-java",
+    "topico:ia-rag-fundamentos"
+  ],
+  "acessibilidade": [
+    "topico:fe-acessibilidade",
+    "termo:fe-arvore-de-acessibilidade",
+    "pergunta:fe-dez-minutos-de-acessibilidade",
+    "topico:fe-como-o-navegador-monta-a-tela",
+    "topico:fe-html-semantico"
+  ],
+  "systemd": [
+    "termo:systemd",
+    "termo:lx-systemd",
+    "topico:lx-servicos-com-systemd",
+    "topico:lx-unidades-do-systemd",
+    "topico:lx-apparmor-e-isolamento"
+  ],
+  "sql injection": [
+    "termo:cs-sql-injection",
+    "topico:apis-e-bancos-de-dados",
+    "termo:be-injecao-de-sql"
+  ],
+  "uart": [
+    "termo:uart",
+    "topico:protocolos-de-comunicacao-embarcada",
+    "pergunta:ring-buffer-spsc",
+    "pergunta:uart-i2c-spi",
+    "topico:estatistica-e-probabilidade-aplicadas"
+  ],
+  "embedding": [
+    "termo:be-embedding",
+    "termo:ia-embedding",
+    "topico:be-embeddings-e-pgvector",
+    "topico:ia-embeddings",
+    "pergunta:ia-o-que-e-embedding"
+  ],
+  "índice": [
+    "termo:be-indice",
+    "topico:be-postgresql-na-pratica",
+    "topico:ia-bancos-vetoriais",
+    "pergunta:be-dois-numeros-que-somam",
+    "pergunta:be-indice-que-nao-e-usado"
+  ],
+  "kubernetes": [
+    "termo:be-kubernetes",
+    "topico:be-kubernetes-essencial",
+    "topico:cs-conteineres-e-kubernetes",
+    "topico:cs-certificacoes",
+    "termo:be-pod"
+  ],
+  "phishing": [
+    "termo:cs-phishing",
+    "topico:cs-engenharia-social-e-phishing",
+    "topico:cs-soc-e-triagem",
+    "topico:cs-identidade-e-acesso",
+    "termo:cs-apt"
+  ],
+  "react": [
+    "topico:be-programacao-reativa",
+    "topico:fe-react-fundamentos",
+    "termo:fe-react-compiler",
+    "pergunta:fe-por-que-renderizou",
+    "pergunta:fe-xss-com-react"
+  ],
+  "ansible": [
+    "termo:lx-ansible",
+    "topico:lx-ansible",
+    "topico:lx-ansible-em-equipe",
+    "pergunta:lx-idempotencia-ansible",
+    "projeto:cs-p02-servidor-endurecido"
+  ],
+  "log": [
+    "topico:estruturas-de-dados-e-memoria",
+    "topico:logica-digital",
+    "topico:be-logica-e-pensamento-computacional",
+    "topico:be-observabilidade",
+    "topico:cs-ssrf-desserializacao-e-logica"
+  ],
+  "git": [
+    "topico:git-e-github",
+    "topico:be-git-e-fluxo-de-trabalho",
+    "topico:fe-ferramentas-e-build",
+    "topico:lx-ansible-em-equipe",
+    "pergunta:merge-x-rebase"
+  ],
+  "teste": [
+    "topico:testes-de-firmware",
+    "topico:hil-e-automacao-de-testes",
+    "topico:be-testes-unitarios",
+    "topico:be-testes-de-integracao",
+    "topico:be-performance-e-testes-de-carga"
+  ],
+  "tls": [
+    "termo:tls",
+    "termo:cs-tls",
+    "termo:lx-tls",
+    "topico:tls-e-certificados-em-dispositivos",
+    "projeto:p07-gateway-iot-freertos-mqtt-tls"
+  ],
+  "agente": [
+    "termo:ia-agente",
+    "topico:be-agentes-e-mcp-em-java",
+    "topico:fe-aprovacao-de-agentes",
+    "topico:ia-desenvolvimento-com-agentes",
+    "topico:ia-padroes-de-agentes"
+  ],
+  "quantização": [
+    "termo:ia-quantizacao",
+    "topico:ia-quantizacao",
+    "termo:quantizacao-int8",
+    "pergunta:quantizacao-int8",
+    "topico:estatistica-e-probabilidade-aplicadas"
+  ],
+  "container queries": ["topico:fe-responsivo-e-container-queries"]
+}

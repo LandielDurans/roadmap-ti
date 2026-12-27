@@ -1,0 +1,22 @@
+/* Registro fixo das 20 áreas: o que é forma e enfeite de cada uma. As cores vêm de `theme.ts`.
+   Entra depois de todo o resto, para a área vencer a regra geral de mesmo peso. */
+@import "../../components/areas/hardware/theme.css";
+@import "../../components/areas/backend/theme.css";
+@import "../../components/areas/frontend/theme.css";
+@import "../../components/areas/ia/theme.css";
+@import "../../components/areas/ciber/theme.css";
+@import "../../components/areas/linux/theme.css";
+@import "../../components/areas/engia/theme.css";
+@import "../../components/areas/fullstack/theme.css";
+@import "../../components/areas/devops/theme.css";
+@import "../../components/areas/analise/theme.css";
+@import "../../components/areas/engdados/theme.css";
+@import "../../components/areas/ciencia/theme.css";
+@import "../../components/areas/redes/theme.css";
+@import "../../components/areas/infra/theme.css";
+@import "../../components/areas/design/theme.css";
+@import "../../components/areas/banco/theme.css";
+@import "../../components/areas/ux/theme.css";
+@import "../../components/areas/pm/theme.css";
+@import "../../components/areas/fde/theme.css";
+@import "../../components/areas/prompts/theme.css";

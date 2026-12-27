@@ -6,6 +6,7 @@ export const PHASES: Phase[] = [
     order: 0,
     code: "FASE 0",
     title: "Entender antes de usar",
+    short: "Entender antes de usar",
     description:
       "O que é IA, como um LLM gera texto, por que alucina, o que não colar numa conversa e qual ferramenta serve para quê.",
     outcomes: [
@@ -21,6 +22,7 @@ export const PHASES: Phase[] = [
     order: 1,
     code: "FASE 1",
     title: "Prompt e contexto com precisão",
+    short: "Prompt e contexto",
     description:
       "Objetivo, contexto, restrições, exemplos, formato, decomposição, teste e engenharia de contexto.",
     outcomes: [
@@ -36,6 +38,7 @@ export const PHASES: Phase[] = [
     order: 2,
     code: "FASE 2",
     title: "Claude no dia a dia",
+    short: "Claude no dia a dia",
     description:
       "Escolha de modelo, Projetos, artefatos, documentos e dados, pesquisa, conectores, memória e skills.",
     outcomes: [
@@ -51,6 +54,7 @@ export const PHASES: Phase[] = [
     order: 3,
     code: "FASE 3",
     title: "Claude Code e desenvolvimento com agentes",
+    short: "Claude Code",
     description:
       "Ciclo explorar, planejar, codar e verificar; CLAUDE.md, permissões, subagentes, skills, hooks e MCP.",
     outcomes: [
@@ -66,6 +70,7 @@ export const PHASES: Phase[] = [
     order: 4,
     code: "FASE 4",
     title: "Construir com a API do Claude",
+    short: "API do Claude",
     description:
       "Python, mensagens, streaming, saídas estruturadas, tool use, thinking, cache, lotes e custo.",
     outcomes: [
@@ -81,6 +86,7 @@ export const PHASES: Phase[] = [
     order: 5,
     code: "FASE 5",
     title: "Embeddings e busca",
+    short: "Embeddings e busca",
     description:
       "Vetores e similaridade, bancos vetoriais, BM25, busca híbrida e ingestão de documentos reais.",
     outcomes: [
@@ -96,6 +102,7 @@ export const PHASES: Phase[] = [
     order: 6,
     code: "FASE 6",
     title: "RAG de verdade",
+    short: "RAG de verdade",
     description:
       "Do RAG ingênuo ao avançado: chunking, reranking, contexto por trecho, citações, avaliação e RAG agêntico.",
     outcomes: [
@@ -111,6 +118,7 @@ export const PHASES: Phase[] = [
     order: 7,
     code: "FASE 7",
     title: "Grafos e GraphRAG",
+    short: "Grafos e GraphRAG",
     description:
       "Modelagem de conhecimento, Neo4j e Cypher, extração com LLM, comunidades, busca local e global e RAG híbrido.",
     outcomes: [
@@ -126,6 +134,7 @@ export const PHASES: Phase[] = [
     order: 8,
     code: "FASE 8",
     title: "Agentes e MCP",
+    short: "Agentes e MCP",
     description:
       "Padrões de agente, servidores MCP, Agent SDK, múltiplos agentes, memória e automação com aprovação humana.",
     outcomes: [
@@ -141,6 +150,7 @@ export const PHASES: Phase[] = [
     order: 9,
     code: "FASE 9",
     title: "Qualidade, segurança e produção",
+    short: "Qualidade e produção",
     description:
       "Evals, prompt injection, observabilidade, modelos abertos, fine-tuning e arquitetura de sistemas com IA.",
     outcomes: [
@@ -156,6 +166,7 @@ export const PHASES: Phase[] = [
     order: 10,
     code: "FASE 10",
     title: "Carreira em IA",
+    short: "Carreira em IA",
     description:
       "Portfólio com medida, entrevistas, cargos possíveis e um método para se manter atualizado.",
     outcomes: [
@@ -170,6 +181,7 @@ export const PHASES: Phase[] = [
     order: 11,
     code: "FASE 11",
     title: "Modelos por dentro: a base",
+    short: "A base do modelo",
     description:
       "Especialização, depois de já saber construir com modelos prontos: matemática, machine learning clássico, PyTorch e redes neurais.",
     outcomes: [
@@ -184,6 +196,7 @@ export const PHASES: Phase[] = [
     order: 12,
     code: "FASE 12",
     title: "Um LLM do zero",
+    short: "Um LLM do zero",
     description:
       "Tokenizador, Transformer, dados, pré-treinamento, leis de escala e pós-treinamento, em tamanho que cabe em uma GPU modesta.",
     outcomes: [
@@ -199,6 +212,7 @@ export const PHASES: Phase[] = [
     order: 13,
     code: "FASE 13",
     title: "Sistemas de modelos em larga escala",
+    short: "Larga escala",
     description:
       "O que faz um modelo treinar e responder rápido: GPU, kernels, treino distribuído, quantização e inferência.",
     outcomes: [

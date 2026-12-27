@@ -6,6 +6,7 @@ export const PHASES: Phase[] = [
     order: 0,
     code: "FASE 0",
     title: "Preparação e base científica",
+    short: "Base científica",
     description:
       "Aprender a aprender, revisar a matemática e a física que a eletrônica usa o tempo todo e montar uma bancada segura, com ou sem hardware.",
     outcomes: [
@@ -21,6 +22,7 @@ export const PHASES: Phase[] = [
     order: 1,
     code: "FASE 1",
     title: "Fundamentos de computação e ferramentas",
+    short: "Computação e ferramentas",
     description:
       "Como os dados vivem na memória, o terminal Linux, Git, Python para automação, sistemas operacionais, redes TCP/IP, APIs e a leitura de documentação técnica em inglês.",
     outcomes: [
@@ -36,6 +38,7 @@ export const PHASES: Phase[] = [
     order: 2,
     code: "FASE 2",
     title: "Eletrônica e bancada",
+    short: "Eletrônica e bancada",
     description:
       "Circuitos CC e CA, eletrônica essencial para quem escreve firmware, lógica digital, amplificadores operacionais, fontes e baterias, instrumentação e soldagem.",
     outcomes: [
@@ -51,6 +54,7 @@ export const PHASES: Phase[] = [
     order: 3,
     code: "FASE 3",
     title: "Arquitetura de MCUs e programação de baixo nível",
+    short: "Por dentro do chip",
     description:
       "O que existe dentro de um microcontrolador, C moderno para embarcados, toolchain e linker, Arm Cortex-M em detalhe, RISC-V e um panorama de C++ e Rust para firmware.",
     outcomes: [
@@ -66,6 +70,7 @@ export const PHASES: Phase[] = [
     order: 4,
     code: "FASE 4",
     title: "Firmware bare-metal e periféricos",
+    short: "Firmware bare-metal",
     description:
       "Microcontroladores na prática, UART/I2C/SPI, arquitetura de firmware, sensores e atuadores, barramentos industriais, USB, baixo consumo e armazenamento em flash.",
     outcomes: [
@@ -85,6 +90,7 @@ export const PHASES: Phase[] = [
     order: 5,
     code: "FASE 5",
     title: "Sinais, controle e projeto de placas",
+    short: "Sinais e placas",
     description:
       "Amostragem e domínio da frequência, DSP prático, controle PID, motores, esquemáticos e PCB no KiCad, integridade de sinal e projeto pensando em compatibilidade eletromagnética.",
     outcomes: [
@@ -100,6 +106,7 @@ export const PHASES: Phase[] = [
     order: 6,
     code: "FASE 6",
     title: "RTOS e conectividade IoT",
+    short: "RTOS e IoT",
     description:
       "FreeRTOS e Zephyr, Wi-Fi, BLE, LoRaWAN, MQTT e CoAP, telemetria resiliente e TLS com certificados em dispositivos com pouca memória.",
     outcomes: [
@@ -115,6 +122,7 @@ export const PHASES: Phase[] = [
     order: 7,
     code: "FASE 7",
     title: "Embedded Linux",
+    short: "Embedded Linux",
     description:
       "Boot, kernel e rootfs em placas Linux, programação de sistemas, Buildroot e Yocto, device tree e drivers, atualização em campo e Linux de tempo real.",
     outcomes: [
@@ -130,6 +138,7 @@ export const PHASES: Phase[] = [
     order: 8,
     code: "FASE 8",
     title: "Qualidade, segurança e normas",
+    short: "Qualidade e normas",
     description:
       "Debug profissional, testes unitários e HIL, CI/CD, padrões de código e análise estática, bootloaders e OTA, segurança de firmware, modelagem de ameaças e panorama de normas.",
     outcomes: [
@@ -145,6 +154,7 @@ export const PHASES: Phase[] = [
     order: 9,
     code: "FASE 9",
     title: "IA na engenharia e Edge AI",
+    short: "Edge AI",
     description:
       "IA como copiloto com verificação, fundamentos de machine learning, dados e métricas, ética e LGPD, integração de LLMs com sistemas, TinyML e visão computacional na borda.",
     outcomes: [
@@ -160,6 +170,7 @@ export const PHASES: Phase[] = [
     order: 10,
     code: "FASE 10",
     title: "Carreira e conquista da vaga",
+    short: "Carreira",
     description:
       "Portfólio que prova trabalho, documentação e comunicação técnica, currículo e LinkedIn, simulação de entrevistas, caminhos de entrada no Brasil e participação em comunidades.",
     outcomes: [
