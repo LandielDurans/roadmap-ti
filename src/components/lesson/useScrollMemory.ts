@@ -23,7 +23,7 @@ export function linkAgain(main: HTMLElement | null, el: HTMLElement | null): HTM
   // Dois links para o mesmo lugar: fica o de mesmo texto.
   return same.find((a) => a.textContent === el.textContent) ?? same[0] ?? null;
 }
-/** Depois de desmontado, o elemento não diz mais onde estava: anota-se no clique. */
+/** Depois de desmontado, o elemento não diz mais onde estava: anota-se no clique e ao sair da tela. */
 const cameFromMain = new WeakSet<HTMLElement>();
 
 const hashNow = () => {
@@ -105,7 +105,10 @@ export function useScrollMemory(): ScrollMemory {
       if (now === here) return;
       const nav = pending.current;
       pending.current = null;
-      saved.current.set(here, { y, el: nav?.el ?? focused() });
+      const el = nav?.el ?? focused();
+      // Avançar no navegador sai sem clique: vale o link que estava com o foco.
+      if (el?.closest("main")) cameFromMain.add(el);
+      saved.current.set(here, { y, el });
       restore.current = nav?.hash === now ? null : (saved.current.get(now) ?? null);
       here = now;
       // Num link para um trecho da página, o navegador já rolou até ele e não haverá outro aviso.

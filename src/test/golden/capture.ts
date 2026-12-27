@@ -305,7 +305,7 @@ const PLAN = {
   reviewShare: 0.15,
 } as const;
 
-/** O plano por ids e horas. O texto copiado, com os títulos, fica em `migration`. */
+/** O plano por ids e horas. O texto copiado, com os títulos, não entra. */
 export function plans(site: SiteContent) {
   return Object.fromEntries(
     onlyRecorded(site).flatMap((a) => {
@@ -343,6 +343,19 @@ export function searches(site: Pick<SiteIndex, "areas">, texts: AreaTexts) {
           return `${found.length}:${digest(found).slice(0, 8)}`;
         })
         .join(" "),
+    ]),
+  );
+}
+
+/** Os cinco primeiros de metade das consultas, fora de qualquer área: legível numa diferença. */
+export function firstResults(site: Pick<SiteIndex, "areas">, texts: AreaTexts) {
+  const search = createSiteSearch({ areas: site.areas.filter((a) => a.area.id in GOLDEN) });
+  return Object.fromEntries(
+    QUERIES.filter((_, i) => i % 2 === 0).map((q) => [
+      q,
+      search(q, null, texts)
+        .slice(0, 5)
+        .map((r) => `${r.kind}:${r.id}`),
     ]),
   );
 }

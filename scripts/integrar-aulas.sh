@@ -16,7 +16,7 @@ for area in $(for d in "$@"; do basename "$(dirname "$d")"; done | sort -u); do
 done
 rm -f "$saved"
 npm run -s lessons:index && npm run -s ids:freeze > /dev/null || exit 1
-npx biome check --write src/content | tail -1 || exit 1
+lint=$(npx biome check --write src/content 2>&1) || { echo "$lint" | tail -40; echo "FALHOU: biome"; exit 1; }
 ids=$(for d in "$@"; do ls "$d"/*.proofs.ts; done | xargs -n1 basename | sed 's/\.proofs\.ts$//')
 fail=$(mktemp)
 (npx tsc --noEmit || echo tipos >> "$fail") &

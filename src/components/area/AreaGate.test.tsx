@@ -116,6 +116,22 @@ describe("área ainda não baixada", () => {
     }
   });
 
+  it("a demora vira erro com o foco no botão que sai: o teclado vai para o título", async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    try {
+      const net = hold("linux");
+      await open("#linux-glossario");
+      const main = within(screen.getByRole("main"));
+      await act(() => vi.advanceTimersByTimeAsync(OVERDUE_MS + 500));
+      main.getByRole("button", { name: "Recarregar a página" }).focus();
+      await net.fail();
+      expect(main.getByRole("alert")).toHaveTextContent("não chegou");
+      expect(h1()).toHaveFocus();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it("link direto de tópico baixa só a área dele, uma vez, e abre o tópico", async () => {
     await open("#topico-be-ci-cd");
     const topic = area("backend").topics.find((t) => t.id === "be-ci-cd");

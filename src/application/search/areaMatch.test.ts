@@ -15,6 +15,17 @@ describe("achar um roadmap", () => {
     expect(byName("ware")).toEqual([]);
   });
 
+  it("palavra do slogan e palavra de ligação não são nome", () => {
+    // "Cibersegurança: do zero ao nível de Estado" e "Linux: do zero a administrar servidores".
+    for (const q of ["estado", "servidor", "zero", "nivel", "do zero"])
+      expect(byName(q), q).toEqual([]);
+    expect(byName("com")).toEqual([]);
+    expect(byName("de")).toEqual([]);
+    expect(byName("front-end com ia")).toEqual(["frontend"]);
+    // O slogan ainda conta como assunto.
+    expect(bySubject("servidores")).toContain("linux");
+  });
+
   it("com ou sem hífen, sem acento, com as palavras em qualquer ordem", () => {
     for (const q of ["front-end", "frontend", "front end", "FRONT"])
       expect(byName(q), q).toEqual(["frontend"]);

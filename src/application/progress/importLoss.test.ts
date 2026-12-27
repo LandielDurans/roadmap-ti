@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { CONTENT } from "@/content";
 import type { AreaId } from "@/domain/ids";
 import { type AppStateV2, createDefaultState } from "@/domain/state";
-import { importLoss, lossText } from "./importLoss";
+import { importLoss, lossText, storedLoss } from "./importLoss";
 
 const NOW = "2026-12-25T12:00:00.000Z";
 const area = (id: AreaId) => {
@@ -100,5 +100,16 @@ describe("o que a importação tira", () => {
     expect(loss && lossText(loss)).toBe("2 exercícios");
     // Arquivo de antes das aulas: nada de `lessons` nele.
     expect(importLoss(CONTENT, now, filled("ia"))).toMatchObject([{ exercises: 3 }]);
+  });
+
+  it("guardado à parte com nome igual ao de método do JavaScript também conta", () => {
+    const stored = (subtopics: Record<string, string[]>) => ({
+      ...base,
+      orphaned: { topics: {}, subtopics, checklist: {} },
+    });
+    const now = stored({ toString: ["a", "b"], "zz-topico": ["c"] });
+    expect(storedLoss(now, base)).toBe(3);
+    expect(storedLoss(now, stored({ toString: ["b"] }))).toBe(2);
+    expect(storedLoss(now, now)).toBe(0);
   });
 });
