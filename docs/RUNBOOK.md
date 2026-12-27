@@ -16,10 +16,10 @@ tags: [runbook, ops, deploy, nextjs, export-estatico]
 
 | Item | Valor |
 |---|---|
-| O que é | Seis roadmaps interativos em pt-BR (Hardware, Back-end, Front-end, IA, Cibersegurança e Linux): 410 tópicos, 6.555 h estimadas, 57 projetos, 281 perguntas, 739 termos e 114 cursos. 81 tópicos já têm aula completa, com 733 exercícios corrigidos no navegador. Números por área no [README](../README.md#o-que-tem-dentro). O progresso das seis áreas fica junto, no `localStorage` do navegador. |
+| O que é | Roadmaps interativos em pt-BR, agrupados por família, com aulas e exercícios corrigidos no navegador. Quais estão no ar e os números de cada um: [README](../README.md#o-que-tem-dentro), gerado do conteúdo por `npm run readme:contagens`. O progresso de todos fica junto, no `localStorage` do navegador. |
 | Stack | Next.js 16.5.3 (App Router, Turbopack), React 19.3.1, TypeScript 5.9.3, Tailwind 4.3.5, Biome 2.6.11, Vitest 5.1.2, Playwright 1.66.1 e npm (`package.json`). |
 | Saída | `output: "export"` + `trailingSlash: true` (`next.config.ts:6-7`) geram `out/`, que o pós-build `scripts/relativize-export.mjs` deixa com caminhos **relativos** (`./_next/…`). Isso funciona em qualquer subcaminho. |
-| Entrypoint | `src/app/layout.tsx:32` (`RootLayout`: fontes, `<title>`, `<meta name="claude:search">`, `<noscript>`) → `src/app/page.tsx:4` (`<App />`) → `src/components/App.tsx:258` (`App`: providers + Shell). Rotas só por hash: `src/application/routing/hashRoute.ts`. |
+| Entrypoint | `src/app/layout.tsx` (`RootLayout`: fontes, `<title>`, `<meta name="claude:search">`, `<noscript>`) → `src/app/page.tsx` (`<App />`) → `src/components/App.tsx` (`App`: providers + Shell). Rotas só por hash: `src/application/routing/hashRoute.ts`. |
 | Backend / segredos | **Nenhum.** O app é 100% estático: sem API, sem `.env`, sem variáveis de ambiente. Só os testes e scripts leem variáveis (§3.2). Em uso, o navegador baixa do próprio site as aulas (um arquivo por fase) e os motores dos exercícios (`motores/`), só quando a pessoa chega neles. Os dados do usuário nunca saem do navegador. |
 | Chaves do navegador | `roadmap_ti_2026_state_v2` (atual), `…_v2_backup`, `…_v2_corrupt` e `roadmap_ti_2026_state_v1` (HTML antigo, **somente leitura**) (`src/domain/state.ts:12-16`). |
 | Portas | `3210` = `npm run dev`. `3211` = `npm run preview`, `verify:export` e o servidor do Playwright para `out/`. `3212` = servidor do Playwright para `dist-claude/`. `3213` = `verify:claude`. Use **apenas 3210–3219**: a 3000 e a 5432 são de outros serviços da máquina. |
@@ -35,7 +35,7 @@ tags: [runbook, ops, deploy, nextjs, export-estatico]
 | 4 | Chromium do Playwright (só para `test:e2e`/`check`) | `npx playwright install --dry-run chromium` | `Chrome for Testing 161.0.8219.4 (playwright chromium v1260)` / `Install location: …/ms-playwright/chromium-1260` | `npx playwright install chromium` (download, o agente pode fazer). Se a pasta não existir, o e2e falha com "Executable doesn't exist". |
 | 5 | Rede para `next/font` no build | `curl -s -o /dev/null -w "%{http_code}\n" "https://fonts.googleapis.com/css2?family=Manrope"` | `200` | Sem rede, o `next build` falha (§6). Liberar o acesso ou configurar `HTTPS_PROXY`. Os arquivos de fonte vão para dentro de `out/`, então o **navegador** nunca acessa o Google. |
 | 6 | Portas livres | `ss -ltn \| grep -E ":321[0-9]\b"` | nada em 3211–3213 antes do `check` (e em 3210 antes do `dev`) | Encerrar só o processo **que você mesmo iniciou**. Se um processo alheio ocupar a 3213, o `verify:claude` falha: rode com `VERIFY_PORT=<porta livre 3214–3219>`. |
-| 7 | Nenhuma variável de teste parcial no terminal | `node scripts/check-env.mjs; echo $?` | `0` | `unset AREA AREA_PARTIAL CONTENT_PARTIAL FREEZE_IDS`. O app não usa variável nenhuma (sem `.env.example`; `.gitignore` bloqueia `.env*`). |
+| 7 | Nenhuma variável de teste parcial no terminal | `node scripts/check-env.mjs; echo $?` | `0` | `unset AREA AREA_PARTIAL CONTENT_PARTIAL FREEZE_IDS GOLDEN TOPIC`. O app não usa variável nenhuma (sem `.env.example`; `.gitignore` bloqueia `.env*`). |
 
 ## 3. Como subir, verificar e publicar
 
@@ -59,21 +59,22 @@ Abra `http://localhost:3210/` e encerre com `Ctrl+C`.
 ```bash
 npm run check
 ```
-O `check` roda, em ordem e parando no primeiro erro, `check-env → lint → typecheck → test → verify:web → build → verify:lessons → verify:export → package:claude → verify:claude → test:e2e` (`package.json`, script `check`). O que cada etapa prova:
+O `check` roda, em ordem e parando no primeiro erro, `check-env → lint → typecheck → test → verify:web → build → verify:size → verify:lessons → verify:export → package:claude → verify:claude → test:e2e` (`package.json`, script `check`). O que cada etapa prova:
 
-| Etapa | Comando | Prova | Saída esperada (real, 2026-12-26) |
+| Etapa | Comando | Prova | Saída esperada (real, 2026-12-27) |
 |---|---|---|---|
-| ambiente | `node scripts/check-env.mjs` | Recusa `AREA`, `AREA_PARTIAL`, `CONTENT_PARTIAL` e `FREEZE_IDS`. Elas afrouxam ou regravam a conferência do conteúdo: uma delas esquecida no terminal deixaria a suíte verde à toa. | exit 0, sem saída |
-| lint | `biome check .` | Formatação e regras recomendadas em código **e em Markdown fora de `docs/`** (ex.: `README.md`). Bloqueia `next/link`, `next/image`, `next/dynamic`, `next/script` e `next/navigation` (rota única + hash, ADR 0006). | `Checked 783 files in 1958ms. No fixes applied.` |
+| ambiente | `node scripts/check-env.mjs` | Recusa `AREA`, `AREA_PARTIAL`, `CONTENT_PARTIAL`, `FREEZE_IDS`, `GOLDEN` e `TOPIC`. Elas afrouxam ou regravam a conferência do conteúdo: uma delas esquecida no terminal deixaria a suíte verde à toa. | exit 0, sem saída |
+| lint | `biome check .` | Formatação e regras recomendadas em código **e em Markdown fora de `docs/`** (ex.: `README.md`). Bloqueia `next/link`, `next/image`, `next/dynamic`, `next/script` e `next/navigation` (rota única + hash, ADR 0006). | `Checked 975 files in 1249ms. No fixes applied.` |
 | typecheck | `tsc --noEmit` | TS estrito + `noUncheckedIndexedAccess`. | exit 0, sem saída |
-| test | `vitest run` | Migração v1→v2, persistência (S1–S15), importação segura, integridade do conteúdo das seis áreas, aulas e provas dos exercícios, motores (ids, deps, 120/120 `legacyRef`, allowlist de links), ids salvos que não podem sumir (`src/content/saved-ids.json`), plano semanal, perda na importação, tokens de a11y, views, provider, relativização e empacotador do Claude (com controle negativo). | `Test Files 72 passed (72)` / `Tests 3641 passed | 6 skipped (3647)` |
+| test | `vitest run` | Migração v1→v2, persistência (S1–S15), importação segura, integridade do conteúdo das áreas publicadas, aulas e provas dos exercícios, motores (ids, deps, 120/120 `legacyRef`, allowlist de links), ids salvos que não podem sumir (`src/content/areas/<área>/saved-ids.json`), plano semanal, perda na importação, tokens de a11y, views, provider, relativização e empacotador do Claude (com controle negativo). | `Test Files 83 passed (83)` / `Tests 3945 passed (3945)` |
 | verify:web | `node scripts/verify-web-lessons.mjs` | Roda no Chromium os exercícios de HTML, CSS e JavaScript, com as provas de cada um, e confere o isolamento da moldura (laço infinito, rede, saída da página). Com ids, só as aulas pedidas. | `verify:web: 40 exercício(s) web · Total 591 · OK 591 · Falhas 0` |
-| build | `next build && node scripts/relativize-export.mjs` | Gera `out/` e reescreve `/_next/` absoluto (HTML, payload RSC, `TURBOPACK_CHUNK_BASE_PATH`, `url()` de CSS) para relativo. | `✓ Generating static pages using 5 workers (4/4)` … `relativize: 75 arquivos analisados, 13 alterados em …/out`. `out/` fica com 25 MB (`du -sh out`); quase tudo são os motores, baixados só no uso. |
+| build | `next build && node scripts/relativize-export.mjs` | Gera `out/` e reescreve `/_next/` absoluto (HTML, payload RSC, `TURBOPACK_CHUNK_BASE_PATH`, `url()` de CSS) para relativo. | `✓ Generating static pages using 5 workers (4/4)` … `relativize: 127 arquivos analisados, 13 alterados em …/out`. `out/` fica com 27 MB (`du -sh out`); quase tudo são os motores, baixados só no uso. |
+| verify:size | `node scripts/verify-size.mjs` | Mede em `out/` o que a página baixa ao abrir (gzip) e reprova acima de 430.000 + 13.500 B por área publicada, com texto de aula ou de qualquer coleção de uma área nos arquivos iniciais, com uma área acima de 340.000 B ou se a medida não achar os scripts da página. | `460.129  total · teto 511.000 com 6 áreas` … `verify:size: OK` |
 | verify:lessons | `node scripts/verify-lessons.mjs` | Abre `out/` no Chromium com CSP e resolve os exercícios de código, web e terminal como uma pessoa faria: a partida reprova, a solução passa. `-- --capturas <pasta>` grava as telas; `-- --url <endereço>` confere um site já no ar. | `verify:lessons: 80 aula(s) · 246 de 246 exercício(s) conferido(s) · problemas 0` |
-| verify:export | `node scripts/verify-export.mjs` | Varredura estática (sem `/_next` absoluto, sem asset externo, sem Google Fonts) e servidor real só sob `/x/y/`, onde toda referência precisa resolver com 200. | `verify-export: Total 314 · OK 314 · Falhas 0` / `0 referências absolutas, 0 assets externos, 100% dos assets resolvidos sob /x/y/ e /x/y/index.html` |
-| package:claude | `node scripts/package-claude-page.mjs` | Gera `dist-claude/` a partir de `out/`: só `index.html` e o que ele referencia (fecho transitivo), com `_next/` renomeado para `assets/`. Sai com erro se sobrar caminho ou referência com segmento iniciado por `_`. | `package:claude: 76 arquivos, 24882.2 KiB em dist-claude/ · descartados 16 de out/: 404.html, 404/index.html, __next.__PAGE__.txt, …` |
-| verify:claude | `node scripts/verify-claude.mjs` | Zero caminhos/referências com `_`; reempacotar dá os mesmos bytes; servido sob `/qualquer/sub/pasta/` (porta 3213), todo asset responde 200. | `verify:claude: Total 512 · OK 512 · Falhas 0` / `0 caminhos/referências com "_", reempacotamento idêntico, 100% dos assets resolvidos sob /qualquer/sub/pasta/` |
-| test:e2e | `node scripts/package-claude-page.mjs && playwright test` | Reempacota e roda o Chromium. **`out/` sob `/x/y/`** (porta 3211, CSP de teste): zero erros, as seis áreas (cartão, tema, troca de área), cursos com filtro, links antigos abrindo Hardware, hash, drawer, teclado, busca, import inválido, clipboard negado, migração automática, nota salva ao fechar a aba, storage bloqueado, iframe sandbox com e sem CORS, toda tela de cada área em 360/700/1280 sem rolagem horizontal e com fonte ≥ 13px, alvos ≥ 44px. **`dist-claude/` sob `/pagina/claude/`** (porta 3212, `e2e/claude-page.spec.ts:32` e `:61`): hash, marcar, recarregar e iframe sandbox, com zero erros e **zero requisições com segmento `_`**. | `74 passed` |
+| verify:export | `node scripts/verify-export.mjs` | Varredura estática (sem `/_next` absoluto, sem asset externo, sem Google Fonts) e servidor real só sob `/x/y/`, onde toda referência precisa resolver com 200. | `verify-export: Total 489 · OK 489 · Falhas 0 (estáticas 0)` / `0 referências absolutas, 0 assets externos, 100% dos assets resolvidos sob /x/y/ e /x/y/index.html` |
+| package:claude | `node scripts/package-claude-page.mjs` | Gera `dist-claude/` a partir de `out/`: só `index.html` e o que ele referencia (fecho transitivo), com `_next/` renomeado para `assets/`. Sai com erro se sobrar caminho ou referência com segmento iniciado por `_`. | `package:claude: 128 arquivos, 26575.6 KiB em dist-claude/ · descartados 16 de out/: 404.html, 404/index.html, __next.__PAGE__.txt, …` |
+| verify:claude | `node scripts/verify-claude.mjs` | Zero caminhos/referências com `_`; reempacotar dá os mesmos bytes; servido sob `/qualquer/sub/pasta/` (porta 3213), todo asset responde 200. | `verify:claude: Total 1006 · OK 1006 · Falhas 0 · 128 arquivos, 26575.6 KiB, 1 envio(s)` / `0 caminhos/referências com "_", reempacotamento idêntico, 100% dos assets resolvidos sob /qualquer/sub/pasta/` |
+| test:e2e | `node scripts/package-claude-page.mjs && playwright test` | Reempacota e roda o Chromium. **`out/` sob `/x/y/`** (porta 3211, CSP de teste): zero erros, todas as áreas publicadas (cartão, tema, troca de área, trilha), cursos com filtro, links antigos abrindo Hardware, hash, drawer, teclado, busca, import inválido, clipboard negado, migração automática, nota salva ao fechar a aba, storage bloqueado, iframe sandbox com e sem CORS, toda tela de cada área em 360/700/1280 sem rolagem horizontal e com fonte ≥ 13px, alvos ≥ 44px. **`dist-claude/` sob `/pagina/claude/`** (porta 3212, `e2e/claude-page.spec.ts:32` e `:61`): hash, marcar, recarregar e iframe sandbox, com zero erros e **zero requisições com segmento `_`**. | `146 passed` |
 
 O Vitest imprime um aviso inofensivo sobre `__dirname` em `vitest.config.mts:8` (configLoader nativo do Vite). Ele não falha nada.
 
@@ -84,7 +85,7 @@ AREA=ia AREA_PARTIAL=1 npx vitest run src/content/areas        # área pela meta
 npx vitest run src/content/content.test.ts                     # Hardware, modo estrito: 14 passed
 CONTENT_PARTIAL=1 npx vitest run src/content/content.test.ts   # Hardware pela metade
 ```
-`AREA` aceita `backend`, `frontend`, `ia`, `ciber` e `linux`. `TOPIC=<id>` roda uma aula só: `TOPIC=lx-permissoes npx vitest run src/content/lessons/linux.test.ts`. `AREA=hardware` falha de propósito: Hardware tem o próprio teste. Depois de criar um id, rode `npm run ids:freeze`, que o acrescenta a `src/content/saved-ids.json`. Verde numa área só não substitui o `npm run check`.
+`AREA` aceita qualquer área publicada, menos Hardware. `TOPIC=<id>` roda uma aula só: `TOPIC=lx-permissoes npx vitest run src/content/lessons/linux.test.ts`. `AREA=hardware` falha de propósito: Hardware tem o próprio teste. Depois de criar um id, rode `npm run ids:freeze`, que o acrescenta a `src/content/areas/<área>/saved-ids.json`. Verde numa área só não substitui o `npm run check`.
 
 **Links, fora do `check`, manual e com rede:** `npm run links:check`. Rodada completa de 2026-12-25: `links:check: 1384 URLs únicas · OK 1365 · bloqueio de robô 10 · a revisar 9`.
 - Os bloqueios (403, 429) são esperados (analog.com, raspberrypi.com, iso.org…).
@@ -127,7 +128,7 @@ Saída: `serve-out: http://127.0.0.1:3211/preview/sub/ (raiz out)`. Conferência
    Saída esperada (real, 2026-12-25):
    ```
    package:claude: 24 arquivos, 4656.2 KiB em dist-claude/ · descartados 16 de out/: 404.html, 404/index.html, __next.__PAGE__.txt, __next._index.txt, __next._tree.txt, _next/static/<buildId>/_buildManifest.js, … , index.txt
-   verify:claude: Total 512 · OK 512 · Falhas 0
+   verify:claude: Total 470 · OK 470 · Falhas 0
    verify:claude: 0 caminhos/referências com "_", reempacotamento idêntico, 100% dos assets resolvidos sob /qualquer/sub/pasta/
    ```
 2. Publicar **todos os 24 arquivos de `dist-claude/`**, mantendo a estrutura e com `index.html` na raiz (4656.2 KiB no total). Para listar: `find dist-claude -type f | sort`.
@@ -172,7 +173,7 @@ O que a documentação da Vercel confirma (vercel.com/docs/builds/configure-a-bu
 | Environment Variables | **nenhuma** | Não há segredos. |
 | Production Branch | `main` | Gitflow: `develop`/`feature/*` geram previews. |
 
-Pré-condições humanas: fazer o merge até `main` (em 2026-12-26, `main` tem a 2.2.0, com os seis roadmaps) e conectar o repositório à Vercel. O build da Vercel tem internet, então o `next/font` funciona.
+Pré-condições humanas: fazer o merge até `main` (confira a versão em `git tag --sort=-creatordate | head -1`) e conectar o repositório à Vercel. O build da Vercel tem internet, então o `next/font` funciona.
 
 ### 3.6 Container (Docker) — localhost e rede local
 Imagem em 3 etapas (`Dockerfile`): `npm ci` → `npm run build && npm run verify:export` (Node 26.15.1-alpine) → `out/` servido por `nginxinc/nginx-unprivileged:1.31.7-alpine` (nginx sem root, porta interna 8080, config em `docker/nginx.conf`). O compose (`compose.yaml`) publica a porta **8095** em todas as interfaces, roda com sistema de arquivos somente leitura, `cap_drop: ALL`, `no-new-privileges`, `restart: unless-stopped` e health check em `/healthz`.
@@ -205,10 +206,10 @@ Saída real em 2026-12-18, com a versão 2.0.0 (Compose 5.8.1; o `index` da 2.1.
 ## 4. Verificação pós-publicação (smoke test, vale para A e B)
 Faça em janela normal (não anônima). No destino A, faça dentro da página do claude.ai; no Network, nenhuma requisição deve ter segmento iniciado por `_` (todas vão para `assets/…`).
 
-1. **Abrir** a URL terminada em `/` ou `/index.html`. Esperado: a escolha de roadmap ("Escolha seu roadmap"), com seis cartões. DevTools → Console sem erros. No destino A são tolerados apenas os erros de `.woff2` do §3.4.
+1. **Abrir** a URL terminada em `/` ou `/index.html`. Esperado: a escolha de roadmap ("Escolha seu roadmap"), com os cartões agrupados por família. DevTools → Console sem erros. No destino A são tolerados apenas os erros de `.woff2` do §3.4.
 2. **Navegar por hash:** acrescente `#roadmap` (link antigo: abre Hardware), depois `#topico-c-para-embarcados` (abre a página da aula, com `<stdint.h>` literal), `#projetos` e `#sobre`. O botão Voltar do navegador volta para a tela anterior. Um hash inválido (`#xyz`) cai na escolha de roadmap, sem erro. Na carga direta por hash, um breve flash da escolha antes de hidratar é **comportamento conhecido** (auditoria #19).
 3. **Resolver um exercício e marcar um subtópico** na página do tópico e **recarregar** (F5). Esperado: continua marcado. Conferência no console: `localStorage.getItem('roadmap_ti_2026_state_v2')` diferente de `null`. Se aparecer o banner "Seu progresso não será salvo neste ambiente…", o storage está bloqueado (esperado em sandbox, ver §3.4). Nesse caso pule para o passo 4 e recomende aos amigos a URL da Vercel para uso contínuo.
-4. **Exportar/importar:** clique em **Dados** (cabeçalho) → **Copiar JSON**, ou **Baixar JSON** fora do iframe. Depois cole em "Ou cole o JSON aqui" → **Analisar texto colado** → confira a prévia → **Importar e substituir meu progresso**. Esperado: toast "Progresso importado. O anterior ficou no backup." e, em Sobre → Backup e recomeço, **Restaurar backup** habilitado.
+4. **Exportar/importar:** clique em **Backup** (cabeçalho) → **Copiar JSON**, ou **Baixar JSON** fora do iframe. Depois cole em "Ou cole o JSON aqui" → **Analisar texto colado** → confira a prévia → **Importar e substituir meu progresso**. Esperado: toast "Progresso importado. O anterior ficou no backup." e, em Sobre → Backup e recomeço, **Restaurar backup** habilitado.
 5. **Largura:** DevTools em 360px e em ~700px, sem rolagem horizontal.
 6. **Só Vercel:** confirme que o HTML publicado é o relativizado:
    ```bash
@@ -216,7 +217,7 @@ Faça em janela normal (não anônima). No destino A, faça dentro da página do
    curl -s https://<url-do-deploy>/ | grep -c '"/_next/'                          # deve ser 0
    ```
 
-### 4.1 As seis áreas e o plano
+### 4.1 As áreas e o plano
 Use janela anônima: a tabela supõe progresso zerado e o plano no padrão (10 h por semana, "Só essenciais").
 
 1. Abra cada endereço de início. Esperado: o título da tabela, com cores e ilustração próprias da área.
@@ -239,7 +240,7 @@ As semanas vêm do próprio gerador do app (`buildWeeklyPlan`), rodado fora do n
 ## 5. Migração para amigos que usavam o HTML v1
 A chave `roadmap_ti_2026_state_v1` **nunca é escrita nem apagada** pela v2. O `localStorage` é isolado por origem (esquema + host + porta), por isso há dois casos.
 
-**Caso automático: mesma origem.** Vale quando a v2 é aberta no mesmo endereço em que o amigo usava a v1. Na primeira visita, a v2 lê a v1, migra (23 tópicos, 120 subtópicos e 7 itens ATS por id estável) e grava a v2. Tudo entra na área Hardware; as outras cinco começam do zero. Aparece o aviso de migração, e Sobre → "Onde fica o seu progresso" mostra "Este progresso veio da versão anterior em DD/MM/AAAA: N item(ns) mapeados…". 🔍 Não prometa esse caso: abrir a v1 como arquivo local (`file://`) ou em outro endereço **não** é a mesma origem que Vercel ou claude.ai (03 §3.9).
+**Caso automático: mesma origem.** Vale quando a v2 é aberta no mesmo endereço em que o amigo usava a v1. Na primeira visita, a v2 lê a v1, migra (23 tópicos, 120 subtópicos e 7 itens ATS por id estável) e grava a v2. Tudo entra na área Hardware; as outras começam do zero. Aparece o aviso de migração, e Sobre → "Onde fica o seu progresso" mostra "Este progresso veio da versão anterior em DD/MM/AAAA: N item(ns) mapeados…". 🔍 Não prometa esse caso: abrir a v1 como arquivo local (`file://`) ou em outro endereço **não** é a mesma origem que Vercel ou claude.ai (03 §3.9).
 
 **Caminho manual: origem diferente (o caso mais comum).** O mesmo passo a passo aparece em Sobre → "Trazer o progresso do HTML antigo (Hardware)":
 1. Abra o **HTML v1** onde você sempre o usou e clique em **Exportar JSON**, no topo da página. O download sai como `roadmap-ti-2026-progresso.json`.
@@ -247,11 +248,11 @@ A chave `roadmap_ti_2026_state_v1` **nunca é escrita nem apagada** pela v2. O `
    ```js
    copy(localStorage.getItem('roadmap_ti_2026_state_v1'))
    ```
-3. Na v2: **Sobre → Exportar e importar** (ou **Dados** no cabeçalho). Use **Escolher arquivo JSON** ou cole em "Ou cole o JSON aqui" → **Analisar texto colado**. Limite: 16 MB. A prévia avisa, por roadmap, o que sai do progresso atual.
-4. Confira a prévia (contagens e avisos) e confirme. O progresso atual da v2 vai para o backup antes. ⚠️ **Importar substitui as seis áreas**, e o JSON da v1 só tem Hardware: quem já estuda outra área na v2 perde o que fez nela. Traga a v1 **antes** de começar as outras áreas, ou cancele se a prévia listar perda.
+3. Na v2: **Sobre → Exportar e importar** (ou **Backup** no cabeçalho). Use **Escolher arquivo JSON** ou cole em "Ou cole o JSON aqui" → **Analisar texto colado**. Limite: 16 MB. A prévia avisa, por roadmap, o que sai do progresso atual.
+4. Confira a prévia (contagens e avisos) e confirme. O progresso atual da v2 vai para o backup antes. ⚠️ **Importar substitui todas as áreas**, e o JSON da v1 só tem Hardware: quem já estuda outra área na v2 perde o que fez nela. Traga a v1 **antes** de começar as outras áreas, ou cancele se a prévia listar perda.
 5. ⚠️ O JSON contém as **anotações pessoais**. Não compartilhe nem cole em sites de terceiros.
 
-Se o amigo continuou usando a v1 depois da migração e o progresso ainda está na mesma origem, use Sobre → **Trazer progresso da versão anterior**. O botão só aparece se existir a chave v1 naquela origem. Ele também substitui as seis áreas, com a mesma prévia de perda e backup antes.
+Se o amigo continuou usando a v1 depois da migração e o progresso ainda está na mesma origem, use Sobre → **Trazer progresso da versão anterior**. O botão só aparece se existir a chave v1 naquela origem. Ele também substitui todas as áreas, com a mesma prévia de perda e backup antes.
 
 ## 6. Rollback
 
@@ -261,10 +262,10 @@ Se o amigo continuou usando a v1 depois da migração e o progresso ainda está 
 | Container com versão ruim | Volte o código para o commit/tag anterior e rode `docker compose up -d --build`. A imagem anterior também pode ser reutilizada se tiver sido marcada com outra tag (ex.: `docker tag roadmap-ti-2026:2.0.0 roadmap-ti-2026:2.0.0-ok` antes de rebuildar). ⚠️ O `compose.yaml` ainda usa a tag `2.0.0`: o primeiro `--build` com os cinco roadmaps toma esse nome da imagem antiga. | Imagem estática, sem volume nem dado no servidor. |
 | Deploy na Vercel (B) com versão ruim | Dashboard → projeto → **Deployments** → deployment anterior em estado *Ready* → **Instant Rollback** (ou *Promote to Production*). | Nenhum dado no servidor, nenhuma migração de banco. Se a versão anterior for a 2.0.0, veja a linha "Volta do site de vários roadmaps". |
 | Amigo quer voltar ao HTML v1 | Abrir o HTML v1 no mesmo endereço de antes. A chave v1 está **intacta**. | A v2 nunca escreve na v1. O que foi feito **na v2** depois da migração **não** volta para a v1; para levar isso junto, exporte da v2 antes. |
-| Importação substituiu algo por engano | Sobre → **Restaurar backup** (troca a v2 atual pelo backup). | O backup é gravado antes de importar, zerar ou reimportar, e guarda as seis áreas. Só existe um: restaure **antes** de importar ou zerar de novo. |
+| Importação substituiu algo por engano | Sobre → **Restaurar backup** (troca a v2 atual pelo backup). | O backup é gravado antes de importar, zerar ou reimportar, e guarda todas as áreas. Só existe um: restaure **antes** de importar ou zerar de novo. |
 | Migração automática saiu errada (bug) | Corrigir o código, republicar e pedir ao amigo **Sobre → Trazer progresso da versão anterior**. | A função é pura e roda de novo sobre a v1 intacta, com backup da v2. |
 | Volta do site de vários roadmaps para a 2.0.0 | Peça para **exportar antes**. Volte o código para a tag `v2.0.0` como nas linhas acima. Enquanto isso, o site mostra só Hardware. Ao publicar de novo a versão com vários roadmaps, o progresso das áreas novas reaparece sozinho. | A 2.0.0 guarda os ids que não conhece em `orphaned`, e a versão nova os devolve ao lugar. Perdas conhecidas: ritmo e opções do plano das áreas novas; e a 2.0.0 não abre nem importa estado acima de 1 MB (abre vazio e guarda uma cópia danificada). Nesse caso, o arquivo exportado antes é o caminho de volta: importe-o na versão nova (limite de 16 MB). |
-| Rollback técnico total (suporte) | No console da página da v2: `localStorage.removeItem('roadmap_ti_2026_state_v2')` e recarregar. **Exporte antes**, porque o progresso feito na v2 se perde **nas seis áreas**. | Sem v2, a carga re-migra a partir da v1 intacta (03 §3.8), e só Hardware volta. Sem chave v1, tudo começa do zero. |
+| Rollback técnico total (suporte) | No console da página da v2: `localStorage.removeItem('roadmap_ti_2026_state_v2')` e recarregar. **Exporte antes**, porque o progresso feito na v2 se perde **em todas as áreas**. | Sem v2, a carga re-migra a partir da v1 intacta (03 §3.8), e só Hardware volta. Sem chave v1, tudo começa do zero. |
 
 ## 7. O que costuma dar errado
 
@@ -275,8 +276,8 @@ Se o amigo continuou usando a v1 depois da migração e o progresso ainda está 
 | Publicação no Claude recusada: `manifest path "_next/static/media/...woff2": the _ prefix is reserved for server-owned names` | Tentou-se publicar o `out/` direto. O host reserva nomes cujo segmento começa com `_` (`_next/`, `_not-found/`, `__next.*.txt`). | Publicar o `dist-claude/`: `npm run build && npm run package:claude && npm run verify:claude` (§3.4). Se o host passar a recusar também `_` no meio do nome (ex.: `24l_zyjxxnm1g.js`), o empacotador terá de renomear os chunks (limitação registrada no 04, Rodada 3). |
 | `package:claude` ou `verify:claude` sai com erro citando caminho/referência com `_` ou arquivo inexistente | `out/` velho ou gerado sem `npm run build`, ou uma mudança no Next passou a emitir outro padrão de caminho. | `npm run build` e repetir. Se persistir, é bug do empacotador (`scripts/claude-page-lib.mjs`): não publique. |
 | `verify:claude` falha com `EADDRINUSE` em 3213 | Outro processo na porta 3213. | `VERIFY_PORT=3214 npm run verify:claude`. |
-| `check: remova AREA do ambiente. A verificação completa é sempre estrita.` (ou outra variável) | Sobrou no terminal uma variável de teste parcial (§3.2). | `unset AREA AREA_PARTIAL CONTENT_PARTIAL FREEZE_IDS` e rodar de novo. |
-| `saved-ids.test.ts` falha em "nenhum id já gravado sumiu ou mudou de nome" | Um id publicado foi renomeado ou removido: quem já estudou perderia esse progresso. | Voltar o id antigo (ADR 0004). Não edite o `saved-ids.json` para passar. Se a falha for em "todo id atual está na lista", rode `npm run ids:freeze`. |
+| `check: remova AREA do ambiente. A verificação completa é sempre estrita.` (ou outra variável) | Sobrou no terminal uma variável de teste parcial (§3.2). | `unset AREA AREA_PARTIAL CONTENT_PARTIAL FREEZE_IDS GOLDEN TOPIC` e rodar de novo. |
+| `saved-ids.test.ts` falha em "nenhum id já gravado sumiu ou mudou de nome" | Um id publicado foi renomeado ou removido: quem já estudou perderia esse progresso. | Voltar o id antigo (ADR 0004). Não edite o `saved-ids.json` da área para passar. Para tirar do ar uma área inteira, reverta o merge dela em vez de trocar o conteúdo por `null`. Se a falha for em "todo id atual está na lista", rode `npm run ids:freeze`. |
 | `npm run check` para no lint apontando `README.md` (ou outro `.md` fora de `docs/`); com stdin: `× The contents aren't fixed. Use the --write flag to fix them.` | O Biome 2.6 também formata e valida Markdown. `docs/` está fora (`biome.json`), mas o `README.md` da raiz entra (reproduzido com `biome check --stdin-file-path=README.md`). | `npm run format` (= `biome format --write .`), revisar o diff e rodar `npm run check` de novo. |
 | Console: erros de CORS / `requestfailed` em `*.woff2`; texto em fonte do sistema | Iframe sandbox com origem opaca e host sem `Access-Control-Allow-Origin` (auditoria #8). | Esperado e aceito: fallback de fontes (§3.4). Nada a fazer. |
 | "Copiar" não copia; aparece um campo de texto selecionado | Clipboard negado pela Permissions Policy do iframe. O app consulta a policy antes de chamar a API, para evitar o "Permissions policy violation" (04 §5 bug 3). | `Ctrl+C` no campo selecionado. É o fallback previsto. |
@@ -296,7 +297,9 @@ Se o amigo continuou usando a v1 depois da migração e o progresso ainda está 
 | `Executable doesn't exist at …/ms-playwright/…` no e2e | Chromium do Playwright não instalado. | `npx playwright install chromium`. |
 | `links:check` com 403 | Sites oficiais bloqueiam robôs. | Esperado. O script é manual e fica fora do `check`. |
 | `links:check` sai com 1 e lista Espressif, GNU ou MISRA como `QUEBRADO` | Esses sites oscilam entre rodadas. | Repetir só os arquivos citados, com menos concorrência (§3.2). |
-| Primeira abertura lenta em rede ruim | O roteiro das seis áreas vai num arquivo só. Aulas e motores são baixados depois, sob demanda. | Esperado. Tempos medidos e melhoria sugerida no [ADR 0010](adr/0010-multiplas-areas.md). |
+| `verify:size` falha em "primeira carga passou do teto" | Um texto longo de área, uma tela ou uma biblioteca entrou no que a página baixa ao abrir. | A saída lista os arquivos do maior para o menor. Conteúdo de área só entra por `src/content/areas/loaders.ts`; telas de área, por `src/components/area/screens.ts`. |
+| "O conteúdo deste roadmap não chegou" ao abrir uma área | Rede caiu, ou a aba estava aberta durante uma publicação e o arquivo antigo não existe mais. | **Tentar de novo**; se for a segunda causa, **Recarregar a página**. |
+| A busca mostra "Busca só por título em: …" | O arquivo `busca/<área>.<hash>.js` não chegou. | **Tentar de novo** na própria busca. Se for sempre, confira se a hospedagem serve a pasta `busca/`. |
 | Erro de render mostra a tela "Algo deu errado nesta tela" | Boundary próprio (`src/app/error.tsx`, `global-error.tsx`) com link `./#inicio`. Ainda há a string `location.href="/"` no chunk do framework, que não é mais renderizado (auditoria #20). | Recarregar. Se o erro se repetir, abrir issue com o passo a passo, **sem** colar o JSON pessoal. |
 
 ## 8. Conteúdo que envelhece
@@ -319,9 +322,10 @@ grep -nE "20(26|27|28)" src/content/areas/*/courses.ts
 Mude só o texto, nunca o id. Depois rode `npm run check` e, se trocou link, `npm run links:check`.
 
 ## 9. Histórico
-- 2026-12-26: versão 2.2.0, com 81 aulas, trilha interativa e correções dos motores Java e de terminal (branch `feature/aulas-rodada-1`). Atualizadas as contagens e as saídas do `check`.
 - 2026-12-18: criação inicial (rascunho) pelo Agente 6 (dev-runbook), com saídas reais de `npm ci`, `npm run check` (176 unitários, 158/158 no verify-export, 19 e2e), `npm run preview`, `npm run dev` e build sem rede.
 - 2026-12-18: Publicação A passa a usar `dist-claude/` (`package:claude` + `verify:claude`; o host recusa segmentos com `_`), com o slug da página existente. Registradas a cadeia nova (182 unitários, verify:claude 140/140, 21 e2e) e a armadilha do Biome com Markdown.
 - 2026-12-18: humano decide não publicar nada como página no Claude (§3.4 descontinuada; a página foi removida). Novo §3.6: container Docker (nginx sem root, porta 8095, acesso por localhost e rede local), com saídas reais de build, `curl` e smoke test no navegador.
+- 2026-12-27: versão 2.3.0, base para 20 áreas (branch `feature/areas-sob-demanda`): conteúdo por área sob demanda, `verify:size`, ids salvos por área e contagens do README geradas. Os textos deste documento deixam de fixar quantas áreas existem. Saídas do `check` refeitas sobre a 2.2.0.
+- 2026-12-26: versão 2.2.0, com 81 aulas, trilha interativa e correções dos motores Java e de terminal (branch `feature/aulas-rodada-1`). Atualizadas as contagens e as saídas do `check`.
 - 2026-12-26: Linux, página por tópico, 39 aulas e motores de exercício (branch `feature/aulas-interativas`). Atualizados visão geral, cadeia e saídas do `check` (2480 unitários, 55 e2e, 105 exercícios resolvidos no site exportado), `verify:web` e `verify:lessons`, smoke test e tabela do plano com seis áreas. Container da 2.1.0 construído e conferido numa porta local.
 - 2026-12-25: cinco roadmaps (branch `feature/multi-roadmaps`, integrada em `develop` e `main` no mesmo dia). Atualizados visão geral, saídas do `check` (356 unitários, 47 e2e, pacote de 4656.2 KiB), `check-env` e teste por área, `links:check` (1384 URLs), smoke test das cinco áreas e do plano (§4.1), importação e rollback com cinco áreas e conteúdo que envelhece (§8).

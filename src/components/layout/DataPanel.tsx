@@ -1,7 +1,7 @@
 "use client";
 // Exportar (baixar/copiar) e importar (arquivo ou colar → prévia → confirmar) o progresso.
 import { useId, useState } from "react";
-import { importLoss, lossText } from "@/application/progress/importLoss";
+import { importLoss, lossText, storedLoss } from "@/application/progress/importLoss";
 import { useProgress, useProgressActions, useSite } from "@/application/progress/ProgressProvider";
 import { Banner } from "@/components/ui/Controls";
 import { CopyButton } from "@/components/ui/CopyButton";
@@ -56,6 +56,7 @@ export function ImportPreview({
   }
   const s = result.summary;
   const losses = importLoss(site, app, result.state);
+  const stored = storedLoss(app, result.state);
   return (
     <section aria-label="Prévia da importação" className="card-flat grid gap-3">
       <p className="font-semibold">Prévia: {SOURCE_LABEL[result.source]}</p>
@@ -90,7 +91,7 @@ export function ImportPreview({
           </ul>
         </details>
       ) : null}
-      {losses.length > 0 ? (
+      {losses.length > 0 || stored > 0 ? (
         <Banner kind="aviso">
           <p className="font-semibold">
             Este arquivo tem menos progresso que o seu. Se você confirmar, sai daqui:
@@ -101,6 +102,12 @@ export function ImportPreview({
                 {l.label}: {lossText(l)}
               </li>
             ))}
+            {stored > 0 ? (
+              <li>
+                Guardado à parte, de conteúdo que não está no ar agora: {stored}{" "}
+                {stored === 1 ? "item" : "itens"}
+              </li>
+            ) : null}
           </ul>
         </Banner>
       ) : null}

@@ -1,7 +1,6 @@
-"use client";
-import { COMPANIONS } from "./companions";
-
-export type CompanionMood = "parado" | "andando" | "comemora";
+import { COMPANIONS } from "@/components/areas/companions";
+import type { AreaId } from "@/domain/ids";
+import type { CompanionMood } from "./visual";
 
 /** Personagem da área: anda no mapa e no trilho da aula. Decorativo (aria-hidden). */
 export function Companion({
@@ -9,11 +8,11 @@ export function Companion({
   mood = "parado",
   size = 40,
 }: {
-  area: string;
+  area: AreaId;
   mood?: CompanionMood;
   size?: number;
 }) {
-  const Draw = COMPANIONS[area] ?? COMPANIONS.hardware;
+  const Draw = COMPANIONS[area];
   return (
     <svg
       width={size}

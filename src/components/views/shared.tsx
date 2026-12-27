@@ -93,7 +93,10 @@ export function useRoadmapFilters() {
 
 export function Skeleton({ className = "" }: { className?: string }) {
   return (
-    <div aria-hidden="true" className={`animate-pulse rounded-xl bg-surface-3/60 ${className}`} />
+    <div
+      aria-hidden="true"
+      className={`rounded-xl motion-safe:animate-pulse bg-surface-3/60 ${className}`}
+    />
   );
 }
 

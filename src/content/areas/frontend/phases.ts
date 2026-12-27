@@ -6,6 +6,7 @@ export const PHASES: Phase[] = [
     order: 0,
     code: "FASE 0",
     title: "Olhar antes de codar",
+    short: "Olhar antes de codar",
     description:
       "Pensar melhor que a ferramenta: julgamento, processo criativo, repertório e como a web chega até a tela.",
     outcomes: [
@@ -20,6 +21,7 @@ export const PHASES: Phase[] = [
     order: 1,
     code: "FASE 1",
     title: "HTML e CSS de verdade",
+    short: "HTML e CSS de verdade",
     description: "A base que a IA mais erra e que você precisa saber corrigir.",
     outcomes: [
       "Você escreve HTML que funciona sem CSS e com leitor de tela.",
@@ -33,6 +35,7 @@ export const PHASES: Phase[] = [
     order: 2,
     code: "FASE 2",
     title: "Design que funciona",
+    short: "Design que funciona",
     description:
       "Hierarquia, tipografia, cor, fluxo e texto: decidir com critério, não com enfeite.",
     outcomes: [
@@ -48,6 +51,7 @@ export const PHASES: Phase[] = [
     order: 3,
     code: "FASE 3",
     title: "JavaScript e TypeScript",
+    short: "JavaScript e TypeScript",
     description: "A linguagem da interface, com tipos que pegam o erro antes do usuário.",
     outcomes: [
       "Você explica o laço de eventos com um exemplo.",
@@ -61,6 +65,7 @@ export const PHASES: Phase[] = [
     order: 4,
     code: "FASE 4",
     title: "React e Next.js",
+    short: "React e Next.js",
     description: "Componentes, estado, servidor e dados, com o porquê de cada decisão.",
     outcomes: [
       "Você decide onde o estado mora e justifica.",
@@ -74,6 +79,7 @@ export const PHASES: Phase[] = [
     order: 5,
     code: "FASE 5",
     title: "Criar telas com IA",
+    short: "Criar telas com IA",
     description:
       "Do briefing ao código: dirigir a IA como direção de arte, com crítica e iteração por imagem.",
     outcomes: [
@@ -88,6 +94,7 @@ export const PHASES: Phase[] = [
     order: 6,
     code: "FASE 6",
     title: "Interfaces para produtos com IA",
+    short: "Produtos com IA",
     description: "Desenhar e construir a tela de quem conversa, espera, confere e aprova uma IA.",
     outcomes: [
       "Você mostra resposta em fluxo sem a tela pular.",
@@ -101,6 +108,7 @@ export const PHASES: Phase[] = [
     order: 7,
     code: "FASE 7",
     title: "Movimento, dados e 3D",
+    short: "Movimento, dados e 3D",
     description: "Expressão com propósito: animar, visualizar e contar história sem pesar.",
     outcomes: [
       "Você anima para explicar mudança e respeita quem prefere menos movimento.",
@@ -114,6 +122,7 @@ export const PHASES: Phase[] = [
     order: 8,
     code: "FASE 8",
     title: "Qualidade de produção",
+    short: "Qualidade de produção",
     description: "Acessível, rápido, testado, seguro e medido.",
     outcomes: [
       "Você navega o produto inteiro só com teclado.",
@@ -127,6 +136,7 @@ export const PHASES: Phase[] = [
     order: 9,
     code: "FASE 9",
     title: "Conteúdo, portfólio e carreira",
+    short: "Portfólio e carreira",
     description: "Criar conteúdo que vale a leitura, criticar design e mostrar o que você sabe.",
     outcomes: [
       "Você produz conteúdo com ponto de vista, fonte e revisão.",

@@ -1,8 +1,8 @@
 {
   "name": "roadmap-ti-2026",
-  "version": "2.2.0",
+  "version": "2.3.0",
   "private": true,
-  "description": "Seis roadmaps interativos: Hardware, Back-end, Front-end, IA, Cibersegurança e Linux (Next.js, export estático relativo).",
+  "description": "Roadmaps de tecnologia interativos, em português (Next.js, export estático relativo).",
   "engines": {
     "node": ">=20.9.0"
   },
@@ -17,14 +17,16 @@
     "test:watch": "vitest",
     "verify:export": "node scripts/verify-export.mjs",
     "package:claude": "node scripts/package-claude-page.mjs",
+    "verify:size": "node scripts/verify-size.mjs",
     "verify:claude": "node scripts/verify-claude.mjs",
     "verify:web": "node scripts/verify-web-lessons.mjs",
     "verify:lessons": "node scripts/verify-lessons.mjs",
     "test:e2e": "node scripts/package-claude-page.mjs && playwright test",
     "links:check": "node scripts/check-links.mjs",
     "lessons:index": "node scripts/lessons-index.mjs && biome format --write src/content/lessons",
-    "ids:freeze": "FREEZE_IDS=1 vitest run src/content/saved-ids.test.ts",
-    "check": "node scripts/check-env.mjs && npm run lint && npm run typecheck && npm run test && npm run verify:web && npm run build && npm run verify:lessons && npm run verify:export && npm run package:claude && npm run verify:claude && npm run test:e2e"
+    "readme:contagens": "node scripts/contagens.mjs",
+    "ids:freeze": "FREEZE_IDS=1 vitest run src/content/saved-ids.test.ts && biome format --write src/content/areas",
+    "check": "node scripts/check-env.mjs && npm run lint && npm run typecheck && npm run test && npm run verify:web && npm run build && npm run verify:size && npm run verify:lessons && npm run verify:export && npm run package:claude && npm run verify:claude && npm run test:e2e"
   },
   "dependencies": {
     "@codemirror/autocomplete": "6.20.4",

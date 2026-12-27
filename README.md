@@ -1,6 +1,6 @@
 # Roadmap TI — Hardware, Back-end, Front-end, IA, Cibersegurança e Linux
 
-Seis roadmaps de estudo interativos, em português do Brasil, do zero ao avançado. Foram feitos para um
+Roadmaps de estudo interativos, em português do Brasil, do zero ao avançado. Foram feitos para um
 grupo de amigos estudar junto. Cada pessoa escolhe um ou mais roadmaps e acompanha o próprio progresso
 no navegador, sem conta e sem servidor.
 
@@ -29,25 +29,19 @@ servida em qualquer subcaminho, inclusive dentro de um iframe com sandbox.
 
 ## O que tem dentro
 
-Contagens da revisão de conteúdo `2026-12` (`src/content/meta.ts`), tiradas do próprio `CONTENT`
-(`src/content/index.ts`) em 26/12/2026:
+<!-- contagens:início (gerado por npm run readme:contagens) -->
+6 roadmaps publicados. Revisão do conteúdo: dezembro de 2026.
 
-| Item                            | Hardware | Back-end | Front-end |    IA | Ciber | Linux | Total |
-| ------------------------------- | -------: | -------: | --------: | ----: | ----: | ----: | ----: |
-| Fases                           |       11 |       10 |        10 |    14 |    11 |    11 |    67 |
-| Trilhas                         |        8 |       10 |         9 |    12 |    10 |    10 |    59 |
-| Tópicos                         |       77 |       60 |        54 |    87 |    68 |    64 |   410 |
-| Subtópicos marcáveis            |      699 |      490 |       509 |   719 |   571 |   495 | 3.483 |
-| Horas estimadas                 |    1.484 |    1.229 |       652 | 1.166 | 1.215 |   809 | 6.555 |
-| Horas só dos tópicos essenciais |      904 |    1.005 |       532 |   714 |   687 |   565 | 4.407 |
-| Projetos de portfólio           |       12 |        8 |         8 |    11 |    10 |     8 |    57 |
-| Perguntas de entrevista         |       60 |       40 |        42 |    56 |    44 |    39 |   281 |
-| Termos do glossário             |      198 |       95 |        95 |   146 |   105 |   100 |   739 |
-| Cursos e certificações          |        0 |       14 |        21 |    35 |    26 |    18 |   114 |
-| Cargos descritos                |        8 |        7 |         8 |     8 |     8 |     8 |    47 |
-| Itens do checklist de carreira  |       21 |       20 |        20 |    19 |    19 |    20 |   119 |
-| Aulas completas                 |       14 |       12 |        11 |    11 |    16 |    17 |    81 |
-| Exercícios corrigidos pelo site |      133 |      114 |        97 |    84 |   146 |   159 |   733 |
+| Roadmap     | Fases | Trilhas | Tópicos | Subtópicos | Horas | Essenciais (h) | Projetos | Perguntas | Termos | Cursos | Aulas | Exercícios |
+| ----------- | ----: | ------: | ------: | ---------: | ----: | -------------: | -------: | --------: | -----: | -----: | ----: | ---------: |
+| Hardware    |    11 |       8 |      77 |        699 | 1.484 |            904 |       12 |        60 |    198 |      0 |    14 |        133 |
+| Back-end    |    10 |      10 |      60 |        490 | 1.229 |          1.005 |        8 |        40 |     95 |     14 |    12 |        114 |
+| Front-end   |    10 |       9 |      54 |        509 |   652 |            532 |        8 |        42 |     95 |     21 |    11 |         97 |
+| IA & Claude |    14 |      12 |      87 |        719 | 1.166 |            714 |       11 |        56 |    146 |     35 |    11 |         84 |
+| Ciber       |    11 |      10 |      68 |        571 | 1.215 |            687 |       10 |        44 |    105 |     26 |    16 |        146 |
+| Linux       |    11 |      10 |      64 |        495 |   809 |            565 |        8 |        39 |    100 |     18 |    17 |        159 |
+| **Total**   |    67 |      59 |     410 |      3.483 | 6.555 |          4.407 |       57 |       281 |    739 |    114 |    81 |        733 |
+<!-- contagens:fim -->
 
 Cada tópico traz:
 
@@ -80,10 +74,11 @@ suportado", nunca como erro de quem está estudando.
 
 ## Como usar
 
-O site abre na **escolha de roadmap**. Cada roadmap tem sete telas: início, roadmap, trilhas, projetos,
+O site abre na **escolha de roadmap**, em que eles estão agrupados por família. Dentro de um, **Trocar de roadmap**
+leva a outro sem sair da mesma tela. Cada roadmap tem sete telas: início, roadmap, trilhas, projetos,
 carreira, glossário e plano de estudo. O nome das abas muda com o tema: o roadmap do Back-end é o "Pipeline
 de estudo", e o do Front-end, o "Storyboard". Em telas estreitas, a navegação fica na barra inferior e no
-botão "Mais". A tela **Sobre** e o botão **Dados** valem para o site inteiro. A busca no topo procura em
+botão "Mais". A tela **Sobre** e o botão **Backup** valem para o site inteiro. A busca no topo procura em
 todos os roadmaps, com o atual primeiro, inclusive digitando sem acento.
 
 - **Aula:** abra um tópico pelo mapa. Exercício resolvido fica salvo, e o rascunho do código também, mas o
@@ -101,7 +96,7 @@ todos os roadmaps, com o atual primeiro, inclusive digitando sem acento.
 - **Cursos e certificações:** na tela de carreira, com filtro por custo, idioma e nível. Cada item diz o
   que ensina, para quem serve e qual é a ressalva. Não há preço: confira na página oficial. O roadmap de
   Hardware ainda não tem cursos.
-- **Exportar e importar:** o botão **Dados** (topo da tela) e a tela **Sobre** permitem:
+- **Exportar e importar:** o botão **Backup** (topo da tela) e a tela **Sobre** permitem:
   - **Baixar JSON**;
   - **Copiar JSON**, para quando o download é bloqueado, como dentro de um iframe;
   - **Importar** escolhendo um arquivo ou colando o texto. Importar substitui o progresso inteiro. Antes
@@ -124,7 +119,7 @@ Hardware:
   1. Na versão antiga, clique em **Exportar JSON**.
   2. Se o download for bloqueado, a tela **Sobre → Trazer o progresso do HTML antigo** mostra um comando
      de console, só de leitura, para copiar os dados da página antiga.
-  3. Na versão nova, importe o arquivo ou cole o JSON em **Dados**.
+  3. Na versão nova, importe o arquivo ou cole o JSON em **Backup**.
   4. Confira a prévia e confirme.
 - **Continuou usando a v1 depois de migrar:** se a v1 estiver no mesmo navegador e endereço, use
   **Sobre → Trazer progresso da versão anterior**. A ação também mostra uma prévia e faz backup antes.
@@ -142,8 +137,9 @@ Hardware:
   - **Playwright** (Chromium) para os testes e2e do export.
 - O pós-build `scripts/relativize-export.mjs` torna todos os caminhos de `out/` relativos, para o site
   funcionar num subcaminho desconhecido ([ADR 0001](docs/adr/0001-export-estatico-relativo.md)).
-- O roteiro dos seis roadmaps vai num arquivo só, e em rede lenta a primeira abertura demora: tempos medidos no
-  [ADR 0010](docs/adr/0010-multiplas-areas.md). Aulas e motores são baixados sob demanda
+- A primeira carga traz só um índice leve. O conteúdo de cada roadmap é baixado quando a pessoa o abre, e o
+  texto da busca, quando ela digita: tamanhos e tempos medidos no
+  [ADR 0013](docs/adr/0013-conteudo-por-area-sob-demanda.md). Aulas e motores também são baixados sob demanda
   ([ADR 0011](docs/adr/0011-aulas-sob-demanda-e-pratica.md)).
 
 As versões exatas estão em `package.json`.
@@ -166,17 +162,19 @@ npm run dev        # http://localhost:3210  (a porta 3000 não é usada de prop�
 | `npm run typecheck`                                | `tsc --noEmit`                                                                                                                                                                 |
 | `npm test` / `npm run test:watch`                  | Vitest                                                                                                                                                                         |
 | `npm run verify:export`                            | confere que todo asset de `out/` resolve sob um subcaminho (rode depois do build)                                                                                              |
+| `npm run verify:size`                              | mede em `out/` a primeira carga e o peso de cada roadmap; reprova acima do teto ou com texto de roadmap na primeira carga                                                      |
 | `npm run verify:web -- <aulas>`                    | roda no Chromium os exercícios de HTML, CSS e JavaScript, com as provas de cada um                                                                                             |
 | `npm run verify:lessons -- <aulas>`                | abre `out/` no Chromium e resolve os exercícios de código, web e terminal como uma pessoa faria                                                                                |
 | `npm run lessons:index`                            | gera os índices das aulas                                                                                                                                                      |
 | `npm run test:e2e`                                 | Playwright contra `out/` servido em `/x/y/` na porta 3211, incluindo o cenário de iframe sandbox                                                                               |
+| `npm run readme:contagens`                         | refaz a tabela de contagens deste README a partir do conteúdo                                                                                                                  |
 | `npm run ids:freeze`                               | grava os ids novos na lista que protege o progresso salvo                                                                                                                      |
 | `npm run links:check`                              | manual, usa a rede: testa se os links do conteúdo respondem (alguns sites oficiais bloqueiam robôs com 403). Só uma parte: `node scripts/check-links.mjs src/content/areas/ia` |
 | `npm run package:claude` / `npm run verify:claude` | gera e confere `dist-claude/`, o pacote de `out/` sem caminhos iniciados por `_` (RUNBOOK §3.4)                                                                                |
-| `npm run check`                                    | cadeia completa: variáveis de ambiente, lint, typecheck, testes, verify:web, build, verify:lessons, verify:export, package:claude, verify:claude e e2e                         |
+| `npm run check`                                    | cadeia completa: variáveis de ambiente, lint, typecheck, testes, verify:web, build, verify:size, verify:lessons, verify:export, package:claude, verify:claude e e2e            |
 
-`npm run check` precisa passar antes de qualquer entrega. Ele se recusa a rodar com `AREA`, `AREA_PARTIAL` ou
-`CONTENT_PARTIAL` no ambiente, porque essas variáveis afrouxam os testes de conteúdo. O `preview` e o `test:e2e` usam a mesma porta
+`npm run check` precisa passar antes de qualquer entrega. Ele se recusa a rodar com `AREA`, `TOPIC` e as outras
+variáveis da escrita no ambiente, porque elas afrouxam os testes de conteúdo. O `preview` e o `test:e2e` usam a mesma porta
 (3211); não rode os dois ao mesmo tempo. Na primeira vez, o e2e pode exigir
 `npx playwright install chromium`.
 
@@ -226,7 +224,7 @@ A navegação usa uma rota só (`/`), com telas escolhidas por `#hash` simples: 
 ## Contribuir com conteúdo
 
 O conteúdo é código TypeScript tipado. Hardware fica direto em `src/content/`; os outros roadmaps, em
-`src/content/areas/<área>/` (`backend`, `frontend`, `ia`, `ciber`, `linux`):
+`src/content/areas/<área>/`:
 
 | O quê                                                                                 | Hardware (`src/content/`)                 | Outros (`src/content/areas/<área>/`) |
 | ------------------------------------------------------------------------------------- | ----------------------------------------- | ------------------------------------ |
@@ -243,8 +241,9 @@ O conteúdo é código TypeScript tipado. Hardware fica direto em `src/content/`
 | Testes de integridade e regras editoriais                                             | `content.test.ts`                         | `../areas.test.ts`                   |
 
 Na IA, parte do conteúdo fica em arquivos `*-ampliacao.ts` e em `projects-modelos.ts`. Formato, tamanhos e
-regras de texto: [guia de conteúdo](docs/pipeline/09-guia-conteudo-areas.md). Para criar um roadmap novo, siga a
-lista do [ADR 0010](docs/adr/0010-multiplas-areas.md).
+regras de texto: [guia de conteúdo](docs/pipeline/09-guia-conteudo-areas.md). Para criar um roadmap novo, siga o
+[guia de área nova](docs/pipeline/20-guia-area-nova.md): as 20 vagas já existem no código
+([ADR 0014](docs/adr/0014-area-em-vaga-reservada.md)).
 
 Para escrever uma aula: [guia de aulas](docs/pipeline/15-guia-aulas.md), que traz o portão, e os manuais dos
 motores em [`docs/motores/`](docs/motores/).
@@ -268,7 +267,7 @@ Regras:
   Código inline vai entre crases.
 - **Ids estáveis ([ADR 0004](docs/adr/0004-ids-estaveis-e-estado-v2.md)):** o progresso é guardado por
   id, não por posição.
-  - Id novo começa com o prefixo da área: `be-`, `fe-`, `ia-`, `cs-` ou `lx-`. Hardware não tem prefixo.
+  - Id novo começa com o prefixo da área (`be-`, `lx-`…; todos em `src/domain/areas.ts`). Hardware não tem prefixo.
   - **Nunca renomeie nem reutilize** o id de um tópico, subtópico, projeto, entregável, pergunta, termo,
     item de checklist ou exercício publicado.
   - Subtópico novo recebe `<id-do-tópico>--<slug>` e mantém esse id mesmo se for movido para outro
@@ -277,7 +276,7 @@ Regras:
   - Um id removido não apaga o progresso de ninguém: o estado salvo guarda o id desconhecido à parte
     (`orphaned`) e o devolve ao lugar se ele voltar a existir. Mesmo assim, evite remover.
   - Ao criar tópico, projeto, pergunta, item de checklist ou exercício, rode `npm run ids:freeze`. A lista em
-    `src/content/saved-ids.json` só cresce, e um teste falha se um id gravado sumir.
+    `src/content/areas/<área>/saved-ids.json` só cresce, e um teste falha se um id gravado sumir.
 - **Mapa legado:** os 23 tópicos, 120 subtópicos e 7 itens de checklist da v1 estão em
   `docs/pipeline/migracao/legacy-map.json`, espelhado em `src/infrastructure/migration/legacyMap.ts` e
   no campo `legacyRef` dos subtópicos herdados.
@@ -297,7 +296,8 @@ Regras:
 - [`docs/RUNBOOK.md`](docs/RUNBOOK.md): operação, publicação e problemas conhecidos.
 - [`docs/adr/`](docs/adr/): decisões de arquitetura (export relativo, TypeScript e Biome, Tailwind, ids
   estáveis, validação da importação, rota única, política de conteúdo, migração v1→v2, recuperação do
-  armazenamento, múltiplos roadmaps e aulas sob demanda).
+  armazenamento, múltiplos roadmaps, aulas sob demanda, trilha interativa, conteúdo por área e vagas
+  reservadas).
 - [`docs/motores/`](docs/motores/): o que cada motor de exercício aceita e simula.
 - [`docs/pipeline/`](docs/pipeline/): relatórios do pipeline de engenharia que construiu esta versão
   (consulta, arquitetura, migração, execução, auditoria e fechamento), a ampliação para cinco roadmaps

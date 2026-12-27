@@ -229,6 +229,20 @@ describe("áreas (ADR 0010): progresso antigo intacto e planos por área", () =>
   });
 });
 
+it("plano de área que ainda não está no site espera em `orphaned` e volta quando ela entra", () => {
+  const plan = { hoursPerWeek: 6, scope: "tudo", startDate: "2026-01-05", trackFocus: null };
+  const raw = { ...createDefaultState(NOW), areaPlans: { linux: plan, devops: plan } };
+  const withoutLinux = { ...CONTENT, areas: CONTENT.areas.filter((a) => a.area.id !== "linux") };
+  const before = importState(JSON.stringify(raw), withoutLinux, NOW);
+  if (!before.ok) throw new Error("recusou");
+  expect(before.state.areaPlans ?? {}).toEqual({});
+  expect(before.state.orphaned.topics).toEqual({ "plano:linux": plan, "plano:devops": plan });
+  const after = importState(JSON.stringify(before.state), CONTENT, NOW);
+  if (!after.ok) throw new Error("recusou");
+  expect(after.state.areaPlans).toEqual({ linux: plan });
+  expect(after.state.orphaned.topics).toEqual({ "plano:devops": plan });
+});
+
 describe("ida e volta por uma versão sem as áreas novas (aba antiga ou rollback)", () => {
   const setup = async () => {
     const site = CONTENT;
@@ -238,7 +252,11 @@ describe("ida e volta por uma versão sem as áreas novas (aba antiga ou rollbac
     // Site 2.0.0: só conhece Hardware e ignora campos que não existiam.
     const old = (value: AppStateV2): AppStateV2 => {
       const { areaPlans: _ignored, ...known } = value;
-      const v = validateState(JSON.parse(JSON.stringify(known)), hardware, NOW);
+      const v = validateState(
+        JSON.parse(JSON.stringify(known)),
+        { ...hardware, areas: [hardware] },
+        NOW,
+      );
       if (!v.ok) throw new Error("2.0.0 recusou");
       return v.state;
     };
