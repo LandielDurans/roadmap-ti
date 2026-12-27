@@ -1,6 +1,6 @@
 # ADR 0010 — Múltiplos roadmaps (áreas) no mesmo site
 
-- Status: aceito (rascunho até a validação humana) · Data: 2026-12-25 · Substituído em parte pelo [ADR 0011](0011-aulas-sob-demanda-e-pratica.md): aulas e motores saem do pacote único
+- Status: aceito (rascunho até a validação humana) · Data: 2026-12-25 · Substituído em parte pelo [ADR 0011](0011-aulas-sob-demanda-e-pratica.md): aulas e motores saem do pacote único · e pelos ADRs [0013](0013-conteudo-por-area-sob-demanda.md) (o conteúdo também sai) e [0014](0014-area-em-vaga-reservada.md) (como entra uma área nova)
 
 ## Contexto
 O site nasceu com um roadmap só (Hardware, Embarcados & Edge AI). Entram mais quatro, completos: Back-end Java & IA, Front-end com IA, IA na prática (Claude, RAG, GraphRAG, agentes e modelos do zero) e Cibersegurança. Quem já estuda não pode perder progresso, e cada roadmap precisa ter identidade própria.
@@ -15,19 +15,11 @@ O site nasceu com um roadmap só (Hardware, Embarcados & Edge AI). Entram mais q
 - **Cursos** (`courses`) são recomendação, não progresso: nada é salvo. O site de quem oferece entra em `COURSE_DOMAINS`, que vale só para cursos; a política de links dos tópicos (ADR 0007) não afrouxa.
 - **Rotas:** `#inicio` é a escolha de roadmap, `#<área>` a página inicial da área e `#<área>-<tela>` as demais. Os links antigos (`#roadmap`, `#plano` etc.) continuam valendo e abrem a área Hardware. `#topico-<id>`, `#projeto-<id>`, `#termo-<id>` e `#pergunta-<id>` não mudam: a área sai do id.
 - **Identidade:** textos e abas em `areas/<área>/area.ts`; cores por variáveis CSS em `[data-area="<área>"]`, com contraste testado por área.
-- **IA em três camadas:** Usar (fases 0 a 3), Construir (4 a 10) e Modelos por dentro (11 a 13). É só agrupamento visual (`PHASE_LAYERS` em `src/components/area/identity.ts`), sem campo novo no conteúdo. As fases 11 a 13 são todas `avancado` e ficam fora do escopo essencial do plano.
-- **Pacote único:** o conteúdo continua num só bundle, sem carregamento sob demanda, porque chunks dinâmicos quebram no subcaminho e no iframe (ADR 0001 e 0006).
+- **IA em três camadas:** Usar (fases 0 a 3), Construir (4 a 10) e Modelos por dentro (11 a 13). É só agrupamento visual (`layers` em `src/components/areas/ia/index.ts`), sem campo novo no conteúdo. As fases 11 a 13 são todas `avancado` e ficam fora do escopo essencial do plano.
+- **Pacote único** (substituído pelo ADR 0013): o conteúdo ficou num só bundle, sem carregamento sob demanda, porque se acreditava que chunks dinâmicos quebravam no subcaminho e no iframe (ADR 0001 e 0006). Testado depois, funcionam nos dois.
 
 ## Consequências
-- Para acrescentar uma área:
-  1. `src/domain/ids.ts`: `AreaId`, `AREA_IDS`, `AREA_PREFIX`, `NewAreaPrefix`; e `QuestionCategory` em `src/domain/content.ts`.
-  2. `src/content/areas/<área>/` completa, registrada em `src/content/index.ts` e `src/content/linkPolicy.ts`.
-  3. `SPECS` e `TOTALS` em `src/content/areas/areas.test.ts`.
-  4. `src/components/area/identity.ts`, `src/components/area/AreaArt.tsx`, a ilustração e os ícones em `src/components/ui/icons.tsx`.
-  5. Tema `[data-area="<área>"]` em `src/app/globals.css`, com contraste conferido por `a11y-tokens.test.ts`.
-  6. Textos que citam os roadmaps pelo nome: `APP_SUBTITLE` em `src/content/meta.ts` e as descrições em `src/app/layout.tsx`.
-
-  O TypeScript acusa o que faltar no item 3 e nos mapas do item 4. O item 6 nenhum teste confere.
+- Para acrescentar uma área, siga o [ADR 0014](0014-area-em-vaga-reservada.md). A lista que havia aqui não vale mais.
 - **Primeira carga lenta em rede ruim: custo conhecido do pacote único.** O conteúdo dos cinco roadmaps vai num só arquivo JavaScript, de 1,27 MB comprimido. Medição de 2026-12-25, em simulação no Chromium (exportação comprimida, mediana de 3 rodadas, CPU 4 vezes mais lenta nos perfis de celular):
 
   | Perfil | Texto na tela | Pronto |
@@ -36,5 +28,5 @@ O site nasceu com um roadmap só (Hardware, Embarcados & Edge AI). Entram mais q
   | Celular, 4G bom | 0,7 s | 3,6 s |
   | Celular, 4G lento | 1,9 s | 10,2 s |
 
-  Melhoria sugerida, ainda não decidida: dividir o conteúdo por roadmap e baixar só o que a pessoa abrir, de um jeito que continue funcionando em subcaminho, em iframe e na página única do Claude (`dist-claude/`). Um arquivo JSON por área é um caminho. Exige rever os ADRs 0001 e 0006 e o que hoje lê o `CONTENT` inteiro: busca, validação e importação.
+  Resolvido no [ADR 0013](0013-conteudo-por-area-sob-demanda.md): cada área só é baixada quando alguém a abre.
 - Voltar para a versão 2.0.0 preserva o progresso de Hardware. O progresso das áreas novas vai para `orphaned` naquela versão e volta sozinho quando a versão nova abrir de novo. Duas perdas ficam: `areaPlans` (ritmo e opções do plano) é descartado no primeiro salvamento da 2.0.0, e a 2.0.0 não abre um estado acima de 1 MB.

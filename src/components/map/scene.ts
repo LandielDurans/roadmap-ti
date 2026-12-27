@@ -1,4 +1,4 @@
-// O que uma área precisa desenhar para ter um mapa próprio. As cenas ficam em scenes/.
+// O que uma área precisa desenhar para ter um mapa próprio. A cena de cada uma fica em `src/components/areas/<id>/Scene.tsx`.
 import type { ReactNode } from "react";
 import type { TopicStatus } from "@/domain/state";
 import type { Geometry, Pt, SceneLayout } from "./geometry";

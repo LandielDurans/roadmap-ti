@@ -1,121 +1,53 @@
-// Gerado por `npm run lessons:index`. Não edite.
-import type { Lesson } from "@/domain/lesson";
+// Registro fixo das 20 áreas: a branch de uma área só mexe em `lessons/<id>/`, onde o índice é gerado
+// por `npm run lessons:index`.
+import type { LessonLoaders } from "@/domain/lesson";
+import * as analise from "./analise/loaders";
+import * as backend from "./backend/loaders";
+import * as banco from "./banco/loaders";
+import * as ciber from "./ciber/loaders";
+import * as ciencia from "./ciencia/loaders";
+import * as design from "./design/loaders";
+import * as devops from "./devops/loaders";
+import * as engdados from "./engdados/loaders";
+import * as engia from "./engia/loaders";
+import * as fde from "./fde/loaders";
+import * as frontend from "./frontend/loaders";
+import * as fullstack from "./fullstack/loaders";
+import * as hardware from "./hardware/loaders";
+import * as ia from "./ia/loaders";
+import * as infra from "./infra/loaders";
+import * as linux from "./linux/loaders";
+import * as pm from "./pm/loaders";
+import * as prompts from "./prompts/loaders";
+import * as redes from "./redes/loaders";
+import * as ux from "./ux/loaders";
 
-type Loader = () => Promise<{ LESSONS: readonly Lesson[] }>;
+const AREAS = [
+  hardware,
+  backend,
+  frontend,
+  ia,
+  ciber,
+  linux,
+  engia,
+  fullstack,
+  devops,
+  analise,
+  engdados,
+  ciencia,
+  redes,
+  infra,
+  design,
+  banco,
+  ux,
+  pm,
+  fde,
+  prompts,
+];
+
 /** Aulas de cada fase, baixadas juntas. */
-export const LESSON_LOADERS: Readonly<Record<string, Loader>> = {
-  "be-fase-0": () => import("./backend/be-fase-0"),
-  "be-fase-1": () => import("./backend/be-fase-1"),
-  "be-fase-3": () => import("./backend/be-fase-3"),
-  "cs-fase-0": () => import("./ciber/cs-fase-0"),
-  "cs-fase-1": () => import("./ciber/cs-fase-1"),
-  "cs-fase-2": () => import("./ciber/cs-fase-2"),
-  "fe-fase-0": () => import("./frontend/fe-fase-0"),
-  "fe-fase-1": () => import("./frontend/fe-fase-1"),
-  "fase-0": () => import("./hardware/fase-0"),
-  "fase-2": () => import("./hardware/fase-2"),
-  "fase-3": () => import("./hardware/fase-3"),
-  "fase-4": () => import("./hardware/fase-4"),
-  "ia-fase-0": () => import("./ia/ia-fase-0"),
-  "ia-fase-1": () => import("./ia/ia-fase-1"),
-  "ia-fase-5": () => import("./ia/ia-fase-5"),
-  "lx-fase-0": () => import("./linux/lx-fase-0"),
-  "lx-fase-1": () => import("./linux/lx-fase-1"),
-  "lx-fase-2": () => import("./linux/lx-fase-2"),
-};
+export const LESSON_LOADERS: LessonLoaders = Object.fromEntries(
+  AREAS.flatMap((a) => Object.entries(a.LOADERS)),
+);
 /** Tópicos que já têm aula. */
-export const LESSON_TOPICS: ReadonlySet<string> = new Set([
-  "be-como-estudar-back-end",
-  "be-logica-e-pensamento-computacional",
-  "be-redes-e-http",
-  "be-terminal-e-linux",
-  "be-ambiente-java-e-jvm",
-  "be-colecoes-e-generics",
-  "be-excecoes-e-erros",
-  "be-java-moderno",
-  "be-java-sintaxe-e-tipos",
-  "be-lambdas-e-streams",
-  "be-orientacao-a-objetos",
-  "be-sql-e-modelagem",
-  "cs-como-estudar-seguranca",
-  "cs-etica-lei-e-autorizacao",
-  "cs-laboratorio-isolado",
-  "cs-panorama-da-ciberseguranca",
-  "cs-c-memoria-e-arquitetura",
-  "cs-como-a-web-funciona",
-  "cs-linux-para-seguranca",
-  "cs-python-e-bash",
-  "cs-redes-tcp-ip",
-  "cs-windows-para-seguranca",
-  "cs-criptografia-aplicada",
-  "cs-firewall-segmentacao-e-vpn",
-  "cs-hardening",
-  "cs-identidade-e-acesso",
-  "cs-modelagem-de-ameacas",
-  "cs-vulnerabilidades-cve-e-cvss",
-  "fe-como-o-navegador-monta-a-tela",
-  "fe-como-usar-este-roadmap",
-  "fe-pensamento-critico",
-  "fe-processo-criativo",
-  "fe-repertorio-e-referencias",
-  "fe-css-fundamentos",
-  "fe-css-moderno",
-  "fe-formularios",
-  "fe-html-semantico",
-  "fe-layout-flex-e-grid",
-  "fe-responsivo-e-container-queries",
-  "como-estudar-engenharia",
-  "estatistica-e-probabilidade-aplicadas",
-  "fisica-da-eletricidade",
-  "kit-de-bancada-e-simuladores",
-  "matematica-para-engenharia",
-  "seguranca-de-bancada",
-  "amplificadores-operacionais-e-condicionamento",
-  "analise-de-circuitos",
-  "eletronica-essencial-para-firmware",
-  "fontes-de-alimentacao-e-potencia",
-  "instrumentacao-e-diagnostico",
-  "logica-digital",
-  "soldagem-e-montagem",
-  "arm-cortex-m-em-profundidade",
-  "arquitetura-de-computadores-e-mcus",
-  "c-para-embarcados",
-  "cpp-embarcado-e-rust",
-  "risc-v-e-outras-arquiteturas",
-  "toolchain-build-e-linker",
-  "protocolos-de-comunicacao-embarcada",
-  "ia-como-llms-funcionam",
-  "ia-como-usar-este-roadmap",
-  "ia-limites-e-verificacao",
-  "ia-mapa-de-ferramentas",
-  "ia-panorama-da-ia",
-  "ia-privacidade-etica-e-lgpd",
-  "ia-anatomia-de-um-prompt",
-  "ia-engenharia-de-contexto",
-  "ia-exemplos-papeis-e-formato",
-  "ia-iteracao-e-teste-de-prompts",
-  "ia-pensamento-criativo-com-ia",
-  "ia-pensamento-critico-com-ia",
-  "ia-raciocinio-e-decomposicao",
-  "ia-bancos-vetoriais",
-  "ia-busca-lexical-e-hibrida",
-  "ia-embeddings",
-  "ia-ingestao-de-documentos",
-  "lx-ajuda-e-metodo",
-  "lx-instalacao-e-laboratorio",
-  "lx-o-que-e-linux",
-  "lx-terminal-e-shell",
-  "lx-arquivos-e-links",
-  "lx-arvore-de-diretorios",
-  "lx-editor-de-texto",
-  "lx-permissoes-especiais-e-acl",
-  "lx-permissoes",
-  "lx-root-e-sudo",
-  "lx-usuarios-e-grupos",
-  "lx-ambiente-do-shell",
-  "lx-busca-e-regex",
-  "lx-fluxos-pipes-e-filtros",
-  "lx-scripts-robustos",
-  "lx-sed-awk-e-jq",
-  "lx-shell-script",
-]);
+export const LESSON_TOPICS: ReadonlySet<string> = new Set(AREAS.flatMap((a) => a.TOPICS));

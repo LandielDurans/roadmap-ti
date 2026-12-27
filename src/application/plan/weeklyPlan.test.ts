@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { CONTENT } from "@/content";
+import { AREAS, CONTENT } from "@/content";
 import type { ContentBundle, Topic } from "@/domain/content";
-import { AREA_IDS, type AreaId, type TopicId, type TrackId } from "@/domain/ids";
+import type { AreaId, TopicId, TrackId } from "@/domain/ids";
 import { createDefaultState } from "@/domain/state";
 import { buildWeeklyPlan, planToText, type WeeklyPlan } from "./weeklyPlan";
 
@@ -122,8 +122,9 @@ const startOrder = (plan: WeeklyPlan) => [
   ...new Set(plan.weeks.flatMap((w) => w.study.map((s) => s.topicId))),
 ];
 
+const PUBLISHED = AREAS.map((a) => a.area.id);
 describe("plano com o conteúdo real", () => {
-  it.each(AREA_IDS)("%s: sem foco, as fases são estudadas na ordem", (areaId) => {
+  it.each(PUBLISHED)("%s: sem foco, as fases são estudadas na ordem", (areaId) => {
     const c = areaContent(areaId);
     const phaseIndex = new Map(c.phases.map((p, i) => [p.id, i]));
     const phaseOf = new Map(c.topics.map((t) => [t.id, phaseIndex.get(t.phase) ?? -1]));
@@ -132,7 +133,7 @@ describe("plano com o conteúdo real", () => {
     expect(phases).toEqual([...phases].sort((a, b) => a - b));
   });
 
-  it.each(AREA_IDS)("%s: o foco adianta a trilha escolhida", (areaId) => {
+  it.each(PUBLISHED)("%s: o foco adianta a trilha escolhida", (areaId) => {
     const c = areaContent(areaId);
     const trackOf = new Map(c.topics.map((t) => [t.id, t.track]));
     const plain = startOrder(buildWeeklyPlan(c, state, opts));
@@ -148,7 +149,7 @@ describe("plano com o conteúdo real", () => {
     expect(position(focused, last)).toBeLessThan(position(plain, last));
   });
 
-  it.each(AREA_IDS)("%s: com foco, só vem antes da trilha o que ela exige", (areaId) => {
+  it.each(PUBLISHED)("%s: com foco, só vem antes da trilha o que ela exige", (areaId) => {
     const c = areaContent(areaId);
     const byId = new Map(c.topics.map((t) => [t.id, t]));
     for (const { id: track } of c.tracks) {
@@ -169,7 +170,7 @@ describe("plano com o conteúdo real", () => {
     }
   });
 
-  it.each(AREA_IDS)(
+  it.each(PUBLISHED)(
     "%s, 5/10/20 h: menos horas → mais semanas; pré-requisitos sempre antes",
     (areaId) => {
       const area = areaContent(areaId);

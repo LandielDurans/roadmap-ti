@@ -55,6 +55,9 @@ export function collectRefs(text, fileRel) {
   for (const m of text.matchAll(/["'`]motores\/([A-Za-z0-9._\-/]+)["'`]/g)) {
     refs.add(`motores/${m[1]}`);
   }
+  // Texto da busca, pedido por <script>: os nomes vêm no índice, dentro do payload do index.html
+  // (por isso a barra invertida antes da aspa final).
+  for (const m of text.matchAll(/["'`](busca\/[a-z]+\.[0-9a-f]+\.js)\\?["'`]/g)) refs.add(m[1]);
   // CSS url(...) relativa ao arquivo
   if (fileRel.endsWith(".css")) {
     for (const m of text.matchAll(/url\(\s*["']?([^"')]+?)["']?\s*\)/g)) {

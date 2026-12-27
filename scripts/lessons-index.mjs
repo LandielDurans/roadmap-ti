@@ -2,8 +2,9 @@
 // `npm run lessons:index`: refaz os índices das aulas a partir das pastas.
 //   src/content/lessons/<área>/<fase>/<tópico>.ts   → escrito à mão, exporta `lesson`
 //   src/content/lessons/<área>/<fase>/index.ts      → gerado: aulas da fase
-//   src/content/lessons/loaders.ts                  → gerado: um import() por fase
-// Com `--check` só confere, sem gravar (usado por lessons.test.ts).
+//   src/content/lessons/<área>/loaders.ts           → gerado: um import() por fase
+// O registro das 20 áreas (src/content/lessons/loaders.ts) é fixo e não passa por aqui.
+// Com `--check` só confere, sem gravar (usado por lessons/index.test.ts).
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -22,8 +23,8 @@ const dirs = (p) =>
 /** Caminho relativo a ROOT → conteúdo esperado. */
 export function expectedFiles(root = ROOT) {
   const out = new Map();
-  const phases = [];
-  for (const area of dirs(root))
+  for (const area of dirs(root)) {
+    const phases = [];
     for (const phase of dirs(path.join(root, area))) {
       const topics = fs
         .readdirSync(path.join(root, area, phase))
@@ -31,7 +32,7 @@ export function expectedFiles(root = ROOT) {
         .map((f) => f.slice(0, -3))
         .sort();
       if (topics.length === 0) continue;
-      phases.push([phase, `./${area}/${phase}`]);
+      phases.push({ phase, topics });
       out.set(
         `${area}/${phase}/index.ts`,
         `${HEAD}import type { Lesson } from "@/domain/lesson";\n${topics
@@ -41,22 +42,13 @@ export function expectedFiles(root = ROOT) {
           .join(", ")}];\n`,
       );
     }
-  const topicIds = phases.flatMap(([phase, dir]) =>
-    fs
-      .readdirSync(path.join(root, dir))
-      .filter(isLesson)
-      .map((f) => [f.slice(0, -3), phase]),
-  );
-  out.set(
-    "loaders.ts",
-    `${HEAD}import type { Lesson } from "@/domain/lesson";\n\ntype Loader = () => Promise<{ LESSONS: readonly Lesson[] }>;\n/** Aulas de cada fase, baixadas juntas. */\nexport const LESSON_LOADERS: Readonly<Record<string, Loader>> = {\n${phases
-      .map(([phase, dir]) => `  "${phase}": () => import("${dir}"),\n`)
-      .join(
-        "",
-      )}};\n/** Tópicos que já têm aula. */\nexport const LESSON_TOPICS: ReadonlySet<string> = new Set([\n${topicIds
-      .map(([t]) => `  "${t}",\n`)
-      .join("")}]);\n`,
-  );
+    const loaders = phases.map(({ phase }) => `  "${phase}": () => import("./${phase}"),\n`);
+    const ids = phases.flatMap(({ topics }) => topics.map((t) => `  "${t}",\n`));
+    out.set(
+      `${area}/loaders.ts`,
+      `${HEAD}import type { LessonLoaders } from "@/domain/lesson";\n\n/** Aulas de cada fase, baixadas juntas. */\nexport const LOADERS: LessonLoaders = {\n${loaders.join("")}};\n/** Tópicos que já têm aula. */\nexport const TOPICS: readonly string[] = [\n${ids.join("")}];\n`,
+    );
+  }
   return out;
 }
 

@@ -1,0 +1,122 @@
+/* Cibersegurança: níveis de acesso e cantos marcados. */
+
+[data-scene="ciber"] .metal {
+  fill: var(--color-primary);
+}
+[data-scene="ciber"] .piece .line {
+  vector-effect: none;
+  stroke-width: inherit;
+}
+[data-scene="ciber"] .ring {
+  transform: rotate(var(--turn));
+}
+[data-scene="ciber"] .piece[data-lit] .ring {
+  transform: none;
+}
+[data-area="ciber"] .aula {
+  --ls-radius: 0;
+  --ls-clip: polygon(0 0, 100% 50%, 0 100%);
+  --scene-radius: 0;
+}
+[data-area="ciber"] :is(.scene-top:has(.lesson-art), .term) {
+  clip-path: polygon(
+    0 0,
+    calc(100% - 22px) 0,
+    100% 22px,
+    100% 100%,
+    22px 100%,
+    0 calc(100% - 22px)
+  );
+}
+[data-area="ciber"] .stop-dot {
+  border-radius: var(--radius-sm);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .lesson-art[data-scene="ciber"] .ring {
+    transition: transform 900ms var(--ease-out-soft);
+  }
+}
+.cs-ping {
+  position: absolute;
+  width: 14px;
+  height: 14px;
+  margin: -7px;
+  border: 3px solid #f7fee7;
+  background: #4d7c0f;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .cs-aim,
+  .cs-wave {
+    animation: c-breathe 1.8s ease-in-out infinite;
+  }
+  .cs-near {
+    animation: c-breathe 2.6s ease-in-out infinite;
+  }
+}
+@layer components {
+  :root[data-area="ciber"]
+    :is(.card, .hero, .view-head, .view-icon, .side-tab[aria-current="page"])::after,
+  :root[data-area="ciber"] .bottom-nav [aria-current="page"]::after,
+  .choice-card[data-area="ciber"]::after {
+    content: "";
+    position: absolute;
+    inset: -1px;
+    pointer-events: none;
+    background:
+      linear-gradient(var(--color-primary), var(--color-primary)) 0 0 / 14px 2px,
+      linear-gradient(var(--color-primary), var(--color-primary)) 0 0 / 2px 14px,
+      linear-gradient(var(--color-primary), var(--color-primary)) 100% 0 / 14px 2px,
+      linear-gradient(var(--color-primary), var(--color-primary)) 100% 0 / 2px 14px,
+      linear-gradient(var(--color-primary), var(--color-primary)) 0 100% / 14px 2px,
+      linear-gradient(var(--color-primary), var(--color-primary)) 0 100% / 2px 14px,
+      linear-gradient(var(--color-primary), var(--color-primary)) 100% 100% / 14px 2px,
+      linear-gradient(var(--color-primary), var(--color-primary)) 100% 100% / 2px 14px;
+    background-repeat: no-repeat;
+  }
+  :root[data-area="ciber"] .card::after {
+    opacity: 0.55;
+  }
+  :root[data-area="ciber"] .hero::after {
+    inset: 8px;
+  }
+  :root[data-area="ciber"] .side-tab[aria-current="page"] {
+    border-radius: 0;
+    background: linear-gradient(90deg, rgba(34, 197, 94, 0.22), rgba(34, 197, 94, 0.05));
+    color: var(--color-primary-text);
+  }
+  :root[data-area="ciber"] .side-tab[aria-current="page"]::after {
+    inset: 0;
+  }
+  :root[data-area="ciber"] .side-hint {
+    font-family: var(--font-mono);
+    letter-spacing: 0.02em;
+  }
+  :root[data-area="ciber"] .bottom-nav [aria-current="page"] {
+    border-radius: 0;
+    color: var(--color-primary-text);
+  }
+  :root[data-area="ciber"] .hero {
+    background:
+      linear-gradient(rgba(187, 247, 208, 0.045) 1px, transparent 1px) 0 0 / 40px 40px,
+      linear-gradient(90deg, rgba(187, 247, 208, 0.045) 1px, transparent 1px) 0 0 / 40px 40px,
+      var(--glow-mesh),
+      var(--color-bg-2);
+  }
+  :root[data-area="ciber"] .view-head {
+    padding: 18px;
+    background: var(--color-surface);
+  }
+  :root[data-area="ciber"] .view-icon {
+    position: relative;
+    border: 0;
+    border-radius: 0;
+  }
+  :root[data-area="ciber"] .view-eyebrow::before {
+    content: "";
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    margin-right: 8px;
+    background: var(--color-primary);
+  }
+}
