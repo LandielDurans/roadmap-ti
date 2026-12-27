@@ -1,4 +1,4 @@
-# Roadmap TI — Hardware, Back-end, Front-end, IA, Cibersegurança e Linux
+# Roadmap TI — tecnologia, do zero ao avançado
 
 Roadmaps de estudo interativos, em português do Brasil, do zero ao avançado. Foram feitos para um
 grupo de amigos estudar junto. Cada pessoa escolhe um ou mais roadmaps e acompanha o próprio progresso
@@ -13,6 +13,8 @@ no navegador, sem conta e sem servidor.
   - Usar: prompt, Claude, skills cirúrgicas e economia de tokens;
   - Construir: API, RAG, grafos, agentes, MCP e avaliação;
   - Modelos por dentro: treinar, comprimir e servir um modelo.
+- **Engenharia de IA:** o que fica em volta do modelo. Python e SQL, critério de qualidade, contrato, falha,
+  custo, avaliação, agentes, segurança e operação, com um modelo simulado e sem precisar de chave paga.
 - **Cibersegurança: do zero ao nível de Estado:** defesa, hacking ético, red team e defesa nacional,
   sempre com escopo e autorização.
 - **Linux:** do primeiro comando à administração de servidores, com terminal simulado dentro do site.
@@ -30,7 +32,7 @@ servida em qualquer subcaminho, inclusive dentro de um iframe com sandbox.
 ## O que tem dentro
 
 <!-- contagens:início (gerado por npm run readme:contagens) -->
-6 roadmaps publicados. Revisão do conteúdo: dezembro de 2026.
+7 roadmaps publicados. Revisão do conteúdo: dezembro de 2026.
 
 | Roadmap     | Fases | Trilhas | Tópicos | Subtópicos | Horas | Essenciais (h) | Projetos | Perguntas | Termos | Cursos | Aulas | Exercícios |
 | ----------- | ----: | ------: | ------: | ---------: | ----: | -------------: | -------: | --------: | -----: | -----: | ----: | ---------: |
@@ -40,7 +42,8 @@ servida em qualquer subcaminho, inclusive dentro de um iframe com sandbox.
 | IA & Claude |    14 |      12 |      87 |        719 | 1.166 |            714 |       11 |        56 |    146 |     35 |    11 |         84 |
 | Ciber       |    11 |      10 |      68 |        571 | 1.215 |            687 |       10 |        44 |    105 |     26 |    16 |        146 |
 | Linux       |    11 |      10 |      64 |        495 |   809 |            565 |        8 |        39 |    100 |     18 |    17 |        159 |
-| **Total**   |    67 |      59 |     410 |      3.483 | 6.555 |          4.407 |       57 |       281 |    739 |    114 |    81 |        733 |
+| Eng. de IA  |    14 |      11 |      82 |        697 | 1.000 |            774 |       10 |        55 |    140 |     20 |    10 |         85 |
+| **Total**   |    81 |      70 |     492 |      4.180 | 7.555 |          5.181 |       67 |       336 |    879 |    134 |    91 |        818 |
 <!-- contagens:fim -->
 
 Cada tópico traz:
