@@ -2,6 +2,7 @@
 import { act, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { OVERDUE_MS } from "@/components/ui/useOverdue";
 import { hasLesson, loadLesson } from "@/content/lessons";
 import { LESSONS } from "@/content/lessons/frontend/fe-fase-0";
 import type { Block, Diagram as DiagramData, Lesson } from "@/domain/lesson";
@@ -127,6 +128,28 @@ describe("tópico com aula", () => {
     await within(page).findByText(lesson.goal);
     expect(loadLesson).toHaveBeenCalledTimes(asked + 1);
     expect(within(page).getByRole("heading", { level: 1 })).toBe(title);
+  });
+
+  it("aula que demora e chega com o foco em Recarregar: o foco passa ao título", async () => {
+    let arrive: () => void = () => {};
+    const slow = new Promise<void>((resolve) => {
+      arrive = resolve;
+    });
+    vi.mocked(loadLesson).mockImplementation(async (...asked) => {
+      await slow;
+      return real(...asked);
+    });
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    try {
+      const { page } = await open();
+      await act(() => vi.advanceTimersByTimeAsync(OVERDUE_MS + 500));
+      within(page).getByRole("button", { name: "Recarregar a página" }).focus();
+      await act(async () => arrive());
+      await within(page).findByText(lesson.goal);
+      expect(within(page).getByRole("heading", { level: 1 })).toHaveFocus();
+    } finally {
+      vi.useRealTimers();
+    }
   });
 });
 

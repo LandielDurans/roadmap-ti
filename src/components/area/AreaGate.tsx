@@ -4,6 +4,7 @@
 import { type ReactNode, type RefObject, useLayoutEffect, useRef } from "react";
 import { AreaProvider, useProgress } from "@/application/progress/ProgressProvider";
 import { Icon } from "@/components/ui/icons";
+import { LoadAlert } from "@/components/ui/LoadAlert";
 import { RichText } from "@/components/ui/RichText";
 import { Skeleton } from "@/components/views/shared";
 import type { AreaId } from "@/domain/ids";
@@ -44,13 +45,7 @@ export function AreaGate({
         <div className="grid gap-6">
           <WaitingTitle title={title} hadFocus={titleHadFocus} />
           {load.status === "erro" ? (
-            <Failed
-              retry={() => {
-                // O botão some ao repetir: sem isto, o teclado volta ao começo da página.
-                root.current?.querySelector<HTMLElement>("[data-view-title]")?.focus();
-                load.retry();
-              }}
-            />
+            <Failed retry={load.retry} />
           ) : load.late ? (
             <Late />
           ) : (
@@ -91,7 +86,7 @@ function Loading() {
 /** Não há o que repetir: o navegador guarda o pedido parado. Só recarregar a página o refaz. */
 function Late() {
   return (
-    <div role="alert" className="load-error">
+    <LoadAlert>
       <p>
         Este roadmap está demorando mais que o normal. Se a conexão estiver lenta, pode esperar: ele
         abre sozinho quando chegar. Se não, recarregue a página.
@@ -101,7 +96,7 @@ function Late() {
         <Icon name="reset" size={18} />
         Recarregar a página
       </button>
-    </div>
+    </LoadAlert>
   );
 }
 
@@ -116,7 +111,7 @@ export function SaveFirst() {
 
 function Failed({ retry }: { retry: () => void }) {
   return (
-    <div role="alert" className="load-error">
+    <LoadAlert>
       <p>
         O conteúdo deste roadmap não chegou. Confira a conexão e tente de novo. Se a página estava
         aberta há muito tempo, recarregue: o site pode ter sido atualizado.
@@ -131,6 +126,6 @@ function Failed({ retry }: { retry: () => void }) {
           Recarregar a página
         </button>
       </div>
-    </div>
+    </LoadAlert>
   );
 }

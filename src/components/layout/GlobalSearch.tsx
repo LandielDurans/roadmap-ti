@@ -129,7 +129,11 @@ export function GlobalSearch({
               aria-selected={i === active}
               className="search-option"
               onMouseDown={(e) => e.preventDefault()}
-              onMouseEnter={() => setPicked(keyOf(r))}
+              // Só quando o ponteiro anda: a rolagem das setas também põe outro item debaixo dele.
+              onMouseMove={(e) => {
+                if (e.nativeEvent.movementX !== 0 || e.nativeEvent.movementY !== 0)
+                  setPicked(keyOf(r));
+              }}
               onClick={() => go(r.href)}
             >
               <span className="min-w-0 truncate" title={r.title}>
