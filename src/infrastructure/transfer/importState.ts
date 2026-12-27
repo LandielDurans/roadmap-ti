@@ -1,5 +1,5 @@
 // Importação de progresso (02 §3.3, 03 §3.5): envelope v2, v2 bruto ou v1 (delegado a migrateV1).
-import type { ContentBundle } from "@/domain/content";
+import type { ProgressCatalog } from "@/domain/site-index";
 import type { AppStateV2 } from "@/domain/state";
 import { isV1State, migrateV1 } from "@/infrastructure/migration/migrateV1";
 import { type ImportIssue, type ImportIssueCode, makeIssue } from "./issues";
@@ -39,7 +39,7 @@ function fromV2(
   value: unknown,
   source: "v2-envelope" | "v2-bruto",
   prior: ImportIssue[],
-  content: ContentBundle,
+  content: ProgressCatalog,
   now: string,
 ): ImportResult {
   const v = validateState(value, content, now);
@@ -57,7 +57,7 @@ function fromV2(
 export function importValue(
   value: unknown,
   prior: ImportIssue[],
-  content: ContentBundle,
+  content: ProgressCatalog,
   now: string,
   sourceKey = "arquivo-v1",
 ): ImportResult {
@@ -88,7 +88,7 @@ export function importValue(
   return { ok: false, errors: [makeIssue("$", "formato_desconhecido", "erro")] };
 }
 
-export function importState(raw: string, content: ContentBundle, now: string): ImportResult {
+export function importState(raw: string, content: ProgressCatalog, now: string): ImportResult {
   const parsed = parseJsonSafe(raw);
   if (!parsed.ok) return { ok: false, errors: [parsed.issue] };
   return importValue(parsed.value, parsed.issues, content, now);

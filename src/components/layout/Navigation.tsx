@@ -1,11 +1,12 @@
 "use client";
 import { useState } from "react";
 import { useSite } from "@/application/progress/ProgressProvider";
-import { areaHref, type ViewId } from "@/application/routing/hashRoute";
-import { compactLabel, splitTabLabel } from "@/components/area/identity";
+import { areaHref, familyHref, type ViewId } from "@/application/routing/hashRoute";
+import { splitTabLabel } from "@/components/area/identity";
 import { Dialog } from "@/components/ui/Dialog";
 import { Icon } from "@/components/ui/icons";
 import { APP_NAME } from "@/content/meta";
+import { byFamily } from "@/domain/areas";
 import { AREA_VIEW_IDS } from "@/domain/content";
 import type { AreaId } from "@/domain/ids";
 import { AreaSwitch } from "./AreaSwitch";
@@ -36,25 +37,22 @@ function SideLink({
   label,
   short,
   active,
-  theme,
 }: {
   href: string;
   icon: string;
   label: string;
   short: string;
   active: boolean;
-  /** Área cujas cores o ícone usa (lista de roadmaps). */
-  theme?: AreaId;
 }) {
   return (
-    <li data-area={theme}>
+    <li>
       <a
         href={href}
         className="side-tab"
         aria-label={label}
         aria-current={active ? "page" : undefined}
       >
-        <span className={`side-icon ${theme ? "text-primary-text" : ""}`}>
+        <span className="side-icon">
           <Icon name={icon} size={20} />
         </span>
         <SideLabel label={label} short={short} />
@@ -63,7 +61,7 @@ function SideLink({
   );
 }
 
-/** Navegação lateral (≥ 1024px): as abas da área, com rótulo sempre visível. */
+/** Navegação lateral (≥ 1024px): as abas da área; fora de uma, as famílias de roadmaps. */
 export function Sidebar({ current, area, onData }: NavProps & { onData: () => void }) {
   const { areas } = useSite();
   const active = areas.find((a) => a.area.id === area)?.area;
@@ -84,7 +82,9 @@ export function Sidebar({ current, area, onData }: NavProps & { onData: () => vo
           <span className="side-hint">todos os roadmaps</span>
         </span>
       </a>
-      {active ? <AreaSwitch current={current} area={area} className="hidden xl:block" /> : null}
+      {active ? (
+        <AreaSwitch current={current} area={active.id} className="hidden xl:block" />
+      ) : null}
       <nav aria-label="Navegação principal" className="border-t border-line pt-2.5">
         {active ? (
           <ul className="side-list is-area">
@@ -101,15 +101,14 @@ export function Sidebar({ current, area, onData }: NavProps & { onData: () => vo
           </ul>
         ) : (
           <ul className="side-list">
-            {areas.map(({ area: a }) => (
+            {byFamily(areas).map((f) => (
               <SideLink
-                key={a.id}
-                href={areaHref(a.id)}
-                icon={a.icon}
-                label={a.short}
-                short={a.short}
+                key={f.id}
+                href={familyHref(f.id)}
+                icon={f.icon}
+                label={f.label}
+                short={f.short}
                 active={false}
-                theme={a.id}
               />
             ))}
           </ul>
@@ -127,13 +126,13 @@ export function Sidebar({ current, area, onData }: NavProps & { onData: () => vo
           <button
             type="button"
             className="side-tab"
-            aria-label="Dados: exportar e importar"
+            aria-label="Backup: exportar e importar"
             onClick={onData}
           >
             <span className="side-icon">
               <Icon name="data" size={20} />
             </span>
-            <SideLabel label="Dados (exportar e importar)" short="Dados" />
+            <SideLabel label="Backup (exportar e importar)" short="Backup" />
           </button>
         </li>
       </ul>
@@ -146,33 +145,43 @@ function BottomLink({
   icon,
   label,
   active,
-  area,
 }: {
   href: string;
   icon: string;
   label: string;
   active: boolean;
-  /** Na escolha de roadmap: nome completo e cores da área. */
-  area?: { id: AreaId; short: string };
 }) {
   return (
-    <a
-      href={href}
-      data-area={area?.id}
-      aria-label={area?.short}
-      aria-current={active ? "page" : undefined}
-    >
-      <Icon name={icon} size={22} className={area ? "text-primary-text" : undefined} />
+    <a href={href} aria-current={active ? "page" : undefined}>
+      <Icon name={icon} size={22} />
       <span>{label}</span>
     </a>
   );
 }
 
+function BottomButton({
+  icon,
+  label,
+  ...button
+}: { icon: string; label: string } & React.ComponentProps<"button">) {
+  return (
+    <button type="button" {...button}>
+      <Icon name={icon} size={22} />
+      <span>{label}</span>
+    </button>
+  );
+}
+
 /**
- * Navegação inferior (< 1024px): 4 telas da área e "Mais". Fora de uma área, os roadmaps ocupam
- * as colunas todas: ali "Mais" só levaria a Sobre, que tem link na própria tela de escolha.
+ * Navegação inferior (< 1024px): 4 telas da área e "Mais". Fora de uma área, quatro itens do site, que
+ * não mudam com o número de roadmaps.
  */
-export function BottomNav({ current, area }: NavProps) {
+export function BottomNav({
+  current,
+  area,
+  onSearch,
+  onData,
+}: NavProps & { onSearch: () => void; onData: () => void }) {
   const { areas } = useSite();
   const [more, setMore] = useState(false);
   const active = areas.find((a) => a.area.id === area)?.area;
@@ -192,8 +201,9 @@ export function BottomNav({ current, area }: NavProps) {
   return (
     <>
       <nav aria-label="Navegação principal" className="bottom-nav glass lg:hidden no-print">
-        {active
-          ? BOTTOM_VIEWS.map((v) => (
+        {active ? (
+          <>
+            {BOTTOM_VIEWS.map((v) => (
               <BottomLink
                 key={v}
                 href={areaHref(active.id, v)}
@@ -201,28 +211,28 @@ export function BottomNav({ current, area }: NavProps) {
                 label={active.tabs[v].short}
                 active={current === v}
               />
-            ))
-          : areas.map(({ area: a }) => (
-              <BottomLink
-                key={a.id}
-                href={areaHref(a.id)}
-                icon={a.icon}
-                label={compactLabel(a)}
-                active={false}
-                area={a}
-              />
             ))}
-        {active ? (
-          <button
-            type="button"
-            aria-haspopup="dialog"
-            aria-current={inMore ? "page" : undefined}
-            onClick={() => setMore(true)}
-          >
-            <Icon name="more" size={22} />
-            <span>Mais</span>
-          </button>
-        ) : null}
+            <BottomButton
+              icon="more"
+              label="Mais"
+              aria-haspopup="dialog"
+              aria-current={inMore ? "page" : undefined}
+              onClick={() => setMore(true)}
+            />
+          </>
+        ) : (
+          <>
+            <BottomLink
+              href="#inicio"
+              icon="signpost"
+              label="Roadmaps"
+              active={current === "escolha"}
+            />
+            <BottomButton icon="search" label="Buscar" onClick={onSearch} />
+            <BottomButton icon="data" label="Backup" aria-haspopup="dialog" onClick={onData} />
+            <BottomLink href="#sobre" icon="info" label="Sobre" active={current === "sobre"} />
+          </>
+        )}
       </nav>
       <Dialog open={more} onClose={() => setMore(false)} title="Mais seções">
         <ul className="grid gap-2">

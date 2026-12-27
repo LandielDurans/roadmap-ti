@@ -1,8 +1,10 @@
 import type { Metadata, Viewport } from "next";
 import { JetBrains_Mono, Manrope } from "next/font/google";
+import { themeCss } from "@/components/areas/themes";
 import { AREAS } from "@/content";
 import { APP_NAME, APP_SUBTITLE } from "@/content/meta";
 import "./globals.css";
+import "./styles/areas.css";
 
 const sans = Manrope({
   subsets: ["latin", "latin-ext"],
@@ -16,12 +18,12 @@ const mono = JetBrains_Mono({
 });
 
 const TITLE = `${APP_NAME}: ${APP_SUBTITLE}`;
-const SEARCH_SUMMARY =
-  "Seis roadmaps interativos em português, do zero ao avançado: hardware e sistemas embarcados; back-end com Java e IA; front-end com IA; IA na prática com Claude, skills, RAG, GraphRAG, agentes e modelos do zero; cibersegurança; e administração de servidores Linux. Cada um tem fases, trilhas, tópicos com subtópicos marcáveis, projetos de portfólio, perguntas de entrevista, glossário, cursos recomendados e plano semanal, com o progresso salvo no próprio navegador. Visual escuro, com cores e abas próprias em cada roadmap.";
+const NAMES = AREAS.map((a) => a.area.short).join(", ");
+/** Página no Claude: o texto por onde ela é achada. O limite de lá é de 600 caracteres. */
+const SEARCH_SUMMARY = `Roadmaps de tecnologia interativos, em português, do zero ao avançado: ${NAMES}. Cada um tem fases, trilhas, tópicos, aulas com exercícios que chegam por fase, projetos de portfólio, perguntas de entrevista, glossário e plano semanal, com o progresso salvo no próprio navegador. Visual escuro, com cores próprias em cada roadmap.`;
 
 export const metadata: Metadata = {
-  description:
-    "Seis roadmaps interativos em português: hardware e embarcados, back-end com Java e IA, front-end com IA, IA na prática com Claude, RAG e GraphRAG, cibersegurança e Linux. Progresso salvo no navegador.",
+  description: `Roadmaps interativos em português: ${NAMES}. Progresso salvo no navegador.`,
 };
 
 export const viewport: Viewport = {
@@ -34,6 +36,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html lang="pt-BR" className={`dark ${sans.variable} ${mono.variable}`}>
       <head>
         <title>{TITLE}</title>
+        <style>{themeCss()}</style>
         <meta name="claude:search" content={SEARCH_SUMMARY} />
       </head>
       <body>

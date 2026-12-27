@@ -14,7 +14,6 @@ import { CopyButton } from "@/components/ui/CopyButton";
 import { ConfirmDialog } from "@/components/ui/Dialog";
 import { Icon } from "@/components/ui/icons";
 import { useToast } from "@/components/ui/Toaster";
-import { ALLOWED_DOMAINS } from "@/content/linkPolicy";
 import { CONTENT_REVISION, CONTENT_REVISION_LABEL } from "@/content/meta";
 import { STORAGE_KEY_V1 } from "@/domain/state";
 import { isFramed } from "@/infrastructure/browser/environment";
@@ -134,8 +133,9 @@ export function AboutView() {
             escopo. Ele monta as semanas respeitando os pré-requisitos.
           </li>
           <li>
-            Em cada tópico, leia o resumo, marque os subtópicos conforme estuda e use o mini-desafio
-            e a autoavaliação para saber se dominou.
+            Em cada tópico, faça a aula, com exercícios corrigidos na hora. As aulas chegam por
+            fase: onde ainda não há uma, o tópico traz um guia do que estudar, com fontes. Marque os
+            subtópicos conforme avança e use o mini-desafio e a autoavaliação para saber se dominou.
           </li>
           <li>
             A cada fim de fase, faça um dos projetos: é o que vai para o portfólio. Todos dizem o
@@ -300,7 +300,7 @@ export function AboutView() {
           <li>Sem preços, promessas de salário, depoimentos ou estatísticas sem fonte.</li>
           <li>
             Links só para documentação oficial, fabricantes, normas e cursos reconhecidos (
-            {ALLOWED_DOMAINS.length} domínios permitidos). Versões de ferramentas não são fixadas no
+            {site.allowedDomains} domínios permitidos). Versões de ferramentas não são fixadas no
             texto: confira sempre a versão estável vigente.
           </li>
           <li>Normas pagas aparecem marcadas como tal, com o que dá para estudar de graça.</li>

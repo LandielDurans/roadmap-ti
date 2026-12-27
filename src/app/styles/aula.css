@@ -103,23 +103,6 @@
   --hue: color-mix(in oklab, var(--ring-1), var(--ring-3) calc(var(--t) * 100%));
   --ink: color-mix(in oklab, var(--hue) var(--k), var(--base));
 }
-[data-scene="frontend"] .piece {
-  --k: 12%;
-  --c: #f3efe6;
-  --s: #ff4f87;
-}
-[data-scene="frontend"] [data-tone="1"] {
-  --c: #ff4f87;
-  --s: #17171a;
-}
-[data-scene="frontend"] [data-tone="2"] {
-  --c: #ffe08a;
-  --s: #cf1d5a;
-}
-[data-scene="frontend"] [data-tone="3"] {
-  --c: #3a3a42;
-  --s: #ffe08a;
-}
 .lesson-art .piece[data-on] {
   --k: 58%;
 }
@@ -152,66 +135,6 @@
 }
 .piece .pulse {
   opacity: 0;
-}
-[data-scene="ciber"] .metal {
-  fill: var(--color-primary);
-}
-[data-scene="hardware"] .piece .line {
-  stroke-width: 4;
-}
-[data-scene="hardware"] .piece .metal {
-  fill: var(--ink);
-}
-[data-scene="hardware"] .piece[data-lit] .pulse {
-  stroke: #fff;
-  stroke-dasharray: 4 96;
-  opacity: 0.9;
-}
-[data-scene="backend"] .piece .line {
-  stroke: var(--color-line-strong);
-  stroke-width: 1.5;
-}
-[data-scene="backend"] .piece .fill {
-  fill: color-mix(in oklab, var(--hue) var(--k), var(--under));
-}
-[data-scene="backend"] .piece .edge {
-  fill: var(--hue);
-}
-[data-scene="frontend"] .cell {
-  fill: color-mix(in oklab, var(--c) var(--k), var(--under));
-}
-[data-scene="frontend"] .shape {
-  fill: color-mix(in oklab, var(--s) var(--k), var(--under));
-}
-[data-scene="ia"] .speck {
-  fill: var(--color-surface-3);
-}
-[data-scene="ia"] .piece .halo {
-  fill: color-mix(in srgb, var(--hue) calc(var(--k) * 0.3), transparent);
-  stroke: var(--ink);
-  stroke-width: 1;
-}
-[data-scene="ciber"] .piece .line {
-  vector-effect: none;
-  stroke-width: inherit;
-}
-[data-scene="ciber"] .ring {
-  transform: rotate(var(--turn));
-}
-[data-scene="ciber"] .piece[data-lit] .ring {
-  transform: none;
-}
-[data-scene="linux"] .ribbon {
-  fill: none;
-  stroke: color-mix(in srgb, var(--color-success) 40%, transparent);
-  stroke-width: 10;
-  opacity: 0.4;
-}
-[data-scene="linux"] .piece .fill {
-  fill: var(--ink);
-}
-[data-scene="linux"] .piece .edge {
-  fill: var(--color-surface);
 }
 
 /* ---------- Abertura ---------- */
@@ -335,13 +258,6 @@
   stroke: var(--color-surface-3);
   stroke-width: 4;
   stroke-linejoin: round;
-}
-[data-area="frontend"] .rail-base {
-  stroke-width: 14;
-  stroke-dasharray: 1.5 8.5;
-}
-[data-area="backend"] .rail-base {
-  stroke-dasharray: 3 7;
 }
 .rail-fill {
   stroke: var(--color-primary);
@@ -1190,7 +1106,7 @@
   fill: none;
   stroke: rgb(255 255 255 / 30%);
 }
-.gate .scene-top .metal {
+.gate .scene-top .lesson-art .metal {
   fill: #fff;
 }
 @media (min-width: 700px) {
@@ -1422,6 +1338,25 @@
   display: inline-flex;
   align-items: center;
   min-height: 44px;
+}
+.bridge {
+  display: grid;
+  justify-items: start;
+  padding-block: 0.6rem;
+}
+.bridge + .bridge {
+  border-top: 1px solid var(--color-line);
+}
+.bridge-from {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  color: var(--color-text-subtle);
+  font-size: var(--text-sm);
+}
+.bridge-why {
+  max-width: var(--read);
+  color: var(--color-text-muted);
 }
 
 /* Carregando e erro */
@@ -1973,53 +1908,10 @@
   top: 1.4em;
 }
 
-/* ---------- Forma por área ---------- */
-[data-area="hardware"] .aula {
-  --scene-radius: 20px;
-}
-[data-area="frontend"] .aula {
-  --ls-radius: 0;
-  --scene-radius: 0;
-}
-[data-area="backend"] .aula {
-  --ls-h: 3px;
-  --ls-radius: 0;
-}
-[data-area="ia"] .aula {
-  --scene-radius: 28px;
-}
-[data-area="ciber"] .aula {
-  --ls-radius: 0;
-  --ls-clip: polygon(0 0, 100% 50%, 0 100%);
-  --scene-radius: 0;
-}
-[data-area="ciber"] :is(.scene-top:has(.lesson-art), .term) {
-  clip-path: polygon(
-    0 0,
-    calc(100% - 22px) 0,
-    100% 22px,
-    100% 100%,
-    22px 100%,
-    0 calc(100% - 22px)
-  );
-}
-[data-area="backend"] :is(.scene-eyebrow, .next-verb, .hero-meta) {
-  font-family: var(--font-mono);
-}
-:is([data-area="backend"], [data-area="ciber"]) .stop-dot {
-  border-radius: var(--radius-sm);
-}
-[data-area="frontend"] :is(.stop-dot, .dg-num) {
-  border-radius: 0;
-}
-
 /* ---------- Movimento: só para mostrar ordem ou resultado ---------- */
 @media (prefers-reduced-motion: no-preference) {
   .piece {
     transition: --k 700ms var(--ease-out-soft);
-  }
-  .lesson-art[data-scene="ciber"] .ring {
-    transition: transform 900ms var(--ease-out-soft);
   }
   /* A abertura mostra o desenho aceso, peça por peça, e devolve ao ponto em que a pessoa está. */
   .aula-hero .piece {

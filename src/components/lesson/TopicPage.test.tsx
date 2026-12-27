@@ -1,12 +1,13 @@
 // Página do tópico: aula primeiro, material de apoio no fim, estados de carga e volta ao lugar.
-import { act, render, screen, waitFor, within } from "@testing-library/react";
+import { act, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { App } from "@/components/App";
+import { OVERDUE_MS } from "@/components/ui/useOverdue";
 import { hasLesson, loadLesson } from "@/content/lessons";
 import { LESSONS } from "@/content/lessons/frontend/fe-fase-0";
 import type { Block, Diagram as DiagramData, Lesson } from "@/domain/lesson";
 import { STORAGE_KEY_V2 } from "@/domain/state";
+import { renderApp } from "@/test/site";
 import { splitOpening } from "./TopicPage";
 
 vi.mock("@/content/lessons", async (original) => {
@@ -27,7 +28,7 @@ const openWithoutLesson = () => {
 async function open(topicId = PILOT) {
   window.history.replaceState(null, "", `/#topico-${topicId}`);
   const user = userEvent.setup();
-  render(<App />);
+  renderApp();
   await waitFor(() => expect(document.documentElement.dataset.hydrated).toBe("true"));
   return { user, page: screen.getByRole("article", { name: /\S/ }) };
 }
@@ -109,23 +110,47 @@ describe("tópico com aula", () => {
   });
 
   it("enquanto baixa, avisa; se falhar, explica e tenta de novo sem perder o foco no título", async () => {
+    // O link direto pede a aula duas vezes: ao abrir o site e na página. A rede é uma só.
     let fail: (e: Error) => void = () => {};
-    vi.mocked(loadLesson).mockImplementationOnce(
-      () =>
-        new Promise((_, reject) => {
-          fail = reject;
-        }),
-    );
+    const offline = new Promise<never>((_, reject) => {
+      fail = reject;
+    });
+    vi.mocked(loadLesson).mockReturnValue(offline);
     const { user, page } = await open();
     expect(within(page).getByRole("status")).toHaveTextContent("Carregando a aula");
     await act(async () => fail(new Error("rede")));
     expect(within(page).getByRole("alert")).toHaveTextContent("A aula não chegou");
     const title = within(page).getByRole("heading", { level: 1 });
     title.focus();
+    const asked = vi.mocked(loadLesson).mock.calls.length;
+    vi.mocked(loadLesson).mockImplementation(real);
     await user.click(within(page).getByRole("button", { name: "Tentar de novo" }));
     await within(page).findByText(lesson.goal);
-    expect(loadLesson).toHaveBeenCalledTimes(2);
+    expect(loadLesson).toHaveBeenCalledTimes(asked + 1);
     expect(within(page).getByRole("heading", { level: 1 })).toBe(title);
+    expect(title).toHaveFocus();
+  });
+
+  it("aula que demora e chega com o foco em Recarregar: o foco passa ao título", async () => {
+    let arrive: () => void = () => {};
+    const slow = new Promise<void>((resolve) => {
+      arrive = resolve;
+    });
+    vi.mocked(loadLesson).mockImplementation(async (...asked) => {
+      await slow;
+      return real(...asked);
+    });
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    try {
+      const { page } = await open();
+      await act(() => vi.advanceTimersByTimeAsync(OVERDUE_MS + 500));
+      within(page).getByRole("button", { name: "Recarregar a página" }).focus();
+      await act(async () => arrive());
+      await within(page).findByText(lesson.goal);
+      expect(within(page).getByRole("heading", { level: 1 })).toHaveFocus();
+    } finally {
+      vi.useRealTimers();
+    }
   });
 });
 
@@ -269,7 +294,7 @@ describe("todos os blocos e diagramas", () => {
       { k: "pense", question: "E agora?", answer: "Agora sim." },
     ];
     const [first, ...rest] = lesson.chapters;
-    vi.mocked(loadLesson).mockResolvedValueOnce({
+    vi.mocked(loadLesson).mockResolvedValue({
       ...lesson,
       chapters: [{ ...(first as Lesson["chapters"][number]), blocks }, ...rest],
     });

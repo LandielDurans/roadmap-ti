@@ -364,110 +364,7 @@
   color: var(--color-text-subtle);
 }
 
-/* ---------- Hardware ---------- */
-.hw-pin {
-  fill: #d8dbe8;
-}
-.hw-pads .hw-pin {
-  fill: #a87f3a;
-}
-.hw-tip {
-  fill: #f0b94e;
-}
-.hw-pulse {
-  position: absolute;
-  width: 34px;
-  height: 34px;
-  margin: -17px;
-  border-radius: 50%;
-  background: radial-gradient(
-    circle,
-    #fff 0 14%,
-    #ffe9a8 26%,
-    rgba(255, 201, 60, 0.45) 42%,
-    transparent 70%
-  );
-}
-
-/* ---------- Back-end ---------- */
-.be-packet {
-  position: absolute;
-  width: 26px;
-  height: 26px;
-  margin: -20px 0 0 -13px;
-}
-
-/* ---------- Front-end: a folha clara ---------- */
-.map[data-scene="frontend"] {
-  --map-text: #211d2b;
-  --map-accent: #b3124c;
-  --map-focus: #211d2b;
-  --map-on-text: #fff;
-}
-/* O rascunho usa as mesmas formas da arte pronta, só que em lápis. */
-.fe-sketch * {
-  fill: none;
-  stroke: #8d8574;
-  stroke-width: 1.8;
-}
-/* Um recorte cor de papel em volta da arte, para a rota passar por trás. */
-.fe-halo * {
-  fill: #f6f0e4;
-  stroke: #f6f0e4;
-  stroke-width: 10;
-  stroke-linejoin: round;
-}
-
-/* ---------- IA ---------- */
-.map[data-scene="ia"] {
-  --map-halo: 0 0 5px #10172e, 0 0 9px #10172e;
-}
-.ia-signal {
-  position: absolute;
-  width: 26px;
-  height: 26px;
-  margin: -13px;
-  border-radius: 50%;
-  background: radial-gradient(circle, #fff 0 18%, rgba(165, 243, 252, 0.7) 32%, transparent 68%);
-}
-
-/* ---------- Cibersegurança ---------- */
-.cs-ping {
-  position: absolute;
-  width: 14px;
-  height: 14px;
-  margin: -7px;
-  border: 3px solid #f7fee7;
-  background: #4d7c0f;
-}
-
-/* ---------- Linux ---------- */
-.map[data-scene="linux"] {
-  --map-halo: 0 0 5px #0a1c36, 0 0 9px #0a1c36;
-}
-/* Sob a água, a construção é só um contorno. */
-.lx-ghost * {
-  fill: none;
-  stroke: #7fc4d8;
-  stroke-width: 2.2;
-}
-.lx-ghost[data-strong] * {
-  fill: #cfe9f7;
-  stroke: #2f6f93;
-}
-.lx-glint {
-  position: absolute;
-  width: 30px;
-  height: 16px;
-  margin: -8px -15px;
-  border-radius: 50%;
-  background: radial-gradient(
-    closest-side,
-    #fff8d6 0 24%,
-    rgba(255, 212, 59, 0.6) 45%,
-    transparent
-  );
-}
+/* O que é de uma área só fica em `src/components/areas/<id>/theme.css`. */
 
 @media (prefers-reduced-motion: no-preference) {
   .map-companion {
@@ -501,58 +398,6 @@
   }
   .companion[data-mood="comemora"] .c-body {
     animation: c-hop 1.4s ease-in-out infinite;
-  }
-  .hw-lift {
-    animation: c-bob 2.8s ease-in-out infinite;
-  }
-  .hw-glow {
-    animation: c-breathe 3.6s ease-in-out infinite;
-  }
-  .be-ok {
-    animation: c-breathe 2.6s ease-in-out infinite;
-  }
-  .be-wait {
-    animation: c-breathe 1.1s ease-in-out infinite;
-  }
-  .be-steam {
-    animation: c-breathe 3s ease-in-out infinite;
-  }
-  .fe-handles {
-    animation: c-breathe 3.4s ease-in-out infinite;
-  }
-  .ia-core {
-    animation: c-breathe 1.8s ease-in-out infinite;
-  }
-  .cs-aim,
-  .cs-wave {
-    animation: c-breathe 1.8s ease-in-out infinite;
-  }
-  .cs-near {
-    animation: c-breathe 2.6s ease-in-out infinite;
-  }
-  .lx-aurora-a {
-    animation: lx-drift 15s ease-in-out infinite;
-  }
-  .lx-aurora-b {
-    animation: lx-drift 21s ease-in-out -8s infinite reverse;
-  }
-  .lx-lamp,
-  .lx-ripple {
-    animation: c-breathe 3.4s ease-in-out infinite;
-  }
-  .map[data-scene="linux"] .companion .c-body {
-    animation: c-hop 3.6s ease-in-out infinite;
-  }
-  @keyframes lx-drift {
-    0%,
-    100% {
-      opacity: 0.75;
-      transform: translateX(-3%);
-    }
-    50% {
-      opacity: 1;
-      transform: translateX(4%);
-    }
   }
   @keyframes map-in {
     from {
@@ -601,8 +446,9 @@
       opacity: 0.6;
     }
   }
-  /* Fora da tela, nada fica em laço. As entradas, que acabam sozinhas, terminam. */
-  .map[data-live="false"][data-mode] :not(.map-companion, .map-panel, li) {
+  /* Fora da tela, nada fica em laço. As entradas, que acabam sozinhas, terminam. A classe repetida vence
+     a animação própria de uma área, que entra depois. */
+  .map.map[data-live="false"][data-mode] :not(.map-companion, .map-panel, li) {
     animation-play-state: paused;
   }
 }

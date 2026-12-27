@@ -9,6 +9,7 @@ import {
   overallProgress,
   percent,
   projectsProgress,
+  recentAreas,
 } from "./selectors";
 import { createStore } from "./store";
 
@@ -262,6 +263,27 @@ describe("seletores", () => {
     expect(estimatedWeeks(22.5, 10)).toBe(3);
     expect(estimatedWeeks(20, 10)).toBe(2);
     expect(lastActiveTopic(content, s)?.id).toBe("b");
+  });
+
+  it("porcentagem: 100 só para quem terminou, 0 só para quem não começou", () => {
+    expect([0, 0.0001, 0.004, 0.5, 0.996, 0.9999, 1].map(percent)).toEqual([
+      0, 1, 1, 50, 99, 99, 100,
+    ]);
+    expect([-1, 2, 0.1 + 0.2 + 0.7, 0.9999999999999].map(percent)).toEqual([0, 100, 100, 100]);
+  });
+
+  it("áreas recentes: a última em que a pessoa mexeu vem primeiro, e a intocada fica fora", () => {
+    const area = (id: string) => ({ id, topics: [topic(`${id}1`, 1, "essencial")] });
+    const areas = [area("a"), area("b"), area("c"), area("d")];
+    let s = createDefaultState(T0);
+    for (const [id, now] of [
+      ["a1", T0],
+      ["c1", T1],
+      ["d1", T0],
+    ] as const)
+      s = appReducer(s, { type: "SET_TOPIC_STATUS", topicId: id, status: "doing", now });
+    expect(recentAreas(areas, s, 5).map((a) => a.id)).toEqual(["c", "a", "d"]);
+    expect(recentAreas(areas, s, 1).map((a) => a.id)).toEqual(["c"]);
   });
 
   it("progresso de projetos por entregas", () => {
