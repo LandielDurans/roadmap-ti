@@ -1,5 +1,6 @@
 "use client";
-// Porta de entrada (#inicio): escolha entre os roadmaps. Cada cartão usa o tema da própria área.
+// Porta de entrada (#inicio): escolha entre os roadmaps, por família. Cada cartão usa o tema
+// da própria área; a ilustração grande fica na página dela.
 import { useProgress, useSite } from "@/application/progress/ProgressProvider";
 import {
   lastActiveTopic,
@@ -7,64 +8,60 @@ import {
   percent,
   topicCompletion,
 } from "@/application/progress/selectors";
-import { areaHref } from "@/application/routing/hashRoute";
-import { AreaArt } from "@/components/area/AreaArt";
+import { areaHref, familyHref } from "@/application/routing/hashRoute";
+import { Companion } from "@/components/area/Companion";
 import { Icon } from "@/components/ui/icons";
 import { ProgressBar } from "@/components/ui/Progress";
 import { plain, RichText } from "@/components/ui/RichText";
 import { CONTENT_REVISION_LABEL } from "@/content/meta";
-import type { AreaContent } from "@/domain/content";
+import { byFamily } from "@/domain/areas";
+import type { AreaIndex } from "@/domain/site-index";
 import { formatHours } from "./shared";
 
-function AreaCard({ content }: { content: AreaContent }) {
+/** Um roadmap numa linha: quem é, aonde leva, o tamanho e quanto a pessoa já fez. */
+function AreaCard({ content }: { content: AreaIndex }) {
   const { app, hydrated } = useProgress();
   const { area } = content;
   const prog = overallProgress(content, app);
-  const done = hydrated ? percent(prog.completion) : 0;
+  const done = percent(prog.completion);
   const started = hydrated && (prog.done > 0 || prog.doing > 0 || prog.completion > 0);
+  const facts: [string, string][] = [
+    ["Fases", String(content.phases.length)],
+    ["Tópicos", String(content.topics.length)],
+    ["Estudo", formatHours(prog.totalHours)],
+  ];
   return (
     <article className="choice-card" data-area={area.id}>
-      <div className="choice-art" aria-hidden="true">
-        <AreaArt area={area.id} />
-      </div>
-      <div className="grid content-start gap-4">
-        <div className="grid gap-2">
-          <p className="flex items-center gap-2 text-sm font-semibold text-primary-text">
-            <Icon name={area.icon} size={20} className="flex-none" />
-            {area.destination}
-          </p>
-          <h2 className="text-2xl font-bold">
-            <a href={areaHref(area.id)} className="choice-link">
-              {area.label}
-            </a>
-          </h2>
-          <p className="text-text-muted">{area.tagline}</p>
-        </div>
-        <dl className="grid grid-cols-3 gap-2 border-t border-line-strong pt-4">
-          {[
-            ["Fases", String(content.phases.length)],
-            ["Tópicos", String(content.topics.length)],
-            ["Estudo", formatHours(prog.totalHours)],
-          ].map(([k, v]) => (
+      <span className="choice-mark">
+        <Companion
+          area={area.id}
+          size={56}
+          mood={started && done === 100 ? "comemora" : "parado"}
+        />
+      </span>
+      <div className="choice-body">
+        <h3 className="choice-name">
+          <a href={areaHref(area.id)} className="choice-link">
+            {area.label}
+          </a>
+        </h3>
+        <p className="choice-goal">{area.destination}</p>
+        <dl className="choice-facts">
+          {facts.map(([k, v]) => (
             <div key={k}>
-              <dt className="text-xs text-text-subtle">{k}</dt>
-              <dd className="text-xl font-semibold tabular-nums">{v}</dd>
+              <dt>{k}</dt>
+              <dd>{v}</dd>
             </div>
           ))}
         </dl>
-        <div className="grid gap-2">
-          <ProgressBar value={prog.completion} label={`Progresso em ${area.label}`} />
-          <p className="flex items-center justify-between gap-3 text-sm">
-            <span className="text-text-muted">
-              {started ? `${done}% concluído` : "Não iniciado"}
-            </span>
-            <span className="inline-flex items-center gap-1 font-semibold text-primary-text">
-              {started ? "Continuar" : "Abrir roadmap"}
-              <Icon name="arrowRight" size={16} />
-            </span>
-          </p>
-        </div>
+        {started ? (
+          <div className="choice-progress">
+            <ProgressBar value={prog.completion} label={`Progresso em ${area.label}`} />
+            <span>{done}% concluído</span>
+          </div>
+        ) : null}
       </div>
+      <Icon name="arrowRight" size={18} className="choice-go" />
     </article>
   );
 }
@@ -111,6 +108,7 @@ function ContinueCard() {
 
 export function ChoiceView() {
   const site = useSite();
+  const families = byFamily(site.areas);
   return (
     <div className="grid gap-8">
       <header className="grid gap-4 pt-2 lg:pt-6">
@@ -126,30 +124,58 @@ export function ChoiceView() {
           </span>
         </h1>
         <p className="max-w-3xl text-lg text-text-muted">
-          São {site.areas.length} caminhos completos, do zero ao avançado, cada um com fases,
-          trilhas, projetos de portfólio, perguntas de entrevista, glossário e plano semanal. Dá
-          para seguir mais de um: o progresso de todos fica salvo neste navegador.
-        </p>
-        <p>
-          <a href="#sobre" className="btn">
-            <Icon name="info" size={18} />
+          São {site.areas.length} roteiros do zero ao avançado, cada um com fases, trilhas, projetos
+          de portfólio, perguntas de entrevista, glossário e plano semanal. As aulas completas
+          chegam por fase; onde ainda não há uma, o tópico diz o que estudar e como conferir. O
+          progresso fica salvo neste navegador.{" "}
+          <a
+            href="#sobre"
+            className="font-semibold text-primary-text underline decoration-primary/50 underline-offset-4"
+          >
             Como usar este site
           </a>
         </p>
       </header>
+      {/* Antes das famílias: quem volta quer retomar, e no celular o resto fica abaixo da dobra. */}
       <ContinueCard />
-      <section aria-labelledby="choice-areas">
-        <h2 id="choice-areas" className="sr-only">
-          Roadmaps
-        </h2>
-        <ul className="choice-grid">
-          {site.areas.map((a) => (
-            <li key={a.area.id} className="choice-item">
-              <AreaCard content={a} />
+      <nav aria-label="Famílias de roadmaps">
+        <ul className="family-index">
+          {families.map((f) => (
+            <li key={f.id}>
+              <a href={familyHref(f.id)} className="family-link">
+                <Icon name={f.icon} size={18} />
+                {f.label}
+                <span className="family-count">
+                  {f.areas.length}
+                  <span className="sr-only"> {f.areas.length === 1 ? "roadmap" : "roadmaps"}</span>
+                </span>
+              </a>
             </li>
           ))}
         </ul>
-      </section>
+      </nav>
+      {families.map((f) => (
+        <section
+          key={f.id}
+          id={familyHref(f.id).slice(1)}
+          aria-labelledby={`${familyHref(f.id).slice(1)}-titulo`}
+          className="family"
+        >
+          <div className="family-head">
+            <h2 id={`${familyHref(f.id).slice(1)}-titulo`} tabIndex={-1} data-family-title>
+              {f.label}
+            </h2>
+            <p>{f.text}</p>
+          </div>
+          <ul className="choice-grid">
+            {f.areas.map((a) => (
+              <li key={a.area.id}>
+                <AreaCard content={a} />
+              </li>
+            ))}
+          </ul>
+        </section>
+      ))}
     </div>
   );
 }

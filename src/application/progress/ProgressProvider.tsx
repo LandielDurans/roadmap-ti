@@ -17,8 +17,8 @@ import {
   useState,
   useSyncExternalStore,
 } from "react";
-import type { AreaContent, SiteContent } from "@/domain/content";
-import { type AreaId, DEFAULT_AREA } from "@/domain/ids";
+import type { AreaContent } from "@/domain/content";
+import type { SiteIndex } from "@/domain/site-index";
 import { type AppStateV2, STORAGE_KEY_V2, STORAGE_KEY_V2_BACKUP } from "@/domain/state";
 import { nowIso } from "@/infrastructure/browser/environment";
 import { createDraftStore, type DraftStore } from "@/infrastructure/storage/drafts";
@@ -70,7 +70,7 @@ interface Ctx {
   corruptCopies: () => { key: string; raw: string }[];
   releaseWrites: () => void;
   drafts: DraftStore;
-  content: SiteContent;
+  content: SiteIndex;
 }
 
 const ProgressCtx = createContext<Ctx | null>(null);
@@ -82,7 +82,7 @@ export function ProgressProvider({
   storageFactory = defaultStorageFactory,
   clock = nowIso,
 }: {
-  content: SiteContent;
+  content: SiteIndex;
   children: ReactNode;
   storageFactory?: () => SafeStorage;
   clock?: () => string;
@@ -319,7 +319,7 @@ function useCtx(): Ctx {
 /** Estado do store (useSyncExternalStore; snapshot do servidor = estado padrão). */
 export function useProgress(): StoreState {
   const { store } = useCtx();
-  return useSyncExternalStore(store.subscribe, store.getState, store.getState);
+  return useSyncExternalStore(store.subscribe, store.getState, store.getInitialState);
 }
 
 export function useProgressActions() {
@@ -350,23 +350,21 @@ export function useDraft(
   return [draft, save];
 }
 
-/** Site inteiro (todas as áreas): busca, dados, escolha de roadmap. */
-export function useSite(): SiteContent {
+/** Índice do site: todas as áreas, sem o texto delas. */
+export function useSite(): SiteIndex {
   return useCtx().content;
 }
 
-const AreaCtx = createContext<AreaId>(DEFAULT_AREA);
+const AreaCtx = createContext<AreaContent | null>(null);
 
-/** Define a área ativa para as telas abaixo (vem da rota). */
-export function AreaProvider({ area, children }: { area: AreaId; children: ReactNode }) {
-  return <AreaCtx.Provider value={area}>{children}</AreaCtx.Provider>;
+/** Conteúdo da área ativa para as telas abaixo. No site, quem usa é o `AreaGate`. */
+export function AreaProvider({ content, children }: { content: AreaContent; children: ReactNode }) {
+  return <AreaCtx.Provider value={content}>{children}</AreaCtx.Provider>;
 }
 
-/** Conteúdo e identidade da área ativa. */
+/** Conteúdo e identidade da área ativa. Só vale abaixo do `AreaGate`. */
 export function useContent(): AreaContent {
-  const { areas } = useSite();
-  const id = useContext(AreaCtx);
-  const found = areas.find((a) => a.area.id === id);
-  if (!found) throw new Error(`Área sem conteúdo: ${id}`);
-  return found;
+  const content = useContext(AreaCtx);
+  if (!content) throw new Error("useContent fora do AreaGate: o conteúdo da área ainda não chegou");
+  return content;
 }

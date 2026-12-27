@@ -1,0 +1,34 @@
+import type { AreaBridge } from "@/domain/content";
+
+export const BRIDGES: AreaBridge[] = [
+  {
+    from: "cs-como-a-web-funciona",
+    to: "fe-como-o-navegador-monta-a-tela",
+    kind: "aprofunda",
+    why: "Quem entende como o navegador monta a página vê onde um texto pode virar código.",
+  },
+  {
+    from: "cs-linux-para-seguranca",
+    to: "lx-permissoes-especiais-e-acl",
+    kind: "aprofunda",
+    why: "SUID e ACL aparecem em muita escalação de privilégio. Lá você aprende para que servem quando estão certos.",
+  },
+  {
+    from: "cs-autenticacao-e-acesso-na-web",
+    to: "be-spring-security-oauth2-e-jwt",
+    kind: "aprofunda",
+    why: "Você acha a falha de sessão e de acesso; lá você constrói o login e o controle por recurso que a evitam.",
+  },
+  {
+    from: "cs-firewall-segmentacao-e-vpn",
+    to: "lx-firewall",
+    kind: "aprofunda",
+    why: "A decisão de quem fala com quem vira regra escrita e testada dos dois lados, sem perder o acesso ao servidor.",
+  },
+  {
+    from: "cs-hardware-radio-e-telecom",
+    to: "seguranca-de-firmware",
+    kind: "prepara",
+    why: "Depois de examinar a placa, veja como quem fabrica fecha essas portas: inicialização assinada e chave guardada.",
+  },
+];

@@ -6,20 +6,15 @@ export interface TrailPath {
   height: number;
 }
 
-type Shape = "reta" | "chanfro" | "curva" | "degrau";
-const SHAPE: Partial<Record<string, { shape: Shape; swing: number }>> = {
-  hardware: { shape: "chanfro", swing: 9 },
-  backend: { shape: "reta", swing: 0 },
-  frontend: { shape: "reta", swing: 0 },
-  ia: { shape: "curva", swing: 11 },
-  ciber: { shape: "degrau", swing: 9 },
-  linux: { shape: "curva", swing: 7 },
-};
+/** `swing` é o quanto cada parada se afasta do meio, em pixels. */
+export interface RailShape {
+  shape: "reta" | "chanfro" | "curva" | "degrau";
+  swing: number;
+}
 export const TRAIL_WIDTH = 48;
 const PAD = 22;
 
-export function trailPath(area: string, count: number, gap: number): TrailPath {
-  const { shape, swing } = SHAPE[area] ?? { shape: "reta" as const, swing: 0 };
+export function trailPath({ shape, swing }: RailShape, count: number, gap: number): TrailPath {
   const stops = Array.from({ length: count }, (_, i) => ({
     x: TRAIL_WIDTH / 2 + (i % 2 === 0 ? -swing : swing),
     y: PAD + i * gap,

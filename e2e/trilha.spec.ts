@@ -1,10 +1,10 @@
 // Trilha interativa (ADR 0012), no export estático: o caminho de um tópico, o painel, o andamento que
 // libera o próximo, o teclado e o celular.
 import { expect, type Page, test } from "@playwright/test";
+import { PUBLISHED } from "./published";
 
 const BASE = "/x/y/";
 const V2_KEY = "roadmap_ti_2026_state_v2";
-const AREAS = ["hardware", "backend", "frontend", "ia", "ciber", "linux"];
 
 const open = async (page: Page, hash: string) => {
   await page.goto(`${BASE}#${hash}`);
@@ -160,29 +160,29 @@ test("clicar fora fecha o painel e mantém o caminho aceso", async ({ page }) =>
   await expect(page.locator("li[data-role='eu']")).toHaveCount(1);
 });
 
-for (const width of [360, 1440])
-  test(`${width} px: o fio passa pelo centro da marca de cada tópico`, async ({ page }) => {
+for (const [area, width] of PUBLISHED.flatMap((id) => [360, 1440].map((w) => [id, w] as const)))
+  test(`${area}, ${width} px: o fio passa pelo centro da marca de cada tópico`, async ({
+    page,
+  }) => {
     await page.setViewportSize({ width, height: 900 });
-    for (const area of AREAS) {
-      await open(page, `${area}-trilhas`);
-      const off = await cards(page).evaluateAll((els) => {
-        const thread = (el: Element) => (el as HTMLElement).style.getPropertyValue("--thread");
-        const paths = [...document.querySelectorAll<SVGPathElement>(".trilha-fio")];
-        return els.flatMap((el) => {
-          const li = el.closest("li");
-          const path = paths.find((p) => li && thread(p) === thread(li));
-          const matrix = path?.getScreenCTM()?.inverse();
-          const bead = el.querySelector(".trilha-bead")?.getBoundingClientRect();
-          if (!path || !matrix || !bead) return [`${(el as HTMLElement).dataset.topic}: sem fio`];
-          const center = new DOMPoint(bead.x + bead.width / 2, bead.y + bead.height / 2);
-          // Traço de 2 px: dentro dele, a distância até a linha é de no máximo 1 px.
-          return path.isPointInStroke(center.matrixTransform(matrix))
-            ? []
-            : [(el as HTMLElement).dataset.topic];
-        });
+    await open(page, `${area}-trilhas`);
+    const off = await cards(page).evaluateAll((els) => {
+      const thread = (el: Element) => (el as HTMLElement).style.getPropertyValue("--thread");
+      const paths = [...document.querySelectorAll<SVGPathElement>(".trilha-fio")];
+      return els.flatMap((el) => {
+        const li = el.closest("li");
+        const path = paths.find((p) => li && thread(p) === thread(li));
+        const matrix = path?.getScreenCTM()?.inverse();
+        const bead = el.querySelector(".trilha-bead")?.getBoundingClientRect();
+        if (!path || !matrix || !bead) return [`${(el as HTMLElement).dataset.topic}: sem fio`];
+        const center = new DOMPoint(bead.x + bead.width / 2, bead.y + bead.height / 2);
+        // Traço de 2 px: dentro dele, a distância até a linha é de no máximo 1 px.
+        return path.isPointInStroke(center.matrixTransform(matrix))
+          ? []
+          : [(el as HTMLElement).dataset.topic];
       });
-      expect(off, area).toEqual([]);
-    }
+    });
+    expect(off, area).toEqual([]);
   });
 
 test("teclado: um Tab chega à trilha, as setas andam e trazem o tópico à vista", async ({
@@ -281,9 +281,9 @@ test("abre na etapa em que a pessoa está", async ({ page }) => {
   await expect(card(page, id)).toContainText("em andamento");
 });
 
-test("360 px: uma etapa por vez, encaixada, e o painel sobe de baixo", async ({ page }) => {
-  await page.setViewportSize({ width: 360, height: 800 });
-  for (const area of AREAS) {
+for (const area of PUBLISHED)
+  test(`${area}, 360 px: só os tópicos da primeira etapa à vista`, async ({ page }) => {
+    await page.setViewportSize({ width: 360, height: 800 });
     await open(page, `${area}-trilhas`);
     expect(await pageOverflow(page), area).toBeLessThanOrEqual(0);
     const inside = await cards(page).evaluateAll((els) => {
@@ -296,7 +296,11 @@ test("360 px: uma etapa por vez, encaixada, e o painel sobe de baixo", async ({ 
     });
     const first = await page.locator(".trilha-stage").first().locator(".trilha-card").count();
     expect(inside, `${area}: só os da primeira etapa`).toBe(first);
-  }
+  });
+
+test("360 px: o deslize encaixa numa etapa, e o painel sobe de baixo", async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 800 });
+  await open(page, "linux-trilhas");
   // Deslize que para no meio do caminho encaixa numa etapa.
   const scroller = page.locator(".trilha-scroll");
   await scroller.evaluate((el) => el.scrollBy({ left: 400, behavior: "smooth" }));
@@ -352,18 +356,18 @@ for (const height of [640, 800])
     }
   });
 
-for (const width of [768, 1440])
-  test(`${width} px: a página não rola de lado, nem com o painel aberto`, async ({ page }) => {
+for (const [area, width] of PUBLISHED.flatMap((id) => [768, 1440].map((w) => [id, w] as const)))
+  test(`${area}, ${width} px: a página não rola de lado, nem com o painel aberto`, async ({
+    page,
+  }) => {
     await page.setViewportSize({ width, height: 900 });
-    for (const area of AREAS) {
-      await open(page, `${area}-trilhas`);
-      expect(await pageOverflow(page), area).toBeLessThanOrEqual(0);
-      await cards(page).first().click();
-      await expect(panel(page)).toBeVisible();
-      expect(await pageOverflow(page), `${area}: painel`).toBeLessThanOrEqual(0);
-      await page.keyboard.press("Escape");
-      await expect(panel(page)).toHaveCount(0);
-    }
+    await open(page, `${area}-trilhas`);
+    expect(await pageOverflow(page), area).toBeLessThanOrEqual(0);
+    await cards(page).first().click();
+    await expect(panel(page)).toBeVisible();
+    expect(await pageOverflow(page), `${area}: painel`).toBeLessThanOrEqual(0);
+    await page.keyboard.press("Escape");
+    await expect(panel(page)).toHaveCount(0);
   });
 
 test("alvos de 44 px e fontes de 13 px ou mais, com o painel aberto", async ({ page }) => {

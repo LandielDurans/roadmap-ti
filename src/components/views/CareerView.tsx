@@ -9,12 +9,17 @@ import { Disclosure, EmptyState, SegmentedControl, Tabs } from "@/components/ui/
 import { Icon } from "@/components/ui/icons";
 import { plain, RichText } from "@/components/ui/RichText";
 import { useIndexes } from "@/components/useIndexes";
-import { CHECKLIST_GROUPS } from "@/content/checklist";
-import type { QuestionCategory } from "@/domain/content";
+import type { ChecklistGroup, QuestionCategory } from "@/domain/content";
 import type { Confidence } from "@/domain/state";
 import { CoursesSection } from "./CoursesSection";
 import { AreaViewHeader } from "./shared";
 
+const CHECKLIST_GROUPS: readonly { id: ChecklistGroup; label: string }[] = [
+  { id: "curriculo", label: "Currículo" },
+  { id: "linkedin", label: "LinkedIn" },
+  { id: "github", label: "GitHub" },
+  { id: "candidatura", label: "Candidatura" },
+];
 const CONFIDENCE_LABEL: Record<Confidence, string> = {
   "nao-vista": "Não vista",
   revisando: "Revisando",
@@ -44,7 +49,6 @@ export function CareerView({ questionId }: { questionId?: string }) {
     return () => clearTimeout(t);
   }, [target]);
 
-  const groups = CHECKLIST_GROUPS as readonly { id: string; label: string }[];
   const questions = content.questions.filter((q) => q.category === cat);
   const checked = content.checklist.filter((c) => app.checklist[c.id]).length;
 
@@ -125,7 +129,7 @@ export function CareerView({ questionId }: { questionId?: string }) {
           {checked} de {content.checklist.length} itens marcados.
         </p>
         <div className="grid gap-4 md:grid-cols-2">
-          {groups.map((g) => {
+          {CHECKLIST_GROUPS.map((g) => {
             const items = content.checklist.filter((c) => c.group === g.id);
             return (
               <fieldset key={g.id} className="card grid content-start gap-1">

@@ -1,30 +1,56 @@
 "use client";
 // Busca global como combobox ARIA (setas, Enter, Esc). Até 20 resultados de todos os roadmaps,
-// com a área no rótulo e a área ativa primeiro.
-import { useId, useMemo, useRef, useState } from "react";
+// com área e família no rótulo e a área ativa primeiro.
+import { type RefObject, useId, useMemo, useState } from "react";
 import { normalize } from "@/application/search/normalize";
+import { readyTexts } from "@/application/search/searchPack";
+import { useSearchTexts } from "@/application/search/useSearchTexts";
 import { Icon } from "@/components/ui/icons";
-import type { SiteContent } from "@/domain/content";
 import type { AreaId } from "@/domain/ids";
-import { createSiteSearch } from "./siteSearch";
+import type { SiteIndex } from "@/domain/site-index";
+import { createSiteSearch, type SiteSearchResult } from "./siteSearch";
+
+/** Até aqui o aviso diz o nome de cada roadmap; acima, só quantos são. */
+const NAMED_MAX = 3;
+const keyOf = (r: SiteSearchResult) => `${r.kind}-${r.id}`;
 
 export function GlobalSearch({
   site,
   area,
+  inputRef,
   onNavigate,
 }: {
-  site: SiteContent;
+  site: SiteIndex;
   /** Área ativa: os resultados dela vêm primeiro. */
   area: AreaId | null;
+  /** Para o "Buscar" da barra inferior trazer o cursor para cá. */
+  inputRef?: RefObject<HTMLInputElement | null>;
   onNavigate: (href: string) => void;
 }) {
-  const searchSite = useMemo(() => createSiteSearch(site), [site]);
   const [query, setQuery] = useState("");
   const [open, setOpen] = useState(false);
-  const [active, setActive] = useState(0);
+  /** Item destacado pelas setas ou pelo ponteiro. Pelo id: a lista cresce quando um texto chega. */
+  const [picked, setPicked] = useState<string | null>(null);
   const listId = useId();
-  const inputRef = useRef<HTMLInputElement>(null);
-  const results = useMemo(() => searchSite(query, area), [searchSite, query, area]);
+  const searchSite = useMemo(() => createSiteSearch(site), [site]);
+  const texts = useSearchTexts(site, query !== "");
+  // biome-ignore lint/correctness/useExhaustiveDependencies: `missing` muda quando chega o texto de uma área
+  const results = useMemo(
+    () => searchSite(query, area, readyTexts),
+    [searchSite, query, area, texts.missing],
+  );
+  const active = Math.max(
+    0,
+    results.findIndex((r) => keyOf(r) === picked),
+  );
+  const move = (step: 1 | -1) => {
+    const at = (active + step + results.length) % results.length;
+    const next = results[at];
+    if (!next) return;
+    setPicked(keyOf(next));
+    document.getElementById(`${listId}-opt-${at}`)?.scrollIntoView({ block: "nearest" });
+  };
+  const shortOf = (id: AreaId) => site.areas.find((a) => a.area.id === id)?.area.short;
   const show = open && normalize(query).length >= 2;
 
   const go = (href: string) => {
@@ -34,7 +60,15 @@ export function GlobalSearch({
   };
 
   return (
-    <div className="relative min-w-0 flex-1 lg:max-w-md">
+    // biome-ignore lint/a11y/useSemanticElements: o React ainda avisa que não conhece <search> no jsdom
+    <div
+      role="search"
+      className="relative min-w-0 flex-1 lg:max-w-md"
+      onBlur={(e) => {
+        // Tab do campo para o botão da própria lista não a fecha.
+        if (!e.currentTarget.contains(e.relatedTarget)) setTimeout(() => setOpen(false), 150);
+      }}
+    >
       <label htmlFor={`${listId}-input`} className="sr-only">
         Buscar tópicos, termos, projetos e perguntas
       </label>
@@ -54,19 +88,18 @@ export function GlobalSearch({
         value={query}
         onChange={(e) => {
           setQuery(e.target.value);
-          setActive(0);
+          setPicked(null);
           setOpen(true);
         }}
         onFocus={() => setOpen(true)}
-        onBlur={() => setTimeout(() => setOpen(false), 150)}
         onKeyDown={(e) => {
           if (e.key === "ArrowDown") {
             e.preventDefault();
             setOpen(true);
-            setActive((a) => (results.length ? (a + 1) % results.length : 0));
+            move(1);
           } else if (e.key === "ArrowUp") {
             e.preventDefault();
-            setActive((a) => (results.length ? (a - 1 + results.length) % results.length : 0));
+            move(-1);
           } else if (e.key === "Enter") {
             const r = results[active];
             if (show && r) {
@@ -89,14 +122,18 @@ export function GlobalSearch({
           {results.map((r, i) => (
             // biome-ignore lint/a11y/useKeyWithClickEvents: teclado tratado no combobox (aria-activedescendant)
             <div
-              key={`${r.kind}-${r.id}`}
+              key={keyOf(r)}
               id={`${listId}-opt-${i}`}
               role="option"
               tabIndex={-1}
               aria-selected={i === active}
               className="search-option"
               onMouseDown={(e) => e.preventDefault()}
-              onMouseEnter={() => setActive(i)}
+              // Só quando o ponteiro anda: a rolagem das setas também põe outro item debaixo dele.
+              onMouseMove={(e) => {
+                if (e.nativeEvent.movementX !== 0 || e.nativeEvent.movementY !== 0)
+                  setPicked(keyOf(r));
+              }}
               onClick={() => go(r.href)}
             >
               <span className="min-w-0 truncate" title={r.title}>
@@ -106,10 +143,35 @@ export function GlobalSearch({
             </div>
           ))}
         </div>
-        {results.length === 0 ? (
+        {texts.waiting.length > 0 ? (
+          <p className="px-3 py-3 text-sm text-text-muted">Procurando também no texto…</p>
+        ) : results.length === 0 ? (
           <p className="px-3 py-3 text-sm text-text-muted">
             Nada encontrado. Tente outro termo (a busca ignora acentos).
           </p>
+        ) : null}
+        {texts.failed.length > 0 ? (
+          <div className="grid justify-items-start gap-2 px-3 py-3 text-sm text-text-muted">
+            <p>
+              Busca só por título em{" "}
+              {texts.failed.length > NAMED_MAX
+                ? `${texts.failed.length} roadmaps`
+                : texts.failed.map(shortOf).join(", ")}
+              . O texto não chegou.
+            </p>
+            <button
+              type="button"
+              className="btn"
+              onMouseDown={(e) => e.preventDefault()}
+              onClick={() => {
+                // O botão some ao repetir: o cursor volta ao campo.
+                document.getElementById(`${listId}-input`)?.focus();
+                texts.retry();
+              }}
+            >
+              Tentar de novo
+            </button>
+          </div>
         ) : null}
       </div>
       <p className="sr-only" aria-live="polite">

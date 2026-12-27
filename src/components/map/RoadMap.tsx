@@ -12,12 +12,13 @@ import {
   useRef,
 } from "react";
 import { Companion } from "@/components/area/Companion";
+import { useVisual } from "@/components/area/VisualProvider";
 import { Icon } from "@/components/ui/icons";
+import type { AreaId } from "@/domain/ids";
 import type { TopicStatus } from "@/domain/state";
 import { balanced, buildGeometry, samplePath } from "./geometry";
 import { Runner } from "./Runner";
 import { StationPanel } from "./StationPanel";
-import { sceneOf } from "./scenes";
 import { useHeight, useOnScreen, useWidth } from "./useMapStage";
 
 export interface MapStop {
@@ -83,7 +84,7 @@ export function RoadMap({
   onOpen,
   href,
 }: {
-  area: string;
+  area: AreaId;
   label: string;
   groups: MapGroup[];
   current: number;
@@ -94,7 +95,7 @@ export function RoadMap({
   /** No mapa compacto, cada estação é um link para o mapa grande. */
   href?: string;
 }) {
-  const scene = sceneOf(area);
+  const { scene } = useVisual();
   const base = useId();
   const rootRef = useRef<HTMLDivElement>(null);
   const panelRef = useRef<HTMLElement>(null);
