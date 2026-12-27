@@ -1,11 +1,4 @@
-import type { ChecklistGroup, ChecklistItem } from "@/domain/content";
-
-export const CHECKLIST_GROUPS: { id: ChecklistGroup; label: string }[] = [
-  { id: "curriculo", label: "Currículo" },
-  { id: "linkedin", label: "LinkedIn" },
-  { id: "github", label: "GitHub" },
-  { id: "candidatura", label: "Candidatura" },
-];
+import type { ChecklistItem } from "@/domain/content";
 
 // 21 itens de 02 §5.7. ats1..ats7 preservam o id e o sentido da v1 (textos revistos).
 export const CHECKLIST: ChecklistItem[] = [
