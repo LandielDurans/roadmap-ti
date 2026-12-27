@@ -272,18 +272,33 @@ export function readNumber(raw: string): ReadNumber {
   return { values: plain.map((p) => Number(`${sign}${p}${exp}`)).filter(Number.isFinite), unit };
 }
 
+/** Unidade por extenso ou abreviada: as duas dizem a mesma coisa. */
+const UNIT_NAMES: readonly [RegExp, string][] = [
+  [/^(seg|segundos?)$/i, "s"],
+  [/^milissegundos?$/i, "ms"],
+  [/^(mins?|minutos?)$/i, "min"],
+  [/^(hs|hrs?|horas?)$/i, "h"],
+  [/^(bytes?|Bytes?|B)$/, "byte"],
+  [/^(reais|real|R\$)$/i, "R$"],
+  [/^(°|º|graus?)$/i, "°"],
+  [/^(%|porcento)$/i, "%"],
+];
 /** Teclado comum não tem `µ`: `uF` e `us` valem `µF` e `µs`. */
-const unitKey = (unit: string) =>
-  unit
+const unitKey = (unit: string) => {
+  const key = unit
     .normalize("NFKC")
     .replace(/\s+/g, "")
     .replace(/ohms?/i, "Ω")
     .replace(/^[uμ](?=[A-Za-zΩ]$)/, "μ");
+  return UNIT_NAMES.find(([re]) => re.test(key))?.[1] ?? key;
+};
 
 /** `answer`: o que a pessoa digitou. */
 export function gradeNumber(e: NumberExercise, answer: string): Grade {
   if (answer.trim() === "") return incomplete("Escreva um número.");
-  const { values, unit } = readNumber(answer);
+  const { values, unit } = readNumber(
+    unitKey(e.unit) === "R$" ? answer.replace(/^\s*R\$/i, "") : answer,
+  );
   if (values.length === 0) return incomplete("Escreva só o número, por exemplo 3,3.");
   if (unit !== "" && unitKey(unit).toLowerCase() !== unitKey(e.unit).toLowerCase())
     return incomplete(
