@@ -145,7 +145,11 @@ export const FS_FASE_05: Topic[] = [
       },
       {
         id: "fs-senha-e-recuperacao--cadastro-que-nao-entrega",
-        text: "O cadastro também conta segredos: em vez de “este e-mail já existe”, responda sempre “enviamos um link” e mande à conta existente um aviso de que alguém tentou; até confirmar o endereço, a conta não faz nada que dependa dele, como aceitar convite",
+        text: "O cadastro também conta segredos: em vez de “este e-mail já existe”, responda sempre “enviamos um link” e mande à conta existente um aviso de que alguém tentou",
+      },
+      {
+        id: "fs-senha-e-recuperacao--quem-cadastrou",
+        text: "Quem cadastrou pode não ser quem lê o e-mail: até confirmar o endereço, a conta não ganha outra forma de entrar, não troca de e-mail e não aceita convite; e o link de confirmação pede uma senha nova ali mesmo e descarta a do cadastro, com as sessões abertas, senão a dona confirma com um clique a senha que outra pessoa escolheu",
       },
       {
         id: "fs-senha-e-recuperacao--link-de-uso-unico",
@@ -153,7 +157,7 @@ export const FS_FASE_05: Topic[] = [
       },
       {
         id: "fs-senha-e-recuperacao--o-que-cai-junto",
-        text: "Senha nova derruba o que veio antes, na mesma transação: todas as sessões, os outros links pendentes e os aparelhos lembrados; mande um aviso ao e-mail e não entre com a pessoa automaticamente, como orienta a OWASP, para que ela prove que sabe a senha que acabou de criar",
+        text: "Senha nova derruba o que veio antes, na mesma transação: todas as sessões, os aparelhos lembrados e os outros links pendentes, inclusive o de trocar de e-mail; se o endereço ainda não estava confirmado, apague também as outras formas de entrar, que podem ser de quem criou a conta; se já estava, mostre-as para a pessoa tirar a que não reconhece; mande um aviso ao e-mail e não entre com a pessoa automaticamente, como orienta a OWASP, para que ela prove que sabe a senha que acabou de criar",
       },
       {
         id: "fs-senha-e-recuperacao--limite-de-tentativas",
@@ -208,10 +212,10 @@ export const FS_FASE_05: Topic[] = [
       strategy:
         "Trate a recuperação como um segundo login e peça ao assistente que compare os dois lado a lado. Ele costuma repetir regras antigas de senha, com símbolo obrigatório e troca a cada 90 dias: exija a seção da norma e abra você mesmo. Nunca cole hash, senha ou e-mail de gente de verdade na conversa.",
       prompt:
-        "Compare duas portas do meu sistema: o login e a recuperação de senha.\n\nLogin, passo a passo: [descreva]\nRecuperação, passo a passo, do formulário ao “senha trocada”: [descreva]\nCadastro e confirmação de e-mail: [descreva]\n\nMonte uma tabela com oito linhas: o que revela sobre a existência da conta | tempo de resposta | limite de tentativas | validade da prova | quantas vezes vale | onde fica guardada | o que derruba ao terminar | quem é avisado. Uma coluna para o login, outra para a recuperação, e uma terceira dizendo qual das duas é a porta mais fraca naquela linha.\n\nDepois:\n1. Faça o papel de um vizinho curioso, sem ferramenta especial: que perguntas sobre outros moradores ele responde só usando os meus formulários?\n2. Diga o que acontece com um link pedido ontem quando a senha é trocada hoje por outro caminho.\n3. Se você citar regra de tamanho, composição ou troca de senha, indique a seção da NIST SP 800-63B-4. Sem seção, escreva NÃO CONFIRMADO.\n\nNão escreva código. Quero a lista de consertos em ordem de estrago.",
+        "Compare duas portas do meu sistema: o login e a recuperação de senha.\n\nLogin, passo a passo: [descreva]\nRecuperação, passo a passo, do formulário ao “senha trocada”: [descreva]\nCadastro e confirmação de e-mail: [descreva]\n\nMonte uma tabela com oito linhas: o que revela sobre a existência da conta | tempo de resposta | limite de tentativas | validade da prova | quantas vezes vale | onde fica guardada | o que derruba ao terminar | quem é avisado. Uma coluna para o login, outra para a recuperação, e uma terceira dizendo qual das duas é a porta mais fraca naquela linha.\n\nDepois:\n1. Faça o papel de um vizinho curioso, sem ferramenta especial: que perguntas sobre outros moradores ele responde só usando os meus formulários?\n2. Diga o que acontece com um link pedido ontem quando a senha é trocada hoje por outro caminho.\n3. Faça o papel de quem cadastrou, ontem, uma conta com o e-mail de outra pessoa. Hoje a dona clica no link de confirmação ou pede a recuperação. Liste tudo o que ainda abre a conta para você: senha, sessão, outra forma de entrar, troca de e-mail pendente.\n4. Se você citar regra de tamanho, composição ou troca de senha, indique a seção da NIST SP 800-63B-4. Sem seção, escreva NÃO CONFIRMADO.\n\nNão escreva código. Quero a lista de consertos em ordem de estrago.",
     },
     challenge:
-      "Monte cadastro, confirmação e recuperação com o Mailpit recebendo os e-mails. Prove cinco coisas: a mediana do tempo de resposta não separa conta que existe da que não existe; dez envios juntos do mesmo link trocam a senha uma vez; um segundo link, pedido antes, morre junto; a sessão aberta em outro navegador cai; e um pedido com o cabeçalho `Host` adulterado não muda o endereço do link. Entregue as medidas, as saídas e as três mensagens que a pessoa lê.",
+      "Monte cadastro, confirmação e recuperação com o Mailpit recebendo os e-mails. Prove seis coisas: a mediana do tempo de resposta não separa conta que existe da que não existe; dez envios juntos do mesmo link trocam a senha uma vez; um segundo link, pedido antes, morre junto; a sessão aberta em outro navegador cai; um pedido com o cabeçalho `Host` adulterado não muda o endereço do link; e quem cadastrou antes com o e-mail de outra pessoa fica sem senha e sem sessão quando ela confirma ou recupera a conta. Entregue as medidas, as saídas e as três mensagens que a pessoa lê.",
     mastery: [
       "Aplica a regra de tamanho atual e recusa uma senha vazada explicando o motivo.",
       "Mostra por medida que a tela não conta quem tem conta.",
@@ -235,6 +239,12 @@ export const FS_FASE_05: Topic[] = [
           "Um colega propõe bloquear a conta por uma hora depois de cinco erros. Qual é o efeito colateral?",
         answer:
           "Qualquer pessoa que saiba o e-mail da síndica consegue deixá-la de fora, de propósito e quantas vezes quiser. Espera crescente atrapalha menos o dono e ainda trava o palpite em massa. Some limite por origem, guarde os aparelhos já conhecidos como caminho separado e não feche a recuperação junto com o login.",
+      },
+      {
+        question:
+          "A Ana recebe um link de confirmação de um cadastro que não fez e, sem pensar, clica. O que não pode acontecer?",
+        answer:
+          "A conta passar a valer com a senha de quem a criou. O clique prova que ela lê aquele e-mail, e nada diz sobre quem preencheu o formulário. Por isso a página do link pede uma senha nova, descarta a antiga e derruba as sessões. Se a Ana só fechar a página, nada muda: a conta continua sem confirmação e sem poder nenhum.",
       },
     ],
   }),
@@ -266,11 +276,11 @@ export const FS_FASE_05: Topic[] = [
       },
       {
         id: "fs-entrar-com-conta-de-fora--email-igual",
-        text: "E-mail igual não prova que é a mesma pessoa: se já existe conta com aquele endereço, peça que ela entre do jeito antigo e ligue o provedor de dentro da conta; juntar sozinho, mesmo com `email_verified`, só depois de garantir que a conta antiga também tinha o endereço confirmado",
+        text: "E-mail igual não prova que é a mesma pessoa: se já existe conta com aquele endereço, peça que ela entre do jeito antigo e ligue o provedor de dentro da conta; juntar sozinho, mesmo com `email_verified`, só depois de garantir que a conta antiga também tinha o endereço confirmado, com a senha escolhida depois da confirmação; quem não reconhece a conta antiga usa a recuperação, que põe para fora quem a criou",
       },
       {
         id: "fs-entrar-com-conta-de-fora--ligar-e-desligar",
-        text: "Ligar e desligar exigem sessão aberta e prova recente de identidade; antes de desligar, conte as formas de entrar que sobram e recuse tirar a última, senão a pessoa se tranca do lado de fora com um clique",
+        text: "Ligar e desligar exigem sessão aberta, endereço confirmado e prova recente de identidade, conferidos na mesma transação que grava, com a linha da pessoa travada: conferindo antes e gravando depois, no nosso teste, o golpista ligou o provedor dele enquanto a dona confirmava a conta; antes de desligar, conte as formas de entrar que sobram e recuse tirar a última, senão a pessoa se tranca do lado de fora com um clique",
       },
       {
         id: "fs-entrar-com-conta-de-fora--provedor-fora-do-ar",
@@ -325,10 +335,10 @@ export const FS_FASE_05: Topic[] = [
       strategy:
         "Use o assistente para interpretar o papel do golpista paciente, aquele que prepara a conta antes de a vítima chegar. O fluxo com o provedor uma biblioteca resolve; juntar contas é decisão sua, e é nela que mora o estrago. Confira a configuração padrão da biblioteca: algumas ligam contas sozinhas quando o e-mail bate.",
       prompt:
-        "Quero decidir quando duas formas de entrar pertencem à mesma pessoa.\n\nFormas de entrar no meu produto: [senha com e-mail confirmado, Google, …]\nTabelas: [cole pessoa e conta_externa]\nRegra atual de ligação: [descreva em uma frase, ou cole a configuração da biblioteca]\n\nPreencha a matriz abaixo. Linhas: a conta que já existe tem e-mail confirmado / não confirmado / não existe conta. Colunas: o provedor diz e-mail verificado / não verificado / não manda e-mail / o `sub` já está ligado a outra pessoa. Em cada célula: CRIAR, ENTRAR, PEDIR LOGIN ANTIGO ou RECUSAR, com o motivo em até dez palavras.\n\nEm seguida, conte duas histórias de sequestro de conta em ordem de dias, uma em que o golpista chega antes da dona e outra em que chega depois, e diga em qual célula cada uma é barrada.\n\nPor fim, escreva a frase que a tela mostra em PEDIR LOGIN ANTIGO, sem revelar qual forma de entrar a outra conta usa.\nSe a minha regra atual contrariar a matriz, comece por isso.",
+        "Quero decidir quando duas formas de entrar pertencem à mesma pessoa.\n\nFormas de entrar no meu produto: [senha com e-mail confirmado, Google, …]\nTabelas: [cole pessoa e conta_externa]\nRegra atual de ligação: [descreva em uma frase, ou cole a configuração da biblioteca]\n\nPreencha a matriz abaixo. Linhas: a conta que já existe tem e-mail confirmado e senha escolhida depois / confirmado, com a senha de antes / não confirmado / não existe conta. Colunas: o provedor diz e-mail verificado / não verificado / não manda e-mail / o `sub` já está ligado a outra pessoa. Em cada célula: CRIAR, ENTRAR, PEDIR LOGIN ANTIGO ou RECUSAR, com o motivo em até dez palavras.\n\nEm seguida, conte duas histórias de sequestro de conta em ordem de dias, uma em que o golpista chega antes da dona e outra em que chega depois, e diga em qual célula cada uma é barrada.\n\nPor fim, escreva a frase que a tela mostra em PEDIR LOGIN ANTIGO, sem revelar qual forma de entrar a outra conta usa.\nSe a minha regra atual contrariar a matriz, comece por isso.",
     },
     challenge:
-      "Ligue um provedor de verdade no ambiente local, com uma conta sua de teste. Depois ataque a ligação de contas: crie um cadastro com senha e o e-mail da vítima fictícia, sem confirmar, e entre com o provedor usando o mesmo endereço; quem criou a senha não pode chegar à conta final. Teste ainda: `state` trocado, volta usada duas vezes, destino final apontando para outro site, cancelamento na tela do provedor e retirada da última forma de entrar. Entregue a matriz de decisão e as seis saídas.",
+      "Ligue um provedor de verdade no ambiente local, com uma conta sua de teste. Depois ataque a ligação de contas: crie um cadastro com senha e o e-mail da vítima fictícia, tente ligar outro provedor sem confirmar e então entre como a vítima por três caminhos: o provedor com o mesmo endereço, o link de confirmação e a recuperação; em nenhum deles quem criou a senha pode chegar à conta final. Teste ainda: `state` trocado, volta usada duas vezes, destino final apontando para outro site, cancelamento na tela do provedor e retirada da última forma de entrar. Entregue a matriz de decisão e as oito saídas.",
     mastery: [
       "Desenha a ida e a volta e diz o que passa pelo navegador e o que não passa.",
       "Explica o que `state` e PKCE impedem, cada um com um ataque diferente.",
@@ -340,7 +350,7 @@ export const FS_FASE_05: Topic[] = [
         question:
           "O Google garante que o e-mail foi verificado. Por que isso não basta para juntar com a conta que já existe?",
         answer:
-          "Porque a garantia cobre um lado só. O Google confirma que quem está entrando agora controla o endereço. Nada diz sobre quem criou a conta antiga: se ela nunca foi confirmada, pode ter sido feita por outra pessoa, com uma senha que essa outra pessoa conhece. Juntar as duas entrega a conta a ambos. Exija confirmação dos dois lados ou o login antigo.",
+          "Porque a garantia cobre um lado só. O Google confirma que quem está entrando agora controla o endereço. Nada diz sobre quem criou a conta antiga: se ela nunca foi confirmada, pode ter sido feita por outra pessoa, com uma senha que essa outra pessoa conhece. Juntar as duas entrega a conta a ambos. Exija confirmação dos dois lados, com a senha escolhida depois dela, ou o login antigo.",
       },
       {
         question:
@@ -370,7 +380,7 @@ export const FS_FASE_05: Topic[] = [
       },
       {
         id: "fs-chave-de-acesso--registrar",
-        text: "Registrar com a pessoa já dentro da conta e com prova recente: `navigator.credentials.create()` recebe o desafio, um id de usuário sem dado pessoal e a lista de chaves que ela já tem, para o mesmo aparelho não se cadastrar duas vezes; grave o apelido que ela der, como “celular azul”",
+        text: "Registrar com a pessoa já dentro da conta, com o endereço confirmado e com prova recente: `navigator.credentials.create()` recebe o desafio, um id de usuário sem dado pessoal e a lista de chaves que ela já tem, para o mesmo aparelho não se cadastrar duas vezes; grave o apelido que ela der, como “celular azul”",
       },
       {
         id: "fs-chave-de-acesso--entrar",
@@ -821,7 +831,7 @@ export const FS_FASE_05: Topic[] = [
       },
       {
         id: "fs-sair-exportar-e-excluir--prova-de-novo",
-        text: "Prova recente antes do que é grave (excluir, trocar e-mail, ligar provedor, exportar): pedir a senha ou a chave de novo e guardar na sessão a hora dessa prova, válida por poucos minutos; quem só entra com Google volta ao provedor, já que não tem senha para digitar",
+        text: "Prova recente antes do que é grave (excluir, trocar e-mail, ligar provedor, exportar): pedir a senha ou a chave de novo e guardar na sessão a hora dessa prova, válida por poucos minutos; ir ao Google e voltar não é prova, nem quando a pessoa acabou de entrar por lá, porque ele devolve na hora quem já está conectado: só vale se o `sub` for o já ligado à conta e o `auth_time`, a hora do último login lá, for de minutos atrás; sem isso, peça a chave de acesso",
       },
       {
         id: "fs-sair-exportar-e-excluir--exportar-util",
@@ -880,6 +890,14 @@ export const FS_FASE_05: Topic[] = [
       },
       {
         kind: "documentacao",
+        title: "Google: hora do último login na conta",
+        url: "https://developers.google.com/identity/siwg/security-bundle",
+        free: true,
+        lang: "en",
+        note: "O `auth_time`, como ligá-lo e o aviso de que o Google não refaz o login a pedido.",
+      },
+      {
+        kind: "documentacao",
         title: "OWASP: gestão de sessão, prova de novo após risco",
         url: "https://cheatsheetseries.owasp.org/cheatsheets/Session_Management_Cheat_Sheet.html",
         free: true,
@@ -893,7 +911,7 @@ export const FS_FASE_05: Topic[] = [
         "Vou escrever o mapa de exclusão de conta do meu produto. Você faz o papel da pessoa que pediu para sair e desconfia de tudo.\n\nTabelas com alguma ligação com a pessoa: [liste com as colunas]\nServiços de fora que recebem dado dela: [ex.: e-mail, arquivos, captura de erro]\nCópias de segurança: [de quanto em quanto tempo, por quanto tempo ficam]\nO que o condomínio diz que precisa guardar: [liste, com o motivo dado]\n\n1. Para cada tabela e serviço, pergunte: o que daqui ainda aponta para mim depois que eu sair? Espere a minha resposta antes de continuar.\n2. Classifique: REMOVER, DESLIGAR DA PESSOA ou GUARDAR. Em GUARDAR, exija motivo, prazo e quem consulta. Se eu não souber, escreva LACUNA.\n3. Mostre onde desligar da pessoa não basta, porque o resto da linha permite reconhecê-la num prédio pequeno.\n4. Diga a ordem de execução e o que acontece se a tarefa parar no meio e rodar de novo.\n5. Escreva a tela de confirmação em até 80 palavras, dizendo o que some, o que fica e até quando.\n\nNão afirme prazo de lei de memória: marque como LACUNA e diga em que norma eu devo procurar.",
     },
     challenge:
-      "Construa a página “minha conta” com aparelhos, exportação e exclusão. Prove: derrubar o outro navegador vale no pedido seguinte; exportar e excluir são recusados com uma sessão antiga, sem prova nova; o arquivo exportado não traz dado de outro morador e exige a sessão da dona; rodar a remoção duas vezes dá o mesmo resultado; e restaurar uma cópia de ontem não ressuscita a conta excluída. Entregue o mapa tabela por tabela, com motivo e prazo, e as cinco provas.",
+      "Construa a página “minha conta” com aparelhos, exportação e exclusão. Prove: derrubar o outro navegador vale no pedido seguinte; exportar e excluir são recusados com uma sessão antiga, sem prova nova, e também depois da ida e volta a um provedor simulado que já estava conectado ou que devolve outra pessoa; o arquivo exportado não traz dado de outro morador e exige a sessão da dona; rodar a remoção duas vezes dá o mesmo resultado; e restaurar uma cópia de ontem não ressuscita a conta excluída. Entregue o mapa tabela por tabela, com motivo e prazo, e as cinco provas.",
     mastery: [
       "Derruba um aparelho específico sem expor o número da sessão.",
       "Exige prova recente nas ações graves e explica o cenário do tablet esquecido.",
@@ -906,6 +924,12 @@ export const FS_FASE_05: Topic[] = [
           "A pessoa tem uma sessão válida. Por que pedir a senha de novo para excluir a conta?",
         answer:
           "Porque a sessão prova que alguém entrou naquele aparelho em algum momento, não que a dona está ali agora. Um tablet na sala, um computador do salão ou um celular emprestado têm sessão válida. A prova recente custa alguns segundos uma vez na vida da conta, e separa um incômodo de uma perda que não volta.",
+      },
+      {
+        question:
+          "A pessoa só entra com Google. Ela foi ao provedor e voltou em um segundo, sem digitar nada. Vale como prova recente?",
+        answer:
+          "Não. O tablet esquecido faz o mesmo, porque o Google continua conectado nele, e ele não atende pedido para a pessoa se identificar de novo. O `auth_time` mostra a hora do último login lá, mas só vem se você o pedir e ligar nas configurações, o que exige aplicativo publicado e verificado (dezembro de 2026). Se ele for antigo, a pessoa sai do Google, entra lá de novo e volta, ou usa a chave de acesso, que por isso vale oferecer já na criação da conta, quando ainda não há o que proteger. Código por e-mail não resolve: no tablet, a caixa também pode estar aberta. Quem não tiver nenhum dos dois é atendido por gente.",
       },
       {
         question: "Trocar o nome por “morador do 45” nas reservas antigas resolve a exclusão?",
