@@ -1,8 +1,9 @@
 // systemd: lê as unidades dos arquivos, sobe e derruba processos, reinicia e agenda.
 
+import type { User } from "./accounts";
 import { dirname, Files, FsError, join } from "./fs";
 import { elfName } from "./image";
-import { type Kernel, type Proc, SIG } from "./kernel";
+import { type Kernel, type Proc, SIG, SIGNALS, signalNumber } from "./kernel";
 import type { UnitState } from "./system";
 import { DAEMONS, type Daemon } from "./units";
 import { httpPorts, loadNginx } from "./web";
@@ -85,6 +86,7 @@ export const seconds = (s: string | undefined, or: number): number => {
 };
 
 const EXIT_NAMES: Record<number, string> = {
+  0: "SUCCESS",
   1: "FAILURE",
   2: "INVALIDARGUMENT",
   3: "NOTIMPLEMENTED",
@@ -92,6 +94,21 @@ const EXIT_NAMES: Record<number, string> = {
   5: "NOTINSTALLED",
   6: "NOTCONFIGURED",
   7: "NOTRUNNING",
+  64: "USAGE",
+  65: "DATAERR",
+  66: "NOINPUT",
+  67: "NOUSER",
+  68: "NOHOST",
+  69: "UNAVAILABLE",
+  70: "SOFTWARE",
+  71: "OSERR",
+  72: "OSFILE",
+  73: "CANTCREAT",
+  74: "IOERR",
+  75: "TEMPFAIL",
+  76: "PROTOCOL",
+  77: "NOPERM",
+  78: "CONFIG",
   126: "n/a",
   127: "n/a",
   200: "CHDIR",
@@ -108,14 +125,13 @@ const EXIT_NAMES: Record<number, string> = {
   255: "EXCEPTION",
 };
 export const statusText = (code: number) => `${code}/${EXIT_NAMES[code] ?? "n/a"}`;
-const SIG_NAMES: Record<number, string> = {
-  1: "HUP",
-  2: "INT",
-  6: "ABRT",
-  9: "KILL",
-  11: "SEGV",
-  15: "TERM",
-};
+/** Como o `systemctl status` escreve: só dá nome aos códigos do C e aos do próprio systemd. */
+export const statusShort = (code: number) =>
+  code < 2 || code >= 200 ? statusText(code).replace("/n/a", "") : String(code);
+const how = ({ code, sig }: { code: number; sig: number }) =>
+  sig
+    ? `code=killed, status=${sig}/${SIGNALS[sig] ?? sig}`
+    : `code=exited, status=${statusText(code)}`;
 
 /** Pastas que o systemd prepara para o serviço: diretiva, onde ficam, variável e código de saída. */
 const OWN_DIRS = [
@@ -125,6 +141,37 @@ const OWN_DIRS = [
   ["LogsDirectory", "/var/log", 240],
   ["ConfigurationDirectory", "/etc", 241],
 ] as const;
+
+/** Com que conta, pasta e ambiente os comandos de um serviço rodam. */
+interface Identity {
+  acc: User;
+  gid: number;
+  cwd: string;
+  env: Map<string, string>;
+}
+const YES = /^(yes|true|on|1)$/i;
+/** Como o serviço (ou um comando dele) terminou. Sem `result`, deu certo. */
+interface End {
+  code: number;
+  sig: number;
+  result?: "exit-code" | "signal" | "timeout";
+}
+const FINE: End = { code: 0, sig: 0 };
+const failure = (code: number, sig = 0): End => ({
+  code,
+  sig,
+  result: sig ? "signal" : "exit-code",
+});
+const JOB_WHY = {
+  "exit-code": "the control process exited with error code",
+  signal: "a fatal signal was delivered to the control process",
+  timeout: "a timeout was exceeded",
+};
+/** Prazo em ms. No systemd, 0 e `infinity` desligam o prazo. */
+const deadline = (s: string | undefined, or: number) => {
+  const t = seconds(s, or) * 1000;
+  return t > 0 ? Math.min(t, 7 * 86400_000) : 7 * 86400_000;
+};
 
 export class Systemd {
   constructor(readonly k: Kernel) {
@@ -294,17 +341,50 @@ export class Systemd {
     const u = this.unit(name);
     if (!u) return `Failed to start ${name}: Unit ${name} not found.`;
     if (u.masked) return `Failed to start ${name}: Unit ${name} is masked.`;
-    if (this.isActive(name)) return undefined;
+    // Já está subindo (quem espera para tentar de novo é outro caso).
+    const { active, sub } = this.state(name);
+    if (active === "active" || (active === "activating" && sub !== "auto-restart"))
+      return undefined;
     const missing: string[] = [];
-    for (const dep of this.all(u, "Unit", "Requires").flatMap((x) => x.split(/\s+/))) {
+    const list = (key: string) => this.all(u, "Unit", key).flatMap((x) => x.split(/\s+/));
+    // O que ele puxa e que pede para vir depois dele (`After=` na outra unidade) espera.
+    const needs = list("Requires");
+    const pulls = this.order([...needs, ...list("Wants")]);
+    const later = pulls.filter((d) => this.follows(d, name));
+    for (const dep of needs)
       if (!this.unit(dep) && !/\.(mount|slice|device)$/.test(dep))
         return `Failed to start ${name}: Unit ${dep} not found.`;
-      if (this.unit(dep) && this.start(dep, seen)) missing.push(dep);
-    }
+    for (const dep of pulls)
+      if (this.unit(dep) && !later.includes(dep) && this.start(dep, seen) && needs.includes(dep))
+        missing.push(dep);
     if (missing.length > 0)
       return `A dependency job for ${name} failed. See 'journalctl -xe' for details.`;
-    for (const dep of this.all(u, "Unit", "Wants").flatMap((x) => x.split(/\s+/)))
-      if (this.unit(dep)) this.start(dep, seen);
+    const msg = this.begin(u, seen);
+    for (const dep of later) if (this.unit(dep)) this.start(dep, seen);
+    return msg;
+  }
+  /** `a` tem de subir depois de `b`? */
+  private follows(a: string, b: string): boolean {
+    const has = (from: string, key: string, to: string) => {
+      const u = this.unit(from);
+      return !!u && this.all(u, "Unit", key).some((x) => x.split(/\s+/).includes(this.full(to)));
+    };
+    return has(a, "After", b) || has(b, "Before", a);
+  }
+  /** Põe em fila o que vai subir junto: `After=` e `Before=` mandam na ordem, e só entre eles. */
+  order(names: string[]): string[] {
+    const out: string[] = [];
+    const visit = (n: string, path: string[]) => {
+      if (out.includes(n) || path.includes(n)) return;
+      for (const other of names)
+        if (other !== n && this.follows(n, other)) visit(other, [...path, n]);
+      out.push(n);
+    };
+    for (const n of names) visit(n, []);
+    return out;
+  }
+  private begin(u: Unit, seen: Set<string>): string | undefined {
+    const { name } = u;
     for (const cond of this.all(u, "Unit", "ConditionPathExists")) {
       const neg = cond.startsWith("!");
       if (this.root.exists(cond.replace(/^!/, "")) === neg) {
@@ -344,7 +424,8 @@ export class Systemd {
   /** Sobe o que um alvo puxa. */
   private wants(target: string, seen: Set<string>) {
     const dir = `/etc/systemd/system/${target}.wants`;
-    if (this.root.isDir(dir)) for (const f of this.root.readdir(dir)) this.start(f, seen);
+    if (this.root.isDir(dir))
+      for (const f of this.order(this.root.readdir(dir))) this.start(f, seen);
   }
   private environment(
     u: Unit,
@@ -388,7 +469,7 @@ export class Systemd {
       .map((x) => join(base, x));
   }
   /** Cria as pastas do serviço e passa para a conta dele o que já estava dentro. */
-  private prepare(u: Unit, uid: number, gid: number, env: Map<string, string>) {
+  private prepare(u: Unit, uid: number, gid: number) {
     for (const [key, base, code] of OWN_DIRS) {
       const dirs = this.ownDirs(u, key, base);
       if (dirs.length === 0) continue;
@@ -407,8 +488,6 @@ export class Systemd {
           why: e.errno === "EPERM" ? "Operation not permitted" : "Not a directory",
         };
       }
-      const name = key.replace("Directory", "_DIRECTORY").toUpperCase();
-      if (!env.has(name)) env.set(name, dirs.join(":"));
     }
     return undefined;
   }
@@ -434,24 +513,199 @@ export class Systemd {
     for (const d of this.ownDirs(u, "RuntimeDirectory", "/run"))
       if (this.root.look(d, false)) wipe(d);
   }
+  private identity(u: Unit): Identity | "USER" | "ENV" {
+    const who = this.get(u, "Service", "User") ?? "root";
+    const acc = this.k.accounts.user(/^\d+$/.test(who) ? Number(who) : who);
+    if (!acc) return "USER";
+    const env = this.environment(u, acc);
+    if (typeof env === "string") return "ENV";
+    const cwd = (this.get(u, "Service", "WorkingDirectory") ?? "/")
+      .replace(/^-/, "")
+      .replace(/^~$/, acc.home);
+    const group = this.get(u, "Service", "Group");
+    const gid = group
+      ? (this.k.accounts.group(/^\d+$/.test(group) ? Number(group) : group)?.gid ?? acc.gid)
+      : acc.gid;
+    // Todo comando do serviço acha as pastas dele no ambiente, o da parada também.
+    for (const [key, base] of OWN_DIRS) {
+      const dirs = this.ownDirs(u, key, base);
+      const name = key.replace("Directory", "_DIRECTORY").toUpperCase();
+      if (dirs.length > 0 && !env.has(name)) env.set(name, dirs.join(":"));
+    }
+    return { acc, gid, cwd, env };
+  }
+  /** Prepara um processo do serviço. Sem `p`, ele nem começou, e `code` diz o motivo. */
+  private exec(
+    u: Unit,
+    id: Identity,
+    line: string,
+    extra: Record<string, string> = {},
+  ): { p?: Proc; code: number; daemon?: string } {
+    const { name } = u;
+    const { acc, gid, cwd } = id;
+    const env = new Map([...id.env, ...Object.entries(extra)]);
+    const argv = splitExec(line.replace(/^[-@+!:]+/, ""), env);
+    const init = this.k.procs.get(1) as Proc;
+    const p = this.k.spawn(init, { argv, env });
+    p.pgid = p.pid;
+    p.tty = "?";
+    p.service = name;
+    p.uid = p.ruid = line.startsWith("+") ? 0 : acc.uid;
+    p.gid = gid;
+    p.groups = this.k.accounts.groupsOf(acc);
+    const umask = this.get(u, "Service", "UMask");
+    p.umask = umask ? Number.parseInt(umask, 8) : 0o022;
+    p.rss = 3600;
+    this.outputs(u, p, argv);
+    const bad = (code: number, step: string, msg: string) => {
+      const id = `(${(argv[0] ?? "").replace(/.*\//, "").slice(0, 8)})`;
+      this.sys.log(id, msg, { pid: p.pid, unit: name, prio: 3 });
+      this.sys.log(
+        id,
+        `${name}: Failed at step ${step} spawning ${argv[0]}: ${msg.replace(/^.*: /, "")}`,
+        { pid: p.pid, unit: name, prio: 3 },
+      );
+      p.service = undefined;
+      this.k.exit(p, code);
+      this.k.reap(p.pid);
+      return { code };
+    };
+    for (const g of this.all(u, "Service", "SupplementaryGroups").flatMap((x) => x.split(/\s+/))) {
+      const group = this.k.accounts.group(/^\d+$/.test(g) ? Number(g) : g);
+      if (!group)
+        return bad(
+          216,
+          "GROUP",
+          `${name}: Failed to determine supplementary groups: No such process`,
+        );
+      p.groups = [...p.groups, group.gid];
+    }
+    if (!this.root.isDir(cwd))
+      return bad(
+        200,
+        "CHDIR",
+        `${name}: Changing to the requested working directory failed: No such file or directory`,
+      );
+    p.cwd = this.root.real(cwd);
+    const path = argv[0]?.includes("/")
+      ? argv[0]
+      : ["/usr/local/sbin", "/usr/local/bin", "/usr/sbin", "/usr/bin"]
+          .map((d) => `${d}/${argv[0]}`)
+          .find((x) => p.files.exists(x));
+    if (!path || !p.files.exists(path))
+      return bad(
+        203,
+        "EXEC",
+        `${name}: Failed to locate executable ${argv[0]}: No such file or directory`,
+      );
+    if (!p.files.can(path, 1) || p.files.isDir(path))
+      return bad(203, "EXEC", `${name}: Failed to execute ${argv[0]}: Permission denied`);
+    const data = p.files.look(path)?.data ?? "";
+    const prog = elfName(data);
+    // Script sem `#!`: o shell até roda, o systemd não.
+    if (prog === undefined && !data.startsWith("#!"))
+      return bad(203, "EXEC", `${name}: Failed to execute ${argv[0]}: Exec format error`);
+    if (prog !== undefined && !this.runs(prog, argv)) return { p, code: 0, daemon: prog };
+    try {
+      p.task = this.k.loader(p, path, argv);
+    } catch (e) {
+      if (!(e instanceof FsError)) throw e;
+      return bad(
+        203,
+        "EXEC",
+        `${name}: Failed to execute ${argv[0]}: ${e.errno === "ENOENT" ? "No such file or directory" : "Exec format error"}`,
+      );
+    }
+    return { p, code: 0 };
+  }
+  /** `TimeoutStartSec=` ou `TimeoutStopSec=`, em ms. O `oneshot` não tem prazo de partida. */
+  private patience(u: Unit | undefined, when: "Start" | "Stop"): number {
+    const get = (key: string) => (u ? this.get(u, "Service", key) : undefined);
+    const or = when === "Start" && get("Type") === "oneshot" ? 0 : 90;
+    return deadline(get(`Timeout${when}Sec`) ?? get("TimeoutSec"), or);
+  }
+  /** Espera um comando do serviço. Se o prazo acaba, encerra e devolve `timeout`. */
+  private wait(u: Unit, p: Proc, key: string, also?: (q: Proc) => boolean): End {
+    p.service = undefined;
+    if (!this.k.hold([p], this.patience(u, key.startsWith("ExecStop") ? "Stop" : "Start"), also)) {
+      const step = {
+        ExecStop: "Stopping",
+        ExecStopPost: "State 'stop-post'",
+        ExecStartPre: "start-pre operation",
+        ExecStartPost: "start-post operation",
+      }[key];
+      this.log(`${u.name}: ${step ?? "start operation"} timed out. Terminating.`, u.name, 4);
+      const tree = [...this.k.procs.values()].filter((q) => this.k.under(q, p.pid));
+      for (const sig of [SIG.TERM, SIG.KILL]) {
+        for (const q of tree) if (q.state !== "Z") this.k.signal(q, sig);
+        if (this.k.hold(tree, this.patience(u, "Stop"))) break;
+      }
+      for (const q of tree) this.bury(q);
+      return { code: p.code, sig: p.sig, result: "timeout" };
+    }
+    this.k.reap(p.pid);
+    return p.sig || p.code ? failure(p.sig ? 0 : p.code, p.sig) : FINE;
+  }
+  /** Roda em ordem os comandos de `ExecStartPre=`, `ExecStop=`… e devolve a falha, se houver. */
+  private control(
+    u: Unit,
+    id: Identity,
+    key: string,
+    main?: Proc,
+    extra: Record<string, string> = {},
+  ): End | undefined {
+    const { name } = u;
+    for (const line of this.all(u, "Service", key)) {
+      const alive = main && main.state !== "Z" && this.k.procs.has(main.pid);
+      const r = this.exec(u, id, line, { ...extra, ...(alive ? { MAINPID: `${main.pid}` } : {}) });
+      if (r.p && r.daemon) this.k.exit(r.p, 0);
+      // O serviço continua andando: o comando pode esperar por ele.
+      const end =
+        r.p && !r.daemon
+          ? this.wait(u, r.p, key, (q) => q.service === name && q.state !== "Z")
+          : r.code
+            ? failure(r.code)
+            : FINE;
+      if (!end.result || (line.startsWith("-") && end.result !== "timeout")) continue;
+      this.log(`${name}: Control process exited, ${how(end)}`, name, 5);
+      return end;
+    }
+    return undefined;
+  }
+  /** `ExecStopPost=`: roda depois que o serviço para, tenha dado certo ou não. */
+  private after(u: Unit, end: End): End {
+    if (this.all(u, "Service", "ExecStopPost").length === 0) return end;
+    const id = this.identity(u);
+    if (typeof id === "string") return end;
+    const bad = this.control(u, id, "ExecStopPost", undefined, {
+      SERVICE_RESULT: end.result ?? "success",
+      EXIT_CODE: end.sig ? "killed" : "exited",
+      EXIT_STATUS: end.sig ? (SIGNALS[end.sig] ?? `${end.sig}`) : `${end.code}`,
+    });
+    return end.result ? end : (bad ?? end);
+  }
+  /** Saída que não conta como falha: 0 e o que estiver em `SuccessExitStatus=`. */
+  private fine(u: Unit, code: number, sig = 0): boolean {
+    const ok = this.all(u, "Service", "SuccessExitStatus").flatMap((x) => x.split(/\s+/));
+    if (sig) return [1, 2, 13, 15].includes(sig) || ok.includes(`SIG${SIGNALS[sig]}`);
+    return code === 0 || ok.includes(`${code}`) || ok.includes(EXIT_NAMES[code] ?? "-");
+  }
+  /** Quem era o principal e acabou enquanto o `ExecStartPost=` rodava. */
+  private early = new Map<string, Proc>();
   private launch(u: Unit): string | undefined {
     const { name } = u;
     const type = this.get(u, "Service", "Type") ?? "simple";
     const desc = `${name} - ${this.describe(name)}`;
     const oneshot = type === "oneshot";
     const starts = this.all(u, "Service", "ExecStart");
-    const settle = (
-      code: number,
-      step: string,
-      extra: string[],
-      how = "control process",
-    ): string | undefined => {
-      for (const x of extra) this.log(x, name, 3);
-      this.failed(u, code, 0, step);
-      if (type === "simple" || type === "exec" || type === "idle") return undefined;
-      return how === "control process"
-        ? `Job for ${name} failed because the control process exited with error code.\nSee "systemctl status ${name}" and "journalctl -xeu ${name}" for details.`
-        : `Job for ${name} failed.\nSee "systemctl status ${name}" and "journalctl -xeu ${name}" for details.`;
+    // `control`: foi um comando de antes ou de depois da partida que falhou, e não o programa.
+    const refusal = (end: End) =>
+      `Job for ${name} failed because ${JOB_WHY[end.result ?? "exit-code"]}.\nSee "systemctl status ${name}" and "journalctl -xeu ${name}" for details.`;
+    const settle = (end: End, control = false): string | undefined => {
+      this.failed(u, this.after(u, end), control);
+      // Para o `simple`, a partida já tinha dado certo quando o programa caiu.
+      if (!control && /^(simple|exec|idle)$/.test(type)) return undefined;
+      return refusal(end);
     };
     if (starts.length === 0 || (!oneshot && starts.length > 1)) {
       this.log(
@@ -478,13 +732,15 @@ export class Systemd {
     const recent = (old?.starts ?? []).filter((t) => this.k.now - t < 10_000);
     if (recent.length >= 5) {
       this.log(`${name}: Start request repeated too quickly.`, name, 4);
-      this.log(`${name}: Failed with result '${old?.result ?? "exit-code"}'.`, name, 4);
+      // Quem já vinha de uma falha fica com o motivo dela.
+      const result = old?.result ?? "start-limit-hit";
+      this.log(`${name}: Failed with result '${result}'.`, name, 4);
       this.log(`Failed to start ${desc}.`, name, 3);
       this.sys.units.set(name, {
         active: "failed",
         sub: "failed",
         since: this.k.now,
-        result: "start-limit-hit",
+        result,
         code: old?.code,
         restarts: old?.restarts,
         starts: recent,
@@ -498,12 +754,12 @@ export class Systemd {
       restarts: old?.restarts,
       starts: [...recent, this.k.now],
     });
-    if (oneshot || type !== "simple" || this.all(u, "Service", "ExecStartPre").length > 0)
+    const has = (key: string) => this.all(u, "Service", key).length > 0;
+    if (oneshot || type !== "simple" || has("ExecStartPre") || has("ExecStartPost"))
       this.log(`Starting ${desc}...`, name);
 
-    const who = this.get(u, "Service", "User") ?? "root";
-    const acc = this.k.accounts.user(/^\d+$/.test(who) ? Number(who) : who);
-    if (!acc) {
+    const id = this.identity(u);
+    if (id === "USER") {
       const pid = this.k.nextPid++;
       this.sys.log(
         `(${this.exeName(starts[0] as string)})`,
@@ -515,10 +771,9 @@ export class Systemd {
         `${name}: Failed at step USER spawning ${starts[0]?.split(/\s/)[0]}: No such process`,
         { pid, unit: name, prio: 3 },
       );
-      return settle(217, "USER", []);
+      return settle(failure(217));
     }
-    const env = this.environment(u, acc);
-    if (typeof env === "string") {
+    if (id === "ENV") {
       this.log(`${name}: Failed to load environment files: No such file or directory`, name, 3);
       this.log(`${name}: Failed to run 'start' task: No such file or directory`, name, 3);
       this.sys.units.set(name, {
@@ -532,123 +787,37 @@ export class Systemd {
       this.log(`Failed to start ${desc}.`, name, 3);
       return `Job for ${name} failed because of unavailable resources or another system error.\nSee "systemctl status ${name}" and "journalctl -xeu ${name}" for details.`;
     }
-    const cwd = (this.get(u, "Service", "WorkingDirectory") ?? "/")
-      .replace(/^-/, "")
-      .replace(/^~$/, acc.home);
-    const group = this.get(u, "Service", "Group");
-    const gid = group
-      ? (this.k.accounts.group(/^\d+$/.test(group) ? Number(group) : group)?.gid ?? acc.gid)
-      : acc.gid;
-    const refused = this.prepare(u, acc.uid, gid, env);
+    const refused = this.prepare(u, id.acc.uid, id.gid);
     if (refused) {
       const { code, base, why } = refused;
       const step = statusText(code).replace(/^.*\//, "");
-      const id = `(${this.exeName(starts[0] as string)})`;
+      const who = `(${this.exeName(starts[0] as string)})`;
       const pid = this.k.nextPid++;
       for (const x of [
         `${name}: Failed to set up special execution directory in ${base}: ${why}`,
         `${name}: Failed at step ${step} spawning ${starts[0]?.split(/\s/)[0]}: ${why}`,
       ])
-        this.sys.log(id, x, { pid, unit: name, prio: 3 });
+        this.sys.log(who, x, { pid, unit: name, prio: 3 });
       this.log(`${name}: Main process exited, code=exited, status=${statusText(code)}`, name, 5);
-      return settle(code, step, []);
+      return settle(failure(code));
     }
-    const make = (line: string): { p?: Proc; code: number; step: string; daemon?: string } => {
-      const argv = splitExec(line.replace(/^[-@+!:]+/, ""), env);
-      const init = this.k.procs.get(1) as Proc;
-      const p = this.k.spawn(init, { argv, env: new Map(env) });
-      p.pgid = p.pid;
-      p.tty = "?";
-      p.service = name;
-      p.uid = p.ruid = line.startsWith("+") ? 0 : acc.uid;
-      p.gid = gid;
-      p.groups = this.k.accounts.groupsOf(acc);
-      const umask = this.get(u, "Service", "UMask");
-      p.umask = umask ? Number.parseInt(umask, 8) : 0o022;
-      p.rss = 3600;
-      this.outputs(u, p, argv);
-      const bad = (code: number, step: string, msg: string) => {
-        const id = `(${(argv[0] ?? "").replace(/.*\//, "").slice(0, 8)})`;
-        this.sys.log(id, msg, { pid: p.pid, unit: name, prio: 3 });
-        this.sys.log(
-          id,
-          `${name}: Failed at step ${step} spawning ${argv[0]}: ${msg.replace(/^.*: /, "")}`,
-          { pid: p.pid, unit: name, prio: 3 },
-        );
-        p.service = undefined;
-        this.k.exit(p, code);
-        this.k.reap(p.pid);
-        return { code, step };
-      };
-      if (!this.root.isDir(cwd))
-        return bad(
-          200,
-          "CHDIR",
-          `${name}: Changing to the requested working directory failed: No such file or directory`,
-        );
-      p.cwd = this.root.real(cwd);
-      const path = argv[0]?.includes("/")
-        ? argv[0]
-        : ["/usr/local/sbin", "/usr/local/bin", "/usr/sbin", "/usr/bin"]
-            .map((d) => `${d}/${argv[0]}`)
-            .find((x) => p.files.exists(x));
-      if (!path || !p.files.exists(path))
-        return bad(
-          203,
-          "EXEC",
-          `${name}: Failed to locate executable ${argv[0]}: No such file or directory`,
-        );
-      if (!p.files.can(path, 1) || p.files.isDir(path))
-        return bad(203, "EXEC", `${name}: Failed to execute ${argv[0]}: Permission denied`);
-      const data = p.files.look(path)?.data ?? "";
-      const prog = elfName(data);
-      // Script sem `#!`: o shell até roda, o systemd não.
-      if (prog === undefined && !data.startsWith("#!"))
-        return bad(203, "EXEC", `${name}: Failed to execute ${argv[0]}: Exec format error`);
-      if (prog !== undefined && !this.runs(prog, argv))
-        return { p, code: 0, step: "", daemon: prog };
-      try {
-        p.task = this.k.loader(p, path, argv);
-      } catch (e) {
-        if (!(e instanceof FsError)) throw e;
-        return bad(
-          203,
-          "EXEC",
-          `${name}: Failed to execute ${argv[0]}: ${e.errno === "ENOENT" ? "No such file or directory" : "Exec format error"}`,
-        );
-      }
-      return { p, code: 0, step: "" };
-    };
-
-    for (const line of this.all(u, "Service", "ExecStartPre")) {
-      const r = make(line);
-      const code = r.p && !r.daemon ? this.finish(r.p) : r.code;
-      if (r.p && r.daemon) this.k.exit(r.p, 0);
-      if (code !== 0 && !line.startsWith("-")) {
-        this.log(
-          `${name}: Control process exited, code=exited, status=${statusText(code)}`,
-          name,
-          5,
-        );
-        return settle(code, "", []);
-      }
-    }
+    const pre = this.control(u, id, "ExecStartPre");
+    if (pre) return settle(pre, true);
     if (oneshot) {
       for (const line of starts) {
-        const r = make(line);
-        let code = r.code;
+        const r = this.exec(u, id, line);
+        let end = r.code ? failure(r.code) : FINE;
         if (r.p && r.daemon) this.k.exit(r.p, 0);
-        else if (r.p) code = this.finish(r.p);
-        if (code !== 0 && !line.startsWith("-")) {
-          this.log(
-            `${name}: Main process exited, code=exited, status=${statusText(code)}`,
-            name,
-            5,
-          );
-          return settle(code, r.step, []);
+        else if (r.p) end = this.wait(u, r.p, "ExecStart");
+        const ok = end.result !== "timeout" && this.fine(u, end.code, end.sig);
+        if (!ok && (!line.startsWith("-") || end.result === "timeout")) {
+          this.log(`${name}: Main process exited, ${how(end)}`, name, 5);
+          return settle(end);
         }
       }
-      const stay = /^(yes|true|on|1)$/i.test(this.get(u, "Service", "RemainAfterExit") ?? "");
+      const post = this.control(u, id, "ExecStartPost");
+      if (post) return settle(post, true);
+      const stay = YES.test(this.get(u, "Service", "RemainAfterExit") ?? "");
       this.sys.units.set(
         name,
         stay
@@ -656,17 +825,22 @@ export class Systemd {
           : { active: "inactive", sub: "dead", since: this.k.now, code: 0 },
       );
       if (!stay) {
+        const end = this.after(u, this.control(u, id, "ExecStop") ?? FINE);
+        if (end.result) {
+          this.failed(u, end, true);
+          return refusal(end);
+        }
         this.clean(u);
         this.log(`${name}: Deactivated successfully.`, name);
       }
       this.log(`Finished ${desc}.`, name);
       return undefined;
     }
-    const r = make(starts[0] as string);
+    const r = this.exec(u, id, starts[0] as string);
     if (!r.p) {
       this.log(`Started ${desc}.`, name);
       this.log(`${name}: Main process exited, code=exited, status=${statusText(r.code)}`, name, 5);
-      return settle(r.code, r.step, []);
+      return settle(failure(r.code));
     }
     const p = r.p;
     this.sys.units.set(name, {
@@ -687,22 +861,45 @@ export class Systemd {
           name,
           5,
         );
-        return settle(1, "", []);
+        return settle(failure(1));
       }
     } else {
       p.cpu = 0;
       p.state = "S";
+      // Unidade da aula que roda um script: as portas declaradas são dele, e fecham com ele.
+      for (const w of this.sys.plans.get(name) ?? [])
+        this.sys.bind({ ...w, process: w.process ?? p.comm, pid: p.pid, reserved: name });
+    }
+    if (has("ExecStartPost")) {
+      const now = this.sys.units.get(name) as UnitState;
+      this.sys.units.set(name, { ...now, active: "activating", sub: "start-post" });
+      this.early.delete(name);
+      const post = this.control(u, id, "ExecStartPost", p);
+      const gone = this.early.get(name);
+      const st = this.sys.units.get(name) as UnitState;
+      if (st.sub === "start-post" && !post && gone) {
+        // O programa acabou antes do comando de depois da partida: só agora o serviço segue para o fim.
+        this.sys.units.set(name, { ...st, active: "active", sub: "running" });
+        this.onExit(gone, true);
+        if (this.sys.units.get(name)?.result)
+          return refusal(failure(gone.sig ? 0 : gone.code, gone.sig));
+        this.log(`Started ${desc}.`, name);
+        return undefined;
+      }
+      if (st.sub !== "start-post")
+        return `Job for ${name} failed because the control process exited with error code.\nSee "systemctl status ${name}" and "journalctl -xeu ${name}" for details.`;
+      if (post) {
+        this.sys.units.set(name, { ...st, active: "deactivating", sub: "stop-sigterm" });
+        this.halt(u, name);
+        return settle(post, true);
+      }
+      this.sys.units.set(name, { ...st, active: "active", sub: "running" });
     }
     this.log(`Started ${desc}.`, name);
     return undefined;
   }
   private exeName = (line: string) =>
     (line.replace(/^[-@+!:]+/, "").split(/\s/)[0] ?? "").replace(/.*\//, "").slice(0, 8);
-  private finish(p: Proc): number {
-    p.service = undefined;
-    const code = this.k.finish(p);
-    return code;
-  }
   /** Este programa é simulado (roda de verdade) ou fica só como processo? */
   runs: (prog: string, argv: string[]) => boolean = () => false;
 
@@ -875,32 +1072,49 @@ export class Systemd {
     if (!u && !st) return `Failed to stop ${name}: Unit ${name} not loaded.`;
     if (!st || (st.active !== "active" && st.active !== "activating")) return undefined;
     const desc = `${name} - ${this.describe(name)}`;
-    if (name.endsWith(".service")) {
-      this.log(`Stopping ${desc}...`, name);
-      if (u)
-        for (const line of this.all(u, "Service", "ExecStop")) {
-          const p = this.k.spawn(this.k.procs.get(1), {
-            argv: splitExec(
-              line.replace(/^[-@+!:]+/, ""),
-              new Map([["MAINPID", String(st.pid ?? "")]]),
-            ),
-          });
-          this.outputs(u, p, p.argv);
-          try {
-            if (!this.runs((p.argv[0] ?? "").replace(/.*\//, ""), p.argv))
-              throw new FsError("ENOENT");
-            p.task = this.k.loader(p, p.argv[0] ?? "", p.argv);
-            this.k.finish(p);
-          } catch (e) {
-            if (!(e instanceof FsError)) throw e;
-            this.k.exit(p, 0);
-          }
-        }
+    if (st.sub === "auto-restart") {
+      // Já está parado, à espera da nova tentativa: o systemd só desiste dela.
+      this.sys.units.set(name, { active: "inactive", sub: "dead", since: this.k.now, code: 0 });
+      this.log(`Stopped ${desc}.`, name);
+      return undefined;
     }
-    this.sys.units.set(name, { active: "inactive", sub: "dead", since: this.k.now, code: 0 });
-    this.killAll(name, SIG.TERM);
-    if (u) this.clean(u);
-    if (name.endsWith(".service")) this.log(`${name}: Deactivated successfully.`, name);
+    const service = name.endsWith(".service");
+    const main = st.pid === undefined ? undefined : this.k.procs.get(st.pid);
+    let end = FINE;
+    if (service) {
+      this.log(`Stopping ${desc}...`, name);
+      // Daqui em diante, o fim do processo é o pedido: não é queda, nem chama o `Restart=`.
+      this.sys.units.set(name, {
+        ...st,
+        active: "deactivating",
+        sub: "stop",
+        restartAt: undefined,
+      });
+      const id = u && this.identity(u);
+      const bad =
+        u && id && typeof id !== "string" ? this.control(u, id, "ExecStop", main) : undefined;
+      const last = this.halt(u, name, main);
+      end = bad ?? last;
+      if (u) {
+        end = this.after(u, end);
+        this.clean(u);
+      }
+    }
+    if (end.result) {
+      this.log(`${name}: Failed with result '${end.result}'.`, name, 4);
+      this.sys.units.set(name, {
+        active: "failed",
+        sub: "failed",
+        since: this.k.now,
+        code: end.code,
+        sig: end.sig || undefined,
+        result: end.result,
+        pid: st.pid,
+      });
+    } else {
+      this.sys.units.set(name, { active: "inactive", sub: "dead", since: this.k.now, code: 0 });
+      if (service) this.log(`${name}: Deactivated successfully.`, name);
+    }
     this.log(
       name.endsWith(".target")
         ? `Stopped target ${desc}.`
@@ -913,28 +1127,61 @@ export class Systemd {
       this.root.unlink("/run/nginx.pid");
     return undefined;
   }
-  killAll(name: string, sig: number) {
-    const u = this.unit(name);
-    const only =
-      u && this.get(u, "Service", "KillMode") === "process"
-        ? this.sys.units.get(name)?.pid
-        : undefined;
-    for (const p of this.procs(name)) {
-      if (only !== undefined && p.pid !== only && p.tty !== "?") continue;
-      p.service = undefined;
-      this.k.signal(p, sig);
-      if (p.state !== "Z") this.k.signal(p, SIG.KILL);
-      this.dropPorts(p.pid);
-      this.k.procs.delete(p.pid);
+  /**
+   * Manda o `KillSignal=` a todos, espera o prazo de `TimeoutStopSec=` e só então mata.
+   * É o tempo que o `trap` de um script tem para arrumar a casa.
+   */
+  private halt(u: Unit | undefined, name: string, main?: Proc): End {
+    const get = (key: string) => (u ? this.get(u, "Service", key) : undefined);
+    const mode = get("KillMode") ?? "control-group";
+    const pid = main?.pid ?? this.sys.units.get(name)?.pid;
+    const sig = signalNumber(get("KillSignal") ?? "TERM") ?? SIG.TERM;
+    // O `nginx` e outros programas prontos tratam o sinal de parada escolhido para eles e saem com 0.
+    const polite = main?.task === undefined && sig !== SIG.KILL;
+    // `process` só mira o principal: o filho em segundo plano e a sessão aberta pelo `sshd` continuam.
+    const all = this.procs(name).filter(
+      (p) => mode !== "process" || pid === undefined || p.pid === pid,
+    );
+    const first = mode === "mixed" ? all.filter((p) => p.pid === pid) : all;
+    if (mode !== "none") {
+      for (const p of first) this.k.signal(p, sig);
+      // Quem pediu a parada de dentro do próprio serviço não pode esperar por si mesmo.
+      const ok = this.k.hold(
+        first.filter((p) => !p.running),
+        this.patience(u, "Stop"),
+      );
+      if (!ok) this.log(`${name}: State 'stop-sigterm' timed out. Killing.`, name, 4);
+      for (const p of all) {
+        if (p.state === "Z" || !this.k.procs.has(p.pid)) continue;
+        if (!ok)
+          this.log(`${name}: Killing process ${p.pid} (${p.comm}) with signal SIGKILL.`, name, 5);
+        this.k.signal(p, SIG.KILL);
+      }
+      if (!ok) {
+        const end = { code: main?.code ?? 0, sig: main?.sig ?? 0 };
+        if (main?.sig === SIG.KILL) this.log(`${name}: Main process exited, ${how(end)}`, name, 5);
+        for (const p of all) this.bury(p);
+        return { ...end, code: end.sig ? 0 : end.code, result: "timeout" };
+      }
     }
+    for (const p of all) this.bury(p);
+    if (main?.state !== "Z" || !u || (polite && main.sig === sig)) return FINE;
+    if (this.fine(u, main.sig ? 0 : main.code, main.sig))
+      return { code: main.sig ? 0 : main.code, sig: main.sig };
+    this.log(`${name}: Main process exited, ${how(main)}`, name, 5);
+    return failure(main.sig ? 0 : main.code, main.sig);
+  }
+  private bury(p: Proc) {
+    this.dropPorts(p.pid);
+    if (p.state === "Z") this.k.procs.delete(p.pid);
   }
   private dropPorts(pid: number) {
     this.sys.ports = this.sys.ports.filter((x) => x.pid !== pid);
   }
-  private failed(u: Unit, code: number, sig: number, _step = "") {
+  private failed(u: Unit, end: End, control = false) {
     const { name } = u;
     const old = this.sys.units.get(name);
-    const result = sig ? "signal" : "exit-code";
+    const { code, sig, result } = end;
     const policy = this.get(u, "Service", "Restart") ?? "no";
     const prevent = (this.get(u, "Service", "RestartPreventExitStatus") ?? "")
       .split(/\s+/)
@@ -942,10 +1189,11 @@ export class Systemd {
     const again =
       !prevent &&
       (policy === "always" ||
-        (policy === "on-failure" && (code !== 0 || sig !== 0)) ||
-        (policy === "on-abnormal" && sig !== 0) ||
-        (policy === "on-abort" && [6, 11].includes(sig)));
-    if (code !== 0 || sig) this.log(`${name}: Failed with result '${result}'.`, name, 4);
+        (policy === "on-success" && !result) ||
+        (policy === "on-failure" && result !== undefined) ||
+        (policy === "on-abnormal" && (result === "signal" || result === "timeout")) ||
+        (policy === "on-abort" && result === "signal"));
+    if (result) this.log(`${name}: Failed with result '${result}'.`, name, 4);
     else this.log(`${name}: Deactivated successfully.`, name);
     this.clean(u);
     if (again) {
@@ -963,73 +1211,140 @@ export class Systemd {
       });
     } else {
       this.sys.units.set(name, {
-        active: code === 0 && !sig ? "inactive" : "failed",
-        sub: code === 0 && !sig ? "dead" : "failed",
+        active: result ? "failed" : "inactive",
+        sub: result ? "failed" : "dead",
         since: this.k.now,
         code,
         sig,
-        result: code === 0 && !sig ? undefined : result,
+        result,
         restarts: old?.restarts,
         starts: old?.starts,
         pid: old?.pid,
       });
-      if ((this.get(u, "Service", "Type") ?? "simple") !== "simple" && (code !== 0 || sig))
+      if (control || ((this.get(u, "Service", "Type") ?? "simple") !== "simple" && result))
         this.log(`Failed to start ${name} - ${this.describe(name)}.`, name, 3);
     }
   }
-  /** O processo principal terminou sozinho (ou alguém o matou). */
-  private onExit(p: Proc) {
+  /**
+   * O processo principal terminou sozinho (ou alguém o matou).
+   * `late`: ele já tinha terminado, e o serviço esperava o `ExecStartPost=`.
+   */
+  private onExit(p: Proc, late = false) {
     const name = p.service as string;
-    this.dropPorts(p.pid);
     const st = this.sys.units.get(name);
-    if (!st || st.pid !== p.pid) return;
+    if (!st || st.pid !== p.pid || st.active === "deactivating") return this.dropPorts(p.pid);
     const u = this.unit(name);
-    for (const kid of this.procs(name)) {
-      kid.service = undefined;
-      this.k.exit(kid, 0, SIG.TERM);
-      this.k.procs.delete(kid.pid);
+    const kids = this.procs(name).filter((q) => q !== p);
+    const heir = kids[0];
+    if (
+      u &&
+      heir &&
+      !st.forked &&
+      p.code === 0 &&
+      !p.sig &&
+      this.get(u, "Service", "Type") === "forking"
+    ) {
+      // `Type=forking`: quem o systemd chamou sai, e o serviço é o filho que ficou.
+      for (const x of this.sys.ports) if (x.pid === p.pid) x.pid = heir.pid;
+      this.sys.units.set(name, { ...st, pid: heir.pid, forked: true });
+      return;
     }
+    this.dropPorts(p.pid);
+    const sweep = () => {
+      if (u && /^(process|none)$/.test(this.get(u, "Service", "KillMode") ?? "")) return;
+      for (const kid of this.procs(name)) {
+        kid.service = undefined;
+        this.k.exit(kid, 0, SIG.TERM);
+        this.k.procs.delete(kid.pid);
+      }
+    };
     if (!u) {
+      sweep();
       this.sys.units.set(name, { active: "inactive", sub: "dead", since: this.k.now });
       return;
     }
     // SIGTERM, SIGHUP, SIGINT e SIGPIPE contam como saída limpa.
-    const clean = [1, 2, 13, 15].includes(p.sig) || (p.sig === 0 && p.code === 0);
-    if (p.sig && !clean)
-      this.log(
-        `${name}: Main process exited, code=killed, status=${p.sig}/${SIG_NAMES[p.sig] ?? p.sig}`,
-        name,
-        5,
-      );
-    else if (!clean)
-      this.log(`${name}: Main process exited, code=exited, status=${statusText(p.code)}`, name, 5);
-    this.failed(u, clean ? 0 : p.sig ? 0 : p.code, clean ? 0 : p.sig);
+    const { code, sig } = p;
+    let end: End = this.fine(u, sig ? 0 : code, sig)
+      ? { code: sig ? 0 : code, sig }
+      : failure(sig ? 0 : code, sig);
+    if (end.result && !late) this.log(`${name}: Main process exited, ${how(end)}`, name, 5);
+    if (st.sub === "start-post") {
+      this.early.set(name, p);
+      return;
+    }
+    if (!end.result && YES.test(this.get(u, "Service", "RemainAfterExit") ?? "")) {
+      this.sys.units.set(name, { ...st, sub: "exited", pid: undefined, code: end.code });
+      return;
+    }
+    if (!end.result && st.active === "active" && this.all(u, "Service", "ExecStop").length > 0) {
+      // Só quem saiu bem passa pelo `ExecStop=`. Quem caiu vai direto ao `ExecStopPost=`.
+      const id = this.identity(u);
+      this.sys.units.set(name, { ...st, active: "deactivating", sub: "stop" });
+      if (typeof id !== "string") end = this.control(u, id, "ExecStop") ?? end;
+    }
+    sweep();
+    end = this.after(u, end);
+    this.failed(u, end, late && end.result !== undefined);
   }
 
   // ---------- Relógio ----------
+  /** Quando o próximo reinício de serviço vence. */
+  nextRestart(): number {
+    let t = Number.POSITIVE_INFINITY;
+    for (const st of this.sys.units.values()) t = Math.min(t, st.restartAt ?? t);
+    return t;
+  }
+  /** Dispara, na ordem e na hora de cada um, o que venceu entre os dois instantes. */
   tick(from: number, to: number) {
-    for (const [name, st] of [...this.sys.units]) {
-      if (st.restartAt !== undefined && st.restartAt <= to) {
-        const n = (st.restarts ?? 0) + 1;
+    let at = from;
+    for (let i = 0; i < 300; i++) {
+      let next: { name: string; when: number; timer: boolean } | undefined;
+      for (const [name, st] of this.sys.units) {
+        const timer = name.endsWith(".timer") && st.active === "active" && !this.busy(name);
+        const when =
+          st.restartAt ?? (timer ? this.nextRun(name, this.fired(name, from)) : undefined);
+        if (when !== undefined && when <= to && when < (next?.when ?? Number.POSITIVE_INFINITY))
+          next = { name, when: Math.max(when, at), timer };
+      }
+      if (!next) break;
+      const { name, when, timer } = next;
+      this.k.fs.now = when;
+      if (timer) {
+        const u = this.unit(name);
+        this.sys.lastRun.set(name, when);
+        if (u) this.start(this.target(u));
+      } else {
+        const st = this.sys.units.get(name) as UnitState;
+        const restarts = (st.restarts ?? 0) + 1;
         this.sys.units.set(name, {
           ...st,
           active: "inactive",
           sub: "dead",
           restartAt: undefined,
-          restarts: n,
+          restarts,
         });
-        this.log(`${name}: Scheduled restart job, restart counter is at ${n}.`, name);
+        this.log(`${name}: Scheduled restart job, restart counter is at ${restarts}.`, name);
         this.start(name);
       }
-      if (name.endsWith(".timer") && st.active === "active") {
-        const next = this.nextRun(name, from);
-        if (next !== undefined && next <= to) {
-          const u = this.unit(name);
-          this.sys.lastRun.set(name, next);
-          this.start((u && this.get(u, "Timer", "Unit")) ?? name.replace(/\.timer$/, ".service"));
-        }
-      }
+      // O que rodou pode ter gastado tempo, e quem venceu nesse meio já foi atendido.
+      at = Math.max(when, this.k.now);
     }
+    this.k.fs.now = Math.max(this.k.now, to);
+  }
+  /** O que o timer dispara. */
+  private target(u: Unit): string {
+    return this.get(u, "Timer", "Unit") ?? u.name.replace(/\.timer$/, ".service");
+  }
+  /** Enquanto o que ele disparou não termina, o timer não dispara de novo. */
+  private busy(timer: string): boolean {
+    const u = this.unit(timer);
+    return !!u && !/^(inactive|failed)$/.test(this.state(this.target(u)).active);
+  }
+  /** De quando contar o próximo disparo. É de cada timer: dois podem vencer no mesmo instante. */
+  private fired(timer: string, from: number): number {
+    const { lastRun } = this.sys;
+    return Math.max(from, lastRun.get(timer) ?? 0, lastRun.get(`armed:${timer}`) ?? 0);
   }
   /** Próximo disparo de um timer. */
   nextRun(name: string, after: number): number | undefined {

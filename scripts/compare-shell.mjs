@@ -172,6 +172,8 @@ console.log(
 );
 if (record && only.length === 0) {
   writeFileSync(FIXTURE, `${JSON.stringify(fixture, null, 1)}\n`);
+  // Sai no formato do projeto: sem isto, o `npm run lint` reclama e o diff mostra o arquivo inteiro.
+  spawnSync("npx", ["biome", "format", "--write", FIXTURE]);
   console.log(`Gravado em ${FIXTURE}`);
 }
 await server.close();

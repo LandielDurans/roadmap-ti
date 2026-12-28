@@ -486,7 +486,11 @@ export function applySetup(
     } satisfies Partial<Proc>);
     q.vsz = Math.round(q.rss * 2.4) + 4000;
   }
-  for (const s of setup.services ?? []) addService(k, b, sd, setup, s);
+  // No boot, `After=` e `Before=` das unidades da aula mandam na ordem.
+  const services = setup.services ?? [];
+  const names = services.map((s) => sd.full(s.name));
+  for (const n of sd.order(names))
+    addService(k, b, sd, setup, services[names.indexOf(n)] as (typeof services)[number]);
   for (const p of setup.ports ?? []) {
     const address = p.address ?? "0.0.0.0";
     if (sys.ports.some((x) => x.port === p.port && x.proto === p.proto && x.address === address))
