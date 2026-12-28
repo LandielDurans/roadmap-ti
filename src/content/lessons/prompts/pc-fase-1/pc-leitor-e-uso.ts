@@ -4,16 +4,28 @@ import { LITERAL } from "../literal";
 // Três pedidos para o mesmo fato. A correção fala em frase comum: "certo" ou o que falta.
 const TRES = `${LITERAL}
 
+import re as _re
+
+
 class _Fala(str):
     __repr__ = str.__str__
 
 
-_DATA = "fecha de 6/4 a 11/4"
+# Aceita a data e a hora escritas de outro jeito: 6 de abril, 06/04, "do dia 6 ao dia 11 de abril", 10:00.
+_DATA = r"\\b(0?6|seis)(/0?4| de abril)? (a|ao|até|e)( o)?( dia)? (11|onze)(/0?4| de abril)"
 _RECADO = {
-    "devolução": "devolução continua na caixa da entrada",
-    "oficina": "oficina de sábado será na escola da praça, às 10h",
-    "entrada da equipe": "trabalha no salão dos fundos, com entrada pela lateral",
+    "devolução": (r"devol", r"caixa"),
+    "oficina": (r"oficina", r"\\b(10 ?(h|:00)|dez (horas|da manh))"),
+    "entrada da equipe": (r"lateral",),
 }
+
+
+def _acha(padrao, texto):
+    return _re.search(padrao, " ".join(texto.split()), _re.IGNORECASE) is not None
+
+
+def _dentro(pedido):
+    return " ".join(ler_pedido(pedido)["material"])
 
 
 def _quem(pedido, leitor, uso):
@@ -28,16 +40,21 @@ def _quem(pedido, leitor, uso):
 
 def _data(*pedidos):
     for nome, pedido in zip(("da porta", "do grupo", "da equipe"), pedidos):
-        if _DATA not in " ".join(ler_pedido(pedido)["material"]):
-            return _Fala(f"o {nome} ficou sem a data")
+        if _acha(_DATA, _dentro(pedido)):
+            continue
+        if _acha(_DATA, pedido):
+            return _Fala(f"no {nome}, a data está fora do material: ponha entre <material> e </material>")
+        return _Fala(f"o {nome} ficou sem a data")
     return _Fala("certo")
 
 
 def _recado(pedido, seu):
-    material = " ".join(ler_pedido(pedido)["material"])
-    if _RECADO[seu] not in material:
+    material = _dentro(pedido)
+    if not all(_acha(p, material) for p in _RECADO[seu]):
+        if all(_acha(p, pedido) for p in _RECADO[seu]):
+            return _Fala(f"o recado está fora do material: {seu}. Ponha entre <material> e </material>")
         return _Fala(f"este leitor ficou sem o recado dele: {seu}")
-    sobra = [nome for nome, trecho in _RECADO.items() if nome != seu and trecho in material]
+    sobra = [nome for nome, padroes in _RECADO.items() if nome != seu and any(_acha(p, material) for p in padroes)]
     return _Fala("sobrou recado de outra pessoa: " + ", ".join(sobra) if sobra else "certo")
 
 
@@ -51,8 +68,10 @@ def _firme(*pedidos):
                 return _Fala(f"no {nome}, duas linhas brigam: " + " | ".join(r["conflitos"][0]))
             if r["chutou"]:
                 return _Fala(f"no {nome}, ele ainda chutou: " + ", ".join(r["chutou"]))
-            if r["perdeu"]:
-                return _Fala(f"no {nome}, não coube: " + " / ".join(r["perdeu"]))
+            # A abertura pode cair: com a data por extenso, ela é a primeira a passar do limite do cartaz.
+            fora = [p for p in r["perdeu"] if p != "a abertura para o leitor"]
+            if fora:
+                return _Fala(f"no {nome}, não coube: " + " / ".join(fora))
     return _Fala("certo")
 
 
@@ -98,8 +117,8 @@ def _sigla(fala):
 
 
 def _numeros(fala):
-    if _tem(fala, r"1\\.?987"):
-        return _Fala("1.987 ainda está lá: arredonde ou corte")
+    if _tem(fala, r"1[. ]?987|oitenta e sete"):
+        return _Fala("o número exato de livros ainda está lá: arredonde ou corte")
     if "/" in fala:
         return _Fala("há uma barra na data: escreva o mês com letras")
     return _Fala("certo" if _tem(fala, r"\\babril\\b") else "ninguém disse o mês")
@@ -113,8 +132,8 @@ def _duas_vezes(fala):
 
 
 def _recados(fala):
-    for nome, padrao in (("que a biblioteca fecha", r"\\bfech"), ("o telhado", r"telhado"),
-                         ("a devolução", r"\\b(devol|entreg)"), ("a caixa da entrada", r"\\bcaixa")):
+    for nome, padrao in (("que a biblioteca fecha", r"\\bfech|\\bn[ãa]o (vai |vamos )?(abr|funcion|atend)|sem (atendimento|expediente)"), ("o telhado", r"telhado"),
+                         ("a devolução", r"\\b(devol|entreg|receb|deix|ponha|pôr|coloq|coloc|deposit)"), ("a caixa da entrada", r"\\bcaixa")):
         if not _tem(fala, padrao):
             return _Fala(f"sumiu do texto: {nome}")
     return _Fala("certo")
@@ -398,8 +417,8 @@ export const lesson: Lesson = {
                 expect: "certo",
               },
               {
-                name: "em dez rodadas, ele não chuta nem corta nada",
-                hint: "Leia `Chutou`, `Não coube` e `Não entendi` embaixo de cada aviso.",
+                name: "em dez rodadas, ele não chuta nada, e a data e o recado cabem",
+                hint: "Leia `Chutou`, `Não coube` e `Não entendi` embaixo de cada aviso. Só a abertura do aviso pode ficar de fora.",
                 expr: "_firme(PORTA, GRUPO, EQUIPE)",
                 expect: "certo",
               },
@@ -692,7 +711,7 @@ export const lesson: Lesson = {
       {
         name: "manda responder a ela no começo, com o balcão",
         must: [
-          "(?<!\\p{L})(no|ao|pelo|o) (come[çc]o|in[íi]cio)|comece(?!\\p{L})|come[çc]ando|abr(a|ir|indo)(?!\\p{L})|primeir\\p{L}*|logo (no|na|de|em)|antes de (tudo|qualquer|mais nada)|de cara|de sa[íi]da",
+          "(?<!\\p{L})(no|ao|pelo|o) (come[çc]o|in[íi]cio)|comece(?!\\p{L})|come[çc]ando|abr(a|ir|indo)(?!\\p{L})|abertura|inici(e|ar|ando)(?!\\p{L})|primeir\\p{L}*|logo (no|na|de|em)|antes d[eo] (tudo|resto|qualquer|mais nada)|de cara|de sa[íi]da",
           "balc[ãa]o|pessoalmente|presencial",
         ],
         fix: "Diga em que ponto do texto a resposta à reclamação aparece, e o que há para oferecer: a reserva sem internet.",

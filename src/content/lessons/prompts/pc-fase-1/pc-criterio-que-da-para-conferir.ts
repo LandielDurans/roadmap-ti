@@ -44,12 +44,18 @@ def _ler(criterio):
     if not isinstance(criterio, str):
         return None
     texto = _simples(criterio)
-    numero = _re.search(r"(\\d+) palavras?\\b", texto)
-    if numero:
-        maximo = int(numero[1])
-        if "frase" in texto:
-            return "frase", lambda r: all(len(f.split()) <= maximo for f in _frases(r))
-        return "texto", lambda r: len(r.split()) <= maximo
+    numeros = [int(n) for n in _re.findall(r"(\\d+) palavras?\\b", texto)]
+    if numeros:
+        teto = _re.search(r"\\bate\\b|maxim|entre|menos de|\\bnao\\b|nunca|sem passar", texto)
+        if not teto and _re.search(r"pelo menos|minim|mais de|acima de|a partir de", texto):
+            serve = lambda n: n >= min(numeros)
+        elif "exat" in texto:
+            serve = lambda n: n == numeros[0]
+        else:
+            serve = lambda n: n <= max(numeros)
+        if _re.search(r"frase|sentenca", texto):
+            return "frase", lambda r: all(serve(len(f.split())) for f in _frases(r))
+        return "texto", lambda r: serve(len(r.split()))
     nome, dois_pontos, resto = criterio.partition(":")
     trechos = [t.strip(" .\\"'") for t in _re.split(r"[;,]", resto) if t.strip(" .\\"'")]
     if not dois_pontos or not trechos:
@@ -65,7 +71,7 @@ def _serve(criterios, adjetivo):
     criterio = criterios.get(adjetivo) if isinstance(criterios, dict) else None
     lido = _ler(criterio)
     if lido is None:
-        return _Fala(f"ninguém sabe conferir isto: {criterio}")
+        return _Fala(f"o programa não consegue conferir isto: {criterio}. Use um dos quatro jeitos da tabela, com o número em algarismos e os dois-pontos")
     tipo, passa = lido
     if not all(passa(b) for b in _BOAS):
         return _Fala("este critério barra uma resposta aprovada")
@@ -558,7 +564,7 @@ export const lesson: Lesson = {
             prompt:
               "Uma associação de moradores pediu ajuda com as respostas de uma pesquisa e colou os 40 formulários. Marque as linhas que obrigam o assistente a completar com algo que pode não estar neles.",
             lang: "texto",
-            code: "Leia as respostas coladas abaixo.\nListe as três queixas que mais se repetem, com a contagem de cada uma.\nCopie duas frases de moradores para cada queixa.\nDê cinco sugestões de título para o cartaz.\nExplique por que os jovens não participaram.\nEscreva no máximo uma página.\nCite até quatro elogios; se houver menos, diga quantos achou.\nInforme a porcentagem de moradores satisfeitos em cada rua.",
+            code: "Leia as respostas coladas abaixo.\nListe as queixas que mais se repetem, no máximo três, com a contagem de cada uma.\nCopie duas frases de moradores para cada queixa.\nDê cinco sugestões de título para o cartaz.\nExplique por que os jovens não participaram.\nEscreva no máximo uma página.\nCite até quatro elogios; se houver menos, diga quantos achou.\nInforme a porcentagem de moradores satisfeitos em cada rua.",
             lines: [3, 5, 8],
             hints: [
               "Para cada linha, pergunte: e se os formulários não trouxerem isso? O pedido aceita um `não achei`?",

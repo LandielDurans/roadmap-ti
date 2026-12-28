@@ -147,7 +147,7 @@ Use só a biblioteca padrão e não troque o meu jeito de organizar o arquivo.`,
       },
       {
         id: "pc-conferir-com-regras--contar-palavras-e-frases",
-        text: "Palavra é fácil: `len(texto.split())`. Frase não é: em “O Dr. Lima atende das 10.30 às 12h. Traga a guia! Sem ela, remarcamos.”, cortar em cada ponto seguido de espaço dá quatro frases, e são três. Use contagem de palavras para reprovar e contagem de frases só como alerta",
+        text: "Palavra é fácil: `len(texto.split())`. Frase não é: em “O Dr. Lima atende das 10.30 às 12h. Traga a guia! Sem ela, remarcamos.”, cortar em cada ponto final, de exclamação ou de interrogação seguido de espaço dá quatro frases, e são três. Use contagem de palavras para reprovar e contagem de frases só como alerta",
       },
       {
         id: "pc-conferir-com-regras--presenca-e-ausencia",
@@ -284,7 +284,7 @@ Se o que eu pedi não dá para conferir por regra, diga isso em vez de escrever 
       },
       {
         id: "pc-citacao-conferida-por-codigo--semelhanca-e-perigo",
-        text: "O módulo `difflib` mede semelhança, e aqui ela trai. Contra “o contrato será prorrogado por 30 dias”, um erro de digitação tira 96,0; tirar o “não” da frase original tira 95,0; trocar 30 por 90 tira 97,4. O valor errado parece mais fiel do que o erro de digitação. Semelhança só serve para dizer onde procurar",
+        text: "O módulo `difflib` mede semelhança, e aqui ela trai. Contra “o contrato será prorrogado por 30 dias”, uma letra trocada por engano tira 97,4, e trocar 30 por 90 tira os mesmos 97,4. Se o contrato diz “não será prorrogado” e a citação perdeu o “não”, ainda tira 95,0. A medida conta letras iguais e não sabe qual delas muda o sentido. Semelhança só serve para dizer onde procurar",
       },
       {
         id: "pc-citacao-conferida-por-codigo--numero-e-negacao",
@@ -614,7 +614,7 @@ Para os arquivos 5 e 6, liste os casos que ganharam, perderam e ficaram iguais. 
       {
         question: "A soma das notas da versão B deu `111101110` em vez de 7. O que aconteceu?",
         answer:
-          "As notas ainda são texto, e somar textos em Python cola um no outro. Converta para número na hora de ler, com `int`. Fazer isso logo na leitura traz outra vantagem: se alguma célula vier vazia ou com um traço, o programa para naquela linha, e você descobre que falta dar nota a uma resposta. Do jeito antigo, ela passaria despercebida.",
+          "As notas ainda são texto, e somar textos em Python cola um no outro. Isso acontece quando a soma começa de um texto vazio; com `sum`, o programa para com `TypeError`, pelo mesmo motivo. Converta para número na hora de ler, com `int`. Fazer isso logo na leitura traz outra vantagem: se alguma célula vier vazia ou com um traço, o programa para naquela linha, e você descobre que falta dar nota a uma resposta. Do jeito antigo, ela passaria despercebida.",
       },
       {
         question: "Rodei vinte casos três vezes cada e a conta deu 1%. Posso anunciar?",
@@ -644,7 +644,7 @@ Para os arquivos 5 e 6, liste os casos que ganharam, perderam e ficaram iguais. 
       },
       {
         id: "pc-ferramenta-de-teste--montar-o-primeiro-teste",
-        text: "O arquivo `promptfooconfig.yaml` cabe em três partes: `prompts` com `'{{saida}}'`, `providers` com `echo` e `tests` apontando para `respostas.csv`. No CSV, as colunas são `caso`, `saida` e `__expected1`, em que você escreve `icontains:12 de fevereiro`. O prefixo `not-` inverte a regra",
+        text: "O arquivo `promptfooconfig.yaml` cabe em três partes: `prompts` com `'{{saida}}'`, `providers` com `echo` e `tests` apontando para `respostas.csv`. No CSV, as colunas são `caso`, `saida` e `__expected1`, em que você escreve `icontains:12 de fevereiro`. O prefixo `not-` inverte a regra. Salve separado por vírgula: com ponto e vírgula, a ferramenta lê uma coluna só, não acha a conferência e aprova tudo. Motivo “No assertions” quer dizer que nada foi conferido. Comece com um caso que deve reprovar",
       },
       {
         id: "pc-ferramenta-de-teste--rodar-e-ler",
