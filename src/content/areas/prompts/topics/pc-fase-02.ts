@@ -9,7 +9,7 @@ export const PC_FASE_02: Topic[] = [
     subtopics: [
       {
         id: "pc-escolher-exemplos--comecar-com-um",
-        text: "Comece com nenhum, depois com um. Rode a tarefa só com a instrução; se a forma saiu errada, acrescente um exemplo. O segundo entra quando você consegue dizer o que o primeiro não ensinou: `ele não mostra o caso sem data`",
+        text: "Para ver o que cada exemplo ensina, rode sem nenhum e depois com um. O segundo entra quando você diz o que faltou no primeiro: `ele não mostra o caso sem data`. É um teste, não o número final: o Google recomenda sempre incluir exemplos, e o guia do Claude fala em 3 a 5",
       },
       {
         id: "pc-escolher-exemplos--o-que-ele-ensina",
@@ -56,7 +56,7 @@ export const PC_FASE_02: Topic[] = [
         url: "https://aistudio.google.com/docs/prompting-strategies",
         free: true,
         lang: "en",
-        note: "Leia a parte sobre pedidos com exemplos: formato igual em todos e o risco de exemplo demais.",
+        note: "Recomenda sempre incluir exemplos, com formato igual em todos, e avisa do risco de exemplo demais.",
       },
       {
         kind: "especificacao",
@@ -300,7 +300,7 @@ Termine com um teste: três situações em que eu rodaria o pedido com e sem o p
         url: "https://platform.claude.com/docs/pt-BR/build-with-claude/prompt-engineering/claude-prompting-best-practices",
         free: true,
         lang: "pt-BR",
-        note: "A seção sobre etiquetas (tags XML) mostra o caso de vários documentos com título e fonte.",
+        note: "A parte sobre texto longo mostra vários documentos, cada um na sua etiqueta, com número e fonte.",
       },
       {
         kind: "especificacao",
@@ -316,7 +316,7 @@ Termine com um teste: três situações em que eu rodaria o pedido com e sem o p
         url: "https://arxiv.org/abs/2411.10541",
         free: true,
         lang: "en",
-        note: "Compara texto simples, Markdown, JSON e YAML em modelos GPT-3.5 e GPT-4. Não testou etiquetas XML.",
+        note: "Compara texto simples, Markdown e dois formatos de programa (JSON e YAML) em modelos GPT-3.5 e GPT-4. Não testou etiquetas XML.",
       },
       {
         kind: "documentacao",
@@ -365,7 +365,7 @@ Se eu disser que o resultado vai para e-mail, planilha ou sistema interno, avise
         question:
           "O estudo fala em 76 pontos de diferença por causa do formato. Devo me preocupar?",
         answer:
-          "Leia o número com o endereço dele: um modelo aberto de 2023, com 13 bilhões de parâmetros, no pior par de formatos entre muitos testados. Na média, a variação foi bem menor. Outro estudo, de 2024, viu o modelo maior oscilar menos que o menor. A lição que sobra é modesta: formato pode mudar o resultado, não se sabe de antemão para que lado, e trocar o formato de um pedido que funciona merece uma rodada de teste.",
+          "Leia o número com o endereço dele: um modelo aberto de 2023, com 13 bilhões de parâmetros, na tarefa que mais variou, entre dez formatos sorteados. Na média, a variação foi bem menor. Outro estudo, de 2024, viu o modelo maior oscilar menos que o menor. A lição que sobra é modesta: formato pode mudar o resultado, não se sabe de antemão para que lado, e trocar o formato de um pedido que funciona merece uma rodada de teste.",
       },
       {
         question: "Coloquei a carta entre etiquetas e ele ainda assim respondeu à carta. Por quê?",
@@ -390,7 +390,7 @@ Se eu disser que o resultado vai para e-mail, planilha ou sistema interno, avise
       },
       {
         id: "pc-ordem-das-partes--motivo-antes-da-nota",
-        text: "Motivo antes da nota: peça trecho, comentário e só então a nota. Num teste de 2024, o GPT-3.5 em modo JSON punha a resposta antes do raciocínio e foi muito pior na tarefa de juntar a última letra de cada palavra. Nota escrita primeiro transforma o motivo em defesa da nota",
+        text: "Motivo antes da nota: peça trecho, comentário e só então a nota. Num teste de 2024, o GPT-3.5, obrigado a responder num formato rígido de programa (JSON), punha a resposta antes do raciocínio e foi muito pior na tarefa de juntar a última letra de cada palavra. Nota escrita primeiro transforma o motivo em defesa da nota",
       },
       {
         id: "pc-ordem-das-partes--ordem-de-quem-le",
@@ -451,6 +451,14 @@ Se eu disser que o resultado vai para e-mail, planilha ou sistema interno, avise
         lang: "en",
         note: "O trecho dos resultados conta o caso da resposta escrita antes do motivo. São modelos de baixo custo, de 2024.",
       },
+      {
+        kind: "especificacao",
+        title: "Language Models Don't Always Say What They Think (artigo original)",
+        url: "https://arxiv.org/abs/2305.04388",
+        free: true,
+        lang: "en",
+        note: "O teste da resposta sempre na letra A, com GPT-3.5 e Claude 1.0.",
+      },
     ],
     ai: {
       strategy:
@@ -475,7 +483,7 @@ Faça assim:
 Não diga qual versão vai ganhar. Termine com a folha de teste: cinco linhas, duas colunas e o critério que decide, tirado do defeito que descrevi.`,
     },
     challenge:
-      "Pegue um pedido com material longo, como um regulamento de dez páginas e uma pergunta. Prepare três ordens com as mesmas palavras: pergunta antes, pergunta depois e pergunta depois com frase de ligação. Rode cinco perguntas de resposta conhecida em cada uma. Em seguida, peça uma avaliação de três textos com nota antes do motivo e com motivo antes da nota. Entregue a grade de acertos, as notas dos dois jeitos e a ordem que você adotou, dizendo também onde não houve diferença.",
+      "Pegue um pedido com material longo, como um regulamento de dez páginas e uma pergunta. Prepare três ordens com as mesmas palavras: pergunta antes, pergunta depois e pergunta depois com frase de ligação. O guia do Claude fala de textos bem maiores, acima de 20 mil tokens (pedaços de palavra); com dez páginas, não ver diferença também é resultado. Rode cinco perguntas de resposta conhecida em cada uma. Em seguida, peça uma avaliação de três textos com nota antes do motivo e com motivo antes da nota. Entregue a grade de acertos, as notas dos dois jeitos e a ordem que você adotou, dizendo também onde não houve diferença.",
     mastery: [
       "Separa a parte fixa da que muda e explica o ganho disso.",
       "Pede o motivo antes da nota e mostra o efeito num caso.",
@@ -514,7 +522,7 @@ Não diga qual versão vai ganhar. Termine com a folha de teste: cinco linhas, d
       },
       {
         id: "pc-molde-da-resposta--partes-com-tamanho",
-        text: "Partes com título fixo, ordem e tamanho: `Situação (uma frase). O que mudou (até três itens). O que preciso de você (uma linha, com data).` Escrever o tamanho em cada parte rende mais que um limite geral, que costuma ser gasto todo na primeira",
+        text: "Partes com título fixo, ordem e tamanho: `Situação (uma frase). O que mudou (até três itens). O que preciso de você (uma linha, com data).` Escreva o tamanho em cada parte: um limite geral pode ser gasto todo na primeira",
       },
       {
         id: "pc-molde-da-resposta--nao-consta-e-duvida",
@@ -573,7 +581,7 @@ Não diga qual versão vai ganhar. Termine com a folha de teste: cinco linhas, d
         url: "https://aistudio.google.com/docs/prompting-strategies",
         free: true,
         lang: "en",
-        note: "Traz a ideia de começar a resposta pelo modelo, deixando que ele complete o que você iniciou.",
+        note: "Leia a parte sobre formato da resposta. Pule a de completar uma resposta já começada, que nem todo modelo atual aceita.",
       },
     ],
     ai: {
