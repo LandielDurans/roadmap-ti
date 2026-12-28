@@ -640,7 +640,7 @@ export const lesson: Lesson = {
                 text: "Trocar a chave no sistema de pagamento, para a antiga não valer mais",
                 correct: true,
                 feedback:
-                  "É o único passo que protege mesmo contra as cópias que você não conhece. Limpar o histórico vem depois.",
+                  "É o único passo que protege mesmo contra as cópias que você não conhece. A limpeza do repositório pode esperar.",
               },
               {
                 text: "Corrigir o commit de ontem com `git commit --amend` e enviar de novo",

@@ -69,7 +69,7 @@ export const lesson: Lesson = {
         },
         {
           k: "texto",
-          text: "Com o terminal aberto, um texto espera por você. É o prompt. Em `ana@balsa:~$` ele diz três coisas: quem você é (`ana`), em que máquina está (`balsa`) e em que pasta (`~`, o apelido da sua pasta pessoal). Aqui no site a máquina se chama `lab`. Você está sempre dentro de alguma pasta, e as ordens valem a partir dela.",
+          text: "Com o terminal aberto, um texto espera por você. É o prompt. Em `ana@balsa:~$` ele diz três coisas: quem você é (`ana`), em que máquina está (`balsa`) e em que pasta (`~`, o apelido da sua pasta pessoal). Aqui no site a máquina se chama `lab`. O terminal está sempre em alguma pasta, e é dela que partem os nomes que você digita.",
         },
         {
           k: "terminal",
@@ -588,7 +588,7 @@ export const lesson: Lesson = {
             level: "pratica",
             title: "Faxina no servidor certo",
             prompt:
-              "Você vai apagar os arquivos `.antigo` de `/srv/fila/registros` no servidor `cais-2`. A primeira coisa a fazer ao chegar é confirmar a máquina, e nada se apaga sem ensaio. Ponha as ordens na sequência.",
+              "Você vai apagar os arquivos `.antigo` de `/srv/fila/registros` no servidor `cais-2`. A primeira coisa a fazer ao chegar é confirmar a máquina, e nada se apaga sem ensaio. Arrume as ordens, da primeira à última.",
             code: true,
             items: [
               "ssh ana@cais-2",

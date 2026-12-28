@@ -514,7 +514,7 @@ export const lesson: Lesson = {
             level: "pratica",
             title: "A linha que dá o motivo",
             prompt:
-              "O `aviso` não sobe depois da troca de máquina. Este é o fim do registro dele. Marque a única linha que diz o que precisa ser consertado.",
+              "O `aviso` não sobe depois da troca de máquina. Este é o fim do registro dele. Só uma linha conta o motivo da queda. Marque-a.",
             code: "06:14:02 systemd[1]: aviso.service: Scheduled restart job, restart counter is at 3.\n06:14:02 systemd[1]: Started aviso.service - Mensagem de atraso.\n06:14:02 aviso.sh[3310]: lendo /etc/balsa/aviso.conf\n06:14:02 aviso.sh[3310]: porta 8083, versao 2.1.0\n06:14:02 aviso.sh[3310]: /opt/balsa/aviso.sh: line 5: /srv/aviso/enviadas.txt: Permission denied\n06:14:02 systemd[1]: aviso.service: Main process exited, code=exited, status=1/FAILURE\n06:14:02 systemd[1]: aviso.service: Failed with result 'exit-code'.",
             lines: [5],
             hints: [
