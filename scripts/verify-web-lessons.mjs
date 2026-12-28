@@ -394,10 +394,14 @@ async function helpers() {
           <button id="foto"><img alt="Menu" src=""> <span aria-hidden="true">x</span></button>
           <label>Seu nome <input id="campo" placeholder="Ana"></label>
           <input id="solto" placeholder="Busca"><button id="vazio"></button>
-          <div id="gaveta"></div><div id="gira"></div>`,
+          <div id="gaveta"></div><div id="gira"></div>
+          <p id="preto">a</p><p id="meio">a</p><div id="pai"><p id="filho">a</p></div>
+          <p id="tarja">a</p>`,
         css: `#caixa { text-transform: uppercase; } #linhas { width: 8em; font: 20px monospace; }
           #gaveta { position: fixed; left: -200px; transition: left 900ms; } #gaveta.aberta { left: 0; }
-          #gira { animation: g 1s infinite; } @keyframes g { to { rotate: 1turn; } }`,
+          #gira { animation: g 1s infinite; } @keyframes g { to { rotate: 1turn; } }
+          body { background: #fff; color: #000; } #meio, #pai, #filho, #tarja { opacity: 0.5; }
+          #tarja { background: #000; color: #fff; }`,
         js: "",
       },
       [
@@ -416,12 +420,18 @@ async function helpers() {
           check:
             "$('#gaveta').classList.add('aberta'); await settle(); return css('#gaveta', 'left') === '0px'",
         },
+        {
+          // Preto pela metade sobre branco é o cinza 127,5: (1,05) / (0,2140 + 0,05).
+          name: "contrast com opacity",
+          check:
+            "const v = ['preto', 'meio', 'filho', 'tarja'].map((i) => contrast('#' + i).toFixed(2)).join(' '); return v === '21.00 3.98 1.83 3.98'",
+        },
       ],
     );
     box.dispose();
     return out;
   });
-  check(r.tests.length === 4 && r.tests.every((t) => t.pass), "web: ajudantes", JSON.stringify(r));
+  check(r.tests.length === 5 && r.tests.every((t) => t.pass), "web: ajudantes", JSON.stringify(r));
   await page.close();
 }
 

@@ -234,6 +234,27 @@ describe("numero", () => {
     expect(gradeNumber(r, "336").status).toBe("errado");
     expect(gradeNumber(e(0.3, 0, ""), "0,3").status).toBe("certo");
     expect(gradeNumber(e(1500, 0, "Hz"), "1.500 hz").status).toBe("certo");
+    for (const t of ["47", "47 µF", "47 \u03bcF", "47 uF", "47uf"])
+      expect(gradeNumber(e(47, 0, "µF"), t).status, t).toBe("certo");
+    expect(gradeNumber(e(47, 0, "µF"), "47 F").status).toBe("incompleto");
+    for (const [unit, text] of [
+      ["s", "15 segundos"],
+      ["segundos", "15 s"],
+      ["minutos", "15 min"],
+      ["h", "15 horas"],
+      ["bytes", "15 B"],
+      ["reais", "R$ 15,00"],
+      ["graus", "15°"],
+      ["%", "15 por cento"],
+    ] as const)
+      expect(gradeNumber(e(15, 0, unit), text).status, text).toBe("certo");
+    for (const [unit, text] of [
+      ["s", "15 ms"],
+      ["minutos", "15 s"],
+      ["bytes", "15 b"],
+      ["V", "R$ 15"],
+    ] as const)
+      expect(gradeNumber(e(15, 0, unit), text).status, text).toBe("incompleto");
   });
   it("o que não dá para ler não conta como erro", () => {
     expect(gradeNumber(e(5, 0, "V"), "").status).toBe("incompleto");
