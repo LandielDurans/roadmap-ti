@@ -482,14 +482,16 @@ export const lesson: Lesson = {
     rules: [
       {
         name: "diz o que não fazer, sem gritar",
-        must: ["telefone|contato|n[úu]mero|dados?(?!\\p{L})"],
+        must: [
+          "(?<!\\p{L})(n[ãa]o|nunca|nem|jamais|ningu[ée]m|evite)(?!\\p{L})[^\\n.]{0,80}(telefone|contato|n[úu]mero|dados?(?!\\p{L}))|(telefone|contato|n[úu]mero|dados?)[^\\n.]{0,80}(?<!\\p{L})(n[ãa]o|nunca|jamais|ningu[ée]m|s[óo] a equipe|fica(m)? com|fica(m)? n)",
+        ],
         mustNot: ["!!|em hip[óo]tese alguma"],
         fix: "Diga o que não se passa a ninguém, em tom normal. O `em hipótese alguma` e as exclamações podem sair.",
       },
       {
         name: "traz o motivo",
         must: [
-          "porque|pois(?!\\p{L})|j[áa] que|por isso|para (que|evitar|n[ãa]o|proteger)|motivo|uma vez que|aconteceu|em mar[çc]o|mochila",
+          "porque|pois(?!\\p{L})|j[áa] que|por isso|para (que|evitar|n[ãa]o|proteger)|motivo|uma vez que|aconteceu|em mar[çc]o|inventou|fingiu|mentiu|engan(ou|ad)|golpe",
         ],
         fix: "Falta contar por que a regra existe. O caso de março explica melhor que qualquer adjetivo.",
       },
