@@ -325,6 +325,9 @@ Nenhum teste avisa quando uma data passa. Reveja nestas datas:
 | A cada versão nova do PostgreSQL | O texto usa a 19 e marca o que é "desde a 18" e "desde a 19"; revisar também as versões mantidas. | `src/content/areas/banco/topics/`, com peso em `bd-fase-10.ts` |
 | A cada revisão deste arquivo | PgBouncer: a versão mínima citada por causa das falhas corrigidas (1.26.2, lista consultada em 28/12/2026). | `src/content/areas/banco/topics/bd-fase-07.ts` |
 | A cada revisão deste arquivo | Prazos da ANPD para comunicar incidente (Resolução CD/ANPD 15/2024), licenças de MongoDB, Redis e Valkey e certificações de banco. | `src/content/areas/banco/topics/bd-fase-11.ts` e `bd-fase-12.ts`, e `courses.ts` |
+| A cada versão nova do pandas, do DuckDB ou do Metabase | O texto usa o pandas 3 e mostra o que mudou da 2; no Metabase, o comando do contêiner e a base SQLite montada. | `src/content/areas/analise/topics/an-fase-07.ts` e `an-fase-06.ts` |
+| A cada revisão deste arquivo | Menus e nomes de função do Google Planilhas, do Excel e do LibreOffice em português. | `src/content/areas/analise/topics/an-fase-00.ts` a `an-fase-02.ts` e `src/content/lessons/analise/` |
+| A cada revisão deste arquivo | Licença dos conjuntos abertos citados, prazos da Lei de Acesso à Informação e artigos da LGPD (consultados em 28/12/2026). | `src/content/areas/analise/topics/an-fase-03.ts`, `an-fase-09.ts` e `an-fase-12.ts` |
 | A cada versão nova do Kubernetes | O texto diz quais versões estão mantidas, a distância aceita entre as peças do cluster e a versão cobrada na prova CKA. | `src/content/areas/devops/topics/dv-fase-08.ts` e `dv-fase-13.ts` |
 | A cada revisão deste arquivo | GitHub Actions: arquivo de trava das dependências do fluxo, regra do `pull_request_target` e o que o plano gratuito oferece. | `src/content/areas/devops/topics/dv-fase-03.ts` |
 | A cada revisão deste arquivo | Origem e segredo: cosign, SOPS, OpenBao e o aviso sobre o Trivy. | `src/content/areas/devops/topics/dv-fase-05.ts` |
@@ -343,6 +346,7 @@ Mude só o texto, nunca o id. Depois rode `npm run check` e, se trocou link, `np
 - 2026-12-18: criação inicial (rascunho) pelo Agente 6 (runbook), com saídas reais de `npm ci`, `npm run check` (176 unitários, 158/158 no verify-export, 19 e2e), `npm run preview`, `npm run dev` e build sem rede.
 - 2026-12-18: Publicação A passa a usar `dist-claude/` (`package:claude` + `verify:claude`; o host recusa segmentos com `_`), com o slug da página existente. Registradas a cadeia nova (182 unitários, verify:claude 140/140, 21 e2e) e a armadilha do Biome com Markdown.
 - 2026-12-18: humano decide não publicar nada como página no Claude (§3.4 descontinuada; a página foi removida). Novo §3.6: container Docker (nginx sem root, porta 8095, acesso por localhost e rede local), com saídas reais de build, `curl` e smoke test no navegador.
+- 2026-12-28: versão 2.17.0, roadmap Análise de dados (branch `feature/area-analise`): décima segunda área, com 14 aulas, e as datas dela em §8. As saídas do `check` em §3.2 ainda são as da 2.14.0.
 - 2026-12-28: versão 2.16.0, roadmap Banco de dados (branch `feature/area-banco`): décima primeira área, com 14 aulas, e as datas dela em §8. As saídas do `check` em §3.2 ainda são as da 2.14.0.
 - 2026-12-28: versão 2.15.0, roadmap DevOps (branch `feature/area-devops`): décima área, com 14 aulas, e as datas dela em §8. As saídas do `check` em §3.2 ainda são as da 2.14.0.
 - 2026-12-28: versão 2.14.0, 13 aulas de Spring e de skills (branch `feature/aulas-rodada-8`). Saídas do `check` em §3.2 refeitas.

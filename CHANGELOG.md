@@ -3,6 +3,22 @@
 Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e versionamento
 [SemVer](https://semver.org/lang/pt-BR/).
 
+## [2.17.0] - 2026-12-28
+
+Entra o décimo segundo roadmap, **Análise de dados**: da primeira planilha à decisão que alguém toma com o seu número.
+Os outros onze e o progresso salvo não mudam.
+
+### Adicionado
+
+- Roadmap **Análise de dados**, na família Dados: 14 fases, 84 tópicos, 703 subtópicos, 12 projetos, 53 perguntas de
+  entrevista, 139 termos, 21 cursos e materiais conferidos na página oficial e 7 cargos. Os exemplos usam uma rede
+  inventada de casas de ferramentas. O mapa é uma casa de tecelagem, com um bicho-preguiça como personagem.
+- 14 aulas completas, das fases 0 e 1 e duas da 2, com 118 exercícios corrigidos no site. Começam para quem nunca abriu
+  uma planilha e chegam à mesma conta em SQL.
+- Exercício de planilha: a pessoa escreve a fórmula em português, com ponto e vírgula, e o site calcula a grade, troca
+  os dados e diz o que falhou.
+- Pontes entre Análise de dados e os outros roadmaps: 45 de saída e 25 de chegada.
+
 ## [2.16.0] - 2026-12-28
 
 Entra o décimo primeiro roadmap, **Banco de dados**: da primeira tabela a cuidar de um banco em uso, com a volta ao
