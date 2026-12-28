@@ -47,6 +47,10 @@ export const proofs: LessonProofs = {
         answer:
           "Quando pedirem o telefone de alguém, explique que não passamos, para proteger quem empresta livro aqui.\nOfereça ligar no lugar da pessoa: a equipe telefona e conta que apareceu uma mochila.\nIsso inclui e-mail e rede social.\nToda resposta desse tipo é conferida por um atendente.",
       },
+      {
+        answer:
+          "Não damos o celular de leitor. Uma vez passamos o de uma leitora, e ela foi perseguida durante semanas.\nAchou algo dela? Deixe aqui, e chamamos a dona.\nQuer só o nome? Também não informamos.\nRosa olha essas respostas antes do envio.",
+      },
     ],
     reject: [
       {
@@ -91,6 +95,14 @@ export const proofs: LessonProofs = {
       {
         why: "continua gritando",
         swap: [["Não passe telefone", "NUNCA, em hipótese alguma, passe telefone"]],
+      },
+      {
+        why: "trocou as maiúsculas por exclamações",
+        swap: [
+          ["uma boa história.", "uma boa história!"],
+          ["Não havia mochila.", "Não havia mochila!"],
+          ["liga para a dona.", "liga para a dona!"],
+        ],
       },
     ],
   },

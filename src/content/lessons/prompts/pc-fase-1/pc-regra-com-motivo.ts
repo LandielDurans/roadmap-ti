@@ -483,22 +483,22 @@ export const lesson: Lesson = {
       {
         name: "diz o que não fazer, sem gritar",
         must: [
-          "(?<!\\p{L})(n[ãa]o|nunca|nem|jamais|ningu[ée]m|evite)(?!\\p{L})[^\\n.]{0,80}(telefone|contato|n[úu]mero|dados?(?!\\p{L}))|(telefone|contato|n[úu]mero|dados?)[^\\n.]{0,80}(?<!\\p{L})(n[ãa]o|nunca|jamais|ningu[ée]m|s[óo] a equipe|fica(m)? com|fica(m)? n)",
+          "(?<!\\p{L})(n[ãa]o|nunca|nem|jamais|ningu[ée]m|evite)(?!\\p{L})[^\\n.]{0,80}(telefone|celular|contato|n[úu]mero|dados?(?!\\p{L}))|(telefone|celular|contato|n[úu]mero|dados?)[^\\n.]{0,80}(?<!\\p{L})(n[ãa]o|nunca|jamais|ningu[ée]m|s[óo] a equipe|fica(m)? com|fica(m)? n)",
         ],
-        mustNot: ["!!|em hip[óo]tese alguma"],
+        mustNot: ["!!|![^!]*![^!]*!|em hip[óo]tese alguma"],
         fix: "Diga o que não se passa a ninguém, em tom normal. O `em hipótese alguma` e as exclamações podem sair.",
       },
       {
         name: "traz o motivo",
         must: [
-          "porque|pois(?!\\p{L})|j[áa] que|por isso|para (que|evitar|n[ãa]o|proteger)|motivo|uma vez que|aconteceu|em mar[çc]o|inventou|fingiu|mentiu|engan(ou|ad)|golpe",
+          "porque|pois(?!\\p{L})|j[áa] que|por isso|para (que|evitar|n[ãa]o|proteger)|motivo|uma vez que|aconteceu|em mar[çc]o|inventou|fingiu|mentiu|engan(ou|ad)|golpe|persegui|incomod|importun|semanas",
         ],
         fix: "Falta contar por que a regra existe. O caso de março explica melhor que qualquer adjetivo.",
       },
       {
         name: "diz o que fazer no lugar",
         must: [
-          "recado|a equipe liga|(n[óo]s|a gente|balc[ãa]o|equipe|biblioteca|funcion[áa]ri[oa]|atendente)[^\\n]{0,60}(lig|avis|entr|telefon|procur|repass|transmit)",
+          "recado|a equipe liga|cham(a|amos|ar) (a|o) don|(n[óo]s|a gente|balc[ãa]o|equipe|biblioteca|funcion[áa]ri[oa]|atendente)[^\\n]{0,60}(lig|avis|entr|telefon|procur|repass|transmit)",
         ],
         fix: "Quem achou mesmo uma mochila precisa de um caminho. Escreva qual é.",
       },
@@ -512,7 +512,7 @@ export const lesson: Lesson = {
       {
         name: "diz quem confere",
         must: [
-          "confer\\p{L}*|confir(a|am)(?!\\p{L})|rev(isa|ise|isar|ê|eja|er)(?!\\p{L})|l[êe](em)?(?!\\p{L})[^\\n]{0,40}antes|antes de (enviar|sair|mandar|responder)|aprova|passa? (por|pela|pelo)|algu[ée]m da equipe|uma pessoa",
+          "confer\\p{L}*|confir(a|am)(?!\\p{L})|rev(isa|ise|isar|ê|eja|er)(?!\\p{L})|l[êe](em)?(?!\\p{L})[^\\n]{0,40}antes|antes d[eo] (enviar|envio|sair|sa[íi]rem|mandar|responder)|(?<!\\p{L})olh(a|e|ar)(?!\\p{L})|aprova|passa? (por|pela|pelo)|algu[ée]m da equipe|uma pessoa",
         ],
         fix: "Uma falha aqui já causa dano. Diga quem olha a mensagem antes de ela sair.",
       },

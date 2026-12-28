@@ -81,7 +81,7 @@ _SITUACOES = (
     ("renovar", r"renov"),
 )
 _ACOES = (
-    ("equipe", r"\\bcham"),
+    ("equipe", r"\\bcham\\w* (?!(a|alguem da) coorden)"),
     ("recusa", r"nao (inform|cont|diga|passe)"),
     ("pede", r"\\bpec|\\bpergunt"),
     ("quadro", r"quadro"),
@@ -237,7 +237,7 @@ export const lesson: Lesson = {
             level: "pratica",
             title: "Oito mensagens difíceis",
             prompt:
-              "Rode e leia o que saiu para as oito mensagens. Depois acrescente ao pedido uma linha para cada decisão que a coordenadora tomou:\n- faltou dado: pergunte;\n- veio vazia: pergunte;\n- é de fora do assunto: encaminhe;\n- é grave: passe para uma pessoa;\n- está em outra língua: responda na mesma língua.\nTermine quando ele não chutar em nenhuma. As sete linhas que já estão no pedido ficam como estão.",
+              "Rode e leia o que saiu para as oito mensagens. Depois acrescente ao pedido uma linha para cada decisão que a coordenadora tomou, com o começo que está na tabela acima:\n- falta um dado: pergunte;\n- veio vazia: pergunte;\n- é de fora do assunto: encaminhe;\n- é grave: passe para uma pessoa;\n- está em outra língua: responda na mesma língua.\nTermine quando ele não chutar em nenhuma. As sete linhas que já estão no pedido ficam como estão.",
             setup: OITO,
             starter:
               'PEDIDO = """\nTarefa: responder\nLeitor: público\nUso: celular\nTom: próximo\nTamanho: até 40 palavras\nFormato: texto corrido\nNão inclua: emoji\n\n"""\n\nrodar(PEDIDO)\n',
@@ -460,7 +460,7 @@ export const lesson: Lesson = {
         },
         {
           k: "texto",
-          text: 'A última linha da tabela da biblioteca é a que mais custa a entrar num pedido. Diante de um campo sem resposta, o modelo tende a preencher, porque campo vazio parece defeito num texto pronto. Dê a ele uma saída, com todas as letras: `se o edital não trouxer o prazo, escreva "o edital não informa o prazo" e siga`. Sem essa permissão, `não sei` nem entra na lista de respostas possíveis.',
+          text: 'A última linha da tabela da biblioteca é a que mais custa a entrar num pedido. Diante de um campo sem resposta, o modelo tende a preencher, porque campo vazio parece defeito num texto pronto. Dê a ele uma saída, com todas as letras: `se o edital não trouxer o prazo, escreva "o edital não informa o prazo" e siga`. Sem essa permissão, o `não sei` pode nem aparecer.',
         },
         {
           k: "pense",

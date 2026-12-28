@@ -78,6 +78,15 @@ rodar(PEDIDO)
     accept: [
       tabela(PERIGO, DADO, SERVICO, HORARIO, NUMERO, RENOVAR, RESTO),
       tabela(
+        PERIGO,
+        DADO,
+        NUMERO,
+        RENOVAR,
+        HORARIO,
+        SERVICO,
+        "qualquer outra situação: chame a coordenação\n",
+      ),
+      tabela(
         "- alguém em perigo ou ferido: chame a equipe\n",
         DADO,
         HORARIO,
