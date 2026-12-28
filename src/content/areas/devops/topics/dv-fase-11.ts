@@ -304,7 +304,7 @@ export const DV_FASE_11: Topic[] = [
         "Escreva testes para uma regra de alarme minha, e não a regra.\n\nMeta e janela: [ex.: 99,5% em 30 dias]\nConta que fiz para o limite: [cole cada passo]\nRegra atual, com as gravações intermediárias:\n[cole o YAML]\nMovimento: [tentativas por minuto no pico | às 3h]\n\nPrimeiro refaça a minha conta em voz alta, a partir de “que parte do estoque quero perder em quanto tempo”. Se a sua não bater com a minha, pare e mostre o passo.\n\nEntão entregue um arquivo para `promtool test rules` com cinco casos, cada um com nome em português:\na) pane curta e forte, que deve tocar;\nb) tropeço de poucos minutos, que não deve;\nc) erro baixo e constante por dois dias, que deve cair no destino tarefa;\nd) madrugada com pouquíssimas tentativas e uma falha;\ne) conserto: em quantos minutos o alarme cala.\nEm cada caso, explique a série inventada em uma linha e por que escolheu aquele instante de conferência.\n\nPor último, sugira três estragos pequenos na regra (um número, um sinal, uma janela) que os seus testes precisam reprovar. Se algum estrago passaria, acrescente o caso que falta.",
     },
     challenge:
-      "Escreva um programa que grave um mês de tentativas de compra, minuto a minuto, com movimento de dia, madrugada quase vazia e três coisas escondidas: uma pane de 46 minutos com 30% de falha, um tropeço de 4 minutos e um vazamento de 2% por dois dias. Rode sobre ele o alarme fixo (2% em cinco minutos), só a janela longa, as duas janelas e as duas com volume mínimo. Entregue a conta do seu limite, a tabela com quantas vezes cada regra tocou, quantas de madrugada, quanto demorou na pane e quanto levou para calar, o arquivo de teste passando no `promtool` e reprovando a regra estragada, e a rota do Alertmanager provada com `amtool config routes test`.",
+      "Desligue o cluster; bastam Python, `promtool` e `amtool`. Escreva um programa que grave um mês de tentativas de compra, minuto a minuto, com movimento de dia, madrugada quase vazia e três coisas escondidas: uma pane de 46 minutos com 30% de falha, um tropeço de 4 minutos e um vazamento de 2% por dois dias. Rode sobre ele o alarme fixo (2% em cinco minutos), só a janela longa, as duas janelas e as duas com volume mínimo. Entregue a conta do seu limite, a tabela com quantas vezes cada regra tocou, quantas de madrugada, quanto demorou na pane e quanto levou para calar, o arquivo de teste passando no `promtool` e reprovando a regra estragada, e a rota do Alertmanager provada com `amtool config routes test`.",
     mastery: [
       "Deduz o limite de ritmo a partir da parte do estoque e da janela, sem consultar tabela.",
       "Explica o que cada uma das duas janelas acrescenta.",
@@ -420,7 +420,7 @@ export const DV_FASE_11: Topic[] = [
         "Desenhei o caminho de uma compra e quero descobrir o que não precisa estar nele.\n\nPeças em ordem, com a disponibilidade medida ou suposta (diga qual): [liste]\nO que duas ou mais dividem (máquina, banco, rede, configuração): [liste]\nPrazo e número de novas tentativas em cada chamada: [liste]\nO que a pessoa precisa ter na mão ao sair: [ex.: código da reserva]\n\nVá peça por peça e conte, em duas linhas, a compra com aquela peça fora do ar. Classifique: impede a compra, atrasa parte dela, ou ninguém percebe na hora. Se a história depender de regra de negócio, me pergunte.\nPara as que só atrasam, diga o que guardar, onde, e a partir de quando o atraso vira falha.\nMultiplique as tentativas: quantas chamadas a última peça recebe no pior caso? Aponte a camada em que eu deveria manter a insistência e justifique.\nConfira os prazos de fora para dentro e marque onde quem chama desiste antes de quem é chamado.\nListe as falhas que derrubam mais de uma peça ao mesmo tempo, porque a minha conta de multiplicar não as enxerga.\n\nNão calcule a disponibilidade final: deixe a fórmula montada, que eu calculo e confiro.",
     },
     challenge:
-      "Desenhe o caminho da compra com cinco peças e os números do texto. Calcule o conjunto e três melhorias diferentes, em minutos por mês. Depois escreva a simulação: 100 atendimentos por segundo, 80 pedidos chegando, um minuto de 130, desistência em 5 segundos, até três novas tentativas. Rode dez minutos em três versões: sem proteção, sem insistência, e com recusa quando a espera passa de um segundo. Entregue a folha com as contas, o gráfico de oferecido e de atendido útil por segundo nas três, quanto cada uma levou para voltar ao normal, a ordem de prioridade dos seus pedidos e a prova, com `aviso` desligado, de que a compra termina.",
+      "Só papel e Python, com o cluster desligado. Desenhe o caminho da compra com cinco peças e os números do texto. Calcule o conjunto e três melhorias diferentes, em minutos por mês. Depois escreva a simulação: 100 atendimentos por segundo, 80 pedidos chegando, um minuto de 130, desistência em 5 segundos, até três novas tentativas. Rode dez minutos em três versões: sem proteção, sem insistência, e com recusa quando a espera passa de um segundo. Entregue a folha com as contas, o gráfico de oferecido e de atendido útil por segundo nas três, quanto cada uma levou para voltar ao normal, a ordem de prioridade dos seus pedidos e a prova, com `aviso` desligado, de que a compra termina.",
     mastery: [
       "Calcula a disponibilidade de um caminho e diz quando a multiplicação não vale.",
       "Escolhe a peça que mais compensa tirar do caminho, com a conta.",
@@ -579,7 +579,7 @@ export const DV_FASE_11: Topic[] = [
       },
       {
         id: "dv-quebrar-de-proposito--copia-que-morre",
-        text: "Primeira falha: apague uma cópia sob carga com `kubectl delete pod NOME --grace-period=0 --force` e conte os pedidos perdidos no k6. A hipótese “ninguém percebe” pode falhar: a conexão que estava nela cai, e a entrada leva um instante para tirá-la da lista. Repita com saída educada, sem `--force`, e compare. Depois apague a única cópia de alguma coisa e descubra quem tinha só uma",
+        text: "Primeira falha: apague uma cópia sob carga com `kubectl delete pod NOME --grace-period=0 --force` e conte os pedidos perdidos no k6. No laboratório, com quatro cópias, 4.000 pedidos e saída educada, não caiu nenhum. Isso não é uma queda: o programa ainda foi avisado. Matar o processo com `kill -9`, de dentro do nó, derrubou 3, até a entrada tirar a cópia da lista. Depois apague a única cópia de alguma coisa e descubra quem tinha só uma",
       },
       {
         id: "dv-quebrar-de-proposito--rede-lenta",
@@ -648,7 +648,7 @@ export const DV_FASE_11: Topic[] = [
         "Vamos apostar. Eu descrevo um sistema e uma falha que pretendo provocar em laboratório; você tenta prever o que vai contra a minha hipótese.\n\nSistema: [peças e quem chama quem]\nPrazo, novas tentativas e tamanho do conjunto de conexões em cada chamada: [liste]\nFalha: [ex.: banco 2 segundos mais lento por 5 minutos]\nMinha hipótese: [o que continua funcionando, com número]\nParada: [medida, limite e o comando que desfaz]\n\nFaça três apostas, da mais provável para a mais estranha. Em cada uma: a sequência de acontecimentos segundo a segundo, a medida em que eu veria primeiro e o que provaria que você errou.\nDepois examine a minha parada: o que acontece se a medida sumir junto com a falha? Se o meu computador desligar? Se a falha sair e o serviço não voltar?\nSugira uma versão do experimento com metade do alcance que ainda responda à mesma pergunta.\n\nNão escreva comando que aplique falha fora de um laboratório local. Quando eu trouxer o resultado, marque cada aposta como certa ou errada e me ajude a escrever o achado em cinco linhas, com dono e data.",
     },
     challenge:
-      "Suba o `bilhete` com quatro conexões e o Toxiproxy entre ele e o banco. Escreva quatro fichas, uma por falha: cópia que morre, rede lenta, dependência que recusa e disco cheio. Preencha a hipótese com número antes de rodar. Faça o laço de parada e prove que ele desfaz a falha sozinho. Rode as quatro com carga, conserte a pior e repita aquela. Entregue as fichas com hipótese e resultado, os números antes, durante e depois, a hora da falha e a hora do alarme, a prova da parada automática, e um teste de pipeline que reprova se o conserto for desfeito.",
+      "Desligue o cluster e os painéis que não usar. Suba o `bilhete` com quatro conexões e o Toxiproxy entre ele e o banco. Escreva quatro fichas, uma por falha: cópia que morre, rede lenta, dependência que recusa e disco cheio. Preencha a hipótese com número antes de rodar. Faça o laço de parada e prove que ele desfaz a falha sozinho. Rode as quatro com carga, conserte a pior e repita aquela. Entregue as fichas com hipótese e resultado, os números antes, durante e depois, a hora da falha e a hora do alarme, a prova da parada automática, e um teste de pipeline que reprova se o conserto for desfeito.",
     mastery: [
       "Escreve hipótese com número, alcance, duração e parada.",
       "Prova que a parada automática desfaz a falha sem ninguém por perto.",
@@ -672,6 +672,119 @@ export const DV_FASE_11: Topic[] = [
         question: "Quando a equipe ainda não deve fazer experimento em produção?",
         answer:
           "Quando não consegue ver o efeito nem desfazê-lo. Sem medida do que a pessoa sente, o estrago passa despercebido; sem volta de versão ensaiada, um achado vira incidente comprido. Também espere se há falhas conhecidas na lista, porque consertar o que já se sabe rende mais. O laboratório não tem essas exigências: matar uma cópia no cluster local já ensina bastante e não incomoda ninguém.",
+      },
+    ],
+  }),
+
+  defineTopic("dv-perder-tudo-e-voltar", {
+    summary:
+      "Refazer o ambiente inteiro num lugar vazio, com relógio: quanto dado se perde, quanto tempo leva, em que ordem as peças sobem e o que não estava escrito em lugar nenhum.",
+    why: "O cluster sumiu. Você tem o Git, tem a cópia do banco, e a frase “está tudo no código” na apresentação do trimestre. O ambiente sobe, e o `bilhete` não parte: falta um segredo que alguém criou à mão há um ano. Depois falta a chave que abre a cópia, e ela estava guardada no cluster que sumiu. Restaurar uma máquina é assunto de Linux, e restaurar um banco, de Full Stack. Aqui volta o conjunto, e o que costuma falhar é a ordem entre peças que funcionam.",
+    subtopics: [
+      {
+        id: "dv-perder-tudo-e-voltar--dois-numeros",
+        text: "Dois números por serviço, perguntados a quem usa. Quanto dado posso perder (RPO)? Passagem vendida: cinco minutos, porque dá para conferir com o banco do cartão. Posição na `fila`: tudo, a pessoa entra de novo. Em quanto tempo precisa voltar (RTO)? `embarque`: 30 minutos, com lista em papel até lá. Pergunte pelo que a pessoa faria nesse intervalo; “zero para tudo” costuma mudar quando se mostra o preço",
+      },
+      {
+        id: "dv-perder-tudo-e-voltar--o-que-nao-esta-no-git",
+        text: "Faça a lista do que não está no Git: dado do banco, segredos criados à mão, chave que abre os arquivos cifrados, endereços e certificados, contas e permissões na nuvem, imagens no registro, configuração feita clicando. Para cada item: onde está a cópia, quem alcança, e a última vez que alguém a usou. Compare com o que existe no cluster (`kubectl get secret,configmap,pvc -A`), porque a memória de cada um é otimista",
+      },
+      {
+        id: "dv-perder-tudo-e-voltar--ordem",
+        text: "A ordem segue quem precisa de quem: acesso das pessoas, rede e nomes, segredos, banco com dado, `mensagens`, `fila`, `bilhete`, `embarque`, `aviso`, e só então abrir a porta. Desenhe as setas e procure volta fechada: o cofre que roda no cluster, o cluster que precisa do cofre; o registro de imagens dentro do que caiu. Cada volta precisa de uma peça guardada fora",
+      },
+      {
+        id: "dv-perder-tudo-e-voltar--ferramenta-tambem-caiu",
+        text: "A ferramenta de reconstruir também caiu. Pipeline, registro e repositório podem morar no mesmo lugar que o resto. Tenha um caminho de partida que caiba num computador: clone do Git em dia, os programas nas versões certas, as imagens essenciais num arquivo e o acesso à conta por uma pessoa que não depende do sistema de entrada da empresa. Ensaie com esse computador, e não com o seu",
+      },
+      {
+        id: "dv-perder-tudo-e-voltar--com-relogio",
+        text: "Refaça num lugar vazio, com relógio. No laboratório, um cluster kind de dois nós apagado de propósito: 41 segundos até o cluster, 60 com as imagens dentro, 102 com o Argo CD de pé, 104 com os objetos criados pelo Git. E parou: `CreateContainerConfigError`, porque o segredo de acesso ao banco nunca esteve no repositório. Com ele, tudo ficou verde aos 120, e o banco estava vazio. Na vida real, o tempo vai embora na procura",
+      },
+      {
+        id: "dv-perder-tudo-e-voltar--restaurar-e-contar",
+        text: "Restaurar termina quando a conta fecha. Antes da cópia, grave quantas passagens havia e a soma dos valores; depois de restaurar, compare. No laboratório voltaram 40.000 passagens com a mesma soma, e faltaram as 120 vendidas depois da cópia: é a perda aceita, agora com número. Escreva o que se faz com ela: comparar com os pagamentos, reemitir, avisar. Cópia cujo programa terminou sem erro ainda não foi conferida",
+      },
+      {
+        id: "dv-perder-tudo-e-voltar--estado-do-cluster",
+        text: "O cluster guarda o próprio estado no etcd, e há quem copie só ele (`etcdctl snapshot save`). Serve para o mesmo cluster voltar depressa. Não traz o conteúdo dos discos, e contém os segredos, então a cópia deve ser cifrada. Se tudo está escrito no Git, refazer do zero costuma ser mais limpo. O Velero copia objetos e volumes do Kubernetes, útil para o que não nasceu do Git; num serviço de nuvem, você nem alcança o etcd",
+      },
+      {
+        id: "dv-perder-tudo-e-voltar--chave-que-abre",
+        text: "Cópia cifrada sem a chave é ruído. Guarde a chave fora do ambiente que ela protege, em dois lugares, com duas pessoas que consigam chegar a ela, e teste abrindo uma cópia de verdade num computador limpo. Mantenha também uma cópia que a conta do dia a dia não possa apagar: quem invade ou erra com aquela conta leva junto o que ela alcança",
+      },
+      {
+        id: "dv-perder-tudo-e-voltar--papel-e-repeticao",
+        text: "O roteiro precisa ser lido sem rede: impresso ou num celular, com telefones, ordem, comandos e o que esperar ver em cada passo. Quem conduz o ensaio é quem não escreveu o documento. Anote cada pergunta que a pessoa fez, corrija o texto e repita até caber na promessa. Se o melhor ensaio deu 50 minutos e a promessa diz 30, mude o sistema ou mude a promessa",
+      },
+    ],
+    tools: [
+      "Cluster local que pode ser apagado, com o resto desligado",
+      "`pg_dump` e `pg_restore`, com contagem antes e depois",
+      "Lista do que não está no Git, com dono e data do último uso",
+      "Roteiro impresso e um cronômetro",
+    ],
+    resources: [
+      {
+        kind: "livro-livre",
+        title: "Google SRE: integridade de dados",
+        url: "https://sre.google/sre-book/data-integrity/",
+        free: true,
+        lang: "en",
+        note: "Defende que o que importa é a restauração, e não a cópia.",
+      },
+      {
+        kind: "documentacao",
+        title: "Kubernetes: operar o etcd, com cópia e restauração",
+        url: "https://kubernetes.io/docs/tasks/administer-cluster/configure-upgrade-etcd/",
+        free: true,
+        lang: "en",
+      },
+      {
+        kind: "documentacao",
+        title: "Velero: documentação",
+        url: "https://velero.io/docs/",
+        free: true,
+        lang: "en",
+      },
+      {
+        kind: "documentacao",
+        title: "NIST SP 800-34: planejamento de contingência",
+        url: "https://csrc.nist.gov/pubs/sp/800/34/r1/upd1/final",
+        free: true,
+        lang: "en",
+        note: "Consulte os modelos do anexo para montar o seu roteiro.",
+      },
+    ],
+    ai: {
+      strategy:
+        "Use o assistente para achar dependência em círculo e pergunta sem resposta no seu roteiro: ele lê como quem nunca viu o sistema, que é a situação do dia ruim. Ele também aceita passos vagos com facilidade, então peça que marque cada um sem comando ou sem resultado esperado. Nomes de segredos podem entrar na conversa; valores, nunca.",
+      prompt:
+        "Você acabou de ser contratado, são 3h, o ambiente inteiro sumiu e quem conhece o sistema está num avião. Leia o meu roteiro e tente executá-lo mentalmente.\n\nRoteiro:\n[cole, sem valores de segredo]\nPeças e de quem cada uma depende: [liste]\nOnde ficam: repositório [local], registro de imagens [local], cópias [local], chave das cópias [quem]\nPromessa: perder até [tempo] de dados e voltar em [tempo]\n\nSiga passo a passo e pare em cada ponto onde você, sem me perguntar, não saberia continuar. Para cada parada escreva: o passo, o que falta (acesso, comando, valor esperado, decisão) e onde eu deveria ter escrito isso.\nDepois desenhe as dependências em texto e aponte qualquer círculo, inclusive os disfarçados, como o sistema de senhas que exige a rede que ainda não voltou.\nDiga qual conta de acesso, se perdida, impede tudo o que vem depois.\nEstime apenas quais passos podem correr ao mesmo tempo; os minutos eu meço no ensaio.\n\nTermine com as cinco perguntas que você me faria por telefone se eu atendesse por um minuto só.",
+    },
+    challenge:
+      "Monte num cluster local o `bilhete` com banco, entregue por Git, e deixe de fora do repositório uma peça de propósito (peça a outra pessoa que escolha qual). Grave quantas passagens há e a soma, tire a cópia, venda mais algumas e apague o cluster. Com o cronômetro ligado e só o roteiro impresso, refaça tudo num lugar vazio, restaure e confira. Repita uma vez, depois de corrigir o roteiro. Entregue as duas tabelas de tempo por passo, a contagem antes e depois com a perda explicada, a lista do que não estava no Git, o desenho da ordem e a comparação com os dois números que você prometeu.",
+    mastery: [
+      "Obtém de quem usa quanto dado e quanto tempo cada serviço pode perder.",
+      "Refaz o ambiente do zero com relógio e compara com a promessa.",
+      "Confere a restauração por contagem e explica a diferença.",
+      "Encontra uma dependência em círculo e a quebra com uma peça guardada fora.",
+    ],
+    selfCheck: [
+      {
+        question: "Tudo está no Git. Por que o serviço refeito não partiu?",
+        answer:
+          "Porque quase tudo estava. O que se cria à mão uma vez, como um segredo, um endereço ou uma permissão, não aparece no repositório e só faz falta quando o lugar está vazio. O ensaio existe para achar essas peças. Anote cada uma, ponha no Git o que puder (cifrado, se for segredo), e o resto no roteiro, com dono. Depois apague e refaça de novo: a segunda rodada mostra o que a primeira escondeu.",
+      },
+      {
+        question: "A cópia roda toda noite sem erro há um ano. Qual a promessa de perda?",
+        answer:
+          "Até um dia inteiro de vendas, se a falha vier pouco antes da próxima cópia. E isso supondo que ela abre, o que um ano de execução sem erro não prova. Se quem usa disse cinco minutos, a cópia diária não atende, e é preciso enviar as mudanças ao longo do dia. Restaure uma neste mês, conte as linhas e escreva o número que você pode mesmo prometer.",
+      },
+      {
+        question: "Temos três cópias do serviço em três máquinas. Ainda preciso disso?",
+        answer:
+          "Precisa. Cópia do serviço protege contra máquina que morre. Um comando errado, uma migração ruim ou uma conta invadida atinge as três ao mesmo tempo, e uma réplica do banco copia o apagamento com a mesma fidelidade com que copia a venda. Para esses casos só serve uma cópia separada, de um instante anterior, que a conta comum não consiga apagar, e um roteiro que alguém já seguiu.",
       },
     ],
   }),
