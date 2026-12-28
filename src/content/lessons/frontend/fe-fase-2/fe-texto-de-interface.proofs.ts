@@ -1,4 +1,4 @@
-import type { LessonProofs } from "../../proofs";
+import type { LessonProofs, ProofAnswer } from "../../proofs";
 
 const textos = (
   t: Partial<Record<"botao" | "erro" | "vazio" | "confirmacao" | "espera", string>>,
@@ -12,6 +12,23 @@ const textos = (
       "Confirmação: Quer mesmo largar a furadeira? A próxima pessoa fica com ela hoje. [Largar a furadeira] [Continuar com ela]",
     t.espera ?? "Espera: Avisando quem está na fila. Demora uns 20 segundos.",
   ].join("\n");
+
+/** O fluxo da reserva com uma frase a mais na primeira tela, outro resumo ou outro link. */
+const instrucao = (texto: string): ProofAnswer => ({
+  swap: [["Livre neste sábado. Antes,", `Livre neste sábado. ${texto} Antes,`]],
+});
+const resumo = (texto: string): ProofAnswer => ({
+  swap: [["Furadeira de impacto, sábado, das 9h às 12h. <a", `${texto} <a`]],
+});
+const link = (texto: string): ProofAnswer => ({ swap: [["Ver endereço no mapa", texto]] });
+/** A janela da Iara com outro texto no botão que desiste ou no que fica. */
+const sim = (texto: string): ProofAnswer => ({
+  swap: [["Cancelar a reserva</button>\n    <", `${texto}</button>\n    <`]],
+});
+const nao = (texto: string): ProofAnswer => ({ swap: [["Manter minha vez", texto]] });
+/** Cada chave é o texto recusado, e o motivo é o mesmo para todos. */
+const recusas = (why: string, prova: (texto: string) => ProofAnswer, textos: readonly string[]) =>
+  textos.map((texto) => ({ why: `${why}: ${texto}`, ...prova(texto) }));
 
 export const proofs: LessonProofs = {
   "reservar-do-comeco-ao-fim": {
@@ -54,6 +71,13 @@ export const proofs: LessonProofs = {
           ],
         ],
       },
+      // Cor e lugar dos dados, da campainha e da porta não apontam o botão.
+      resumo("Confira os dados acima e clique em Confirmar reserva."),
+      resumo("Se os dados acima estão certos, toque no botão Confirmar reserva."),
+      {
+        swap: [["com um documento.", "ao lado da padaria, e toque a campainha."]],
+      },
+      { swap: [["com um documento.", "à direita do portão azul, e toque o interfone."]] },
     ],
     reject: [
       {
@@ -107,6 +131,18 @@ export const proofs: LessonProofs = {
         why: "o link tem três palavras e não diz aonde leva",
         swap: [["Ver endereço no mapa", "Ver mais detalhes"]],
       },
+      ...recusas("a instrução aponta o botão pela cor ou pelo lugar", instrucao, [
+        "Aperte o botão de cima.",
+        "Use o botão de baixo.",
+        "Aperte o botão preto.",
+        "O botão certo é o da direita.",
+        "Aperte Reservar furadeira, à direita.",
+      ]),
+      ...recusas("o link não diz aonde leva", link, [
+        "Para saber mais",
+        "Acesse este link",
+        "Mais informações importantes",
+      ]),
     ],
   },
   "mensagens-que-abandonam": {
@@ -150,6 +186,8 @@ export const proofs: LessonProofs = {
           ["Manter minha vez", "Não desistir"],
         ],
       },
+      ...["Não quero ficar com a reserva", "Não manter a reserva", "Ceder a reserva"].map(sim),
+      ...["Voltar sem perder a vez", "Não perder a vez", "Deixar como está"].map(nao),
     ],
     reject: [
       {
@@ -209,6 +247,18 @@ export const proofs: LessonProofs = {
           ['value="nao" autofocus>Manter minha vez', 'value="sim" autofocus>Manter minha vez'],
         ],
       },
+      ...recusas("o botão que desiste diz que ela fica", sim, [
+        "Finalizar reserva",
+        "Garantir minha reserva",
+        "Seguir com a reserva",
+        "Concluir a reserva",
+        "Não perder a reserva",
+      ]),
+      ...recusas("o outro botão também abre mão", nao, [
+        "Não quero a furadeira",
+        "Passar a vez",
+        "Perder a vez",
+      ]),
     ],
   },
   "o-texto-que-serve-para-tudo": {

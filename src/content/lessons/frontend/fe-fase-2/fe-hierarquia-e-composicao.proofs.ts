@@ -265,6 +265,23 @@ export const proofs: LessonProofs = {
         why: "as saídas comuns foram escondidas",
         swap: [[".proxima .hora {", ".saida:not(.proxima) {\n  opacity: 0;\n}\n.proxima .hora {"]],
       },
+      {
+        why: "um contorno em volta da próxima é a segunda quebra",
+        swap: [[".proxima .hora {", ".proxima {\n  outline: 4px solid;\n}\n.proxima .hora {"]],
+      },
+      {
+        why: "uma barra ao lado da próxima é a segunda quebra",
+        swap: [[".proxima .hora {", ".proxima {\n  border-left: 8px solid;\n}\n.proxima .hora {"]],
+      },
+      {
+        why: "os lugares da próxima estão em maiúsculas",
+        swap: [
+          [
+            ".proxima .hora {",
+            ".proxima .lugares {\n  text-transform: uppercase;\n}\n.proxima .hora {",
+          ],
+        ],
+      },
     ],
   },
   "a-tela-da-balsa": {

@@ -193,7 +193,7 @@ export const lesson: Lesson = {
                 name: "a coluna tem quatro números, com `1.111` e `8.888`",
                 hint: "Um valor por `<li>`: quantidade, preço, data ou hora.",
                 check:
-                  "const n = $$('.numeros li').map(textOf); return n.length >= 4 && n.every((x) => /\\d/.test(x)) && n.includes('1.111') && n.includes('8.888')",
+                  "const n = $$('.numeros li').map(textOf); return n.length >= 4 && n.every((x) => /\\d/.test(x)) && [/(?:^|[^\\d.,])1\\.111(?!\\.?\\d)/, /(?:^|[^\\d.,])8\\.888(?!\\.?\\d)/].every((r) => n.some((x) => r.test(x)))",
               },
             ],
             hints: [
