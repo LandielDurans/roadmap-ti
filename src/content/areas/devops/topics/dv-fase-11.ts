@@ -5,7 +5,7 @@ export const DV_FASE_11: Topic[] = [
   defineTopic("dv-indicador-do-usuario", {
     summary:
       "Escolher o que conta como “deu certo” para quem compra, embarca ou espera um aviso, e transformar isso numa divisão, bons sobre total, com o ponto de medida e as exceções escritos.",
-    why: "O painel da `bilhete` mostra processador folgado, memória sobrando e serviço no ar. No cais, a fila cresce, porque a tela de confirmação leva nove segundos e as pessoas compram de novo. Nenhum dos números estava errado: eles respondiam a uma pergunta que passageiro nenhum faz. Um indicador bom é uma frase sobre quem usa, com numerador e denominador. Sem ele, a meta, o alarme e a decisão de voltar uma versão, que vêm nos próximos tópicos, ficam apoiados na coisa errada.",
+    why: "O painel do `bilhete` mostra processador folgado, memória sobrando e serviço no ar. No cais, a fila cresce, porque a tela de confirmação leva nove segundos e as pessoas compram de novo. Nenhum dos números estava errado: eles respondiam a uma pergunta que passageiro nenhum faz. Um indicador bom é uma frase sobre quem usa, com numerador e denominador. Sem ele, a meta, o alarme e a decisão de voltar uma versão, que vêm nos próximos tópicos, ficam apoiados na coisa errada.",
     subtopics: [
       {
         id: "dv-indicador-do-usuario--frase-antes-do-numero",
@@ -98,9 +98,9 @@ export const DV_FASE_11: Topic[] = [
       },
       {
         question:
-          "A `bilhete` está em 99,9% medida no próprio serviço e as queixas não param. O que olhar?",
+          "O `bilhete` está em 99,9% medido no próprio serviço, e as queixas não param. O que olhar?",
         answer:
-          "O que não chega até ela. Pedido recusado na entrada, certificado vencido, tempo esgotado antes do serviço responder: nada disso aparece na conta dele. Meça também na entrada e com uma sonda de fora e compare os três números na mesma hora. Se eles se separam, a diferença mostra o trecho culpado. Confira ainda as exclusões, porque um filtro largo demais apaga falha verdadeira.",
+          "O que não chega até ele. Pedido recusado na entrada, certificado vencido, tempo esgotado antes do serviço responder: nada disso aparece na conta dele. Meça também na entrada e com uma sonda de fora e compare os três números na mesma hora. Se eles se separam, a diferença mostra o trecho culpado. Confira ainda as exclusões, porque um filtro largo demais apaga falha verdadeira.",
       },
     ],
   }),
@@ -220,7 +220,7 @@ export const DV_FASE_11: Topic[] = [
   defineTopic("dv-alerta-que-acorda", {
     summary:
       "Construir do zero a regra que só acorda alguém quando o estoque de falhas está indo embora depressa, testá-la com dado inventado e compará-la com o alarme fixo no mesmo mês.",
-    why: "Um alarme de “mais de duas falhas em cada cem por cinco minutos” parece razoável. Num mês gravado por programa, com cerca de 80 mil tentativas de compra, ele tocou 95 vezes, e uma única vez era a pane de verdade. Quem recebe 95 avisos aprende a virar o celular para baixo. A regra por ritmo de consumo faz outra pergunta: neste passo, o estoque do mês acaba quando? No mesmo mês, ela tocou quatro vezes. Este tópico mostra de onde sai cada número da regra, para você não copiar um limite que não serve ao seu serviço.",
+    why: "Um alarme de “mais de duas falhas em cada cem por cinco minutos” parece razoável. Num mês gravado por programa, com cerca de 80 mil tentativas de compra, ele tocou 95 vezes: uma na pane de verdade, 43 num vazamento lento e quase todo o resto à toa. Quem recebe 95 avisos aprende a virar o celular para baixo. A regra por ritmo de consumo faz outra pergunta: neste passo, o estoque do mês acaba quando? No mesmo mês, ela tocou quatro vezes. Este tópico mostra de onde sai cada número da regra, para você não copiar um limite que não serve ao seu serviço.",
     subtopics: [
       {
         id: "dv-alerta-que-acorda--tres-destinos",
@@ -236,7 +236,7 @@ export const DV_FASE_11: Topic[] = [
       },
       {
         id: "dv-alerta-que-acorda--nao-copie-o-limite",
-        text: "O 14,4 depende da janela e da parte que você aceita perder; o erro em porcentagem depende da meta. Com 99,9%, ele dispara a 1,44% de erro; com 95%, só a 72%, e um desastre de metade das compras passaria calado. Para pane mais lenta, a mesma conta com 5% em seis horas dá 0,05 × 720 ÷ 6 = 6. Meta frouxa pede ritmo menor. E a divisão por 720 supõe movimento parelho, o que a véspera desmente",
+        text: "O 14,4 vem de duas escolhas: 2% do estoque e uma hora. Mude uma e ele muda: 5% em seis horas dá 0,05 × 720 ÷ 6 = 6, bom para pane mais lenta. A meta entra depois, na multiplicação: copiada de um serviço de meta mais apertada, a regra acorda cedo demais; aplicada a uma meta muito larga, talvez nunca toque. Refaça a conta por serviço. E a divisão por 720 supõe movimento parelho, o que a véspera desmente",
       },
       {
         id: "dv-alerta-que-acorda--duas-janelas",
@@ -244,7 +244,7 @@ export const DV_FASE_11: Topic[] = [
       },
       {
         id: "dv-alerta-que-acorda--comparar-no-mesmo-mes",
-        text: "Compare as regras no mesmo mês gravado, e não por opinião. O alarme fixo tocou no primeiro minuto da pane e em mais 94 momentos; em 80 das 95 vezes havia uma única falha na janela. O de duas janelas levou 13 minutos e tocou quatro vezes: a pane, um vazamento lento de dois dias e duas madrugadas com três tentativas por hora. Exigindo também um mínimo de 30 tentativas na hora, sobraram duas. O preço está à vista: treze minutos, em troca de alguém ainda acreditar no aviso",
+        text: "Compare as regras no mesmo mês gravado, e não por opinião. O alarme fixo tocou no primeiro minuto da pane e em mais 94 momentos; em 80 das 95 vezes havia uma única falha na janela. O de duas janelas levou 13 minutos e tocou quatro vezes: a pane, um vazamento lento de dois dias e duas madrugadas com três tentativas por hora. Exigindo também um mínimo de 30 tentativas na hora, sobraram duas. O preço está à vista: 13 minutos, em troca de alguém ainda acreditar no aviso",
       },
       {
         id: "dv-alerta-que-acorda--testar-a-regra",
@@ -252,11 +252,11 @@ export const DV_FASE_11: Topic[] = [
       },
       {
         id: "dv-alerta-que-acorda--o-que-o-aviso-traz",
-        text: "O aviso traz o que a pessoa está sentindo, desde quando, o ritmo, o link do painel já no período certo e o do roteiro. Agrupe por serviço, para dez cópias doentes virarem uma mensagem, e deixe o alarme grave calar os menores do mesmo serviço (`inhibit_rules`). Silêncio só com autor, motivo e fim: `amtool silence add` pede duração. Silêncio sem prazo é alarme apagado sem revisão",
+        text: "O aviso traz o que a pessoa está sentindo, desde quando, o ritmo, o link do painel já no período certo e o do roteiro. Agrupe por serviço e deixe o alarme grave calar os menores do mesmo serviço (`inhibit_rules` com `equal: [servico]`). Escreva a etiqueta `servico` em toda regra: se falta nos dois lados, um alarme cala o do vizinho. Silêncio só com autor, motivo e fim: `amtool silence add` exige o comentário e, sem `--duration`, vale uma hora",
       },
       {
         id: "dv-alerta-que-acorda--quem-vigia-o-vigia",
-        text: "Se o Prometheus cai, o silêncio parece saúde. Crie um alarme que toca sempre e mande-o a um lugar de fora, que avisa quando parar de recebê-lo. Teste o caminho inteiro uma vez por mês, até o celular tocar. E na revisão semanal, alarme que nunca pediu ação sai: apagar regra é trabalho tão bom quanto criar, desde que o motivo fique escrito",
+        text: "A regra de taxa cala na queda total: sem compra não há divisão. Junte uma sonda de fora que tenta comprar, com alarme quando ela falha ou some: `probe_success{job='compra'} == 0 or absent(probe_success{job='compra'})`. Se o Prometheus cai, o silêncio parece saúde: crie um alarme que toca sempre e mande-o a um lugar que avisa quando parar de recebê-lo. Teste até o celular tocar, todo mês. Na revisão semanal, alarme que nunca pediu ação sai, com o motivo escrito",
       },
     ],
     tools: [
@@ -470,7 +470,11 @@ export const DV_FASE_11: Topic[] = [
       },
       {
         id: "dv-carga-antes-do-feriado--copia-atrasada",
-        text: "A cópia automática (HPA) soma atrasos: a medida é lida de tempos em tempos, a conta roda a cada 15 segundos por padrão, e a cópia ainda precisa partir. Num cluster kind com Kubernetes 1.37 e serviço que leva 10 segundos para subir, da carga até a primeira cópia nova atender passaram 46 segundos, com a imagem já na máquina. Pico que cresce em um minuto encontra as cópias antigas. Por isso, para data conhecida, suba o mínimo antes",
+        text: "A cópia automática (HPA) soma atrasos: a medida é lida de tempos em tempos, a conta roda a cada 15 segundos por padrão, e a cópia ainda precisa partir. Num cluster kind com Kubernetes 1.37 e serviço que leva 10 segundos para subir, da carga até a primeira cópia nova atender passaram 46 segundos, com a imagem já na máquina. Pico que cresce em um minuto encontra as cópias antigas. Por isso, para data conhecida, suba o mínimo antes, por commit",
+      },
+      {
+        id: "dv-carga-antes-do-feriado--dois-donos-das-copias",
+        text: "Com entrega por Git, o número de cópias tem dois donos: o HPA sobe para 5, e o `selfHeal` devolve para 3. Antes de criar o HPA, ponha na `Application`, ou no molde do `ApplicationSet`, `ignoreDifferences` para `/spec/replicas` do Deployment (ou Rollout) e `syncOptions: [RespectIgnoreDifferences=true]`; sem a segunda, cada publicação volta a 3. Só depois tire a linha `replicas` do arquivo: tirada antes, no laboratório, o serviço caiu para uma cópia por 8 segundos",
       },
       {
         id: "dv-carga-antes-do-feriado--medida-melhor",
@@ -478,7 +482,7 @@ export const DV_FASE_11: Topic[] = [
       },
       {
         id: "dv-carga-antes-do-feriado--teto-que-protege",
-        text: "O teto sai do recurso dividido por todos. O banco aceita 80 conexões; reserve 10 para migração e para quem investiga; cada cópia abre 10. Cabem 7, e uma sobra para a cópia extra que aparece durante a troca de versão: `maxReplicas: 6`. Sem essa conta, o HPA sobe para 12 na hora do aperto e o banco recusa todo mundo. Cópia que não cabe em nenhum nó espera uma máquina nova, que demora minutos: a véspera pede nó já ligado",
+        text: "O teto sai do recurso dividido por todos. O banco aceita 80 conexões; reserve 10 para migração e para quem investiga; cada cópia abre 10: cabem 7. Com `maxReplicas: 6`, a troca de versão ainda estoura, porque quem sai segue conectado enquanto termina: na regra padrão, o banco recusou conexões. Com `maxSurge: 0`, `maxUnavailable: 1` e `minReadySeconds: 10`, maior que o tempo de saída, foram 7 vivas e 70 conexões. Nó novo demora minutos: na véspera, deixe-o ligado",
       },
       {
         id: "dv-carga-antes-do-feriado--fila-honesta",
@@ -548,9 +552,9 @@ export const DV_FASE_11: Topic[] = [
           "Sem erro não quer dizer bem. No exemplo do texto, a 90 por segundo os 5% mais lentos passaram de 1,9 segundo, e o k6 deixou de lançar parte das chegadas. Os pedidos estavam numa fila que crescia, e um teste mais longo acabaria em tempo esgotado. O limite útil está antes do joelho, por volta de 70. Escreva o critério de demora antes de rodar, para ele não se mexer depois do resultado.",
       },
       {
-        question: "O HPA já existe. Por que subir o mínimo de cópias à mão na véspera?",
+        question: "O HPA já existe. Por que subir o mínimo de cópias na véspera?",
         answer:
-          "Porque a data é conhecida e a cópia automática chega depois. Entre medir, decidir, partir e atender passou quase um minuto no laboratório, com imagem baixada e máquina sobrando. Se precisar de nó novo, são minutos. A abertura da venda enche em segundos. Suba o mínimo na manhã da véspera, deixe o HPA para o que você não previu e marque a hora de voltar ao mínimo antigo.",
+          "Porque a data é conhecida e a cópia automática chega depois. Entre medir, decidir, partir e atender passou quase um minuto no laboratório, com imagem baixada e máquina sobrando. Se precisar de nó novo, são minutos. A abertura da venda enche em segundos. Suba o mínimo na manhã da véspera, por commit no arquivo do HPA, deixe a cópia automática para o que você não previu e marque a hora de voltar ao mínimo antigo.",
       },
       {
         question: "Dobrei as cópias do `bilhete` e a demora piorou. O que houve?",
@@ -575,15 +579,15 @@ export const DV_FASE_11: Topic[] = [
       },
       {
         id: "dv-quebrar-de-proposito--botao-de-parar",
-        text: "A parada é automática e testada antes. Um laço que lê a medida a cada cinco segundos e desfaz a falha ao passar do limite vale mais que uma pessoa atenta. Deixe também um prazo máximo na própria falha, para ela sair mesmo se o seu computador travar, e o comando de desfazer num papel. Ensaie a parada sem ligar a falha: botão que você nunca apertou não conta",
+        text: "A parada é automática e testada antes. Um laço lê a medida a cada cinco segundos e desfaz a falha se ela passar do limite ou sumir: sem medida, pare. Agende também o fim, antes de ligar a falha: no Chaos Mesh é o campo `duration`; o Toxiproxy não tem prazo, então deixe rodando, na máquina dele, `sleep 300; toxiproxy-cli toxic remove -n atraso banco`. Tenha o comando de desfazer num papel e ensaie a parada: botão que você nunca apertou não conta",
       },
       {
         id: "dv-quebrar-de-proposito--copia-que-morre",
-        text: "Primeira falha: apague uma cópia sob carga com `kubectl delete pod NOME --grace-period=0 --force` e conte os pedidos perdidos no k6. No laboratório, com quatro cópias, 4.000 pedidos e saída educada, não caiu nenhum. Isso não é uma queda: o programa ainda foi avisado. Matar o processo com `kill -9`, de dentro do nó, derrubou 3, até a entrada tirar a cópia da lista. Depois apague a única cópia de alguma coisa e descubra quem tinha só uma",
+        text: "Primeira falha: apague uma cópia sob carga com `kubectl delete pod NOME --grace-period=0 --force` e conte os pedidos perdidos no k6. No laboratório, com quatro cópias, 4.000 pedidos e saída educada, não caiu nenhum. Não foi queda: o programa ainda foi avisado. Matar o processo com `kill -9`, de dentro do nó, derrubou 3, até a entrada tirar a cópia da lista. Depois apague a cópia de um serviço que tenha uma só, nunca a do banco nem a da `mensagens`, e veja quem para",
       },
       {
         id: "dv-quebrar-de-proposito--rede-lenta",
-        text: "Segunda: rede lenta, que engana mais que rede caída. O Toxiproxy fica entre o `bilhete` e o banco, e `toxiproxy-cli toxic add -t latency -a latency=2000 banco` atrasa as respostas. Com 20 compras juntas e prazo de 30 segundos, 16 em 40 foram recusadas porque as conexões ficaram presas, e a mediana foi de 0,26 para 5 segundos. Com prazo de 300 ms, todas falharam, e depressa. Nenhum dos dois é bom: o experimento serve para escolher sabendo o preço",
+        text: "Segunda: rede lenta, que engana mais que rede caída. O Toxiproxy fica entre o `bilhete` e o banco, e `toxiproxy-cli toxic add -n atraso -t latency -a latency=2000 banco` atrasa as respostas. Com 20 compras juntas e prazo de 30 segundos, 16 em 40 foram recusadas porque as conexões ficaram presas, e a mediana foi de 0,26 para 5 segundos. Com prazo de 300 ms, todas falharam, e depressa. Nenhum dos dois é bom: o experimento serve para escolher sabendo o preço",
       },
       {
         id: "dv-quebrar-de-proposito--recusa-e-disco-cheio",
@@ -648,7 +652,7 @@ export const DV_FASE_11: Topic[] = [
         "Vamos apostar. Eu descrevo um sistema e uma falha que pretendo provocar em laboratório; você tenta prever o que vai contra a minha hipótese.\n\nSistema: [peças e quem chama quem]\nPrazo, novas tentativas e tamanho do conjunto de conexões em cada chamada: [liste]\nFalha: [ex.: banco 2 segundos mais lento por 5 minutos]\nMinha hipótese: [o que continua funcionando, com número]\nParada: [medida, limite e o comando que desfaz]\n\nFaça três apostas, da mais provável para a mais estranha. Em cada uma: a sequência de acontecimentos segundo a segundo, a medida em que eu veria primeiro e o que provaria que você errou.\nDepois examine a minha parada: o que acontece se a medida sumir junto com a falha? Se o meu computador desligar? Se a falha sair e o serviço não voltar?\nSugira uma versão do experimento com metade do alcance que ainda responda à mesma pergunta.\n\nNão escreva comando que aplique falha fora de um laboratório local. Quando eu trouxer o resultado, marque cada aposta como certa ou errada e me ajude a escrever o achado em cinco linhas, com dono e data.",
     },
     challenge:
-      "Desligue o cluster e os painéis que não usar. Suba o `bilhete` com quatro conexões e o Toxiproxy entre ele e o banco. Escreva quatro fichas, uma por falha: cópia que morre, rede lenta, dependência que recusa e disco cheio. Preencha a hipótese com número antes de rodar. Faça o laço de parada e prove que ele desfaz a falha sozinho. Rode as quatro com carga, conserte a pior e repita aquela. Entregue as fichas com hipótese e resultado, os números antes, durante e depois, a hora da falha e a hora do alarme, a prova da parada automática, e um teste de pipeline que reprova se o conserto for desfeito.",
+      "Deixe um cluster pequeno só para a cópia que morre e desligue os painéis que não usar. Suba o `bilhete` com quatro conexões e o Toxiproxy entre ele e o banco. Escreva quatro fichas, uma por falha: cópia que morre, rede lenta, dependência que recusa e disco cheio. Preencha a hipótese com número antes de rodar. Faça o laço de parada e prove que ele desfaz a falha sozinho. Rode as quatro com carga, conserte a pior e repita aquela. Entregue as fichas com hipótese e resultado, os números antes, durante e depois, a hora da falha e a hora do alarme, a prova da parada automática, e um teste de pipeline que reprova se o conserto for desfeito.",
     mastery: [
       "Escreve hipótese com número, alcance, duração e parada.",
       "Prova que a parada automática desfaz a falha sem ninguém por perto.",
@@ -703,7 +707,7 @@ export const DV_FASE_11: Topic[] = [
       },
       {
         id: "dv-perder-tudo-e-voltar--restaurar-e-contar",
-        text: "Restaurar termina quando a conta fecha. Antes da cópia, grave quantas passagens havia e a soma dos valores; depois de restaurar, compare. No laboratório voltaram 40.000 passagens com a mesma soma, e faltaram as 120 vendidas depois da cópia: é a perda aceita, agora com número. Escreva o que se faz com ela: comparar com os pagamentos, reemitir, avisar. Cópia cujo programa terminou sem erro ainda não foi conferida",
+        text: "Restaure com a entrada fechada: o Git sobe o `bilhete` junto com o banco vazio, e uma venda ali basta para a restauração falhar por chave repetida. Crie antes os papéis do banco, que o `pg_dump` não leva, e use `pg_restore --clean --if-exists --single-transaction`, que apaga o que houver no destino. Compare contagem e soma com as de antes: no laboratório voltaram 40.000 com a mesma soma, e faltaram as 120 vendidas depois. É a perda aceita: escreva como repará-la",
       },
       {
         id: "dv-perder-tudo-e-voltar--estado-do-cluster",

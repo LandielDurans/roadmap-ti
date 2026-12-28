@@ -25,7 +25,7 @@ export const DV_FASE_10: Topic[] = [
       },
       {
         id: "dv-entregar-por-git--promover",
-        text: "Promover é uma mudança que copia um resumo de imagem da pasta de `homologacao` para a de `producao`. A revisão mostra uma linha, e é a mesma imagem que já foi testada. Na ida, `homologacao` não se pula, nem com pressa. Evite um ramo por ambiente: com o tempo cada ramo ganha diferenças próprias, e a promoção vira junção com conflito. A diferença entre ambientes fica em arquivo pequeno, à vista",
+        text: "Promover é uma mudança que copia um resumo de imagem da pasta de `homologacao` para a de `producao`. A revisão mostra uma linha, com a mesma imagem que já foi testada; junte com squash, para cada promoção ser um commit só e o `git revert` funcionar sem opção extra. Na ida, `homologacao` não se pula, nem com pressa. Evite um ramo por ambiente: cada ramo ganha diferenças próprias, e a promoção vira junção com conflito",
       },
       {
         id: "dv-entregar-por-git--ordem-entre-pecas",
@@ -37,15 +37,19 @@ export const DV_FASE_10: Topic[] = [
       },
       {
         id: "dv-entregar-por-git--emergencia-e-ferramenta-fora",
-        text: "Combine a emergência antes. A volta sai por `git revert`, com uma pessoa revisando na hora, e o conserto novo passa por `homologacao` como qualquer outro. Se for preciso mexer à mão, suspenda a sincronia daquele serviço, com nome e prazo, e escreva no Git em seguida. E ensaie a ferramenta caída: com o Argo CD desligado, uma cópia apagada renasceu em segundos, porque quem cuida disso é o Kubernetes. Você perde a capacidade de publicar, e não o serviço",
+        text: "Combine a emergência antes. A volta sai por `git revert`, com uma pessoa revisando na hora, e o conserto novo passa por `homologacao` como qualquer outro. Se for preciso mexer à mão, suspenda a sincronia daquele serviço, com nome e prazo, e escreva no Git em seguida (o último ponto diz quando isso não basta). E ensaie a ferramenta caída: com o Argo CD desligado, uma cópia apagada renasceu em segundos, porque quem cuida disso é o Kubernetes.",
       },
       {
         id: "dv-entregar-por-git--muitos-servicos",
-        text: "Com quatro serviços e três ambientes, um arquivo de `Application` para cada par dá doze quase iguais. Um `ApplicationSet` gera todos a partir das pastas. Cuidado com o outro lado: apagar uma pasta pode apagar o serviço inteiro, com `prune` ligado. Proteja o que guarda dado, exija duas revisões nessa parte e, no laboratório, desligue painel e registros: a instalação sem tela ficou perto de 150 MB em repouso, com um serviço só",
+        text: "Com quatro serviços e três ambientes, um arquivo de `Application` para cada par dá doze quase iguais. Um `ApplicationSet` gera todos a partir das pastas. Cuidado: apagada a pasta, a `Application` some e leva serviço e disco, mesmo com `prune` desligado. Antes, ponha `syncPolicy.preserveResourcesOnDeletion: true` no conjunto e, no volume, a anotação `argocd.argoproj.io/sync-options: Prune=false,Delete=false`. Exija duas revisões nessa parte",
+      },
+      {
+        id: "dv-entregar-por-git--suspensao-que-dura",
+        text: "O conjunto também desfaz a suspensão da emergência: você desliga a sincronia de um serviço, ele a religa no mesmo instante, e a mudança feita à mão some. Acrescente ao `ApplicationSet` `ignoreApplicationDifferences` com `jsonPointers: [/spec/syncPolicy/automated]` e, ao suspender, confira que ficou suspenso. A partir daí ninguém religa por você: anote quem religa e a que horas",
       },
     ],
     tools: [
-      "Argo CD, na instalação sem tela para caber no laboratório",
+      "Argo CD, na instalação sem tela: comandos `argocd` com `--core`, a partir do espaço `argocd`",
       "Repositório do desejo, com uma pasta por serviço e ambiente",
       "SOPS e age, para o segredo cifrado",
       "`git revert`, que passa a ser o jeito normal de voltar",
@@ -89,7 +93,7 @@ export const DV_FASE_10: Topic[] = [
         "Revise uma mudança no repositório que descreve o que roda no meu cluster. Quando ela for aceita, uma ferramenta aplica sozinha, então esta é a última leitura humana.\n\nDiferença proposta:\n[cole o diff, sem nenhum `Secret`]\nSaída de `argocd app diff`, se houver:\n[cole]\nLigado neste serviço: prune [sim ou não] | selfHeal [sim ou não]\nO que guarda dado neste espaço: [volumes, bancos]\n\nResponda nesta ordem:\n1. Em uma frase, o que uma pessoa comprando passagem perceberia durante a aplicação.\n2. O que será criado, trocado, reiniciado e apagado, uma linha cada, com o arquivo de origem.\n3. O que na diferença não combina com a descrição “[título da mudança]”.\n4. Onde a ordem importa e não está escrita.\n5. Como desfazer: `git revert` basta, ou algo já terá mudado fora do Git?\n\nSe a imagem estiver por nome de versão, e não pelo resumo `sha256`, aponte e explique o que poderia mudar sem commit.\nNão escreva “parece bom”. Se não achar problema, diga quais três coisas você não tem como ver daqui e com que comando eu as veria.",
     },
     challenge:
-      "Num cluster local, com painel e registros desligados, ponha o Argo CD sem tela para cuidar do `bilhete` a partir de um repositório seu. Cronometre: do commit até as cópias novas, da mudança à mão até a volta, e do `git revert` até o normal. Publique uma versão que responde `/saude` e falha em parte das compras, e registre o que a ferramenta mostra. Desligue o Argo CD, apague uma cópia e veja o que acontece. Ponha uma migração em `PreSync` que falha. Entregue os três tempos, as saídas de cada situação, o repositório com duas pastas de ambiente, uma promoção feita por revisão e a regra de emergência em cinco linhas.",
+      "Num cluster local, com painel e registros desligados, ponha o Argo CD sem tela para cuidar do `bilhete` a partir de um repositório seu. Cronometre: do commit até as cópias novas, da mudança à mão até a volta, e do `git revert` até o normal. Publique uma versão que responde `/saude` e falha em parte das compras, e registre o que a ferramenta mostra. Desligue o Argo CD, apague uma cópia e veja o que acontece. Junto com uma versão nova, ponha uma migração em `PreSync` que falha. Entregue os três tempos, as saídas de cada situação, o repositório com duas pastas de ambiente, uma promoção feita por revisão e a regra de emergência em cinco linhas.",
     mastery: [
       "Explica quem tem a chave do cluster ao puxar e ao empurrar.",
       "Mostra uma mudança feita à mão sendo desfeita e diz quanto levou.",
@@ -112,7 +116,7 @@ export const DV_FASE_10: Topic[] = [
       {
         question: "Alguém apagou por engano a pasta de um serviço no repositório. O que acontece?",
         answer:
-          "Com `prune` ligado, a ferramenta obedece: o que sumiu do Git é apagado do cluster, volumes incluídos se estiverem descritos ali. Desligado, ela mostra a diferença e espera uma pessoa. Por isso convém separar o que guarda dado, protegê-lo contra remoção e pedir duas revisões. O `git revert` recria os objetos, e não o que estava gravado no disco: para isso, só a cópia de segurança.",
+          "Depende de quem criou a aplicação. Numa `Application` escrita à mão, `prune` ligado apaga do cluster o que sumiu do Git; desligado, ela mostra a diferença e espera uma pessoa. Gerada por `ApplicationSet`, ela some inteira e leva tudo, volume incluído, com `prune` ligado ou não; quem segura é `preserveResourcesOnDeletion: true`. O `git revert` recria os objetos, e não o que estava gravado no disco: para isso, só a cópia de segurança.",
       },
     ],
   }),
@@ -132,11 +136,11 @@ export const DV_FASE_10: Topic[] = [
       },
       {
         id: "dv-trocar-sem-perder-pedido--entrar-na-hora",
-        text: "Entrar: a cópia só recebe quando a sonda de prontidão responde. Sem sonda, o Kubernetes considera pronta a cópia que partiu, e a que leva 3 segundos para escutar recusa quem chega. Resultado: 332 falhas em 4.000 sem sonda, 69 com ela. A sonda deve perguntar o que o serviço precisa para atender, e não se o processo existe. Se ela perguntar pelo banco e ele piscar, todas saem da lista juntas",
+        text: "Entrar: a cópia só recebe quando a sonda de prontidão responde. Sem sonda, o Kubernetes considera pronta a cópia que partiu, e a que leva 3 segundos para escutar recusa quem chega. Resultado: 332 falhas em 4.000 sem sonda, umas 80 com ela. A sonda deve perguntar o que o serviço precisa para atender, e não se o processo existe. Se ela perguntar pelo banco e ele piscar, todas saem da lista juntas",
       },
       {
         id: "dv-trocar-sem-perder-pedido--corrida-na-saida",
-        text: "Sair: o aviso para tirar da lista e o sinal de parada partem juntos, por caminhos diferentes. Uma cópia rápida em obedecer para de escutar antes de a lista mudar em todos os nós. Com sonda e saída educada, ainda foram 81 falhas em 4.000, sem ganho nenhum sobre as 69 de antes. Esperar 5 segundos antes de parar (`preStop` com `sleep`) levou a zero, em três rodadas. Obedecer depressa demais era o defeito",
+        text: "Sair: o aviso para tirar da lista e o sinal de parada partem juntos, por caminhos diferentes. Uma cópia rápida em obedecer para de escutar antes de a lista mudar em todos os nós. Com sonda e saída educada, ainda foram umas 80 falhas em 4.000. Esperar 5 segundos antes de parar (`preStop: {sleep: {seconds: 5}}`, que não precisa do programa `sleep` na imagem) levou a quase nenhuma: de 0 a 4. Os números valem pela ordem de grandeza: repita três vezes",
       },
       {
         id: "dv-trocar-sem-perder-pedido--terminar-o-que-comecou",
@@ -148,7 +152,7 @@ export const DV_FASE_10: Topic[] = [
       },
       {
         id: "dv-trocar-sem-perder-pedido--minimo-de-copias",
-        text: "Durante a troca há menos braços. Com 4 cópias e uma podendo faltar, 3 precisam aguentar o pico; na véspera, prefira não deixar faltar nenhuma e aceitar uma a mais, se o banco tiver conexão para ela. Isso vale para a troca que você pede. Para esvaziar um nó em manutenção, o limite é outro, o `PodDisruptionBudget`, que não protege contra máquina que pifa",
+        text: "Durante a troca há menos braços ou mais conexões. `maxSurge: 1` com `maxUnavailable: 0` mantém todas atendendo e soma ao banco a nova e as que ainda estão saindo. O contrário, `maxSurge: 0` com `maxUnavailable: 1`, quase não soma, mas de 4 cópias restam 3, de 2 resta uma, e de uma não resta nenhuma. Nos dois, `minReadySeconds` maior que o tempo de saída evita que as velhas se acumulem. Para esvaziar um nó, o limite é outro, o `PodDisruptionBudget`",
       },
       {
         id: "dv-trocar-sem-perder-pedido--duas-versoes-ou-duas-frotas",
@@ -212,7 +216,7 @@ export const DV_FASE_10: Topic[] = [
         question:
           "O serviço trata o sinal de parada com perfeição e ainda perde pedidos na troca. Por quê?",
         answer:
-          "Porque ele para de escutar assim que recebe o sinal, enquanto a lista de destinos ainda está sendo atualizada em cada nó. Por um instante, a entrada continua mandando gente para uma porta fechada. A espera antes de parar cobre esse intervalo: a cópia sai da lista, segue atendendo quem ainda chega e só então começa a encerrar. No laboratório, isso levou de 81 falhas para nenhuma.",
+          "Porque ele para de escutar assim que recebe o sinal, enquanto a lista de destinos ainda está sendo atualizada em cada nó. Por um instante, a entrada continua mandando gente para uma porta fechada. A espera antes de parar cobre esse intervalo: a cópia sai da lista, segue atendendo quem ainda chega e só então começa a encerrar. No laboratório, isso levou de umas 80 falhas para quase nenhuma.",
       },
       {
         question: "Quanto tempo colocar na espera e no prazo de saída?",
@@ -234,7 +238,7 @@ export const DV_FASE_10: Topic[] = [
     subtopics: [
       {
         id: "dv-canario-que-decide--fatia",
-        text: "Há dois jeitos de cortar a fatia. Por cópias: uma nova entre dez recebe perto de 10%, sem peça extra, e a menor fatia é uma cópia. Por peso na entrada: a rota da Gateway API manda 95 para um serviço e 5 para o outro, qualquer que seja o número de cópias. O Argo Rollouts faz os dois. Comece pelas cópias; use peso quando precisar de menos de 10% ou quando poucas cópias aguentam tudo",
+        text: "Há dois jeitos de cortar a fatia. Por cópias: uma nova entre dez recebe perto de 10%, sem peça extra, e a menor fatia é uma cópia. Por peso na entrada: a rota da Gateway API manda 95 para um serviço e 5 para o outro. O Argo Rollouts faz os dois. Comece pelas cópias, com a mesma regra de troca do tópico anterior; no peso, a frota velha fica inteira até o fim, e no laboratório foram 12 cópias vivas onde eram 6: o dobro de conexões no banco",
       },
       {
         id: "dv-canario-que-decide--comparacao-justa",
@@ -254,7 +258,7 @@ export const DV_FASE_10: Topic[] = [
       },
       {
         id: "dv-canario-que-decide--sem-dado-nao-sobe",
-        text: "Decida o que vale a falta de dado. Se a consulta volta vazia, porque ninguém comprou ou porque a métrica mudou de nome, a versão não pode ser aprovada por silêncio. No Argo Rollouts, escreva condição de sucesso e de falha; o que não cai em nenhuma fica inconclusivo, e a publicação para e espera uma pessoa. Rodei sem carga nenhuma e parou; e parou também num dia em que apontei a medida para a porta errada. Ensaie os dois",
+        text: "Decida o que vale a falta de dado. No Argo Rollouts, com condição de sucesso e de falha: contador que existe e está parado dá zero por zero, fica inconclusivo, e a publicação para e espera uma pessoa. Métrica com outro nome, ou que ainda não nasceu, volta vazia, vira erro, e ele desiste sozinho. Versão boa sem falha também volta vazia: ponha `or vector(0)` só na parte de cima da divisão. Em volta da conta toda, ele aprovou uma versão sem medida. Ensaie os três",
       },
       {
         id: "dv-canario-que-decide--quem-ninguem-chama",
@@ -262,11 +266,11 @@ export const DV_FASE_10: Topic[] = [
       },
       {
         id: "dv-canario-que-decide--pouco-movimento",
-        text: "Com três compras por hora na madrugada, 300 pedidos em 5% levariam uns 2.000 horas. Canário ali é teatro. Publique às 10h, ou use uma sequência de compras de teste logo depois da troca, com volta automática, e suba tudo. Também não vale para mudança que não se divide: uma migração atinge as duas versões no mesmo instante, e o canário fica verde enquanto a velha é que quebra",
+        text: "Com três compras por hora na madrugada, 300 pedidos em 5% levariam umas 2.000 horas. Canário ali é teatro. Publique às 10h, ou use uma sequência de compras de teste logo depois da troca, com volta automática, e suba tudo. Também não vale para mudança que não se divide: uma migração atinge as duas versões no mesmo instante, e o canário fica verde enquanto a velha é que quebra",
       },
       {
         id: "dv-canario-que-decide--efeito-e-relatorio",
-        text: "A volta tira a versão, e não o que ela fez. Se ela gravou preço errado em nove passagens, as nove continuam lá: marque cada gravação com a versão que a fez, para achá-las depois. Cada publicação termina com um relatório que a máquina escreve: versão, degraus, pedidos vistos em cada um, medida das duas versões e decisão. Em três meses, ele mostra se o freio está frouxo ou nervoso",
+        text: "A volta por `git revert` percorre os degraus como qualquer versão: com os de cima, 85 minutos. Ponha `rollbackWindow: {revisions: 3}` no Rollout, e as duas anteriores sobem direto: no laboratório, de 48 segundos para 5, ou uns 80 com 6 cópias trocadas uma a uma. Se o canário desistiu sozinho, reverta o Git também, porque ele ainda pede a versão ruim. A volta não desfaz o que foi gravado: marque cada gravação com a versão. Termine com relatório: medidas e decisão",
       },
     ],
     tools: [
@@ -457,7 +461,11 @@ export const DV_FASE_10: Topic[] = [
       },
       {
         id: "dv-banco-na-publicacao--tarefa-separada",
-        text: "Prefira uma tarefa própria, antes da troca. No Kubernetes, um `Job` com a imagem da versão nova; no Argo CD, com a anotação de gancho `PreSync`, a troca só começa se ele terminar bem. Falhou, a versão antiga segue no ar e nada mudou nas cópias. Escreva a migração de modo que rodar duas vezes não estrague nada, porque a documentação do `Job` avisa que o mesmo programa pode ser iniciado mais de uma vez",
+        text: "Prefira uma tarefa própria, antes da troca: um `Job` com a imagem da versão nova. No Argo CD, com o gancho `PreSync`, a troca só começa se ele terminar bem; falhou, a versão antiga segue no ar. O gancho roda a cada sincronia completa, e a documentação do `Job` avisa que o mesmo programa pode ser iniciado mais de uma vez: escreva a migração de modo que rodar de novo não estrague nada",
+      },
+      {
+        id: "dv-banco-na-publicacao--dois-commits",
+        text: "Publique em dois commits: a migração e, depois, o serviço. O primeiro não dispara nada sozinho, porque gancho não conta como diferença: rode `argocd app sync bilhete` e espere terminar. Na volta, reverta só o segundo. Num commit só, o `git revert` traz também a migração velha, que pode não reconhecer o banco adiantado: no ensaio com Alembic, ela falhou, a versão ruim seguiu no ar e nenhuma outra mudança do serviço entrava",
       },
       {
         id: "dv-banco-na-publicacao--espera-que-para-tudo",
@@ -469,11 +477,11 @@ export const DV_FASE_10: Topic[] = [
       },
       {
         id: "dv-banco-na-publicacao--quem-ainda-le",
-        text: "Antes de tirar, prove que ninguém lê. Procure o nome no código dos quatro serviços e nos relatórios, e olhe em `pg_stat_statements` as consultas que citam a coluna desde a última limpeza. Se outro serviço lê a sua tabela direto, você achou um acoplamento que vai cobrar em toda publicação: combine com o dono uma consulta pela porta da frente e ponha data",
+        text: "Antes de tirar, prove que ninguém lê. Procure o nome no código dos quatro serviços e nos relatórios, e olhe em `pg_stat_statements` as consultas desde a última limpeza que citam a coluna ou fazem `SELECT *` na tabela, que a leem sem dizer o nome. Se outro serviço lê a sua tabela direto, você achou um acoplamento que vai cobrar em toda publicação: combine com o dono uma consulta pela porta da frente e ponha data",
       },
       {
         id: "dv-banco-na-publicacao--preencher-aos-poucos",
-        text: "Preencher dado antigo é tarefa à parte, fora da troca. Com um milhão de linhas inventadas, uma atualização só levou 13 segundos segurando todas; em lotes de 10 mil, 18 segundos no total, e nenhum lote passou de 0,3. Fica mais lento e ninguém espera. O lote guarda onde parou, faz pausa se a demora das vendas subir e pode ser interrompido às 17h sem perder o que fez",
+        text: "Preencher dado antigo é tarefa à parte, fora da troca. Com um milhão de linhas inventadas, uma atualização só levou 13 segundos segurando todas; em lotes de 10 mil, 18 no total, e nenhum passou de 0,3. O lote guarda onde parou e pode ser interrompido às 17h. No fim, antes de a leitura mudar, procure o que escapou com `IS DISTINCT FROM`: sem o gatilho que o Full Stack ensina, a versão velha corrige uma linha já copiada, e ela fica com o valor antigo",
       },
       {
         id: "dv-banco-na-publicacao--falhou-no-meio",
@@ -481,7 +489,11 @@ export const DV_FASE_10: Topic[] = [
       },
       {
         id: "dv-banco-na-publicacao--permissao-e-ensaio",
-        text: "Os acessos da fase 5 assumem o papel dono, que também altera tabela. Separe agora: um papel de uso, que só lê e grava, para as cópias; o dono `bilhete_app` só para a tarefa que migra. Ensaie numa cópia com volume parecido e com carga ligada, porque em tabela vazia tudo leva um milésimo. Anote duração, espera e o tamanho que o banco ganhou. E teste a volta do código com o banco já adiante: suba a versão anterior sobre o esquema novo e faça uma compra",
+        text: "Na fase 5, `bilhete_a` e `bilhete_b` assumem o dono, que também altera tabela. Crie `bilhete_uso`, que lê, grava e usa as sequências; dê esse papel aos dois, troque o `SET ROLE` de cada um e só então tire deles o `bilhete_app`. Quem migra entra por um terceiro acesso, `bilhete_migra`, que assume o dono. Sem `ALTER DEFAULT PRIVILEGES FOR ROLE bilhete_app`, a tabela criada amanhã recusa a venda. Sessão aberta guarda o papel antigo: troque as cópias",
+      },
+      {
+        id: "dv-banco-na-publicacao--ensaio-com-volume",
+        text: "Ensaie numa cópia com volume parecido e com carga ligada, porque em tabela vazia tudo leva um milésimo. Anote duração, espera e o tamanho que o banco ganhou. E teste a volta do código com o banco já adiante: suba a versão anterior sobre o esquema novo e faça uma compra",
       },
     ],
     tools: [
@@ -696,7 +708,7 @@ export const DV_FASE_10: Topic[] = [
       },
       {
         id: "dv-voltar-em-minutos--com-git-no-meio",
-        text: "Com a entrega por Git, a volta é `git revert` no repositório do desejo. Um `kubectl rollout undo` dado à mão parece funcionar e é desfeito: no laboratório, a ferramenta trouxe a imagem do Git de volta em 3 segundos. Depois do commit, peça a atualização na hora em vez de esperar a consulta seguinte, que pode levar até 3 minutos. E suba a versão antiga pelo mesmo caminho da nova, com a mesma sonda",
+        text: "Com a entrega por Git, a volta é `git revert` do commit da última promoção daquele serviço, sem tocar na migração. Um `kubectl rollout undo` dado à mão é desfeito: no laboratório, em 3 segundos. Depois do commit, peça a atualização na hora; a consulta seguinte pode levar 3 minutos. Uma sincronia que falha e tenta de novo segura o commit novo: ponha `retry: {limit: 5, refresh: true}` na `syncPolicy`, ou encerre-a com `argocd app terminate-op NOME`",
       },
       {
         id: "dv-voltar-em-minutos--cronometro-e-ensaio",
@@ -769,7 +781,7 @@ export const DV_FASE_10: Topic[] = [
         question:
           "Dei `kubectl rollout undo`, vi as cópias antigas subindo, e um minuto depois a versão ruim estava de volta. O que houve?",
         answer:
-          "A ferramenta que cuida do cluster viu uma diferença em relação ao Git e a desfez, como foi pedida para fazer. O desejo continuava dizendo a versão ruim. Reverta o commit e avise a ferramenta para buscar já. Se o repositório estiver inacessível, suspenda a sincronia daquele serviço, com registro, e só então mexa à mão. Vale ensaiar as duas situações, porque a segunda acontece no pior dia.",
+          "A ferramenta que cuida do cluster viu uma diferença em relação ao Git e a desfez, como foi pedida para fazer. O desejo continuava dizendo a versão ruim. Reverta o commit e avise a ferramenta para buscar já. Se o repositório estiver inacessível, suspenda a sincronia daquele serviço, com registro, confira que ela ficou suspensa e só então mexa à mão: um `ApplicationSet` que não ignora `/spec/syncPolicy/automated` a religa na hora. Vale ensaiar as duas situações, porque a segunda acontece no pior dia.",
       },
       {
         question: "O ensaio deu 12 minutos e a ferramenta só usa 1. Onde trabalhar?",
