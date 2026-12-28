@@ -174,6 +174,18 @@ describe("erros", () => {
     );
   });
 
+  it("grupo de tarefas com uma falha só mostra a causa; com duas, o grupo", async () => {
+    const lote = (corpo: string) =>
+      `import asyncio\n\nasync def uma(n):\n    ${corpo}\n\nasync def main():\n    async with asyncio.TaskGroup() as g:\n        for n in range(2):\n            g.create_task(uma(n))\n\nasyncio.run(main())`;
+    const uma = await run(lote("print(vagas if n else n)"));
+    expect(uma.error?.message).toMatch(/`vagas` não existe/);
+    expect(uma.error?.line).toBe(4);
+    expect(uma.error?.original).toMatch(/unhandled errors in a TaskGroup \(1 sub-exception\)/);
+    const duas = await run(lote("print(vagas)"));
+    expect(duas.error?.message).toMatch(/2 sub-exceptions/);
+    expect(duas.error?.line).toBe(7);
+  });
+
   it("biblioteca que não vem com o Python, thread e rede não contam como erro", async () => {
     for (const code of [
       "import numpy as np",
