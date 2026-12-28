@@ -218,29 +218,37 @@ export function pageRuntime(inspector: Inspector, opts: { hasJs: boolean; loopMs
     };
     return 0.2126 * part(c[0]) + 0.7152 * part(c[1]) + 0.0722 * part(c[2]);
   };
-  /** Contraste WCAG do texto com o fundo atrás dele. Em degradê, vale o pior ponto. */
+  /**
+   * Contraste WCAG do texto com o fundo atrás dele. Em degradê, vale o pior ponto.
+   * `opacity` mistura o elemento inteiro, fundo e texto, com o que está atrás dele.
+   */
   const contrast = (el: unknown) => {
     const node = need(el);
-    let backs: Rgba[] = [[255, 255, 255, 1]];
     const chain: Element[] = [];
     for (let e: Element | null = node; e; e = e.parentElement) chain.unshift(e);
-    for (const e of chain) {
-      const style = getComputedStyle(e);
-      const flat = toRgba(style.backgroundColor);
-      backs = backs.map((b) => over(flat, b));
+    /** Pares [texto, fundo] como saem na tela, com `behind` atrás do elemento `i`. */
+    const paint = (i: number, behind: Rgba): [Rgba, Rgba][] => {
+      const style = getComputedStyle(chain[i] as Element);
+      let backs = [over(toRgba(style.backgroundColor), behind)];
       const image = style.backgroundImage;
       if (image.includes("gradient")) {
         const stops = image.match(/(?:rgba?|oklch|oklab|lch|lab|hsla?|color)\([^()]*\)/g) ?? [];
         const under = backs;
-        if (stops.length) backs = stops.flatMap((s) => under.map((b) => over(toRgba(s), b)));
+        if (stops.length) backs = stops.flatMap((c) => under.map((b) => over(toRgba(c), b)));
       }
-    }
-    const ink = toRgba(getComputedStyle(node).color);
+      const pairs = backs.flatMap((b): [Rgba, Rgba][] =>
+        i === chain.length - 1 ? [[over(toRgba(style.color), b), b]] : paint(i + 1, b),
+      );
+      const alpha = Number(style.opacity);
+      if (!(alpha < 1)) return pairs;
+      const fade = (c: Rgba) => over([c[0], c[1], c[2], alpha], behind);
+      return pairs.map(([ink, back]) => [fade(ink), fade(back)]);
+    };
     return Math.min(
-      ...backs.map((b) => {
-        const a = luminance(over(ink, b));
-        const c = luminance(b);
-        return (Math.max(a, c) + 0.05) / (Math.min(a, c) + 0.05);
+      ...paint(0, [255, 255, 255, 1]).map(([ink, back]) => {
+        const a = luminance(ink);
+        const b = luminance(back);
+        return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
       }),
     );
   };
