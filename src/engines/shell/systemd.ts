@@ -690,6 +690,8 @@ export class Systemd {
     if (sig) return [1, 2, 13, 15].includes(sig) || ok.includes(`SIG${SIGNALS[sig]}`);
     return code === 0 || ok.includes(`${code}`) || ok.includes(EXIT_NAMES[code] ?? "-");
   }
+  /** Quem era o principal e acabou enquanto o `ExecStartPost=` rodava. */
+  private early = new Map<string, Proc>();
   private launch(u: Unit): string | undefined {
     const { name } = u;
     const type = this.get(u, "Service", "Type") ?? "simple";
@@ -871,13 +873,16 @@ export class Systemd {
     if (has("ExecStartPost")) {
       const now = this.sys.units.get(name) as UnitState;
       this.sys.units.set(name, { ...now, active: "activating", sub: "start-post" });
+      this.early.delete(name);
       const post = this.control(u, id, "ExecStartPost", p);
+      const gone = this.early.get(name);
       const st = this.sys.units.get(name) as UnitState;
-      if (st.sub === "start-post" && !post && p.state === "Z") {
+      if (st.sub === "start-post" && !post && gone) {
         // O programa acabou antes do comando de depois da partida: só agora o serviço segue para o fim.
         this.sys.units.set(name, { ...st, active: "active", sub: "running" });
-        this.onExit(p, true);
-        if (this.sys.units.get(name)?.result) return refusal(failure(p.sig ? 0 : p.code, p.sig));
+        this.onExit(gone, true);
+        if (this.sys.units.get(name)?.result)
+          return refusal(failure(gone.sig ? 0 : gone.code, gone.sig));
         this.log(`Started ${desc}.`, name);
         return undefined;
       }
@@ -1264,7 +1269,10 @@ export class Systemd {
       ? { code: sig ? 0 : code, sig }
       : failure(sig ? 0 : code, sig);
     if (end.result && !late) this.log(`${name}: Main process exited, ${how(end)}`, name, 5);
-    if (st.sub === "start-post") return;
+    if (st.sub === "start-post") {
+      this.early.set(name, p);
+      return;
+    }
     if (!end.result && YES.test(this.get(u, "Service", "RemainAfterExit") ?? "")) {
       this.sys.units.set(name, { ...st, sub: "exited", pid: undefined, code: end.code });
       return;
