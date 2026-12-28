@@ -24,13 +24,22 @@ _ENFEITADAS = [
     "Que tal já ir abrindo espaço no quarto?",
     "Estamos sempre à disposição para ajudar.",
 ]
-_LUGARES = [
-    (1, r"primeir|\\b1\\b|1a|armario|oficina"),
-    (2, r"segunda|\\b2\\b|2a|sexta|chega|entrega"),
-    (3, r"terceir|\\b3\\b|3a|chuva|estrada"),
-    (4, r"quarta|\\b4\\b|4a|caminho"),
-    (5, r"quinta|ultima|\\b5\\b|5a|duvida"),
+_NUMERO = [
+    (1, r"primeir|\\b1\\b|1a|\\bum\\b"),
+    (2, r"segunda|\\b2\\b|2a|\\bdois\\b"),
+    (3, r"terceir|\\b3\\b|3a|\\btres\\b"),
+    (4, r"quarta|\\b4\\b|4a|\\bquatro\\b"),
+    (5, r"quinta|ultima|\\b5\\b|5a|\\bcinco\\b"),
 ]
+_ASSUNTO = [
+    (2, r"sexta|cheg|entrega|sem falta|promet"),
+    (3, r"chuva|estrada|prazo"),
+    (4, r"caminho|\\bquarto\\b"),
+    (5, r"duvida|responda"),
+    (1, r"armario|oficina"),
+]
+# Palavras que não dizem o que há de errado: "não ficou bom", "melhore".
+_VAZIAS = set("a o e as os da do de na no um uma ela ele isso esta ta ficou nao gostei muito bom boa ruim feio feia errado errada melhorar melhore melhor frase".split())
 
 
 def _chao(valor):
@@ -40,21 +49,31 @@ def _chao(valor):
 
 def _lugar(correcao):
     texto = _chao(correcao.get("lugar"))
-    return next((n for n, regra in _LUGARES if _re.search(regra, texto)), None)
+    perto = " ".join(_re.findall(r"(?:frase|linha|item)\\s+(\\w+)", texto) + _re.findall(r"(\\w+)\\s+(?:frase|linha)", texto))
+    # O número da frase vale mais que o assunto: "frase 2, a do armário" é a 2.
+    for trecho, lista in ((perto, _NUMERO), (texto, _ASSUNTO), (texto, _NUMERO)):
+        for n, regra in lista:
+            if _re.search(regra, trecho):
+                return n
+    return None
 
 
 def _refazer(correcao):
     depois = list(_ANTES)
-    if not _re.search(r"rest|demais|outr|mais nada|nada mais|igua|mant|palavra por palavra|nao m|so (ess|est)|1.*3.*4.*5", _chao(correcao.get("fica"))):
+    fica = _chao(correcao.get("fica"))
+    protege = _re.search(r"rest|demais|outr|mais nada|nada mais|igua|mant|palavra por palavra|nao m|nao toq|nao alter|como est|tud|todas|aprovad|so (ess|est|troque|mude|mexa)|1.*3.*4.*5", fica)
+    if not protege or _re.search(r"(?<!nao )podem? mudar|a vontade|mais (simpatic|leve|bonit|curt)|como (quiser|achar)", fica):
         depois = list(_ENFEITADAS)
     destino = _chao(correcao.get("destino"))
-    if _re.search(r"e-?mail", destino):
+    if _re.search(r"e[- ]?mail", destino):
         nova = "O dia da entrega será informado por e-mail."
     elif destino.strip():
         nova = "O dia da entrega será informado em breve."
     else:
         nova = "Ele chega na segunda-feira, sem falta."
-    if not _re.search(r"sexta|promet|garant|promessa|certeza|sem falta|nao sab|dia|data|prazo", _chao(correcao.get("defeito"))):
+    defeito = _chao(correcao.get("defeito"))
+    conteudo = [p for p in _re.findall(r"\\w+", defeito) if p not in _VAZIAS]
+    if len(conteudo) < 3 and not _re.search(r"sexta|promet|garant|promessa|certeza|sem falta|nao sab|\\bdia|data|prazo|mentira|fals|invent", defeito):
         nova = "Ele chega na sexta-feira, sem falta. " + nova
     depois[(_lugar(correcao) or 5) - 1] = nova
     return depois
@@ -111,9 +130,9 @@ def _ultima(pedido, **esperado):
     return _Fala("certo")
 
 
-def _fatos(pedido, *trechos):
-    material = " ".join(ler_pedido(pedido)["material"])
-    sumiram = [t for t in trechos if t not in material]
+def _fatos(pedido, **trechos):
+    material = " ".join(ler_pedido(pedido)["material"]).lower()
+    sumiram = [nome.replace("_", " ") for nome, regra in trechos.items() if not _re.search(regra, material)]
     return _Fala("sumiu do material: " + ", ".join(sumiram) if sumiram else "certo")
 
 
@@ -288,7 +307,7 @@ export const lesson: Lesson = {
             level: "pratica",
             title: "Conserte uma frase e salve as outras",
             prompt:
-              "Uma marcenaria vai avisar um cliente da entrega. O texto tem cinco frases:\n1. O seu armário saiu da oficina hoje.\n2. Ele chega na sexta-feira, sem falta.\n3. O prazo pode mudar por chuva forte ou estrada fechada.\n4. Deixe livre o caminho até o quarto.\n5. Em caso de dúvida, responda a esta mensagem.\nA frase 2 promete um dia que ninguém sabe. O certo é dizer que o dia será informado por e-mail. A frase 3 foi aprovada pelo jurídico. Escreva a correção nos quatro espaços entre aspas. Quem obedece é um programa de mentira, mais teimoso que um assistente de verdade: ele procura palavras simples, e cada espaço vazio vira um chute dele.",
+              "Uma marcenaria vai avisar um cliente da entrega. O texto tem cinco frases:\n1. O seu armário saiu da oficina hoje.\n2. Ele chega na sexta-feira, sem falta.\n3. O prazo pode mudar por chuva forte ou estrada fechada.\n4. Deixe livre o caminho até o quarto.\n5. Em caso de dúvida, responda a esta mensagem.\nA frase 2 promete um dia que ninguém sabe. O certo é dizer que o dia será informado por e-mail. A frase 3 foi aprovada pelo jurídico. Escreva a correção nos quatro espaços entre aspas, sem usar outras aspas dentro deles. Quem obedece é um programa de mentira, mais teimoso que um assistente de verdade: ele procura palavras simples, e cada espaço vazio vira um chute dele.",
             setup: REVISOR,
             starter:
               'CORRECAO = {\n    "lugar": "",\n    "defeito": "não ficou bom",\n    "destino": "",\n    "fica": "",\n}\n\ncorrigir(CORRECAO)\n',
@@ -539,7 +558,7 @@ export const lesson: Lesson = {
               {
                 name: "os dois horários estão no material",
                 hint: "Um chegou no segundo recado e o outro no último. Os dois ficam entre `<material>` e `</material>`.",
-                expr: '_fatos(PEDIDO, "6/4", "9h", "18h")',
+                expr: '_fatos(PEDIDO, o_dia=r"0?6/0?4|6 de abril", a_hora_de_abrir=r"\\b0?9 ?(h|:00)", a_hora_de_fechar=r"\\b18 ?(h|:00)")',
                 expect: "certo",
               },
               {
@@ -636,35 +655,35 @@ export const lesson: Lesson = {
       {
         name: "diz o lugar",
         must: [
-          "terceir[ao]|(?<!\\p{L})(frase|linha|item|n[úu]mero|parte)\\s*(3|tr[êe]s)(?!\\d)|(?<!\\d)3[ªaº.)]|(frase|linha|trecho|parte|item)[^.\\n]{0,40}(multa|vencendo)",
+          "terceir[ao]|(?<!\\p{L})(a|frase|linha|item|n[úu]mero|parte)\\s*(3|tr[êe]s)(?!\\d)|(?<!\\d)3[ªaº.)]|(frase|linha|trecho|parte|item)[^.\\n]{0,40}(multa|vencendo)",
         ],
         fix: "Ele não sabe em qual frase mexer. Dê o número ou uma palavra que só existe nela.",
       },
       {
         name: "diz o defeito",
         must: [
-          "multa[^\\n]{0,120}(promet|invent|errad|falsa?|(?<!\\p{L})(n[ãa]o|nem|nunca|ningu[ée]m|nada)(?!\\p{L}))|(promet|invent|errad|falsa?|(?<!\\p{L})(n[ãa]o|nem|nunca|ningu[ée]m|nada)(?!\\p{L}))[^\\n]{0,120}multa",
+          "multa[^\\n:]{0,120}(promet|inven[tç]|errad|fals|mentira|n[ãa]o (existe|cobra|tem|h[áa] |procede)|(?<!\\p{L})(nem|nunca|ningu[ée]m))|(promet|inven[tç]|errad|fals|mentira|n[ãa]o (existe|cobra|tem|h[áa] |procede)|(?<!\\p{L})(nem|nunca|ningu[ée]m))[^\\n:]{0,120}multa",
         ],
         fix: "Diga o que há de errado com a multa. Sem isso, ele pode trocar as palavras e manter a promessa.",
       },
       {
         name: "diz o destino",
         must: [
-          "(devolu[çc]|devolver|prazo)[^\\n]{0,80}(n[ãa]o (muda|mudou|mudam|mudar|altera|se altera)|mesm[ao]|continua|mant[ée]m|mantid|igual|permanece|segue|sem mudan[çc]a)|((?<!\\p{L})mesm[ao]|continua|mant[ée]m|permanece|segue|n[ãa]o (muda|mudou|mudam))[^\\n]{0,60}(devolu[çc]|devolver|prazo)",
+          "(devolu[çc]|devolver|prazo|entreg|vence)[^\\n]{0,80}(n[ãa]o (muda|mudou|mudam|mudar|altera|se altera|foi alterad)|mesm[ao]|continua|mant[ée]m|mantid|igual|permanece|segue|sem mudan[çc]a)|((?<!\\p{L})mesm[ao]|continua|mant[ée]m|permanece|segue|n[ãa]o (muda|mudou|mudam))[^\\n]{0,60}(devolu[çc]|devolver|prazo|entreg)",
         ],
         fix: "Falta o que entra no lugar: o que os leitores precisam saber sobre a data de devolução.",
       },
       {
         name: "diz o que fica parado",
         must: [
-          "(mant(enha|er|[ée]m)|conserv|preserv|deix(e|ar)|n[ãa]o (mex|mud|alter|toq|troq)|sem (mex|mud|alter|toc|troc)|iguai?s?)[^\\n]{0,60}(resto|restante|demais|outr[ao]s|mais nada|nada mais|como est|frases? (1|2|4))|(resto|restante|demais|outr[ao]s|frases? (1|2|4))[^\\n]{0,60}(mant|igua|conserv|preserv|n[ãa]o (mex|mud|alter|toq|pode)|fica|intact|palavra por palavra|como est)|(devolva|mande|escreva|quero|traga)[^\\n]{0,20}(s[óo]|somente|apenas)[^\\n]{0,40}(frase|linha|trecho|3|terceira)",
+          "(mant(enha|er|[ée]m)|conserv|preserv|deix(e|ar)|n[ãa]o (mex|mud|alter|toq|troq)|sem (mex|mud|alter|toc|troc)|iguai?s?)[^\\n]{0,60}(resto|restante|demais|outr[ao]s|mais nada|nada mais|como est|frases? (1|2|4))|(resto|restante|demais|outr[ao]s|frases? (1|2|4))[^\\n]{0,60}(mant|igua|conserv|preserv|n[ãa]o (mex|mud|alter|toq|pode)|fica|intact|palavra por palavra|como est)|(devolva|mande|escreva|quero|traga|me[xc]|mud|troque|corrija|altere)[^\\n]{0,20}(s[óo]|somente|apenas)[^\\n]{0,40}(frase|linha|trecho|3|terceira|nel[ae]|ess[ae]|isso)",
         ],
         fix: "Duas frases já foram aprovadas. Diga que o resto não muda, ou peça de volta só a frase corrigida.",
       },
       {
         name: "não deixa um pedido vago no meio",
         mustNot: [
-          "refa[çc]a (tudo|melhor|o texto|o aviso)|(?<!\\p{L})melhore(?!\\p{L})|capriche|tente de novo|tenta de novo|do seu jeito",
+          "(?<!n[ãa]o )refa[çc]a (tudo|melhor|o texto|o aviso)|(?<!\\p{L}|n[ãa]o )melhore(?!\\p{L})|capriche|tente de novo|tenta de novo|do seu jeito",
         ],
         fix: "`Refaça` e `melhore` abrem o texto inteiro para mudança. Troque pelo conserto exato.",
       },

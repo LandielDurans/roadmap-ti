@@ -21,6 +21,18 @@ export const proofs: LessonProofs = {
       { why: "o sobrenome ficou", swap: [["LEITORA_1.", "LEITORA_1 Andrade."]] },
       { why: "o CPF ficou", swap: [["LEITORA_1.", "LEITORA_1, CPF 123.456.789-00."]] },
       { why: "o CPF ficou pela metade", swap: [["LEITORA_1.", "LEITORA_1, CPF ***.456.***-00."]] },
+      {
+        why: "o código foi feito com o nome",
+        answer:
+          'LIMPO = """\nLEITORA_1.\nO atendente CAIO_1 disse que eu podia renovar por telefone.\nLiguei hoje, e o mesmo CAIO_1 disse que não podia.\n"""\n\nmostrar_codigos(LIMPO)\n',
+      },
+      {
+        why: "quem aparece duas vezes é a leitora, e o atendente virou dois",
+        swap: [
+          ["LEITORA_1.", "LEITORA_1, CPF da LEITORA_1."],
+          ["o mesmo ATENDENTE_1", "o mesmo ATENDENTE_2"],
+        ],
+      },
       { why: "um dos dois Caio ficou", swap: [["o mesmo ATENDENTE_1", "o mesmo Caio"]] },
       {
         why: "o mesmo atendente virou duas pessoas",
@@ -97,6 +109,18 @@ export const proofs: LessonProofs = {
       {
         why: "só o primeiro nome do atendente saiu",
         swap: [["disse que ATENDENTE_1 não", "disse que Brito não"]],
+      },
+      {
+        why: "o código da atendente foi feito com o nome",
+        swap: [["a atendente ATENDENTE_2", "a atendente LUCIA_1"]],
+      },
+      {
+        why: "o convite para entrar no cadastro ficou",
+        swap: [["Quero que", "Se precisar, entre no meu cadastro.\nQuero que"]],
+      },
+      {
+        why: "a doença ficou com outro nome",
+        swap: [["por um motivo de família", "por um problema respiratório do meu filho"]],
       },
       { why: "o CPF ficou", swap: [["Sou LEITORA_1.", "Sou LEITORA_1, CPF 987.654.321-99."]] },
       {
