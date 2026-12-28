@@ -161,7 +161,7 @@ export const FS_FASE_05: Topic[] = [
       },
       {
         id: "fs-senha-e-recuperacao--login-no-meio",
-        text: "Login no meio da troca: conferir a senha leva dezenas de milissegundos, e quem começou com a velha pode gravar a sessão depois que a troca já limpou todas; em vinte tentativas nossas, mais da metade deixou uma sessão aberta; grave-a com `INSERT INTO sessao ... SELECT ... FROM pessoa WHERE id = $1 AND senha = $2 FOR SHARE`, que espera a troca terminar e confere de novo o hash",
+        text: "Login no meio da troca: conferir a senha leva dezenas de milissegundos, e quem começou com a velha pode gravar a sessão depois que a troca já limpou todas; em vinte tentativas nossas, mais da metade deixou uma sessão aberta; grave-a com `INSERT INTO sessao ... SELECT ... FROM pessoa WHERE id = $1 AND senha = $2 FOR SHARE`, que espera a troca terminar e confere de novo o hash; isso só funciona se a troca gravar primeiro a senha nova e só depois apagar as sessões, e vale também para o link de confirmação: na ordem contrária, um login entra no meio e a sessão dele fica",
       },
       {
         id: "fs-senha-e-recuperacao--limite-de-tentativas",
@@ -384,7 +384,7 @@ export const FS_FASE_05: Topic[] = [
       },
       {
         id: "fs-chave-de-acesso--registrar",
-        text: "Registrar com a pessoa já dentro da conta, com o endereço confirmado e com prova recente: `navigator.credentials.create()` recebe o desafio, um id de usuário sem dado pessoal e a lista de chaves que ela já tem, para o mesmo aparelho não se cadastrar duas vezes; grave o apelido que ela der, como “celular azul”; quando a chave servir de prova recente, peça `userVerification: 'required'` e confira no servidor que o aparelho verificou a pessoa, por dedo, rosto ou código",
+        text: "Registrar com a pessoa já dentro da conta, com o endereço confirmado e com prova recente (menos na criação da conta por um provedor, quando ainda não há o que proteger): `navigator.credentials.create()` recebe o desafio, um id de usuário sem dado pessoal e a lista de chaves que ela já tem, para o mesmo aparelho não se cadastrar duas vezes; grave o apelido que ela der, como “celular azul”; quando a chave servir de prova recente, peça `userVerification: 'required'` e confira no servidor que o aparelho verificou a pessoa, por dedo, rosto ou código",
       },
       {
         id: "fs-chave-de-acesso--entrar",
