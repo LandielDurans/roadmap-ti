@@ -1,4 +1,4 @@
-# 13 · Fechamento da ampliação: cinco roadmaps (Agente 8, dev-concluido)
+# 13 · Fechamento da ampliação: cinco roadmaps (Agente 8, concluido)
 
 Data: 2026-12-25 · Situação: rascunho · Branch `feature/multi-roadmaps`, integrada em `develop` e `main` no mesmo dia. Só o humano promove para validada.
 
@@ -16,7 +16,7 @@ Lista em [CHANGELOG](../../CHANGELOG.md), seção `[Não lançado]`. Contagens p
 | `docs/adr/0010-multiplas-areas.md` | Camadas de IA, lista corrigida do que mexer para criar uma área, e tempo de carga medido com a melhoria sugerida |
 | `docs/pipeline/13-fechamento-ampliacao.md` | Este arquivo |
 
-O `docs/RUNBOOK.md` foi atualizado por outro agente (dev-runbook).
+O `docs/RUNBOOK.md` foi atualizado por outro agente (runbook).
 
 **Permanente** (README e ADR): como criar uma área, ids com prefixo, cursos fora da política de links dos tópicos, custo do pacote único.
 **Transitório** (só aqui e nos relatórios): achados, situação das correções, resultado dos checks e limitações desta rodada.

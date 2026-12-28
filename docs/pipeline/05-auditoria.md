@@ -1,4 +1,4 @@
-# 05 · Auditoria independente (Agente 5, dev-auditor, somente leitura)
+# 05 · Auditoria independente (Agente 5, auditor, somente leitura)
 
 Data: 2026-12-18 · Branch `feature/roadmap-nextjs` (tudo não rastreado; `git status` igual ao do 04) · Auditor sem participação na escrita do código.
 
@@ -112,7 +112,7 @@ Capturas: `docs/pipeline/auditoria-capturas/`, com 26 PNGs: `{360,700,1280}-{ini
 
 **Higiene**
 - `.gitignore` cobre `node_modules`, `.next`, `out`, `test-results`, `playwright-report`, `*.tsbuildinfo`, `next-env.d.ts` e `.env*`.
-- Não há `.claude/`, `.agents/`, `AGENTS.md`, `CLAUDE.md` nem `.env`.
+- Não há `AGENTS.md`, `CLAUDE.md` nem `.env`.
 - A busca por e-mail, caminhos `/home/` e chaves de API não achou nada fora dos docs.
 
 ---

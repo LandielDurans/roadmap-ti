@@ -1,6 +1,6 @@
 # 14 — Aulas, prática, mapas e Linux: tarefas da onda 1 (fundação)
 
-Leia antes: `docs/adr/0011-aulas-sob-demanda-e-pratica.md` e os tipos em `src/domain/lesson.ts`..
+Leia antes: `docs/adr/0011-aulas-sob-demanda-e-pratica.md` e os tipos em `src/domain/lesson.ts`.
 
 ## Regras comuns
 - Você trabalha numa **branch e numa pasta próprias** (git worktree). Confirme com `pwd` e `git branch --show-current` antes de escrever. Nunca escreva fora da sua pasta, nem na pasta principal do projeto.

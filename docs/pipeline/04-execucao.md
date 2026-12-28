@@ -1,4 +1,4 @@
-# 04 · Execução (Agente 4, dev-executor)
+# 04 · Execução (Agente 4, executor)
 
 **Status: 🟢 Verde.** Plano E0–E13 executado. Toda a cadeia obrigatória passou, executada de verdade em 18/12/2026:
 - lint
@@ -8,7 +8,7 @@
 - verify:export
 - 17 testes e2e
 
-Nenhuma regra ou teste foi desabilitado. Não houve commit, push, deploy nem `next dev`, e não foi criado `AGENTS.md`, `CLAUDE.md`, `.claude/` ou `.agents/`. Nenhum servidor ficou de pé: o Playwright sobe e derruba o próprio, na porta 3211.
+Nenhuma regra ou teste foi desabilitado. Não houve commit, push, deploy nem `next dev`, e não foi criado `AGENTS.md` nem `CLAUDE.md`. Nenhum servidor ficou de pé: o Playwright sobe e derruba o próprio, na porta 3211.
 
 Branch `feature/roadmap-nextjs`, com tudo novo ainda não rastreado (`git status`: `src/ scripts/ e2e/ docs/` e configs). Não alterei o `README.md`, já versionado, nem `docs/pipeline/01..03` ou `docs/adr`.
 
@@ -455,7 +455,7 @@ verify:claude: 0 caminhos/referências com "_", reempacotamento idêntico, 100% 
 check exit=0
 ```
 
-Depois da cadeia, `ss` não mostra nada em 3210–3219. Não rodei `next dev`, e não existe `AGENTS.md`, `.claude/` nem `.agents/`.
+Depois da cadeia, `ss` não mostra nada em 3210–3219. Não rodei `next dev`, e não existe `AGENTS.md`.
 
 ### Limitações
 
