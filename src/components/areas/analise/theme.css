@@ -1,1 +1,210 @@
-/* Vaga reservada. */
+/* Análise de dados: casa de tecelagem. Linho é o fundo de tudo; verde-limão é um fio só. */
+.map[data-scene="analise"] {
+  --map-accent: #ffd27a;
+}
+.map[data-scene="analise"] .map-layer {
+  --layer: #f8eef4;
+  padding: 1px 9px;
+  border-radius: 4px;
+  background: rgba(42, 22, 38, 0.8);
+}
+/* O nome é a etiqueta costurada no pano: pontos de linho em cima. */
+.map[data-scene="analise"] .map-station .station-label {
+  background:
+    repeating-linear-gradient(90deg, #f2dcb3 0 5px, transparent 5px 9px) 5px 0 / calc(100% - 10px)
+    2px no-repeat,
+    rgba(42, 22, 38, 0.9);
+  padding-top: 5px;
+}
+.map[data-scene="analise"] .map-station:focus-visible .station-label {
+  box-shadow: 0 0 0 7px #2a1626;
+}
+.map[data-scene="analise"] .map-station[aria-expanded="true"] .station-label {
+  background: var(--map-text);
+}
+
+/* Tear da aula. Cada tom clareia até a cor cheia com `--k`. `--d` é o peso do tom, para as peças
+   continuarem separadas quando a tela pinta tudo de uma cor só. */
+[data-scene="analise"] :is(.piece, .an-manha) [data-tone] {
+  fill: color-mix(in oklab, var(--c) calc(var(--k) * var(--d, 1)), var(--under));
+}
+[data-scene="analise"] .an-manha {
+  --k: 40%;
+}
+.lesson-art[data-scene="analise"].is-close .an-manha {
+  --k: 14%;
+}
+[data-scene="analise"]:not(.is-close):not(:has(> .piece:not([data-lit]))) .an-manha {
+  --k: 100%;
+}
+.gate .scene-top .an-manha [data-tone] {
+  --c: #fff;
+}
+[data-scene="analise"] [data-tone="luz"] {
+  --c: #ffc98a;
+  --d: 0.24;
+}
+[data-scene="analise"] [data-tone="madeira"] {
+  --c: #c98a55;
+  --d: 0.8;
+}
+[data-scene="analise"] [data-tone="madeira2"] {
+  --c: #8a5636;
+  --d: 0.62;
+}
+[data-scene="analise"] [data-tone="claro"] {
+  --c: #e9b37c;
+  --d: 0.9;
+}
+[data-scene="analise"] [data-tone="linho"] {
+  --c: #f2dcb3;
+  --d: 0.9;
+}
+[data-scene="analise"] [data-tone="creme"] {
+  --c: #fff3dc;
+}
+[data-scene="analise"] [data-tone="cru"] {
+  --c: #d9bfa8;
+  --d: 0.94;
+}
+[data-scene="analise"] [data-tone="nos"] {
+  --c: #4a2440;
+  --d: 0.3;
+}
+[data-scene="analise"] [data-tone="sombra"] {
+  --c: #4a2440;
+  --d: 0.24;
+}
+[data-scene="analise"] [data-tone="vinho"] {
+  --c: #9c2f55;
+  --d: 0.5;
+}
+[data-scene="analise"] [data-tone="anil"] {
+  --c: #34589c;
+  --d: 0.52;
+}
+[data-scene="analise"] [data-tone="pinho"] {
+  --c: #1f7a6d;
+  --d: 0.54;
+}
+[data-scene="analise"] [data-tone="roxo"] {
+  --c: #6b4bb0;
+  --d: 0.5;
+}
+[data-scene="analise"] [data-tone="barro"] {
+  --c: #b8503c;
+  --d: 0.56;
+}
+[data-scene="analise"] [data-tone="ferrugem"] {
+  --c: #ff9b6a;
+  --d: 0.86;
+}
+[data-scene="analise"] [data-tone="ouro"] {
+  --c: #ffd27a;
+  --d: 0.92;
+}
+[data-scene="analise"] [data-tone="ceu"] {
+  --c: #8ecbff;
+  --d: 0.86;
+}
+[data-scene="analise"] [data-tone="agua"] {
+  --c: #7fe3cf;
+  --d: 0.86;
+}
+[data-scene="analise"] [data-tone="rosa"] {
+  --c: #ffa8c0;
+  --d: 0.92;
+}
+[data-scene="analise"] [data-tone="lilas"] {
+  --c: #d9b3ff;
+  --d: 0.86;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .companion .an-balanco,
+  [data-area="analise"] .hero .an-balanco {
+    transform-origin: 32px 8px;
+    animation: an-balanca 5.2s ease-in-out infinite;
+  }
+  .companion .an-cabeca {
+    transform-origin: 32px 30px;
+    animation: an-olha 7s ease-in-out infinite;
+  }
+  [data-area="analise"] .an-sol {
+    animation: c-breathe 9s ease-in-out infinite;
+  }
+  @keyframes an-balanca {
+    0%,
+    100% {
+      transform: rotate(-2.4deg);
+    }
+    50% {
+      transform: rotate(2.4deg);
+    }
+  }
+  @keyframes an-olha {
+    0%,
+    40%,
+    100% {
+      transform: rotate(0);
+    }
+    55%,
+    85% {
+      transform: rotate(15deg);
+    }
+  }
+}
+
+@layer components {
+  :root[data-area="analise"] .btn-cta {
+    min-height: 50px;
+    border-radius: 8px;
+    box-shadow: inset 0 0 0 2px #87f53d;
+  }
+  :root[data-area="analise"] main a:is(:not([class]), .inline-flex):not(.btn, .no-underline) {
+    text-decoration: underline dashed;
+    text-decoration-color: #ff9b6a;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 4px;
+  }
+  /* Aba atual: pano com a costura do lado. */
+  :root[data-area="analise"] .side-tab[aria-current="page"] {
+    border-radius: 4px 12px 12px 4px;
+    background:
+      repeating-linear-gradient(180deg, #87f53d 0 7px, transparent 7px 12px) 5px 0 / 3px 100%
+      no-repeat,
+      rgba(242, 220, 179, 0.13);
+    color: var(--color-text);
+  }
+  :root[data-area="analise"] .bottom-nav [aria-current="page"] {
+    box-shadow: inset 0 -3px 0 #87f53d;
+    color: var(--color-text);
+  }
+  /* Barra tecida e franja no pé da abertura. */
+  :root[data-area="analise"] .hero::after {
+    content: "";
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    height: 16px;
+    background:
+      linear-gradient(#ff9b6a, #ff9b6a) 0 0 / 100% 3px no-repeat,
+      linear-gradient(#f2dcb3, #f2dcb3) 0 5px / 100% 2px no-repeat,
+      repeating-linear-gradient(90deg, #f2dcb3 0 2px, transparent 2px 9px) 0 7px / 100% 9px
+      no-repeat;
+    opacity: 0.85;
+    pointer-events: none;
+  }
+  :root[data-area="analise"] .view-icon {
+    border: 0;
+    border-radius: 6px;
+    background:
+      repeating-linear-gradient(0deg, transparent 0 5px, rgba(33, 18, 29, 0.22) 5px 7px),
+      repeating-linear-gradient(90deg, transparent 0 5px, rgba(33, 18, 29, 0.22) 5px 7px), #a5486f;
+    color: #fff;
+  }
+  :root[data-area="analise"] .card {
+    border-bottom: 2px dashed rgba(242, 220, 179, 0.34);
+  }
+}
