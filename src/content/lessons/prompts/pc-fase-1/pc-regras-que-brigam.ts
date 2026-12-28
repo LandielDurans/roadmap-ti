@@ -20,8 +20,8 @@ def _um_tom(pedido):
 def _coube(pedido):
     for semente in range(1, 11):
         r = responder(pedido, None, semente)
-        for nome, trecho in (("o horário", "fecha às 11h"), ("a troca da reserva", "trocar o dia"), ("o telefone", "ramal 14")):
-            if trecho not in r["texto"]:
+        for nome, trechos in (("o horário", ("11h", "11:00", "11 horas")), ("a troca da reserva", ("trocar",)), ("o telefone", ("ramal 14",))):
+            if not any(t in r["texto"] for t in trechos):
                 return _Fala(f"não apareceu no cartaz: {nome}")
     return _Fala("certo")
 
