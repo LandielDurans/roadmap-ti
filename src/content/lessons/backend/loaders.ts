@@ -28,5 +28,10 @@ export const TOPICS: readonly string[] = [
   "be-estruturas-de-dados-e-algoritmos",
   "be-jvm-memoria-e-gc",
   "be-testes-unitarios",
+  "be-jdbc-e-pool-de-conexoes",
+  "be-jpa-e-hibernate",
+  "be-migracoes-de-banco",
+  "be-nosql-e-cache-com-redis",
+  "be-postgresql-na-pratica",
   "be-sql-e-modelagem",
 ];
