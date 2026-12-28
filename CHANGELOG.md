@@ -3,6 +3,17 @@
 Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e versionamento
 [SemVer](https://semver.org/lang/pt-BR/).
 
+## [2.9.0] - 2026-12-28
+
+Mais 18 aulas completas, que levam o total a 167 tópicos e 1.493 exercícios.
+
+### Adicionado
+
+- Aulas completas em 18 tópicos: Back-end fase 3 (PostgreSQL, JDBC, JPA, migrações e Redis), Linux fase 3
+  (processos, serviços, unidades do systemd, agendamento, pacotes e software de fora) e Cibersegurança fase 3
+  (metodologia de pentest, OSINT, varredura, exploração em laboratório, escalação de privilégios, phishing e CTFs).
+  São 157 exercícios novos corrigidos pelo site.
+
 ## [2.8.1] - 2026-12-28
 
 Correções do roadmap Prompts depois da auditoria completa, e as cinco aulas que faltavam na segunda fase.
