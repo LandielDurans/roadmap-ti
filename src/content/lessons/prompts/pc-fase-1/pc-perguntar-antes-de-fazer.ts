@@ -11,10 +11,12 @@ const REUNIR = `${LITERAL}
 ${FALA}
 
 _QUANDO_E = {
-    "o dia, 16 de maio": r"\\b16 ?[/.-] ?0?5\\b|\\b(16|dezesseis) de maio\\b|\\bmaio, (no )?dia 16\\b",
-    "a hora em que começa": r"\\b0?9 ?(h|:00)|\\bnove\\b|\\b(das|de|as|entre) 0?9\\b",
-    "a hora em que acaba": r"meio[ -]?dia|\\b12 ?(h|:00)|\\bdoze\\b|\\b(as|a|ate|e) 12\\b",
+    "o dia, 16 de maio": r"\\b16 ?([/.-]|do) ?0?5\\b|\\b(16|dezesseis)\\b\\D{0,12}\\bmaio?\\b|\\bmaio\\b\\D{0,30}\\b16\\b",
+    "a hora em que começa, 9h": r"\\b0?9 ?(h|:00)|\\bnove\\b|\\b(das|de|as|entre) 0?9\\b|\\b0?9\\b\\D{0,15}(\\b12(?!\\d)|doze|meio|quebrada)|\\b(inicio|comeco)\\W+0?9\\b",
+    "a hora em que acaba, meio-dia": r"meio[ -]?dia|\\b12 ?(h|:00)|\\bdoze\\b|\\b(as|a|ate|e) 12\\b|[-–] ?12\\b|\\b(fim|termino)\\W+12\\b",
 }
+# "9h30" e "nove e meia" não são nove horas: saem do texto antes da busca.
+_QUEBRADA = r"\\b(\\d{1,2}|nove|doze|meio[ -]?dia)(( ?h(oras?)?)? e meia\\b|[h:](0[1-9]|[1-5]\\d)\\b)"
 
 
 def _respostas(pedido):
@@ -31,7 +33,9 @@ def _respostas(pedido):
 
 
 def _quando(pedido):
-    dentro, tudo = _simples(" ".join(ler_pedido(pedido)["material"])), _simples(pedido)
+    dentro, tudo = (
+        _re.sub(_QUEBRADA, " quebrada ", _simples(t)) for t in (" ".join(ler_pedido(pedido)["material"]), pedido)
+    )
     for nome, regra in _QUANDO_E.items():
         if not _re.search(regra, dentro):
             if _re.search(regra, tudo):
@@ -296,7 +300,7 @@ def _caros(perguntar):
     if 5 not in numeros:
         return _Fala("você tem o dia, e a hora ficou em aberto" if 2 in numeros else "ninguém perguntou quando é, e a data sai de um chute")
     if 3 not in numeros:
-        return _Fala("ninguém perguntou quem vai ler, e o leitor sai de um chute")
+        return _Fala("ninguém perguntou quem vai ler. O pedido só diz a idade de quem vai à Hora do Conto, e o leitor sai de um chute")
     if 6 not in numeros and 9 not in numeros:
         return _Fala("ninguém perguntou por onde o aviso vai, e o lugar sai de um chute")
     return _Fala("certo")
@@ -324,7 +328,7 @@ def _detalhes(supor, perguntar):
             return _Fala(f"a {n} já ficou respondida por outra que você perguntou")
         if n not in _DETALHES:
             return _Fala(f"a {n} pesa demais para um palpite: errar ali estraga o aviso")
-    faltam = [nome for n, nome in _DETALHES.items() if n not in numeros]
+    faltam = [nome for n, nome in _DETALHES.items() if n not in numeros and n not in feitas]
     return _Fala("alguém vai decidir isto sem avisar: " + " e ".join(faltam) if faltam else "certo")
 
 
@@ -400,7 +404,7 @@ export const lesson: Lesson = {
         },
         {
           k: "texto",
-          text: "Peça que a consequência venha junto: `para cada pergunta, diga o que muda no texto conforme a resposta`. A pergunta de cortesia não tem como completar essa frase. E você ganha também, porque às vezes só descobre que um detalhe importa quando vê os dois caminhos lado a lado.",
+          text: "Peça que a consequência venha junto: `para cada pergunta, diga o que muda no texto conforme a resposta`. A pergunta de cortesia costuma travar nessa frase. E você ganha também, porque às vezes só descobre que um detalhe importa quando vê os dois caminhos lado a lado.",
         },
         {
           k: "texto",
@@ -416,7 +420,7 @@ export const lesson: Lesson = {
             prompt:
               "A dona de uma pousada pediu: `escreva um papel para o hóspede, explicando como usar a cafeteira do quarto`. Vieram sete perguntas. Marque as que dá para jogar fora: as que não mudam nada no papel e as que o pedido já responde.",
             lang: "texto",
-            code: "O hóspede lê português ou vem gente de outros países?\nVocê quer que o texto seja fácil de entender?\nA cafeteira funciona com cápsula ou com pó?\nO papel é para o hóspede ou para a arrumadeira?\nQuem ele chama se a cafeteira não ligar?\nPosso caprichar na escrita?\nHá café incluído na diária, ou ele é cobrado à parte?",
+            code: "O hóspede lê português ou vem gente de outros países?\nVocê quer que o texto seja fácil de entender?\nA cafeteira funciona com cápsula ou com pó?\nO papel é para o hóspede ou para a arrumadeira?\nQuem ele chama se a cafeteira não ligar?\nPosso caprichar na escrita?\nO pó ou a cápsula já está na diária, ou é cobrado à parte?",
             lines: [2, 4, 6],
             hints: [
               "Responda `sim` e depois `não` a cada uma. O papel sairia diferente?",
@@ -500,7 +504,7 @@ export const lesson: Lesson = {
         },
         {
           k: "texto",
-          text: "A comparação é entre conversas simuladas por programa, e não prova que esperar causa a nota maior. A explicação dos autores é que o palpite do começo fica na conversa. Quando o dado certo chega, o modelo continua apoiado no que já escreveu. Por isso vale fechar o pedido com uma frase seca: `Não comece antes de eu responder.`",
+          text: "A comparação é entre conversas simuladas por programa, e não prova que esperar causa a nota maior. A hipótese dos autores é que o palpite do começo fica na conversa: quando o dado certo chega, o modelo continua apoiado no que já escreveu. Por isso vale fechar o pedido com uma frase seca: `Não comece antes de eu responder.`",
         },
         {
           k: "texto",
@@ -907,7 +911,7 @@ export const lesson: Lesson = {
     level: "desafio",
     title: "Três perguntas entre nove",
     prompt:
-      "A coordenadora pediu: `aviso da Hora do Conto, em texto corrido, até 40 palavras, sem desculpas nem telefone; é para crianças de 4 a 7 anos`. Ela pode responder a três perguntas, e o assistente preparou nove. Rode para ver as nove, o pedido reunido e o que ela faria com dez rodadas do Literal. Troque só os números:\n- `PERGUNTAR`: no máximo três, escolhidas para que nenhum chute que estrague o aviso continue em aberto;\n- `SUPOR`: todas as que mudam só um detalhe, que ele decide sozinho e declara no fim.\nAs outras ficam fora das duas listas: não mudam nada, já estão respondidas no pedido ou perguntam a mesma coisa que uma das suas.",
+      "A coordenadora pediu: `aviso em texto corrido, até 40 palavras, sem desculpas nem telefone, sobre a Hora do Conto, que recebe crianças de 4 a 7 anos`. Ela pode responder a três perguntas, e o assistente preparou nove. Rode para ver as nove, o pedido reunido e o que ela faria com dez rodadas do Literal. Troque só os números:\n- `PERGUNTAR`: no máximo três, escolhidas para que nenhum chute que estrague o aviso continue em aberto;\n- `SUPOR`: todas as que mudam só um detalhe, que ele decide sozinho e declara no fim.\nAs outras ficam fora das duas listas: não mudam nada, já estão respondidas no pedido ou perguntam a mesma coisa que uma das suas.",
     setup: NOVE,
     starter: "PERGUNTAR = [1, 2, 4]\nSUPOR = [7]\n\nentrevistar(PERGUNTAR, SUPOR)\n",
     solution: "PERGUNTAR = [5, 3, 6]\nSUPOR = [1, 8]\n\nentrevistar(PERGUNTAR, SUPOR)\n",
@@ -948,7 +952,7 @@ export const lesson: Lesson = {
   recap: [
     "Pergunta boa dá dois textos diferentes conforme a resposta. As outras são cortesia.",
     "Até três, na mesma mensagem, da que mais muda para a que menos muda, cada uma com o palpite.",
-    "`Não comece antes de eu responder.` O rascunho adiantado fica na conversa e puxa o próximo.",
+    "`Não comece antes de eu responder.` O rascunho adiantado fica na conversa e pode puxar o próximo.",
     "Engano barato se supõe e se declara. Engano caro se pergunta, ou fica um buraco à vista.",
     "Junte pedido e respostas num texto só, leia e mande em conversa nova.",
     "Em lote, dê a regra de suposição, a coluna da dúvida e o motivo.",
