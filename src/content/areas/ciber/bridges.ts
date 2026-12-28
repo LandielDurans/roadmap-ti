@@ -43,4 +43,28 @@ export const BRIDGES: AreaBridge[] = [
     kind: "aprofunda",
     why: "Você achou a falha uma vez. Lá ela vira teste que roda a cada mudança.",
   },
+  {
+    from: "cs-revisao-de-codigo-e-devsecops",
+    to: "dv-pipeline-com-pouco-poder",
+    kind: "aprofunda",
+    why: "As conferências de segurança rodam no pipeline. Aqui o alvo é o próprio pipeline.",
+  },
+  {
+    from: "cs-cadeia-de-suprimentos",
+    to: "dv-origem-provada",
+    kind: "aprofunda",
+    why: "Você conhece os ataques. Aqui assina o pacote e vê o adulterado ser recusado.",
+  },
+  {
+    from: "cs-conteineres-e-kubernetes",
+    to: "dv-cluster-cercado",
+    kind: "aprofunda",
+    why: "Você sabe por onde se escapa. Aqui instala a cerca com os serviços funcionando.",
+  },
+  {
+    from: "cs-resposta-a-incidentes",
+    to: "dv-trocar-segredo-no-ar",
+    kind: "prepara",
+    why: "Conter um vazamento exige trocar chave depressa. Aqui a troca é ensaiada sem parar ninguém.",
+  },
 ];

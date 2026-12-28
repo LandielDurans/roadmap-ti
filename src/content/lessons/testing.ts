@@ -376,7 +376,7 @@ const verdict = (g: Grade) => {
 };
 
 /** Aprovado, reprovado ou, em `web`, null: quem roda é `npm run verify:web`. */
-async function judge(
+export async function judge(
   e: Exercise,
   answer: ReturnType<typeof proofAnswer>,
 ): Promise<{ pass: boolean; note: string } | null> {
@@ -393,8 +393,9 @@ async function judge(
     case "terminal": {
       const machine = createMachine(e.setup);
       for (const cmd of answer as readonly string[]) machine.exec(cmd);
-      const open = machine.check(e.goals).filter((g) => !g.pass);
-      return { pass: open.length === 0, note: `em aberto: ${JSON.stringify(open)}` };
+      // Cada objetivo roda na sua cópia da máquina: parar no primeiro em aberto não muda o veredito.
+      const open = e.goals.find((g) => machine.check([g]).some((r) => !r.pass));
+      return { pass: !open, note: `em aberto: ${open?.name}` };
     }
     case "circuito": {
       const open = checkCircuit(e, answer as Record<string, number>).filter((g) => !g.pass);

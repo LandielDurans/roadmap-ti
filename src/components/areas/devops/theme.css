@@ -1,1 +1,324 @@
-/* Vaga reservada. */
+/* DevOps: azul é a água e o que se clica; limão é o foco e a vez de agora. */
+.map[data-scene="devops"] {
+  --map-halo: 0 0 4px #0f2b36, 0 0 9px #0f2b36;
+  --map-accent: #d6f25c;
+}
+.map[data-scene="devops"] .map-layer {
+  --layer: #eaf6f8;
+  padding: 1px 8px;
+  border-radius: 6px;
+  background: rgba(8, 32, 42, 0.6);
+}
+/* O nome é uma placa: o canal passa por trás. */
+.map[data-scene="devops"] .map-station .station-label {
+  background: rgba(8, 32, 42, 0.84);
+}
+.map[data-scene="devops"] .map-station:focus-visible .station-label {
+  box-shadow: 0 0 0 7px #08202a;
+}
+.map[data-scene="devops"] .map-station[aria-expanded="true"] .station-label {
+  background: var(--map-text);
+}
+[data-scene="devops"] .dv-mark * {
+  fill: #35504f;
+  stroke: #35504f;
+}
+[data-scene="devops"] .dv-mark :not([stroke]) {
+  stroke: #9aa9a0;
+  stroke-width: 1.2;
+}
+[data-scene="devops"] .dv-mark [fill="none"] {
+  fill: none;
+}
+[data-scene="devops"] .dv-mark [data-x] {
+  display: none;
+}
+[data-scene="devops"] .dv-barge {
+  position: absolute;
+  width: 30px;
+  height: 17px;
+  margin: -8.5px -15px;
+  border-radius: 4px 9px 9px 4px;
+  background:
+    linear-gradient(#e0704f 0 60%, #a9472f 60%) 5px 4px / 15px 9px no-repeat,
+    #dbe4de;
+  box-shadow: 0 2px 4px rgba(6, 24, 34, 0.5);
+}
+[data-scene="devops"][data-mode="compacto"] .dv-barge {
+  scale: 0.62;
+}
+[data-scene="devops"][data-mode="coluna"] .dv-barge {
+  rotate: 90deg;
+  scale: 0.8;
+}
+[data-scene="devops"] .map-hint .dv-barge {
+  width: 9px;
+  height: 9px;
+  margin: -4.5px;
+  border-radius: 50%;
+  background: #d9f3fd;
+}
+
+/* Câmara da aula. Cada etapa acesa sobe a água um degrau, e a barcaça vai junto. */
+.lesson-art[data-scene="devops"] {
+  --lit: 0;
+  --agua: 88%;
+}
+.lesson-art[data-scene="devops"].is-close {
+  --agua: 34%;
+}
+[data-scene="devops"]:has(> :nth-child(1 of .piece[data-lit])) {
+  --lit: 1;
+}
+[data-scene="devops"]:has(> :nth-child(2 of .piece[data-lit])) {
+  --lit: 2;
+}
+[data-scene="devops"]:has(> :nth-child(3 of .piece[data-lit])) {
+  --lit: 3;
+}
+[data-scene="devops"]:has(> :nth-child(4 of .piece[data-lit])) {
+  --lit: 4;
+}
+[data-scene="devops"]:has(> :nth-child(5 of .piece[data-lit])) {
+  --lit: 5;
+}
+[data-scene="devops"]:has(> :nth-child(6 of .piece[data-lit])) {
+  --lit: 6;
+}
+[data-scene="devops"]:has(> :nth-child(7 of .piece[data-lit])) {
+  --lit: 7;
+}
+[data-scene="devops"]:has(> :nth-child(8 of .piece[data-lit])) {
+  --lit: 8;
+}
+.gate .lesson-art[data-scene="devops"] {
+  --agua: 30%;
+}
+[data-scene="devops"] :is(.dv-pool, .dv-cut) {
+  fill: color-mix(in oklab, var(--mar, #2f9fe0) var(--agua), var(--under));
+}
+[data-scene="devops"] .dv-pool {
+  --mar: #62c1f1;
+  transform: translateY(calc(var(--f) * -176px)) scaleY(calc(1 - var(--f) * 0.44));
+  transform-origin: 320px 452px;
+}
+[data-scene="devops"] .dv-cut {
+  --mar: #1f86cb;
+  transform: scaleY(var(--f));
+  transform-origin: 320px 452px;
+}
+[data-scene="devops"] .dv-float {
+  transform: translateY(calc(var(--f) * -150px));
+}
+[data-scene="devops"] .dv-wave {
+  fill: none;
+  stroke: color-mix(in oklab, #d9f3fd var(--agua), var(--under));
+  stroke-width: 3;
+  stroke-linecap: round;
+}
+[data-scene="devops"] .dv-cut .dv-wave {
+  opacity: calc(var(--f) * 0.35);
+}
+.gate .scene-top :is(.dv-pool, .dv-cut, .dv-wave) {
+  --mar: #fff;
+}
+/* Todas as etapas prontas: a comporta de cima recolhe e o lago aparece. */
+[data-scene="devops"] .dv-far {
+  --k: 34%;
+}
+.lesson-art[data-scene="devops"].is-close .dv-far {
+  --k: 9%;
+}
+[data-scene="devops"] .dv-leaf {
+  transform-origin: 214px 0;
+}
+[data-scene="devops"] .dv-leaf-b {
+  transform-origin: 426px 0;
+}
+[data-scene="devops"]:not(.is-close):not(:has(> .piece:not([data-lit]))) .dv-far {
+  --k: 100%;
+}
+[data-scene="devops"]:not(.is-close):not(:has(> .piece:not([data-lit]))) .dv-leaf {
+  transform: scaleX(0.2);
+}
+/* Cada tom clareia até a cor cheia com `--k`. `--d` é o peso do tom, para as peças continuarem
+   separadas quando a tela pinta tudo de uma cor só. */
+[data-scene="devops"] :is(.piece, .dv-far) [data-tone] {
+  fill: color-mix(in oklab, var(--c) calc(var(--k) * var(--d, 1)), var(--under));
+}
+.gate .scene-top .dv-far [data-tone] {
+  --c: #fff;
+}
+[data-scene="devops"] [data-tone="piso"] {
+  --c: #8d9c93;
+  --d: 0.42;
+}
+[data-scene="devops"] [data-tone="pedra"] {
+  --c: #b9c8c2;
+  --d: 0.66;
+}
+[data-scene="devops"] [data-tone="junta"] {
+  --c: #5d706b;
+  --d: 0.4;
+}
+[data-scene="devops"] [data-tone="parede"] {
+  --c: #dbe4de;
+  --d: 0.86;
+}
+[data-scene="devops"] [data-tone="grama"] {
+  --c: #54a673;
+  --d: 0.7;
+}
+[data-scene="devops"] [data-tone="terra"] {
+  --c: #2f6b50;
+  --d: 0.4;
+}
+[data-scene="devops"] [data-tone="madeira"] {
+  --c: #b87a4c;
+  --d: 0.72;
+}
+[data-scene="devops"] [data-tone="fresta"] {
+  --c: #5c3a26;
+  --d: 0.4;
+}
+[data-scene="devops"] [data-tone="ferro"] {
+  --c: #7f9aa0;
+  --d: 0.6;
+}
+[data-scene="devops"] [data-tone="claro"] {
+  --c: #f6f8ef;
+}
+[data-scene="devops"] [data-tone="limao"] {
+  --c: #d6f25c;
+  --d: 0.96;
+}
+[data-scene="devops"] [data-tone="carga"] {
+  --c: #e0704f;
+  --d: 0.86;
+}
+[data-scene="devops"] [data-tone="carga2"] {
+  --c: #a9472f;
+  --d: 0.64;
+}
+[data-scene="devops"] [data-tone="mata"] {
+  --c: #54a673;
+  --d: 0.74;
+}
+[data-scene="devops"] [data-tone="mata2"] {
+  --c: #2f8059;
+  --d: 0.5;
+}
+[data-scene="devops"] [data-tone="casco"] {
+  --c: #2c6277;
+  --d: 0.56;
+}
+[data-scene="devops"] [data-tone="casco2"] {
+  --c: #1d4657;
+  --d: 0.4;
+}
+[data-scene="devops"] [data-tone="corda"] {
+  --c: #ffdf85;
+  --d: 0.9;
+}
+[data-scene="devops"] [data-tone="luz"] {
+  --c: #ffe9ae;
+}
+[data-scene="devops"] [data-tone="ceu"] {
+  --c: #9fd9f4;
+  --d: 0.8;
+}
+[data-scene="devops"] [data-tone="lago"] {
+  --c: #2f9fe0;
+  --d: 0.86;
+}
+[data-scene="devops"] [data-tone="longe"] {
+  --c: #6fae9a;
+  --d: 0.7;
+}
+[data-scene="devops"] .piece [data-tone="facho"] {
+  --c: #ffdf85;
+  fill: color-mix(in srgb, var(--c) calc(var(--k) * 0.22), transparent);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  [data-scene="devops"] :is(.dv-pool, .dv-cut, .dv-float, .dv-leaf) {
+    transition: transform 900ms var(--ease-out-soft);
+  }
+  [data-scene="devops"] .dv-wheel {
+    animation: dv-turn 14s linear infinite;
+  }
+  /* Na ilustração, a corda chega à pata: a lontra não balança. */
+  [data-area="devops"] .dv-otter .c-body {
+    animation: none;
+  }
+  .companion .dv-head {
+    transform-origin: 33px 28px;
+    animation: dv-nod 7s ease-in-out infinite;
+  }
+  .companion .dv-drops {
+    animation: c-breathe 1.4s ease-in-out infinite;
+  }
+  @keyframes dv-turn {
+    to {
+      transform: rotate(-360deg);
+    }
+  }
+  @keyframes dv-nod {
+    0%,
+    46%,
+    100% {
+      transform: rotate(0);
+    }
+    56%,
+    80% {
+      transform: rotate(-7deg);
+    }
+  }
+}
+
+@layer components {
+  :root[data-area="devops"] .btn-cta {
+    min-height: 50px;
+    border-radius: 9px;
+    box-shadow: inset 0 -4px 0 #d6f25c;
+  }
+  :root[data-area="devops"] main a:is(:not([class]), .inline-flex):not(.btn, .no-underline) {
+    text-decoration: underline;
+    text-decoration-color: #0d87f2;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 4px;
+  }
+  :root[data-area="devops"] .side-tab[aria-current="page"] {
+    background: linear-gradient(0deg, #0d87f2 0 4px, transparent 4px), rgba(13, 135, 242, 0.14);
+    box-shadow: inset 4px 0 0 #d6f25c;
+    color: var(--color-text);
+  }
+  :root[data-area="devops"] .bottom-nav [aria-current="page"] {
+    box-shadow: inset 0 -3px 0 #d6f25c;
+    color: var(--color-primary-text);
+  }
+  /* Régua de nível pintada na lateral da abertura. */
+  :root[data-area="devops"] .hero::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    width: 13px;
+    background:
+      repeating-linear-gradient(0deg, transparent 0 10px, #eaf6f8 10px 12px) 0 0 / 7px 100%
+      no-repeat,
+      repeating-linear-gradient(0deg, transparent 0 58px, #d6f25c 58px 60px);
+    opacity: 0.8;
+    pointer-events: none;
+  }
+  :root[data-area="devops"] .view-icon {
+    border: 2px solid #dbe4de;
+    border-radius: 12px;
+    background: linear-gradient(0deg, #0b63b5 0 46%, #7cc0ff 46% 51%, #103040 51%);
+    color: #fff;
+  }
+  :root[data-area="devops"] .card {
+    border-bottom-color: rgba(59, 160, 255, 0.6);
+  }
+}

@@ -307,4 +307,40 @@ export const BRIDGES: AreaBridge[] = [
     kind: "aprofunda",
     why: "Da funcionalidade inteira ao sistema com muita gente, onde o assunto passa a ser escala.",
   },
+  {
+    from: "fs-da-mudanca-ao-ar",
+    to: "dv-primeiro-pipeline",
+    kind: "aprofunda",
+    why: "Um repositório publica sozinho. Aqui o pipeline vira assunto: linguagens diferentes, um comando só.",
+  },
+  {
+    from: "fs-configuracao-e-segredo",
+    to: "dv-segredo-cifrado",
+    kind: "aprofunda",
+    why: "O segredo saiu do código. Aqui ele é cifrado, repartido por ambiente e trocado quando alguém sai.",
+  },
+  {
+    from: "fs-empacotar-o-conjunto",
+    to: "dv-conjunto-na-sua-maquina",
+    kind: "aprofunda",
+    why: "Seu produto sobe com um comando. Aqui são quatro serviços de equipes diferentes.",
+  },
+  {
+    from: "fs-ligar-para-poucos",
+    to: "dv-publicar-nao-e-lancar",
+    kind: "aprofunda",
+    why: "A chave funciona num sistema. Aqui quatro serviços precisam enxergar o mesmo lado dela.",
+  },
+  {
+    from: "fs-copia-que-volta",
+    to: "dv-perder-tudo-e-voltar",
+    kind: "aprofunda",
+    why: "O banco volta. Aqui some o ambiente inteiro, e a ordem de refazer decide o tempo.",
+  },
+  {
+    from: "fs-rotina-de-poucas-maos",
+    to: "dv-plantao-que-se-sustenta",
+    kind: "aprofunda",
+    why: "Com três pessoas a rotina cabe num papel. Aqui a escala precisa fechar para uma equipe.",
+  },
 ];

@@ -55,4 +55,52 @@ export const BRIDGES: AreaBridge[] = [
     kind: "aprofunda",
     why: "O servidor recusa. Lá o botão, a lista e a ação contam a mesma história.",
   },
+  {
+    from: "be-ci-cd",
+    to: "dv-pipeline-para-muitos",
+    kind: "aprofunda",
+    why: "O pipeline de um serviço está pronto. Aqui ele atende vinte sem virar vinte cópias.",
+  },
+  {
+    from: "be-kubernetes-essencial",
+    to: "dv-cluster-por-dentro",
+    kind: "aprofunda",
+    why: "Você já usa os objetos. Aqui descobre qual peça do cluster age quando algo muda.",
+  },
+  {
+    from: "be-docker-para-java",
+    to: "dv-registro-de-imagens",
+    kind: "prepara",
+    why: "A imagem existe. Falta dar nome certo, guardar, promover e fazer a faxina.",
+  },
+  {
+    from: "be-observabilidade",
+    to: "dv-coletor-no-meio",
+    kind: "aprofunda",
+    why: "O serviço já conta o que faz. Aqui os sinais de muitos passam por um lugar só.",
+  },
+  {
+    from: "be-migracoes-de-banco",
+    to: "dv-banco-na-publicacao",
+    kind: "aprofunda",
+    why: "A migração está escrita. Aqui dez cópias sobem juntas e só uma pode executá-la.",
+  },
+  {
+    from: "be-microsservicos-e-resiliencia",
+    to: "dv-servicos-que-combinam",
+    kind: "aprofunda",
+    why: "O corte entre serviços está feito. Aqui cada um vai ao ar sem marcar hora.",
+  },
+  {
+    from: "be-performance-e-testes-de-carga",
+    to: "dv-carga-antes-do-feriado",
+    kind: "aprofunda",
+    why: "Você sabe carregar um serviço. Aqui o ensaio parte da data do feriado e termina num plano.",
+  },
+  {
+    from: "be-cloud-para-back-end",
+    to: "dv-infra-em-arquivo",
+    kind: "aprofunda",
+    why: "Os serviços de nuvem foram criados. Aqui eles passam a existir por arquivo e revisão.",
+  },
 ];
