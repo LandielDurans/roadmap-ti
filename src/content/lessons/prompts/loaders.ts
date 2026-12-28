@@ -2,6 +2,8 @@
 import type { LessonLoaders } from "@/domain/lesson";
 
 /** Aulas de cada fase, baixadas juntas. */
-export const LOADERS: LessonLoaders = {};
+export const LOADERS: LessonLoaders = {
+  "pc-fase-0": () => import("./pc-fase-0"),
+};
 /** Tópicos que já têm aula. */
-export const TOPICS: readonly string[] = [];
+export const TOPICS: readonly string[] = ["pc-pedido-completo"];
