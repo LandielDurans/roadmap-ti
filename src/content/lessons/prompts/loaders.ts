@@ -10,4 +10,5 @@ export const TOPICS: readonly string[] = [
   "pc-limpar-antes-de-colar",
   "pc-o-que-o-modelo-recebe",
   "pc-pedido-completo",
+  "pc-separar-o-que-veio-de-onde",
 ];
