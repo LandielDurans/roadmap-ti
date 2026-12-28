@@ -45,6 +45,10 @@ export const find: CommandFn = function* (c: Cmd): Co {
   let min = 0;
   let max = Number.POSITIVE_INFINITY;
   let depthFirst = false;
+  /** `-depth` escrito pela pessoa, `-delete` e `-prune` na mesma busca. */
+  let asked = false;
+  let deletes = false;
+  let pruned = false;
   let xdev = false;
   let action = false;
   let quit = false;
@@ -356,7 +360,7 @@ export const find: CommandFn = function* (c: Cmd): Co {
       }
       case "-depth":
       case "-d":
-        depthFirst = true;
+        depthFirst = asked = true;
         return test(() => true);
       case "-mount":
       case "-xdev":
@@ -373,6 +377,7 @@ export const find: CommandFn = function* (c: Cmd): Co {
       case "-false":
         return test(() => false);
       case "-prune":
+        pruned = true;
         return test(() => {
           prune = true;
           return true;
@@ -411,7 +416,7 @@ export const find: CommandFn = function* (c: Cmd): Co {
           return true;
         });
       case "-delete":
-        action = true;
+        action = deletes = true;
         depthFirst = true;
         return test((e) => {
           if (e.path === ".") return true;
@@ -514,6 +519,10 @@ export const find: CommandFn = function* (c: Cmd): Co {
         return yield* evaluate(x.b, e);
     }
   };
+  if (deletes && pruned && !asked)
+    c.fail(
+      "The -delete action automatically turns on -depth, but -prune does nothing when -depth is in effect.  If you want to carry on anyway, just explicitly use the -depth option.",
+    );
   const act = function* (e: Entry): Co<void> {
     if (e.depth < min) return;
     if (!expr) c.say(e.path);

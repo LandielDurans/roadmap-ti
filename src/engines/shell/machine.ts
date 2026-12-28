@@ -78,6 +78,7 @@ function connect(k: Kernel, b: Builder): Systemd {
   const sd = new Systemd(k);
   sd.runs = simulated;
   k.systemd = sd;
+  k.nextStop = () => sd.nextRestart();
   const cron = new Cron(k);
   syslogTo(k, () => k.sys.units.get("rsyslog.service")?.active === "active");
   k.onTime = (from, to) => {

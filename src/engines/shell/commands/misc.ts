@@ -245,7 +245,16 @@ const date: CommandFn = (c: Cmd) => {
   }
   let f = "%a %b %e %H:%M:%S %Z %Y";
   if (o.has("R")) f = "%a, %d %b %Y %H:%M:%S %z";
-  if (o.has("I"))
+  if (o.has("I")) {
+    const kinds = ["hours", "minutes", "date", "seconds", "ns"];
+    const kind = kinds.find((x) => x.startsWith(o.get("I") ?? "date"));
+    if (!kind) {
+      c.warn(`invalid argument ${cq(o.get("I") as string)} for ${cq("--iso-8601")}`);
+      c.err(
+        `Valid arguments are:\n${kinds.map((x) => `  - ${cq(x)}\n`).join("")}Try 'date --help' for more information.\n`,
+      );
+      return 1;
+    }
     f =
       {
         date: "%Y-%m-%d",
@@ -253,7 +262,8 @@ const date: CommandFn = (c: Cmd) => {
         minutes: "%Y-%m-%dT%H:%M%:z",
         seconds: "%Y-%m-%dT%H:%M:%S%:z",
         ns: "%Y-%m-%dT%H:%M:%S,%N%:z",
-      }[o.get("I") ?? "date"] ?? "%Y-%m-%d";
+      }[kind] ?? "%Y-%m-%d";
+  }
   if (o.has("3339")) f = o.get("3339") === "date" ? "%Y-%m-%d" : "%Y-%m-%d %H:%M:%S%:z";
   const extra = o.rest[0];
   if (extra !== undefined) {
@@ -412,25 +422,36 @@ const timeout: CommandFn = function* (c: Cmd): Co {
   if (time === undefined || cmd.length === 0)
     c.usage(time === undefined ? "missing operand" : `missing operand after ${cq(time)}`);
   const limit = seconds(c, time);
-  const sig = signalNumber(o.get("s") ?? "TERM");
-  if (sig === undefined) c.usage(`${cq(o.get("s") ?? "")}: invalid signal`);
-  const p = c.child(cmd);
+  let sig =
+    signalNumber(o.get("s") ?? "TERM") ?? c.usage(`${cq(o.get("s") ?? "")}: invalid signal`);
+  const p = c.child(cmd, undefined, "failed to run command ");
   if (typeof p === "number") return p;
-  const until = limit === 0 ? undefined : c.now + limit;
+  let until = limit === 0 ? undefined : c.now + limit;
+  let late = false;
   const dead = () => p.state === "Z" || !c.k.procs.has(p.pid);
   while (!dead()) {
     yield { t: "child", pids: [p.pid], until };
     if (until !== undefined && c.now >= until && !dead()) {
       if (o.has("v")) c.warn(`sending signal ${SIGNALS[sig]} to command ${cq(cmd[0] as string)}`);
-      for (const q of [...c.k.procs.values()]) if (q.ppid === p.pid) c.k.signal(q, sig);
-      c.k.signal(p, sig);
-      if (!dead() && o.has("k")) c.k.signal(p, SIG.KILL);
-      c.k.reap(p.pid);
-      return o.has("p") ? p.code : sig === 9 ? 137 : 124;
+      // O sinal vai para o grupo: alcança os filhos dos filhos. Com `-f`, só para o comando.
+      const all = o.has("f")
+        ? [p]
+        : [...c.k.procs.values()].filter((q) => c.k.under(q, p.pid)).reverse();
+      if (sig) for (const q of all) c.k.signal(q, sig);
+      // O programa pode tratar o sinal e demorar: o `timeout` espera por ele, ou pelo prazo do `-k`.
+      const wait = !late && o.has("k") ? seconds(c, o.get("k") as string) : 0;
+      until = wait > 0 ? c.now + wait : undefined;
+      late = true;
+      sig = SIG.KILL;
     }
   }
   c.k.reap(p.pid);
-  return p.code;
+  if (late && p.sig === SIG.KILL && !o.has("f")) {
+    // O KILL vai para o grupo inteiro, e o próprio `timeout` cai junto.
+    c.k.signal(c.p, SIG.KILL);
+    yield { t: "run" };
+  }
+  return !late || o.has("p") ? p.code : p.sig === SIG.KILL ? 137 : 124;
 };
 const nohup: CommandFn = function* (c: Cmd): Co {
   if (c.args.length === 0) {
