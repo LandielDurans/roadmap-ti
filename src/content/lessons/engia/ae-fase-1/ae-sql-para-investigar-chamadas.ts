@@ -191,7 +191,7 @@ LIMIT 4;`,
         },
         {
           k: "texto",
-          text: "Sem `ORDER BY`, a ordem das linhas é a que for mais cômoda para o banco, e pode mudar amanhã. `LIMIT` sem ordem devolve algumas quaisquer. Com empate no critério, acrescente um segundo, como `ORDER BY ms DESC, id`.",
+          text: 'Sem `ORDER BY`, a ordem das linhas é a que for mais cômoda para o banco, e pode mudar amanhã. `LIMIT` sem ordem devolve algumas quaisquer. Com empate no critério, acrescente um segundo, como `ORDER BY ms DESC, id`. E texto vai entre aspas simples: `"v1"`, com aspas duplas, o SQLite tolera, e o PostgreSQL para com erro, porque ali elas marcam nome de coluna.',
         },
         {
           k: "exercicio",
@@ -227,9 +227,9 @@ LIMIT 3;
               },
               {
                 name: "com chamadas novas: outra versão não entra, e o empate segue o id",
-                hint: "Duas chamadas de 5.000 ms: qual vem primeiro? Diga no `ORDER BY`, depois de uma vírgula.",
+                hint: "Duas chamadas de 5.000 ms: qual vem primeiro? Sem você dizer, depende de como o banco guarda as linhas. Diga no `ORDER BY`, depois de uma vírgula.",
                 stdin:
-                  "INSERT INTO chamadas VALUES (11, 10, 'v2', 'fim', 40, 30, 9000, 6), (12, 11, 'v1', 'fim', 40, 30, 5000, 9)",
+                  "INSERT INTO chamadas VALUES (11, 10, 'v2', 'fim', 40, 30, 9000, 6), (12, 11, 'v1', 'fim', 40, 30, 5000, 9); CREATE INDEX por_demora ON chamadas (versao, ms)",
                 rows: [
                   [4, null, 5000],
                   [12, "fim", 5000],
@@ -276,7 +276,7 @@ v2         0`,
         },
         {
           k: "texto",
-          text: "Deu zero nas duas, e há corte e recusa na tabela. No SQLite e no PostgreSQL, inteiro dividido por inteiro dá inteiro, e a parte depois da vírgula é descartada. Multiplique por `1.0` antes de dividir. Falta ainda um defeito, e este não chama atenção nenhuma:",
+          text: "Deu zero nas duas, e há corte e recusa na tabela. No SQLite e no PostgreSQL, inteiro dividido por inteiro dá inteiro, e a parte depois da vírgula é descartada. Multiplique por `1.0` antes de dividir, e use `ROUND(valor, 3)` para ficar com três casas. Falta ainda um defeito, e este não chama atenção nenhuma:",
         },
         {
           k: "codigo",
@@ -404,6 +404,23 @@ v2           4     27`,
           text: "De 70 para 94: um terço a mais, sem erro nenhum. Com o `JOIN` comum é pior de perceber. Ele duplica as chamadas 1 e 6 e perde as três que ninguém rotulou, e a v1 dá 64. Dois defeitos em sentidos opostos quase se cancelam, e o número passa por bom.",
         },
         {
+          k: "texto",
+          text: "Nem toda junção multiplica. Quem decide é a coluna da direita: se um valor pode se repetir nela, uma linha da esquerda vira várias. Em `versoes`, a coluna `versao` é a chave primária, a que identifica a linha, e o banco não deixa repetir. Cada chamada encontra uma versão só, e o custo sai certo:",
+        },
+        {
+          k: "codigo",
+          lang: "sql",
+          title: "Custo por modelo: junção que não multiplica",
+          code: `SELECT v.modelo, COUNT(*) AS linhas, SUM(c.custo) AS custo
+FROM chamadas c
+JOIN versoes v ON v.versao = c.versao
+GROUP BY v.modelo;`,
+          output: ` modelo   linhas  custo
+--------  ------  -----
+modelo-a       6     70
+modelo-b       4     27`,
+        },
+        {
           k: "exercicio",
           exercise: {
             kind: "numero",
@@ -437,7 +454,7 @@ v2           4     27`,
                 text: "Comparar `COUNT(*)` e `SUM(custo)` de `chamadas` com os da junção",
                 correct: true,
                 feedback:
-                  "Se a junção não mexeu nas linhas da esquerda, os dois números são iguais. Compare os dois: a soma sozinha pode bater por acaso, como quase aconteceu com 64 e 70.",
+                  "Se a junção não mexeu nas linhas da esquerda, os dois números são iguais. A soma sozinha pode bater por acaso, como quase aconteceu com 64 e 70. Resta um caso raro: uma chamada repetida no lugar de outra perdida, de mesmo custo. Esse, `COUNT(DISTINCT c.id)` na junção também pega.",
               },
               {
                 text: "Trocar `SUM(custo)` por `SUM(DISTINCT custo)` e ver se o total baixou",
@@ -558,7 +575,7 @@ GROUP BY c.versao;
                 name: "uma terceira pessoa rotulou, e uma opinião mudou o placar",
                 hint: "Basta um 0 para a chamada não ser aprovada. `MIN(certo)` diz isso.",
                 stdin:
-                  "INSERT INTO rotulos VALUES (1, 'caio', 1), (7, 'bia', 0), (3, 'ana', 1), (3, 'caio', 1)",
+                  "INSERT INTO rotulos VALUES (1, 'caio', 1), (6, 'caio', 1), (7, 'bia', 0), (3, 'ana', 1), (3, 'caio', 1)",
                 rows: [
                   ["v1", 70, 2],
                   ["v2", 27, 0],
@@ -629,7 +646,7 @@ v2      1700        4  4`,
         },
         {
           k: "texto",
-          text: "O filtro pela posição tem de ficar numa etapa seguinte, porque a janela é calculada depois do `WHERE`. No PostgreSQL, `percentile_disc(0.95) WITHIN GROUP (ORDER BY ms)` faz o trabalho pronto e dá o mesmo resultado. Fazer à mão uma vez serve para saber o que ele responde.",
+          text: "O filtro pela posição tem de ficar numa etapa seguinte, porque a janela é calculada depois do `WHERE`. Quando essa etapa ainda precisa de todas as linhas para outra conta, troque o `WHERE` por `FILTER`, que vale para qualquer resumo: `MIN(ms) FILTER (WHERE posicao >= 0.95 * n)` escolhe as linhas só para aquela coluna. No PostgreSQL, `percentile_disc(0.95) WITHIN GROUP (ORDER BY ms)` faz o trabalho pronto e dá o mesmo resultado. Fazer à mão uma vez serve para saber o que ele responde.",
         },
         {
           k: "exercicio",
@@ -678,7 +695,7 @@ WHERE posicao {{4}} 0.95 * n
       blocks: [
         {
           k: "texto",
-          text: "Os registros da aula de arquivos entram num banco SQLite, que é um arquivo só, com o módulo `sqlite3` do Python. `executemany` insere uma lista de linhas, e `commit` confirma. Sem ele, a gravação nunca aconteceu:",
+          text: "Até aqui as tabelas já existiam. Quem as cria é `CREATE TABLE`, com o nome e o tipo de cada coluna, e quem grava é `INSERT INTO`. `PRIMARY KEY` marca a chave primária. Os registros da aula de arquivos entram num banco SQLite, que é um arquivo só, com o módulo `sqlite3` do Python. `executemany` insere uma lista de linhas, e `commit` confirma. Sem ele, a gravação nunca aconteceu:",
         },
         {
           k: "codigo",
@@ -719,7 +736,7 @@ depois de abrir: 0`,
         },
         {
           k: "texto",
-          text: "Faltam 12. Podem ser as linhas tortas que a leitura separou, e aí a conta fecha com o arquivo delas. Podem ser registros com `id` repetido, que o `DO NOTHING` pulou em silêncio. Enquanto você não souber qual dos dois, nenhuma taxa calculada ali vale.",
+          text: "Sem o programa `sqlite3` na máquina, `python -m sqlite3 triagem.db` e a mesma pergunta entre aspas dão o mesmo número, do Python 3.12 em diante. Aqui faltam 12. Podem ser as linhas tortas que a leitura separou, e aí a conta fecha com o arquivo delas. Podem ser registros com `id` repetido, que o `DO NOTHING` pulou em silêncio. Enquanto você não souber qual dos dois, nenhuma taxa calculada ali vale.",
         },
         {
           k: "texto",
@@ -842,6 +859,12 @@ print("da v1:", ids_da_versao("triagem.db", "v1"))
                 expect: "(4, 4, 5)",
               },
               {
+                name: "arquivo que cresceu: pula os que já estavam e grava os novos",
+                hint: "Um `IntegrityError` no meio do lote não pode levar as linhas novas junto. `ON CONFLICT(id) DO NOTHING` decide linha por linha.",
+                expr: `(carregar(_novo(), REGISTROS[:2]), carregar("prova.db", REGISTROS), len(_linhas("prova.db")))`,
+                expect: "(2, 4, 4)",
+              },
+              {
                 name: "nome de versão com aspas entra e é encontrado",
                 hint: "Uma aspa dentro do texto quebra a consulta colada. O `?` não se importa com o conteúdo.",
                 expr: `(carregar(_novo(), [{"id": 1, "versao": "d'água", "ms": 5, "custo": 1}]), list(ids_da_versao("prova.db", "d'água")))`,
@@ -941,9 +964,9 @@ GROUP BY versao;
       },
       {
         name: "mais rótulos e uma tarefa respondida duas vezes",
-        hint: "Rótulo a mais não muda total, taxa nem custo. Tarefa com dois finais bons conta uma vez só.",
+        hint: "Rótulo a mais não muda total, taxa nem custo. Tarefa com dois finais bons conta uma vez só. Se o `p95` sumiu, a posição não anda no empate: numere com `ROW_NUMBER`.",
         stdin:
-          "INSERT INTO rotulos VALUES (1, 'caio', 1), (3, 'ana', 1), (7, 'bia', 0); INSERT INTO chamadas VALUES (11, 9, 'v2', 'fim', 40, 30, 900, 6)",
+          "INSERT INTO rotulos VALUES (1, 'caio', 1), (3, 'ana', 1), (7, 'bia', 0); INSERT INTO chamadas VALUES (11, 9, 'v2', 'fim', 40, 30, 1700, 6)",
         rows: [
           ["v1", 6, 0.333, 5000, 17.5, 2],
           ["v2", 5, 0.2, 1700, 11, 0],
@@ -952,7 +975,7 @@ GROUP BY versao;
     ],
     hints: [
       "Resuma os rótulos numa etapa e numere as demoras em outra. A última etapa só agrupa por versão.",
-      "Na etapa que numera, junte os rótulos já resumidos com `LEFT JOIN`. Continua uma linha por chamada.",
+      "Na etapa que numera, junte os rótulos já resumidos com `LEFT JOIN`. Continua uma linha por chamada, e `MIN(ms) FILTER (...)` tira o percentil sem perder as outras.",
       "`COUNT(DISTINCT tarefa_id) FILTER (WHERE motivo = 'fim')` conta cada tarefa resolvida uma vez.",
     ],
     explain:

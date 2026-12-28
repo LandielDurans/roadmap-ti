@@ -121,17 +121,28 @@ def _so_da_pessoa(te):
         te = te.__cause__
 
 
-def _falha(e):
+def _causa(e):
+    """Num grupo de tarefas com uma falha só, quem explica o erro é ela."""
+    while isinstance(e, BaseExceptionGroup) and len(e.exceptions) == 1:
+        e = e.exceptions[0]
+    return e
+
+
+def _falha(original):
+    e = _causa(original)
     tipo = type(e).__name__
     linha = coluna = None
     if isinstance(e, SyntaxError) and e.filename == ARQUIVO:
         linha, coluna = e.lineno, e.offset
         texto = "".join(traceback.format_exception_only(e))
     else:
-        for quadro, numero in traceback.walk_tb(e.__traceback__):
-            if quadro.f_code.co_filename == ARQUIVO:
-                linha = numero
-        te = traceback.TracebackException.from_exception(e, compact=True)
+        for erro in (e, original):
+            for quadro, numero in traceback.walk_tb(erro.__traceback__):
+                if quadro.f_code.co_filename == ARQUIVO:
+                    linha = numero
+            if linha is not None:
+                break
+        te = traceback.TracebackException.from_exception(original, compact=True)
         _so_da_pessoa(te)
         texto = "".join(te.format())
     return {
