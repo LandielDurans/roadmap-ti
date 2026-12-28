@@ -157,7 +157,7 @@ export const lesson: Lesson = {
       blocks: [
         {
           k: "texto",
-          text: "Um pedido usado há meses vira gaveta. Cada falha deixou uma frase, cada pessoa acrescentou a sua, e ninguém tirou nenhuma. Quando duas se contradizem, o modelo não levanta a mão. Fica com uma, em silêncio, e amanhã pode ficar com a outra. De fora, parece defeito da ferramenta.",
+          text: "Um pedido usado há meses vira gaveta. Cada falha deixou uma frase, cada pessoa acrescentou a sua, e ninguém tirou nenhuma. Quando duas se contradizem, o modelo pode não levantar a mão. Fica com uma, em silêncio, e amanhã talvez fique com a outra. De fora, parece defeito da ferramenta.",
         },
         {
           k: "texto",
