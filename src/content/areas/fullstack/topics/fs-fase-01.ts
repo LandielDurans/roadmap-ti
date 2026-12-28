@@ -138,7 +138,7 @@ export const FS_FASE_01: Topic[] = [
       },
       {
         id: "fs-tipos-nos-dois-lados--tipo-dividido",
-        text: "Com tela e servidor no mesmo repositório, o contrato mora num arquivo só, como `contrato/reserva.ts`, e os dois lados fazem `import type`. Mudar um campo ali acende os erros das duas pontas juntas. O arquivo dividido não pode puxar o banco nem nada que só exista no servidor. O navegador não lê `.ts`: ao servir `tela.ts`, o seu servidor passa o arquivo por `stripTypeScriptTypes`, de `node:module`, e responde como `text/javascript`",
+        text: "Com tela e servidor no mesmo repositório, o contrato mora num arquivo só, como `contrato/reserva.ts`, e os dois lados fazem `import type`. Mudar um campo ali acende os erros das duas pontas juntas. O arquivo dividido não pode puxar o banco nem nada que só exista no servidor. O navegador não lê `.ts`: ao servir `tela.ts`, o seu servidor passa o arquivo por `stripTypeScriptTypes`, de `node:module` (ainda experimental, e o Node avisa isso), e responde como `text/javascript`",
       },
       {
         id: "fs-tipos-nos-dois-lados--tres-tipos",
