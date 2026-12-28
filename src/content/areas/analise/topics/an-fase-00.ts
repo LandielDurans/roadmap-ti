@@ -315,7 +315,10 @@ export const AN_FASE_00: Topic[] = [
         text: "Os nomes mudam com o programa e o idioma: `SOMA`, `SE`, `MÉDIA`, `ARRED` e `MÁXIMO` são o que se escreve em português; em inglês, `SUM`, `IF`, `AVERAGE`, `ROUND` e `MAX`. No Google Planilhas, a lista oficial em português traz parte das funções só em inglês, e há uma opção para escolher o idioma dos nomes. Comece a digitar e aceite a sugestão do programa: ela mostra o nome que ele entende e a ordem dos argumentos",
       },
     ],
-    tools: ["Google Planilhas, no navegador, ou LibreOffice Calc, instalado", "Calculadora, para conferir três linhas à mão"],
+    tools: [
+      "Google Planilhas, no navegador, ou LibreOffice Calc, instalado",
+      "Calculadora, para conferir três linhas à mão",
+    ],
     resources: [
       {
         kind: "documentacao",
@@ -406,7 +409,10 @@ export const AN_FASE_00: Topic[] = [
         text: "Conferir pela soma das partes. Conte por casa, some as cinco contagens e compare com `=CONT.VALORES` da coluna inteira. Se faltar, há nome escrito de outro jeito (“ilha ” com espaço, “Ilha 2”) ou casa esquecida. Se sobrar, um critério pega mais de uma casa, o que pode acontecer com curinga como `*`. Guarde a conferência numa célula que mostre a diferença: zero quer dizer que fechou",
       },
     ],
-    tools: ["Google Planilhas ou LibreOffice Calc", "O filtro da própria planilha, como segunda conferência"],
+    tools: [
+      "Google Planilhas ou LibreOffice Calc",
+      "O filtro da própria planilha, como segunda conferência",
+    ],
     resources: [
       {
         kind: "documentacao",

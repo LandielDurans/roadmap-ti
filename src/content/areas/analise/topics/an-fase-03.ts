@@ -495,7 +495,7 @@ export const AN_FASE_03: Topic[] = [
       },
       {
         id: "an-valor-estranho--quartis",
-        text: "Uma regra muito usada: calcule o primeiro e o terceiro quartil (o valor abaixo do qual estão um quarto e três quartos dos dados), a distância entre eles, e marque o que passar de 1,5 vez essa distância abaixo do primeiro ou acima do terceiro. Com os dias 1, 2, 3, 3, 4, 4, 5, 6, 7, 7, 8, 9 e 95, os quartis são 3 e 7 pelo `QUARTIL` da planilha, e o limite de cima fica em 13",
+        text: "Uma regra que acompanha o gráfico de caixa: calcule o primeiro e o terceiro quartil (o valor abaixo do qual estão um quarto e três quartos dos dados), a distância entre eles, e marque o que passar de 1,5 vez essa distância abaixo do primeiro ou acima do terceiro. Com os dias 1, 2, 3, 3, 4, 4, 5, 6, 7, 7, 8, 9 e 95, os quartis são 3 e 7 pelo `QUARTIL` da planilha, e o limite de cima fica em 13",
       },
       {
         id: "an-valor-estranho--o-que-a-regra-nao-sabe",

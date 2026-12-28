@@ -100,19 +100,19 @@ export const AN_FASE_01: Topic[] = [
     subtopics: [
       {
         id: "an-buscar-em-outra-aba--chave",
-        text: "A busca precisa de uma chave: a mesma informação, escrita igual, nas duas tabelas. Código é melhor que nome, porque “furadeira de impacto” e “Furadeira Impacto” são duas coisas para o programa, mesmo sendo uma para você. Antes de buscar, confira que a chave não se repete na tabela de consulta: conte com `CONT.SE` quantas vezes cada código aparece no catálogo. Outra aba se escreve `Catálogo!A2` no Excel e no Google, e `$Catálogo.A2` no LibreOffice",
+        text: "A busca precisa de uma chave: a mesma informação, escrita igual, nas duas tabelas. Código é melhor que nome, porque “furadeira de impacto” e “Furadeira Impacto” são duas coisas para o programa, mesmo sendo uma para você. Antes de buscar, confira que a chave não se repete na tabela de consulta: conte com `CONT.SE` quantas vezes cada código aparece no catálogo. Outra aba se escreve `Sócios!A2` no Excel e no Google, e `$Sócios.A2` no LibreOffice",
       },
       {
         id: "an-buscar-em-outra-aba--procx",
-        text: '`=PROCX(B2;Catálogo!$A$2:$A$50;Catálogo!$C$2:$C$50;"não cadastrado")` procura o conteúdo de B2 na primeira faixa e devolve o da mesma linha da segunda. O quarto argumento é o que sai quando não acha; sem ele, sai `#N/D`. A busca é exata por padrão. No Google Planilhas o nome é `XLOOKUP`. As duas faixas precisam ter o mesmo tamanho e ficar presas com `$` antes de arrastar',
+        text: '`=PROCX(B2;Sócios!$A$2:$A$200;Sócios!$B$2:$B$200;"não cadastrado")` procura o conteúdo de B2 na primeira faixa e devolve o da mesma linha da segunda. O quarto argumento é o que sai quando não acha; sem ele, sai `#N/D`. A busca é exata por padrão. No Google Planilhas o nome é `XLOOKUP`. As duas faixas precisam ter o mesmo tamanho e ficar presas com `$` antes de arrastar',
       },
       {
         id: "an-buscar-em-outra-aba--procv",
-        text: "`=PROCV(B2;Catálogo!$A$2:$C$50;3;FALSO)` procura na primeira coluna do bloco e devolve a coluna de número 3. Dois cuidados: o `FALSO` no fim pede correspondência exata, e sem ele a busca é aproximada, que com códigos fora de ordem devolve resposta errada sem erro; e o número da coluna é fixo, então inserir uma coluna no catálogo faz a fórmula passar a trazer outra coisa. Só olha para a direita da chave",
+        text: "`=PROCV(B2;Sócios!$A$2:$C$200;3;FALSO)` procura na primeira coluna do bloco e devolve a coluna de número 3. Dois cuidados: o `FALSO` no fim pede correspondência exata, e sem ele a busca é aproximada, que com códigos fora de ordem devolve resposta errada sem erro; e o número da coluna é fixo, então inserir uma coluna no cadastro faz a fórmula passar a trazer outra coisa. Só olha para a direita da chave",
       },
       {
         id: "an-buscar-em-outra-aba--indice-corresp",
-        text: "`=ÍNDICE(Catálogo!$C$2:$C$50;CORRESP(B2;Catálogo!$A$2:$A$50;0))` faz em dois passos: `CORRESP` diz em que posição está o código, e o zero pede exato; `ÍNDICE` busca essa posição na coluna desejada. Funciona em planilhas que não têm `PROCX`, olha para qualquer lado e não se quebra com coluna inserida. Para aprender, faça o `CORRESP` numa coluna auxiliar e veja os números antes de encaixar um no outro",
+        text: "`=ÍNDICE(Sócios!$C$2:$C$200;CORRESP(B2;Sócios!$A$2:$A$200;0))` faz em dois passos: `CORRESP` diz em que posição está o código, e o zero pede exato; `ÍNDICE` busca essa posição na coluna desejada. Funciona em planilhas que não têm `PROCX`, olha para qualquer lado e não se quebra com coluna inserida. Para aprender, faça o `CORRESP` numa coluna auxiliar e veja os números antes de encaixar um no outro",
       },
       {
         id: "an-buscar-em-outra-aba--faixa-de-valor",
@@ -120,7 +120,7 @@ export const AN_FASE_01: Topic[] = [
       },
       {
         id: "an-buscar-em-outra-aba--espaco-e-maiuscula",
-        text: "Quase iguais não são iguais. Espaço antes ou depois, dois espaços no meio, um código guardado como texto de um lado e como número do outro: a busca não acha. `ARRUMAR` tira espaços sobrando; `VALOR` e `TEXTO` convertem. Maiúscula e minúscula, em geral, não separam. Compare as duas células com `=B2=Catálogo!A5`: se der falso para coisas que parecem iguais, use `NÚM.CARACT` para achar o caractere escondido",
+        text: "Quase iguais não são iguais. Espaço antes ou depois, dois espaços no meio, um código guardado como texto de um lado e como número do outro: a busca não acha. `ARRUMAR` tira espaços sobrando; `VALOR` e `TEXTO` convertem. Maiúscula e minúscula, em geral, não separam. Compare as duas células com `=B2=Sócios!A5`: se der falso para coisas que parecem iguais, use `NÚM.CARACT` para achar o caractere escondido",
       },
       {
         id: "an-buscar-em-outra-aba--o-primeiro-de-varios",
@@ -308,7 +308,7 @@ export const AN_FASE_01: Topic[] = [
       },
       {
         id: "an-planilha-que-outro-abre--entrada-vazia",
-        text: 'O que acontece com a célula vazia? Uma conta pode tratá-la como zero e dar um resultado com cara de certo: zero dia de atraso, multa zero, média mais baixa. Faça a fórmula mostrar o vazio como vazio (`=SE(B2="";"";…)`) e uma célula de situação que diga “falta dado” quando a contagem de preenchidos for menor que a de linhas. Teste apagando uma entrada, pondo zero, pondo texto e um número absurdo',
+        text: 'O que acontece com a célula vazia? Uma conta pode tratá-la como zero e dar um resultado com cara de certo: zero dia de atraso, multa zero, média mais baixa. Faça a fórmula mostrar o vazio como vazio (`=SE(B2="";"";…)`) e uma célula à parte que avise, em palavras, quando houver menos preenchidos que linhas. Teste apagando uma entrada, pondo zero, pondo texto e um número absurdo',
       },
       {
         id: "an-planilha-que-outro-abre--instrucao",

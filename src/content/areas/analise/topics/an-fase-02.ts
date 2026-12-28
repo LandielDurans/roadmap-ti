@@ -21,7 +21,7 @@ export const AN_FASE_02: Topic[] = [
       },
       {
         id: "an-da-dinamica-ao-sql--filtrar-grupo",
-        text: "Filtrar o resumo. “Só as ferramentas que saíram duas vezes ou mais” não é filtro de linha, porque a contagem ainda não existe quando o `WHERE` age. Vai em `HAVING`, depois do `GROUP BY`: `GROUP BY ferramenta HAVING COUNT(*) >= 2`. Na planilha, é o filtro aplicado sobre os valores da dinâmica. Use `WHERE` para o que se decide olhando uma linha e `HAVING` para o que se decide olhando o grupo",
+        text: "Filtrar o resumo. “Só as casas com três empréstimos ou mais” não é filtro de linha, porque a contagem ainda não existe quando o `WHERE` age. Vai em `HAVING`, depois do `GROUP BY`: `GROUP BY casa HAVING COUNT(*) >= 3`. Na planilha, é o filtro aplicado sobre os valores da dinâmica. Use `WHERE` para o que se decide olhando uma linha e `HAVING` para o que se decide olhando o grupo",
       },
       {
         id: "an-da-dinamica-ao-sql--ordem-e-desempate",
@@ -117,7 +117,7 @@ export const AN_FASE_02: Topic[] = [
       },
       {
         id: "an-fracao-em-sql--taxa-como-media",
-        text: "Uma taxa é a média de zeros e uns. `AVG(CASE WHEN voltou IS NULL OR voltou > prazo THEN 1.0 ELSE 0 END)` marca cada empréstimo com 1 se atrasou e 0 se não, e tira a média; multiplicado por 100 vira porcentagem. Equivale a somar os uns e dividir pela contagem. A forma com `CASE` escreve o critério por extenso, e é fácil trocar a regra num lugar só. Com a condição dentro da conta, o total de embaixo continua todo lá",
+        text: "Uma taxa é a média de zeros e uns. Para a parte dos pedidos que foi recusada, `AVG(CASE WHEN situacao = 'recusado' THEN 1.0 ELSE 0 END)` marca cada pedido com 1 se foi recusado e 0 se não, e tira a média; multiplicado por 100 vira porcentagem. Equivale a somar os uns e dividir pela contagem. A forma com `CASE` escreve o critério por extenso, e é fácil trocar a regra num lugar só. Com a condição dentro da conta, o total de embaixo continua todo lá",
       },
       {
         id: "an-fracao-em-sql--condicao-dentro-ou-fora",

@@ -591,7 +591,7 @@ export const AN_FASE_04: Topic[] = [
       },
       {
         id: "an-dinheiro-de-anos-diferentes--qual-indice",
-        text: "Há vários índices, cada um mede um conjunto de preços diferente, como o do consumidor ou o do atacado e da construção. O IPCA, calculado pelo IBGE, é o que o governo usa como referência de inflação ao consumidor; o Banco Central distribui a série e tem uma calculadora para correção de valores. Escolha o que se parece com o que você está comparando, e diga qual foi. Mudar de índice pode mudar a conclusão em casos apertados",
+        text: "Há vários índices, cada um mede um conjunto de preços diferente, como o do consumidor ou o do atacado e da construção. O IPCA, calculado pelo IBGE, é o índice de preços ao consumidor usado na meta de inflação do país; o Banco Central distribui a série e tem uma calculadora para correção de valores. Escolha o que se parece com o que você está comparando, e diga qual foi. Mudar de índice pode mudar a conclusão em casos apertados",
       },
       {
         id: "an-dinheiro-de-anos-diferentes--quando-o-nominal-serve",
