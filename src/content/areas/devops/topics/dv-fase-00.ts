@@ -232,7 +232,7 @@ export const DV_FASE_00: Topic[] = [
       {
         question: "Você rodou `cp -r app pacote` e nada apareceu na tela. Funcionou?",
         answer:
-          "Provavelmente sim: comando de terminal costuma ficar calado quando dá certo. Mas não adivinhe. `echo $?` logo em seguida precisa mostrar 0, e `ls -A pacote` precisa mostrar os arquivos. Um detalhe pega muita gente: se a pasta `pacote` já existia, o `cp` pôs `app` dentro dela; se não existia, criou `pacote` com o conteúdo de `app`.",
+          "Provavelmente sim: comando de terminal costuma ficar calado quando dá certo. Mas não adivinhe. `echo $?` logo em seguida precisa mostrar 0, e `ls -A pacote` precisa mostrar os arquivos. Um detalhe engana: se a pasta `pacote` já existia, o `cp` pôs `app` dentro dela; se não existia, criou `pacote` com o conteúdo de `app`.",
       },
       {
         question: "O que há de perigoso em `cd /srv/velho` numa linha e `rm -r *` na outra?",

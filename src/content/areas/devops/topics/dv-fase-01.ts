@@ -385,7 +385,7 @@ export const DV_FASE_01: Topic[] = [
       },
       {
         id: "dv-conversar-com-api--o-que-repetir",
-        text: "Repita o que pode passar sozinho: prazo vencido, conexão caída, 429 (pedidos demais) e a maioria dos códigos de 500 a 599. Não repita 400, 401, 403 nem 404: o pedido está errado e continuará errado. Cuidado ao repetir o que cria ou cobra. Se a conexão caiu depois de o servidor aceitar, a segunda tentativa faz de novo; ler não tem esse risco",
+        text: "Repita o que pode passar sozinho: prazo vencido, conexão caída, 429 (pedidos demais) e códigos como 500, 502, 503 e 504. Não repita 400, 401, 403 nem 404: o pedido está errado e continuará errado. Cuidado ao repetir o que cria ou cobra. Se a conexão caiu depois de o servidor aceitar, a segunda tentativa faz de novo; ler não tem esse risco",
       },
       {
         id: "dv-conversar-com-api--retry-after",
