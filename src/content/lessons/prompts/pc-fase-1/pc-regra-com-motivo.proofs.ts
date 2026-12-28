@@ -79,6 +79,10 @@ export const proofs: LessonProofs = {
         ],
       },
       {
+        why: "libera o telefone",
+        swap: [["Não passe telefone nem outro contato", "Passe o telefone ou outro contato"]],
+      },
+      {
         why: "ninguém confere",
         swap: [
           ["\n\nAntes de enviar, alguém da equipe lê toda resposta que fale de outra pessoa.", ""],
