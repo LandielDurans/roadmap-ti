@@ -335,6 +335,13 @@ describe("arquivo aberto", () => {
       "um\ntail: 'r.log' has become inaccessible: No such file or directory\ntail: 'r.log' has appeared;  following new file\nnovo",
     );
   });
+  it("lsof -ti :porta devolve só o dono da porta, com o endereço separado", () => {
+    const m = boot({ ports: [{ proto: "tcp", port: 4444, process: "nc", pid: 2100 }] });
+    m.exec("sleep 90 &");
+    expect(out(m, "sudo lsof -ti :4444")).toBe("2100");
+    expect(out(m, "sudo lsof -ti:4444")).toBe("2100");
+    expect(out(m, "sudo lsof -t -i :4444")).toBe("2100");
+  });
   it("lsof escolhe o descritor, e `$!` no meio da palavra não é histórico", () => {
     const m = boot();
     m.exec("sleep 90 &");
