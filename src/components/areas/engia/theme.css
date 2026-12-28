@@ -1,1 +1,232 @@
-/* Vaga reservada. */
+/* Engenharia de IA: bastidores de teatro. O magenta é a luz do refletor e o âmbar é a lâmpada de
+   serviço. Magenta com texto branco não se lê, então o que é cheio usa `--on-primary`. */
+
+/* Texto sobre o magenta cheio. */
+[data-area="engia"] {
+  --on-primary: #14061a;
+}
+.map[data-scene="engia"] {
+  --map-halo: 0 0 5px #170c22, 0 0 9px #170c22, 0 1px 12px #170c22;
+}
+.map[data-scene="engia"] .map-layer {
+  --layer: #ffd99a;
+}
+.ae-glint {
+  position: absolute;
+  width: 30px;
+  height: 30px;
+  margin: -11px -15px;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    #fffaf0 0 16%,
+    rgba(255, 200, 107, 0.75) 30%,
+    rgba(255, 200, 107, 0) 68%
+  );
+}
+
+/* Maquete da aula: cada tom clareia até a cor cheia com `--k`. `--d` é o peso do tom, para as peças
+   continuarem separadas quando a tela pinta tudo de uma cor só. */
+[data-scene="engia"] .piece [data-tone] {
+  fill: color-mix(in oklab, var(--c) calc(var(--k) * var(--d, 1)), var(--under));
+}
+[data-scene="engia"] [data-tone="tabua"] {
+  --c: #c4824c;
+  --d: 0.62;
+}
+[data-scene="engia"] [data-tone="tabua2"] {
+  --c: #a86a3c;
+  --d: 0.54;
+}
+[data-scene="engia"] [data-tone="borda"] {
+  --c: #7d4a2c;
+  --d: 0.42;
+}
+[data-scene="engia"] [data-tone="fundo"] {
+  --c: #6a2a86;
+  --d: 0.5;
+}
+[data-scene="engia"] [data-tone="tinta"] {
+  --c: #a53bb5;
+  --d: 0.62;
+}
+[data-scene="engia"] [data-tone="tinta2"] {
+  --c: #d77adf;
+  --d: 0.62;
+}
+[data-scene="engia"] [data-tone="luz"] {
+  --c: #ffd98f;
+}
+[data-scene="engia"] [data-tone="tampo"] {
+  --c: #f0c896;
+  --d: 0.9;
+}
+[data-scene="engia"] [data-tone="frente"] {
+  --c: #b87646;
+  --d: 0.7;
+}
+[data-scene="engia"] [data-tone="escuro"] {
+  --c: #8d7ba8;
+  --d: 0.6;
+}
+[data-scene="engia"] [data-tone="metal"] {
+  --c: #b3a6cd;
+  --d: 0.8;
+}
+[data-scene="engia"] [data-tone="claro"] {
+  --c: #fbeeda;
+}
+[data-scene="engia"] [data-tone="destaque"] {
+  --c: #f04dff;
+  --d: 0.86;
+}
+[data-scene="engia"] [data-tone="pano"] {
+  --c: #b01abd;
+  --d: 0.8;
+}
+[data-scene="engia"] [data-tone="pano2"] {
+  --c: #7d0f88;
+  --d: 0.6;
+}
+[data-scene="engia"] .piece [data-tone="facho"],
+[data-scene="engia"] .piece [data-tone="poca"] {
+  --c: #ffd98f;
+  fill: color-mix(in srgb, var(--c) calc(var(--k) * 0.26), transparent);
+}
+[data-scene="engia"] .piece [data-tone="poca"] {
+  fill: color-mix(in srgb, var(--c) calc(var(--k) * 0.6), transparent);
+}
+/* A última etapa abre a cortina: antes dela, as folhas ainda estão no meio do caminho. */
+[data-scene="engia"] .ae-drape {
+  transform: translateX(46px);
+}
+[data-scene="engia"] .piece[data-lit] .ae-drape {
+  transform: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .ae-now,
+  .ae-hero-beam {
+    animation: c-breathe 3.2s ease-in-out infinite;
+  }
+  .companion .ae-wing-a {
+    transform-origin: 31px 38px;
+    animation: ae-fold 3.6s ease-in-out infinite;
+  }
+  .companion[data-mood="andando"] .ae-wing-a {
+    animation: ae-flap 0.32s ease-in-out infinite;
+  }
+  .companion[data-mood="comemora"] .ae-wing-a {
+    animation: ae-flap 1.4s ease-in-out infinite;
+  }
+  .ae-antennae {
+    transform-origin: 32px 14px;
+    animation: ae-sniff 2.7s ease-in-out infinite;
+  }
+  [data-scene="engia"] .ae-drape {
+    transition: transform 1100ms var(--ease-out-soft);
+  }
+  @keyframes ae-fold {
+    50% {
+      transform: rotate(-2.5deg);
+    }
+  }
+  @keyframes ae-flap {
+    50% {
+      transform: rotate(-13deg);
+    }
+  }
+  @keyframes ae-sniff {
+    0%,
+    62%,
+    100% {
+      transform: rotate(0);
+    }
+    72% {
+      transform: rotate(-4deg);
+    }
+    84% {
+      transform: rotate(4deg);
+    }
+  }
+}
+
+@layer components {
+  :root[data-area="engia"] :is(.btn-primary, .skip-link, .segmented > button[aria-checked="true"]),
+  :root[data-area="engia"] .check-row:has(input:checked) .check-box {
+    background: var(--color-primary);
+    color: var(--on-primary);
+  }
+  :root[data-area="engia"] .check-row:has(input:checked) .check-box {
+    border-color: var(--color-primary);
+  }
+  :root[data-area="engia"] .btn-primary:hover {
+    background: var(--color-primary-text);
+  }
+  /* Ingresso: o canhoto picotado dos dois lados. Com foco, some o recorte para o contorno aparecer. */
+  :root[data-area="engia"] .btn-cta {
+    clip-path: none;
+    border-radius: 6px;
+    padding-inline: 26px;
+  }
+  :root[data-area="engia"] .btn-cta:not(:focus-visible) {
+    mask:
+      radial-gradient(circle 7px at 0 50%, transparent 6.5px, #000 7px) 0 0 / 51% 100% no-repeat,
+      radial-gradient(circle 7px at 100% 50%, transparent 6.5px, #000 7px) 100% 0 / 51% 100%
+      no-repeat;
+  }
+
+  /* Aba atual: um foco que entra pela esquerda, com a lâmpada na ponta. */
+  :root[data-area="engia"] .side-tab[aria-current="page"] {
+    background: linear-gradient(90deg, rgba(227, 13, 242, 0.4), rgba(227, 13, 242, 0.06) 88%);
+    box-shadow: inset 4px 0 0 #ffc86b;
+    color: var(--color-text);
+  }
+  :root[data-area="engia"] .side-tab[aria-current="page"] .side-icon {
+    color: #ffc86b;
+  }
+  :root[data-area="engia"] .bottom-nav [aria-current="page"] {
+    border-radius: 4px 4px 0 0;
+    background: linear-gradient(0deg, rgba(227, 13, 242, 0.32), transparent);
+    box-shadow: inset 0 -3px 0 #ffc86b;
+    color: var(--color-text);
+  }
+
+  /* Bambolina: a franja de pano no alto do palco. */
+  :root[data-area="engia"] .hero::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    right: 0;
+    left: 0;
+    height: 17px;
+    background:
+      radial-gradient(ellipse 15px 17px at 50% 0, #8b1798 92%, transparent) 50% 0 / 30px 17px
+      repeat-x;
+    pointer-events: none;
+  }
+  :root[data-area="engia"] .hero {
+    border-top: 3px solid #ffc86b;
+  }
+  /* Cabeçalho das telas: o refletor em cima do ícone. */
+  :root[data-area="engia"] .view-icon {
+    position: relative;
+    border: 0;
+    border-radius: 6px 6px 50% 50%;
+    background: linear-gradient(180deg, #ffe2a3 0 4px, rgba(227, 13, 242, 0.62) 4px, #5c0f66 100%);
+    color: #fff;
+  }
+  :root[data-area="engia"] .view-eyebrow::before {
+    content: "";
+    display: inline-block;
+    width: 9px;
+    height: 9px;
+    margin-right: 10px;
+    border-radius: 50%;
+    background: #ffc86b;
+    box-shadow: 0 0 10px 2px rgba(255, 200, 107, 0.5);
+  }
+  :root[data-area="engia"] .card {
+    border-top-color: rgba(255, 200, 107, 0.34);
+  }
+}
