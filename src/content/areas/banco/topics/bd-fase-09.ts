@@ -233,7 +233,7 @@ export const BD_FASE_09: Topic[] = [
       },
       {
         id: "bd-troca-de-lider--armadilha-do-rewind",
-        text: "O `pg_rewind` copia os arquivos de configuração do novo líder por cima: porta, nome e ponto de replicação vêm trocados. Guarde o `postgresql.conf` antigo, confira `primary_slot_name`, crie o ponto no novo líder e só então ligue. No ensaio daqui, sem isso ele tentou subir na porta do outro",
+        text: "O `pg_rewind` copia os arquivos de configuração do novo líder por cima: porta, nome e ponto de replicação vêm trocados. Rode com `-R`: sem o `standby.signal` que essa opção cria, o antigo sobe como segundo líder e aceita gravação. Guarde o `postgresql.conf` antigo, confira `primary_slot_name`, crie o ponto no novo líder e só então ligue. No ensaio daqui, sem isso ele tentou subir na porta do outro",
       },
       {
         id: "bd-troca-de-lider--para-onde-apontar",
@@ -294,7 +294,7 @@ export const BD_FASE_09: Topic[] = [
         "Este é o meu roteiro de troca de líder de um PostgreSQL com [desenho: quantos servidores, síncrono ou não, quem decide, como o programa acha o líder]:\n\n[cole o roteiro]\n\nAtaque-o. Para cada passo, descreva o que acontece se ele falhar pela metade, se o líder antigo voltar naquele instante e se a rede separar quem decide do líder. Diga onde dois servidores podem aceitar escrita ao mesmo tempo e onde se perde transação confirmada. Não acrescente ferramenta nova sem dizer qual furo ela fecha.",
     },
     challenge:
-      "O líder do `mel-pg` é o processo principal: parado, leva o contêiner e a réplica junto. Por isso suba outro, só para isto: `docker run -d --name mel-dupla --entrypoint sleep -u postgres postgres:19 infinity`. Dentro dele, crie o líder com `initdb -D /tmp/lider -A trust` e `pg_ctl -D /tmp/lider -l /tmp/lider.log start`, e a réplica como antes, na porta 5433. Escreva um programa de poucas linhas que grava números em sequência e anota os confirmados. Faça a troca marcada e conte. Refaça o ambiente, desligue a réplica, continue gravando, derrube o líder com `pg_ctl -m immediate stop`, religue a réplica, promova e conte de novo. Ligue o antigo, mostre que ele aceita escrita, pare-o, salve o que só ele tem e use `pg_rewind`. Entregue o roteiro, as duas contagens e o tempo parado. Só no laboratório: `immediate` e rebobinar destroem dado.",
+      "O líder do `mel-pg` é o processo principal: parado, leva o contêiner e a réplica junto. Por isso suba outro, só para isto: `docker run -d --name mel-dupla --entrypoint sleep -u postgres postgres:19 infinity`. Dentro dele, crie o líder com `initdb -D /tmp/lider -A trust` e `pg_ctl -D /tmp/lider -l /tmp/lider.log start`, e a réplica como antes, na porta 5433. Escreva um programa de poucas linhas que grava números em sequência e anota os confirmados. Faça a troca marcada e conte. Refaça o ambiente, desligue a réplica, continue gravando, derrube o líder com `pg_ctl -m immediate stop`, religue a réplica, promova e conte de novo. Ligue o antigo, mostre que ele aceita escrita, pare-o, salve o que só ele tem, use `pg_rewind -R` e confira que `pg_is_in_recovery()` responde verdadeiro nele. Entregue o roteiro, as duas contagens e o tempo parado. Só no laboratório: `immediate` e rebobinar destroem dado.",
     mastery: [
       "Executa a troca marcada sem perder uma gravação e prova pela contagem.",
       "Explica por que dois servidores não decidem sozinhos quem lidera.",

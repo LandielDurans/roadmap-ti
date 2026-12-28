@@ -477,7 +477,7 @@ export const PROJECTS: Project[] = [
       "Um computador com Docker e alguns gigabytes livres. A origem é um esquema seu, com data zero, `ENUM` com opção vazia e maiúsculas trocadas de propósito.",
     architecture: [
       "O inventário lista tabelas, gatilhos, funções da origem usadas no SQL, quem conecta e o dado pessoal por coluna.",
-      "A primeira carga roda com o programa gravando; o que entrou depois vai em lotes pela chave, e a parada fica só para o último lote, cronometrada.",
+      "A primeira carga roda com o programa gravando; o que entrou depois vai em lotes pela chave, e a parada fica só para o último lote, cronometrada. Lote pela chave não leva linha antiga alterada ou apagada: o programa do ensaio só acrescenta.",
       "No destino, dono sem `LOGIN`, papel do programa com o mínimo e privilégios padrão para o que vier.",
       "A origem fica só para leitura depois da virada, pelo prazo combinado.",
     ],

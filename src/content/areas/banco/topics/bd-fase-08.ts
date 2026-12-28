@@ -330,7 +330,7 @@ export const BD_FASE_08: Topic[] = [
       },
       {
         id: "bd-voltar-a-um-instante--trazer-so-a-tabela",
-        text: "Muitas vezes não se troca o banco: exporta-se a tabela do restaurado (`pg_dump -t lote`) e insere-se no original. Aqui voltaram 100 001 linhas. Antes, veja o que foi gravado depois do estrago, o que referencia a tabela e os gatilhos que dispariam de novo",
+        text: "Muitas vezes não se troca o banco: exporta-se a tabela do restaurado (`pg_dump -t lote`) e insere-se no original. Aqui voltaram 100 001 linhas. Antes, veja o que foi gravado depois do estrago, o que referencia a tabela e os gatilhos que disparariam de novo",
       },
       {
         id: "bd-voltar-a-um-instante--linha-nova-e-o-depois",

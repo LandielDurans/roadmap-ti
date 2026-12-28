@@ -188,7 +188,7 @@ export const COURSES: Course[] = [
     url: "https://learn.microsoft.com/en-us/credentials/certifications/azure-database-administrator-associate/",
     lang: "pt-BR",
     cost: "pago",
-    level: "avancado",
+    level: "intermediario",
     focus:
       "Prova sobre administrar SQL Server e Azure SQL: segurança, desempenho, automação, alta disponibilidade e recuperação.",
     bestFor: "Quem trabalha com os produtos da Microsoft e tem vaga que pede o selo.",

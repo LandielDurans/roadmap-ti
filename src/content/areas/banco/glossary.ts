@@ -169,7 +169,7 @@ export const GLOSSARY: GlossaryTerm[] = [
     term: "Chave estrangeira",
     expansion: "foreign key",
     definition:
-      "Coluna que só aceita valores existentes em outra tabela. O PostgreSQL não cria índice nela sozinho.",
+      "Coluna que só aceita valores existentes na tabela apontada, ou vazio se ela permitir. O PostgreSQL não cria índice nela sozinho.",
     topicIds: ["bd-regra-no-esquema", "bd-indice-demais"],
     seeAlso: ["bd-g-chave-primaria", "bd-g-restricao"],
   },
@@ -677,7 +677,7 @@ export const GLOSSARY: GlossaryTerm[] = [
     id: "bd-g-pg-hba",
     term: "pg_hba.conf",
     definition:
-      "Arquivo de regras de entrada, lido de cima para baixo: vale a primeira linha que combina com banco, papel e endereço.",
+      "Arquivo de regras de entrada, lido de cima para baixo: vale a primeira linha que combina com tipo de conexão, banco, papel e endereço.",
     topicIds: ["bd-conexao-e-cifra"],
     seeAlso: [],
   },

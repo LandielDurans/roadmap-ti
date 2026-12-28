@@ -378,7 +378,7 @@ export const QUESTIONS: InterviewQuestion[] = [
     category: "bd-administrar",
     level: "junior",
     question:
-      "O programa recebe `sorry, too many clients already`. Aumentar `max_connections` para 1000 resolve?",
+      "O programa recebe `remaining connection slots are reserved`. Aumentar `max_connections` para 1000 resolve?",
     answer: [
       "Em geral adia e piora: processadores e disco continuam os mesmos, e cada conexão gasta memória. Primeiro vejo em `pg_stat_activity` quem ocupa, por papel, programa e estado. Sessões paradas e fila atrás de uma trava pedem tratamentos diferentes.",
       "Somo os conjuntos de todos os serviços, ajusto o tamanho e, se há muitos clientes, ponho um agrupador como o PgBouncer 1.26.2 ou mais nova em modo transação, avisando o que deixa de funcionar, como `SET` de sessão.",
@@ -425,7 +425,7 @@ export const QUESTIONS: InterviewQuestion[] = [
       "Às 14h alguém rodou um `DELETE` sem filtro e confirmou. O sistema continuou gravando. Como você traz os dados de volta?",
     answer: [
       "Preciso de uma cópia física anterior às 14h e do registro até o alvo. Fecho o pedaço aberto com `pg_switch_wal()` no original, restauro em outra pasta com o arquivamento desligado, acho a transação com `pg_waldump` e paro antes dela com `recovery_target_xid` e `recovery_target_inclusive = off`, em pausa para conferir.",
-      "Não troco os bancos: exporto a tabela do restaurado e insiro no original, olhando antes o que foi gravado depois e que gatilhos dispariam. Confiro contagem e soma e anoto o tempo de cada etapa.",
+      "Não troco os bancos: exporto a tabela do restaurado e insiro no original, olhando antes o que foi gravado depois e que gatilhos disparariam. Confiro contagem e soma e anoto o tempo de cada etapa.",
     ],
     followUps: [
       "O que acontece com o padrão de `recovery_target_inclusive`?",

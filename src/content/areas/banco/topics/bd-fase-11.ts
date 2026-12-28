@@ -140,7 +140,7 @@ export const BD_FASE_11: Topic[] = [
       },
       {
         id: "bd-linha-por-linha--limite-da-variavel",
-        text: "Quem consegue mandar SQL pelo papel do programa escolhe o valor da variável: ela protege do filtro esquecido, e não de injeção nem de programa tomado. Barreira contra isso é um login por inquilino, com conexão própria: se o programa entra com um papel comum e usa `SET ROLE`, o invasor usa outro `SET ROLE`. Função que confere uma assinatura e põe a variável não barra, porque ele define a variável sem chamá-la. Diga qual ameaça a sua política segura",
+        text: "Quem consegue mandar SQL pelo papel do programa escolhe o valor da variável: ela protege do filtro esquecido, e não de injeção nem de programa tomado. Barreira contra isso é um login por inquilino, com conexão própria e fora do papel `programa` (a política dele vale para os membros): se o programa entra com um papel comum e usa `SET ROLE`, o invasor usa outro `SET ROLE`. Função que confere uma assinatura e põe a variável não barra, porque ele define a variável sem chamá-la. Diga qual ameaça a sua política segura",
       },
       {
         id: "bd-linha-por-linha--plano-e-prova",
@@ -219,7 +219,7 @@ export const BD_FASE_11: Topic[] = [
       },
       {
         id: "bd-conexao-e-cifra--conferir-o-servidor",
-        text: "Cifrar o caminho não basta: `sslmode=require` cifra com qualquer um que responda, inclusive um intermediário. `verify-full` confere quem assinou o certificado (o cliente recebe a autoridade em `sslrootcert`) e se o nome bate com o endereço usado. Do lado do servidor, `ssl = on` não obriga ninguém: a linha `host` aceita conexão aberta, e só `hostssl` a recusa. No laboratório, a mesma conexão passou com `require` e foi recusada por `verify-full` com nome errado",
+        text: "Cifrar o caminho não basta: `sslmode=require` cifra com qualquer um que responda, inclusive um intermediário. `verify-full` confere quem assinou o certificado (o cliente recebe a autoridade em `sslrootcert`) e se o nome bate com o endereço usado. Do lado do servidor, `ssl = on` não obriga ninguém: a linha `host` aceita conexão aberta. Troque todas as `host` por `hostssl`: uma que sobre embaixo ainda deixa entrar sem cifra. No laboratório, a mesma conexão passou com `require` e foi recusada por `verify-full` com nome errado",
       },
       {
         id: "bd-conexao-e-cifra--tres-ladroes",

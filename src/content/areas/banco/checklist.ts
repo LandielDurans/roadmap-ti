@@ -6,7 +6,7 @@ export const CHECKLIST: ChecklistItem[] = [
     id: "bd-cv-cargo-da-vaga",
     group: "curriculo",
     text: "O cargo pretendido no topo, escrito como a vaga escreve: administração de banco, desenvolvimento SQL, modelagem ou confiabilidade.",
-    why: "O mesmo nome cobre trabalhos diferentes, e a leitura começa procurando o da própria empresa.",
+    why: "O mesmo nome cobre trabalhos diferentes, e quem lê procura o da própria vaga.",
   },
   {
     id: "bd-cv-banco-e-versao",
@@ -108,7 +108,7 @@ export const CHECKLIST: ChecklistItem[] = [
     id: "bd-cd-plano-alheio",
     group: "candidatura",
     text: "Treinar a leitura de um plano que você não gerou, dizendo o que conferiria antes de mudar algo.",
-    why: "É o jeito mais rápido de mostrar método diante de um problema desconhecido.",
+    why: "Mostra método diante de um problema desconhecido.",
   },
   {
     id: "bd-cd-incidente",
