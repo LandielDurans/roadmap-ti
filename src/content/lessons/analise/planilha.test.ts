@@ -225,13 +225,13 @@ it("valor e ver refazem a conta com outros dados", async () => {
     `${formulas("C2 até C3: =B2*Regras!$B$1\nC4: 19,5\nD2: ok\nD3: =1/0")}
 print(valor("C3"), valor("C3", {"Regras!B1": 2}), valor("C4", {"B2": 0}), valor("Regras!B1"), valor("E9"))
 print(ver("C2 C4 D2 D3 E9", {"B2": 1}))
-print(valor("B2"))`,
+print(valor("B2"), fracoes("C2 C3", (0.045, 0.15)), fracoes("C2 C3", (0.045, 0.16)))`,
     MULTAS,
   );
   expect(lidas.split("\n").slice(-3)).toEqual([
     "15 20 19.5 1.5 None",
     "C2 = 1,5; C4 = 19,5; D2 = “ok”; D3 = #DIV/0!; E9 vazia",
-    "3",
+    "3 C2 = 0,045; C3 = 0,15 C2 = 4,5; C3 = 15",
   ]);
 });
 

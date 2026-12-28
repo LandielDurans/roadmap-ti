@@ -4,7 +4,8 @@
 //   setup: comDados(`ABAS = {"Planilha": tabela(["casa", "dias"], ["Barra", 3])}`)
 //   starter: formulas("C2 até C6: =B2*$F$1\nC7: ")
 //
-// planilha(texto)   fórmulas sobre ABAS {aba: {célula: valor}}; no teste, valor(célula, muda) e ver(células, muda)
+// planilha(texto)   fórmulas sobre ABAS {aba: {célula: valor}}; no teste, valor(célula, muda), ver(células, muda)
+//                   e fracoes(células, certas, muda), que aceita 0,1 ou 10 para dez por cento
 // dinamica(texto)   tabela dinâmica por campos sobre DADOS (lista de dicionários); no teste, resumo(mais, so)
 // importar(texto)   escolhas de leitura sobre ARQUIVO (bytes); no teste, lido(outro_arquivo)
 // _campos(texto, nomes) e _atual servem a uma ficha própria da aula.
@@ -736,6 +737,14 @@ def ver(ends, muda=None):
         v = valor(e, muda)
         out.append(f"{e} vazia" if v is None else f"{e} = “{v}”" if isinstance(v, str) and not _erro(v) else f"{e} = {mostrar(v)}")
     return "; ".join(out)
+
+
+def fracoes(ends, certas, muda=None):
+    """Como ver, para parte de um todo: 0,1 e 10 (de 10%) valem o mesmo, se todas vierem assim."""
+    v = [valor(e, muda) for e in ends.split()]
+    if all(_numero(x) and abs(x - 100 * c) < 1e-3 for x, c in zip(v, certas)):
+        return "; ".join(f"{e} = {mostrar(float(c))}" for e, c in zip(ends.split(), certas))
+    return ver(ends, muda)
 
 
 def tabela(cab, *linhas):
