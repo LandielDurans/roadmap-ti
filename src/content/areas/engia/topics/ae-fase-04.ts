@@ -295,7 +295,7 @@ Se a tabela não basta para afirmar algo, diga qual medição falta em vez de su
       },
     ],
     tools: [
-      "PostgreSQL só na sua máquina, com uma tabela `trabalhos`: `docker run --rm -p 127.0.0.1:5432:5432 -e POSTGRES_PASSWORD=so-para-estudo postgres`. Contêiner se explica mais adiante neste ato; aqui basta instalar o Docker e copiar",
+      "PostgreSQL só na sua máquina, com uma tabela `trabalhos`: `docker run --rm -p 127.0.0.1:5432:5432 -e POSTGRES_HOST_AUTH_METHOD=trust postgres`. Assim ele abre sem senha: serve porque só a sua máquina alcança a porta, e nunca em servidor. Contêiner se explica mais adiante neste ato; aqui basta instalar o Docker e copiar",
       "Dois ou três terminais rodando o mesmo trabalhador",
       "`kill -9` no meio da tarefa, para provocar o órfão",
       "Celery, quando a fila própria deixar de bastar",
