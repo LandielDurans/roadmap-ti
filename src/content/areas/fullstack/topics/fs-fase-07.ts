@@ -210,11 +210,11 @@ export const FS_FASE_07: Topic[] = [
       },
       {
         id: "fs-trabalho-fora-do-clique--mesma-transacao",
-        text: "Na mesma transação: `INSERT INTO tarefa` ao lado do `UPDATE` do cancelamento; se um for desfeito, o outro também é, e nunca haverá aviso de algo que não aconteceu; a tarefa guarda o id do registro, não uma cópia, porque ele pode ter mudado quando ela rodar",
+        text: "Na mesma transação: a `aviso_a_enviar` da fase 2 cresce e vira `tarefa`, com tipo e dado, e o `INSERT INTO tarefa` fica ao lado do `UPDATE` do cancelamento; se um for desfeito, o outro também é, e nunca haverá aviso de algo que não aconteceu; a tarefa guarda o id do registro, não uma cópia, porque ele pode ter mudado quando ela rodar",
       },
       {
         id: "fs-trabalho-fora-do-clique--um-pega",
-        text: "Um pega, os outros pulam: `FOR UPDATE SKIP LOCKED` com `LIMIT 1` dá uma tarefa diferente a cada trabalhador (quatro deles fizeram 200 tarefas, nenhuma repetida); marque `presa_ate`, para que outro assuma quando o primeiro morrer no meio",
+        text: "Um pega, os outros pulam: `FOR UPDATE SKIP LOCKED` com `LIMIT 1` dá uma tarefa diferente a cada trabalhador (quatro deles fizeram 200 tarefas, nenhuma repetida); marque `presa_ate`, para que outro assuma quando o primeiro morrer no meio, e some um em `tentativas` já ao pegar; contando só na hora de anotar a falha, a tarefa que derruba o processo volta para sempre",
       },
       {
         id: "fs-trabalho-fora-do-clique--pode-rodar-duas-vezes",
@@ -222,7 +222,7 @@ export const FS_FASE_07: Topic[] = [
       },
       {
         id: "fs-trabalho-fora-do-clique--repetir-e-parar",
-        text: "Repetir e parar: espera que dobra com um sorteio no meio, número máximo de tentativas e um canto dos que falharam, com o erro e um botão de tentar de novo; erro que não melhora com o tempo, como e-mail inexistente, vai direto para o canto",
+        text: "Repetir e parar: espera que dobra com um sorteio no meio, número máximo de tentativas e um canto dos que falharam, com o erro e um botão de tentar de novo, que recebe também a tarefa que morreu na última tentativa sem anotar nada; erro que não melhora com o tempo, como e-mail inexistente, vai direto para o canto",
       },
       {
         id: "fs-trabalho-fora-do-clique--hora-marcada",
@@ -338,7 +338,7 @@ export const FS_FASE_07: Topic[] = [
       },
       {
         id: "fs-email-do-produto--sair-em-um-clique",
-        text: "Sair em um clique (RFC 8058): os cabeçalhos `List-Unsubscribe` e `List-Unsubscribe-Post` fazem o provedor mandar um `POST` sem cookie; a rota identifica a pessoa pelo código do endereço, não redireciona e fica fora da regra de origem, e o `GET` só abre a página, pois leitores automáticos visitam links",
+        text: "Sair em um clique (RFC 8058): os cabeçalhos `List-Unsubscribe` e `List-Unsubscribe-Post` fazem o provedor mandar um `POST` sem cookie, desde que a assinatura DKIM cubra os dois; a rota identifica a pessoa pelo código do endereço, não redireciona e fica fora da regra de origem, e o `GET` só abre a página, pois leitores automáticos visitam links",
       },
     ],
     tools: [
@@ -531,7 +531,7 @@ export const FS_FASE_07: Topic[] = [
       },
       {
         id: "fs-webhook-que-chega--guardar-e-responder",
-        text: "Guardar e responder: conferiu, grave o corpo e o id do evento em `aviso_recebido`, responda 2xx e trate pela fila; o Mercado Pago espera 22 segundos e tenta de novo a cada 15 minutos, e o Stripe insiste por até três dias em produção (documentação lida em dezembro de 2026)",
+        text: "Guardar e responder: conferiu, grave na mesma transação o aviso em `aviso_recebido` (corpo e id do evento) e a tarefa que vai tratá-lo, e só então responda 200; separados, uma queda no meio deixa o aviso guardado e ninguém para tratar, e a repetição é descartada como já vista; o Mercado Pago espera 22 segundos e tenta de novo a cada 15 minutos, e o Stripe insiste por até três dias em produção (documentação lida em dezembro de 2026)",
       },
       {
         id: "fs-webhook-que-chega--repetido-e-fora-de-ordem",
@@ -594,7 +594,7 @@ export const FS_FASE_07: Topic[] = [
         question:
           "O tratamento falha por um defeito seu. Responder 500 para o provedor tentar de novo é uma boa ideia?",
         answer:
-          "Funciona por um tempo e entrega a sua fila na mão deles. As tentativas se espaçam, têm fim, e um dia ruim pode desativar a porta. Se o aviso foi conferido e guardado, responda 2xx e repita do seu lado, com o seu prazo e o seu registro. Deixe o erro 5xx para quando nem guardar foi possível, porque aí a nova tentativa é o que salva.",
+          "Funciona por um tempo e entrega a sua fila na mão deles. As tentativas se espaçam, têm fim, e um dia ruim pode desativar a porta. Se o aviso foi conferido e guardado, com a tarefa dele, responda 200 e repita do seu lado, com o seu prazo e o seu registro. Deixe o erro 5xx para quando nem guardar foi possível, porque aí a nova tentativa é o que salva.",
       },
       {
         question:
@@ -612,7 +612,7 @@ export const FS_FASE_07: Topic[] = [
     subtopics: [
       {
         id: "fs-cobrar-em-ambiente-de-teste--maquina-de-estados",
-        text: "Máquina de estados na tabela `cobranca`: `criada`, `aguardando`, `paga`, `vencida`, `estornada`; cada passagem é um `UPDATE` que cita o estado de origem no `WHERE`, e zero linhas quer dizer que alguém já passou por ali, não que deu erro",
+        text: "Máquina de estados na tabela `cobranca`: `criada`, `aguardando`, `paga`, `vencida`, `estornada`; cada passagem é um `UPDATE` que cita no `WHERE` os estados de origem aceitos, e o estorno aceita `paga` e também `aguardando`, porque o aviso dele pode chegar primeiro; com zero linhas, leia o estado: se já é o destino, alguém passou antes; se é outro, registre e investigue",
       },
       {
         id: "fs-cobrar-em-ambiente-de-teste--pagina-do-provedor",

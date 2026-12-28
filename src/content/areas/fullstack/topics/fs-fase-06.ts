@@ -454,19 +454,19 @@ export const FS_FASE_06: Topic[] = [
       },
       {
         id: "fs-sala-nos-dois-sentidos--sessao-que-termina",
-        text: "A conexão sobrevive à sessão: quem saiu, perdeu o papel ou foi tirado do prédio continua ligado até alguém fechar; guarde quais conexões pertencem a cada sessão, feche-as ao revogar e confira de novo a permissão nas mensagens que mudam algo",
+        text: "A conexão sobrevive à sessão: quem saiu, perdeu o papel ou foi tirado do prédio continua ligado até alguém fechar; guarde de cada conexão a sessão, a pessoa e o prédio; feche ao revogar a sessão e ao apagar o vínculo, avisando o processo dos canais pelo banco, já que a revogação acontece em outro; e confira tudo de novo a cada poucos minutos, porque prazo vencido não avisa e quem só lê não manda mensagem",
       },
       {
         id: "fs-sala-nos-dois-sentidos--mensagem-e-entrada",
-        text: "Cada mensagem é uma entrada de servidor: passe pelo esquema, limite o tamanho (`maxPayload`, na biblioteca `ws`; acima dele a conexão fecha com o código 1009), limite quantas por segundo e nunca confie no nome de quem fala escrito dentro dela",
+        text: "Cada mensagem é uma entrada de servidor: passe pelo esquema, limite o tamanho (`maxPayload`, na biblioteca `ws`; acima dele a conexão fecha com o código 1009, mas só se cada conexão tiver um ouvinte de `error`: sem ele, uma mensagem grande encerra o processo e derruba todo mundo), limite quantas por segundo e nunca confie no nome de quem fala escrito dentro dela",
       },
       {
         id: "fs-sala-nos-dois-sentidos--gravar-antes-de-repassar",
-        text: "Grave antes de repassar: se a sala recebe e o banco recusa, metade leu uma frase que não existe; a ordem é conferir, gravar, numerar, repassar e confirmar a quem mandou, e a tela mostra “enviando” até a confirmação chegar",
+        text: "Grave antes de repassar: se a sala recebe e o banco recusa, metade leu uma frase que não existe; a ordem é conferir, numerar, gravar, repassar e confirmar a quem mandou, e a tela mostra “enviando” até a confirmação chegar",
       },
       {
         id: "fs-sala-nos-dois-sentidos--numero-e-confirmacao",
-        text: "Número da sala e chave de quem envia: o cliente guarda a mensagem até ouvir a confirmação e a reenvia com a mesma chave depois da queda, para não duplicar; ao voltar, pede o que veio depois do último número recebido, lido da tabela e não da memória do processo",
+        text: "Número da sala e chave de quem envia: o cliente guarda a mensagem até ouvir a confirmação e a reenvia com a mesma chave depois da queda, para não duplicar; ao voltar, pede o que veio depois do último número recebido, lido da tabela e não da memória do processo; para nenhum ficar para trás, o número sai de um contador da própria sala, na transação que grava (`UPDATE sala SET ultimo = ultimo + 1 ... RETURNING ultimo`), que faz uma mensagem esperar a outra; com sequência comum, a 6 pode confirmar depois da 7",
       },
       {
         id: "fs-sala-nos-dois-sentidos--presenca-com-prazo",
@@ -514,7 +514,7 @@ export const FS_FASE_06: Topic[] = [
         "Desafie a minha escolha de WebSocket e, se ela sobreviver, desafie o meu protocolo.\n\nO que os dois lados dizem e com que frequência: [descreva]\nPessoas por sala e salas ao mesmo tempo: [n e n]\n\nFase 1. Tente resolver com POST comum e eventos em mão única. Mostre exatamente o que ficaria pior para a pessoa. Se nada ficar visivelmente pior, diga isso e pare.\n\nFase 2, só se eu confirmar. Este é o meu protocolo, com os tipos de mensagem e o que o servidor faz com cada um:\n[cole os esquemas e a ordem dos passos]\nPercorra:\n- a mesma mensagem chega duas vezes, com a queda antes da confirmação;\n- o servidor reinicia com três mensagens gravadas e não repassadas;\n- uma pessoa abre duas abas e fecha uma;\n- alguém é tirado do prédio enquanto digita;\n- uma página de outro site tenta abrir o canal com o cookie da vítima.\nEm cada caso, escreva o que cada tela mostra segundo o meu protocolo atual e se isso é verdade.\n\nNão escreva código. Quero as contradições, em ordem de gravidade.",
     },
     challenge:
-      "Construa a sala da lavanderia do prédio com conversa e presença. Prove as recusas na abertura: outra origem, sem sessão e sala do prédio vizinho. Mande uma mensagem acima do limite e uma com o nome de outra pessoa. Derrube o servidor no meio de um envio e mostre a mensagem aparecendo uma vez só. Tire a rede de um celular e meça em quantos segundos ele some da lista. Entregue as provas, a tabela de tipos de mensagem e um parágrafo dizendo o que você faria sem WebSocket.",
+      "Construa a sala da lavanderia do prédio com conversa e presença. Prove as recusas na abertura: outra origem, sem sessão e sala do prédio vizinho. Mande uma mensagem acima do limite e uma com o nome de outra pessoa. Derrube o servidor no meio de um envio e mostre a mensagem aparecendo uma vez só. Tire uma pessoa do prédio e vença a sessão de outra, com a sala aberta, e prove que as duas param de receber. Tire a rede de um celular e meça em quantos segundos ele some da lista. Entregue as provas, a tabela de tipos de mensagem e um parágrafo dizendo o que você faria sem WebSocket.",
     mastery: [
       "Argumenta contra o WebSocket no próprio caso e só o usa se perder.",
       "Recusa a abertura vinda de outra origem com um teste.",
@@ -556,7 +556,7 @@ export const FS_FASE_06: Topic[] = [
       },
       {
         id: "fs-rede-que-cai--ordem-e-reenvio",
-        text: "Ordem, reenvio e conflito: esvazie um por vez, na ordem em que foi feito; falha de rede ou 5xx para e tenta depois, recusa 4xx sai da frente e espera a decisão da pessoa, senão prende todas as outras; envie a versão que a tela tinha, para o aviso velho não derrubar o conserto feito nesse meio",
+        text: "Ordem, reenvio e conflito: esvazie um por vez, na ordem em que foi feito; falha de rede ou 5xx para e tenta depois, 401 para a fila até a pessoa entrar de novo, 429 espera o prazo pedido e as outras recusas 4xx saem da frente e esperam a decisão da pessoa, senão prendem todas as outras; envie a versão que a tela tinha, para o aviso velho não derrubar o conserto feito nesse meio",
       },
       {
         id: "fs-rede-que-cai--mostrar-pendente",
