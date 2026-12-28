@@ -15,6 +15,8 @@ no navegador, sem conta e sem servidor.
   - Modelos por dentro: treinar, comprimir e servir um modelo.
 - **Engenharia de IA:** o que fica em volta do modelo. Python e SQL, critério de qualidade, contrato, falha,
   custo, avaliação, agentes, segurança e operação, com um modelo simulado e sem precisar de chave paga.
+- **Prompts e engenharia de contexto:** escrever o pedido, escolher o que vai junto, conferir a resposta e
+  provar que a versão nova ficou melhor. Para qualquer profissão, sem precisar programar.
 - **Cibersegurança: do zero ao nível de Estado:** defesa, hacking ético, red team e defesa nacional,
   sempre com escopo e autorização.
 - **Linux:** do primeiro comando à administração de servidores, com terminal simulado dentro do site.
@@ -32,18 +34,19 @@ servida em qualquer subcaminho, inclusive dentro de um iframe com sandbox.
 ## O que tem dentro
 
 <!-- contagens:início (gerado por npm run readme:contagens) -->
-7 roadmaps publicados. Revisão do conteúdo: dezembro de 2026.
+8 roadmaps publicados. Revisão do conteúdo: dezembro de 2026.
 
 | Roadmap     | Fases | Trilhas | Tópicos | Subtópicos | Horas | Essenciais (h) | Projetos | Perguntas | Termos | Cursos | Aulas | Exercícios |
 | ----------- | ----: | ------: | ------: | ---------: | ----: | -------------: | -------: | --------: | -----: | -----: | ----: | ---------: |
-| Hardware    |    11 |       8 |      77 |        699 | 1.484 |            904 |       12 |        60 |    198 |      0 |    14 |        133 |
+| Hardware    |    11 |       8 |      77 |        699 | 1.484 |            904 |       12 |        60 |    198 |      0 |    20 |        187 |
 | Back-end    |    10 |      10 |      60 |        490 | 1.229 |          1.005 |        8 |        40 |     95 |     14 |    12 |        114 |
-| Front-end   |    10 |       9 |      54 |        509 |   652 |            532 |        8 |        42 |     95 |     21 |    11 |         97 |
-| IA & Claude |    14 |      12 |      87 |        719 | 1.166 |            714 |       11 |        56 |    146 |     35 |    11 |         84 |
+| Front-end   |    10 |       9 |      54 |        509 |   652 |            532 |        8 |        42 |     95 |     21 |    17 |        148 |
+| IA & Claude |    14 |      12 |      87 |        719 | 1.166 |            714 |       11 |        56 |    146 |     35 |    17 |        141 |
 | Ciber       |    11 |      10 |      68 |        571 | 1.215 |            687 |       10 |        44 |    105 |     26 |    16 |        146 |
 | Linux       |    11 |      10 |      64 |        495 |   809 |            565 |        8 |        39 |    100 |     18 |    17 |        159 |
 | Eng. de IA  |    14 |      11 |      82 |        697 | 1.000 |            774 |       10 |        55 |    140 |     20 |    10 |         86 |
-| **Total**   |    81 |      70 |     492 |      4.180 | 7.555 |          5.181 |       67 |       336 |    879 |    134 |    91 |        819 |
+| Prompts     |    13 |      12 |      82 |        693 |   486 |            361 |       12 |        54 |    140 |     23 |     8 |         72 |
+| **Total**   |    94 |      82 |     574 |      4.873 | 8.041 |          5.542 |       79 |       390 |  1.019 |    157 |   117 |      1.053 |
 <!-- contagens:fim -->
 
 Cada tópico traz:
