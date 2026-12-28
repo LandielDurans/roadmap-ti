@@ -33,7 +33,7 @@ export const AN_FASE_09: Topic[] = [
       },
       {
         id: "an-evento-e-plano-de-medicao--o-que-nao-coletar",
-        text: "Para cada campo, escreva a pergunta que ele responde; sem pergunta, fica fora. Documento, telefone, endereço, texto digitado e localização exata não entram no evento. A LGPD manda limitar o tratamento ao mínimo necessário para a finalidade (art. 6º, III)",
+        text: "Para cada campo, escreva a pergunta que ele responde; sem pergunta, fica fora. Documento, telefone, endereço, texto digitado e localização exata não entram no evento. A Lei Geral de Proteção de Dados (LGPD) manda limitar o tratamento ao mínimo necessário para a finalidade (art. 6º, III)",
       },
       {
         id: "an-evento-e-plano-de-medicao--plano-em-tabela",
@@ -118,8 +118,16 @@ export const AN_FASE_09: Topic[] = [
         text: "Conte pessoa e não linha: quem abriu a página da serra três vezes é uma pessoa que viu. `COUNT(*)` responde quantos acontecimentos; `COUNT(DISTINCT pessoa)` responde quanta gente, e o funil pergunta a segunda",
       },
       {
+        id: "an-funil--registro-das-seis",
+        text: "O registro inventado de seis pessoas, em dias de março: A viu no dia 2, reservou no 2 e retirou no 4; B viu no 2, reservou no 3 e retirou no 12; C viu e reservou no 5; D viu no 5 e retirou no 6 sem reservar; E viu no 7 e parou; F reservou no 5 e retirou no 6 sem ter o evento de ver",
+      },
+      {
         id: "an-funil--tres-funis",
-        text: "O mesmo registro inventado de seis pessoas dá 5, 4 e 4 (quem teve cada evento, sem ordem), 5, 3 e 2 (na ordem) e 5, 3 e 1 (na ordem e retirando em até 7 dias depois de ver). Nenhum está errado: cada um responde a outra pergunta, e o texto diz qual foi usado",
+        text: "Esse registro dá três funis: 5, 4 e 4 (quem teve cada evento, sem ordem: viu A a E; reservou A, B, C e F; retirou A, B, D e F); 5, 3 e 2 (na ordem: reservou A, B e C; retirou A e B); e 5, 3 e 1 (na ordem e com retirada em até 7 dias depois de ver: B levou 10 e sai). Cada um responde a outra pergunta, e o texto diz qual foi usado",
+      },
+      {
+        id: "an-funil--ordem-e-prazo-em-sql",
+        text: "O funil com ordem e prazo, um passo por nome: `WITH v AS (SELECT pessoa, MIN(hora) AS viu FROM evento WHERE nome = 'viu' GROUP BY pessoa), r AS (SELECT v.pessoa, v.viu, MIN(e.hora) AS reservou FROM v JOIN evento e ON e.pessoa = v.pessoa AND e.nome = 'reservou' AND e.hora >= v.viu GROUP BY v.pessoa, v.viu), t AS (SELECT DISTINCT r.pessoa FROM r JOIN evento e ON e.pessoa = r.pessoa AND e.nome = 'retirou' AND e.hora >= r.reservou AND julianday(e.hora) - julianday(r.viu) <= 7) SELECT (SELECT COUNT(*) FROM v), (SELECT COUNT(*) FROM r), (SELECT COUNT(*) FROM t)`. Sem a última condição de `t`, o resultado volta a 5, 3 e 2",
       },
       {
         id: "an-funil--quem-pulou-passo",
@@ -127,7 +135,7 @@ export const AN_FASE_09: Topic[] = [
       },
       {
         id: "an-funil--prazo-para-completar",
-        text: "Sem prazo, quem viu ontem aparece como desistente quando ainda tem a semana inteira. Dê o mesmo prazo a todos e só inclua quem já teve o prazo completo: quem viu nos últimos 7 dias ainda não entra",
+        text: "Sem prazo, quem viu ontem aparece como desistente quando ainda tem a semana inteira. Dê o mesmo prazo a todos e só inclua quem já teve o prazo completo: quem viu há 7 dias ou menos ainda não entra (em 1º de abril, a conta vai até quem viu em 24 de março)",
       },
       {
         id: "an-funil--sessao-pessoa-aparelho",
@@ -135,11 +143,11 @@ export const AN_FASE_09: Topic[] = [
       },
       {
         id: "an-funil--duas-taxas",
-        text: "Taxa entre passos (reservaram, dos que viram) mostra onde a perda se concentra; taxa do começo ao fim (retiraram, dos que viram) mostra o resultado. Mostre as duas com as contagens: 3 de 5 e 2 de 3 dizem mais que 60% e 67%",
+        text: "Taxa entre passos (reservaram, dos que viram) mostra onde a perda se concentra; taxa do começo ao fim (retiraram, dos que viram) mostra o resultado. Mostre as contagens: 3 de 5 e 2 de 3 parecem taxas próximas, e uma pessoa muda qualquer uma das duas em 20 pontos ou mais",
       },
       {
         id: "an-funil--por-casa-e-periodo",
-        text: "Quebrar por casa, mês ou canal acha onde o passo trava, mas divide o grupo: com 4 pessoas numa casa, uma só muda a taxa em 25 pontos. O funil diz onde perguntar; o porquê se busca conversando ou olhando o caso",
+        text: "Quebrar por casa, mês ou canal acha onde o passo trava, mas divide o grupo: com 4 pessoas numa casa, uma só muda a taxa em 25 pontos. O funil serve para escolher o que investigar; o motivo aparece olhando os casos e perguntando a quem parou",
       },
     ],
     tools: [
@@ -191,7 +199,7 @@ export const AN_FASE_09: Topic[] = [
         question:
           "Hoje é 1º de abril e o prazo do funil é de 7 dias. Quem viu a serra em 30 de março entra na conta de março?",
         answer:
-          "Ainda não. Essa pessoa tem até 6 de abril para completar. Incluí-la agora a conta como desistente por falta de tempo e derruba a taxa do fim do mês. Ou a conta vai até quem viu em 25 de março, ou o número é publicado depois de 7 de abril, e o texto diz qual das duas.",
+          "Ainda não. Essa pessoa tem até 6 de abril para completar. Incluí-la agora a conta como desistente por falta de tempo e derruba a taxa do fim do mês. Ou a conta vai até quem viu em 24 de março, ou o número é publicado depois de 7 de abril, e o texto diz qual das duas.",
       },
       {
         question:
@@ -317,8 +325,16 @@ export const AN_FASE_09: Topic[] = [
         text: "Numa base inventada de 200 sócios, “abriu a tela em 30 dias” deu 74 ativos, “retirou em 30 dias” deu 33 e “retirou em 180 dias” deu 135. O número não é da rede, é da definição, e a troca de uma por outra muda a conversa",
       },
       {
+        id: "an-quem-e-ativo--conta-das-definicoes",
+        text: "De onde saem os três números, pela última retirada de cada um dos 200: 33 há até 30 dias, 102 entre 31 e 180 dias (33 + 102 = 135) e 65 há mais tempo ou nunca. Dos 74 que abriram a tela em 30 dias, 21 retiraram no mesmo período e 53 não; os outros 12 dos 33 retiraram no balcão sem abrir nada",
+      },
+      {
         id: "an-quem-e-ativo--quatro-estados",
         text: "Quatro estados por período: novo (primeiro uso agora), estável (usou agora e antes), voltou (usou agora, tinha parado) e sumiu (usava, não usou agora). As entradas e saídas explicam o total, que sozinho não explica nada",
+      },
+      {
+        id: "an-quem-e-ativo--conta-dos-estados",
+        text: "Os quatro estados com os 33 (inventado): 5 novos, 18 estáveis (retiraram também nos 30 dias anteriores) e 10 que voltaram (já tinham retirado antes, mas não nos 30 anteriores). No período anterior eram 32, dos quais 14 sumiram. A conta fecha: 32 − 14 + 5 + 10 = 33. O total subiu 1, e por baixo dele 29 pessoas entraram ou saíram",
       },
       {
         id: "an-quem-e-ativo--definicao-que-infla",
@@ -341,8 +357,8 @@ export const AN_FASE_09: Topic[] = [
     resources: [
       {
         kind: "documentacao",
-        title: "Google Analytics: usuários ativos em 1, 7 e 28 dias",
-        url: "https://support.google.com/analytics/answer/11004084?hl=pt-BR",
+        title: "Google Analytics: atividade do usuário em 1, 7 e 30 dias",
+        url: "https://support.google.com/analytics/answer/12995458?hl=pt-BR",
         free: true,
         lang: "pt-BR",
         note: "Mostra janelas móveis de uma ferramenta; a sua janela precisa vir do hábito do seu serviço.",
@@ -442,7 +458,7 @@ export const AN_FASE_09: Topic[] = [
       },
       {
         kind: "documentacao",
-        title: "GOV.UK: estrutura de ética de dados",
+        title: "GOV.UK: estrutura de ética de dados e IA",
         url: "https://www.gov.uk/government/publications/data-ethics-framework",
         free: true,
         lang: "en",
