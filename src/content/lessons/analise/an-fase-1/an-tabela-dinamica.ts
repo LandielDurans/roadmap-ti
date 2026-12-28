@@ -87,7 +87,7 @@ total: 7`,
         },
         {
           k: "texto",
-          text: "Nos exercícios desta página, em vez de arrastar, você escreve uma caixa por linha: o nome dela, dois-pontos e o que vai dentro. Caixa que você não usa fica vazia ou nem aparece. As contas são `contar`, `somar`, `média`, `maior` e `menor`, seguidas do nome da coluna.",
+          text: "Nos exercícios desta página, em vez de arrastar, você escreve uma caixa por linha: o nome dela, dois-pontos e o que vai dentro. Caixa que você não usa fica vazia ou nem aparece. As contas são `contar`, `somar`, `média`, `maior` e `menor`, seguidas do nome da coluna. No filtro, `ou` aceita mais de um valor: `casa = Centro ou Ilha`.",
         },
         {
           k: "exercicio",
@@ -444,7 +444,7 @@ total: 7`,
         },
         {
           k: "texto",
-          text: "Falta saber se o resumo está lendo a lista de hoje. No Google Planilhas ele se refaz quando as células mudam. No Excel e no LibreOffice, não: é preciso mandar atualizar, com o botão direito sobre a tabela. Os dois casos têm o mesmo ponto fraco, o intervalo. Se você marcou até a linha 200 e a lista cresceu para 248, as 48 novas podem ficar fora sem nenhum aviso.",
+          text: "Falta saber se o resumo está lendo a lista de hoje. No Google Planilhas ele se refaz quando as células mudam. No LibreOffice, não: é preciso mandar atualizar, com o botão direito sobre a tabela. No Excel, depende da versão: as mais novas ganharam uma atualização automática, que pode estar desligada. Na dúvida, mande atualizar. Os dois casos têm o mesmo ponto fraco, o intervalo. Se você marcou até a linha 200 e a lista cresceu para 248, as 48 novas podem ficar fora sem nenhum aviso.",
         },
         {
           k: "texto",

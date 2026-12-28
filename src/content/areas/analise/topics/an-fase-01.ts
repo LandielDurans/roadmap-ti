@@ -37,7 +37,7 @@ export const AN_FASE_01: Topic[] = [
       },
       {
         id: "an-tabela-dinamica--atualizar",
-        text: "Mudou a origem, o resumo acompanha? No Google Planilhas ele se refaz quando as células mudam. No Excel e no LibreOffice é preciso mandar atualizar (botão direito sobre a tabela). E linhas acrescentadas depois do fim do intervalo escolhido podem ficar de fora sem aviso. Antes de enviar, atualize, confira o intervalo de origem e compare o total geral com um `CONT.VALORES` da coluna",
+        text: "Mudou a origem, o resumo acompanha? No Google Planilhas ele se refaz quando as células mudam. No LibreOffice é preciso mandar atualizar (botão direito sobre a tabela). No Excel depende da versão: as mais novas ganharam uma atualização automática, que pode estar desligada. E linhas acrescentadas depois do fim do intervalo escolhido podem ficar de fora sem aviso. Antes de enviar, atualize, confira o intervalo de origem e compare o total geral com um `CONT.VALORES` da coluna",
       },
     ],
     tools: ["Google Planilhas, LibreOffice Calc ou Excel", "Uma lista de empréstimos inventada"],

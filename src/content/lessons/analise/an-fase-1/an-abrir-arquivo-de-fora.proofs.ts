@@ -59,10 +59,10 @@ export const proofs: LessonProofs = {
     ],
   },
   "a-aspa-que-nao-fechou": {
-    accept: [{ answer: ["4"] }],
+    accept: [{ answer: ["3"] }],
     reject: [
-      { why: "culpou o campo protegido", answer: ["3"] },
-      { why: "culpou o que foi engolido", answer: ["5", "6"] },
+      { why: "culpou o campo protegido", answer: ["5"] },
+      { why: "culpou o que foi engolido", answer: ["4", "5"] },
     ],
   },
   "arquivo-da-outra-casa": {

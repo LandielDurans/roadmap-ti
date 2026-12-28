@@ -440,10 +440,12 @@ Contas, parte de Bento no total: de 5,3% para 5,3%`,
                 name: "Diz o que acontece com a decisão",
                 must: [
                   "lixadeira|compra|decis[ãa]o|decid|plano",
-                  "(?<!n[ãa]o )(?<!n[ãa]o se )(continu|mant[ée]|mantid|mantemos|permanec|segue(?!m? as)|cabe(?!r)|vale(?!r)|est[áa] de p[ée]|fica de p[ée]|confirm|d[áa] para|sobra|pode(mos|m)? (ser |fazer|compr|seguir|pagar|manter)|pode ir|suficiente|basta)|n[ãa]o (é preciso |é necess[áa]rio |precisa(mos)? |temos (que|de) |tem (que|de) |h[áa] por que )?(se )?(mud|alter|afet|atrapalh|impede|cancel|rever)|nada (muda|se altera)|sem (mudan[çc]a|altera[çc][ãa]o)|mesma decis[ãa]o",
+                  "(?<!n[ãa]o (?:\\p{L}+ ){0,2})(?:continu|mant[ée]|mantid|mantemos|permanec|segue(?!m? as)|cabe(?!r)|vale(?!r|\\s+\\d)|est[áa] de p[ée]|fica de p[ée]|confirm|d[áa] (?:para|pra|pro)|o dinheiro d[áa]|sobra|cobre|garantid|liberad|vai ser (?:comprad|pag)|(?:pod|dev)(?:e|em|emos) (?:ser (?!cancel|rev|suspen)|fazer|compr|seguir|pagar|manter|ir\\b)|suficiente|basta)|n[ãa]o (?!sei|sabe)(?:\\p{L}+ ){0,3}(?:mud|alter|afet|atrapalh|imped|cancel|rever|revis|prejudic|desist|impact|suspen)|(?:em )?nada (?:muda|altera|se altera)|sem (?:mudan[çc]a|altera[çc][ãa]o|precisar|impacto)|mesma decis[ãa]o",
                 ],
                 mustNot: [
-                  "(?<!n[ãa]o )(?<!n[ãa]o se )(?<!n[ãa]o é )(precis|dev|t[êe]m? (que|de)|melhor|vamos|vai)\\p{L}* (ser )?(cancel|suspen|desist|rever|revis)",
+                  "(?<!(?:n[ãa]o|sem) (?:\\p{L}+ ){0,2})(?:precis|dev|t[êe]m? (?:que|de)|melhor|vamos|vai)\\p{L}* (?:ser )?(?:cancel|suspen|desist|rever|revis)",
+                  "(?:decid(?:a|am|ir)|digam?|vejam?|avaliem?|n[ãa]o sei|falta saber)\\b[^.]{0,20}\\bse\\b[^.]{0,30}(?:compra|lixadeira|continu|mant|cancel|segue|d[áa] (?:para|pra))",
+                  "(?:estou|estamos|fico|ficamos|segue|est[áa]) em d[úu]vida",
                 ],
                 fix: "Compare o total certo com o preço da lixadeira e diga se a compra muda ou não.",
               },
@@ -477,7 +479,7 @@ Contas, parte de Bento no total: de 5,3% para 5,3%`,
     tests: [
       {
         name: "o total bate com o caixa",
-        hint: "Se deu menos de 1500, a diferença é igual ao valor de alguma casa. Qual? E por que ela ficou de fora?",
+        hint: "Se deu menos de 1500, a diferença é o que ficou de fora: uma casa ou a soma de mais de uma. Quais? E por que não entraram?",
         expr: `ver("B7")`,
         expect: "'B7 = 1500'",
       },

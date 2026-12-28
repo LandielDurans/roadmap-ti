@@ -131,7 +131,7 @@ _DICA = {
     "'": "texto vai entre aspas duplas",
     "“": "use as aspas retas do teclado",
     "”": "use as aspas retas do teclado",
-    "$": "o cifrão vem antes da letra ou do número que ele prende",
+    "$": "o cifrão vem antes da letra ou do número que ele prende, e a outra aba se escreve com exclamação, como " + _c("Sócios!$A$2"),
     "#": "comentário fica numa linha só dele",
     "×": "a multiplicação é o asterisco",
     "÷": "a divisão é a barra",
@@ -187,7 +187,7 @@ for _par in (
     "ARRED=ROUND INT=INT ABS=ABS PROCX=XLOOKUP PROCV=VLOOKUP ÍNDICE=INDEX CORRESP=MATCH ÚNICO=UNIQUE "
     "DATA=DATE ANO=YEAR MÊS=MONTH DIA=DAY DIA.DA.SEMANA=WEEKDAY ARRUMAR=TRIM MAIÚSCULA=UPPER "
     "MINÚSCULA=LOWER ESQUERDA=LEFT DIREITA=RIGHT NÚM.CARACT=LEN SUBSTITUIR=SUBSTITUTE "
-    "CONCATENAR=CONCATENATE TEXTO=TEXT SOMARPRODUTO=SUMPRODUCT VALOR=VALUE"
+    "ÉCÉL.VAZIA=ISBLANK CONCATENAR=CONCATENATE TEXTO=TEXT SOMARPRODUTO=SUMPRODUCT VALOR=VALUE"
 ).split():
     _pt, _en = _par.split("=")
     _ALIAS[_simples(_pt)] = _ALIAS[_simples(_en)] = _pt
@@ -281,6 +281,26 @@ def _igual(a, b):
 _AGREGA = ("SOMA", "MÉDIA", "MED", "MÍNIMO", "MÁXIMO", "MULT")
 
 
+def _comparavel(k, x):
+    return k is not None and isinstance(k, str) == isinstance(x, str)
+
+
+def _ordem(v):
+    return v.lower() if isinstance(v, str) else _num(v)
+
+
+def _perto(chaves, x, modo):
+    """Posição do igual; com -1, do maior que não chega a x; com 1, do menor que passa de x."""
+    achou = None
+    for i, k in enumerate(chaves):
+        if _igual(k, x):
+            return i
+        if modo and _comparavel(k, x) and (_ordem(k) - _ordem(x) if not isinstance(x, str) else (_ordem(k) > _ordem(x)) - (_ordem(k) < _ordem(x))) * modo > 0:
+            if achou is None or ((_ordem(k) > _ordem(chaves[achou])) if modo < 0 else (_ordem(k) < _ordem(chaves[achou]))):
+                achou = i
+    return achou
+
+
 def _chama(nome, a):
     if nome in _AGREGA:
         if not a:
@@ -325,14 +345,20 @@ def _chama(nome, a):
         return math.floor(_num(a[0]))
     if nome == "ABS":
         return abs(_num(a[0]))
+    if nome == "ÉCÉL.VAZIA":
+        return a[0] is None
     if nome == "PROCX":
         chaves, volta = a[1].plana(), a[2].plana()
         if len(chaves) != len(volta):
             raise ErroPlanilha("#VALOR!")
-        for k, v in zip(chaves, volta):
-            if _igual(k, a[0]):
-                return 0 if v is None else v
-        if len(a) > 3:
+        modo, pares = (int(_num(x)) for x in (*a[4:6], *(None, None)[len(a[4:6]) :]))
+        if modo not in (-1, 0, 1):
+            raise ErroDeEscrita(f"a quinta parte de {_c(nome)} aqui é 0, -1 ou 1")
+        achou = _perto(chaves[::-1] if pares < 0 else chaves, a[0], modo)
+        if achou is not None:
+            v = volta[len(volta) - 1 - achou if pares < 0 else achou]
+            return 0 if v is None else v
+        if len(a) > 3 and a[3] is not None:
             return a[3]
         raise ErroPlanilha("#N/D")
     if nome == "PROCV":
@@ -355,10 +381,18 @@ def _chama(nome, a):
             raise ErroPlanilha("#N/D")
         return 0 if achou[c - 1] is None else achou[c - 1]
     if nome == "CORRESP":
+        # Sem a terceira parte vale 1: supõe a lista em ordem e para no primeiro maior, como o PROCV.
+        tipo, achou = (_num(a[2]) if len(a) > 2 else 1), None
         for i, k in enumerate(a[1].plana(), 1):
-            if _igual(k, a[0]):
+            if not tipo and _igual(k, a[0]):
                 return i
-        raise ErroPlanilha("#N/D")
+            if tipo and _comparavel(k, a[0]):
+                if (_ordem(k) > _ordem(a[0])) if tipo > 0 else (_ordem(k) < _ordem(a[0])):
+                    break
+                achou = i
+        if achou is None:
+            raise ErroPlanilha("#N/D")
+        return achou
     if nome == "ÍNDICE":
         l, c = int(_num(a[1])), int(_num(a[2])) if len(a) > 2 else 1
         if len(a) == 2 and len(a[0]) == 1:
@@ -640,7 +674,7 @@ class Planilha:
                 v = compara()
                 pega(")")
                 return v
-            raise ErroDeEscrita(f"a fórmula {dita} parou no meio" if t is None else f"não esperava {_c(t)} neste ponto de {dita}" + (f"; critério com sinal vai entre aspas, como {_c(chr(34) + '>7' + chr(34))}" if t in ("<", ">", "<=", ">=", "<>") else ""))
+            raise ErroDeEscrita(f"a fórmula {dita} parou no meio" if t is None else f"não esperava {_c(t)} neste ponto de {dita}" + (f"; falta o que comparar antes do sinal ou, se for um critério, as aspas em volta, como {_c(chr(34) + '>7' + chr(34))}" if t in ("<", ">", "<=", ">=", "<>") else ""))
 
         v = compara()
         if p[0] < len(f):
@@ -824,26 +858,36 @@ def _resumir(texto, dados):
         m = re.fullmatch(r"(.+?)\s*(<>|!=|>=|<=|=|>|<)\s*(.*)", f)
         if not m:
             raise ErroDeEscrita(f"filtro {_c(f)}: escreva coluna, sinal e valor, como {_c('casa = Centro')}")
-        filtros.append((coluna(m[1]), m[2].replace("!=", "<>"), m[3].strip('"“” ')))
+        k, alvos = coluna(m[1]), re.split(r"\s+ou\s+", m[3], flags=re.I)
+        for i, x in enumerate(alvos):
+            outra = re.fullmatch(r"(.+?)\s*=\s*(.*)", x)
+            if i and (m[2] != "=" or (outra and coluna(outra[1]) != k)):
+                raise ErroDeEscrita(f"filtro {_c(f)}: {_c('ou')} só junta valores da mesma coluna, como {_c('casa = Centro ou Barra')}")
+            alvos[i] = (outra[2] if i and outra else x).strip('"“” ')
+        filtros.append((k, m[2].replace("!=", "<>"), alvos))
 
     def passa(l):
-        for k, op, alvo in filtros:
-            v = l[k]
-            if alvo.lower() in ("vazio", "") or v is None:
-                ok = (v is None) == (op == "=") if alvo.lower() in ("vazio", "") else op == "<>"
-            else:
-                a, b = str(v).lower(), alvo.lower()
-                if isinstance(v, (int, float)):
-                    try:
-                        a, b = v, float(alvo.replace(",", "."))
-                    except ValueError:
-                        raise ErroDeEscrita(f"filtro: a coluna {_c(k)} tem números, e {_c(alvo)} não é um") from None
-                ok = {"=": a == b, "<>": a != b, "<": a < b, ">": a > b, "<=": a <= b, ">=": a >= b}[op]
-            if not ok:
-                return False
-        return True
+        return all(any(serve(k, op, alvo, l[k]) for alvo in alvos) for k, op, alvos in filtros)
 
-    m = re.fullmatch(r"(\S+)\s+(?:de\s+)?(.+?)(\s+sem\s+repetir)?", c.get("valores", "").strip(), re.I)
+    def serve(k, op, alvo, v):
+        if alvo.lower() in ("vazio", "") or v is None:
+            return (v is None) == (op == "=") if alvo.lower() in ("vazio", "") else op == "<>"
+        a, b = str(v).lower(), alvo.lower()
+        if isinstance(v, (int, float)):
+            try:
+                a, b = v, float(alvo.replace(",", "."))
+            except ValueError:
+                raise ErroDeEscrita(f"filtro: a coluna {_c(k)} tem números, e {_c(alvo)} não é um") from None
+        return {"=": a == b, "<>": a != b, "<": a < b, ">": a > b, "<=": a <= b, ">=": a >= b}[op]
+
+    # Na planilha se marca o valor numa lista; aqui, valor que não existe avisa em vez de zerar a conta.
+    for k, op, alvos in filtros if dados is DADOS else ():
+        tem = sorted({l[k] for l in dados if isinstance(l[k], str)})
+        for alvo in alvos:
+            if op in ("=", "<>") and tem and alvo.lower() not in ("vazio", "", *(x.lower() for x in tem)):
+                raise ErroDeEscrita(f"filtro: a coluna {_c(k)} não tem {_c(alvo)}; tem: {', '.join(tem)}")
+
+    m = re.fullmatch(r"(\S+)\s+(?:d[eao]s?\s+)?(.+?)(\s+sem\s+repeti(?:r|ção|cao))?", c.get("valores", "").strip(), re.I)
     conta = {"contagem": "contar", "soma": "somar"}.get(_simples(m[1]), _simples(m[1])) if m else None
     if conta not in _RESUMOS:
         raise ErroDeEscrita(f"em {_c('valores')}, diga a conta e a coluna, como {_c('somar dias')} ou {_c('contar sócio sem repetir')}")
@@ -890,11 +934,11 @@ def resumo(mais=(), so=None):
 
 # ---------------------------------------------------------------- abrir arquivo de texto
 _NOMES = {
-    "codificação": {"utf-8": "utf-8-sig", "utf8": "utf-8-sig", "windows-1252": "cp1252", "latin1": "latin-1", "latin-1": "latin-1"},
-    "separador": {";": ";", "ponto e virgula": ";", ",": ",", "virgula": ",", "tabulacao": "\t", "|": "|"},
+    "codificação": {"utf-8": "utf-8-sig", "utf8": "utf-8-sig", "utf 8": "utf-8-sig", "windows-1252": "cp1252", "windows 1252": "cp1252", "windows1252": "cp1252", "cp1252": "cp1252", "ansi": "cp1252", "iso-8859-1": "latin-1", "latin1": "latin-1", "latin-1": "latin-1"},
+    "separador": {";": ";", "ponto e virgula": ";", "ponto-e-virgula": ";", ",": ",", "virgula": ",", "tabulacao": "\t", "|": "|"},
     "decimal": {"virgula": ",", ",": ",", "ponto": ".", ".": "."},
     "milhar": {"ponto": ".", ".": ".", "virgula": ",", ",": ",", "nenhum": "", "": ""},
-    "datas": {"dia/mes/ano": "%d/%m/%Y", "mes/dia/ano": "%m/%d/%Y", "ano-mes-dia": "%Y-%m-%d"},
+    "datas": {"dia/mes/ano": "%d/%m/%Y", "mes/dia/ano": "%m/%d/%Y", "ano-mes-dia": "%Y-%m-%d", "dd/mm/aaaa": "%d/%m/%Y", "mm/dd/aaaa": "%m/%d/%Y", "aaaa-mm-dd": "%Y-%m-%d", "dma": "%d/%m/%Y", "mda": "%m/%d/%Y", "amd": "%Y-%m-%d"},
 }
 _USE = {
     "codificação": "utf-8, windows-1252 ou latin1",
@@ -909,7 +953,7 @@ def _abrir(texto, bruto):
     c = _campos(texto, (*_NOMES, "texto"))
     e = {}
     for k, padrao in zip(_NOMES, ("utf-8", ",", "ponto", "nenhum", "ano-mes-dia")):
-        e[k] = _NOMES[k].get(_simples(c.get(k) or padrao))
+        e[k] = _NOMES[k].get(_simples(c.get(k) or padrao).strip('"“” '))
         if e[k] is None:
             raise ErroDeEscrita(f"{k}: use {_USE[k]}")
     sep, dec, mil, fmt = e["separador"], e["decimal"], e["milhar"], e["datas"]

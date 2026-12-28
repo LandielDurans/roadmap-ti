@@ -67,6 +67,22 @@ export const proofs: LessonProofs = {
     accept: [
       {
         answer:
+          "Na aba Contas, célula D40, o total mostrava 412 e o certo é 455. A compra da lixadeira continua. Digam se tiverem dúvida.",
+      },
+      {
+        answer:
+          "Na aba Contas, célula D40, o total mostrava 412 e o certo é 455. Ainda dá pra comprar a lixadeira.",
+      },
+      {
+        answer:
+          "Na aba Contas, célula D40, o total mostrava 412 e o certo é 455. A decisão da lixadeira não vai mudar.",
+      },
+      {
+        answer:
+          "Na aba Contas, célula D40, o total mostrava 412 e o certo é 455. Vocês não precisam rever a compra: 455 cobre os 300.",
+      },
+      {
+        answer:
           "Na aba Contas, célula D40, a soma não pegava as linhas 37 a 39. Mostrava 412 e o certo é 455. A lixadeira de 300 ainda cabe no dinheiro.",
       },
       {
@@ -91,6 +107,11 @@ export const proofs: LessonProofs = {
         why: "copiou o conselho da plataforma",
         answer:
           "Na aba Contas, célula D40, o total era 412 e o certo é 455. Compare o total certo com o preço da lixadeira e diga se a compra muda ou não.",
+      },
+      {
+        why: "devolve a pergunta para a direção",
+        answer:
+          "Na aba Contas, célula D40, o total mostrava 412 e o certo é 455. Decidam vocês se a compra da lixadeira continua.",
       },
       { why: "não diz nada de concreto", answer: "Tinha um erro na soma, já corrigi. Desculpem." },
       {

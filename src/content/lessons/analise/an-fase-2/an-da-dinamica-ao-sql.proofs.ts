@@ -44,6 +44,10 @@ export const proofs: LessonProofs = {
       },
       { why: "perdeu o dia 31", swap: [["saiu < '2026-04-01'", "saiu < '2026-03-31'"]] },
       {
+        why: "aceita março de qualquer ano",
+        swap: [["saiu >= '2026-03-01' AND saiu < '2026-04-01'", "strftime('%m', saiu) = '03'"]],
+      },
+      {
         why: "trocou as colunas",
         answer:
           "SELECT ferramenta, COUNT(*) FILTER (WHERE casa = 'Centro'), COUNT(*) FILTER (WHERE casa = 'Barra') FROM emprestimo WHERE saiu >= '2026-03-01' AND saiu < '2026-04-01' GROUP BY ferramenta",

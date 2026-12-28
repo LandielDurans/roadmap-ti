@@ -6,6 +6,11 @@ export const proofs: LessonProofs = {
     accept: [
       {
         answer: campos(
+          "linhas: casa\ncolunas: mês\nvalores: contar conserto\nfiltro: situação = feito ou em andamento",
+        ),
+      },
+      {
+        answer: campos(
           "linhas: mês\ncolunas: casa\nvalores: contar conserto\nfiltro: situação <> cancelado",
         ),
       },
@@ -120,6 +125,11 @@ export const proofs: LessonProofs = {
   },
   "gente-e-nao-visita": {
     accept: [
+      {
+        answer: campos(
+          "linhas: casa\nvalores: contar sócio sem repetição\nfiltro: situação = devolvido ou situação = fora",
+        ),
+      },
       {
         answer: campos(
           "colunas: casa\nvalores: contar sócio sem repetir\nfiltro: situação <> cancelado",

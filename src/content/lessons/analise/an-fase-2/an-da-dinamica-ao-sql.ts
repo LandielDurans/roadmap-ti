@@ -168,9 +168,9 @@ lixadeira  | 5.3`,
               },
               {
                 name: "bordas do mês e uma ferramenta de outra casa",
-                hint: "Entraram uma saída em 31 de março, uma em 1º de abril e uma trena, que só a Ilha emprestou. Se a trena sumiu, a casa está no `WHERE` de fora.",
+                hint: "Entraram uma saída em 31 de março, uma em 1º de abril, uma de março de 2025 e uma trena, que só a Ilha emprestou. Se a trena sumiu, a casa está no `WHERE` de fora.",
                 stdin:
-                  "INSERT INTO emprestimo VALUES (20,'Barra','furadeira','2026-03-31','2026-04-07',NULL),(21,'Centro','escada','2026-04-01','2026-04-08',NULL),(22,'Ilha','trena','2026-03-01','2026-03-08',NULL)",
+                  "INSERT INTO emprestimo VALUES (20,'Barra','furadeira','2026-03-31','2026-04-07',NULL),(21,'Centro','escada','2026-04-01','2026-04-08',NULL),(22,'Ilha','trena','2026-03-01','2026-03-08',NULL),(23,'Centro','escada','2025-03-10','2025-03-17','2025-03-12')",
                 rows: [
                   ["escada", 2, 1],
                   ["furadeira", 2, 2],
@@ -362,7 +362,7 @@ FROM multa;`,
         },
         {
           k: "texto",
-          text: "Onde você compara, ordena ou pega o maior, converta: `CAST(valor AS REAL)` lê o texto como número com casas. Onde a coluna pode faltar, procure o texto vazio: `TRIM(paga_em) = ''`, em que `TRIM` tira os espaços das pontas. Se for usar o arquivo muitas vezes, conserte de uma vez, na sua cópia: `UPDATE multa SET paga_em = NULL WHERE TRIM(paga_em) = '';`. `NULL` é o nome do vazio de verdade. Esse é o comando que altera a tabela, a exceção prometida.",
+          text: "Onde você compara, ordena ou pega o maior, converta: `CAST(valor AS REAL)` lê o texto como número com casas. Onde a coluna pode faltar, procure o texto vazio: `TRIM(paga_em) = ''`, em que `TRIM` tira os espaços das pontas. Se for usar o arquivo muitas vezes, conserte de uma vez, na sua cópia: `UPDATE multa SET paga_em = NULL WHERE TRIM(paga_em) = '';`. `NULL` é o nome do vazio de verdade, e se procura com `paga_em IS NULL` ou, para os preenchidos, `paga_em IS NOT NULL`; com `=` ou `<>` ele não é achado nunca, e nada avisa. Esse é o comando que altera a tabela, a exceção prometida.",
         },
         {
           k: "texto",

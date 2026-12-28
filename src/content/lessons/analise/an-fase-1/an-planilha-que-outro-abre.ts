@@ -459,34 +459,45 @@ C7: =MÉDIA(C2:C5)`,
               {
                 name: "Serve para: diz o que a planilha calcula",
                 must: [
-                  "^[\\W\\d]{0,6}serve para[\\s*]*:.*(tax|cobr|val(or|ores)|dev(e|er|em|ido)|pag|arrecad|receb|acert)",
+                  "^[\\W\\d]{0,6}serve para[\\s*]*:[\\s*]*(?![\\W\\d]{0,6}(?:digite em|mude a regra|leia em|procure)).*(tax|mensalid|contas? d|quanto|fechar o caixa|cobr|val(or|ores)|dev(e|er|em|ido)|pag|arrecad|receb|acert)",
                 ],
                 fix: "Na linha `Serve para:`, diga o que sai dela: a taxa que cada sócio deve no mês.",
               },
               {
                 name: "Digite em: aponta a aba de digitar",
-                must: ["^[\\W\\d]{0,6}digite em[\\s*]*:.*entrada"],
+                must: [
+                  "^[\\W\\d]{0,6}digite em[\\s*]*:[\\s*]*(?![\\W\\d]{0,6}(?:digite em|mude a regra|leia em|procure)).*entrada",
+                ],
                 mustNot: [
                   "n[ãa]o\\s+(se\\s+)?(digit|escrev|preench|mex|toqu|alter)\\p{L}*\\s+(nada\\s+)?(na|em|a)\\s+(aba\\s+)?.?entrada",
+                  "^[\\W\\d]{0,6}digite em[\\s*]*:[\\s*]*.*(?:n[ãa]o|nunca|jamais)\\s+(?:na|em|a)\\s+(?:aba\\s+)?.?entrada",
                 ],
                 fix: "Diga em que aba a pessoa digita. É a que só tem dado digitado.",
               },
               {
                 name: "Mude a regra em: aponta a aba das regras",
-                must: ["^[\\W\\d]{0,6}mude a regra em[\\s*]*:.*regras"],
+                must: [
+                  "^[\\W\\d]{0,6}mude a regra em[\\s*]*:[\\s*]*(?![\\W\\d]{0,6}(?:digite em|mude a regra|leia em|procure)).*regras?",
+                ],
                 mustNot: [
                   "n[ãa]o\\s+(se\\s+)?(mud|digit|escrev|mex|toqu|alter)\\p{L}*\\s+(nada\\s+)?(na|em|a)\\s+(aba\\s+)?.?regras",
+                  "^[\\W\\d]{0,6}mude a regra em[\\s*]*:[\\s*]*.*(?:n[ãa]o|nunca|jamais)\\s+(?:na|em|a)\\s+(?:aba\\s+)?.?regras?",
                 ],
                 fix: "Diga em que aba ficam a taxa e o máximo.",
               },
               {
                 name: "Leia em: aponta a aba do resultado",
-                must: ["^[\\W\\d]{0,6}leia em[\\s*]*:.*sa[íi]da"],
+                must: [
+                  "^[\\W\\d]{0,6}leia em[\\s*]*:[\\s*]*(?![\\W\\d]{0,6}(?:digite em|mude a regra|leia em|procure)).*sa[íi]da",
+                ],
+                mustNot: [
+                  "^[\\W\\d]{0,6}leia em[\\s*]*:[\\s*]*.*(?:n[ãa]o|nunca|jamais)\\s+(?:na|em|a)\\s+(?:aba\\s+)?.?sa[íi]da",
+                ],
                 fix: "Diga em que aba está o resultado pronto para ler.",
               },
               {
                 name: "Procure: tem o nome de alguém",
-                must: ["^[\\W\\d]{0,6}procure[\\s*]*:.*dora"],
+                must: ["^[\\W\\d]{0,6}procure[\\s*]*:[\\s*]*.*dora"],
                 fix: "Dê o nome de quem responde pela planilha. “Quem fez” não ajuda quem chegou agora.",
               },
             ],

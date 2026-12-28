@@ -383,7 +383,7 @@ export const lesson: Lesson = {
         },
         {
           k: "texto",
-          text: "O problema é a aspa que abre e não fecha. Tudo o que vem depois, com separadores e quebras, entra no mesmo campo, até o fim do arquivo ou até a próxima aspa. Na planilha você vê um texto enorme numa célula e um arquivo mais curto do que devia. O outro sintoma é o escorregão: um separador sem aspas empurra os campos uma casa para a direita, só naquela linha.",
+          text: "O problema é a aspa que abre e não fecha. Tudo o que vem depois, com separadores e quebras, entra no mesmo campo, até o fim do arquivo ou até a próxima aspa. Na planilha você vê um texto enorme numa célula e um arquivo mais curto do que devia. Se não houver outra aspa adiante, o LibreOffice atual desiste e mostra a aspa solta no começo do texto: é a mesma pista. O outro sintoma é o escorregão: um separador sem aspas empurra os campos uma casa para a direita, só naquela linha.",
         },
         {
           k: "texto",
@@ -397,21 +397,21 @@ export const lesson: Lesson = {
             title: "Onde ele começou a estragar",
             level: "pratica",
             prompt:
-              "Importado, este arquivo mostra só três registros, e o último tem uma observação gigante. Marque a linha com o defeito.",
+              "Importado, este arquivo mostra só três registros, e um deles tem uma observação gigante. Marque a linha com o defeito.",
             lang: "texto",
             code: `item;casa;observação
 escada;Ilha;sem um degrau
-lixadeira;Barra;"lixa gasta; trocar"
 furadeira;Centro;"falta o mandril
 serrote;Mirante;ok
+lixadeira;Barra;"lixa gasta; trocar"
 extensão;Ilha;ok`,
-            lines: [4],
+            lines: [3],
             hints: [
               "Conte as aspas de cada linha. Um campo entre aspas tem duas.",
-              "A linha 3 tem um ponto e vírgula dentro do campo, mas ele está protegido.",
+              "A linha 5 tem um ponto e vírgula dentro do campo, mas ele está protegido.",
             ],
             explain:
-              "O serrote e a extensão não sumiram: estão dentro da observação da furadeira. Procure o defeito na última linha que saiu certa ou logo depois dela, e não no fim. E anote o que você corrigiu, com o antes e o depois, porque esse conserto altera o dado de outra pessoa.",
+              "O serrote e a lixadeira não sumiram: estão dentro da observação da furadeira, que só parou na aspa seguinte. Procure o defeito na última linha que saiu certa ou logo depois dela, e não no fim. E anote o que você corrigiu, com o antes e o depois, porque esse conserto altera o dado de outra pessoa.",
           },
         },
       ],
@@ -524,7 +524,7 @@ conferido: 3 registros, soma 1.090, de 09/02 a 21/02`,
                 right: "Um código foi tratado como quantidade",
               },
               {
-                left: "Uma observação gigante na última linha",
+                left: "Uma observação gigante, com outros registros dentro dela",
                 right: "Uma aspa abriu e não fechou",
               },
             ],

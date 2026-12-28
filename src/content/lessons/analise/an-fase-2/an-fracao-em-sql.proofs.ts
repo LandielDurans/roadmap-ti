@@ -130,6 +130,10 @@ export const proofs: LessonProofs = {
         why: "só quem devolveu",
         swap: [["prazo < '2026-04-01'", "prazo < '2026-04-01' AND voltou IS NOT NULL"]],
       },
+      {
+        why: "quem voltou antes de o prazo vencer entrou embaixo",
+        swap: [["prazo < '2026-04-01'", "prazo < '2026-04-01' OR voltou IS NOT NULL"]],
+      },
       { why: "divisão inteira", swap: [["100.0 *", "100 *"]] },
       { why: "todos embaixo", swap: [["WHERE prazo < '2026-04-01'\n", ""]] },
       { why: "no dia já é atraso", swap: [["voltou > prazo", "voltou >= prazo"]] },

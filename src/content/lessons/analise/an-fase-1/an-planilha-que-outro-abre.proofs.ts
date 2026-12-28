@@ -40,6 +40,11 @@ export const proofs: LessonProofs = {
     accept: [
       {
         answer: formulas(
+          'C2 até C5: =SE(ÉCÉL.VAZIA(B2);"";MÍNIMO(B2*Regras!$B$2;Regras!$B$3))\nC7: =CONTAR.VAZIO(B2:B5)',
+        ),
+      },
+      {
+        answer: formulas(
           'C2 até C5: =SE(CONT.NÚM(B2)=0;"";SE(B2*Regras!B$2>Regras!B$3;Regras!B$3;B2*Regras!B$2))\nC7: =CONT.VALORES(A2:A5)-CONT.NÚM(B2:B5)',
         ),
       },
@@ -95,6 +100,10 @@ export const proofs: LessonProofs = {
     accept: [
       {
         answer:
+          "Serve para:\ncalcular a mensalidade dos sócios\nDigite em:\naba Entrada\nMude a regra em:\naba Regras\nLeia em:\naba Saída\nProcure:\nDora",
+      },
+      {
+        answer:
           "Serve para: saber quanto cada sócio tem que pagar de taxa\nDigite em: na aba Entrada\nMude a regra em: na aba Regras\nLeia em: na aba Saída\nProcure: Dora",
       },
       {
@@ -119,6 +128,11 @@ export const proofs: LessonProofs = {
         why: "manda digitar nas contas",
         answer:
           "Serve para: calcular a taxa\nDigite em: aba Contas\nMude a regra em: aba Regras\nLeia em: aba Saída\nProcure: Dora",
+      },
+      {
+        why: "manda digitar nas contas, e não na entrada",
+        answer:
+          "Serve para: calcular a taxa\nDigite em: aba Contas, e não na Entrada\nMude a regra em: aba Regras\nLeia em: aba Saída\nProcure: Dora",
       },
       {
         why: "não diz quem procurar",

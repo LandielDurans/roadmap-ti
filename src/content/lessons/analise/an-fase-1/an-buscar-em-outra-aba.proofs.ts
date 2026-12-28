@@ -63,6 +63,18 @@ export const proofs: LessonProofs = {
     ],
     reject: [
       {
+        why: "sem o zero do CORRESP, o código que não existe vira Dora",
+        answer: formulas(
+          'C2 até C5: =SEERRO(ÍNDICE(Sócios!$B$2:$B$5;CORRESP(ARRUMAR(B2);Sócios!$A$2:$A$5));"não cadastrado")',
+        ),
+      },
+      {
+        why: "pediu a busca aproximada no PROCX",
+        answer: formulas(
+          'C2 até C5: =PROCX(ARRUMAR(B2);Sócios!$A$2:$A$5;Sócios!$B$2:$B$5;"não cadastrado";-1)',
+        ),
+      },
+      {
         why: "redigitou os códigos",
         answer: formulas(
           'B2: S-03\nB3: S-07\nC2 até C5: =PROCX(B2;Sócios!$A$2:$A$5;Sócios!$B$2:$B$5;"não cadastrado")',
@@ -94,6 +106,8 @@ export const proofs: LessonProofs = {
     accept: [
       { answer: formulas("C2 até C7: =PROCV(B2;Brindes!$A$2:$B$5;2)") },
       { answer: formulas("C2 até C7: =VLOOKUP(B2;Brindes!A:B;2;1)") },
+      { answer: formulas("C2 até C7: =PROCX(B2;Brindes!$A$2:$A$5;Brindes!$B$2:$B$5;;-1)") },
+      { answer: formulas("C2 até C7: =ÍNDICE(Brindes!$B$2:$B$5;CORRESP(B2;Brindes!$A$2:$A$5;1))") },
       {
         answer: formulas(
           "C2 até C7: =SE(B2>=Brindes!$A$5;Brindes!$B$5;SE(B2>=Brindes!$A$4;Brindes!$B$4;SE(B2>=Brindes!$A$3;Brindes!$B$3;Brindes!$B$2)))",
@@ -186,6 +200,12 @@ export const proofs: LessonProofs = {
         why: "busca aproximada",
         answer: formulas(
           `C2 até C6: =SEERRO(PROCV(B2;Catálogo!$A$2:$C$5;3);"sem cadastro")${CONTA}`,
+        ),
+      },
+      {
+        why: "CORRESP aproximado",
+        answer: formulas(
+          `C2 até C6: =SEERRO(ÍNDICE(Catálogo!$C$2:$C$5;CORRESP(B2;Catálogo!$A$2:$A$5));"sem cadastro")${CONTA}`,
         ),
       },
       {

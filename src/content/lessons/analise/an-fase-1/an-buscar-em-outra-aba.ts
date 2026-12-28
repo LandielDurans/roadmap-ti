@@ -413,7 +413,7 @@ VERDADEIRO`,
             title: "O brinde do mutirão",
             level: "pratica",
             prompt:
-              "A aba `Brindes` diz a partir de quantas horas de mutirão no ano cada brinde é dado: 0 horas, `nada`; 4, `caneca`; 10, `camiseta`; 25, `jantar`. Em `C2` até `C7`, traga o brinde de cada sócio. Quem fez exatamente o limite já ganha.\nO teste muda os limites na aba, e a sua fórmula tem de acompanhar. Nesta página, `PROCX` e `CORRESP` só procuram valor igual: para a faixa, use `PROCV` com `VERDADEIRO`.",
+              "A aba `Brindes` diz a partir de quantas horas de mutirão no ano cada brinde é dado: 0 horas, `nada`; 4, `caneca`; 10, `camiseta`; 25, `jantar`. Em `C2` até `C7`, traga o brinde de cada sócio. Quem fez exatamente o limite já ganha.\nO teste muda os limites na aba, e a sua fórmula tem de acompanhar.",
             setup: comDados(
               `ABAS = {"Horas": tabela(["sócio", "horas", "brinde"], ["Ana", 4], ["Bento", 3], ["Caio", 24.5], ["Dora", 0], ["Elis", 40], ["Fábio", 10]), "Brindes": tabela(["a partir de", "brinde"], [0, "nada"], [4, "caneca"], [10, "camiseta"], [25, "jantar"])}`,
             ),

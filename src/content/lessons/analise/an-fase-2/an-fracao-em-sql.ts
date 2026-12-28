@@ -131,7 +131,7 @@ trena      | 0`,
         },
         {
           k: "texto",
-          text: "`CASE` é o `SE` da planilha, escrito por extenso. Como a condição está dentro da conta, os pedidos atendidos continuam lá, valendo zero, e é isso que mantém o total de baixo inteiro. A mesma taxa sai de somar os uns e dividir pela contagem, com `SUM(CASE …)` sobre `COUNT(*)`. Use a forma que você conseguir ler em voz alta. Se a regra mudar, há um lugar só para mexer: entre o `WHEN` e o `THEN`.",
+          text: "`CASE` é o `SE` da planilha, escrito por extenso. Como a condição está dentro da conta, os pedidos atendidos continuam lá, valendo zero, e é isso que mantém o total de baixo inteiro. A mesma taxa sai de somar os uns e dividir pela contagem, com `SUM(CASE …)` sobre `COUNT(*)`. Use a forma que você conseguir ler em voz alta. Se a regra mudar, há um lugar só para mexer: entre o `WHEN` e o `THEN`. Ali cabem duas condições: com `OR` entre elas, basta uma ser verdade, como em `situacao = 'recusado' OR situacao = 'cancelado'`.",
         },
         {
           k: "texto",
@@ -146,7 +146,7 @@ trena      | 0`,
             title: "Recusa sem os cancelados",
             level: "pratica",
             prompt:
-              "A direção quer a taxa de recusa por casa, com esta definição:\n- em cima, os pedidos com situação `recusado`;\n- embaixo, todos os pedidos, menos os que o próprio sócio cancelou, com situação `cancelado`.\nDevolva a casa e a taxa em porcentagem, com 1 casa decimal. A ordem das linhas é livre.",
+              "A direção quer a taxa de recusa por casa, com esta definição:\n- em cima, os pedidos com situação `recusado`;\n- embaixo, todos os pedidos, menos os que o próprio sócio cancelou, com situação `cancelado`.\nDevolva a casa e a taxa em porcentagem, com 1 casa decimal. Casa em que todos os pedidos foram cancelados não aparece. A ordem das linhas é livre.",
             setup: PEDIDOS,
             starter:
               "SELECT casa,\n       ROUND(100 * AVG(CASE WHEN situacao = 'recusado' THEN 1.0 ELSE 0 END), 1) AS taxa\nFROM pedido\nGROUP BY casa;\n",
@@ -548,9 +548,9 @@ trena      | 0         | 2       | 0`,
       },
       {
         name: "a Ilha entra com casos de borda",
-        hint: "Três vencidos na Ilha: um devolvido no dia do prazo, um no dia seguinte e um adiantado. O quarto vence hoje. Um em três dá 33,3.",
+        hint: "Três vencidos na Ilha: um devolvido no dia do prazo, um no dia seguinte e um adiantado. Outro vence hoje, e outro só vence dia 5, embora já tenha voltado. Um em três dá 33,3.",
         stdin:
-          "INSERT INTO emprestimo VALUES (30,'Ilha','pá','2026-03-01','2026-03-08','2026-03-08'),(31,'Ilha','pá','2026-03-02','2026-03-09','2026-03-10'),(32,'Ilha','pá','2026-03-25','2026-04-01',NULL),(33,'Ilha','pá','2026-03-02','2026-03-09','2026-03-03')",
+          "INSERT INTO emprestimo VALUES (30,'Ilha','pá','2026-03-01','2026-03-08','2026-03-08'),(31,'Ilha','pá','2026-03-02','2026-03-09','2026-03-10'),(32,'Ilha','pá','2026-03-25','2026-04-01',NULL),(33,'Ilha','pá','2026-03-02','2026-03-09','2026-03-03'),(34,'Ilha','pá','2026-03-25','2026-04-05','2026-03-30')",
         rows: [
           ["Barra", 50],
           ["Centro", 75],
