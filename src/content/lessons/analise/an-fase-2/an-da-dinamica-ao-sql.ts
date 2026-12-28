@@ -382,20 +382,17 @@ FROM multa;`,
         {
           k: "codigo",
           lang: "sql",
-          title: "Quantas saídas em março?",
-          code: `SELECT MIN(saiu) AS primeira, MAX(saiu) AS ultima,
-       COUNT(*) FILTER (
-         WHERE saiu >= '2026-03-01'
-           AND saiu < '2026-04-01'
-       ) AS de_marco
+          title: "Da primeira à última saída",
+          code: `SELECT MIN(saiu) AS primeira,
+       MAX(saiu) AS ultima
 FROM multa;`,
-          output: `primeira   | ultima     | de_marco
------------+------------+---------
-02/04/2026 | 28/02/2026 | 0`,
+          output: `primeira   | ultima
+-----------+-----------
+02/04/2026 | 28/02/2026`,
         },
         {
           k: "texto",
-          text: "A primeira data seria a de abril, e a última, a de fevereiro. Em março, nenhuma. A comparação foi pelo dia, que está na frente. O conserto é antes de exportar: na planilha, selecione as colunas de data e mude o formato para `AAAA-MM-DD`. Assim o texto fica na ordem do calendário. Depois rode `MIN` e `MAX` de cada data, sempre, e veja se são o começo e o fim que você esperava.",
+          text: "A primeira data seria a de abril, e a última, a de fevereiro. A comparação foi pelo dia, que está na frente. O filtro de março, `saiu >= '2026-03-01' AND saiu < '2026-04-01'`, devolve zero linhas, quando deveria achar uma. O conserto é antes de exportar: na planilha, selecione as colunas de data e mude o formato para `AAAA-MM-DD`. Assim o texto fica na ordem do calendário. Depois rode `MIN` e `MAX` de cada data, sempre, e veja se são o começo e o fim que você esperava.",
         },
         {
           k: "texto",
