@@ -1,2 +1,30 @@
 // Domínios que a área acrescenta à política de links (ADR 0007). Um por linha, com justificativa.
-export const DOMAINS: readonly string[] = [];
+export const DOMAINS: readonly string[] = [
+  "12factor.net", // Doze fatores: texto de referência sobre configuração e publicação.
+  "github.com", // Repositórios oficiais dos projetos citados.
+  "getsops.io", // Documentação oficial do SOPS, projeto da CNCF.
+  "openbao.org", // Documentação oficial do OpenBao, projeto da Linux Foundation.
+  "external-secrets.io", // Documentação oficial do External Secrets, projeto da CNCF.
+  "docs.sigstore.dev", // Documentação oficial do Sigstore e do cosign.
+  "slsa.dev", // Especificação oficial SLSA.
+  "cheatsheetseries.owasp.org", // Guias abertos da OWASP.
+  "sre.google", // Livros abertos de SRE do Google.
+  "opentofu.org", // Documentação oficial do OpenTofu.
+  "openpolicyagent.org", // Documentação oficial do Open Policy Agent, projeto da CNCF.
+  "conftest.dev", // Documentação oficial do Conftest, projeto do Open Policy Agent.
+  "kubernetes.io", // Documentação oficial do Kubernetes.
+  "kind.sigs.k8s.io", // Documentação oficial do kind, cluster local.
+  "docs.k3s.io", // Documentação oficial do k3s, projeto da CNCF.
+  "gateway-api.sigs.k8s.io", // Especificação oficial da Gateway API.
+  "cert-manager.io", // Documentação oficial do cert-manager, projeto da CNCF.
+  "helm.sh", // Documentação oficial do Helm.
+  "cloudnative-pg.io", // Documentação oficial do CloudNativePG, projeto da CNCF.
+  "velero.io", // Documentação oficial do Velero.
+  "opentelemetry.io", // Documentação oficial do OpenTelemetry.
+  "prometheus.io", // Documentação oficial do Prometheus.
+  "w3.org", // W3C: especificação do contexto de rastro.
+  "dora.dev", // DORA: programa de pesquisa que define as cinco medidas da entrega.
+  "canonical.com", // Canonical: documentação oficial do Multipass.
+  "shellcheck.net", // Site oficial do ShellCheck.
+  "google.github.io", // Guias de estilo e de revisão publicados pelo Google.
+];
