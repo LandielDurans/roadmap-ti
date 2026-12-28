@@ -370,7 +370,7 @@ export const AN_FASE_01: Topic[] = [
       {
         question: "Proteger a aba basta para guardar o CPF dos sócios?",
         answer:
-          "Não. A proteção evita edição por acidente; quem recebe o arquivo consegue ler e copiar. Dado que não deve ser visto não deve ir no arquivo. Ele teria de ficar fora do arquivo.",
+          "Não. A proteção evita edição por acidente; quem recebe o arquivo consegue ler e copiar. Dado que não deve ser visto não deve ir no arquivo. Deixe essa coluna de fora antes de enviar.",
       },
     ],
   }),

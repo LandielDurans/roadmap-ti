@@ -198,7 +198,7 @@ export const AN_FASE_03: Topic[] = [
         question:
           "`MAX` de uma coluna de datas gravadas como `31/01/2026` mostra um dia de janeiro, mesmo havendo março. Por quê?",
         answer:
-          "Porque o texto é comparado letra a letra, começando pelo dia. Guarde a data no formato ano, mês e dia, ou converta antes de comparar. Só depois conte de novo os distintos.",
+          "Porque o texto é comparado letra a letra, começando pelo dia. Guarde a data no formato ano, mês e dia, ou converta antes de comparar. Depois disso, `MIN` e `MAX` passam a mostrar o começo e o fim de verdade.",
       },
     ],
   }),
