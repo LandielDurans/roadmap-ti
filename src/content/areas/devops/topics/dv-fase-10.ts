@@ -152,7 +152,7 @@ export const DV_FASE_10: Topic[] = [
       },
       {
         id: "dv-trocar-sem-perder-pedido--duas-versoes-ou-duas-frotas",
-        text: "Na troca aos poucos, as duas versões atendem juntas: no laboratório, por cerca de 15 segundos; com vinte cópias lentas, por muitos minutos. A mesma pessoa pode ver uma e outra na mesma compra. A alternativa é subir a frota nova inteira, conferir e virar a entrada de uma vez, com a antiga pronta para a volta. Custa o dobro de máquina por um tempo, e o banco continua sendo um só para as duas",
+        text: "Na troca aos poucos, as duas versões atendem juntas: no laboratório, por uns 6 segundos; com vinte cópias lentas, por muitos minutos. A mesma pessoa pode ver uma e outra na mesma compra. A alternativa é subir a frota nova inteira, conferir e virar a entrada de uma vez, com a antiga pronta para a volta. Custa o dobro de máquina por um tempo, e o banco continua sendo um só para as duas",
       },
     ],
     tools: [
@@ -223,6 +223,122 @@ export const DV_FASE_10: Topic[] = [
         question: "Quando vale a pena subir uma frota inteira nova em vez de trocar aos poucos?",
         answer:
           "Quando as duas versões não podem atender juntas, ou quando você quer conferir tudo antes de alguém usar e voltar num instante. O preço é o dobro de cópias por um período e o dobro de conexões no banco, que não se duplica. Se a versão nova mudou o banco de um jeito que a antiga não entende, as duas frotas também não resolvem: o problema é a migração, e não a troca.",
+      },
+    ],
+  }),
+
+  defineTopic("dv-canario-que-decide", {
+    summary:
+      "Soltar a versão nova para uma fatia pequena, compará-la com a velha na mesma hora e deixar uma regra escrita decidir se ela sobe, espera ou volta, sem reunião.",
+    why: "A versão passou nos testes, respondeu à sonda e, mesmo assim, erra três compras em cada cem. Publicada de uma vez para cem compradores por minuto, são 180 pessoas em uma hora. Numa fatia de um vigésimo, são nove. O canário só ajuda se alguém olhar, e gente cansa de olhar gráfico às 16h de sexta. Por isso a decisão vai para o controlador, com uma regra que você escreveu de manhã. A parte difícil é saber quantos pedidos bastam para a regra não ser palpite.",
+    subtopics: [
+      {
+        id: "dv-canario-que-decide--fatia",
+        text: "Há dois jeitos de cortar a fatia. Por cópias: uma nova entre dez recebe perto de 10%, sem peça extra, e a menor fatia é uma cópia. Por peso na entrada: a rota da Gateway API manda 95 para um serviço e 5 para o outro, qualquer que seja o número de cópias. O Argo Rollouts faz os dois. Comece pelas cópias; use peso quando precisar de menos de 10% ou quando poucas cópias aguentam tudo",
+      },
+      {
+        id: "dv-canario-que-decide--comparacao-justa",
+        text: "Compare a nova com a velha na mesma hora, sob o mesmo movimento. Antes e depois engana, porque às 18h tudo erra mais que às 15h. Há outro viés: a cópia nova acabou de nascer, com cache vazio e conexões por abrir, e parece mais lenta. Dê a ela alguns minutos antes de contar, ou suba junto uma cópia da versão velha, também recém-nascida, e compare as duas",
+      },
+      {
+        id: "dv-canario-que-decide--quantos-pedidos",
+        text: "Quantos pedidos bastam? Suponha 0,5% de falha normal e medo de uma versão com 3%. Com 100 pedidos e parada em 3 falhas, você pega a ruim em 58 de cada 100 vezes. Com 300 e parada em 5, em 95, e para à toa em 2. Se o defeito for de 1%, os mesmos 300 só o pegam em 18. São contas de probabilidade, feitas por programa: refaça com os seus números antes de escolher",
+      },
+      {
+        id: "dv-canario-que-decide--degraus-e-tempo",
+        text: "O tempo de cada degrau sai dessa conta. Com cem compras por minuto, 300 pedidos na fatia de 5% levam uma hora; na de 25%, doze minutos. Um caminho razoável: 5% por uma hora, 25% por quinze minutos, 50% por dez, tudo. Degrau curto demais aprova sem ter visto. E nem todo defeito aparece cedo: vazamento de memória pede horas, e a tarefa da noite só roda à noite",
+      },
+      {
+        id: "dv-canario-que-decide--medida-do-freio",
+        text: "Poucas medidas para o freio: falha de compra e demora, separadas por versão. Escreva os três resultados. No laboratório, a regra era “acima de 2% de falha, volta”, medida seis vezes a cada 10 segundos. Com uma versão que erra uma em cada cinco, numa cópia entre dez, o controlador desistiu sozinho em 31 segundos, com 56 compras perdidas em cerca de 3.100. De uma vez só, seriam umas 600. Processador e memória entram como aviso, porque mudam sem que ninguém sofra",
+      },
+      {
+        id: "dv-canario-que-decide--sem-dado-nao-sobe",
+        text: "Decida o que vale a falta de dado. Se a consulta volta vazia, porque ninguém comprou ou porque a métrica mudou de nome, a versão não pode ser aprovada por silêncio. No Argo Rollouts, escreva condição de sucesso e de falha; o que não cai em nenhuma fica inconclusivo, e a publicação para e espera uma pessoa. Rodei sem carga nenhuma e parou; e parou também num dia em que apontei a medida para a porta errada. Ensaie os dois",
+      },
+      {
+        id: "dv-canario-que-decide--quem-ninguem-chama",
+        text: "O `aviso` não recebe pedido: ele puxa mensagem da fila. Peso na entrada não o alcança. Rode uma cópia nova entre nove velhas, todas puxando da mesma `mensagens`, e compare entregas e falhas por versão. Serviço chamado só por outro tem o mesmo problema: se o `bilhete` guarda a conexão aberta, ele fala com a mesma cópia o dia todo, e a fatia fica torta. Conte pedidos por versão, em vez de confiar no peso",
+      },
+      {
+        id: "dv-canario-que-decide--pouco-movimento",
+        text: "Com três compras por hora na madrugada, 300 pedidos em 5% levariam uns 2.000 horas. Canário ali é teatro. Publique às 10h, ou use uma sequência de compras de teste logo depois da troca, com volta automática, e suba tudo. Também não vale para mudança que não se divide: uma migração atinge as duas versões no mesmo instante, e o canário fica verde enquanto a velha é que quebra",
+      },
+      {
+        id: "dv-canario-que-decide--efeito-e-relatorio",
+        text: "A volta tira a versão, e não o que ela fez. Se ela gravou preço errado em nove passagens, as nove continuam lá: marque cada gravação com a versão que a fez, para achá-las depois. Cada publicação termina com um relatório que a máquina escreve: versão, degraus, pedidos vistos em cada um, medida das duas versões e decisão. Em três meses, ele mostra se o freio está frouxo ou nervoso",
+      },
+    ],
+    tools: [
+      "Argo Rollouts, com `AnalysisTemplate` guardado no repositório",
+      "Prometheus, com o indicador separado por versão",
+      "Programa curto que calcula quantos pedidos bastam",
+      "Gateway API, para fatia por peso",
+    ],
+    resources: [
+      {
+        kind: "livro-livre",
+        title: "Google SRE Workbook: publicar em canário",
+        url: "https://sre.google/workbook/canarying-releases/",
+        free: true,
+        lang: "en",
+        note: "Explica tamanho, duração e o risco de comparar antes com depois.",
+      },
+      {
+        kind: "documentacao",
+        title: "Argo Rollouts: análise",
+        url: "https://argoproj.github.io/argo-rollouts/features/analysis/",
+        free: true,
+        lang: "en",
+        note: "Procure por resultado inconclusivo e por consulta vazia.",
+      },
+      {
+        kind: "documentacao",
+        title: "Argo Rollouts: visão geral",
+        url: "https://argoproj.github.io/argo-rollouts/",
+        free: true,
+        lang: "en",
+      },
+      {
+        kind: "documentacao",
+        title: "Gateway API: dividir o tráfego",
+        url: "https://gateway-api.sigs.k8s.io/guides/user-guides/traffic-splitting/",
+        free: true,
+        lang: "en",
+      },
+    ],
+    ai: {
+      strategy:
+        "Dê ao assistente a sua regra e peça versões ruins que passariam por ela: é o jeito mais rápido de achar o buraco. Peça também o programa da conta de pedidos, e rode você, com os seus números. Na hora da publicação quem decide é a regra; opinião de conversa não entra como medida do freio.",
+      prompt:
+        "Escrevi a regra que decide sozinha se uma versão nova sobe ou volta. Invente versões ruins que ela aprovaria.\n\nServiço e movimento: [pedidos por minuto no horário da publicação]\nFalha e demora normais: [%, p95]\nDegraus: [fatia e duração de cada um]\nRegra: [medida, limite, quantas leituras, quantas podem falhar]\nO que acontece sem dado: [descreva]\n\nPrimeiro diga quantos pedidos a versão nova recebe em cada degrau, com a conta aberta.\nDepois descreva seis versões defeituosas que passariam até o fim, da mais comum para a mais estranha: falha só num tipo de pessoa, demora sem erro, defeito que aparece com horas de uso, estrago na versão velha, dado gravado errado com resposta 200, métrica que deixou de existir. Para cada uma, indique o degrau em que alguém notaria e quem seria.\nEscolha as duas que mais valem a pena e proponha uma mudança por defeito: medida nova, degrau mais longo ou teste antes do canário. Diga o custo em tempo de publicação e em paradas à toa.\nEscreva um programa curto que, dados falha normal, falha temida e número de pedidos, mostre a chance de parar à toa e a de deixar passar. Quem roda sou eu; não diga resultados de cabeça.",
+    },
+    challenge:
+      "Num cluster local com Argo Rollouts e Prometheus, e o resto desligado, publique três versões do seu serviço em canário, com carga: uma boa, uma que erra uma em cada cinco compras e uma sem ninguém comprando. Escreva antes a regra, com condição de sucesso, de falha e o que fazer sem dado, e o programa que calcula quantos pedidos bastam. Depois peça a alguém uma quarta versão, com defeito que a sua regra não pega. Entregue os arquivos, a conta com os três resultados possíveis, o tempo e as compras perdidas até a volta automática, os relatórios das quatro publicações e a mudança que a quarta provocou na regra.",
+    mastery: [
+      "Calcula quantos pedidos bastam para enxergar o defeito que teme.",
+      "Compara versão nova e velha na mesma hora, sem o viés de quem acabou de nascer.",
+      "Mostra a volta acontecendo sozinha e quantas pessoas foram atingidas.",
+      "Prova que falta de dado não aprova uma versão.",
+      "Diz em que casos o canário não serve e o que usar no lugar.",
+    ],
+    selfCheck: [
+      {
+        question:
+          "O canário recebeu 100 pedidos, 1 falhou, e a versão subiu. Que segurança isso dá?",
+        answer:
+          "Pouca. Uma versão que erra 3% teria, em 100 pedidos, 1 falha ou menos em cerca de 19 de cada 100 vezes. Então o resultado exclui um desastre e não exclui o defeito que você temia. Espere chegar a 300 naquele degrau ou alargue a fatia. Se o movimento não permitir, diga por escrito o tamanho do defeito que a publicação não enxerga, em vez de chamar de aprovada.",
+      },
+      {
+        question: "A versão nova parece 40% mais lenta no primeiro minuto. Volto?",
+        answer:
+          "Ainda não, se não há erro e o estrago é pequeno. Cópia recém-nascida tem cache vazio, conexões por abrir e, em algumas linguagens, código por aquecer. A regra já devia prever isso, começando a contar depois de uns minutos ou comparando com uma cópia da versão velha nascida junto. Se passado esse tempo ela continuar mais lenta que a irmã, é a versão. Defina antes, para não discutir com o gráfico aberto.",
+      },
+      {
+        question:
+          "O canário foi aprovado e, mesmo assim, houve pane quando chegou a 100%. O que ele não via?",
+        answer:
+          "O que depende do todo. Com 5%, a versão nova abria poucas conexões; com 100%, passou do limite do banco. Também escapam defeitos que pedem horas, os que dependem da tarefa da noite e os que atingem a versão velha. Olhe em que degrau a pane começaria a aparecer e ponha ali uma medida de saturação, com tempo. E guarde a versão anterior pronta por um dia depois dos 100%.",
       },
     ],
   }),
@@ -303,7 +419,7 @@ export const DV_FASE_10: Topic[] = [
         "Uma novidade minha atravessa vários serviços e é controlada por uma chave. Faça o papel de um único passageiro e narre a compra dele no pior momento possível.\n\nServiços, na ordem em que participam: [liste]\nOnde cada um lê a chave e por quanto tempo guarda o valor: [liste]\nComo se decide quem está dentro: [a conta ou a regra]\nO que muda para a pessoa: [ex.: preço da meia-tarifa]\nTempo entre o primeiro e o último serviço: [ex.: três dias até o embarque]\n\nNarre três compras, com horário em cada linha: uma em que a chave sobe de 10% para 50% no meio; uma em que o serviço de chaves cai depois do segundo passo; uma em que alguém desliga tudo entre o pagamento e o embarque.\nEm cada linha, diga o que aquele serviço acredita e marque onde dois discordam. No fim, escreva o que a pessoa conta para a família.\n\nDepois proponha onde a decisão deve ser tomada uma vez só, em que campo ela viaja e qual o valor de reserva de cada serviço. Mostre como as três histórias ficam.\nSe eu não disse quanto tempo um valor fica guardado, pergunte antes: a resposta muda tudo.",
     },
     challenge:
-      "Faça quatro programas pequenos que leem a mesma chave de um arquivo: `fila` mostra o preço, `bilhete` cobra, `embarque` confere e `aviso` escreve. Primeiro deixe cada um sortear por conta própria e meça, com 100 mil passageiros a 10%, quantos ficam divididos. Depois use a mesma conta em todos, mude a porcentagem com dois deles atrasados e meça de novo. Por fim, decida na entrada e leve a decisão junto. Entregue as três medidas, a prova de que quem estava dentro continua dentro ao subir, o comportamento com o arquivo de chaves apagado, a ordem de ligar e desligar por escrito e a lista de chaves com um teste que reprova a vencida.",
+      "Sem cluster: pode desligá-lo. Faça quatro programas pequenos que leem a mesma chave de um arquivo: `fila` mostra o preço, `bilhete` cobra, `embarque` confere e `aviso` escreve. Primeiro deixe cada um sortear por conta própria e meça, com 100 mil passageiros a 10%, quantos ficam divididos. Depois use a mesma conta em todos, mude a porcentagem com dois deles atrasados e meça de novo. Por fim, decida na entrada e leve a decisão junto. Entregue as três medidas, a prova de que quem estava dentro continua dentro ao subir, o comportamento com o arquivo de chaves apagado, a ordem de ligar e desligar por escrito e a lista de chaves com um teste que reprova a vencida.",
     mastery: [
       "Mede quantas compras ficam divididas entre dois serviços e leva o número a zero.",
       "Explica por que a decisão deve viajar com a compra.",
@@ -413,7 +529,7 @@ export const DV_FASE_10: Topic[] = [
         "Sou responsável pela publicação, e não pela escrita da migração. Me ajude a montar o calendário e a lista de recusa.\n\nMudança: [cole o SQL]\nTabela: [linhas, tamanho, gravações por minuto no pico]\nQuem lê ou grava nela, com o ritmo de publicação de cada um: [ex.: `bilhete` diário, `embarque` às quintas, relatório no dia 1º]\nPor quantos dias aceito voltar a versão: [n]\nComo a migração é executada hoje: [na partida do serviço | tarefa separada | à mão]\n\nMonte uma tabela por dia: o que entra, quais versões de cada serviço estão no ar e se cada uma funciona com o banco daquele dia. Marque o primeiro dia em que tirar o que é velho é seguro e o dia a partir do qual não há mais volta.\nEscreva cinco motivos para eu recusar esta migração hoje, cada um com a pergunta que devo fazer a quem a escreveu.\nPara cada comando, diga qual trava ele pede e o nome da página do manual onde isso está; se não tiver certeza, escreva “conferir” em vez de afirmar.\n\nPor fim, descreva o ensaio: que carga ligar, o que abrir ao mesmo tempo para provocar espera e quais três números anotar. Não reescreva o SQL sem eu pedir.",
     },
     challenge:
-      "Use um PostgreSQL de estudo com um milhão de reservas inventadas e um programa que vende o tempo todo. Primeiro, faça dez processos migrarem juntos e registre o que cada um respondeu. Depois passe para uma tarefa única, com trava combinada e `lock_timeout`. Abra um relatório demorado e publique com e sem o limite, medindo a pior venda. Preencha a coluna nova de uma vez e em lotes. Quebre a migração no meio e retome. Entregue as medidas antes e depois, a linha do tempo de três serviços com ritmos diferentes, o dia em que a coluna velha pode sair, e a prova de que a versão anterior vende sobre o banco novo.",
+      "Desligue o cluster; basta um contêiner de banco. Use um PostgreSQL de estudo com um milhão de reservas inventadas e um programa que vende o tempo todo. Primeiro, faça dez processos migrarem juntos e registre o que cada um respondeu. Depois passe para uma tarefa única, com trava combinada e `lock_timeout`. Abra um relatório demorado e publique com e sem o limite, medindo a pior venda. Preencha a coluna nova de uma vez e em lotes. Quebre a migração no meio e retome. Entregue as medidas antes e depois, a linha do tempo de três serviços com ritmos diferentes, o dia em que a coluna velha pode sair, e a prova de que a versão anterior vende sobre o banco novo.",
     mastery: [
       "Mostra o que acontece quando várias cópias migram ao mesmo tempo e corrige.",
       "Usa limite de espera e mede o efeito nas vendas.",
@@ -522,7 +638,7 @@ export const DV_FASE_10: Topic[] = [
         "Dois serviços meus conversam e quero publicá-los em dias diferentes. Ajude a achar a ordem.\n\nQuem fornece: [serviço, versão no ar, exemplo da resposta de hoje]\nQuem consome: [serviço, versão no ar, campos que ele lê de verdade]\nComo quero que a resposta fique no fim: [exemplo]\nHá mensagens guardadas entre eles? [sim ou não | por quanto tempo ficam]\nPor quantos dias cada lado pode voltar: [n]\n\nEscreva os passos como uma tabela: que versão entra, o que ela muda, e as quatro combinações possíveis naquele dia (velho com velho, velho com novo, novo com velho, novo com novo). Para cada combinação, escreva um exemplo concreto de resposta e o que o consumidor faz com ela. Uma combinação ruim significa que falta um passo: acrescente-o.\n\nDepois ataque a sua própria tabela: que consumidor eu não citei e que pode existir (relatório, portão antigo, script de alguém)? Como eu o descobriria pelo registro de acessos?\nTermine com o arquivo de contrato do consumidor, só com os campos que ele usa, e três respostas erradas que esse contrato deve reprovar, incluindo uma em que o campo existe e mudou de tipo.",
     },
     challenge:
-      "Monte dois serviços pequenos, `fila` e `bilhete`, com três versões de um e duas do outro, em que uma combinação quebra. Escreva o contrato do `bilhete` em JSON e um programa que confere cada versão da `fila` contra ele, guardando o resultado. Escreva `posso-publicar SERVICO VERSAO AMBIENTE`, com saída 0 para sim, 1 para não e 2 para falta de prova, e ponha-o no pipeline. Publique a troca do campo sem que os dois saiam no mesmo dia. Entregue a tabela de pares, a ordem dos passos, as três saídas demonstradas, uma mensagem de ontem lida pela versão nova e a contagem de uso que autorizou tirar o campo velho.",
+      "Sem cluster: pode desligá-lo. Monte dois serviços pequenos, `fila` e `bilhete`, com três versões de um e duas do outro, em que uma combinação quebra. Escreva o contrato do `bilhete` em JSON e um programa que confere cada versão da `fila` contra ele, guardando o resultado. Escreva `posso-publicar SERVICO VERSAO AMBIENTE`, com saída 0 para sim, 1 para não e 2 para falta de prova, e ponha-o no pipeline. Publique a troca do campo sem que os dois saiam no mesmo dia. Entregue a tabela de pares, a ordem dos passos, as três saídas demonstradas, uma mensagem de ontem lida pela versão nova e a contagem de uso que autorizou tirar o campo velho.",
     mastery: [
       "Aponta, com o histórico, se dois serviços são mesmo publicáveis em separado.",
       "Escreve a ordem de publicação em que cada passo funciona sozinho.",
@@ -636,7 +752,7 @@ export const DV_FASE_10: Topic[] = [
         "Treino de decisão. Você narra uma falha em produção; eu tenho uma linha para responder: desligar a chave, voltar a versão, voltar a configuração, consertar para a frente ou não mexer ainda.\n\nMeus serviços e como volto cada um: [liste]\nO que não volta: [liste]\nQuem pode apertar: [regra]\nPor quantos dias a versão anterior é garantida: [n]\n\nFaça oito casos, um por mensagem, em até quatro linhas cada, com horários. Misture: defeito que começou antes da publicação; migração que já apagou uma coluna; dois serviços publicados com dez minutos de diferença; chave ligada ontem que só falha hoje; versão anterior que não existe mais no registro; alarme que já parou sozinho.\nNão diga se acertei na hora. Passe ao próximo.\n\nNo fim, monte uma tabela: caso, minha resposta, a informação da narrativa que pesava mais, e o que a escolha deixaria para reparar. Aponte qual pergunta de um minuto teria mudado cada erro meu.\nTermine com três frases que faltam na minha regra de volta. Se a minha lista do que não volta estiver curta para esses serviços, diga o que você acrescentaria e por quê.",
     },
     challenge:
-      "Marque um ensaio com outra pessoa. Ela publica uma versão com um defeito que só ela conhece, em hora combinada, com carga ligada e a volta liberada para você. Anote os quatro tempos: perceber, decidir, voltar e confirmar. Repita três vezes, com defeitos diferentes, sendo um deles de configuração e um que grava dado errado antes de você voltar. Entre as repetições, mude uma regra ou um comando. Entregue a tabela dos tempos, a regra de volta em uma página, a lista do que não volta com reparação, o conserto dos dados do terceiro caso e a prova de que a versão anterior funciona com o banco atual.",
+      "Deixe ligados só o serviço, a entrega e a medida de compra. Marque um ensaio com outra pessoa. Ela publica uma versão com um defeito que só ela conhece, em hora combinada, com carga ligada e a volta liberada para você. Anote os quatro tempos: perceber, decidir, voltar e confirmar. Repita três vezes, com defeitos diferentes, sendo um deles de configuração e um que grava dado errado antes de você voltar. Entre as repetições, mude uma regra ou um comando. Entregue a tabela dos tempos, a regra de volta em uma página, a lista do que não volta com reparação, o conserto dos dados do terceiro caso e a prova de que a versão anterior funciona com o banco atual.",
     mastery: [
       "Escolhe entre chave, volta e conserto e diz que informação decidiu.",
       "Lista o que não volta com o código e quem repara cada item.",
