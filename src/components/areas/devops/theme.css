@@ -13,10 +13,12 @@
 .map[data-scene="devops"] .map-station .station-label {
   background: rgba(8, 32, 42, 0.84);
 }
+.map[data-scene="devops"] .map-station:focus-visible .station-label {
+  box-shadow: 0 0 0 7px #08202a;
+}
 .map[data-scene="devops"] .map-station[aria-expanded="true"] .station-label {
   background: var(--map-text);
 }
-/* Câmara vazia: a marca da carga no fundo de pedra, sem as miudezas. */
 [data-scene="devops"] .dv-mark * {
   fill: #35504f;
   stroke: #35504f;
