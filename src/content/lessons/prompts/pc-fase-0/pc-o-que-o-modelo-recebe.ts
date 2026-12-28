@@ -428,7 +428,7 @@ export const lesson: Lesson = {
             level: "pratica",
             title: "O dia que ele supôs",
             prompt:
-              "Um livro deveria ter voltado em 16 de março. Hoje é 23 de março. Pela regra da biblioteca, cada dia de atraso custa 2 dias sem empréstimo. Ninguém informou a data ao assistente, e ele fez a conta como se hoje fosse 18 de março. Quantos dias de suspensão faltaram na resposta dele?",
+              "Um livro deveria ter voltado em 16 de março. Hoje é 23 de março. Pela regra da biblioteca, quem devolve atrasado fica 2 dias sem pegar outro livro para cada dia de atraso. Ninguém informou a data ao assistente, e ele fez a conta como se hoje fosse 18 de março. Quantos dias de suspensão faltaram na resposta dele?",
             answer: 10,
             tolerance: 0,
             unit: "dias",
@@ -579,7 +579,7 @@ export const lesson: Lesson = {
         },
         {
           k: "texto",
-          text: "Quando a prova falhar, resista à vontade de reescrever o pedido. Frase melhor não conserta arquivo que não chegou. Rosa perdeu meia hora assim. Refaça a lista do que entrou, entregue a peça de outro jeito e repita a mesma pergunta de antes, para saber se foi isso.",
+          text: "Quando a prova falhar, resista à vontade de reescrever o pedido. Frase melhor não conserta arquivo que não chegou. Rosa perdeu meia hora assim. Volte à lista do que entrou, que vem antes de qualquer prova, entregue a peça de outro jeito e repita a mesma pergunta de antes, para saber se foi isso.",
         },
         {
           k: "exercicio",
