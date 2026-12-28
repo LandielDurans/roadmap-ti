@@ -20,7 +20,8 @@ SELECT id, motivo, ms FROM postas WHERE p <= 3 ORDER BY p;
     reject: [
       { why: "não filtra a versão", swap: [["WHERE versao = 'v1'\n", ""]] },
       { why: "ordena da menor para a maior", swap: [["ms DESC", "ms"]] },
-      { why: "não desempata pelo id", swap: [["ms DESC, id", "ms DESC, id DESC"]] },
+      { why: "desempata ao contrário", swap: [["ms DESC, id", "ms DESC, id DESC"]] },
+      { why: "não desempata", swap: [["ms DESC, id", "ms DESC"]] },
       {
         why: "copia as linhas da tela",
         answer: "VALUES (4, NULL, 5000), (2, 'corte', 2100), (6, 'fim', 1100);\n",
@@ -108,6 +109,13 @@ FROM chamadas c LEFT JOIN rotulos r ON r.chamada_id = c.id GROUP BY c.versao;
         swap: [["MIN(certo)", "MAX(certo)"]],
       },
       {
+        why: "aprova pela maioria",
+        swap: [
+          ["MIN(certo) AS todas", "AVG(certo) AS todas"],
+          ["p.todas = 1", "p.todas > 0.5"],
+        ],
+      },
+      {
         why: "mostra nulo quando não há aprovada",
         swap: [["COUNT(*) FILTER (WHERE p.todas = 1)", "SUM(p.todas)"]],
       },
@@ -161,6 +169,16 @@ def ids_da_versao(caminho, versao):
           [
             "        banco.execute(CRIAR)\n",
             '        banco.execute("DROP TABLE IF EXISTS chamadas")\n        banco.execute(CRIAR)\n',
+          ],
+        ],
+      },
+      {
+        why: "um repetido no lote joga fora os novos",
+        swap: [
+          [" ON CONFLICT(id) DO NOTHING", ""],
+          [
+            "        banco.commit()\n",
+            "        banco.commit()\n    except sqlite3.IntegrityError:\n        pass\n    try:\n",
           ],
         ],
       },
@@ -232,6 +250,10 @@ FROM base b LEFT JOIN tarefas t ON t.versao = b.versao LEFT JOIN aprov a ON a.ve
       {
         why: "pula a posição exata do percentil",
         swap: [["posicao >= 0.95 * n", "posicao > 0.95 * n"]],
+      },
+      {
+        why: "a posição não anda no empate",
+        swap: [["ROW_NUMBER()", "RANK()"]],
       },
       {
         why: "divide pelo número de chamadas boas, e não de tarefas",
