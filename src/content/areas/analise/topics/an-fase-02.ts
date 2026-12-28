@@ -5,7 +5,7 @@ export const AN_FASE_02: Topic[] = [
   defineTopic("an-da-dinamica-ao-sql", {
     summary:
       "Escrever como consulta SQL o resumo que você já fez arrastando campos: o que era filtro, linha e valor vira cláusula, e o resultado é conferido contra a planilha.",
-    why: "A tabela dinâmica some com o que você clicou. Na semana seguinte, ninguém lembra qual filtro estava ligado, e refazer é clicar de novo e torcer. SQL (linguagem para fazer perguntas a tabelas guardadas em um banco de dados) deixa a pergunta escrita: dá para reler, mandar para outra pessoa e rodar de novo quando os dados mudam. Aqui ela entra como tradução, e não como linguagem a aprender do zero.",
+    why: "A tabela dinâmica guarda os cliques dentro do arquivo, onde quase não se leem: na semana seguinte é preciso abrir cada caixa para saber qual filtro estava ligado. SQL (linguagem para fazer perguntas a tabelas guardadas em um banco de dados) deixa a pergunta escrita: dá para reler, mandar para outra pessoa e rodar de novo quando os dados mudam. Aqui ela entra como tradução, e não como linguagem a aprender do zero.",
     subtopics: [
       {
         id: "an-da-dinamica-ao-sql--por-que-escrever",
@@ -33,11 +33,15 @@ export const AN_FASE_02: Topic[] = [
       },
       {
         id: "an-da-dinamica-ao-sql--a-mesma-resposta",
-        text: "Conferir é obrigatório na primeira vez: monte a dinâmica e rode a consulta sobre os mesmos dados. Compare número de linhas, total geral e duas células escolhidas. Se divergir, procure nesta ordem: filtro diferente (borda de data, cancelados), contagem de linhas contra distintos, vazios, origem que não é a mesma. A divergência quase nunca é do banco, e achar a causa ensina mais que ver os dois iguais",
+        text: "Conferir é obrigatório na primeira vez: monte a dinâmica e rode a consulta sobre os mesmos dados. Compare número de linhas, total geral e duas células escolhidas. Se divergir, procure nesta ordem: filtro diferente (borda de data, cancelados), contagem de linhas contra distintos, vazios, número que entrou como texto, origem que não é a mesma. A divergência costuma estar na pergunta ou no dado que entrou, e não no banco, e achar a causa ensina mais que ver os dois iguais",
       },
       {
         id: "an-da-dinamica-ao-sql--onde-praticar",
-        text: "Para praticar, o próprio site roda SQL sobre tabelas pequenas, e o SQLite ou o DuckDB instalados na máquina leem um arquivo `.csv`. Se travar em filtro, junção ou grupo, o caminho é `bd-perguntar-a-uma-tabela`, `bd-juntar-tabelas` e `bd-resumir-em-grupos`, na área de Banco de dados, que ensinam a linguagem por inteiro. Aqui o alvo é ler e escrever a pergunta de quem analisa, e não administrar banco",
+        text: "Para praticar, o próprio site roda SQL sobre tabelas pequenas, e o SQLite ou o DuckDB instalados na máquina leem um arquivo `.csv`. Se travar em filtro, junção ou grupo, o caminho é `bd-perguntar-a-uma-tabela`, `bd-juntar-tabelas` e `bd-resumir-em-grupos`, na área de Banco de dados, que ensinam a linguagem por inteiro. Aqui o alvo é ler e escrever a pergunta de quem analisa, e não administrar banco. Antes de calcular sobre um arquivo seu, leia o item seguinte",
+      },
+      {
+        id: "an-da-dinamica-ao-sql--arquivo-importado",
+        text: "Arquivo importado engana calado. No SQLite, o `.import --csv` numa tabela nova guarda toda coluna como texto, e a célula vazia como `''`, não como `NULL`. Com multas 9, 10.5 e 100, `multa > 10` traz as três, `MAX(multa)` responde 9 e a ordem sai 10.5, 100, 9. Na sua cópia, antes de qualquer conta, rode `UPDATE emprestimo SET voltou = NULL WHERE TRIM(voltou) = '';`, repetindo em cada coluna que pode faltar, e escreva `CAST(multa AS REAL)` onde compara, ordena ou calcula. Vírgula decimal precisa virar ponto antes: `CAST('10,5' AS REAL)` dá 10. O DuckDB descobre os tipos e já traz `NULL`; com vírgula decimal, avise na leitura, com `read_csv('arquivo.csv', decimal_separator = ',')`",
       },
       {
         id: "an-da-dinamica-ao-sql--o-que-muda-entre-bancos",
@@ -85,7 +89,7 @@ export const AN_FASE_02: Topic[] = [
         "Montei uma tabela dinâmica assim: origem com as colunas [nomes], filtro [qual], linhas [campo], colunas [campo ou nenhum], valores [conta e campo]. Traduza para uma consulta SQL que rode em SQLite, explicando qual parte veio de qual caixa, sem usar nada que eu não precise. Diga depois duas situações em que a consulta e a dinâmica dariam números diferentes, para eu testar. Não use dado pessoal. Depois que eu rodar, vou colar o resultado dos dois lados: se diferirem, faça uma pergunta de cada vez até acharmos o filtro ou a contagem que mudou.",
     },
     challenge:
-      "Escolha três perguntas que você já respondeu com tabela dinâmica e escreva as três consultas. Rode sobre os mesmos dados (no site, no SQLite ou no DuckDB), ponha o resultado ao lado do resumo da planilha e, onde diferirem, escreva a causa. Inclua uma consulta com filtro de grupo e uma com desempate que importe.",
+      "Escolha três perguntas que você já respondeu com tabela dinâmica e escreva as três consultas. Rode sobre os mesmos dados (no site, no SQLite ou no DuckDB; se importar um `.csv` no SQLite, trate antes o vazio e o número que entrou como texto), ponha o resultado ao lado do resumo da planilha e, onde diferirem, escreva a causa. Inclua uma consulta com filtro de grupo e uma com desempate que importe.",
     mastery: [
       "Traduz filtro, linha, valor e ordem de uma dinâmica para as partes da consulta",
       "Escolhe entre contar linhas, preenchidos e distintos a partir da pergunta",
@@ -121,7 +125,7 @@ export const AN_FASE_02: Topic[] = [
       },
       {
         id: "an-fracao-em-sql--condicao-dentro-ou-fora",
-        text: "Condição dentro da conta ou no `WHERE` muda quem é contado. Se o `WHERE` pede `voltou > prazo`, sobram só atrasados e a taxa dá 100%. Se pede `voltou IS NOT NULL`, quem nunca devolveu some das duas pontas, e a casa com mais gente fora parece a melhor. Regra: o `WHERE` define o universo (o de baixo); o que é o “sim” vai dentro da conta. Releia o `WHERE` perguntando quem ele deixou de fora",
+        text: "Condição dentro da conta ou no `WHERE` muda quem é contado. Se o `WHERE` pede `voltou > prazo`, sobram só atrasados e a taxa dá 100%. Se pede `voltou IS NOT NULL`, quem nunca devolveu some das duas pontas, e a casa com mais gente fora parece a melhor. Regra: o `WHERE` define o universo (o de baixo); o que é o “sim” vai dentro da conta. Releia o `WHERE` perguntando quem ele deixou de fora. Há quem calcule só sobre os devolvidos, e a fase de indicador faz isso; aí os vencidos ainda fora têm de aparecer num segundo número ao lado. Diga no nome da coluna qual das duas é",
       },
       {
         id: "an-fracao-em-sql--divisao-de-inteiros",
@@ -129,7 +133,7 @@ export const AN_FASE_02: Topic[] = [
       },
       {
         id: "an-fracao-em-sql--ninguem-embaixo",
-        text: "Grupo sem ninguém embaixo. Se a Serra não tem empréstimo vencido, o `GROUP BY` sobre os empréstimos nem a mostra, e quem lê pode supor que ela vai bem. Numa consulta sem grupo, o divisor `COUNT(*)` pode ser zero. Dividir por zero devolve vazio no SQLite e dá erro no PostgreSQL; escrever `NULLIF(COUNT(*), 0)` no divisor devolve vazio nos dois. Vazio quer dizer “sem caso”, e não zero por cento. Mostre a Serra a partir de uma lista de casas, como no tópico seguinte",
+        text: "Grupo sem ninguém embaixo. Se a Serra não tem empréstimo vencido, o `GROUP BY` sobre os empréstimos nem a mostra, e quem lê pode supor que ela vai bem. Numa consulta sem grupo, o divisor `COUNT(*)` pode ser zero. Dividir um número por zero devolve vazio no SQLite e dá erro no PostgreSQL, como em `COUNT(*) FILTER (…) / COUNT(*)`; escrever `NULLIF(COUNT(*), 0)` no divisor devolve vazio nos dois. Vazio quer dizer “sem caso”, e não zero por cento. Mostre a Serra a partir de uma lista de casas, como no tópico seguinte",
       },
       {
         id: "an-fracao-em-sql--prazo-de-hoje",
@@ -141,7 +145,7 @@ export const AN_FASE_02: Topic[] = [
       },
       {
         id: "an-fracao-em-sql--contagem-junto",
-        text: "Mostre sempre os dois números com a taxa: `SUM(atrasou) AS atrasados, COUNT(*) AS vencidos, ROUND(100.0 * SUM(atrasou) / COUNT(*), 1) AS taxa`. Quem lê decide o peso, e quem confere refaz a conta. Arredonde no fim, com `ROUND(…, 1)`; somar taxas já arredondadas ou tirar a média delas dá outro número. Para a taxa da rede toda, faça a consulta sem `GROUP BY`, e não a média das casas",
+        text: "Mostre sempre os dois números com a taxa: `COUNT(*) FILTER (WHERE situacao = 'recusado') AS recusados, COUNT(*) AS pedidos, ROUND(100.0 * COUNT(*) FILTER (WHERE situacao = 'recusado') / COUNT(*), 1) AS taxa`. Quem lê decide o peso, e quem confere refaz a conta. Arredonde no fim, com `ROUND(…, 1)`; somar taxas já arredondadas ou tirar a média delas dá outro número. Para a taxa da rede toda, faça a consulta sem `GROUP BY`, e não a média das casas",
       },
     ],
     tools: ["O SQL do próprio site, com SQLite", "Papel, para as duas frases de cima e de baixo"],
@@ -191,7 +195,7 @@ export const AN_FASE_02: Topic[] = [
       {
         question: "Por que filtrar `voltou IS NOT NULL` antes de calcular a taxa de atraso engana?",
         answer:
-          "Porque tira justamente quem está com a ferramenta fora e já passou do prazo, o atraso mais grave. A casa com mais casos assim sai melhorada. Esses entram em cima e embaixo.",
+          "Porque, sozinha, a conta tira justamente quem está com a ferramenta fora e já passou do prazo, e a casa com mais casos assim sai melhorada. Esses entram em cima e embaixo ou, se a taxa for só sobre devolvidos, aparecem num segundo número ao lado.",
       },
     ],
   }),
@@ -227,7 +231,7 @@ export const AN_FASE_02: Topic[] = [
       },
       {
         id: "an-quem-ficou-de-fora--resumir-antes",
-        text: "A saída é resumir cada lista no nível do empréstimo antes de juntar: `WITH m AS (SELECT emprestimo_id, SUM(valor) v FROM multa GROUP BY emprestimo_id), a AS (SELECT emprestimo_id, COUNT(*) n FROM aviso GROUP BY emprestimo_id) SELECT SUM(m.v), SUM(a.n) FROM emprestimo e LEFT JOIN m ON m.emprestimo_id = e.id LEFT JOIN a ON a.emprestimo_id = e.id;`. Cada empréstimo ocupa uma linha, e os totais voltam a ser 9,00 e 3",
+        text: "A saída é resumir cada lista no nível do empréstimo antes de juntar: `WITH m AS (SELECT emprestimo_id, SUM(valor) v FROM multa GROUP BY emprestimo_id), a AS (SELECT emprestimo_id, COUNT(*) n FROM aviso GROUP BY emprestimo_id) SELECT SUM(m.v), SUM(a.n) FROM emprestimo e LEFT JOIN m ON m.emprestimo_id = e.id LEFT JOIN a ON a.emprestimo_id = e.id;`. Cada empréstimo ocupa uma linha, e os totais voltam a ser 9,00 e 3. O porquê está em `bd-resumir-em-grupos`, e a conferência passo a passo, em `bd-conferir-a-consulta`",
       },
       {
         id: "an-quem-ficou-de-fora--contar-linhas",
@@ -301,7 +305,7 @@ export const AN_FASE_02: Topic[] = [
       },
       {
         id: "an-comparar-periodos--mesmo-trecho",
-        text: "Mesmo trecho: filtre cada mês até o mesmo dia. Numa consulta só: `SUM(n) FILTER (WHERE CAST(strftime('%d', dia) AS INT) <= 18)`, agrupando por `strftime('%Y-%m', dia)`. Ou limite com o dia do último registro, para acompanhar sozinho: `(SELECT CAST(strftime('%d', MAX(dia)) AS INT) FROM saida)`. No dia 31, meses menores entram inteiros; diga que a comparação é até o dia 18, na legenda",
+        text: "Mesmo trecho: filtre cada mês até o mesmo dia. Numa tabela `saida`, com a data em `dia` e a quantidade em `n`, a conta é: `SUM(n) FILTER (WHERE CAST(strftime('%d', dia) AS INT) <= 18)`, agrupando por `strftime('%Y-%m', dia)`. Ou limite com o dia do último registro, para acompanhar sozinho: `(SELECT CAST(strftime('%d', MAX(dia)) AS INT) FROM saida)`. No dia 31, meses menores entram inteiros; diga que a comparação é até o dia 18, na legenda",
       },
       {
         id: "an-comparar-periodos--dias-uteis",
@@ -313,7 +317,7 @@ export const AN_FASE_02: Topic[] = [
       },
       {
         id: "an-comparar-periodos--linha-anterior",
-        text: "`LAG` traz o valor da linha anterior: `SELECT mes, total, LAG(total) OVER (ORDER BY mes) AS anterior FROM por_mes;`. A primeira linha não tem anterior e sai vazia. A variação é `100.0 * (total - anterior) / anterior`. `LAG` olha a linha de cima, não o mês de calendário anterior. Janelas, molduras e empates estão em `bd-janelas-vizinhas`; aqui basta saber o que a linha anterior significa nesta consulta",
+        text: "`LAG` traz o valor da linha anterior: `SELECT mes, total, LAG(total) OVER (ORDER BY mes) AS anterior FROM por_mes;`. Aqui `por_mes` tem uma linha por mês, com `mes` e `total`. A primeira não tem anterior e sai vazia. A variação é `100.0 * (total - anterior) / anterior`, calculada numa etapa seguinte, porque o apelido `anterior` não vale no mesmo `SELECT`. `LAG` olha a linha de cima, não o mês de calendário anterior. Janelas, molduras e empates estão em `bd-janelas-vizinhas`; aqui basta saber o que a linha anterior significa nesta consulta",
       },
       {
         id: "an-comparar-periodos--mes-sem-movimento",
@@ -388,7 +392,7 @@ export const AN_FASE_02: Topic[] = [
     subtopics: [
       {
         id: "an-participacao-e-acumulado--parte-em-cada-linha",
-        text: "Parte do total em cada linha, sem perder as linhas: `SELECT ferramenta, saidas, ROUND(100.0 * saidas / SUM(saidas) OVER (), 1) AS parte FROM uso;`. `OVER ()` diz “some a tabela toda e repita o valor em cada linha”. Com furadeira 120, escada 60, serra 30, lixadeira 30, plaina 24, trena 18, serrote 12 e alicate 6 (300 no total), a furadeira pesa 40%. O `100.0` evita a divisão de inteiros",
+        text: "Parte do total em cada linha, sem perder as linhas: `SELECT ferramenta, saidas, ROUND(100.0 * saidas / SUM(saidas) OVER (), 1) AS parte FROM uso;`. A tabela `uso` tem uma linha por item, com `ferramenta` e `saidas`, e `OVER ()` diz “some a tabela toda e repita o valor em cada linha”. Com furadeira 120, escada 60, serra 30, lixadeira 30, plaina 24, trena 18, serrote 12 e alicate 6 (300 no total), a furadeira pesa 40%. O `100.0` evita a divisão de inteiros",
       },
       {
         id: "an-participacao-e-acumulado--acumulado-em-ordem",
@@ -506,7 +510,7 @@ export const AN_FASE_02: Topic[] = [
       },
       {
         id: "an-regra-num-lugar-so--mudar-a-regra",
-        text: "Meça o custo de mudar. Guarde a tolerância em um só ponto, por exemplo `WITH regra(tolerancia) AS (VALUES (2))`, e compare `julianday(COALESCE(voltou, '2026-04-01')) - julianday(prazo) > tolerancia`. No exemplo desta fase, sem tolerância a casa Centro tem 2 atrasos em 4 vencidos; com dois dias, 1 em 4. Mudou um número em um lugar, e todas as saídas acompanharam. Compare com quantos lugares você teria de editar antes",
+        text: "Meça o custo de mudar. Guarde a tolerância em um só ponto, por exemplo `WITH regra(tolerancia) AS (VALUES (2))`, e compare `julianday(COALESCE(voltou, '2026-04-01')) - julianday(prazo) > tolerancia`. Na tabela dos exercícios desta fase, sem tolerância a casa Barra tem 2 atrasos em 4 vencidos; com dois dias, 1 em 4. Mudou um número em um lugar, e todas as saídas acompanharam. Compare com quantos lugares você teria de editar antes",
       },
     ],
     tools: [
