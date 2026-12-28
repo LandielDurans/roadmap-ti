@@ -813,5 +813,37 @@
       "printf 'nada-disso\\nfalse\\n' > ~/.profile; bash -l c.sh",
       "echo 'exit 9' > ~/.profile; ./a.sh; echo $?; printf 'set -e\\nfalse\\n' > ~/.profile; ./a.sh; echo $?; rm ~/.profile; bash -l c.sh; rm ~/.bashrc"
     ]
+  },
+  {
+    "name": "o que as aulas de shell acharam",
+    "lines": [
+      "printf 'a\\nb' > f; sed -i '$a\\' f; wc -l < f",
+      "install /dev/null vazio; stat -c %s vazio",
+      "echo z > z; diff /dev/null z",
+      "timeout 1 bash -c 'trap \"sleep 1; echo limpei; exit 3\" TERM; while :; do sleep 0.2; done' 2>/dev/null; echo \"cod $?\"",
+      "{ timeout -k 1 1 bash -c 'trap \"\" TERM; sleep 3; sleep 3'; } 2>/dev/null; echo \"cod $?\"",
+      "timeout -p 1 sleep 5; echo \"cod $?\"",
+      "bash -c 'exec 3< /nao/existe || exit 2' 2>/dev/null; echo \"cod $?\"",
+      "while read -r x; do echo \"$x\"; done < <(echo oi; exit 4); wait $!; echo \"cod $?\"",
+      "exec {canal}> saida; echo oi >&$canal; exec {canal}>&-; cat saida",
+      "echo {a} {b,c}",
+      "sha256sum --tag z > soma; sha256sum -c soma",
+      "mkdir -p '' 2>/dev/null; echo \"cod $?\"",
+      "printf 'caf\\xe9\\n' > lat; file -i lat",
+      "printf 'x\\n' | sed '/x/a foo\\nbar\\tq\\\\z'",
+      "printf 'x\\n' | sed 'c\\nnovo'; printf 'x\\n' | sed 'i\\  um\\ndois'",
+      "bash -ec 'exec {a}>x; exec {a}>&-; exec {a}>&-; echo segue'; echo \"cod $?\"",
+      "b=; exec {b}>&-; echo \"cod $?\"",
+      "echo {a}&>f; cat f; echo 2&>f; cat f",
+      "echo oi > >(cat; exit 3); wait $!; echo \"cod $?\"",
+      "timeout -s 0 1 sleep 1.2; echo \"cod $?\"",
+      "timeout 1 nao-existe; echo \"cod $?\"",
+      "timeout 1 bash -c 'bash -c \"trap \\\"echo neto\\\" TERM; sleep 3 & wait; echo fim\"; true'; echo \"cod $?\"; sleep 0.2",
+      "[ -s /dev/null ]; echo $?; stat -c %s /dev/null; wc -c < /dev/null",
+      "tr -dc a-z < /dev/urandom | head -c 12 | wc -c; head -c 5 /dev/urandom | wc -c; xxd -l 4 -p /dev/urandom | wc -c",
+      "printf 'abc' | tr -d b; printf 'aabb\\n' | tr -s ab xy; printf 'ação\\n' | tr a-z A-Z",
+      "date -d @0 -u -Is; date -d @0 -u -Im; date -d @0 -u -Ih; date -d @0 -u -I",
+      "printf 'a \\223oi\\224\\n' > w; file w; file -bi w"
+    ]
   }
 ]

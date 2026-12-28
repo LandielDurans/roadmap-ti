@@ -446,6 +446,20 @@ Não sugira prompts novos nem reescreva os textos.`,
       },
       {
         kind: "documentacao",
+        title: "Claude: modelos que saem do ar",
+        url: "https://platform.claude.com/docs/en/about-claude/model-deprecations",
+        free: true,
+        lang: "en",
+      },
+      {
+        kind: "documentacao",
+        title: "Gemini: modelos que saem do ar",
+        url: "https://aistudio.google.com/docs/deprecations",
+        free: true,
+        lang: "en",
+      },
+      {
+        kind: "documentacao",
         title: "Gemini: estratégias para escrever prompts",
         url: "https://aistudio.google.com/docs/prompting-strategies",
         free: true,
@@ -624,7 +638,7 @@ Limites:
 - Se os cinco erros parecem vir do material e não da instrução, diga isso e não proponha nada.`,
     },
     challenge:
-      "Separe trinta casos em três grupos de dez: tentar, escolher e guardar. Faça duas voltas do ciclo de papel, com três redações em cada, e anote nota e chamadas. À parte, gaste meia hora consertando o mesmo prompt à mão. Abra o grupo guardado uma única vez e rode as três finalistas: a original, a do ciclo e a sua. Entregue a tabela, o texto vencedor com as linhas que você cortou por não saber explicar, a conta das chamadas e a decisão, inclusive se for ficar com a original.",
+      "Separe trinta casos em três grupos de dez: tentar, escolher e guardar. Faça duas voltas do ciclo de papel, com três redações em cada, e anote nota e chamadas. Rode as três redações só nos dez de tentar e leve a melhor de cada volta aos dez de escolher: são cerca de 110 respostas, para dividir em dias. À parte, gaste meia hora consertando o mesmo prompt à mão. Abra o grupo guardado uma única vez e rode as três finalistas: a original, a do ciclo e a sua. Entregue a tabela, o texto vencedor com as linhas que você cortou por não saber explicar, a conta das chamadas e a decisão, inclusive se for ficar com a original.",
     mastery: [
       "Lista o que falta na própria tarefa para um otimizador poder ajudar.",
       "Explica o ciclo de variar, rodar, dar nota e escolher sem citar nome de programa.",
@@ -672,7 +686,7 @@ Limites:
       },
       {
         id: "pc-dica-com-desconfianca--efeito-que-some",
-        text: "Truque compensa um defeito, e o defeito pode ter sido corrigido. Pedir passo a passo rendia mais antes de os modelos raciocinarem sozinhos: em junho de 2025, um teste com oito deles achou ganho pequeno e respostas mais demoradas. Pergunte que falha a dica conserta e se o seu modelo ainda a tem",
+        text: "Truque compensa um defeito, e o defeito pode ter sido corrigido. Pedir passo a passo rendia mais antes de os modelos raciocinarem sozinhos: em junho de 2025, um teste com oito modelos achou ganho médio pequeno nos cinco que não raciocinam sozinhos, quase nenhum nos três que raciocinam, e respostas mais demoradas. Pergunte que falha a dica conserta e se o seu modelo ainda a tem",
       },
       {
         id: "pc-dica-com-desconfianca--funciona-sempre",

@@ -872,6 +872,7 @@ const mkdir: CommandFn = (c: Cmd) => {
   for (const path of o.rest) {
     try {
       if (o.has("p")) {
+        if (path === "") throw new FsError("ENOENT", path);
         let at = path.startsWith("/") ? "/" : "";
         const parts = path.split("/").filter(Boolean);
         for (const [i, s] of parts.entries()) {
@@ -1353,8 +1354,23 @@ export function describeContent(full: string): string {
   if (s.startsWith("-----BEGIN CERTIFICATE")) return "PEM certificate";
   if (/^ssh-(ed25519|rsa) /.test(s))
     return `OpenSSH ${s.startsWith("ssh-rsa") ? "RSA" : "ED25519"} public key`;
-  if (/[\0\udc80-\udcff]/.test(s)) return "data";
-  const enc = /[^\0-\x7f]/.test(s) ? "Unicode text, UTF-8 text" : "ASCII text";
+  // Byte solto de 0xA0 em diante, sem controle no meio, é texto de uma codificação antiga.
+  const odd = (x: string) => {
+    const n = x.charCodeAt(0);
+    return n < 7 || (n > 13 && n < 27) || n === 127 || (n >= 0xdc80 && n < 0xdca0 && n !== 0xdc85);
+  };
+  const old = /[\udc80-\udcff]/.test(s);
+  const latin = old && ![...s].some(odd);
+  // De 0x80 a 0x9F (menos o NEL) são as aspas e travessões do Windows, que o `file` não nomeia.
+  const windows = old && !latin && ![...s].some((x) => odd(x) && x < "\udc80");
+  if (/[\0\udc80-\udcff]/.test(s) && !latin && !windows) return "data";
+  const enc = windows
+    ? "Non-ISO extended-ASCII text"
+    : latin
+      ? "ISO-8859 text"
+      : /[^\0-\x7f]/.test(s)
+        ? "Unicode text, UTF-8 text"
+        : "ASCII text";
   const crlf = /\r\n/.test(s)
     ? ", with CRLF line terminators"
     : s.includes("\n")
@@ -1456,7 +1472,7 @@ const file: CommandFn = (c: Cmd) => {
                               : "application/octet-stream";
       text = o.has("type")
         ? mime
-        : `${mime}; charset=${/UTF-8/.test(text) ? "utf-8" : /text|JSON|script|HTML/.test(text) ? "us-ascii" : "binary"}`;
+        : `${mime}; charset=${/UTF-8/.test(text) ? "utf-8" : /ISO-8859/.test(text) ? "iso-8859-1" : /Non-ISO/.test(text) ? "unknown-8bit" : /text|JSON|script|HTML/.test(text) ? "us-ascii" : "binary"}`;
     }
     c.say(o.has("b") ? text : `${pad(`${path}:`, w + 1)} ${text}`);
   }
