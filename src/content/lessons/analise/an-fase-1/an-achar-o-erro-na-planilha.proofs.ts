@@ -48,7 +48,7 @@ export const proofs: LessonProofs = {
       { why: "deu a quantidade de células", answer: "2" },
     ],
   },
-  "duas-que-nao-acompanham": {
+  "param-quando-a-multa-muda": {
     accept: [{ answer: ["6", "3"] }],
     reject: [
       { why: "achou que só vale com os dois cifrões", answer: ["3", "5", "6"] },

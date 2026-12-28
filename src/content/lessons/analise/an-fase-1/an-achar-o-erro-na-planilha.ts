@@ -192,7 +192,7 @@ export const lesson: Lesson = {
           k: "exercicio",
           exercise: {
             kind: "achar-linha",
-            id: "duas-que-nao-acompanham",
+            id: "param-quando-a-multa-muda",
             title: "Duas que não acompanham",
             level: "aquecimento",
             prompt:
