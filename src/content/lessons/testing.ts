@@ -376,7 +376,7 @@ const verdict = (g: Grade) => {
 };
 
 /** Aprovado, reprovado ou, em `web`, null: quem roda é `npm run verify:web`. */
-async function judge(
+export async function judge(
   e: Exercise,
   answer: ReturnType<typeof proofAnswer>,
 ): Promise<{ pass: boolean; note: string } | null> {
