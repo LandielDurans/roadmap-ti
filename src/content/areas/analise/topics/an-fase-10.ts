@@ -348,7 +348,7 @@ export const AN_FASE_10: Topic[] = [
       },
       {
         id: "an-ler-o-resultado--tabela-preenchida",
-        text: "A tabela do plano, escrita antes, com 5 pontos como menor queda útil. Proteção estourada: não publica como está. Queda medida de 5 pontos ou mais e intervalo todo acima de zero: publica. Intervalo que não alcança os 5 pontos: não publica. Qualquer outro caso: repete com mais gente. Nos três resultados deste tópico: 1,5 a 8,5 com queda de 5,0 publica; −0,9 a 1,9 não publica; −4,7 a 12,7 repete",
+        text: "A tabela do plano, escrita antes, com 5 pontos como menor queda útil. Proteção estourada: não publica como está. Queda medida de 5 pontos ou mais e intervalo todo acima de zero: publica. Intervalo que não alcança os 5 pontos: não publica. Qualquer outro caso: repete com mais gente. Nos três resultados deste tópico: 1,5 a 8,5 com queda de 5,0 publica; −0,9 a 1,9 não publica; −4,7 a 12,7 repete. Essa regra é mais exigente que o poder de 80%: com 906 por grupo e queda real de exatos 5 pontos, o intervalo fica acima de zero em cerca de 80% das simulações, mas a queda medida só chega a 5 em cerca de metade, e quase todas as outras mandam repetir. Mais gente não muda isso. Quem não aceita esse custo troca a regra antes de começar, por exemplo publicar com o intervalo todo acima de zero",
       },
     ],
     tools: ["Python do próprio site", "Google Planilhas ou LibreOffice Calc"],

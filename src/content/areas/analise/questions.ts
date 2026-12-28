@@ -158,10 +158,10 @@ export const QUESTIONS: InterviewQuestion[] = [
     category: "an-sql-ao-vivo",
     level: "junior",
     question:
-      "Você precisa do número de pedidos recusados de cada sócio, inclusive zero. Sua consulta devolve só quem teve recusa. O que houve?",
+      "Sua consulta devolve 40 sócios sem nenhum pedido em março, e a direção quer ligar para todos. O que você confere antes de entregar a lista?",
     answer: [
-      "A condição sobre `situacao` está no `WHERE`: a junção à esquerda cria a linha do sócio sem pedido com as colunas vazias, e o filtro a descarta depois. A condição vai para o `ON`, e conto `p.id`, não `*`.",
-      "Antes de rodar, escrevo quantas linhas espero, igual ao número de sócios do cadastro, e comparo. Zero só significa zero se o caderno cobre o período e a pessoa já era sócia: trago a data de entrada para não tratar quem chegou ontem como quem nunca pediu.",
+      "Se zero é mesmo zero. Quem entrou no dia 28 quase não teve março, e a casa que não mandou o caderno transforma todos os seus sócios em ausentes. Trago a data de entrada e, por casa, o último dia com pedido registrado.",
+      "Depois fecho a conta: 40 mais os que pediram tem de dar o total do cadastro, e quem já saiu da rede não entra. Separo sem pedido com registro completo, recém-chegado e casa sem registro. Só o primeiro grupo recebe a ligação; se o caderno chegar, refaço.",
     ],
     followUps: ["Que outro formato de consulta responderia só “quem nunca pediu”?"],
     topicIds: ["an-quem-ficou-de-fora"],
@@ -268,7 +268,7 @@ export const QUESTIONS: InterviewQuestion[] = [
       "Os dias de dez empréstimos são 2, 3, 3, 4, 5, 5, 5, 6, 7 e 90. A direção quer “o tempo típico”. O que você diz?",
     answer: [
       "A média é 13 e nenhum empréstimo durou isso; a mediana é 5. Para descrever o que costuma acontecer com um empréstimo, digo 5 e conto que houve um de 90 dias.",
-      "Se a conta for quantas unidades são necessárias ou o total de dias ocupados, a média serve, porque multiplicada pela quantidade devolve o total. Não apago o 90: vou saber o que foi. Se fosse erro de digitação confirmado, a média cairia para cerca de 4,4 e os dois resumos quase coincidiriam.",
+      "Se a conta for quantas unidades são necessárias ou o total de dias ocupados, a média serve, porque multiplicada pela quantidade devolve o total. Não apago o 90: vou saber o que foi. Se fosse erro confirmado e a linha saísse, a média cairia para cerca de 4,4 e os dois resumos quase coincidiriam.",
     ],
     followUps: ["E se a lista tivesse dois grupos, um de um dia e outro de nove?"],
     topicIds: ["an-valor-tipico", "an-valor-estranho"],

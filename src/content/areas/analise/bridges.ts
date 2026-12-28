@@ -191,7 +191,7 @@ export const BRIDGES: AreaBridge[] = [
     from: "an-conferir-a-ia",
     to: "ae-perguntas-ao-banco",
     kind: "aprofunda",
-    why: "Você confere uma análise. Lá se constrói quem confere todas.",
+    why: "Você confere a conta que o assistente fez. Lá se constrói um que só responde número por consulta, com a definição ao lado.",
   },
   {
     from: "an-conferir-a-ia",

@@ -109,7 +109,7 @@ export const PROJECTS: Project[] = [
       "Um computador com o `sqlite3` ou o DuckDB. Trinta linhas por tabela, digitadas na planilha e salvas como `.csv` com vírgula entre os campos, bastam e podem ser conferidas à mão. Antes de importar, abra cada arquivo num editor de texto: datas têm de estar como `2026-03-05` e valores com ponto, como `1.5`; se a planilha gravou de outro jeito, mude o formato da célula e salve de novo.",
     architecture: [
       "`preparar.sql` importa os arquivos num banco novo, troca texto vazio por `NULL` e cria a visão `situacao_emprestimo`, com a data de referência e a tolerância num só lugar.",
-      "No `sqlite3`, rode com `.read preparar.sql` e `.read caderno.sql`, comandos que valem no Windows, no macOS e no Linux. Para refazer, apague o banco e comece de novo. No DuckDB, a importação troca `.import` por `read_csv`.",
+      "No `sqlite3`, rode com `.read preparar.sql` e `.read caderno.sql`, comandos que valem no Windows, no macOS e no Linux. Para refazer, apague o banco e comece de novo. No DuckDB, troque `.import` por `CREATE TABLE emprestimo AS SELECT * FROM read_csv('emprestimo.csv')`; o vazio já chega `NULL`, a referência se escreve `DATE '2026-04-01'` e os dias saem de `voltou - prazo`, porque `julianday` não existe lá.",
       "Cada consulta do caderno traz acima a pergunta em português, o número de linhas esperado e quem entra em cima e embaixo quando há taxa.",
       "As doze cobrem contagem por casa, taxa com as duas contagens, casa sem movimento, quem nunca pediu, soma sem inflar, mesmo trecho de dois meses, dias parados, participação e acumulado.",
     ],
@@ -470,20 +470,20 @@ export const PROJECTS: Project[] = [
     components: [
       "Python, com a biblioteca padrão",
       "Uma lista inventada de cerca de 1.820 sócios elegíveis, com casa e empréstimos anteriores",
-      "Um arquivo de plano guardado no Git antes de qualquer resultado",
+      "Um arquivo de plano com data, guardado no Git ou enviado por e-mail a você mesmo antes de qualquer resultado",
     ],
     withoutHardware:
-      "Um computador com Python e Git. Nenhuma mensagem é enviada: o efeito é sorteado pelo programa, e o relatório diz que é simulação.",
+      "Um computador com Python. Quem ainda não usa Git, ensinado mais adiante no tópico de análise que outra pessoa refaz, envia o plano por e-mail a si mesmo antes de rodar o programa. Nenhuma mensagem é enviada a sócios: o efeito é sorteado pelo programa, e o relatório diz que é simulação.",
     architecture: [
       "O plano fixa hipótese, público, número que decide, proteções, menor queda útil de 5 pontos, cerca de 906 por grupo e a tabela de decisão.",
       "O sorteio sai do resumo SHA-256 do código com o nome do experimento; a divisão é conferida com o corte de 0,001, escolha escrita no plano.",
-      "Um programa à parte gera os atrasos com semente para os três cenários: 20% contra 15%, 20% contra 25% e 20% contra 20%.",
+      "Um programa à parte gera, com semente, o atraso de cada sócio e se ele pediu para sair da lista de mensagens, para os três cenários: 20% contra 15%, 20% contra 25% e 20% contra 20%. A proteção se lê contra o limite do plano.",
       "A leitura calcula a diferença, o intervalo e aplica a regra, na mesma ordem nos três.",
     ],
     deliverables: [
       {
         id: "plano-antes",
-        text: "O plano com data em um `git log` anterior ao primeiro resultado, sem mudança depois; o que precisar mudar vira nota.",
+        text: "O plano com data anterior ao primeiro resultado, num `git log` ou no e-mail enviado, sem mudança depois; o que precisar mudar vira nota.",
       },
       {
         id: "divisao",
@@ -501,7 +501,7 @@ export const PROJECTS: Project[] = [
     proves:
       "Que a regra foi escolhida antes do resultado e que você a cumpre também quando ele não agrada.",
     stretchGoals: [
-      "Repetir o cenário do ganho 1.000 vezes e contar quantas publicam, comparando com o poder previsto.",
+      "Repetir o cenário do ganho 1.000 vezes e contar duas coisas: quantos intervalos ficam acima de zero, perto dos 80% do poder, e quantas rodadas publicam pela regra, cerca de metade, porque ela também exige queda medida de 5 pontos.",
       "Olhar em dez momentos o cenário sem efeito e mostrar quantas vezes alguém teria parado achando que ganhou.",
     ],
   }),

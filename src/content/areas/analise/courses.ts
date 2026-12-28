@@ -303,7 +303,7 @@ export const COURSES: Course[] = [
       "Sequência de cursos sobre pergunta, limpeza, análise e apresentação com planilha, SQL, Tableau e programação.",
     bestFor: "Quem quer um percurso guiado com prazo e certificado, em inglês.",
     caveat:
-      "O certificado vem por assinatura, e a página cita Python num trecho e R em outro: confira o programa antes de pagar.",
+      "O certificado vem por assinatura. A página informa que a linguagem ensinada é Python, embora ainda cite R em alguns trechos.",
     topicIds: ["an-pergunta-que-se-responde", "an-portfolio-de-analise"],
   },
   {
