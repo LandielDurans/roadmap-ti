@@ -25,4 +25,46 @@ export const BRIDGES: AreaBridge[] = [
     kind: "aprofunda",
     why: "Defesa montada, é hora de testá-la como adversário, com escopo, prova inofensiva e reteste.",
   },
+  {
+    from: "ia-iteracao-e-teste-de-prompts",
+    to: "pc-amostra-pequena",
+    kind: "aprofunda",
+    why: "Você já compara versões com os mesmos casos. Lá está a conta que diz se a diferença pode ser sorte.",
+  },
+  {
+    from: "ia-exemplos-papeis-e-formato",
+    to: "pc-escolher-exemplos",
+    kind: "aprofunda",
+    why: "Da quantidade de exemplos à escolha deles: o que o modelo copia sem você querer, e como descobrir.",
+  },
+  {
+    from: "ia-engenharia-de-contexto",
+    to: "pc-achar-o-que-esta-no-meio",
+    kind: "aprofunda",
+    why: "Você sabe que o meio do texto se perde. Lá há um teste para ver quanto, no seu documento e no seu modelo.",
+  },
+  {
+    from: "ia-raciocinio-e-decomposicao",
+    to: "pc-dividir-a-tarefa",
+    kind: "aprofunda",
+    why: "Do corte por tipo de trabalho ao corte por ponto de conferência, com a conta do erro que se acumula.",
+  },
+  {
+    from: "ia-claude-documentos-dados-e-imagens",
+    to: "pc-extrair-sem-pular-linha",
+    kind: "aprofunda",
+    why: "Da tabela pedida à tabela provada: contar antes, extrair por parte e procurar o que faltou.",
+  },
+  {
+    from: "ia-skill-gatilho-e-descricao",
+    to: "pc-descricao-de-ferramenta",
+    kind: "aprofunda",
+    why: "O gatilho de uma skill e a descrição de uma ferramenta têm o mesmo trabalho: ser escolhidos na hora certa.",
+  },
+  {
+    from: "ia-claude-skills",
+    to: "pc-instrucao-fixa",
+    kind: "aprofunda",
+    why: "Antes de empacotar um comportamento, vale separar bem o que é fixo do que muda a cada pedido.",
+  },
 ];
