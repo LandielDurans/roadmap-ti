@@ -52,6 +52,12 @@ describe("claude-page-lib", () => {
     ]);
   });
 
+  it("collectRefs ignora `assets/` escrito no texto de uma aula", () => {
+    const js =
+      'x="dist/assets/index-BMxdUDk3.js 1 kB",y="campos de assets/modelo-de-ficha.docx.",z="./assets/static/chunks/falta.js"';
+    expect(collectRefs(js, "assets/static/chunks/a.js")).toEqual(["assets/static/chunks/falta.js"]);
+  });
+
   it("collectRefs acha os motores de código baixados por fetch", () => {
     const js = '[{path:"motores/sqljs-1.0.0/sql-wasm.wasm",bytes:1}];let a="motores/";';
     expect(collectRefs(js, "assets/static/chunks/a.js")).toEqual([
