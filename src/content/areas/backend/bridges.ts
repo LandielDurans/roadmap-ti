@@ -31,4 +31,28 @@ export const BRIDGES: AreaBridge[] = [
     kind: "aprofunda",
     why: "Quando o trecho certo não chega ao topo, é lá que estão as técnicas, o defeito que cada uma corrige e como medir.",
   },
+  {
+    from: "be-git-e-fluxo-de-trabalho",
+    to: "fs-recortar-a-fatia",
+    kind: "aprofunda",
+    why: "Ramo curto depende de pedido curto. Lá se aprende a cortar o pedido.",
+  },
+  {
+    from: "be-spring-data",
+    to: "fs-duas-pessoas-editando",
+    kind: "aprofunda",
+    why: "A trava otimista está no servidor. Falta a tela que mostra as duas versões e deixa escolher.",
+  },
+  {
+    from: "be-testes-de-integracao",
+    to: "fs-fluxo-no-navegador",
+    kind: "aprofunda",
+    why: "A API passou. Lá o teste entra pela porta da pessoa e atravessa tudo.",
+  },
+  {
+    from: "be-seguranca-de-aplicacoes",
+    to: "fs-permissao-na-fatia-inteira",
+    kind: "aprofunda",
+    why: "O servidor recusa. Lá o botão, a lista e a ação contam a mesma história.",
+  },
 ];
