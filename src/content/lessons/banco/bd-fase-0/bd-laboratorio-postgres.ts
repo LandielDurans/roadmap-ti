@@ -177,7 +177,7 @@ export const lesson: Lesson = {
       blocks: [
         {
           k: "texto",
-          text: "O `psql` é o cliente de terminal do PostgreSQL, e já vem dentro da imagem. `docker exec -it mel-pg` quer dizer “execute isto dentro do contêiner, comigo digitando”; o resto chama o cliente, com o papel e o banco:",
+          text: "O `psql` é o cliente de terminal do PostgreSQL, e já vem dentro da imagem. `docker exec -it mel-pg` quer dizer “execute isto dentro do contêiner, comigo digitando”; o resto chama o cliente, com o papel e o banco. As tabelas desta sessão saem do roteiro do próximo capítulo; antes dele, `\\dt` responde `Did not find any tables.`",
         },
         {
           k: "terminal",
@@ -446,7 +446,7 @@ SELECT count(*), sum(quilos) FROM entrega;`,
       blocks: [
         {
           k: "texto",
-          text: "O contêiner não enxerga a sua pasta. São dois passos: copiar o arquivo para dentro e mandar o `psql` executá-lo com `-f`.",
+          text: "O contêiner não enxerga a sua pasta, e o terminal também começa em outro lugar. Leve-o até a pasta `mel`: digite `cd`, um espaço e o caminho dela, entre aspas se houver espaço no nome. Fora dela, a cópia responde `no such file or directory`. Depois são dois passos: copiar o arquivo para dentro e mandar o `psql` executá-lo com `-f`.",
         },
         {
           k: "codigo",
@@ -546,7 +546,7 @@ DETAIL:  Key (apicultor_id)=(2) is not present in table "apicultor".
       blocks: [
         {
           k: "texto",
-          text: "O arquivo virou a parte valiosa, então ele merece histórico. O Git é um programa que guarda cada versão de uma pasta, com data e recado. Na primeira vez na máquina, ele quer saber quem assina: `git config --global user.name` e `user.email`. Depois, dentro da pasta `mel`:",
+          text: "O arquivo virou a parte valiosa, então ele merece histórico. O Git é um programa que guarda cada versão de uma pasta, com data e recado. Na primeira vez na máquina, ele quer saber quem assina: `git config --global user.name` e `user.email`. Depois, dentro da pasta `mel`, são três comandos: `git init` começa o histórico, `git add` separa o que entra na próxima versão e `git commit` grava a versão com um recado.",
         },
         {
           k: "exercicio",
@@ -556,7 +556,7 @@ DETAIL:  Key (apicultor_id)=(2) is not present in table "apicultor".
             title: "A primeira versão",
             level: "aquecimento",
             prompt:
-              "Complete os três comandos. O primeiro transforma a pasta num repositório, que é como o Git chama uma pasta com histórico. O segundo separa o roteiro para entrar na próxima versão. O terceiro grava a versão com um recado.",
+              "Complete os três comandos. O primeiro transforma a pasta num repositório, que é como o Git chama uma pasta com histórico. O segundo separa só o roteiro, pelo nome do arquivo, para entrar na próxima versão. O terceiro grava a versão com um recado.",
             lang: "bash",
             template: 'git {{1}}\ngit add {{2}}\ngit {{3}} -m "primeiro banco"',
             blanks: [
@@ -680,7 +680,7 @@ DETAIL:  Key (apicultor_id)=(2) is not present in table "apicultor".
       {
         name: "colmeia aponta para apiário, e os dois campos obrigatórios recusam vazio",
         hint: "Procure o `REFERENCES` e os dois `NOT NULL`.",
-        expr: "INSERT OR IGNORE INTO apiario VALUES (7, NULL); INSERT OR IGNORE INTO colmeia VALUES (7, NULL); SELECT (SELECT \"table\" FROM pragma_foreign_key_list('colmeia')), (SELECT COUNT(*) FROM apiario), (SELECT COUNT(*) FROM colmeia)",
+        expr: "INSERT OR IGNORE INTO apiario VALUES (7, NULL); INSERT OR IGNORE INTO colmeia VALUES (7, NULL); SELECT (SELECT lower(\"table\") FROM pragma_foreign_key_list('colmeia')), (SELECT COUNT(*) FROM apiario), (SELECT COUNT(*) FROM colmeia)",
         rows: [["apiario", 2, 3]],
       },
       {
@@ -688,6 +688,12 @@ DETAIL:  Key (apicultor_id)=(2) is not present in table "apicultor".
         hint: "Falta `PRIMARY KEY` em uma delas.",
         expr: "INSERT OR IGNORE INTO apiario VALUES (1, 'outro'); INSERT OR IGNORE INTO colmeia VALUES (1, 2); SELECT (SELECT COUNT(*) FROM apiario), (SELECT COUNT(*) FROM colmeia)",
         rows: [[2, 3]],
+      },
+      {
+        name: "a chave primária de cada tabela é o `id`",
+        hint: "`UNIQUE` só barra o repetido, e aceita vazio. Quem aponta a linha é `PRIMARY KEY`.",
+        expr: "SELECT (SELECT lower(group_concat(name)) FROM pragma_table_info('apiario') WHERE pk > 0), (SELECT lower(group_concat(name)) FROM pragma_table_info('colmeia') WHERE pk > 0)",
+        rows: [["id", "id"]],
       },
       {
         name: "a tabela de anotações continua lá",

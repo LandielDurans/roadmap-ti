@@ -83,7 +83,7 @@ WHERE quilos >= 30;`,
         },
         {
           k: "texto",
-          text: "`SELECT *` traz todas as colunas. Serve para espiar uma tabela que você não conhece. Num relatório, escreva os nomes: se alguém criar uma coluna amanhã, o `*` passa a trazê-la, e quem lia a quarta coluna passa a ler outra coisa.",
+          text: "`SELECT *` traz todas as colunas. Serve para espiar uma tabela que você não conhece. Num relatório, escreva os nomes: se alguém criar uma coluna amanhã, ela entra no fim, o `*` passa a trazê-la, e quem lia a última coluna passa a ler outra coisa.",
         },
         {
           k: "texto",
@@ -354,10 +354,10 @@ WHERE recebido_em = '2026-03-09'
                 ],
               },
               {
-                name: "com linhas novas: angico sem medida entra; marmeleiro e umidade zero, não",
+                name: "com linhas novas: angico sem medida entra; marmeleiro, juazeiro e umidade zero, não",
                 hint: "Zero é uma medida. Só `NULL` é falta de medida.",
                 stdin:
-                  "INSERT INTO recebimento VALUES (7, 'Iraci', 'angico', 12, NULL, '2026-03-12', false), (8, 'Dito', 'marmeleiro', 12, NULL, '2026-03-12', false), (9, 'Zefa', 'angico', 12, 0, '2026-03-12', false)",
+                  "INSERT INTO recebimento VALUES (7, 'Iraci', 'angico', 12, NULL, '2026-03-12', false), (8, 'Dito', 'marmeleiro', 12, NULL, '2026-03-12', false), (9, 'Zefa', 'angico', 12, 0, '2026-03-12', false), (10, 'Dito', 'juazeiro', 12, NULL, '2026-03-12', false)",
                 rows: [
                   [2, "Nonato"],
                   [5, "Maria Alves"],
@@ -642,7 +642,7 @@ LINE 3: WHERE dobro > 60;
         },
         {
           k: "texto",
-          text: "O palpite parece dispensável, e é ele que faz a consulta errada chamar a sua atenção. Veio vazio e você esperava três? Os suspeitos de costume são três: um `= NULL`, um texto com maiúscula ou acento trocado e um `AND` entre condições que não acontecem juntas, como `florada = 'angico' AND florada = 'marmeleiro'`. Tire as condições uma a uma até as linhas voltarem. A última que você tirou é a que está errada.",
+          text: "O palpite parece dispensável, e é ele que faz a consulta errada chamar a sua atenção. Veio vazio e você esperava três? Os suspeitos de costume são três: um `= NULL`, um texto com maiúscula ou acento trocado e um `AND` entre condições que não acontecem juntas, como `florada = 'angico' AND florada = 'marmeleiro'`. Tire as condições uma a uma até as linhas voltarem. A última que você tirou é a primeira suspeita.",
         },
         {
           k: "exercicio",
@@ -709,11 +709,14 @@ LIMIT 5;`,
         ordered: true,
       },
       {
-        name: "colheita com 20 exatos fica de fora; a do dia 1º entra",
-        hint: "Leia as bordas do pedido: “passaram de 20” e “a partir de”.",
+        name: "colheita com 20 exatos fica de fora; a do dia 1º entra, e a de abril também",
+        hint: "Leia as bordas do pedido: “passaram de 20” e “a partir de”, que não tem data para acabar.",
         stdin:
-          "DELETE FROM colheita; INSERT INTO colheita VALUES (1, 'A', 1, 20, '2026-03-05'), (2, 'B', 1, 20.1, '2026-03-01'), (3, 'C', 1, NULL, '2026-02-28')",
-        rows: [[2, "B", 20.1]],
+          "DELETE FROM colheita; INSERT INTO colheita VALUES (1, 'A', 1, 20, '2026-03-05'), (2, 'B', 1, 20.1, '2026-03-01'), (3, 'C', 1, NULL, '2026-02-28'), (4, 'D', 1, NULL, '2026-04-02')",
+        rows: [
+          [2, "B", 20.1],
+          [4, "D", null],
+        ],
         ordered: true,
       },
     ],

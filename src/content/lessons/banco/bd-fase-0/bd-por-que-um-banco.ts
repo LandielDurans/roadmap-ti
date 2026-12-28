@@ -42,7 +42,7 @@ export const lesson: Lesson = {
         },
         {
           k: "texto",
-          text: "Chame de fato uma afirmação sobre o mundo que pode estar certa ou errada. “A entrega 3 teve 18 quilos” é um fato, e aparece uma vez. “O telefone da Zefa é este” é outro, e aparece três vezes. As linhas 1 e 3 dizem uma coisa, a 4 diz outra, e a planilha não tem como saber qual delas vale. Ninguém mentiu: alguém corrigiu, ou digitou errado, numa linha só.",
+          text: "Chame de fato uma afirmação sobre o mundo que pode estar certa ou errada. “A entrega 3 teve 18 quilos” é um fato, e aparece uma vez. “O telefone da Zefa é este” é outro, e aparece três vezes. As linhas 1 e 3 dizem uma coisa, a 4 diz outra, e a planilha não tem como saber qual delas vale. Ninguém mentiu: alguém corrigiu duas linhas e não viu a outra.",
         },
         {
           k: "texto",

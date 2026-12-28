@@ -12,7 +12,7 @@ INSERT INTO entrega VALUES
   (5, 1, 'marmeleiro', NULL, '2026-03-11'), (6, 4, 'cipó-uva', 20, '2026-03-11'),
   (7, NULL, 'angico', 12, '2026-03-12');`;
 
-const ESTRADA = `CREATE TABLE apiario (id INTEGER PRIMARY KEY, nome TEXT NOT NULL, estrada TEXT, km REAL NOT NULL);
+const ESTRADA = `CREATE TABLE apiario (id INTEGER PRIMARY KEY, nome TEXT NOT NULL UNIQUE, estrada TEXT, km REAL NOT NULL);
 INSERT INTO apiario VALUES
   (1, 'Serra', 'PB-1', 4.0), (2, 'Brejo', 'PB-1', 6.5), (3, 'Lajedo', 'PB-1', 9.5),
   (4, 'Várzea', 'PB-2', 5.0), (5, 'Furna', NULL, 6.0), (6, 'Curral', NULL, 6.2);`;
@@ -406,7 +406,7 @@ JOIN apicultor b
         },
         {
           k: "texto",
-          text: "Tire o `a.id < b.id` e voltam nove linhas: cada um é vizinho de si mesmo, e cada dupla aparece nos dois sentidos. Com `a.id <> b.id` saem os cinco “consigo mesmo” e sobram quatro, ainda em dobro. O `<` escolhe um sentido só. Funciona também com texto: `a.nome < b.nome` deixa na frente o nome que vem antes no alfabeto.",
+          text: "Tire o `a.id < b.id` e voltam nove linhas: cada um é vizinho de si mesmo, e cada dupla aparece nos dois sentidos. Com `a.id <> b.id` saem os cinco “consigo mesmo” e sobram quatro, ainda em dobro. O `<` escolhe um sentido só. Funciona também com texto que não se repete: `a.nome < b.nome` deixa na frente o nome que vem antes no alfabeto. Com nome repetido o par some, porque nenhum dos dois é menor; se as duas Marias Alves morassem no mesmo município, só o `id` as mostraria.",
         },
         {
           k: "exercicio",
@@ -417,7 +417,7 @@ JOIN apicultor b
             title: "Vizinhos demais",
             level: "desafio",
             prompt:
-              "Dois apiários na mesma estrada precisam ficar a pelo menos 3 km um do outro (regra inventada para esta aula). Liste os pares que estão perto demais, em três colunas:\n- o nome que vem antes na ordem alfabética;\n- o outro nome;\n- a distância entre os dois, em km, sem sinal negativo. `ABS(x)` tira o sinal de `x`.\nCada par aparece uma vez só. Apiário sem estrada anotada fica de fora.",
+              "Dois apiários na mesma estrada precisam ficar a pelo menos 3 km um do outro (regra inventada para esta aula). Liste os pares que estão perto demais, em três colunas:\n- o nome que vem antes na ordem alfabética;\n- o outro nome;\n- a distância entre os dois, em km, sem sinal negativo. `ABS(x)` tira o sinal de `x`.\nCada par aparece uma vez só, e não há dois apiários com o mesmo nome. Apiário sem estrada anotada fica de fora.",
             setup: ESTRADA,
             starter:
               "SELECT a.nome, b.nome, a.km - b.km\nFROM apiario a\nJOIN apiario b ON b.estrada = a.estrada;\n",
@@ -430,15 +430,16 @@ JOIN apicultor b
                 rows: [["Brejo", "Serra", 2.5]],
               },
               {
-                name: "três vizinhos dão três pares; 3 km exatos não é perto demais",
+                name: "três vizinhos dão três pares; 2,9 km é perto demais, e 3 km exatos não",
                 hint: "“Pelo menos 3 km” aceita o 3. E quem decide o primeiro da dupla é o nome.",
                 stdin:
-                  "INSERT INTO apiario VALUES (7, 'Umbu', 'PB-2', 7.0), (8, 'Angico', 'PB-2', 6.0), (9, 'Zabelê', 'PB-2', 10.0)",
+                  "INSERT INTO apiario VALUES (7, 'Umbu', 'PB-2', 7.0), (8, 'Angico', 'PB-2', 6.0), (9, 'Zabelê', 'PB-2', 10.0), (10, 'Tanque', 'PB-3', 1.0), (11, 'Volta', 'PB-3', 3.9)",
                 rows: [
                   ["Brejo", "Serra", 2.5],
                   ["Angico", "Umbu", 1],
                   ["Angico", "Várzea", 1],
                   ["Umbu", "Várzea", 2],
+                  ["Tanque", "Volta", 2.9],
                 ],
               },
             ],

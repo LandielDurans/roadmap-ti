@@ -317,13 +317,15 @@ ORDER BY florada;`,
             rules: [
               {
                 name: "Diz o que cada linha representa",
-                must: ["linha[^.;]{0,40}(apicultor|pessoa)"],
+                must: [
+                  "linha[^.;]{0,40}(apicultor|pessoa|produtor)|(apicultor|pessoa|produtor)[^.;]{0,30}(por|em cada) linha",
+                ],
                 fix: "Comece por “cada linha é um apicultor”.",
               },
               {
                 name: "Diz que só entram as entregas com peso",
                 must: [
-                  "(s[óo]|somente|apenas|exclusivamente)\\s[^.;]{0,50}(pes)|sem peso[^.;]{0,40}(n[ãa]o\\s+entr|fora|n[ãa]o\\s+cont)|n[ãa]o\\s+(entr|consider|cont|inclu)[^.;]{0,50}(sem peso|pesad)",
+                  "(s[óo]|somente|apenas|exclusivamente)\\s[^.;]{0,50}(pes)|(sem peso|n[ãa]o\\s+(foi|foram|est[ãa]o?|t[êe]m|passou|passaram)[^.;]{0,20}(pes|balan)\\p{L}*|n[ãa]o pesad\\p{L}*)[^.;]{0,40}(n[ãa]o\\s+(entr|cont|s[ãa]o|faz)|fora|ignor|exclu)|(n[ãa]o\\s+(entr|consider|cont|inclu|us)|ignor|exclu|descart|deix)[^.;]{0,50}(sem peso|pesad)",
                 ],
                 fix: "Diga em palavras o que o `avg` faz: a entrega sem peso não entra na conta.",
               },
@@ -517,12 +519,13 @@ GROUP BY a.id;`,
                 ],
               },
               {
-                name: "o Santa Rita de outro estado entra sozinho quando tem dois apicultores",
-                hint: "A pilha é por estado e município, juntos.",
-                stdin: "INSERT INTO tambor VALUES (10, 'MA', 'Santa Rita', 8, 260, 18)",
+                name: "o Santa Rita de outro estado entra sozinho, e dois tambores de 310 quilos somam 620",
+                hint: "A pilha é por estado e município, juntos. E peso repetido é outro tambor: não o descarte.",
+                stdin:
+                  "INSERT INTO tambor VALUES (10, 'MA', 'Santa Rita', 8, 260, 18), (11, 'PI', 'Picos', 3, 310, 17)",
                 rows: [
                   ["PB", "Santa Rita", 2, 870, 1],
-                  ["PI", "Picos", 3, 910, 2],
+                  ["PI", "Picos", 3, 1220, 2],
                   ["MA", "Santa Rita", 2, 510, 0],
                 ],
               },
@@ -608,9 +611,9 @@ FROM entrega e
 JOIN apicultor a ON a.id = e.apicultor_id
 GROUP BY {{3}} (a.municipio);`,
             blanks: [
-              { accept: ["FILTER", "filter"] },
-              { accept: ["grouping", "GROUPING"] },
-              { accept: ["ROLLUP", "rollup"] },
+              { accept: ["FILTER"], ignoreCase: true },
+              { accept: ["grouping"], ignoreCase: true },
+              { accept: ["ROLLUP"], ignoreCase: true },
             ],
             hints: [
               "Uma palavra recorta uma conta só, outra acrescenta a linha de total, e a terceira diz qual linha é essa.",
@@ -766,6 +769,7 @@ HAVING sum(c.quilos) >= 20
 ORDER BY p.nome;`,
     accept: [
       "1|Serra|2|2|1|10\n2|Brejo|1|1|1|20\n3|Lajedo|1|0|0|0\n4|Serra|2|2|2|40\nBrejo|20\nSerra|20",
+      "1|Serra|2|2|1|10\n2|Brejo|1|1|1|20\n3|Lajedo|1|0|0|0\n4|Serra|2|2|2|40\n\nBrejo|20\nSerra|20",
     ],
     hints: [
       "Desenhe a junção antes do resumo: Lajedo tem uma linha só de vazios. A colheita 6 não entra em nenhuma das duas.",

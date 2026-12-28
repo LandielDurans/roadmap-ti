@@ -65,6 +65,10 @@ export const proofs: LessonProofs = {
         answer:
           "BEGIN; DROP TABLE IF EXISTS colmeia; DROP TABLE IF EXISTS apiario; CREATE TABLE apiario (id int PRIMARY KEY, nome varchar(60) NOT NULL); CREATE TABLE colmeia (id int PRIMARY KEY, apiario_id int NOT NULL REFERENCES apiario); INSERT INTO apiario VALUES (1, 'Serra'), (2, 'Brejo'); INSERT INTO colmeia VALUES (1, 1), (2, 1), (3, 2); COMMIT;",
       },
+      {
+        // SQL em maiúsculas: para o banco, `APIARIO` e `apiario` são a mesma tabela.
+        answer: `DROP TABLE IF EXISTS COLMEIA; DROP TABLE IF EXISTS APIARIO; ${TABELAS.toUpperCase()} ${DADOS}`,
+      },
     ],
     reject: [
       {
@@ -84,6 +88,10 @@ export const proofs: LessonProofs = {
       {
         why: "colmeia sem chave primária",
         swap: [["id INTEGER PRIMARY KEY,\n  apiario_id", "id INTEGER,\n  apiario_id"]],
+      },
+      {
+        why: "`UNIQUE` no lugar da chave primária",
+        swap: [["id INTEGER PRIMARY KEY,\n  nome", "id INTEGER UNIQUE,\n  nome"]],
       },
       {
         why: "apagou a tabela dos outros",

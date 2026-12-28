@@ -51,10 +51,15 @@ export const proofs: LessonProofs = {
       },
       {
         answer:
-          "SELECT id, apicultor FROM recebimento WHERE umidade IS NULL AND florada <> 'marmeleiro'",
+          "SELECT id, apicultor FROM recebimento WHERE umidade IS NULL AND NOT florada NOT IN ('angico', 'cipó-uva')",
       },
     ],
     reject: [
+      {
+        why: "tirou só o marmeleiro, e uma florada nova entra",
+        answer:
+          "SELECT id, apicultor FROM recebimento WHERE umidade IS NULL AND florada <> 'marmeleiro'",
+      },
       { why: "`= NULL` não acha nada", swap: [["IS NULL", "= NULL"]] },
       { why: "esqueceu a florada", swap: [["florada IN ('angico', 'cipó-uva')\n  AND ", ""]] },
       {
@@ -125,6 +130,14 @@ export const proofs: LessonProofs = {
       },
       { why: "20 exato entrou", swap: [["> 20", ">= 20"]] },
       { why: "deixou o dia 1º de fora", swap: [["colhida_em >=", "colhida_em >"]] },
+      {
+        why: "parou no fim de março",
+        swap: [["colhida_em >= '2026-03-01'", "colhida_em BETWEEN '2026-03-01' AND '2026-03-31'"]],
+      },
+      {
+        why: "só o mês de março, pelo texto",
+        swap: [["colhida_em >= '2026-03-01'", "colhida_em LIKE '2026-03%'"]],
+      },
       { why: "sem desempate pelo id", swap: [["colhida_em, id", "colhida_em"]] },
       { why: "da mais nova para a mais antiga", swap: [["colhida_em, id", "colhida_em DESC, id"]] },
       { why: "não cortou em três", swap: [["\nLIMIT 3", ""]] },

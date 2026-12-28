@@ -52,6 +52,18 @@ export const proofs: LessonProofs = {
         answer:
           "As linhas são pessoas, uma em cada linha: uma linha, uma pessoa. O cálculo não considera entrega que ainda não foi pesada. No caso da Zefa, 1 de 3 entregas está esperando a balança.",
       },
+      {
+        answer:
+          "A tabela mostra um apicultor por linha. Entregas que ainda não foram pesadas não entram na média. Uma das três entregas de Zefa ficou de fora.",
+      },
+      {
+        answer:
+          "Cada linha é uma pessoa. A média ignora as entregas ainda não pesadas. No caso da Zefa, 1 de 3 ficou de fora.",
+      },
+      {
+        answer:
+          "Cada linha representa um apicultor. A média usa as entregas que já têm peso; as que ainda não foram pesadas ficam de fora. Zefa tem 3 entregas e 1 ficou de fora.",
+      },
     ],
     reject: [
       {
@@ -96,6 +108,7 @@ export const proofs: LessonProofs = {
       },
       { why: "junta os dois Santa Rita", swap: [["GROUP BY uf, municipio", "GROUP BY municipio"]] },
       { why: "conta os medidos", swap: [["COUNT(*) - COUNT(umidade)", "COUNT(umidade)"]] },
+      { why: "tambor de peso igual some da soma", swap: [["SUM(quilos)", "SUM(DISTINCT quilos)"]] },
       {
         why: "esqueceu o corte de dois apicultores",
         answer: `${MUNICIPIO} GROUP BY uf, municipio`,
@@ -111,7 +124,11 @@ export const proofs: LessonProofs = {
     ],
   },
   "o-total-no-pe": {
-    accept: [{ answer: ["filter", "GROUPING", "rollup"] }],
+    accept: [
+      { answer: ["filter", "GROUPING", "rollup"] },
+      // O teclado do celular começa com maiúscula.
+      { answer: ["Filter", "Grouping", "Rollup"] },
+    ],
     reject: [
       { why: "trocou o recorte por `HAVING`", answer: ["HAVING", "grouping", "ROLLUP"] },
       { why: "usou `sum` para marcar o total", answer: ["FILTER", "sum", "ROLLUP"] },
@@ -159,6 +176,11 @@ export const proofs: LessonProofs = {
       {
         answer:
           "1|Serra|2|2|1|10\n2|Brejo|1|1|1|20\n3|Lajedo|1|0|0|0\n4|Serra|2|2|2|40\nBrejo|20\nSerra|20\n",
+      },
+      {
+        // Uma linha em branco entre as duas consultas.
+        answer:
+          "1|Serra|2|2|1|10\n2|Brejo|1|1|1|20\n3|Lajedo|1|0|0|0\n4|Serra|2|2|2|40\n\nBrejo|20\nSerra|20",
       },
     ],
     reject: [

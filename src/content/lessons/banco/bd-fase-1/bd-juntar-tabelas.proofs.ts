@@ -102,6 +102,7 @@ export const proofs: LessonProofs = {
         swap: [["b.estrada = a.estrada", "b.estrada IS a.estrada"]],
       },
       { why: "3 km exatos entraram", swap: [["< 3", "<= 3"]] },
+      { why: "usou a distância que viu na tabela", swap: [["< 3", "<= 2.5"]] },
       {
         why: "esqueceu a estrada",
         answer:

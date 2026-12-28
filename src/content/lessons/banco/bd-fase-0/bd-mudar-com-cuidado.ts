@@ -39,6 +39,19 @@ export const lesson: Lesson = {
           text: "Dois comandos mexem no que já está gravado. `UPDATE` troca valores e `DELETE` remove linhas, e os dois usam o mesmo `WHERE` que você já conhece. Essa é a sorte: dá para ver quem seria atingido antes de atingir. Comece por um `SELECT` e escreva nele o filtro inteiro.",
         },
         {
+          k: "tabela",
+          caption: "Tabela `leitura_balanca`: os pesos da abertura, antes do conserto",
+          head: ["id", "balanca", "dia", "quilos"],
+          rows: [
+            ["1", "B1", "2026-04-10", "24"],
+            ["2", "B2", "2026-04-10", "25500"],
+            ["3", "B2", "2026-04-10", "26"],
+            ["4", "B2", "2026-04-11", "28"],
+            ["5", "B2", "2026-04-10", "31750"],
+            ["6", "B1", "2026-04-10", "22"],
+          ],
+        },
+        {
           k: "codigo",
           lang: "sql",
           title: "O ensaio",
@@ -247,8 +260,8 @@ ROLLBACK`,
             prompt: "Ponha na ordem o método desta aula para corrigir um dado à mão.",
             items: [
               "Anotar, pelo papel do dia, quantas linhas estão erradas",
-              "Rodar o `SELECT` com o filtro e ler as linhas",
-              "Abrir a transação com `BEGIN`",
+              "Com o número no papel, rodar o `SELECT` com o filtro",
+              "Com o ensaio já lido, abrir a transação com `BEGIN`",
               "Rodar o `UPDATE` com o mesmo filtro e `RETURNING`",
               "Comparar as linhas devolvidas com o número anotado",
               "Encerrar: `COMMIT` se bateu, `ROLLBACK` se não",
@@ -301,6 +314,12 @@ ROLLBACK`,
                   [9, 0.401],
                 ],
               },
+              {
+                name: "a mudança ficou confirmada",
+                hint: "Abriu com `BEGIN`? Falta encerrar com `COMMIT`. Sem ele, nada fica gravado.",
+                expr: "BEGIN; COMMIT; SELECT COUNT(*) FROM leitura_balanca",
+                rows: [[6]],
+              },
             ],
             hints: [
               "Escreva antes um `SELECT` com o filtro e veja se ele traz só a 2 e a 3.",
@@ -313,7 +332,7 @@ ROLLBACK`,
         },
         {
           k: "texto",
-          text: "Antes do `COMMIT`, vale uma última conferência por outro caminho. A soma dos seis pesos desta tabela era 57350; com as duas leituras convertidas, passa a 157,25 quilos, que é o tamanho de um dia comum no balcão. Um número que você consegue comparar com a vida real pega erro que a contagem de linhas deixa passar.",
+          text: "Antes do `COMMIT`, vale uma última conferência por outro caminho. Volte à tabela do começo da aula, que não é a do exercício. A soma dos seis pesos era 57350; com as duas leituras convertidas, passa a 157,25 quilos, que é o tamanho de um dia comum no balcão. Um número que você consegue comparar com a vida real pega erro que a contagem de linhas deixa passar.",
         },
         {
           k: "texto",
@@ -427,7 +446,7 @@ WHERE id IN (2, 5)
             title: "A segunda execução",
             level: "pratica",
             prompt:
-              "Cada comando rodou uma vez e deu certo. Ligue cada um ao que acontece se for executado de novo. A leitura 2 tinha 25500 antes de tudo, e `id` é a chave primária.",
+              "Cada comando rodou uma vez e deu certo. Ligue cada um ao que acontece se for executado de novo. A leitura 2 é a do começo da aula e tinha 25500 antes de tudo; `id` é a chave primária.",
             pairs: [
               {
                 left: "`UPDATE … SET quilos = quilos / 1000.0 WHERE id = 2`",
@@ -543,6 +562,12 @@ DELETE 2`,
                   [8, null],
                 ],
               },
+              {
+                name: "a mudança ficou confirmada",
+                hint: "Abriu com `BEGIN`? Falta encerrar com `COMMIT`. Sem ele, nada fica gravado.",
+                expr: "BEGIN; COMMIT; SELECT COUNT(*) FROM entrega",
+                rows: [[4]],
+              },
             ],
             hints: [
               "Troque os dois filtros. Um deve usar o nome, o outro o número.",
@@ -597,7 +622,9 @@ DELETE 2`,
             rules: [
               {
                 name: "Diz a hora do comando",
-                must: ["14\\s*(h|:|horas?(\\s+e)?)\\s*20"],
+                must: [
+                  "14\\s*(h|:|\\.|e|horas?(\\s+e)?)\\s*20|(0?2\\s*(h|:)\\s*20|duas e vinte) da tarde",
+                ],
                 fix: "Quem for recuperar o dado precisa saber o minuto: 14h20.",
               },
               {
@@ -610,6 +637,7 @@ DELETE 2`,
               {
                 name: "Conta quantas linhas mudaram",
                 must: ["(?<!\\d)37(?!\\d)|trinta e sete"],
+                mustNot: ["^\\s*-\\s*quantas linhas mudaram;"],
                 fix: "O número está na resposta do banco.",
               },
               {
@@ -620,7 +648,7 @@ DELETE 2`,
               {
                 name: "Pede que ninguém mexa por enquanto",
                 must: [
-                  "ningu[ée]m|n[ãa]o\\s|par(em?|ar|ei)(?!\\p{L})|evit|aguard|esper|suspend|segur",
+                  "ningu[ée]m|n[ãa]o\\s+(\\p{L}+\\s+){0,2}(mex|us|grav|pagu?|lan[çc]|embar[cq]u?|to[cq]u?|alter|rod|fa[çcz]|confi|consider|apagu?|mud)(a|am|e|em|ar|er)(?!\\p{L})|(?<!\\p{L})(par|evit|aguard|esper|suspend|segur|congel|bloque|bloquei|trav)(e|em|am|ar|er)(?!\\p{L})|mant(enha|er)|deix(e|em|ar)(?!\\p{L})",
                 ],
                 fix: "Peça para pararem de gravar e de usar esses números até a conferência.",
               },

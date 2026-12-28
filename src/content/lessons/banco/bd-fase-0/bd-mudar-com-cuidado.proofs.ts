@@ -49,6 +49,11 @@ export const proofs: LessonProofs = {
         answer: "UPDATE leitura_balanca SET quilos = quilos / 1000.0 WHERE id IN (2, 3)",
       },
       {
+        why: "abriu a transação e não confirmou",
+        answer:
+          "BEGIN; UPDATE leitura_balanca SET quilos = quilos / 1000.0 WHERE balanca = 'B2' AND dia = '2026-04-10' AND quilos > 400;",
+      },
+      {
         why: "desfez no fim",
         answer:
           "BEGIN; UPDATE leitura_balanca SET quilos = quilos / 1000.0 WHERE balanca = 'B2' AND dia = '2026-04-10' AND quilos > 400; ROLLBACK;",
@@ -81,6 +86,10 @@ export const proofs: LessonProofs = {
           "UPDATE entrega SET cancelado_em = '2026-04-12' WHERE id = 6 OR apicultor = 'TESTE'",
       },
       { why: "esvaziou a tabela", swap: [["\nWHERE apicultor = 'TESTE'", ""]] },
+      {
+        why: "abriu a transação e não confirmou",
+        swap: [["DELETE FROM entrega", "BEGIN;\nDELETE FROM entrega"]],
+      },
       { why: "gravou o dia no formato brasileiro", swap: [["2026-04-12", "12/04/2026"]] },
     ],
   },
@@ -97,6 +106,14 @@ export const proofs: LessonProofs = {
       {
         answer:
           "Por favor, ninguém usa os pesos de angico hoje. Às 14 horas e 20 rodei UPDATE entrega SET quilos = 0\nWHERE florada = 'angico'; e o banco disse UPDATE 37. O certo seria WHERE id = 12.",
+      },
+      {
+        answer:
+          "Às 14 e 20 rodei UPDATE entrega SET quilos = 0 WHERE florada = 'angico'; e mudaram 37 entregas. Era para mudar a 12. Congelem os pagamentos, por favor.",
+      },
+      {
+        answer:
+          "Às 14:20 executei UPDATE entrega SET quilos = 0 WHERE florada = 'angico'; O banco respondeu UPDATE 37, mas o alvo era só a entrega nº 12. Favor manter tudo parado por enquanto.",
       },
     ],
     reject: [
@@ -122,6 +139,16 @@ export const proofs: LessonProofs = {
         why: "não pediu para parar",
         answer:
           "Às 14h20 rodei UPDATE entrega SET quilos = 0 WHERE florada = 'angico'; e o banco respondeu UPDATE 37. Eu queria a entrega 12. Já estou consertando com outro comando.",
+      },
+      {
+        why: "negou outra coisa, e não pediu para parar",
+        answer:
+          "Às 14h20 rodei UPDATE entrega SET quilos = 0 WHERE florada = 'angico'; e o banco respondeu UPDATE 37. Não era isso: eu esperava mudar só a entrega 12. Parei e já estou consertando.",
+      },
+      {
+        why: "colou o enunciado",
+        answer:
+          "Às 14h20 você quis zerar os quilos da entrega 12 e rodou, sem transação, `UPDATE entrega SET quilos = 0 WHERE florada = 'angico';`. O banco respondeu `UPDATE 37`. Escreva a mensagem para quem cuida do banco e para o caixa, com:\n- a hora;\n- o comando, como foi digitado;\n- quantas linhas mudaram;\n- o que você queria ter mudado;\n- um pedido para que ninguém mexa nem use esses números por enquanto.",
       },
     ],
   },

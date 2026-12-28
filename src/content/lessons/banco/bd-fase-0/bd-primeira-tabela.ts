@@ -86,7 +86,7 @@ export const lesson: Lesson = {
         },
         {
           k: "texto",
-          text: "Com a frase pronta, dê nomes. O nome da coluna é a pergunta que ela faz, então precisa ser entendido por quem não estava na sala: `recebido_em` diz mais que `data`. Escreva em minúsculas, sem acento, sem espaço, com `_` entre as palavras. Fora desse padrão, o banco exige aspas duplas em volta do nome toda vez, e alguém vai esquecer. No nome da tabela, escolha singular ou plural e não misture; esta área usa o singular.",
+          text: "Com a frase pronta, dê nomes. O nome da coluna é a pergunta que ela faz, então precisa ser entendido por quem não estava na sala: `recebido_em` diz mais que `data`. Escreva em minúsculas, sem acento, sem espaço, com `_` entre as palavras. Com espaço ou sinal, como em `praga?`, o banco exige aspas duplas em volta do nome toda vez, e alguém vai esquecer. Maiúscula o PostgreSQL troca por minúscula sem avisar. Acento ele aceita, mas obriga todo mundo a digitar o nome igual. No nome da tabela, escolha singular ou plural e não misture; esta área usa o singular.",
         },
         {
           k: "exercicio",
@@ -225,7 +225,7 @@ tem_praga`,
               "Some 18 + 20 + 19 + 0 + 0 e divida por 5.",
             ],
             explain:
-              "Com `NULL` nos dois, a média seria 19, sobre três medidas. O 11,4 não descreve nenhum mel da cooperativa, e ninguém percebe pela cara. Pior: some a lista do que falta medir, porque os dois recebimentos parecem medidos.",
+              "Com `NULL` nos dois, a média seria 19, sobre três medidas. O 11,4 não descreve nenhum mel da cooperativa, e ninguém percebe pela cara. Pior: desaparece a lista do que falta medir, porque os dois recebimentos parecem medidos.",
           },
         },
       ],
@@ -361,7 +361,7 @@ SELECT * FROM recebimento;`,
         },
         {
           k: "texto",
-          text: "Essa é a resposta do PostgreSQL 19. O 30 virou `30.0` por causa do tipo, `t` e `f` são verdadeiro e falso, e o espaço em branco na umidade de Nonato é o `NULL`. Escreva sempre a lista de colunas no `INSERT`: sem ela, os valores são casados pela posição, e uma coluna nova na tabela quebra ou embaralha o comando.",
+          text: "Essa é a resposta do PostgreSQL 19. O 30 virou `30.0` por causa do tipo, `t` e `f` são verdadeiro e falso, e o espaço em branco na umidade de Nonato é o `NULL`. Escreva sempre a lista de colunas no `INSERT`: sem ela, os valores são casados pela posição. Se a tabela for refeita com as colunas em outra ordem, o comando é recusado ou troca um valor pelo outro. E uma coluna nova fica vazia no PostgreSQL, sem ninguém avisar.",
         },
         {
           k: "aviso",
@@ -555,7 +555,7 @@ SELECT id FROM recebimento;`,
             title: "Faltou a florada",
             level: "aquecimento",
             prompt:
-              "A sua tabela de teste foi criada sem a coluna `florada`, e tudo está no arquivo `caderno.sql`. Ponha em ordem o jeito de refazer sem perder o roteiro nem apagar o que não é seu.",
+              "Uma tabela sua foi criada sem a coluna `florada`, e tudo está no arquivo `caderno.sql`. Ponha em ordem o jeito de refazer sem perder o roteiro. Comece pela pergunta que decide se este caminho serve: posso apagar?",
             items: [
               "Conferir que a tabela só tem dado de teste",
               "Corrigir o `CREATE TABLE` e os `INSERT` no arquivo",
@@ -606,8 +606,8 @@ SELECT id FROM recebimento;`,
       },
       {
         name: "a coluna `quilos` foi criada para aceitar casa decimal",
-        hint: "`int` guarda só inteiros. No PostgreSQL, 42.5 numa coluna `int` seria arredondado.",
-        expr: "SELECT COUNT(*) FROM pragma_table_info('colheita') WHERE name = 'quilos' AND type NOT LIKE 'int%' AND type NOT LIKE '%int'",
+        hint: "`int` guarda só inteiros, e `numeric(6)`, sem as casas, também. No PostgreSQL, 42.5 viraria 43 nos dois.",
+        expr: "SELECT COUNT(*) FROM pragma_table_info('colheita') WHERE lower(name) = 'quilos' AND type NOT LIKE 'int%' AND type NOT LIKE '%int' AND NOT (type LIKE '%(%' AND type NOT LIKE 'float%' AND (type NOT LIKE '%,%' OR replace(type, ' ', '') LIKE '%,0)'))",
         rows: [[1]],
       },
       {
@@ -615,6 +615,12 @@ SELECT id FROM recebimento;`,
         hint: "Quem garante isso é `PRIMARY KEY`.",
         expr: "INSERT OR IGNORE INTO colheita VALUES (2, 'Iraci', 'angico', 5, '2026-03-10'); SELECT COUNT(*) FROM colheita",
         rows: [[3]],
+      },
+      {
+        name: "a chave primária da tabela é o `id`",
+        hint: "`UNIQUE` só barra o repetido, e aceita vazio. Quem aponta a linha é `PRIMARY KEY`.",
+        expr: "SELECT lower(group_concat(name)) FROM pragma_table_info('colheita') WHERE pk > 0",
+        rows: [["id"]],
       },
       {
         name: "linha com coluna vazia é recusada, seja qual for a coluna",

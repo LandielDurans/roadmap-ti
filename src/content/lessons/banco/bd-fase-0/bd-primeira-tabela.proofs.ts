@@ -96,12 +96,19 @@ export const proofs: LessonProofs = {
         // O modo rigoroso mostrado na aula.
         answer: `CREATE TABLE colheita (id int PRIMARY KEY, apicultor text NOT NULL, florada text NOT NULL, quilos real NOT NULL, colhida_em text NOT NULL) STRICT; INSERT INTO colheita VALUES ${LINHAS};`,
       },
+      {
+        // SQL em maiúsculas: o banco não distingue.
+        answer: `CREATE TABLE COLHEITA (ID INT PRIMARY KEY, APICULTOR TEXT NOT NULL, FLORADA TEXT NOT NULL, QUILOS NUMERIC (6, 1) NOT NULL, COLHIDA_EM DATE NOT NULL); INSERT INTO COLHEITA VALUES ${LINHAS};`,
+      },
     ],
     reject: [
       { why: "a data pode ficar vazia", swap: [["colhida_em date NOT NULL", "colhida_em date"]] },
       { why: "o nome pode ficar vazio", swap: [["apicultor text NOT NULL", "apicultor text"]] },
       { why: "sem chave primária", swap: [["id int PRIMARY KEY", "id int NOT NULL"]] },
+      { why: "`UNIQUE` no lugar da chave", swap: [["id int PRIMARY KEY", "id int UNIQUE"]] },
       { why: "quilos inteiros", swap: [["numeric(6,1)", "int"]] },
+      { why: "`numeric` sem as casas: 42.5 vira 43", swap: [["numeric(6,1)", "numeric(6)"]] },
+      { why: "`numeric` com zero casas", swap: [["numeric(6,1)", "numeric(6, 0)"]] },
       {
         why: "quilos em texto com vírgula",
         swap: [
