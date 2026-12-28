@@ -213,6 +213,7 @@ Use só a biblioteca padrão e não troque o meu jeito de organizar o arquivo.`,
       prompt: `Preciso de uma regra em Python que confira uma coisa só em respostas de texto.
 
 O que a regra deve garantir: [em português, uma frase]
+Os trechos abaixo são inventados ou já sem dado pessoal.
 
 Devem passar:
 - "[trecho 1]"
