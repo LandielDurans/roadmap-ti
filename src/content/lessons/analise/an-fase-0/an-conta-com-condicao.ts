@@ -17,18 +17,17 @@ export const lesson: Lesson = {
           text: "Dá para filtrar a tabela na tela: no menu Dados, Criar um filtro (no LibreOffice, Autofiltro), e depois a seta que aparece no cabeçalho. Você olha quantas linhas sobraram e anota. Funciona uma vez. No mês que vem, alguém filtra de novo, esquece uma opção marcada e anota outro número. Uma função com condição guarda a escolha dentro da conta, e a conta se refaz sozinha.",
         },
         {
-          k: "tabela",
-          caption: "Saídas de ferramenta. As letras são as colunas da planilha",
-          head: ["Linha", "A", "B", "C", "D"],
-          rows: [
-            ["1", "casa", "ferramenta", "situação", "dias"],
-            ["2", "Ilha", "escada", "voltou", "3"],
-            ["3", "Ilha", "furadeira", "voltou", "12"],
-            ["4", "Mirante", "escada", "fora", "(vazia)"],
-            ["5", "ilha", "escada", "voltou", "10"],
-            ["6", "Centro", "plaina", "voltou", "1"],
-            ["7", "Ilha", "escada", "voltou", "15"],
-          ],
+          k: "codigo",
+          lang: "texto",
+          title: "Saídas de ferramenta",
+          code: ` |A      |B         |C
+1|casa   |ferramenta|dias
+2|Ilha   |escada    |3
+3|Ilha   |furadeira |12
+4|Mirante|escada    |
+5|ilha   |escada    |10
+6|Centro |plaina    |1
+7|Ilha   |escada    |15`,
         },
         {
           k: "tabela",
@@ -99,7 +98,7 @@ export const lesson: Lesson = {
       blocks: [
         {
           k: "texto",
-          text: 'Para somar, a ideia é a mesma: testar uma coluna e somar outra. Os dias da Ilha, na tabela das saídas, são 40: `=SOMASE(A2:A7;"Ilha";D2:D7)`: onde a coluna A diz Ilha, some a D. Só os de escada na Ilha são 28, e pedem duas condições: `=SOMASES(D2:D7;A2:A7;"Ilha";B2:B7;"escada")`.',
+          text: 'Para somar, a ideia é a mesma: testar uma coluna e somar outra. Os dias da Ilha, na tabela das saídas, são 40: `=SOMASE(A2:A7;"Ilha";C2:C7)`: onde a coluna A diz Ilha, some a C. Só os de escada na Ilha são 28, e pedem duas condições: `=SOMASES(C2:C7;A2:A7;"Ilha";B2:B7;"escada")`.',
         },
         {
           k: "texto",
@@ -107,7 +106,7 @@ export const lesson: Lesson = {
         },
         {
           k: "texto",
-          text: "Olhe onde está `D2:D7` em cada uma. Em `SOMASE`, o que se soma vem no fim. Em `SOMASES`, vem no começo, e depois os pares. É uma troca que ninguém adivinha. Fora de ordem, a conta pode dar erro ou um número sem sentido, conforme o programa. Um jeito de lembrar: a que aceita muitas condições não sabe onde a lista acaba, então pede o que somar antes de tudo.",
+          text: "Olhe onde está `C2:C7` em cada uma. Em `SOMASE`, o que se soma vem no fim. Em `SOMASES`, vem no começo, e depois os pares. É uma troca que ninguém adivinha. Fora de ordem, a conta pode dar erro ou um número sem sentido, conforme o programa. Um jeito de lembrar: a que aceita muitas condições não sabe onde a lista acaba, então pede o que somar antes de tudo.",
         },
         {
           k: "exercicio",
@@ -117,14 +116,14 @@ export const lesson: Lesson = {
             title: "Fora de ordem",
             level: "pratica",
             prompt:
-              "Seis fórmulas sobre a mesma tabela de saídas: casa em A, ferramenta em B, dias em D, linhas de 2 a 7. Marque as que não respondem ao que está escrito ao lado.",
+              "Seis fórmulas sobre a mesma tabela de saídas: casa em A, ferramenta em B, dias em C, linhas de 2 a 7. Marque as que não respondem ao que está escrito ao lado.",
             lang: "texto",
-            code: `dias da Ilha:              =SOMASE(A2:A7;"Ilha";D2:D7)
-dias de escada na Ilha:    =SOMASES(D2:D7;A2:A7;"Ilha";B2:B7;"escada")
-dias de escada no Centro:  =SOMASES(A2:A7;"Centro";B2:B7;"escada";D2:D7)
-dias do Centro:            =SOMASE(D2:D7;A2:A7;"Centro")
-dias de plaina:            =SOMASES(D2:D7;B2:B7;"plaina")
-dias da Ilha, outra vez:   =SOMASES(D2:D7;A2:A6;"Ilha")`,
+            code: `dias da Ilha:              =SOMASE(A2:A7;"Ilha";C2:C7)
+dias de escada na Ilha:    =SOMASES(C2:C7;A2:A7;"Ilha";B2:B7;"escada")
+dias de escada no Centro:  =SOMASES(A2:A7;"Centro";B2:B7;"escada";C2:C7)
+dias do Centro:            =SOMASE(C2:C7;A2:A7;"Centro")
+dias de plaina:            =SOMASES(C2:C7;B2:B7;"plaina")
+dias da Ilha, outra vez:   =SOMASES(C2:C7;A2:A6;"Ilha")`,
             lines: [3, 4, 6],
             hints: [
               "Em `SOMASES`, o primeiro lugar é da coluna que se soma. Em `SOMASE`, é da que se testa.",
@@ -143,7 +142,7 @@ dias da Ilha, outra vez:   =SOMASES(D2:D7;A2:A6;"Ilha")`,
       blocks: [
         {
           k: "texto",
-          text: 'O critério pode trazer um sinal, e aí tudo vai entre aspas: `=CONT.SE(D2:D7;">10")`. Na tabela das saídas dá 2, a de 12 dias e a de 15. Com `">=10"` dá 3, porque entra também a de 10 exatos. Aí está a briga da abertura: 9 para quem escreveu `>10`, 11 para quem escreveu `>=10`, e duas ferramentas com exatamente dez dias no meio.',
+          text: 'O critério pode trazer um sinal, e aí tudo vai entre aspas: `=CONT.SE(C2:C7;">10")`. Na tabela das saídas dá 2, a de 12 dias e a de 15. Com `">=10"` dá 3, porque entra também a de 10 exatos. Aí está a briga da abertura: 9 para quem escreveu `>10`, 11 para quem escreveu `>=10`, e duas ferramentas com exatamente dez dias no meio.',
         },
         {
           k: "texto",
@@ -264,7 +263,7 @@ ABAS = {"Planilha": tabela(["saiu em", "ferramenta"], [_d(2026, 2, 28), "escada"
         },
         {
           k: "texto",
-          text: "E a média? `=MÉDIA(D2:D7)` pula a célula vazia e divide por cinco, e não por seis. É o que se quer aqui, porque a escada do Mirante ainda não tem duração. Quem preenche o vazio com zero “para não ficar feio” derruba a média sem perceber.",
+          text: "E a média? `=MÉDIA(C2:C7)` pula a célula vazia e divide por cinco, e não por seis. É o que se quer aqui, porque a escada do Mirante ainda não tem duração. Quem preenche o vazio com zero “para não ficar feio” derruba a média sem perceber.",
         },
         {
           k: "texto",
@@ -296,7 +295,7 @@ ABAS = {"Planilha": tabela(["saiu em", "ferramenta"], [_d(2026, 2, 28), "escada"
         },
         {
           k: "texto",
-          text: 'A média também tem a sua versão com condição: `=MÉDIASES(D2:D7;A2:A7;"Ilha")` dá 10, na ordem de `SOMASES`. Agora peça a média da Serra, que não aparece naquela tabela. Sai `#DIV/0!`, porque não há por quem dividir. É tentador cobrir isso com `SEERRO`, que troca um erro por outra coisa: `=SEERRO(MÉDIASES(…);0)`. Só que zero dia é uma informação, e das boas.',
+          text: 'A média também tem a sua versão com condição: `=MÉDIASES(C2:C7;A2:A7;"Ilha")` dá 10, na ordem de `SOMASES`. Agora peça a média da Serra, que não aparece naquela tabela. Sai `#DIV/0!`, porque não há por quem dividir. É tentador cobrir isso com `SEERRO`, que troca um erro por outra coisa: `=SEERRO(MÉDIASES(…);0)`. Só que zero dia é uma informação, e das boas.',
         },
         {
           k: "exercicio",

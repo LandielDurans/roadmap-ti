@@ -24,19 +24,18 @@ export const lesson: Lesson = {
           text: "Você já conhece o endereço, como `B3`: coluna B, linha 3. Um bloco de células se chama intervalo e se escreve com os dois cantos: `B2:B9` são oito células numa coluna, e `B2:D3` são seis, em duas linhas. Uma fórmula começa com `=` e pode usar os quatro sinais de conta: `+`, `-`, `*` para multiplicar e `/` para dividir.",
         },
         {
-          k: "tabela",
-          caption: "Horas do mutirão, com as letras e os números da planilha",
-          head: ["Linha", "A", "B", "C", "D"],
-          rows: [
-            ["1", "nome", "horas por dia", "dias", "horas ao todo"],
-            ["2", "Ana", "2", "5", "10"],
-            ["3", "Bento", "3", "4", "12"],
-            ["4", "Caio", "1", "6", "6"],
-          ],
+          k: "codigo",
+          lang: "texto",
+          title: "Horas do mutirão",
+          code: ` |A    |B    |C   |D
+1|nome |horas|dias|total
+2|Ana  |2    |5   |10
+3|Bento|3    |4   |12
+4|Caio |1    |6   |6`,
         },
         {
           k: "texto",
-          text: "O que se vê em `D2` é 10. O que está escrito nela é `=B2*C2`. Essa diferença explica muito susto com planilha. Clique em `D2` e olhe a barra de fórmulas, a faixa acima da grade: ali aparece o que está escrito. Um 10 calculado e um 10 digitado têm a mesma cara. Só que, se Ana passar a vir 6 dias, o calculado vira 12, e o digitado continua 10. E sem o `=` na frente não há conta nenhuma: a célula guarda o texto `B2*C2` e pronto.",
+          text: "A coluna B tem as horas por dia; a D, as horas ao todo. O que se vê em `D2` é 10. O que está escrito nela é `=B2*C2`. Essa diferença explica muito susto com planilha. Clique em `D2` e olhe a barra de fórmulas, a faixa acima da grade: ali aparece o que está escrito. Um 10 calculado e um 10 digitado têm a mesma cara. Só que, se Ana passar a vir 6 dias, o calculado vira 12, e o digitado continua 10. E sem o `=` na frente não há conta nenhuma: a célula guarda o texto `B2*C2` e pronto.",
         },
         {
           k: "exercicio",
@@ -130,14 +129,18 @@ export const lesson: Lesson = {
           text: "Agora a ajuda de custo. O valor por hora mora numa célula só, `F1`, e vale para todo mundo. Em `C2` escreve-se `=B2*F1`, que dá 40 para Ana. Certo. Arraste até `C4` e veja:",
         },
         {
-          k: "tabela",
-          caption: "Depois de arrastar `=B2*F1`. Em `F1` está o valor por hora, 4",
-          head: ["Linha", "A", "B", "C", "O que ficou em C"],
-          rows: [
-            ["1", "nome", "horas", "ajuda", "o cabeçalho"],
-            ["2", "Ana", "10", "40", "`=B2*F1`"],
-            ["3", "Bento", "12", "0", "`=B3*F2`"],
-            ["4", "Caio", "6", "0", "`=B4*F3`"],
+          k: "codigo",
+          lang: "texto",
+          title: "Depois de arrastar =B2*F1",
+          code: `  | A     | B     | C
+1 | nome  | horas | ajuda
+2 | Ana   | 10    | 40
+3 | Bento | 12    | 0
+4 | Caio  | 6     | 0`,
+          notes: [
+            { from: 3, text: "Em `C2` está `=B2*F1`, e `F1` tem o valor por hora, 4." },
+            { from: 4, text: "Em `C3` ficou `=B3*F2`." },
+            { from: 5, text: "Em `C4` ficou `=B4*F3`." },
           ],
         },
         {

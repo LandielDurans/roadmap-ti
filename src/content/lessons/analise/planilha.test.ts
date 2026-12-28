@@ -365,3 +365,19 @@ it("leitor de arquivo por escolhas", async () => {
 it("a peça não tem crase nem cifrão com chave, que quebrariam o texto em TypeScript", () => {
   expect(PLANILHA).not.toMatch(/`|\$\{/);
 });
+
+it("grade larga continua embaixo, com o número da linha e sem as colunas vazias", async () => {
+  const dados = `ABAS = {"P": tabela(["casa", "ferramenta emprestada", "situação"], ["Ilha", "furadeira", "fora"], ["Barra", "escada", "voltou"]) | {"F2": "ainda fora"}}`;
+  expect(await saida(formulas('G2: =CONT.SE(C2:C3;"fora")'), dados)).toBe(
+    [
+      "  | A     | B                     | C",
+      "1 | casa  | ferramenta emprestada | situação",
+      "2 | Ilha  | furadeira             | fora",
+      "3 | Barra | escada                | voltou",
+      "",
+      "  | F          | G",
+      "1 |            |",
+      "2 | ainda fora | 1",
+    ].join("\n"),
+  );
+});

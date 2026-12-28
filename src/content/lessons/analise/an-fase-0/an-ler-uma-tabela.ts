@@ -21,15 +21,14 @@ export const lesson: Lesson = {
           text: "Parece bobo até a frase não sair. No caderno do conserto, cada linha é uma ida ao conserto, e a mesma furadeira pode aparecer três vezes. Numa lista de presença, cada linha pode ser uma pessoa num dia. Na primeira aula, a tabela do mutirão tinha uma linha para cada casa. Quando a frase travar, pegue duas linhas bem parecidas e veja o que as separa. O que muda de uma para a outra faz parte da resposta.",
         },
         {
-          k: "tabela",
-          caption: "Uma tabela que chegou sem explicação",
-          head: ["ferramenta", "casa", "mês", "pedidos"],
-          rows: [
-            ["furadeira", "Ilha", "fevereiro", "12"],
-            ["furadeira", "Ilha", "março", "15"],
-            ["furadeira", "Barra", "fevereiro", "20"],
-            ["escada", "Ilha", "fevereiro", "9"],
-          ],
+          k: "codigo",
+          lang: "texto",
+          title: "Uma tabela que chegou sem explicação",
+          code: `ferramenta|casa |mês|pedidos
+furadeira |Ilha |fev|12
+furadeira |Ilha |mar|15
+furadeira |Barra|fev|20
+escada    |Ilha |fev|9`,
         },
         {
           k: "exercicio",
@@ -159,23 +158,25 @@ export const lesson: Lesson = {
       title: "Linhas que não são casos",
       covers: ["an-ler-uma-tabela--linha-de-total"],
       blocks: [
-        { k: "texto", text: "Aqui está o arquivo do Mirante, o dos 280 empréstimos:" },
         {
-          k: "tabela",
-          caption: "Mirante, janeiro e fevereiro",
-          head: ["mês", "ferramenta", "empréstimos"],
-          rows: [
-            ["janeiro", "escada", "26"],
-            ["janeiro", "furadeira", "39"],
-            ["total de janeiro", "(vazia)", "65"],
-            ["fevereiro", "escada", "31"],
-            ["fevereiro", "furadeira", "44"],
-            ["total de fevereiro", "(vazia)", "75"],
-          ],
+          k: "texto",
+          text: "Aqui está o arquivo do Mirante, o dos 280 empréstimos. Cada saída é um empréstimo:",
+        },
+        {
+          k: "codigo",
+          lang: "texto",
+          title: "Mirante: saídas de janeiro e fevereiro",
+          code: `mês      |ferramenta|saídas
+janeiro  |escada    |26
+janeiro  |furadeira |39
+total jan|          |65
+fevereiro|escada    |31
+fevereiro|furadeira |44
+total fev|          |75`,
         },
         {
           k: "texto",
-          text: "Faça a frase: cada linha é uma ferramenta num mês. Agora leia “total de janeiro” em voz alta. Não cabe na frase: ali está a soma das duas linhas de cima. Quem soma a coluna inteira conta cada empréstimo uma vez na linha dele e outra no total, e chega a 280 em vez de 140.",
+          text: "Faça a frase: cada linha é uma ferramenta num mês. Agora leia “total jan” em voz alta. Não cabe na frase: ali está a soma das duas linhas de cima. Quem soma a coluna inteira conta cada empréstimo uma vez na linha dele e outra no total, e chega a 280 em vez de 140.",
         },
         {
           k: "texto",
@@ -338,17 +339,16 @@ linhas novas em abril: {{6}}`,
           text: "A mesma tabela responde a contagens diferentes, e a planilha conta por você. São duas funções, que são contas prontas com nome. `CONT.VALORES` conta as células preenchidas. `ÚNICO` devolve a lista sem repetição. Entre os parênteses vai o pedaço da coluna: `B2:B6` quer dizer de `B2` até `B6`.",
         },
         {
-          k: "tabela",
-          caption: "O caderno do conserto. As letras são as colunas da planilha",
-          head: ["Linha", "A", "B", "C"],
-          rows: [
-            ["1", "dia", "ferramenta", "defeito"],
-            ["2", "2 de março", "furadeira", "mandril preso"],
-            ["3", "5 de março", "escada", "pé solto"],
-            ["4", "9 de março", "furadeira", "cabo rompido"],
-            ["5", "16 de março", "plaina", "lâmina cega"],
-            ["6", "23 de março", "furadeira", "mandril preso"],
-          ],
+          k: "codigo",
+          lang: "texto",
+          title: "O caderno do conserto",
+          code: ` |A    |B         |C
+1|dia  |ferramenta|defeito
+2|02/03|furadeira |mandril
+3|05/03|escada    |pé
+4|09/03|furadeira |cabo
+5|16/03|plaina    |lâmina
+6|23/03|furadeira |mandril`,
         },
         {
           k: "tabela",
