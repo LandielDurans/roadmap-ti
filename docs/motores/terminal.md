@@ -22,7 +22,7 @@ O terminal simula um servidor Ubuntu inteiro dentro do navegador: arquivos com d
 
 ## O que ele garante
 
-- **Resposta igual à do Linux.** O `bash` e os utilitários GNU desta máquina são o juiz: 548 linhas (2.331 comandos) dão a mesma saída, a mesma mensagem de erro e o mesmo código de saída nos dois. O que não dá para comparar aqui (o que exige root, `systemctl`, `apt`, `ufw`, `sudo`) segue o formato do Ubuntu 24.04.
+- **Resposta igual à do Linux.** O `bash` e os utilitários GNU desta máquina são o juiz: 561 linhas (2.371 comandos) dão a mesma saída, a mesma mensagem de erro e o mesmo código de saída nos dois. O que não dá para comparar aqui (o que exige root, `systemctl`, `apt`, `ufw`, `sudo`) segue o formato do Ubuntu 24.04.
 - **Comando certo nunca é "errado".** O que existe no Linux e não foi simulado responde que não foi simulado, com uma sugestão, e isso não conta contra a pessoa.
 - **Conferir não muda nada.** Cada objetivo roda numa cópia da máquina.
 - **Sempre o mesmo resultado.** Relógio, PIDs, UUIDs e "aleatórios" partem do mesmo ponto toda vez.
@@ -314,10 +314,16 @@ São mais de 350 comandos, fora os internos do `bash`. As opções aceitas estã
 
 - `ps` aceita os três estilos (`aux`, `-ef`, `-o campo,campo --sort=-%cpu`), sem threads.
 - `systemctl`: `start stop restart reload try-restart reload-or-restart kill enable disable reenable mask unmask is-active is-enabled is-failed is-system-running status show cat edit help list-units list-unit-files list-timers list-sockets list-dependencies list-jobs daemon-reload reset-failed get-default set-default isolate`. Não: `--user`, `-H` e `-M`.
-- O systemd executa os scripts das unidades, com `Type=` (`simple`, `exec`, `oneshot`, `forking`, `notify`), `User=`, `WorkingDirectory=`, `Environment=`, `EnvironmentFile=`, `ExecStartPre=`, `ExecStartPost=`, `ExecReload=`, `ExecStop=`, `Restart=`, `RestartSec=` e o limite de tentativas. Mudou o arquivo, precisa de `daemon-reload`.
+- O systemd executa os scripts das unidades, com `Type=` (`simple`, `exec`, `oneshot`, `forking`, `notify`), `User=`, `WorkingDirectory=`, `Environment=`, `EnvironmentFile=`, `ExecStartPre=`, `ExecStartPost=`, `ExecReload=`, `ExecStop=`, `ExecStopPost=`, `SuccessExitStatus=`, `Restart=`, `RestartSec=` e o limite de tentativas. Mudou o arquivo, precisa de `daemon-reload`.
+- Na parada, o serviço recebe o `KillSignal=` e tem até `TimeoutStopSec=` para o `trap` terminar; `KillMode=` vale. Cada `ExecStop=` e `ExecStopPost=` tem o mesmo prazo, e `ExecStartPre=` e `ExecStartPost=` têm o de `TimeoutStartSec=`; 0 desliga. O `ExecStop=` roda no `systemctl stop` e quando o programa sai bem (código 0 ou `SIGTERM`), mas **não** depois de erro nem de `kill -9`: aí só o `ExecStopPost=`. O manual do systemd diz que roda sempre; o código da versão 255 (`service_enter_running`, em `src/core/service.c`) não faz isso.
+- `Restart=` anda na hora certa dentro de um `sleep`: com `always` e sem `RestartSec=`, um programa que cai na partida chega ao limite de cinco tentativas em menos de um segundo.
+- O timer não dispara de novo enquanto o serviço dele roda, e o disparo atrasado sai assim que ele termina. A tarefa `oneshot` roda inteira dentro do disparo: o relógio pode passar do fim de um `sleep` em até uma execução. Cada espera atende no máximo 300 disparos.
+- Programa pronto (`nginx`, `ssh`) que recebe o `KillSignal=` da própria unidade sai com 0. Script precisa do `trap`.
+- Porta declarada em `ports` com o nome do serviço abre na partida e passa para o programa dele que for abri-la, com `exec` ou sem.
+- `After=` e `Before=` mandam na ordem de partida, no boot e entre o que uma unidade puxa.
 - `StateDirectory=`, `RuntimeDirectory=`, `CacheDirectory=`, `LogsDirectory=` e `ConfigurationDirectory=` criam a pasta e a variável (`$STATE_DIRECTORY`). Se a pasta já existe com outro dono, ela e tudo o que está dentro passam para a conta de `User=`, como no systemd: quem usa `StateDirectory=` não precisa de `chown`. A de `RuntimeDirectory=` some quando o serviço para.
 - **As diretivas de proteção e de limite** (`ProtectSystem=`, `NoNewPrivileges=`, `MemoryMax=`, `CPUQuota=`…) são aceitas, aparecem no `show` e passam no `verify`, mas **não têm efeito**. Confira que foram escritas, não o que fariam.
-- Timers e `cron` disparam quando o relógio passa: `sleep 90` basta para um `* * * * *`.
+- Timers e `cron` disparam quando o relógio passa, uma vez por horário vencido: `sleep 90` basta para um `* * * * *`.
 - `poweroff`, `reboot` e `halt` respondem `[simulador]`: para conferir o boot, use `is-enabled` e `mount -a`.
 
 ### Rede

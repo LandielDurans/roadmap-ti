@@ -276,7 +276,7 @@ export const lesson: Lesson = {
                     '#!/bin/bash\nset -euo pipefail\nporta=8080\nif [ -n "$(ss -Hltn "sport = :$porta")" ]; then\n  echo "erro: a porta $porta já está em uso" >&2\n  exit 1\nfi\necho "API de pedidos no ar na porta $porta" | tee /home/ana/pedidos/subiu.txt\n',
                 },
                 "/etc/systemd/system/pedidos-antigo.service":
-                  "[Unit]\nDescription=API de pedidos, versao de janeiro\n\n[Service]\nUser=ana\nExecStart=/opt/pedidos-antigo/rodar.sh\nExecStop=/bin/bash /opt/pedidos-antigo/gravar-fila.sh\n",
+                  "[Unit]\nDescription=API de pedidos, versao de janeiro\n\n[Service]\nUser=ana\nExecStart=/opt/pedidos-antigo/rodar.sh\n",
                 "/opt/pedidos-antigo/rodar.sh": {
                   mode: "0755",
                   content:

@@ -43,8 +43,9 @@ export function rewriteRefs(text) {
 export function collectRefs(text, fileRel) {
   const refs = new Set();
   const dir = path.posix.dirname(fileRel);
-  // ./assets/..., ../assets/..., "assets/..."
-  for (const m of text.matchAll(/(?:\.{1,2}\/)*assets\/([A-Za-z0-9._\-/]+)/g)) {
+  // ./assets/static/..., ../assets/static/... O Next só publica arquivos em `_next/static/`; um
+  // `assets/index-abc.js` solto é texto de aula (a saída de um build, por exemplo).
+  for (const m of text.matchAll(/(?:\.{1,2}\/)*assets\/(static\/[A-Za-z0-9._\-/]+)/g)) {
     refs.add(`${ASSET_DIR}/${m[1]}`);
   }
   // runtime do Turbopack: "static/chunks/x.js" relativo a TURBOPACK_CHUNK_BASE_PATH

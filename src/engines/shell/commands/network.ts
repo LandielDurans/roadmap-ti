@@ -1314,15 +1314,9 @@ const nc: CommandFn = function* (c: Cmd): Co {
     const port = Number(o.get("p") ?? o.rest[o.rest.length - 1]);
     if (!(port > 0 && port < 65536)) c.fail("missing port with option -l");
     if (port < 1024 && !c.root) c.fail("Permission denied");
-    if (c.k.sys.ports.some((p) => p.port === port && p.proto === (o.has("u") ? "udp" : "tcp")))
-      c.fail("Address already in use");
-    c.k.sys.ports.push({
-      proto: o.has("u") ? "udp" : "tcp",
-      port,
-      address: "0.0.0.0",
-      process: "nc",
-      pid: c.p.pid,
-    });
+    const proto = o.has("u") ? "udp" : "tcp";
+    const mine = { proto, port, address: "0.0.0.0", process: "nc", pid: c.p.pid } as const;
+    if (!c.k.sys.bind(mine, c.p.service)) c.fail("Address already in use");
     if (verbose) c.err(`Listening on 0.0.0.0 ${port}\n`);
     for (;;) yield { t: "sleep", until: c.now + 3600_000 };
   }
@@ -1488,7 +1482,7 @@ const ufw: CommandFn = function* (c: Cmd): Co {
   const table = (mode: string) => {
     const wide = mode !== "";
     const line = (a: string, b: string, d: string) => `${pad(a, 26)} ${pad(b, 11)} ${pad(d, 26)}`;
-    const rows = fw.rules.map((r, i) => {
+    const row = (r: FirewallRule, i: number) => {
       const six = r.v6 ? " (v6)" : "";
       const text = line(
         `${r.to}${six}`,
@@ -1496,9 +1490,15 @@ const ufw: CommandFn = function* (c: Cmd): Co {
         `${r.from}${six}`,
       );
       return `${mode === "numbered" ? `[${lpad(String(i + 1), 2)}] ` : ""}${text}${mode === "numbered" && r.dir === "OUT" ? " (out)" : ""}${r.comment ? ` # ${r.comment}` : ""}`;
-    });
+    };
+    // Só a lista numerada segue a ordem das regras: nas outras, as de saída vêm num bloco à parte.
+    const text = (out: boolean) => fw.rules.filter((r) => (r.dir === "OUT") === out).map(row);
+    const rows =
+      mode === "numbered"
+        ? fw.rules.map(row)
+        : [text(false).join("\n"), text(true).join("\n")].filter(Boolean).join("\n\n").split("\n");
     const gap = mode === "numbered" ? "     " : "";
-    if (rows.length > 0)
+    if (fw.rules.length > 0)
       c.say(
         `\n${gap}${line("To", "Action", "From").trimEnd()}\n${gap}${line("--", "------", "----").trimEnd()}\n${rows.join("\n")}\n`,
       );
@@ -1689,6 +1689,12 @@ const ufw: CommandFn = function* (c: Cmd): Co {
   let comment: string | undefined;
   let iface = "";
   const known = apps(c);
+  // O `ufw` guarda o endereço da rede: `10.0.0.7/24` vira `10.0.0.0/24`.
+  const netOf = (v: string) => {
+    const [ip, bits] = v.split("/") as [string, string?];
+    if (bits === undefined || bits === "32" || (bits === "128" && ip.includes(":"))) return ip;
+    return ip.includes(":") ? v : `${network(ip, Number(bits))}/${bits}`;
+  };
   const NET = /^(\d{1,3}(\.\d{1,3}){3}|[\da-f:]*:[\da-f:]*)(\/\d+)?$/i;
   const setPort = (s: string): string => {
     const m = /^([\d,:]+|\w[\w-]*)(?:\/(tcp|udp))?$/.exec(s);
@@ -1704,7 +1710,6 @@ const ufw: CommandFn = function* (c: Cmd): Co {
     }
     if (m[2]) proto = m[2];
     if (p.split(/[,:]/).some((x) => !(Number(x) > 0 && Number(x) < 65536))) return die("Bad port");
-    if (/[,:]/.test(p) && !proto) return die("Must specify 'tcp' or 'udp' with multiple ports");
     return p;
   };
   if (args.length === 0) die("Invalid syntax");
@@ -1723,8 +1728,9 @@ const ufw: CommandFn = function* (c: Cmd): Co {
       const v = next();
       if (v !== "any" && !NET.test(v))
         die(`Bad ${a === "from" ? "source" : "destination"} address`);
-      if (a === "from") from = v === "any" ? "Anywhere" : v.replace(/\/32$/, "");
-      else to = v === "any" ? "Anywhere" : v.replace(/\/32$/, "");
+      const place = v === "any" ? "Anywhere" : netOf(v);
+      if (a === "from") from = place;
+      else to = place;
       if (args[0] === "port") {
         args.shift();
         if (a === "from") sport = setPort(next());
@@ -1738,6 +1744,9 @@ const ufw: CommandFn = function* (c: Cmd): Co {
     else port = setPort(a);
   }
   if (app && !known.has(app)) die(`Could not find a profile matching '${app}'`);
+  // O `proto` pode vir depois da lista de portas: só no fim dá para cobrar.
+  if (/[,:]/.test(`${port ?? ""}${sport ?? ""}`) && !/^(tcp|udp)$/.test(proto ?? ""))
+    die("Must specify 'tcp' or 'udp' with multiple ports");
   const target =
     app ??
     (port

@@ -6,6 +6,7 @@ export const LOADERS: LessonLoaders = {
   "lx-fase-0": () => import("./lx-fase-0"),
   "lx-fase-1": () => import("./lx-fase-1"),
   "lx-fase-2": () => import("./lx-fase-2"),
+  "lx-fase-3": () => import("./lx-fase-3"),
 };
 /** Tópicos que já têm aula. */
 export const TOPICS: readonly string[] = [
@@ -26,4 +27,10 @@ export const TOPICS: readonly string[] = [
   "lx-scripts-robustos",
   "lx-sed-awk-e-jq",
   "lx-shell-script",
+  "lx-hora-certa-e-agendamento",
+  "lx-pacotes",
+  "lx-processos-e-sinais",
+  "lx-servicos-com-systemd",
+  "lx-software-de-fora",
+  "lx-unidades-do-systemd",
 ];
