@@ -260,7 +260,7 @@ export const lesson: Lesson = {
             code: "ANTES\nReunião de condomínio na terça, 7 de abril, às 19h.\nPauta: conserto do portão e pintura da fachada.\nQuem não puder vir manda procuração por escrito.\nO salão fecha às 21h.\n\nA CORREÇÃO: na primeira linha, a hora está errada. Troque 19h por 19h30.\n\nDEPOIS\nReunião de condomínio na terça, 7 de abril, às 19h30.\nPauta: conserto do portão e pintura do prédio.\nQuem não puder vir pode mandar uma procuração.\nO salão fecha às 21h.\nContamos com a presença de todos!",
             lines: [11, 12, 14],
             hints: [
-              "Leia aos pares: a segunda linha de cima com a segunda de baixo, e assim por diante.",
+              "Leia aos pares: a segunda linha do ANTES com a segunda do DEPOIS, e assim por diante.",
               "São três. Uma delas nem existia na primeira versão.",
             ],
             explain:
