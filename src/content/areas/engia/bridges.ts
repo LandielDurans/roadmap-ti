@@ -217,4 +217,10 @@ export const BRIDGES: AreaBridge[] = [
     kind: "aprofunda",
     why: "O pacote registra quem aprovou a instrução. Lá está como ler o texto de um colega e o que cobrar dele.",
   },
+  {
+    from: "ae-conversas-no-banco",
+    to: "fs-varios-clientes-um-banco",
+    kind: "aprofunda",
+    why: "Conversas guardadas pedem dono. Lá está como separar organizações, convites e papéis.",
+  },
 ];
