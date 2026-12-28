@@ -243,7 +243,7 @@ export const FS_FASE_10: Topic[] = [
       },
       {
         id: "fs-tela-lenta--espera-em-fila",
-        text: "Uma espera atrás da outra: três buscas independentes com `await` em sequência somam seus tempos; juntas em `Promise.all`, custam a mais longa. Na nossa medida com esperas simuladas de 40, 120 e 150 milissegundos, a tela foi de 311 para 191, porque só a sessão precisava vir antes. Procure também a fila entre tela e servidor, com um pedido que só começa quando o outro acaba",
+        text: "Uma espera atrás da outra: buscas que não dependem entre si, com `await` em sequência, somam seus tempos; juntas em `Promise.all`, custam a mais longa. Numa medida nossa com esperas simuladas (sessão de 40 milissegundos, depois buscas de 120 e 150), o servidor foi de 311 para 191, porque só a sessão precisava vir antes. Procure também a fila entre tela e servidor, com um pedido que só começa quando o outro acaba",
       },
       {
         id: "fs-tela-lenta--consulta-repetida",
@@ -423,10 +423,10 @@ export const FS_FASE_10: Topic[] = [
       strategy:
         "Peça ao assistente para fazer contas de quem abusa: quanto ele conseguiria em uma hora com cada limite, e com cem contas. É aritmética chata, e ele não se cansa. O número final é seu, porque só você sabe que o síndico do bloco grande manda oitenta convites na primeira tarde, e que travar essa pessoa é pior que deixar passar um robô.",
       prompt:
-        "Vamos calibrar limites sem punir quem usa direito.\n\nAções públicas e o que cada uma custa ou provoca:\n[ex.: enviar convite: um e-mail para terceiro; pedir código de recuperação: um e-mail; reservar: ocupa vaga por 10 minutos]\nUso legítimo mais intenso que já vi em cada uma: [ex.: síndico novo, 80 convites numa tarde]\nO que sei de quem pede: [conta, idade da conta, prédio, endereço de rede]\n\nPara cada ação, faça a conta de dois atacantes: uma conta sozinha e cem contas criadas hoje. Mostre quantas vezes cada um consegue por hora e por dia com o limite que você propõe, e o que isso custa em e-mails ou vagas presas.\n\nDepois preencha: ação | conta por quê | janela | teto normal | teto de conta nova | teto do produto inteiro | texto que a pessoa lê ao bater.\n\nRegras:\n- mostre a multiplicação, para eu trocar os números;\n- se o uso legítimo mais intenso bate no limite, a proposta está errada: ajuste;\n- escreva a frase de recusa com o quanto falta e quando volta;\n- aponte o limite que alguém poderia usar para bloquear OUTRA pessoa de propósito.",
+        "Vamos calibrar limites sem punir quem usa direito.\n\nAções públicas e o que cada uma custa ou provoca:\n[ex.: enviar convite: um e-mail para terceiro; pedir recuperação de senha: um e-mail; reservar: ocupa vaga por 10 minutos]\nUso legítimo mais intenso que já vi em cada uma: [ex.: síndico novo, 80 convites numa tarde]\nO que sei de quem pede: [conta, idade da conta, prédio, endereço de rede]\n\nPara cada ação, faça a conta de dois atacantes: uma conta sozinha e cem contas criadas hoje. Mostre quantas vezes cada um consegue por hora e por dia com o limite que você propõe, e o que isso custa em e-mails ou vagas presas.\n\nDepois preencha: ação | conta por quê | janela | teto normal | teto de conta nova | teto do produto inteiro | texto que a pessoa lê ao bater.\n\nRegras:\n- mostre a multiplicação, para eu trocar os números;\n- se o uso legítimo mais intenso bate no limite, a proposta está errada: ajuste;\n- escreva a frase de recusa com o quanto falta e quando volta;\n- aponte o limite que alguém poderia usar para bloquear OUTRA pessoa de propósito.",
     },
     challenge:
-      "Implemente três limites: convite por conta e por destinatário, código de recuperação por endereço de e-mail, e um teto diário de mensagens do produto inteiro. Dispare cinquenta pedidos juntos contra cada um e prove que passam exatamente os permitidos. Tente contornar: outro valor em `X-Forwarded-For`, conta nova, letras maiúsculas no e-mail, virada da janela. Entregue a tabela de tentativas com o resultado, a tela que a pessoa vê ao bater no limite, e o caminho completo de um bloqueio por engano, da reclamação ao desbloqueio com registro.",
+      "Implemente três limites: convite por conta e por destinatário, pedido de recuperação de senha por endereço de e-mail, e um teto diário de mensagens do produto inteiro. Dispare cinquenta pedidos juntos contra cada um e prove que passam exatamente os permitidos. Tente contornar: outro valor em `X-Forwarded-For`, conta nova, letras maiúsculas no e-mail, virada da janela. Entregue a tabela de tentativas com o resultado, a tela que a pessoa vê ao bater no limite, e o caminho completo de um bloqueio por engano, da reclamação ao desbloqueio com registro.",
     mastery: [
       "Escolhe por quem contar em cada ação e defende a escolha com o prédio em mente.",
       "Prova o teto com pedidos simultâneos, sem passar nem um a mais.",
@@ -457,11 +457,11 @@ export const FS_FASE_10: Topic[] = [
   defineTopic("fs-area-de-atendimento", {
     summary:
       "Construir a tela interna que acha uma pessoa com pouca informação, mostra o que aconteceu com ela e corrige com motivo e registro, para ninguém precisar abrir o banco de produção.",
-    why: "Uma moradora escreve: “minhas reservas sumiram depois que mudei de apartamento”. Você abre o banco de produção, procura pelo nome, acha três pessoas, conserta com um `UPDATE` e avisa que resolveu. Na semana seguinte, outra moradora perdeu as reservas: era o `UPDATE`, que pegou duas linhas. Ninguém anotou o comando. A tela de atendimento parece luxo num produto pequeno, mas são duas ou três ações que se repetem, e cada uma feita à mão é um acidente marcado.",
+    why: "Uma moradora escreve: “minhas reservas sumiram depois que entrei com outro e-mail”. Você abre o banco de produção, procura pelo nome, acha três pessoas, conserta com um `UPDATE` e avisa que resolveu. Na semana seguinte, outra moradora perdeu as reservas: era o `UPDATE`, que pegou duas linhas. Ninguém anotou o comando. A tela de atendimento parece luxo num produto pequeno, mas são duas ou três ações que se repetem, e cada uma feita à mão é um acidente marcado.",
     subtopics: [
       {
         id: "fs-area-de-atendimento--comecar-pelas-repetidas",
-        text: "Não construa um painel geral: liste as últimas dez vezes em que alguém mexeu no banco à mão e faça tela para as três que se repetem, como passar reservas para outro apartamento, reenviar convite e desfazer um cancelamento. O que aconteceu uma vez continua sendo um roteiro escrito e revisado por outra pessoa",
+        text: "Não construa um painel geral: liste as últimas dez vezes em que alguém mexeu no banco à mão e faça tela para as três que se repetem, como passar reservas da conta antiga para a nova da mesma pessoa, reenviar convite e desfazer um cancelamento. O que aconteceu uma vez continua sendo um roteiro escrito e revisado por outra pessoa",
       },
       {
         id: "fs-area-de-atendimento--achar-com-pouco",
@@ -473,7 +473,7 @@ export const FS_FASE_10: Topic[] = [
       },
       {
         id: "fs-area-de-atendimento--corrigir-pela-regra",
-        text: "A ação corretiva chama a mesma regra do produto, com as mesmas restrições, e acrescenta três coisas: motivo escrito, prévia do que vai mudar (“2 reservas passam do 31 para o 52”) e conferência da quantidade. Se a prévia dizia duas e o comando alcançou três, desfaça a transação inteira",
+        text: "A ação corretiva chama a mesma regra do produto, com as mesmas restrições, e acrescenta três coisas: motivo escrito, prévia do que vai mudar (“2 reservas passam da conta antiga da Ana para a nova”) e conferência da quantidade. Se a prévia dizia duas e o comando alcançou três, desfaça a transação inteira",
       },
       {
         id: "fs-area-de-atendimento--registro-que-nao-se-apaga",
@@ -536,7 +536,7 @@ export const FS_FASE_10: Topic[] = [
         'Vou descrever três consertos que já fiz direto no banco. Quero virar cada um numa ação de atendimento segura, e só esses três.\n\nConserto 1: [o que a pessoa pediu | comando que rodei, com ids inventados | o que quase deu errado]\nConserto 2: [...]\nConserto 3: [...]\nRegras do produto que valem para todos: [cole]\nQuem atende: [ex.: eu e uma síndica]\n\nPara cada conserto, escreva a ficha da ação:\n- nome com verbo e objeto, do jeito que quem atende falaria;\n- o que a pessoa que atende informa, e o que a tela já sabe;\n- a prévia, em uma frase com contagem;\n- as recusas: em que situação a ação não deve existir;\n- o que fica gravado no registro de correções;\n- o que a pessoa atendida vê depois.\n\nAgora troque de lado. Você é alguém com acesso de atendimento e má intenção: diga o que conseguiria descobrir ou alterar com essas três ações e a busca, em ordem de estrago, e qual detalhe da ficha te impediria.\n\nNão crie tela genérica de editar tabela, não crie quarta ação e não sugira "acesso total temporário".',
     },
     challenge:
-      "Faça a área com uma busca, uma ficha em linha do tempo e uma ação corretiva: transferir reservas de um apartamento para outro, com prévia, motivo e registro na mesma transação. Prove quatro coisas: a ação desfaz tudo se alcançar mais linhas que a prévia; a visualização “como a pessoa” recebe recusa do banco ao tentar gravar; um síndico comum recebe 404 na área interna; e o registro de correção não pode ser alterado pelo usuário da aplicação. Atenda um caso inventado do começo ao fim, com relógio, e entregue a linha do tempo da correção.",
+      "Faça a área com uma busca, uma ficha em linha do tempo e uma ação corretiva: transferir reservas entre duas contas da mesma pessoa, com prévia, motivo e registro na mesma transação. Prove quatro coisas: a ação desfaz tudo se alcançar mais linhas que a prévia; a visualização “como a pessoa” recebe recusa do banco ao tentar gravar; um síndico comum recebe 404 na área interna; e o registro de correção não pode ser alterado pelo usuário da aplicação. Atenda um caso inventado do começo ao fim, com relógio, e entregue a linha do tempo da correção.",
     mastery: [
       "Resolve um pedido repetido sem abrir o banco de produção.",
       "Mostra quem corrigiu, por quê e o valor de antes.",
@@ -547,7 +547,7 @@ export const FS_FASE_10: Topic[] = [
       {
         question: "Só você atende. Para que registrar motivo e autor das próprias correções?",
         answer:
-          "Para o você de daqui a três meses, que não vai lembrar por que a reserva mudou de apartamento, e para a pessoa atendida, que tem direito a uma explicação. O registro também ensina o produto: se o mesmo motivo aparece dez vezes, há uma tela faltando para o morador resolver sozinho. E, quando entrar uma segunda pessoa, o hábito já existe.",
+          "Para o você de daqui a três meses, que não vai lembrar por que a reserva mudou de conta, e para a pessoa atendida, que tem direito a uma explicação. O registro também ensina o produto: se o mesmo motivo aparece dez vezes, há uma tela faltando para o morador resolver sozinho. E, quando entrar uma segunda pessoa, o hábito já existe.",
       },
       {
         question: "A visualização usa a sessão da moradora copiada. Onde está o perigo?",
@@ -666,7 +666,7 @@ export const FS_FASE_10: Topic[] = [
       {
         question: "Com sessenta apartamentos, faz sentido instalar uma ferramenta de medição?",
         answer:
-          "Para saber se uma tela é aberta, talvez, e existem opções abertas que não usam cookie. Mas quase tudo o que você precisa decidir com esse tamanho está nas tabelas ou a uma escada de distância. A ferramenta traz manutenção, texto de privacidade e mais um lugar com dado. Instale quando houver uma pergunta que as duas outras fontes não respondem.",
+          "Para saber se uma tela é aberta, talvez, e existem opções abertas que não usam cookie. Mas muito do que você precisa decidir com esse tamanho já está nas tabelas, ou a uma escada de distância. A ferramenta traz manutenção, texto de privacidade e mais um lugar com dado. Instale quando houver uma pergunta que as duas outras fontes não respondem.",
       },
     ],
   }),
