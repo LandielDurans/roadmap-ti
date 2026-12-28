@@ -108,6 +108,9 @@
   stroke-width: 3;
   stroke-linecap: round;
 }
+[data-scene="devops"] .dv-cut .dv-wave {
+  opacity: calc(var(--f) * 0.35);
+}
 .gate .scene-top :is(.dv-pool, .dv-cut, .dv-wave) {
   --mar: #fff;
 }

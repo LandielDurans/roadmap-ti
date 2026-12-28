@@ -50,7 +50,7 @@ const LOADS: readonly ReactNode[] = [
     />
   </g>,
   <g key="toras">
-    <T t="madeira" d={[-38, -13, 12, 37].map((x) => disc(x, -13, 12.4)).join(" ")} />
+    <T t="corda" d={[-38, -13, 12, 37].map((x) => disc(x, -13, 12.4)).join(" ")} />
     <T t="carga" d={[-26, -1, 24].map((x) => disc(x, -35, 12.4)).join(" ")} />
     <T
       t="claro"
@@ -171,11 +171,17 @@ export const lessonArt: LessonDraw = (n, r) => {
     </g>,
     <g key="barcaca" style={level(n)}>
       <path className="dv-pool" d={`M${L} ${FLOOR} L${BL} ${BF} H${BR} L${R} ${FLOOR} Z`} />
-      <path className="dv-cut" d={rect(L, FLOOR - RISE, R - L, RISE)} />
+      <g className="dv-cut">
+        <path d={rect(L, FLOOR - RISE, R - L, RISE)} />
+        <path
+          className="dv-wave"
+          d="M130 312 h70 M440 330 h70 M250 350 h120 M160 384 h44 M390 400 h84"
+        />
+      </g>
       <g className="dv-float">
         <path
           className="dv-wave"
-          d={`M150 ${KEEL + 18} h64 M428 ${KEEL + 10} h52 M222 ${KEEL + 5} h196 M372 ${KEEL + 26} h78`}
+          d={`M150 ${KEEL + 11} h64 M428 ${KEEL + 9} h52 M222 ${KEEL + 5} h196 M372 ${KEEL + 13} h78`}
         />
         <g transform={`translate(320 ${KEEL - 62})`}>{load}</g>
         <T t="casco" d={`M242 ${KEEL - 58} H398 L384 ${KEEL} H256 Z`} />
