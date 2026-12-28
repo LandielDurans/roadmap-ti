@@ -473,7 +473,7 @@ export const lesson: Lesson = {
         },
         {
           k: "texto",
-          text: "O `| grep node` deixa passar só as linhas com essa palavra. O Node 26 aparece ali como `node-MainThread`; o 24, só como `MainThread`, e aí o filtro é `grep MainThread`. Em cada linha, a porta vem depois do dois-pontos do primeiro endereço, e o PID vem depois de `pid=`. Para saber de que pasta veio o programa, `ps -p` com o número mostra o comando inteiro que o iniciou.",
+          text: "O `| grep node` deixa passar só as linhas com essa palavra. O Node 26 aparece ali como `node-MainThread`; o 24, só como `MainThread`, e aí o filtro é `grep MainThread`. Em cada linha, a porta vem depois do dois-pontos do primeiro endereço, e o PID vem depois de `pid=`. Para saber que programa é, `ps -o args= -p`, com o número no fim, mostra o comando inteiro que o iniciou. No Linux do seu computador, `pwdx` com o número diz também de que pasta ele foi ligado.",
         },
         {
           k: "exercicio",
@@ -582,7 +582,7 @@ export const lesson: Lesson = {
       {
         name: "o `.gitignore` cobre as bibliotecas, o segredo e o banco",
         hint: "Um nome por linha, dentro da pasta `lavanderia`. Se `*.db` virou o nome de um arquivo, faltaram as aspas simples. Confira com `cat lavanderia/.gitignore`.",
-        check: `f=${IGNORAR}; grep -qE '^(\\*\\*)?/?node_modules/?[[:space:]]*$' $f && grep -qE '^/?\\.env\\*?[[:space:]]*$' $f && grep -qE '^/?\\*\\.db[[:space:]]*$' $f && ! grep -q '^!' $f`,
+        check: `f=${IGNORAR}; grep -qE '^(\\*\\*/)?/?node_modules(/\\*{0,2})?[[:space:]]*$' $f && grep -qE '^(\\*\\*/)?/?\\.env\\*?[[:space:]]*$' $f && grep -qE '^(\\*\\*/)?/?\\*\\.db[[:space:]]*$' $f && ! grep -q '^!' $f`,
       },
       {
         name: "a porta 3000 está livre",

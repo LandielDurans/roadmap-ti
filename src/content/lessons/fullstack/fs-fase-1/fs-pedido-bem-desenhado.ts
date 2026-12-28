@@ -269,7 +269,7 @@ console.log(casar("/reservas", "/reservas-antigas"));
             { out: "..." },
             { cmd: "curl -i -X PUT http://localhost:3000/reservas/7" },
             { out: "HTTP/1.1 405 Method Not Allowed" },
-            { out: "Allow: DELETE, PATCH" },
+            { out: "Allow: GET, PATCH, DELETE" },
             { out: "..." },
           ],
         },

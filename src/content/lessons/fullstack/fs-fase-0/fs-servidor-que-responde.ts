@@ -347,10 +347,16 @@ export const lesson: Lesson = {
                 expect: "201",
               },
               {
-                name: "sem corpo, corpo nulo, sem apto, apto em branco ou início em texto: 422",
+                name: "sem corpo, corpo nulo, sem apto, apto em branco ou em número, início em texto: 422",
                 hint: "`corpo?.apto` lê sem cair quando não há corpo.",
-                expr: '[undefined, null, { inicio: 9 }, { apto: " ", inicio: 9 }, { apto: "9" }, { apto: "9", inicio: "9" }].map((corpo) => atender({ metodo: "POST", caminho: "/reservas", corpo }).status)',
-                expect: "[422,422,422,422,422,422]",
+                expr: '[undefined, null, { inicio: 9 }, { apto: " ", inicio: 9 }, { apto: 9, inicio: 9 }, { apto: "9" }, { apto: "9", inicio: "9" }].map((corpo) => atender({ metodo: "POST", caminho: "/reservas", corpo }).status)',
+                expect: "[422,422,422,422,422,422,422]",
+              },
+              {
+                name: "o que veio a mais não entra, e quem pede não escolhe o `id`",
+                hint: "Monte a ficha nova campo por campo. Com `...corpo`, vai junto tudo o que a pessoa escreveu.",
+                expr: '[atender({ metodo: "POST", caminho: "/reservas", corpo: { id: 1, apto: "8", inicio: 9, dono: "eu" } }).corpo].map((c) => [c?.apto, c?.id !== 1, "dono" in (c ?? {})])[0]',
+                expect: '["8",true,false]',
               },
               {
                 name: "nenhum dos recusados entrou na lista",
@@ -477,7 +483,7 @@ export const lesson: Lesson = {
       blocks: [
         {
           k: "terminal",
-          title: "No terminal do servidor, depois do pedido cortado do morador do 9",
+          title: "No terminal do servidor, depois do pedido cortado do morador do 9, encurtado",
           lines: [
             { cmd: "node servidor.js" },
             { out: "SyntaxError: Unexpected end of JSON input" },
@@ -594,10 +600,10 @@ export const lesson: Lesson = {
         expect: "201",
       },
       {
-        name: "texto com mais de 1000 letras responde 413, mesmo que seja um JSON certo",
+        name: "mais de 1000 letras responde 413, mesmo que seja um JSON certo, e 1000 exatas passam",
         hint: "`texto.length` diz o tamanho. Pergunte antes de ler.",
-        expr: '(await pedir(JSON.stringify({ apto: "12", inicio: 9, obs: "a".repeat(1000) }))).status',
-        expect: "413",
+        expr: '[await pedir(JSON.stringify({ apto: "12", inicio: 9, obs: "a".repeat(1000) })), await pedir(\'{"apto":"12","inicio":9}\'.padEnd(1000))].map((r) => r.status)',
+        expect: "[413,201]",
       },
       {
         name: "nenhum recusado foi gravado",
@@ -608,7 +614,7 @@ export const lesson: Lesson = {
       {
         name: "o disco falhou: 500, com uma frase que não conta o segredo da casa",
         hint: "Um `try` em volta do `await gravar(...)`. O `erro.message` vai para o `console.error`, e não para a resposta.",
-        expr: 'await pedir(\'{"apto":"99","inicio":9}\').then((r) => [r.status, typeof r.corpo?.erro, /disco|dados|\\.db/i.test(JSON.stringify(r.corpo ?? ""))])',
+        expr: 'await pedir(\'{"apto":"99","inicio":9}\').then((r) => [r.status, typeof r.corpo?.erro, /disco cheio|dados\\/|\\.db/i.test(JSON.stringify(r.corpo ?? ""))])',
         expect: '[500,"string",false]',
       },
       {

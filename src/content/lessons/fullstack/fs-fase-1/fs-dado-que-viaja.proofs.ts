@@ -118,6 +118,14 @@ export const proofs: LessonProofs = {
         why: "confunde zero com campo limpo",
         swap: [['agora[campo] === "" ? null : agora[campo]', "agora[campo] || null"]],
       },
+      {
+        why: "compara com ==, e zero vira vazio",
+        swap: [["agora[campo] === havia", "agora[campo] == havia"]],
+      },
+      {
+        why: "usa || e manda o zero que não mudou",
+        swap: [['antes[campo] ?? ""', 'antes[campo] || ""']],
+      },
       { why: "manda o que não mudou", swap: [["    if (agora[campo] === havia) continue;\n", ""]] },
       {
         why: "altera o formulário",

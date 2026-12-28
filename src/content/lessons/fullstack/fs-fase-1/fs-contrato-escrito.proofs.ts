@@ -79,6 +79,10 @@ export const proofs: LessonProofs = {
         why: "monta com undefined em vez de avisar",
         swap: [['      if (valor === undefined) throw new Error("faltou " + p.name);\n', ""]],
       },
+      {
+        why: "o filtro zero some",
+        swap: [["else if (valor !== undefined)", "else if (valor)"]],
+      },
       { why: "avisa sem dizer qual falta", swap: [['"faltou " + p.name', '"faltou um valor"']] },
       {
         why: "cola o filtro sem proteger",

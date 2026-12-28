@@ -106,6 +106,15 @@ export const proofs: LessonProofs = {
         why: "aceita fim igual ao começo",
         swap: [["nova.fim <= nova.inicio", "nova.fim < nova.inicio"]],
       },
+      {
+        why: "esvazia a lista de quem chamou",
+        swap: [
+          [
+            "  for (const r of reservas) {",
+            "  while (reservas.length > 0) {\n    const r = reservas.shift();",
+          ],
+        ],
+      },
     ],
   },
   "contas-com-letras": {
@@ -116,10 +125,10 @@ export const proofs: LessonProofs = {
     ],
   },
   "quem-chamou-errado": {
-    accept: [{ answer: "7" }],
+    accept: [{ answer: "9" }],
     reject: [
       { why: "a linha onde caiu, em regra.js", answer: "2" },
-      { why: "a coluna", answer: "13" },
+      { why: "a coluna", answer: "16" },
     ],
   },
   "o-pedido-que-veio-do-formulario": {
