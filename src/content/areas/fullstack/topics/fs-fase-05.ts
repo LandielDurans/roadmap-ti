@@ -480,7 +480,7 @@ export const FS_FASE_05: Topic[] = [
       },
       {
         id: "fs-permissao-na-fatia-inteira--condicao-na-gravacao",
-        text: "Leve a regra até o comando: `DELETE ... WHERE id = $1 AND pessoa_id = $2` não apaga a do vizinho nem se a conferência anterior foi esquecida; quando a decisão depende de um valor que pode mudar, leia o registro com trava na mesma transação que grava",
+        text: "Leve a regra até o comando: `UPDATE reserva SET cancelada_em = now() WHERE id = $1 AND pessoa_id = $2` não cancela a do vizinho nem se a conferência anterior foi esquecida; quando a decisão depende de um valor que pode mudar, leia o registro com trava na mesma transação que grava",
       },
       {
         id: "fs-permissao-na-fatia-inteira--lista-ja-filtrada",
@@ -579,7 +579,7 @@ export const FS_FASE_05: Topic[] = [
     subtopics: [
       {
         id: "fs-varios-clientes-um-banco--tres-tabelas",
-        text: "Três tabelas: `pessoa` (quem é), `predio` (o cliente, que outros sistemas chamam de organização ou inquilino) e `vinculo` (qual pessoa, em qual prédio, com qual papel); o papel fica no vínculo, porque a mesma pessoa é síndica em um e moradora em outro",
+        text: "Três tabelas no lugar da antiga `morador`: `pessoa` (quem é), `predio` (o cliente, que outros sistemas chamam de organização ou inquilino) e `vinculo` (qual pessoa, em qual prédio, com qual papel); o papel fica no vínculo, porque a mesma pessoa é síndica em um e moradora em outro",
       },
       {
         id: "fs-varios-clientes-um-banco--coluna-em-toda-tabela",
