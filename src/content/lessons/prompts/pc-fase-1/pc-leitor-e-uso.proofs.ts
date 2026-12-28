@@ -56,8 +56,22 @@ ${DATA}${LATERAL}</material>
 lado_a_lado(PORTA, GRUPO, EQUIPE)
 `,
       },
+      // A data por extenso e a hora com dois-pontos.
+      {
+        swap: [
+          [`${DATA}${PORTA}`, `${DATA.replace("de 6/4 a 11/4", "de 6 a 11 de abril")}${PORTA}`],
+          [
+            `${DATA}${OFICINA}`,
+            `${DATA.replace("de 6/4 a 11/4", "de 06/04 até 11/04")}${OFICINA.replace("10h", "10:00")}`,
+          ],
+        ],
+      },
     ],
     reject: [
+      {
+        why: "o recado ficou fora do material",
+        swap: [[`${DATA}${PORTA}</material>\n`, `${DATA}</material>\n${PORTA}`]],
+      },
       { why: "não diz quem lê o cartaz", swap: [["Leitor: público", "Leitor: ?"]] },
       {
         why: "o do grupo ficou para o público",

@@ -4,16 +4,28 @@ import { LITERAL } from "../literal";
 // Três pedidos para o mesmo fato. A correção fala em frase comum: "certo" ou o que falta.
 const TRES = `${LITERAL}
 
+import re as _re
+
+
 class _Fala(str):
     __repr__ = str.__str__
 
 
-_DATA = "fecha de 6/4 a 11/4"
+# Aceita a data e a hora escritas de outro jeito: 6 de abril, 06/04, 10:00.
+_DATA = r"\\b0?6(/0?4| de abril)? (a|ao|até|e)( o dia)? 11(/0?4| de abril)"
 _RECADO = {
-    "devolução": "devolução continua na caixa da entrada",
-    "oficina": "oficina de sábado será na escola da praça, às 10h",
-    "entrada da equipe": "trabalha no salão dos fundos, com entrada pela lateral",
+    "devolução": (r"devol", r"caixa"),
+    "oficina": (r"oficina", r"\\b10 ?(h|:00)"),
+    "entrada da equipe": (r"lateral",),
 }
+
+
+def _acha(padrao, texto):
+    return _re.search(padrao, " ".join(texto.split()), _re.IGNORECASE) is not None
+
+
+def _dentro(pedido):
+    return " ".join(ler_pedido(pedido)["material"])
 
 
 def _quem(pedido, leitor, uso):
@@ -28,16 +40,21 @@ def _quem(pedido, leitor, uso):
 
 def _data(*pedidos):
     for nome, pedido in zip(("da porta", "do grupo", "da equipe"), pedidos):
-        if _DATA not in " ".join(ler_pedido(pedido)["material"]):
-            return _Fala(f"o {nome} ficou sem a data")
+        if _acha(_DATA, _dentro(pedido)):
+            continue
+        if _acha(_DATA, pedido):
+            return _Fala(f"no {nome}, a data está fora do material: ponha entre <material> e </material>")
+        return _Fala(f"o {nome} ficou sem a data")
     return _Fala("certo")
 
 
 def _recado(pedido, seu):
-    material = " ".join(ler_pedido(pedido)["material"])
-    if _RECADO[seu] not in material:
+    material = _dentro(pedido)
+    if not all(_acha(p, material) for p in _RECADO[seu]):
+        if all(_acha(p, pedido) for p in _RECADO[seu]):
+            return _Fala(f"o recado está fora do material: {seu}. Ponha entre <material> e </material>")
         return _Fala(f"este leitor ficou sem o recado dele: {seu}")
-    sobra = [nome for nome, trecho in _RECADO.items() if nome != seu and trecho in material]
+    sobra = [nome for nome, padroes in _RECADO.items() if nome != seu and any(_acha(p, material) for p in padroes)]
     return _Fala("sobrou recado de outra pessoa: " + ", ".join(sobra) if sobra else "certo")
 
 
