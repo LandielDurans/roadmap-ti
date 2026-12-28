@@ -31,4 +31,10 @@ export const BRIDGES: AreaBridge[] = [
     kind: "prepara",
     why: "Com perda, gradiente e sobreajuste entendidos, dá para treinar uma rede e descobrir por que ela não aprende.",
   },
+  {
+    from: "ci-cd-para-firmware",
+    to: "dv-ordem-das-conferencias",
+    kind: "aprofunda",
+    why: "Com placa na fila, ordem é tudo. Aqui a mesma conta vale para qualquer projeto.",
+  },
 ];

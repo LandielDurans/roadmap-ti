@@ -313,6 +313,7 @@ Nenhum teste avisa quando uma data passa. Reveja nestas datas:
 | 2027-01-19 | A prova SC-200 em inglês muda; as traduções costumam vir cerca de oito semanas depois. | `cs-cert-microsoft-sc-200` |
 | 2027-01-22 | Sai do ar o modelo da Claude citado como exemplo de descontinuação: troque o exemplo ou o tempo do verbo. | aula `ae-modelo-como-dependencia` |
 | 2027-02-08 | Fecha a consulta do rascunho SI RMF 2.0 do NIST. | `src/content/areas/engia/topics/ae-fase-10.ts` |
+| 2027-02-28 | Fim do suporte do Kubernetes 1.35 e, no mesmo mês, da correção de segurança do Helm 3. | `src/content/areas/devops/topics/dv-fase-08.ts` e `dv-fase-07.ts` |
 | 2027-04-15 | O conteúdo da prova CISSP muda. | `cs-cert-isc2-cissp` |
 | 2027-06-11 e 2027-08-13 | A SY0-701 (Security+) sai do ar em inglês e em português. | `cs-cert-comptia-security-plus` |
 | 2027-06-30 | Fim da edição atual do CS50 AI. | `ia-curso-cs50-ai` |
@@ -321,6 +322,9 @@ Nenhum teste avisa quando uma data passa. Reveja nestas datas:
 | A cada revisão deste arquivo | Limites do plano gratuito do GitHub (segredo de ambiente e proteção de ramo só em repositório público) e regras de repetição de webhook do Mercado Pago e do Stripe. | `src/content/areas/fullstack/topics/fs-fase-09.ts` e `fs-fase-07.ts` |
 | A cada revisão deste arquivo | Orientações da ANPD: medição de audiência e prazos de agente de pequeno porte. | `src/content/areas/fullstack/topics/fs-fase-10.ts` e `fs-fase-05.ts` |
 | A cada versão nova de Node, Next.js ou PostgreSQL | O texto usa Node 26, Next.js 16 e PostgreSQL 19, com as datas de suporte de cada um. | `src/content/areas/fullstack/topics/fs-fase-11.ts` e `fs-fase-12.ts` |
+| A cada versão nova do Kubernetes | O texto diz quais versões estão mantidas, a distância aceita entre as peças do cluster e a versão cobrada na prova CKA. | `src/content/areas/devops/topics/dv-fase-08.ts` e `dv-fase-13.ts` |
+| A cada revisão deste arquivo | GitHub Actions: arquivo de trava das dependências do fluxo, regra do `pull_request_target` e o que o plano gratuito oferece. | `src/content/areas/devops/topics/dv-fase-03.ts` |
+| A cada revisão deste arquivo | Origem e segredo: cosign, SOPS, OpenBao e o aviso sobre o Trivy. | `src/content/areas/devops/topics/dv-fase-05.ts` |
 | A cada revisão deste arquivo | Turmas do Hackers do Bem (retrato de dezembro de 2026), provas Java mais novas e turma do MIT (o ano está no link). | `cs-formacao-hackers-do-bem`, `be-cert-oracle-java-se-developer-professional`, `ia-curso-mit-ia-eficiente` |
 | A cada revisão deste arquivo | Normas de IA: PL 2338/2023 (aguardava o Plenário da Câmara em 21/12/2026), CNJ 615/2025, CFM 2.454/2026 e recomendação da OAB. | `src/content/areas/prompts/topics/pc-fase-08.ts` |
 | A cada revisão deste arquivo | Produtos de IA: fim dos GPTs personalizados e dos Gems de conta pessoal, e prazos de guarda de dados de OpenAI, Google e Anthropic. | `pc-fase-06.ts` e `pc-fase-00.ts`, na mesma pasta |
@@ -336,6 +340,7 @@ Mude só o texto, nunca o id. Depois rode `npm run check` e, se trocou link, `np
 - 2026-12-18: criação inicial (rascunho) pelo Agente 6 (runbook), com saídas reais de `npm ci`, `npm run check` (176 unitários, 158/158 no verify-export, 19 e2e), `npm run preview`, `npm run dev` e build sem rede.
 - 2026-12-18: Publicação A passa a usar `dist-claude/` (`package:claude` + `verify:claude`; o host recusa segmentos com `_`), com o slug da página existente. Registradas a cadeia nova (182 unitários, verify:claude 140/140, 21 e2e) e a armadilha do Biome com Markdown.
 - 2026-12-18: humano decide não publicar nada como página no Claude (§3.4 descontinuada; a página foi removida). Novo §3.6: container Docker (nginx sem root, porta 8095, acesso por localhost e rede local), com saídas reais de build, `curl` e smoke test no navegador.
+- 2026-12-28: versão 2.15.0, roadmap DevOps (branch `feature/area-devops`): décima área, com 14 aulas, e as datas dela em §8. As saídas do `check` em §3.2 ainda são as da 2.14.0.
 - 2026-12-28: versão 2.14.0, 13 aulas de Spring e de skills (branch `feature/aulas-rodada-8`). Saídas do `check` em §3.2 refeitas.
 - 2026-12-28: versão 2.13.0, licença AGPL-3.0, guia de contribuição e links na tela Sobre (branch `feature/licenca-e-contribuicao`). Saídas do `check` em §3.2 refeitas.
 - 2026-12-28: versão 2.12.1, manutenção do repositório, sem mudança no site. Só a linha do lint em §3.2 foi refeita.

@@ -73,4 +73,10 @@ export const BRIDGES: AreaBridge[] = [
     kind: "aprofunda",
     why: "O tipo some quando o programa roda. Lá um esquema confere o dado de verdade e devolve o tipo.",
   },
+  {
+    from: "fe-publicar-e-medir",
+    to: "dv-caminho-da-mudanca",
+    kind: "aprofunda",
+    why: "Publicar a tela leva minutos. Aqui aparece o caminho quando há serviço, banco e fila atrás dela.",
+  },
 ];

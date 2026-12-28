@@ -231,16 +231,16 @@ describe("áreas (ADR 0010): progresso antigo intacto e planos por área", () =>
 
 it("plano de área que ainda não está no site espera em `orphaned` e volta quando ela entra", () => {
   const plan = { hoursPerWeek: 6, scope: "tudo", startDate: "2026-01-05", trackFocus: null };
-  const raw = { ...createDefaultState(NOW), areaPlans: { linux: plan, devops: plan } };
+  const raw = { ...createDefaultState(NOW), areaPlans: { linux: plan, futura: plan } };
   const withoutLinux = { ...CONTENT, areas: CONTENT.areas.filter((a) => a.area.id !== "linux") };
   const before = importState(JSON.stringify(raw), withoutLinux, NOW);
   if (!before.ok) throw new Error("recusou");
   expect(before.state.areaPlans ?? {}).toEqual({});
-  expect(before.state.orphaned.topics).toEqual({ "plano:linux": plan, "plano:devops": plan });
+  expect(before.state.orphaned.topics).toEqual({ "plano:linux": plan, "plano:futura": plan });
   const after = importState(JSON.stringify(before.state), CONTENT, NOW);
   if (!after.ok) throw new Error("recusou");
   expect(after.state.areaPlans).toEqual({ linux: plan });
-  expect(after.state.orphaned.topics).toEqual({ "plano:devops": plan });
+  expect(after.state.orphaned.topics).toEqual({ "plano:futura": plan });
 });
 
 describe("ida e volta por uma versão sem as áreas novas (aba antiga ou rollback)", () => {

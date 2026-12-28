@@ -1293,4 +1293,21 @@ suite("discos e cópias", [
       },
     ],
   },
+  {
+    name: "`install -d` em pasta de outra conta falha e não troca a permissão",
+    steps: [
+      "sudo install -d -o nobody -m 777 /srv/alheia",
+      {
+        run: "install -d -o nobody -m 750 /srv/alheia",
+        err: "install: cannot change ownership of '/srv/alheia': Operation not permitted",
+        code: 1,
+      },
+      {
+        run: "install -d -m 700 /srv/alheia",
+        err: "install: cannot change permissions of '/srv/alheia': Operation not permitted",
+        code: 1,
+      },
+      { run: "stat -c '%U %a' /srv/alheia", out: "nobody 777" },
+    ],
+  },
 ]);

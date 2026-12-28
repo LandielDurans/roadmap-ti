@@ -69,7 +69,11 @@ if (total < PISO) problems.push(`primeira carga abaixo de ${PISO} bytes: a medid
 
 // ---------- conteúdo de cada área ----------
 /** Um trecho sem aspas, crase nem quebra: aparece igual no arquivo gerado. */
-const sample = (text) => /[\p{L}\p{N} ,.:;()]{40,}/u.exec(text)?.[0].trim() ?? null;
+// Mede depois do trim: "FF" seguido de espaços (saída do pytest) viraria só "FF", que está em todo arquivo.
+const sample = (text) =>
+  (text.match(/[\p{L}\p{N} ,.:;()]{40,}/gu) ?? [])
+    .map((t) => t.trim())
+    .find((t) => t.length >= 40) ?? null;
 /** Todo texto de dentro de um valor. */
 const strings = (v) =>
   typeof v === "string" ? [v] : v && typeof v === "object" ? Object.values(v).flatMap(strings) : [];
