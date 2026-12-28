@@ -223,4 +223,28 @@ export const BRIDGES: AreaBridge[] = [
     kind: "aprofunda",
     why: "Conversas guardadas pedem dono. Lá está como separar organizações, convites e papéis.",
   },
+  {
+    from: "ae-empacotar-o-servico",
+    to: "dv-um-pacote-para-todos",
+    kind: "aprofunda",
+    why: "O serviço está numa imagem. Aqui a mesma imagem atravessa todos os ambientes, com prova.",
+  },
+  {
+    from: "ae-publicar-aos-poucos",
+    to: "dv-canario-que-decide",
+    kind: "aprofunda",
+    why: "A fatia de tráfego você já conhece. Aqui um controlador compara e volta sem esperar por gente.",
+  },
+  {
+    from: "ae-rastro-que-explica",
+    to: "dv-rastro-entre-servicos",
+    kind: "aprofunda",
+    why: "O rastro de uma resposta ficou claro. Aqui ele cruza serviços de equipes diferentes.",
+  },
+  {
+    from: "ae-metas-e-alertas",
+    to: "dv-meta-e-orcamento",
+    kind: "aprofunda",
+    why: "A meta de qualidade está escrita. Aqui duas equipes combinam o que para quando ela estoura.",
+  },
 ];

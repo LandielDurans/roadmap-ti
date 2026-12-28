@@ -37,4 +37,46 @@ export const BRIDGES: AreaBridge[] = [
     kind: "prepara",
     why: "Com a porta de entrada pronta, falta pôr atrás dela página, trabalhador e banco.",
   },
+  {
+    from: "lx-scripts-robustos",
+    to: "dv-script-de-publicacao",
+    kind: "aprofunda",
+    why: "O script já é firme. Aqui ele ganha uma tarefa de risco: trocar versão e voltar sozinho.",
+  },
+  {
+    from: "lx-ansible",
+    to: "dv-infra-em-arquivo",
+    kind: "aprofunda",
+    why: "O Ansible arruma o que há na máquina. Aqui a própria máquina passa a nascer de um arquivo.",
+  },
+  {
+    from: "lx-conteineres-com-podman",
+    to: "dv-quando-usar-cluster",
+    kind: "prepara",
+    why: "Um servidor com contêineres resolve muita coisa. Aqui se decide quando deixa de bastar.",
+  },
+  {
+    from: "lx-metricas-e-alertas",
+    to: "dv-alerta-que-acorda",
+    kind: "aprofunda",
+    why: "O alarme já toca. Aqui ele só toca quando a promessa feita a quem usa está em risco.",
+  },
+  {
+    from: "lx-operacao-e-incidentes",
+    to: "dv-plantao-que-se-sustenta",
+    kind: "aprofunda",
+    why: "Você atende a pane do servidor. Aqui a escala é de uma equipe e precisa durar anos.",
+  },
+  {
+    from: "lx-linux-na-nuvem",
+    to: "dv-estado-e-trava",
+    kind: "aprofunda",
+    why: "A primeira máquina nasceu do arquivo. Aqui duas pessoas mexem nela sem se atropelar.",
+  },
+  {
+    from: "lx-recuperacao-de-desastre",
+    to: "dv-perder-tudo-e-voltar",
+    kind: "aprofunda",
+    why: "Uma máquina voltou. Aqui voltam serviço, segredo e dado, numa ordem que importa.",
+  },
 ];

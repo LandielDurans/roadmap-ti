@@ -67,4 +67,10 @@ export const BRIDGES: AreaBridge[] = [
     kind: "aprofunda",
     why: "Antes de empacotar um comportamento, vale separar bem o que é fixo do que muda a cada pedido.",
   },
+  {
+    from: "ia-claude-code-fundamentos",
+    to: "dv-agente-na-operacao",
+    kind: "aprofunda",
+    why: "O agente já mexe no seu código. Aqui ele chega perto da produção, com chave só de leitura.",
+  },
 ];
