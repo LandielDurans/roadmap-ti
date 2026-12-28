@@ -42,7 +42,7 @@ export const BRIDGES: AreaBridge[] = [
     from: "pc-assistente-com-escopo",
     to: "ia-api-de-mensagens",
     kind: "prepara",
-    why: "Escopo, recusa e encaminhamento já testados com gente são a parte que costuma faltar a quem vai publicar o assistente por programa.",
+    why: "Escopo, recusa e encaminhamento já testados com gente continuam valendo quando o assistente passa a rodar dentro de um programa.",
   },
   {
     from: "pc-descrever-para-quem-nao-ve",

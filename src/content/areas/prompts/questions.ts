@@ -907,7 +907,7 @@ export const QUESTIONS: InterviewQuestion[] = [
       "O assistente piorou nesta semana, e ninguém sabe se alguém mexeu na instrução. Como você organiza para isso não acontecer de novo?",
     answer: [
       "Para esta semana, comparo o texto que está no ar com a última cópia que existir e rodo os casos de teste nos dois. Se o texto é o mesmo, a causa pode ser outra: base de documentos trocada, memória ligada ou o próprio modelo atualizado pelo fornecedor.",
-      "Dali em diante, o prompt vira documento, fora do chat e do painel. O cabeçalho diz para que serve, quem é o dono, a versão e em que modelo foi testado. Cada mudança ganha uma linha com data, motivo e o caso que a provocou. Voltar à versão anterior precisa ser um passo só.",
+      "Dali em diante, o prompt vira documento, fora do chat e do painel. O cabeçalho diz para que serve, quem é o dono, a versão, em que modelo foi testado e onde estão as cópias em uso. Cada mudança ganha uma linha com data, motivo e o caso que a provocou. Voltar à versão anterior precisa ser um passo só.",
       "Não exijo Git de quem não usa: o histórico do editor numa pasta compartilhada resolve bem. O que não abro mão é de os casos de teste morarem junto do texto e de quem escreveu não aprovar sozinho.",
     ],
     followUps: [
@@ -926,7 +926,7 @@ export const QUESTIONS: InterviewQuestion[] = [
     answer: [
       "Rodo o prompt como está no modelo novo, com os mesmos casos e a mesma ficha de nota, antes de mexer em qualquer coisa. Sem isso não sei o que a troca causou e o que a minha reescrita causou.",
       "Depois tiro antes de acrescentar. Parte dos remendos existia para domar o modelo antigo: a caixa alta, o passo a passo ditado, a regra repetida três vezes. No novo, isso pode atrapalhar. Leio o guia da família nova, mudo uma coisa por vez e olho tamanho, literalidade, formato, recusa e raciocínio, que são os pontos onde as famílias costumam diferir.",
-      "Comparo contando só os casos que mudaram de lado, e escrevo a decisão, que pode ser ficar. Ficar tem prazo, porque modelo tem data de desligamento. A armadilha é tentar um texto único para as duas famílias a qualquer custo: às vezes dois textos com os mesmos casos dão menos trabalho.",
+      "Comparo contando só os casos que mudaram de lado, e escrevo a decisão, que pode ser ficar. Ficar tem prazo, porque modelo tem data de desligamento. Enquanto as duas convivem, prefiro um texto comum com um bloco pequeno de ajuste por família, datado, e só separo quando esse bloco fica maior que a parte comum.",
     ],
     followUps: [
       "Um recurso que você usa não existe do outro lado. O que faz?",
@@ -1039,7 +1039,7 @@ export const QUESTIONS: InterviewQuestion[] = [
       "Na entrevista, entregam um computador e pedem: “em vinte minutos, escreva um prompt para responder reclamações”. Como você usa o tempo?",
     answer: [
       "Uso os primeiros minutos para perguntar: quem reclama, por qual canal, o que a empresa pode oferecer, o que não pode prometer, e se há uma resposta que eles consideram boa. Se não quiserem responder, digo em voz alta o que vou supor e sigo.",
-      "Escrevo curto: leitor e objetivo, três regras com motivo, duas ou três exceções com o caminho para uma pessoa, o molde da resposta. Guardo metade do tempo para testar com quatro mensagens inventadas na hora: uma comum, uma sem informação, uma fora do assunto e uma que pressiona por reembolso.",
+      "Escrevo curto: leitor e objetivo, três regras com motivo, duas ou três exceções com o caminho para uma pessoa, o molde da resposta. Guardo metade do tempo para testar. Começo com duas mensagens inventadas na hora, uma comum e uma difícil, que pressiona por reembolso; se sobrar tempo, uma sem informação e uma fora do assunto.",
       "Quando uma falhar, mostro como acho a causa e mudo uma coisa só. Termino dizendo o que não deu para provar: quatro casos não dizem se é bom, e o próximo passo seria uns vinte casos, com uma ficha de nota. A armadilha é gastar os vinte minutos num prompt comprido e bonito e não rodar nenhuma vez.",
     ],
     followUps: [

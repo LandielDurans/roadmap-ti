@@ -67,7 +67,7 @@ export const ROLES: Role[] = [
     ],
     entryTips: [
       "Mostre um placar em que a versão nova não ganhou e a decisão que você tomou. Prova que você mede, e não só escreve.",
-      "Treine o exercício ao vivo: perguntar, escrever curto, testar com quatro mensagens e mudar uma coisa só.",
+      "Treine o exercício ao vivo: perguntar, escrever curto, testar com dois casos, um deles difícil, e mudar uma coisa só.",
       "Se a vaga pede código, faça a fase de Python e siga para a área de Engenharia de IA. Só o texto não cobre o resto do sistema.",
     ],
   },
@@ -110,7 +110,7 @@ export const ROLES: Role[] = [
     portfolioProjectIds: ["pc-p03-checagem-de-um-texto", "pc-p09-duas-versoes-e-um-placar"],
     entryTips: [
       "Mostre uma ficha antes e depois da conversa sobre as discordâncias, com a concordância de cada linha.",
-      "Escreva o motivo da nota em uma frase que cite o trecho. É o que costuma ser pedido no teste de entrada.",
+      "Escreva o motivo da nota em uma frase que cite o trecho. Nota sem motivo não ajuda ninguém a consertar a resposta.",
       "Em trabalho por projeto, leia o contrato: sigilo, prazo de pagamento e o que acontece quando o projeto para. Desconfie de quem cobra para você começar.",
     ],
   },
