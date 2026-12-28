@@ -54,6 +54,11 @@ Depois `npm run lessons:index`. Não edite `index.ts` nem `loaders.ts` à mão.
   - Arquivo criado: a pessoa pode fazer cópia de segurança antes, usar outro nome ou caminho absoluto. Limite o `find` à pasta do exercício e confira o conteúdo.
   - **Ataque o seu gabarito, não só o teste.** É ele que a pessoa copia. Rode a solução-modelo com entrada ausente, pasta no lugar de arquivo, sem permissão, nome começando com `-`, com espaço, `.` e `..`, vazio e a segunda execução. Se ela falha calada ou sai com 0, conserte a solução e ponha o caso no teste. Script que apaga recusa também a pasta que contém a protegida.
   - Desafio final não cobra comando ou recurso que só aparece na dica: ensine antes, num bloco curto.
+  - `numero`: se a fórmula ensinada dá valor negativo, o enunciado diz se quer o sinal. Medida lida na tela vale com todas as casas que a tela mostra. "Não arredonde" pede um teste com valor que muda se a função arredondar.
+  - Python: quem escreve em português digita `0,5`, que vira tupla. O enunciado que pede decimal diz "com ponto". Em `prever`, aceite também a saída com vírgula.
+  - Busca de nome dentro do texto acha pedaço de palavra ("cida" em "conhecida"): compare palavra inteira.
+  - O exemplo do enunciado não pode ser uma resposta que reprova, nem sugerir uma.
+  - Frase sobre o que o código velho faz ("não dava erro", "apagava tudo") também se executa antes de escrever.
   - Resposta em arquivo: uma linha por rótulo. Só procurar o valor aceita quem despeja o arquivo inteiro.
 - **`texto` procura palavras; não julga.** Quando não acha um ponto, a tela diz "não achei" e a pessoa pode marcar "Meu texto já faz isso". Por isso a regra serve para lembrar do que falta, não para barrar. Prefira poucas regras (3 a 5), cada uma sobre uma parte pedida no enunciado, com palavras largas: verbo em várias pessoas e tempos, sinônimo, número por extenso, resposta em mais de uma linha. Em `accept`, três respostas boas com vocabulário diferente; em `reject`, a que esquece a parte. Regra que precisa de exceção em cima de exceção sai, ou o exercício muda de tipo. `mustNot` só para o erro central, e nunca pega a frase negada ("não escolha as melhores").
 - **Se a correção importa mais que a escrita, não use `texto`.** Cálculo vai em `numero`, decisão em `quiz`, revisão em `achar-linha`, formulário em `lacunas`. No máximo um `texto` por aula, e desafio final em `texto` só quando escrever é o que a aula ensina.
@@ -66,6 +71,8 @@ Depois `npm run lessons:index`. Não edite `index.ts` nem `loaders.ts` à mão.
 
 - **Número de fabricante, norma ou medição leva a condição em que vale**, e a conta usa a mesma condição. A legenda só credita à fonte o que está nela.
 - **Procedimento é completo ou diz o que deixou de fora**, na ordem do manual, inclusive o que o simulador esconde.
+- **Frase de segurança tem fonte oficial aberta por quem escreve.** Sem ela, fica a forma mais prudente, e o relatório diz qual frase é dedução. Termo de norma ("baixa tensão") só no sentido da norma.
+- **Estudo citado diz só o que mediu.** O que o leitor pode fazer com aquilo é opinião da aula, e o texto separa as duas coisas.
 - **Perigo vai na mesma frase do insumo:** o álcool é inflamável, o forno não volta a servir comida, aquele borne não tem fusível.
 - **O gabarito obedece ao que a aula prega:** contraste, foco, hierarquia, tratamento de erro. É ele que a pessoa vai copiar.
 
