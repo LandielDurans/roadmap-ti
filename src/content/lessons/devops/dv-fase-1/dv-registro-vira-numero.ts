@@ -647,6 +647,12 @@ print("pior minuto:", pior(resumo["minutos"]))
         expect: "'07:03'",
       },
       {
+        name: "nenhuma falha em minuto nenhum: empate, e vale o primeiro na hora",
+        hint: "Taxa zero também é uma taxa. De que valor a sua comparação parte?",
+        expr: 'pior({"07:05": {"total": 2, "erros": 0, "p95": 1}, "07:04": {"total": 9, "erros": 0, "p95": 1}})',
+        expect: "'07:04'",
+      },
+      {
         name: "sem gaveta nenhuma, None",
         expr: "pior({})",
         expect: "None",

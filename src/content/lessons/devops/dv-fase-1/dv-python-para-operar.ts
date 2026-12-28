@@ -473,7 +473,7 @@ print(destino("parado", 1, 3))
       blocks: [
         {
           k: "texto",
-          text: "As linhas moram num arquivo. `open` abre, e com `with` na frente ele se fecha sozinho no fim, mesmo que algo falhe no meio. Um arquivo aberto funciona como uma lista de linhas: serve direto no `for`. O nome dele costuma vir no comando, como em `python3 decidir.py estado.txt`, e o programa o encontra em `sys.argv[1]`, o equivalente ao `$1` do shell. `import sys`, no topo do arquivo, traz essa parte do Python.",
+          text: 'As linhas moram num arquivo. `open` abre, e com `with` na frente ele se fecha sozinho no fim, mesmo que algo falhe no meio: `with open("estado.txt") as arquivo:`. A palavra depois de `as` é o nome que você dá ao arquivo aberto. Ele funciona como uma lista de linhas: serve direto no `for`. O nome dele costuma vir no comando, como em `python3 decidir.py estado.txt`, e o programa o encontra em `sys.argv[1]`, o equivalente ao `$1` do shell. `import sys`, no topo do arquivo, traz essa parte do Python.',
         },
         {
           k: "exercicio",
@@ -611,7 +611,7 @@ print(destino("parado", 1, 3))
           left: {
             title: "Fica no shell",
             verdict: "neutro",
-            text: "Copiar a versão nova, trocar o atalho, reiniciar o serviço, conferir `/saude`. Quatro comandos em fila, e cada um só roda se o anterior deu certo.",
+            text: "Copiar a versão nova, trocar o ponteiro, reiniciar o serviço, conferir `/saude`. Quatro comandos em fila, e cada um só roda se o anterior deu certo.",
           },
           right: {
             title: "Passa para Python",
@@ -650,7 +650,7 @@ print(destino("parado", 1, 3))
               "`pip freeze` anota o que já está instalado. Antes da instalação, anotaria uma lista vazia.",
             ],
             explain:
-              "Se você instalar antes do `source`, o Ubuntu recusa, e a recusa é um bom lembrete. Na outra máquina, o colega cria o ambiente, entra nele e roda `pip install -r requirements.txt`. Se o `venv` faltar, `sudo apt install python3-venv` resolve.",
+              "Se você instalar antes do `source`, o Ubuntu recusa ou diz que não achou o `pip`, e as duas respostas são um bom lembrete. Na outra máquina, o colega cria o ambiente, entra nele e roda `pip install -r requirements.txt`. Se o `venv` faltar, `sudo apt install python3-venv` resolve.",
           },
         },
       ],
@@ -663,7 +663,7 @@ print(destino("parado", 1, 3))
     level: "desafio",
     title: "Quem precisa de mão?",
     prompt:
-      'Escreva `decidir(linhas)`, que recebe uma lista de linhas `nome;estado;quedas` e devolve um dicionário com quatro valores:\n- `"subir"`: lista com os nomes dos parados com menos de 3 quedas;\n- `"chamar"`: lista com os nomes dos parados com 3 quedas ou mais;\n- `"tortas"`: quantas linhas não deu para ler;\n- `"saida"`: 4 se há alguém em `chamar` ou alguma linha torta; senão, 3 se há alguém em `subir`; senão, 0.\n\nRegras:\n- os nomes ficam na ordem em que apareceram, e serviço `no-ar` não entra em lista nenhuma;\n- linha vazia, ou só com espaços, é pulada e não conta como torta;\n- espaços em volta de cada parte não atrapalham: `fila ; parado ; 1` é uma linha boa;\n- é torta a linha que não tem três partes, a que traz quedas que não são só algarismos e a que traz um estado que não é `no-ar` nem `parado`;\n- a função não mostra nada nem para o programa.',
+      'Escreva `decidir(linhas)`, que recebe uma lista de linhas `nome;estado;quedas` e devolve um dicionário com quatro valores:\n- `"subir"`: lista com os nomes dos parados com menos de 3 quedas;\n- `"chamar"`: lista com os nomes dos parados com 3 quedas ou mais;\n- `"tortas"`: quantas linhas não deu para ler;\n- `"saida"`: 4 se há alguém em `chamar` ou alguma linha torta; senão, 3 se há alguém em `subir`; senão, 0. Lista vazia conta como falso: `if chamar:` pergunta se há alguém nela.\n\nRegras:\n- os nomes ficam na ordem em que apareceram, e serviço `no-ar` não entra em lista nenhuma;\n- linha vazia, ou só com espaços, é pulada e não conta como torta;\n- espaços em volta de cada parte não atrapalham: `fila ; parado ; 1` é uma linha boa;\n- é torta a linha que não tem três partes, a que traz quedas que não são só algarismos e a que traz um estado que não é `no-ar` nem `parado`;\n- a função não mostra nada nem para o programa.',
     starter: `def decidir(linhas):
     subir = []
     chamar = []
@@ -742,8 +742,8 @@ print(decidir(["bilhete;parado;1", "aviso;no-ar;9", "fila;parado;3"]))
       {
         name: "linha cortada, com campo a mais ou sem número é contada, e as outras seguem",
         hint: "Confira a quantidade de partes antes de pedir a terceira. Depois de contar, `continue`.",
-        expr: '[decidir(["fila;parado", "fila", "a;parado;1;2", "b;parado;x", "c;parado;", "bilhete;parado;1"])[c] for c in ("subir", "chamar", "tortas")]',
-        expect: "[['bilhete'], [], 5]",
+        expr: '[decidir(["fila;parado", "fila", "a;parado;1;2", "b;parado;x", "c;parado;", "d;no-ar;x", "bilhete;parado;1"])[c] for c in ("subir", "chamar", "tortas")]',
+        expect: "[['bilhete'], [], 6]",
       },
       {
         name: "estado desconhecido também é linha torta",

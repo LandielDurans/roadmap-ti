@@ -594,6 +594,12 @@ print("segundos de espera:", api.relogio)
         expect: "[[1, 2], [None, 'b', 'b'], 7]",
       },
       {
+        name: "`espera` igual a 0 é um pedido do servidor: repete sem esperar",
+        hint: "0 conta como falso. Pergunte se `espera` veio, e não se ela é verdadeira.",
+        expr: '_tudo([{"status": 429, "espera": 0}, _p([1])], listar)',
+        expect: "[[1], [None, None], 0]",
+      },
+      {
         name: "sem tempo pedido, espera 2 e depois 4",
         expr: '_tudo([{"status": 500}, {"status": 504}, _p([1])], listar)',
         expect: "[[1], [None, None, None], 6]",
@@ -617,9 +623,9 @@ print("segundos de espera:", api.relogio)
         expect: "[[1, 2], [None, None, None, 'b', 'b', 'b'], 12]",
       },
       {
-        name: "400, 401, 403 e 404 param no primeiro pedido",
+        name: "400, 401, 403, 404 e 501 param no primeiro pedido",
         hint: "Repita só os códigos da lista. O resto é recusado.",
-        expr: '[_tudo([{"status": s}, _p([1])], listar) for s in (400, 401, 403, 404)] == [["desistiu com erro", [None], 0]] * 4',
+        expr: '[_tudo([{"status": s}, _p([1])], listar) for s in (400, 401, 403, 404, 501)] == [["desistiu com erro", [None], 0]] * 5',
         expect: "True",
       },
       {
@@ -640,7 +646,7 @@ print("segundos de espera:", api.relogio)
       'No caminho das falhas, a ordem é: somar, desistir se forem três, descobrir a espera com `resposta.get("espera", 2 * falhas)`, desistir se passar de 60, esperar.',
     ],
     explain:
-      "As cinquenta publicações estavam atrás do primeiro teste. Os outros dez existem para o dia ruim, que não aparece quando você experimenta com a API saudável. Na sua máquina, embrulhe a função: `try` em volta de `listar`, mensagem em `sys.stderr` e saída 1 na desistência, e o `publicacoes.json` escrito só depois que ela devolver a lista inteira.",
+      "As cinquenta publicações estavam atrás do primeiro teste. Os outros onze existem para o dia ruim, que não aparece quando você experimenta com a API saudável. Na sua máquina, embrulhe a função: `try` em volta de `listar`, mensagem em `sys.stderr` e saída 1 na desistência, e o `publicacoes.json` escrito só depois que ela devolver a lista inteira.",
   },
   recap: [
     "Primeiro o `curl -i`, depois o programa. Olhe código, cabeçalhos e conteúdo de uma resposta real.",

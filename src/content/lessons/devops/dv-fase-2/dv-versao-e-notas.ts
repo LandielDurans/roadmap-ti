@@ -290,7 +290,7 @@ export const lesson: Lesson = {
             level: "pratica",
             title: "Passo 1: que peso tem a mensagem?",
             prompt:
-              "Escreva `nivel(mensagem)`, que devolve 3 para quebra, 2 para `feat`, 1 para `fix` e 0 para o resto. A mensagem pode ter várias linhas; o título é a primeira.\n- o tipo é o que vem antes de `: ` no título, sem os parênteses e sem o `!`;\n- quebra é `!` no fim do tipo, com ou sem parênteses, ou uma linha do corpo que começa com `BREAKING CHANGE: `;\n- título sem `: ` não segue o padrão e vale 0.",
+              "Escreva `nivel(mensagem)`, que devolve 3 para quebra, 2 para `feat`, 1 para `fix` e 0 para o resto. A mensagem pode ter várias linhas; o título é a primeira.\n- o tipo é o que vem antes de `: ` no título, sem os parênteses e sem o `!`;\n- quebra é `!` no fim do tipo, com ou sem parênteses, ou uma linha do corpo que começa com `BREAKING CHANGE: `;\n- `startswith` diz se um texto começa com outro, e `endswith` diz se termina;\n- título sem `: ` não segue o padrão e vale 0.",
             starter: `def nivel(mensagem):
     if mensagem.startswith("feat"):
         return 2
@@ -513,6 +513,7 @@ print(proxima("1.9.3", ["fix: troco", "feat: volta", "fix: acento"]))
           `${OPERA}embarque((?!para quem compra)[\\s\\S])*1\\.8\\.0|${OPERA}1\\.8\\.0((?!para quem compra)[\\s\\S])*embarque`,
           `${OPERA}(antes|primeiro|depois|em seguida|s[óo] ent[ãa]o|1[.)]\\s)`,
         ],
+        mustNot: ["primeiro:? +(publique|suba|atualize|instale) +(o +)?[`'\"]?bilhete(?!\\.conf)"],
         fix: "Diga a ordem: `embarque` na 1.8.0 antes, `bilhete` depois.",
       },
       {
@@ -524,7 +525,10 @@ print(proxima("1.9.3", ["fix: troco", "feat: volta", "fix: acento"]))
       },
       {
         name: "quem opera sabe como voltar",
-        must: [`${OPERA}1\\.9\\.4`, `${OPERA}(volt|revert|desfa|retorn)`],
+        must: [
+          `${OPERA}1\\.9\\.4`,
+          `${OPERA}(volt|revert|desfa|retorn|rollback|reinstal|de novo|novamente|outra vez)`,
+        ],
         fix: "Falta o caminho de volta para a 1.9.4.",
       },
       {

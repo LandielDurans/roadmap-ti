@@ -192,6 +192,15 @@ else:
       },
       { why: "limite trocado por um", swap: [["quedas < 3", "quedas <= 3"]] },
       {
+        why: "pula o serviço no ar antes de ver se a linha está torta",
+        swap: [
+          [
+            '        partes = linha.split(";")\n',
+            '        partes = linha.split(";")\n        if len(partes) == 3 and partes[1].strip() == "no-ar":\n            continue\n',
+          ],
+        ],
+      },
+      {
         why: "quebra, ou conta como torta, a linha vazia",
         swap: [["        if not linha.strip():\n            continue\n", ""]],
       },

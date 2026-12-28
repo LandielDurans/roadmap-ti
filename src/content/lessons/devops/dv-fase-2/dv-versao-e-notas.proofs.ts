@@ -104,6 +104,14 @@ def nivel(mensagem):
       { answer: COMPRA + OPERA },
       { answer: `${OPERA}\n${COMPRA}` },
       {
+        answer: `${COMPRA + OPERA}\nPrimeiro atualize o bilhete.conf, que a versão antiga ignora a linha nova.`,
+      },
+      {
+        answer:
+          COMPRA +
+          OPERA.replace("volte para a 1.9.4 sem mexer na", "instale de novo a 1.9.4 e mantenha a"),
+      },
+      {
         answer:
           "PARA QUEM COMPRA\n- Criança e adolescente: tenha o documento em mãos, ele é pedido na compra.\n- Se o seu nome tem apóstrofo, a compra agora funciona.\n\nPARA QUEM OPERA\n- Ordem: embarque (1.8.0) antes do bilhete (2.0.0).\n- Nova linha obrigatória em /etc/balsa/bilhete.conf: PRAZO_RESERVA=15, em minutos.\n- Para conferir, curl em /versao.\n- Reverter: instalar a 1.9.4. Nada mais.",
       },
@@ -125,6 +133,15 @@ def nivel(mensagem):
       {
         why: "põe a configuração na nota de quem compra",
         answer: `${COMPRA.trimEnd()}\nA configuração PRAZO_RESERVA=15 passou a ser obrigatória.\n\n${OPERA}`,
+      },
+      {
+        why: "manda publicar o `bilhete` antes do `embarque`",
+        answer:
+          COMPRA +
+          OPERA.replace(
+            "Primeiro suba o embarque para a 1.8.0. Depois ponha",
+            "Primeiro publique o bilhete. Depois atualize o embarque para a 1.8.0. Ponha",
+          ),
       },
       { why: "não diz como voltar", answer: COMPRA + OPERA.replace(/ Se der errado.*\n/, "\n") },
       { why: "não diz como conferir", answer: COMPRA + OPERA.replace(" Confira em /versao.", "") },

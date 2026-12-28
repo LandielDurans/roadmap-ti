@@ -515,7 +515,7 @@ export const lesson: Lesson = {
             level: "pratica",
             title: "O roteiro que não roda",
             prompt:
-              "Você está em `~/embarque`. O roteiro `conferir.sh` conta os cais abertos e grava o resultado em `conferencia.txt`, junto do nome do ambiente que recebeu. Hoje ele responde `Permission denied`.\n- Dê a você, a dona do arquivo, a permissão de executar. Ninguém além de você pode ganhar a de gravar.\n- Crie a variável `AMBIENTE` com o valor `teste`, de um jeito que o roteiro receba.\n- Execute o roteiro.\nNão mude o conteúdo dele.",
+              "Você está em `~/embarque`. O roteiro `conferir.sh` conta os cais abertos e grava o resultado em `conferencia.txt`, junto do nome do ambiente que recebeu. Hoje ele responde `Permission denied`.\n- Dê a você, a dona do arquivo, a permissão de executar. Ninguém além de você pode ganhar a de gravar.\n- Crie a variável `AMBIENTE` com o valor `teste`, de um jeito que qualquer programa aberto depois a receba.\n- Execute o roteiro.\nNão mude o conteúdo dele.",
             setup: ROTEIRO,
             goals: [
               {

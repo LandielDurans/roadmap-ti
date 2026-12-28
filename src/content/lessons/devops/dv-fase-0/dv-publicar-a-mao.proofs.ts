@@ -125,6 +125,10 @@ export const proofs: LessonProofs = {
         ],
       },
       {
+        why: "deixou a configuração apontando para a 1.4.0",
+        answer: [...abre("tarde"), aponta("1.5.0"), REINICIA, "sleep 1", aponta("1.4.0")],
+      },
+      {
         why: "trocou o ponteiro sem reiniciar",
         answer: [...abre("tarde"), aponta("1.5.0")],
       },

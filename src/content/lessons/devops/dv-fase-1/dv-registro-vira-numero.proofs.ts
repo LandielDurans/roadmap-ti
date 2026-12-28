@@ -188,6 +188,7 @@ def pior(minutos):
         why: "empate decidido pela ordem de chegada",
         swap: [["in sorted(minutos):", "in minutos:"]],
       },
+      { why: "taxa zero não conta como taxa", swap: [["maior = -1", "maior = 0"]] },
       { why: "empate fica com o último", swap: [["taxa > maior", "taxa >= maior"]] },
       {
         why: "mistura as demoras de todos os minutos",

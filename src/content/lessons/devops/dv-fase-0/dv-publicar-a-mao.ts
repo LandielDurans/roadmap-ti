@@ -423,10 +423,10 @@ export const lesson: Lesson = {
             setup: DOIS_ENVIOS,
             goals: [
               {
-                name: "o serviço responde com o conteúdo do pacote bom",
+                name: "o serviço responde com o conteúdo do pacote bom, e a configuração aponta para ele",
                 hint: "Pergunte com `curl http://127.0.0.1:8080/versao` e `curl http://127.0.0.1:8080/`. Se ainda é a 1.4.0, falta apontar ou reiniciar. Se aparece rascunho, entrou o pacote cuja soma não confere.",
                 check:
-                  'sleep 2; systemctl is-active -q bilhete && [ "$(curl -fs http://127.0.0.1:8080/versao)" = 1.5.0 ] && [ "$(curl -fs http://127.0.0.1:8080/)" = "bilhete 1.5.0" ] && [ "$(curl -fs http://127.0.0.1:8080/saude)" = ok ]',
+                  'sleep 2; systemctl is-active -q bilhete && [ "$(curl -fs http://127.0.0.1:8080/versao)" = 1.5.0 ] && [ "$(curl -fs http://127.0.0.1:8080/)" = "bilhete 1.5.0" ] && [ "$(curl -fs http://127.0.0.1:8080/saude)" = ok ] && grep -qx VERSAO=1.5.0 /etc/balsa/bilhete.conf',
               },
               {
                 name: "a pasta 1.5.0 está completa, e só o administrador grava nela",

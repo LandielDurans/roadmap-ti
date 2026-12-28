@@ -111,6 +111,10 @@ class _Leitor:
         if texto[:1] == "\ufeff":
             texto = texto[1:]
         self.linhas = texto.split("\n")
+        for i, linha in enumerate(self.linhas):
+            # Para o Python é espaço; para a YAML é letra. Vem em texto colado e com AltGr+espaço.
+            if _re.search(r"[^\S \t]", linha):
+                _erro(i + 1, "há um espaço especial, que não é o da barra; apague-o e digite de novo")
         self.solto = solto
 
     # --- andar pelas linhas ---

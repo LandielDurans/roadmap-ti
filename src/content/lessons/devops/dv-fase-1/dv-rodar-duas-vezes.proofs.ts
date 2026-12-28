@@ -99,6 +99,12 @@ export const proofs: LessonProofs = {
     reject: [
       { why: "não mudou nada", answer: ["./avisar.sh atraso-0603"] },
       {
+        why: "marca depois de enviar",
+        answer: avisar(
+          '[ -d "enviados/$1" ] && exit 0\n[ -d enviados ] || exit 1\n./enviar.sh "$1"\nmkdir "enviados/$1"',
+        ),
+      },
+      {
         why: "marca a mesma para todos",
         answer: avisar('mkdir enviados/marca 2>/dev/null || exit 0\n./enviar.sh "$1"'),
       },

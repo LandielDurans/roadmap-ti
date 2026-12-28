@@ -140,6 +140,7 @@ const SOMA = `grep -F "  $pacote" SOMAS | sha256sum --check --status || {
 }
 `;
 const FIM_DO_ROTEIRO = `
+# o :? encerra o script se a variável estiver vazia
 rm -rf "\${versoes:?}/$nova"
 mkdir "$versoes/$nova"
 # na sua máquina, acrescente --no-same-permissions
@@ -344,10 +345,10 @@ export const lesson: Lesson = {
                   .join(" && "),
               },
               {
-                name: "chamado sem `sudo`, sai com 2",
+                name: "chamado sem `sudo`, sai com 2 e explica no canal de erro",
                 hint: '`[ "$(id -u)" -ne 0 ]` é verdade para quem não é o administrador.',
                 check:
-                  'cp /home/ana/balsa/publicar.sh /tmp/p.sh; chmod 755 /tmp/p.sh; s=$(runuser -u ana -- bash /tmp/p.sh 1.5.0 2>/dev/null); [ $? -eq 2 ] && [ -z "$s" ]',
+                  'cp /home/ana/balsa/publicar.sh /tmp/p.sh; chmod 755 /tmp/p.sh; s=$(runuser -u ana -- bash /tmp/p.sh 1.5.0 2>/tmp/erro); [ $? -eq 2 ] && [ -z "$s" ] && [ -s /tmp/erro ]',
               },
               {
                 name: "com uma versão bem escrita, segue e sai com 0",

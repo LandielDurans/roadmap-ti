@@ -114,6 +114,10 @@ const RECUSADOS: [string, string][] = [
   ["a: 1\n\tb: 2", "linha 2: há tabulação no recuo; use espaços"],
   ["a:\n\tb: 2\n", "linha 2: há tabulação no recuo; use espaços"],
   ["a:\t1\n", "linha 1: há tabulação depois dos dois-pontos; use espaço"],
+  [
+    "a: 1\nb:\u00a08082\n",
+    "linha 2: há um espaço especial, que não é o da barra; apague-o e digite de novo",
+  ],
   ["a:1\nb: 2\n", "linha 1: faltou o par nome: valor, com espaço depois dos dois-pontos"],
   ["a:1\n", "linha 1: faltou o par nome: valor, com espaço depois dos dois-pontos"],
   [

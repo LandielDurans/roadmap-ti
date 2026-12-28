@@ -162,7 +162,7 @@ export const lesson: Lesson = {
         },
         {
           k: "texto",
-          text: "Alguém abriu a pasta para todos, o script rodou de novo, terminou bem e deixou tudo como estava. “Se não existe, cria” cobre um caso de três: não existe, existe certo e existe errado. `sudo install -d` cobre os três quando você diz dono, grupo e permissão: cria se faltar, conserta se estiver torto e, se já estiver certo, não muda nada.",
+          text: "No `stat`, `%U` mostra o dono, `%G` o grupo e `%a` a permissão em números. Alguém abriu a pasta para todos, o script rodou de novo, terminou bem e deixou tudo como estava. “Se não existe, cria” cobre um caso de três: não existe, existe certo e existe errado. `sudo install -d` cobre os três quando você diz dono, grupo e permissão: cria se faltar, conserta se estiver torto e, se já estiver certo, não muda nada.",
         },
         {
           k: "exercicio",
@@ -234,7 +234,7 @@ export const lesson: Lesson = {
         },
         {
           k: "texto",
-          text: "Dois acidentes escapam dessa lista. Um: a última linha do arquivo foi salva sem a quebra no fim, e o `tee -a` cola a sua nela, produzindo `CAIS=norteLIMITE=60`. Rode antes `sudo sed -i '$a\\' arquivo`, que acrescenta a quebra só se ela faltar. Outro: já existem duas linhas `LIMITE=`. Conte com `grep -c '^LIMITE='` e, se houver mais de uma, apague todas com `sed -i '/^LIMITE=/d'` e escreva uma.",
+          text: "Dois acidentes escapam dessa lista. Um: a última linha do arquivo foi salva sem a quebra no fim, e o `tee -a` cola a sua nela, produzindo `CAIS=norteLIMITE=60`. Rode antes `sudo sed -i '$a\\' arquivo`, que acrescenta a quebra só se ela faltar. Outro: já existem duas linhas `LIMITE=`. Conte com `grep -c '^LIMITE='` e, se houver mais de uma, apague todas com `sed -i '/^LIMITE=/d'` e escreva uma. Faça a conta dentro do teste, como em `if [ \"$(grep -c '^LIMITE=' \"$conf\")\" -ne 1 ]`. Guardada antes, com `n=$(grep -c ...)`, a conta que dá zero encerra o script, calado: o `grep` sai com 1 quando não acha nada, e o `set -e` obedece.",
         },
         {
           k: "exercicio",
@@ -461,9 +461,10 @@ export const lesson: Lesson = {
                   "cd /home/ana/balsa/avisos; rm -rf enviados saiu.txt; mkdir enviados; for n in atraso-0604 volta-0604 atraso-0605; do ./avisar.sh $n >/dev/null 2>&1 || exit 1; done; [ \"$(tr '\\n' ' ' < saiu.txt)\" = 'atraso-0604 volta-0604 atraso-0605 ' ]",
               },
               {
-                name: "a marca fica em `enviados/`, com o nome do aviso",
+                name: "a marca fica em `enviados/`, com o nome do aviso, e já existe na hora do envio",
+                hint: "Crie a marca e só depois chame `./enviar.sh`.",
                 check:
-                  "cd /home/ana/balsa/avisos; rm -rf enviados saiu.txt; mkdir enviados; ./avisar.sh vento-0607 >/dev/null 2>&1; [ -e enviados/vento-0607 ]",
+                  "cd /home/ana/balsa/avisos; rm -rf enviados saiu.txt; mkdir enviados; printf '#!/bin/bash\\nls /home/ana/balsa/avisos/enviados > /home/ana/balsa/avisos/saiu.txt\\n' > enviar.sh; ./avisar.sh vento-0607 >/dev/null 2>&1; [ -e enviados/vento-0607 ] && grep -qx vento-0607 saiu.txt",
               },
               {
                 name: "sem a pasta `enviados`, não envia e sai com 1",
@@ -533,7 +534,7 @@ export const lesson: Lesson = {
       },
       {
         name: "sem a linha `LIMITE=` e sem a quebra no fim do arquivo, acrescenta sem colar",
-        hint: "`sudo sed -i '$a\\' \"$conf\"` põe a quebra que falta. Rode antes do `tee -a`.",
+        hint: "`sudo sed -i '$a\\' \"$conf\"` põe a quebra que falta. Rode antes do `tee -a`. Se o script parou calado, olhe o `grep -c`: com zero linhas ele sai com 1.",
         check: `${NOVO}; printf '# mantido pela equipe do cais\\nCAIS=norte\\nSEM_LIMITE=nao' > ${CONF}; ${RODA}; ${UMA_SO} && ${OUTRAS}`,
       },
       {
@@ -560,7 +561,7 @@ export const lesson: Lesson = {
       "Para o limite, `$(grep '^LIMITE=' \"$conf\")` traz todas as linhas suas. Se isso não for exatamente `LIMITE=60`, apague as que houver, garanta a quebra no fim e acrescente uma. Um caminho só resolve o valor errado, a falta e a repetição.",
     ],
     explain:
-      "Agora o Enter das dez da noite não assusta. O script serve para montar o servidor, para terminar o que ficou pela metade e para descobrir se alguém mexeu nele. Ele não garante tudo, e vale escrever isso no topo: se o arquivo inteiro sumir, ele para com erro, e as linhas da equipe do cais não voltam. O que não está numa frase, ninguém está cuidando.",
+      "Agora o Enter das dez da noite não assusta. O script serve para montar o servidor, para terminar o que ficou pela metade e para descobrir se alguém mexeu nele. Ele não garante tudo, e vale escrever isso no topo: se a conta já existir com terminal aberto, ele não a conserta; se o arquivo inteiro sumir, ele para com erro, e as linhas da equipe do cais não voltam. O que não está numa frase, ninguém está cuidando.",
   },
   recap: [
     "Escreva a frase do estado antes do comando. Idempotente é o que dá no mesmo, uma ou dez vezes.",

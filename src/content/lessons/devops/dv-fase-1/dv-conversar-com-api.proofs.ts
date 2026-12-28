@@ -161,6 +161,19 @@ def listar(api):
         why: "ignora o tempo pedido",
         swap: [['resposta.get("espera", 2 * falhas)', "2 * falhas"]],
       },
+      {
+        why: "trata espera 0 como se não tivesse vindo",
+        swap: [['resposta.get("espera", 2 * falhas)', 'resposta.get("espera") or 2 * falhas']],
+      },
+      {
+        why: "repete qualquer 5xx, e não só os da lista",
+        swap: [
+          [
+            'status in [429, 500, 502, 503, 504, "prazo vencido"]',
+            'status in ["prazo vencido", 429] or status >= 500',
+          ],
+        ],
+      },
       { why: "espera sempre dois segundos", swap: [["2 * falhas)", "2)"]] },
       { why: "não trata o prazo vencido", swap: [["except TimeoutError:", "except KeyError:"]] },
       { why: "insiste para sempre", swap: [["if falhas == 3:", "if falhas == 300:"]] },

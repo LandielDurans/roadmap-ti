@@ -66,6 +66,10 @@ export const proofs: LessonProofs = {
         why: "ponto sem barra",
         answer: recusas(`${ROOT}\n${CONTA}\n${MOLDE.replaceAll("\\.", ".")}`),
       },
+      {
+        why: "recusa sem `sudo` calado",
+        answer: recusas(`${ROOT.replace('echo "use sudo" >&2; ', "")}\n${CONTA}\n${MOLDE}`),
+      },
       { why: "esqueceu o administrador", answer: recusas(`${CONTA}\n${MOLDE}`) },
       { why: "não contou os argumentos", answer: recusas(`${ROOT}\n${MOLDE}`) },
       {

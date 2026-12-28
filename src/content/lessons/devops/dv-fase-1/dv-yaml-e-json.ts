@@ -207,7 +207,7 @@ export const lesson: Lesson = {
         },
         {
           k: "tabela",
-          caption: "O que cada regra entende. Conferido com o `yq` (1.2) e o PyYAML (1.1)",
+          caption: "O que cada regra entende. Conferido com o `yq` 4.4 (1.2) e o PyYAML 6 (1.1)",
           head: ["No arquivo", "Regra nova, 1.2", "Regra antiga, 1.1"],
           rows: [
             ["`versao: 1.10`", "número 1.1", "número 1.1"],
@@ -219,7 +219,7 @@ export const lesson: Lesson = {
         },
         {
           k: "texto",
-          text: "Cada linha tem um motivo. `no` é não em inglês, e a regra antiga aceitava `yes`, `no`, `on` e `off` como resposta. `12:30` era lido como doze vezes sessenta mais trinta. O zero à esquerda avisava que o número estava em base oito, em que `10` vale oito. Já `1.10.0` tem dois pontos no meio, não parece número para ninguém, e escapa.",
+          text: "Cada linha tem um motivo. `no` é não em inglês, e a regra antiga aceitava `yes`, `no`, `on` e `off` como resposta. `12:30` era lido como doze vezes sessenta mais trinta. O zero à esquerda avisava que o número estava em base oito, em que `10` vale oito; nessa linha, o `yq` que vem com o Ubuntu 24.04 ainda segue a regra antiga e mostra 8. Já `1.10.0` tem dois pontos no meio, não parece número para ninguém, e escapa.",
         },
         {
           k: "exercicio",
