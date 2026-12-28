@@ -146,7 +146,7 @@ export const QUESTIONS: InterviewQuestion[] = [
     answer: [
       "O bairro veio dos exemplos. O modelo copia deles mais do que a gente quis ensinar: o tamanho, a primeira palavra, um adjetivo, um nome. O que se repete nos três parece regra; o que muda parece conteúdo. Se o bairro aparece nos três, virou regra.",
       "Eu mudo o exemplo antes de mexer na instrução. Vario o assunto e o lugar e mantenho igual só a forma que quero ensinar: as mesmas três linhas, por exemplo. Aproveito para passar cada exemplo pela lista de pronto, porque exemplo de 90 palavras num pedido de até 60 ensina a desobedecer.",
-      "A prova é feita com casos que não entraram no pedido, de assunto diferente. E desconfio da quantidade: começo sem nenhum exemplo, ponho um se a forma saiu errada, e o segundo só entra quando sei dizer o que o primeiro não mostrou.",
+      "A prova é feita com casos que não entraram no pedido, de assunto diferente. Na quantidade, sigo o guia do fabricante, que costuma falar em 3 a 5, e testo com e sem cada um: o exemplo que não muda nada sai.",
     ],
     followUps: [
       "Escrever “não copie os nomes dos exemplos” resolveria?",

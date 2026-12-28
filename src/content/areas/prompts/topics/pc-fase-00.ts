@@ -204,7 +204,7 @@ Regras:
 Vou comparar com o original. Só depois de as três baterem eu digo o que quero que você faça.`,
     },
     challenge:
-      "Monte um documento inventado de umas dez páginas com três detalhes esquisitos: uma cor de porta no começo, um nome de rua no meio, um número no fim. Faça as mesmas três perguntas em quatro situações: sem anexo, com o texto colado, com o arquivo anexado e com uma foto das páginas. Anote o que voltou certo, inventado ou recusado. Entregue a tabela e a lista de duas colunas, entrou e não entrou, de uma conversa real sua, dizendo que peça faltava.",
+      "Monte um documento inventado de três páginas com três detalhes esquisitos, um em cada página: uma cor de porta, um nome de rua, um número. Faça as mesmas três perguntas em quatro situações: sem anexo, com o texto colado, com o arquivo anexado e com uma foto só, das três páginas lado a lado. Se o plano gratuito limitar os envios do dia, deixe a foto para o dia seguinte. Anote o que voltou certo, inventado ou recusado. Entregue a tabela e a lista de duas colunas, entrou e não entrou, de uma conversa real sua, dizendo que peça faltava.",
     mastery: [
       "Lista o que acompanha uma mensagem sua, da instrução do produto ao anexo.",
       "Escreve três perguntas de prova que só o material responde.",
@@ -250,7 +250,7 @@ Vou comparar com o original. Só depois de as três baterem eu digo o que quero 
       },
       {
         id: "pc-limpar-antes-de-colar--dado-sensivel",
-        text: "Dado sensível pede outra régua. A LGPD (Lei 13.709/2018) põe nessa lista saúde, religião, opinião política, sindicato, vida sexual, origem racial, genética e biometria. Se a tarefa depende disso, a pergunta não é como tarjar: é se o texto pode sair, e quem decide é o responsável por ele",
+        text: "Dado sensível pede outra régua. A LGPD (Lei 13.709/2018) lista saúde, vida sexual, religião, opinião política, filiação a sindicato, origem racial ou étnica, genética e biometria. Dado de criança e adolescente tem regra própria, no artigo 14. Nesses casos a pergunta é se o texto pode sair, e quem decide é o responsável por ele",
       },
       {
         id: "pc-limpar-antes-de-colar--segredo-da-casa",
@@ -266,7 +266,7 @@ Vou comparar com o original. Só depois de as três baterem eu digo o que quero 
       },
       {
         id: "pc-limpar-antes-de-colar--ja-colei",
-        text: "Se já colou: pare, anote o que foi, quando e em que conta, apague a conversa, troque a senha exposta e avise quem cuida dos dados na empresa. Apagar ajuda, mas não garante: a central do Gemini informa que conversa já separada para revisão humana fica guardada por até três anos, mesmo com o histórico apagado",
+        text: "Se já colou: pare. Se havia senha, troque-a já. Depois anote o que foi, quando e em que conta, apague a conversa e avise quem cuida dos dados na empresa. Apagar não garante: a central do Gemini diz que conversa separada para revisão humana fica guardada por até três anos",
       },
     ],
     tools: [
@@ -282,7 +282,7 @@ Vou comparar com o original. Só depois de as três baterem eu digo o que quero 
         url: "https://www2.camara.leg.br/legin/fed/lei/2018/lei-13709-14-agosto-2018-787077-normaatualizada-pl.html",
         free: true,
         lang: "pt-BR",
-        note: "Artigo 5º, incisos I a III, e artigo 12: o que é dado pessoal, sensível e anonimizado. É leitura, não parecer.",
+        note: "Artigo 5º, incisos I a III, e artigo 12: o que é dado pessoal, sensível e anonimizado. O artigo 14 trata de criança e adolescente. É leitura, não parecer.",
       },
       {
         kind: "documentacao",
@@ -290,7 +290,7 @@ Vou comparar com o original. Só depois de as três baterem eu digo o que quero 
         url: "https://www.gov.br/anpd/pt-br/centrais-de-conteudo/documentos-tecnicos-orientativos/radar_tecnologico_ia_generativa_anpd.pdf",
         free: true,
         lang: "pt-BR",
-        note: "Procure a parte sobre dado pessoal compartilhado no prompt: quem cola dado de outra pessoa pode responder por ele.",
+        note: "Procure a parte sobre dado pessoal compartilhado no prompt: conforme o contexto, quem cola dado de outra pessoa pode ser considerado agente de tratamento, com deveres na lei.",
       },
       {
         kind: "documentacao",
@@ -315,6 +315,14 @@ Vou comparar com o original. Só depois de as três baterem eu digo o que quero 
         free: true,
         lang: "pt-BR",
       },
+      {
+        kind: "documentacao",
+        title: "Anthropic: por quanto tempo os dados ficam guardados",
+        url: "https://privacy.claude.com/en/articles/10023548-how-long-do-you-store-my-data",
+        free: true,
+        lang: "en",
+        note: "Vale para conta de pessoa. Compare o prazo com e sem a permissão de usar a conversa para melhorar o modelo.",
+      },
     ],
     ai: {
       strategy:
@@ -322,7 +330,7 @@ Vou comparar com o original. Só depois de as três baterem eu digo o que quero 
       prompt: `O texto abaixo já foi tarjado. Quero saber se a tarja aguenta alguém curioso. O original não será mostrado.
 
 Texto limpo:
-[cole a versão com CLIENTE_1, CONTRATO_A e assim por diante]
+[cole a versão com CLIENTE_1, CONTRATO_1 e assim por diante]
 
 Para que ele serve: [a tarefa que vem depois, em uma linha]
 
@@ -430,7 +438,7 @@ Termine com uma linha: "pode sair", "pode sair depois das trocas" ou "melhor nã
       },
       {
         kind: "documentacao",
-        title: "OWASP: desinformação e confiança demais em modelos de linguagem",
+        title: "OWASP: desinformação em modelos de linguagem (lista de 2025)",
         url: "https://genai.owasp.org/llmrisk/llm092025-misinformation/",
         free: true,
         lang: "en",
@@ -667,7 +675,7 @@ Confira no fim: tudo o que está no pedido novo saiu de uma mensagem minha? O qu
         url: "https://help.libreoffice.org/latest/pt-BR/text/scalc/01/04060100.html",
         free: true,
         lang: "pt-BR",
-        note: "Procure SOMASE, CONT.SE e DIATRABALHOTOTAL (dias úteis entre duas datas): cobrem boa parte das contas deste tópico.",
+        note: "A página abre as categorias. SOMASE está em Matemáticas, CONT.SE em Estatísticas e DIATRABALHOTOTAL (dias úteis entre duas datas) em Data e hora.",
       },
     ],
     ai: {

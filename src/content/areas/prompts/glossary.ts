@@ -368,7 +368,7 @@ export const GLOSSARY: GlossaryTerm[] = [
     id: "pc-exemplo",
     term: "Exemplo no pedido",
     definition:
-      "Entrada com a resposta desejada, posta no prompt para mostrar a forma. Também chamado de few-shot. Comece sem nenhum e acrescente quando souber dizer o que a instrução não conseguiu ensinar.",
+      "Entrada com a resposta desejada, posta no prompt para mostrar a forma. Também chamado de few-shot. Teste sem nenhum para saber o que falta; os guias dos fabricantes recomendam incluir, e o do Claude fala em 3 a 5.",
     topicIds: ["pc-escolher-exemplos"],
     seeAlso: ["pc-contraexemplo", "pc-vazamento-do-exemplo", "pc-molde-da-resposta"],
   },
