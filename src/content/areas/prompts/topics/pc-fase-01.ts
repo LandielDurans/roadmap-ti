@@ -4,7 +4,7 @@ import { defineTopic } from "../blueprint";
 export const PC_FASE_01: Topic[] = [
   defineTopic("pc-leitor-e-uso", {
     summary:
-      "Descrever o leitor pelo que ele já sabe, pelo que teme e pelo que fará depois de ler, e dizer onde o texto será lido. É a informação que mais muda o resultado e a que mais fica de fora do pedido.",
+      "Descrever o leitor pelo que ele já sabe, pelo que teme e pelo que fará depois de ler, e dizer onde o texto será lido. Muda muito o resultado e é fácil esquecer de escrever.",
     why: "Sem leitor, o modelo escreve para ninguém em particular: explica o que o diretor já sabe, usa sigla com quem nunca a ouviu e põe tabela de seis colunas numa mensagem de celular. O texto sai correto e não serve. Quem trabalha com público conhece bem essa pessoa, com nome, pressa e desconfiança, mas esquece de contar. Uma frase sobre quem lê e o que faz em seguida decide sozinha o tamanho, a ordem, as palavras e o que cortar, e poupa meia dúzia de instruções de estilo.",
     subtopics: [
       {
@@ -367,7 +367,7 @@ Não escreva regra nova nem responda às mensagens. Quero só ver onde a tabela 
       },
       {
         id: "pc-regra-com-motivo--caixa-alta",
-        text: "Caixa alta e `CRÍTICO` serviam a modelos que obedeciam pouco. O guia do Claude conta que, nos mais novos, esse tom faz a ferramenta ser acionada além da conta, e sugere trocar o grito por uma frase normal com a condição: `use a tabela quando perguntarem de prazo`. Se tudo é urgente, nada é",
+        text: "Caixa alta e `CRÍTICO` serviam a modelos que obedeciam pouco. O guia do Claude conta que, em modelos que já seguem bem a instrução, esse tom pode fazer a ferramenta ser acionada além da conta, e sugere trocar o grito por uma frase normal com a condição: `use a tabela quando perguntarem de prazo`. Se tudo é urgente, nada é",
       },
       {
         id: "pc-regra-com-motivo--gorjeta-e-ameaca",
@@ -488,7 +488,7 @@ Não use maiúsculas para dar ênfase, nem elogio, nem promessa de recompensa no
       },
       {
         id: "pc-regras-que-brigam--um-valor-um-lugar",
-        text: "Um valor, um lugar: o prazo é cinco dias na regra, sete no exemplo e uma semana no molde. Exemplo pesa tanto quanto regra. Escreva o número uma vez só e, nos outros pontos, aponte para ele: `o prazo da tabela`",
+        text: "Um valor, um lugar: o prazo é cinco dias na regra, sete no exemplo e uma semana no molde. O modelo também aprende o número pelo exemplo. Escreva o número uma vez só e, nos outros pontos, aponte para ele: `o prazo da tabela`",
       },
       {
         id: "pc-regras-que-brigam--muitas-de-uma-vez",

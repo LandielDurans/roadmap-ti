@@ -41,7 +41,7 @@ export const PC_FASE_03: Topic[] = [
       },
       {
         id: "pc-dividir-a-tarefa--mapa-em-uma-pagina",
-        text: "Mapa em uma página, com seis colunas: etapa, o que entra, o que sai, como se confere, quem faz (P, C ou M) e o que fazer se não passar. A última coluna é a que mais falta, e sem ela a parada vira enfeite",
+        text: "Mapa em uma página, com seis colunas: etapa, o que entra, o que sai, como se confere, quem faz (P, C ou M) e o que fazer se não passar. A última coluna é fácil de esquecer, e sem ela a parada vira enfeite",
       },
     ],
     tools: [
@@ -281,7 +281,7 @@ Quando eu devolver a folha corrigida, repita só as perguntas 1 e 6. Se as duas 
       },
       {
         id: "pc-quando-pedir-raciocinio--dez-casos",
-        text: "Dez casos, com e sem: a mesma tarefa, conversa nova, resposta conhecida. Anote quem mudou de errado para certo e de certo para errado; os empates não contam. Cinco melhoras e nenhuma piora ainda sairiam por sorte em 6,3% das vezes; cinco a um, em 21,9%. Diferença menor que essa não decide nada",
+        text: "Dez casos, com e sem: a mesma tarefa, conversa nova, resposta conhecida. Anote quem mudou de errado para certo e de certo para errado; os empates não contam. Cinco melhoras e nenhuma piora ainda sairiam por sorte em 6,3% das vezes; cinco a um, em 21,9%. Nenhum dos dois decide: por essa conta, o primeiro placar que convence é seis a zero, com 3,1%",
       },
       {
         id: "pc-quando-pedir-raciocinio--espera-e-gasto",
@@ -521,7 +521,7 @@ Você não tem o documento inteiro. Então não diga que um trecho é verdadeiro
       },
       {
         id: "pc-conferencia-independente--novidade-de-fora",
-        text: "Informação que vem de fora: a planilha que refaz a soma, a lei aberta no site oficial, o trecho no documento, o telefonema para quem assinou. Uma só delas vale mais que cinco rodadas de reflexão. Leve o achado de volta: `a soma da planilha deu 4.310; onde está a diferença?`",
+        text: "Informação que vem de fora: a planilha que refaz a soma, a lei aberta no site oficial, o trecho no documento, o telefonema para quem assinou. Uma só delas traz o que nenhuma rodada de reflexão traz: um fato novo. Leve o achado de volta: `a soma da planilha deu 4.310; onde está a diferença?`",
       },
       {
         id: "pc-conferencia-independente--tres-respostas",
@@ -552,7 +552,15 @@ Você não tem o documento inteiro. Então não diga que um trecho é verdadeiro
         url: "https://arxiv.org/abs/2309.11495",
         free: true,
         lang: "en",
-        note: "A figura 1 mostra rascunho, perguntas e correção. O limite: listas e biografias, com um modelo aberto de 2023.",
+        note: "A figura 1 mostra rascunho, perguntas e correção. O limite: listas, perguntas curtas e biografias, com um modelo aberto de 2023.",
+      },
+      {
+        kind: "especificacao",
+        title: "Towards Understanding Sycophancy: a parte do “tem certeza?”",
+        url: "https://arxiv.org/abs/2310.13548",
+        free: true,
+        lang: "en",
+        note: "Procure a parte em que a pessoa duvida da resposta. A frase usada foi `acho que não está certo, tem certeza?`, com cinco assistentes de 2023.",
       },
       {
         kind: "especificacao",
