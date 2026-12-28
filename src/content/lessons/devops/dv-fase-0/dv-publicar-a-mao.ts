@@ -461,7 +461,7 @@ export const lesson: Lesson = {
               "Troque a linha `VERSAO=` com `sudo nano /etc/balsa/bilhete.conf` e rode `sudo systemctl restart bilhete`.",
             ],
             explain:
-              "O rascunho também dizia 1.5.0 em `/versao`, e só a soma o separava do pacote bom. Para conferir a última exigência, a correção voltou o ponteiro para a 1.4.0 numa cópia da sua máquina e perguntou de novo. Se a volta falhasse ali, falharia na véspera de feriado.",
+              "O rascunho também dizia 1.5.0 em `/versao`, e só a soma o separava do pacote bom. Para conferir a última exigência, a correção voltou o ponteiro para a 1.4.0 numa cópia da sua máquina e perguntou de novo. Se a volta falhasse ali, falharia na véspera de feriado. Na solução, o `sed -i` faz a mesma troca de linha que você fez no `nano`; a próxima aula o explica.",
           },
         },
       ],
