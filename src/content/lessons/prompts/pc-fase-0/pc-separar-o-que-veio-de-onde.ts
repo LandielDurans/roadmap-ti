@@ -30,7 +30,7 @@ _PERGUNTA = {
 
 def _lida(origem, n):
     valor = origem.get(n)
-    return valor.strip().upper() if isinstance(valor, str) else ""
+    return valor.strip().upper()[:1] if isinstance(valor, str) else ""
 
 
 def _grupo(origem, marca):
@@ -43,7 +43,7 @@ def _grupo(origem, marca):
 def _ordem(ordem, lugar, certa, falta):
     if not isinstance(ordem, (list, tuple)) or len(ordem) != 3:
         return _Fala("ORDEM precisa de três números entre colchetes")
-    return _Fala("certo" if ordem[lugar] == certa else falta)
+    return _Fala("certo" if str(ordem[lugar]).strip() == str(certa) else falta)
 
 
 def marcar(origem, ordem):
@@ -67,9 +67,14 @@ def _teto(quantas):
     return 1 - 0.05 ** (1 / quantas)
 
 
+def _quais(plano):
+    valor = plano.get("quais")
+    return valor.strip().lower() if isinstance(valor, str) else ""
+
+
 def _escolhidas(plano):
     quantas = plano["quantas"]
-    if plano["quais"] == "as primeiras":
+    if _quais(plano) == "as primeiras":
         return range(1, quantas + 1)
     sorteio = _random.Random("fichas")
     return sorted(range(1, _TOTAL + 1), key=lambda _: sorteio.random())[:quantas]
@@ -79,7 +84,7 @@ def _valido(plano):
     quantas = plano.get("quantas")
     if not isinstance(quantas, int) or isinstance(quantas, bool) or not 1 <= quantas <= _TOTAL:
         return _Fala("em quantas, use um número inteiro de 1 a 400, sem aspas")
-    if plano.get("quais") not in ("as primeiras", "sorteadas"):
+    if _quais(plano) not in ("as primeiras", "sorteadas"):
         return _Fala('em quais, use "as primeiras" ou "sorteadas"')
     return _Fala("certo")
 
@@ -108,7 +113,7 @@ def conferir(plano):
         return
     quantas = plano["quantas"]
     achou = sum(n in _ERRADAS for n in _escolhidas(plano))
-    teto = f"{_teto(quantas) * 100:.1f}".replace(".", ",")
+    teto = f"{_teto(quantas) * 100:.2f}".replace(".", ",")
     print(f"Conferidas: {quantas} fichas, {plano['quais']}")
     print("Erradas que você achou:", achou)
     print(f"Se um sorteio deste tamanho não acha nenhuma, ainda cabem até {teto}% de erradas.")
@@ -511,7 +516,7 @@ export const lesson: Lesson = {
               {
                 name: "o plano encontra fichas erradas nesta lista",
                 hint: "As erradas estão todas depois da ficha 300. De que jeito você chegaria lá sem conferir 300 antes?",
-                expr: '_acha(PLANO) if PLANO.get("quais") == "sorteadas" else _Fala("as primeiras são as mais descansadas, e não representam a lista")',
+                expr: '_acha(PLANO) if _quais(PLANO) != "as primeiras" else _Fala("as primeiras são as mais descansadas, e não representam a lista")',
                 expect: "certo",
               },
               {
