@@ -605,7 +605,7 @@ export const AN_FASE_07: Topic[] = [
       },
       {
         id: "an-relatorio-que-se-refaz--conferencia-que-para",
-        text: "Antes de calcular, leia como texto (`dtype='str'`), converta `saiu`, `prazo` e `voltou` com `errors='coerce'` e verifique: colunas presentes, `id` sem repetição, as três datas como `datetime64`, nas três tantos preenchidos depois de converter quanto no texto, nenhum `prazo` vazio, volta não anterior à saída e mês com alguma saída ou devolução. `voltou` todo vazio é válido: ninguém devolveu, e a taxa sai como “sem devolução”. Falhou, com `import sys`, chame `sys.exit('relatório não gerado: ...')`, que encerra com código diferente de zero. Confira antes de criar qualquer arquivo de saída, para não deixar um relatório pela metade",
+        text: "Antes de calcular, leia como texto (`dtype='str'`), converta `saiu`, `prazo` e `voltou` com `pd.to_datetime(..., format='%d/%m/%Y', errors='coerce')` e verifique: colunas presentes, `id` sem repetição, as três datas como `datetime64`, nas três tantos preenchidos depois de converter quanto no texto, nenhum `prazo` vazio, volta não anterior à saída e mês com alguma saída ou devolução. `voltou` todo vazio é válido: ninguém devolveu, e a taxa sai como “sem devolução”. Falhou, com `import sys`, chame `sys.exit('relatório não gerado: ...')`, que encerra com código diferente de zero. Confira antes de criar qualquer arquivo de saída, para não deixar um relatório pela metade",
       },
       {
         id: "an-relatorio-que-se-refaz--mensagem",
