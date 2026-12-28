@@ -388,7 +388,7 @@ export const QUESTIONS: InterviewQuestion[] = [
       "A equipe quer rodar o plano automaticamente em todo pedido de mudança, inclusive de fora. “É só leitura”, dizem. É?",
     answer: [
       "Não é. O plano baixa e executa provedores e pode rodar programa por fontes de dados, como a `external`. Quem escreve o arquivo escolhe o que executa, com as credenciais que estiverem ali. Plano de gente de fora com credencial entrega a credencial.",
-      "Para contribuição externa rodo só forma e validação, sem segredo. O plano com acesso vem depois da revisão, com uma credencial que só lê; a que escreve fica restrita à aplicação, no ramo principal e com aprovação. E o texto do plano pode mostrar valor secreto na página do pedido.",
+      "Para contribuição externa rodo só forma e validação, sem segredo, com a preparação feita por `tofu init -backend=false`. O plano com acesso vem depois da revisão, com uma credencial que só lê; a que escreve fica restrita à aplicação, no ramo principal e com aprovação. E o texto do plano pode mostrar valor secreto na página do pedido.",
     ],
     followUps: [
       "Que regras em código você poria sobre o plano?",
@@ -569,7 +569,7 @@ export const QUESTIONS: InterviewQuestion[] = [
       "Com entrega por Git, você roda `kubectl rollout undo` numa emergência e, segundos depois, a versão ruim volta. Por quê?",
     answer: [
       "Porque o controlador compara o cluster com o repositório e desfaz a diferença, e o repositório ainda pede a versão ruim. A volta certa é `git revert` da promoção: o histórico mostra quem voltou e quando, e o controlador leva o cluster junto.",
-      "Se o Git estiver fora do ar, a regra de emergência tem de existir antes: suspender a sincronização daquele serviço, agir à mão, avisar e acertar o repositório em seguida. Também não confundo `Synced` com funcionando: quer dizer que o cluster está igual ao arquivo, não que a venda acontece.",
+      "Se o Git estiver fora do ar, a regra de emergência tem de existir e ter sido ensaiada: suspender a sincronização daquele serviço, conferir que ela ficou suspensa, porque um `ApplicationSet` pode religá-la na hora, agir à mão, avisar e acertar o repositório em seguida. Também não confundo `Synced` com funcionando: quer dizer que o cluster está igual ao arquivo, não que a venda acontece.",
     ],
     followUps: [
       "A volta precisa passar por homologação de novo?",
