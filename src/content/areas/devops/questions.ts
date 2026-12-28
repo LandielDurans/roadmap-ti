@@ -306,7 +306,7 @@ export const QUESTIONS: InterviewQuestion[] = [
     question: "A senha do banco precisa ser trocada e o serviço não pode parar. Como você conduz?",
     answer: [
       "Com dois acessos válidos ao mesmo tempo. Crio o segundo, com as mesmas permissões, distribuo às cópias aos poucos, confirmo no banco que ninguém mais entra pelo primeiro e só então o revogo. Trocar a senha de um acesso único derruba quem ainda tem a antiga na memória.",
-      "No PostgreSQL, os dois são membros de um papel comum, dono das tabelas; sem isso, o acesso novo não mexe no que o velho criou. Revogar não fecha conexão aberta: encerro as sessões. E a prova só vale se o banco de fato pede senha: com `trust`, qualquer uma entra.",
+      "No PostgreSQL, os dois são membros de um papel comum, que tem a permissão nas tabelas e assume a sessão; sem isso, o acesso novo não mexe no que o velho criou. Revogar não fecha conexão aberta: encerro as sessões. E a prova só vale se o banco de fato pede senha: com `trust`, qualquer uma entra.",
     ],
     followUps: [
       "Como você confere que ninguém usa mais o acesso antigo?",
@@ -617,7 +617,7 @@ export const QUESTIONS: InterviewQuestion[] = [
     question:
       "A meta é 99,5% de compras boas em 30 dias, com 50 mil tentativas. Uma pane de 46 minutos fez falhar 30% de 100 tentativas por minuto. Sobrou orçamento?",
     answer: [
-      "Não. A meta permite 0,5% de 50 mil, ou 250 falhas. A pane causou 46 × 100 × 30%, que dá 1.380: mais de cinco vezes o orçamento do mês. Em minutos pareceria pouco, 46 de 216, porque a conta de tempo ignora que era o pico.",
+      "Não. A meta permite 0,5% de 50 mil, ou 250 falhas. A pane causou 46 × 100 × 30%, que dá 1.380: mais de cinco vezes o orçamento do mês. Em minutos pareceria pouco, 14 de 216 (30% de 46), porque a conta de tempo ignora que era o pico.",
       "O número só serve se já estiver combinado o que acontece: por exemplo, pausar novidade e dar prioridade ao conserto da causa, com exceção para correção de segurança. Se a meta estoura todo mês e ninguém reclama, ou ela está alta demais, ou o indicador mede outra coisa.",
     ],
     followUps: ["Cartão recusado conta como falha?", "Por que não prometer 100%?"],
@@ -689,7 +689,7 @@ export const QUESTIONS: InterviewQuestion[] = [
       "O alarme tocou sete minutos depois de uma publicação. Você voltou a versão e a falha continuou igual. E agora?",
     answer: [
       "A hipótese caiu, e isso é informação: anoto e não volto a ela. A hora do alarme não é a do começo. Procuro a primeira falha e listo tudo o que mudou pouco antes dela: configuração, chave, dado, tráfego, fornecedor. Publicação é só um dos itens.",
-      "Comparo o que falha com o que funciona, por cópia, rota e horário, e corto a busca ao meio. Num caso inventado que uso para treinar, um limite de conexões dobrou quinze minutos antes da publicação e o banco não aguentava a soma. Devolver a configuração resolveu; a versão era inocente.",
+      "Comparo o que falha com o que funciona, por cópia, rota e horário, e corto a busca ao meio. Num caso inventado que uso para treinar, o limite de entrada da `fila` dobrou quinze minutos antes da publicação, e o banco não aguentou tanta gente junta. Devolver a configuração resolveu; a versão era inocente.",
     ],
     followUps: [
       "Coincidência de horário prova a causa?",
@@ -784,7 +784,7 @@ export const QUESTIONS: InterviewQuestion[] = [
     question:
       "Pedem para cortar 20% da conta de infraestrutura até o fim do trimestre. Por onde você começa?",
     answer: [
-      "Por saber de quem é cada gasto e qual parte está ociosa. Corto na ordem do risco: disco sem dono, ambiente de teste ligado à noite, registro guardado muito além do que se consulta. São decisões que se desfazem. Folga do serviço que vende fica para o fim, com ensaio de carga.",
+      "Por saber de quem é cada gasto e qual parte está ociosa. Corto na ordem do risco: disco sem dono, ambiente de teste ligado à noite, registro guardado muito além do que se consulta. Desligo antes de apagar e espero duas semanas, porque disco e registro apagados não voltam. Folga do serviço que vende fica para o fim, com ensaio de carga.",
       "Dou uma previsão por corte e confiro na fatura seguinte, porque reduzir reserva no cluster não baixa nada enquanto o mesmo número de máquinas estiver ligado. Acompanho o custo por unidade útil, como mil passagens: a conta pode subir com a venda e ainda assim ter melhorado.",
     ],
     followUps: [

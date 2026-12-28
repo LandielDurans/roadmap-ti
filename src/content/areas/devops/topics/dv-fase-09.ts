@@ -138,7 +138,7 @@ export const DV_FASE_09: Topic[] = [
       },
       {
         id: "dv-coletor-no-meio--limpar-no-caminho",
-        text: "Apagar `cpf` pelo nome tirou o campo `cpf` e deixou passar três: o campo `CPF`, um `cpf` dentro de outro objeto e o número no meio do texto. Com `redaction` e uma expressão, o texto e o `CPF` foram mascarados; o de dentro do objeto continuou legível. Melhor que proibir é listar os campos que podem passar (`allowed_keys`), com `service.name` entre eles, senão a linha perde o dono: todo o resto sumiu. Segue aberto o texto da mensagem, em que um nome próprio passa por qualquer expressão; por isso ela é fixa e o que varia vai em campo",
+        text: "Apagar `cpf` pelo nome tirou o campo `cpf` e deixou passar três: o campo `CPF`, um `cpf` dentro de outro objeto e o número no meio do texto. Com `redaction` e uma expressão, o texto e o `CPF` foram mascarados; o de dentro do objeto continuou legível. Melhor que proibir é listar os campos que podem passar (`allowed_keys`), com `service.name` entre eles, senão a linha perde o dono. Segue aberto o texto da mensagem, por onde passa um nome próprio: deixe-a fixa e ponha em campo o que varia",
       },
       {
         id: "dv-coletor-no-meio--agente-ou-central",

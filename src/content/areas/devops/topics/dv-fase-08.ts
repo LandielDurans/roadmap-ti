@@ -131,7 +131,7 @@ export const DV_FASE_08: Topic[] = [
       },
       {
         id: "dv-cluster-cercado--negar-por-padrao",
-        text: "Rede fechada por padrão: uma regra com `podSelector: {}` e `policyTypes: [Ingress, Egress]` nega entrada e saída do espaço inteiro. Sem `policyTypes`, ela fecha só a entrada, e a saída segue livre sem avisar. O DNS é o primeiro a quebrar: libere a porta 53, em UDP e TCP, só para as cópias dele. A peça de rede do cluster pode ignorar a regra, então teste os dois sentidos",
+        text: "Rede fechada por padrão: uma regra com `podSelector: {}` e `policyTypes: [Ingress, Egress]` nega entrada e saída do espaço inteiro. Sem `policyTypes`, ela fecha só a entrada, e a saída segue livre sem avisar. O DNS é o primeiro a quebrar: libere a porta 53, em UDP e TCP, só para as cópias dele, no espaço `kube-system`. A peça de rede do cluster pode ignorar a regra, então teste os dois sentidos",
       },
       {
         id: "dv-cluster-cercado--uma-ligacao-por-vez",
@@ -147,7 +147,7 @@ export const DV_FASE_08: Topic[] = [
       },
       {
         id: "dv-cluster-cercado--aviso-antes-e-a-porta-esquecida",
-        text: "Ligue em `Warn` e `Audit`, conserte, depois `Deny`, e tente furar. Regra só para Deployments deixa entrar cópia solta, Job e `initContainers`. Olhando `pods` só na criação, `kubectl debug` e `kubectl set image` puseram um programa de fora dentro do `bilhete`. Cubra `pods` e `pods/ephemeralcontainers`, na criação e na troca de imagem (vigiar toda alteração prende Job antigo), e o volume do tipo `image`",
+        text: "Ligue em `Warn` e `Audit`, conserte, depois `Deny`, e tente furar. Regra só para Deployments deixa entrar cópia solta, Job e `initContainers`. Olhando `pods` só na criação, `kubectl debug` e `kubectl set image` puseram um programa de fora dentro do `bilhete`. Cubra `pods` e `pods/ephemeralcontainers`, na criação e na alteração que troca ou acrescenta imagem (vigiar toda alteração prende Job antigo), e o volume do tipo `image`",
       },
       {
         id: "dv-cluster-cercado--o-que-ainda-passa",
@@ -280,7 +280,7 @@ export const DV_FASE_08: Topic[] = [
       },
       {
         id: "dv-dado-no-cluster--apagar-sem-querer",
-        text: "A regra de recuperação decide: com `Delete`, comum como padrão, apagar o pedido apaga o disco; com `Retain`, ele fica em `Released` e recusa pedido novo. Para reaver, crie um pedido com o nome do disco em `volumeName` e só então apague o `claimRef` dele: solto antes, um pedido vizinho o levou no ensaio. Apagar o StatefulSet mantém os pedidos, mas apagar o objeto do operador levou os discos juntos no ensaio. Ligue `Retain` no que importa e tire de quase todos a permissão de apagar pedidos de disco",
+        text: "A regra de recuperação decide: com `Delete`, comum como padrão, apagar o pedido apaga o disco; com `Retain`, ele fica em `Released` e recusa pedido novo. Para reaver, crie um pedido com o nome do disco em `volumeName` e só então apague o `claimRef` dele: solto antes, um pedido vizinho o levou no ensaio. Apagar o StatefulSet mantém os pedidos, mas apagar o objeto do operador levou os discos juntos. Ligue `Retain` no que importa e tire de quase todos a permissão de apagar pedidos de disco",
       },
     ],
     tools: [
@@ -497,7 +497,7 @@ export const DV_FASE_08: Topic[] = [
       },
       {
         id: "dv-investigar-no-cluster--anexar-ferramenta",
-        text: 'Imagem sem shell não se investiga com `exec`. `kubectl debug POD --image=busybox --target=bilhete` anexa um contêiner que enxerga os processos do outro, sem reiniciar nada. No espaço fechado em `restricted`, acrescente `--profile=restricted --custom=usuario.json`, com `{"securityContext":{"runAsUser":10001}}` no arquivo; se há política de imagem, leve a ferramenta ao registro da casa e cite o resumo. Ele fica registrado na cópia até ela morrer, e quem pode criar isso pode muito: é permissão para poucos',
+        text: 'Imagem sem shell não se investiga com `exec`. `kubectl debug POD --image=busybox --target=bilhete` anexa um contêiner que enxerga os processos do outro, sem reiniciar nada. No espaço fechado em `restricted`, acrescente `--profile=restricted --custom=usuario.json`, com `{"securityContext":{"runAsUser":10001}}` no arquivo; se há política de imagem, leve a ferramenta ao registro da casa e cite o resumo. Ele fica registrado na cópia até ela morrer; poder criar isso é permissão para poucos',
       },
       {
         id: "dv-investigar-no-cluster--guardar-a-prova",

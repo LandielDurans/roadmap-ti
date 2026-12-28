@@ -482,7 +482,7 @@ export const DV_FASE_11: Topic[] = [
       },
       {
         id: "dv-carga-antes-do-feriado--teto-que-protege",
-        text: "O teto sai do recurso dividido por todos. O banco aceita 80 conexões; reserve 10 para migração e para quem investiga; cada cópia abre 10: cabem 7. Com `maxReplicas: 6`, a troca de versão ainda estoura, porque quem sai segue conectado enquanto termina: na regra padrão, o banco recusou conexões. Com `maxSurge: 0`, `maxUnavailable: 1` e `minReadySeconds: 10`, maior que o tempo de saída, foram 7 vivas e 70 conexões. Nó novo demora minutos: na véspera, deixe-o ligado",
+        text: "O teto sai do recurso dividido por todos. O banco aceita 80 conexões; reserve 10 para migração e para quem investiga; cada cópia abre 10: cabem 7. Com `maxReplicas: 6`, a troca ainda estoura, porque quem sai segue conectado enquanto termina: na regra padrão, o banco recusou conexões. Com `maxSurge: 0`, `maxUnavailable: 1` e `minReadySeconds: 10`, maior que o tempo de saída, foram 7 vivas e 70 conexões; voltar no meio dela pode somar mais uma. Nó novo demora: deixe-o ligado na véspera",
       },
       {
         id: "dv-carga-antes-do-feriado--fila-honesta",

@@ -45,7 +45,7 @@ export const DV_FASE_10: Topic[] = [
       },
       {
         id: "dv-entregar-por-git--suspensao-que-dura",
-        text: "O conjunto também desfaz a suspensão da emergência: você desliga a sincronia de um serviço, ele a religa no mesmo instante, e a mudança feita à mão some. Acrescente ao `ApplicationSet` `ignoreApplicationDifferences` com `jsonPointers: [/spec/syncPolicy/automated]` e, ao suspender, confira que ficou suspenso. A partir daí ninguém religa por você: anote quem religa e a que horas",
+        text: "O conjunto também desfaz a suspensão da emergência: você desliga a sincronia de um serviço, ele a religa no mesmo instante, e a mudança feita à mão some. Acrescente ao `ApplicationSet` `ignoreApplicationDifferences` com `jsonPointers: [/spec/syncPolicy/automated]` e, ao suspender (`argocd app set NOME --sync-policy none`), confira que ficou suspenso. A partir daí ninguém religa por você: anote quem religa e a que horas",
       },
     ],
     tools: [
