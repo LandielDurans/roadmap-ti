@@ -32,6 +32,7 @@ const checks = [
   {
     re: /<(?:script|link|img|source|meta)\b[^>]*\s(?:src|href)=["']\/(?![/#])[^"']*["']/gi,
     msg: "atributo src/href absoluto (começa com /)",
+    attr: true,
   },
   { re: /url\(\s*["']?\/(?!\/)/gi, msg: "url() absoluta em CSS", only: ".css" },
   { re: /<script\b[^>]*\ssrc=["']https?:\/\//gi, msg: "<script src> externo" },
@@ -46,6 +47,11 @@ const checks = [
   { re: /<img\b[^>]*\ssrc=["']https?:\/\//gi, msg: "<img src> externo" },
   { re: /fonts\.(?:googleapis|gstatic)\.com/gi, msg: "referência a servidor de fontes externo" },
 ];
+// Num .js, HTML pode ser texto de aula (a saída de um build): só conta se o arquivo existe em out/.
+const targetExists = (tag) => {
+  const target = /\s(?:src|href)=["']\/([^"'?#]+)/i.exec(tag)?.[1];
+  return target !== undefined && fs.existsSync(path.join(outDir, target));
+};
 for (const file of walk(outDir)) {
   const ext = path.extname(file).toLowerCase();
   if (!SCAN_EXT.has(ext)) continue;
@@ -55,8 +61,8 @@ for (const file of walk(outDir)) {
     if (c.only && c.only !== ext) continue;
     if (c.msg.includes("<") && ![".html"].includes(ext)) continue;
     total++;
-    const m = text.match(c.re);
-    if (m) fail(`${rel}: ${c.msg} (${m.length}x, ex.: ${m[0].slice(0, 80)})`);
+    const m = (text.match(c.re) ?? []).filter((t) => !c.attr || ext !== ".js" || targetExists(t));
+    if (m.length > 0) fail(`${rel}: ${c.msg} (${m.length}x, ex.: ${m[0].slice(0, 80)})`);
   }
 }
 const staticFailures = failures.length;

@@ -5,6 +5,7 @@ import type { LessonLoaders } from "@/domain/lesson";
 export const LOADERS: LessonLoaders = {
   "ia-fase-0": () => import("./ia-fase-0"),
   "ia-fase-1": () => import("./ia-fase-1"),
+  "ia-fase-2": () => import("./ia-fase-2"),
   "ia-fase-5": () => import("./ia-fase-5"),
 };
 /** Tópicos que já têm aula. */
@@ -22,6 +23,13 @@ export const TOPICS: readonly string[] = [
   "ia-pensamento-criativo-com-ia",
   "ia-pensamento-critico-com-ia",
   "ia-raciocinio-e-decomposicao",
+  "ia-claude-app-projetos-e-artefatos",
+  "ia-claude-documentos-dados-e-imagens",
+  "ia-claude-modelos-e-escolha",
+  "ia-claude-pesquisa-conectores-e-memoria",
+  "ia-claude-skills",
+  "ia-criacao-de-conteudo-com-ia",
+  "ia-produtividade-com-ia",
   "ia-bancos-vetoriais",
   "ia-busca-lexical-e-hibrida",
   "ia-embeddings",
