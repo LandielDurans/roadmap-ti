@@ -25,7 +25,7 @@ export const AN_FASE_00: Topic[] = [
       },
       {
         id: "an-o-que-faz-quem-analisa--planilha-basta",
-        text: "Muito se resolve numa planilha, que é a grade de linhas e colunas de programas como Google Planilhas e LibreOffice Calc. Para 80 pedidos, ela conta, filtra e divide, e a direção consegue abrir e conferir. Passa a doer quando várias pessoas digitam ao mesmo tempo, quando a mesma limpeza se repete todo mês ou quando as linhas já não abrem com folga no computador. Trocar de ferramenta antes disso acrescenta trabalho e tira a resposta do alcance de quem decide",
+        text: "Muito se resolve numa planilha, que é a grade de linhas e colunas de programas como Google Planilhas e LibreOffice Calc. Para 80 pedidos, ela conta, separa as linhas que interessam e divide, e a direção consegue abrir e conferir. Passa a doer quando várias pessoas digitam ao mesmo tempo, quando a mesma limpeza se repete todo mês ou quando as linhas já não abrem com folga no computador. Trocar de ferramenta antes disso acrescenta trabalho e tira a resposta do alcance de quem decide",
       },
       {
         id: "an-o-que-faz-quem-analisa--o-que-o-dado-nao-responde",
@@ -191,7 +191,7 @@ export const AN_FASE_00: Topic[] = [
     subtopics: [
       {
         id: "an-ler-uma-tabela--uma-linha-em-uma-frase",
-        text: "Tabela é uma grade: cada coluna guarda um tipo de informação e cada linha, um caso. A primeira linha costuma ser o cabeçalho, com os nomes das colunas. Antes de tudo, complete a frase “cada linha é um…”. Cada linha é um pedido? Um item emprestado? Um sócio? Um mês de uma casa? Se a frase não sai, olhe duas linhas parecidas e descubra o que as diferencia, ou pergunte a quem anota",
+        text: "Tabela é uma grade: cada coluna guarda um tipo de informação e cada linha, um caso. O quadradinho em que uma linha cruza uma coluna é a célula. A primeira linha costuma ser o cabeçalho, com os nomes das colunas. Antes de tudo, complete a frase “cada linha é um…”. Cada linha é um pedido? Um item emprestado? Um sócio? Um mês de uma casa? Se a frase não sai, olhe duas linhas parecidas e descubra o que as diferencia, ou pergunte a quem anota",
       },
       {
         id: "an-ler-uma-tabela--tipos-de-coluna",
@@ -284,19 +284,19 @@ export const AN_FASE_00: Topic[] = [
     subtopics: [
       {
         id: "an-planilha-que-calcula--celula-intervalo-formula",
-        text: "Célula é o cruzamento de uma coluna (letra) com uma linha (número): `B3` é a coluna B na linha 3. Intervalo é um bloco, escrito com os dois cantos: `B2:B9`. Fórmula começa com `=` e usa endereços: `=B2*C2` multiplica o conteúdo das duas células, e refaz a conta se qualquer uma mudar. O que aparece na célula é o resultado; o que está escrito nela se vê na barra de fórmulas. Sem o `=`, é só texto",
+        text: "Para começar: abra `sheets.google.com` (pede conta do Google) e clique em Novo, ou abra o LibreOffice Calc. Clique numa célula, digite e aperte Enter; para marcar um bloco, arraste de um canto ao outro. Célula é o cruzamento de uma coluna (letra) com uma linha (número): `B3` é a coluna B na linha 3. Intervalo é um bloco, escrito com os dois cantos: `B2:B9`. Fórmula começa com `=` e usa endereços: `=B2*C2` multiplica o conteúdo das duas células, e refaz a conta se qualquer uma mudar. O que aparece na célula é o resultado; o que está escrito nela se vê na barra de fórmulas, a faixa acima da grade. Sem o `=`, é só texto",
       },
       {
         id: "an-planilha-que-calcula--ponto-e-virgula",
-        text: "Em planilha configurada para o português do Brasil, a vírgula é decimal (`1,5`) e os argumentos de uma função se separam por ponto e vírgula: `=ARRED(B2/C2;3)`. Numa configuração em inglês, é `1.5` e vírgula entre argumentos, e uma fórmula copiada de um tutorial pode dar erro só por isso. Confira a configuração regional do arquivo antes de concluir que a fórmula está errada",
+        text: "Função é uma conta pronta, com nome, e os argumentos são o que vai entre os parênteses dela. Em planilha configurada para o português do Brasil, a vírgula é decimal (`1,5`) e os argumentos se separam por ponto e vírgula: `=ARRED(B2/C2;3)` divide e arredonda para três casas. Numa configuração em inglês, é `1.5` e vírgula entre argumentos, e uma fórmula copiada de um tutorial pode dar erro só por isso. Confira a configuração regional do arquivo antes de concluir que a fórmula está errada",
       },
       {
         id: "an-planilha-que-calcula--arrastar",
-        text: "Arrastar pela alça (o quadradinho no canto da célula selecionada) copia a fórmula ajustando os endereços. `=B2*C2` em D2 vira `=B3*C3` em D3 e `=B4*C4` em D4. É referência relativa: o que a fórmula guarda é a posição vizinha, “duas células à esquerda”, e não o nome `B2`. Depois de arrastar, clique na última célula e leia o que ficou escrito; é o teste mais barato que existe",
+        text: "Arrastar pela alça (o quadradinho no canto da célula selecionada) copia a fórmula ajustando os endereços. `=B2*C2` em D2 vira `=B3*C3` em D3 e `=B4*C4` em D4. É referência relativa: o que a fórmula guarda é a posição vizinha, “duas células à esquerda”, e não o nome `B2`. Depois de arrastar, clique na última célula e leia o que ficou escrito; é um teste barato",
       },
       {
         id: "an-planilha-que-calcula--prender",
-        text: "`$` prende. `$H$1` não anda para lado nenhum; `H$1` prende só a linha; `$H1` prende só a coluna. Uma taxa de manutenção por hora guardada em `H1`, usada por todas as linhas, se escreve `=B2*$H$1`: ao arrastar, B anda e a taxa fica. Sem prender, a segunda linha multiplica por `H2`, que está vazia e vale zero, sem erro nenhum na tela. No LibreOffice e no Excel para Windows, a tecla `F4` alterna as formas enquanto se edita o endereço",
+        text: "`$` prende. `$H$1` não anda para lado nenhum; `H$1` prende só a linha; `$H1` prende só a coluna. Uma taxa de manutenção por hora guardada em `H1`, usada por todas as linhas, se escreve `=B2*$H$1`: ao arrastar, B anda e a taxa fica. Sem prender, a segunda linha multiplica por `H2`, que está vazia e vale zero, sem erro nenhum na tela. No Google Planilhas, no LibreOffice e no Excel para Windows, a tecla `F4` alterna as formas enquanto se edita o endereço; em alguns teclados, `Fn` e `F4`",
       },
       {
         id: "an-planilha-que-calcula--regra-numa-celula",
@@ -341,6 +341,13 @@ export const AN_FASE_00: Topic[] = [
         free: true,
         lang: "pt-BR",
       },
+      {
+        kind: "documentacao",
+        title: "Google Planilhas: criar a primeira planilha",
+        url: "https://support.google.com/docs/answer/6000292?hl=pt-BR",
+        free: true,
+        lang: "pt-BR",
+      },
     ],
     ai: {
       strategy:
@@ -374,7 +381,7 @@ export const AN_FASE_00: Topic[] = [
   defineTopic("an-conta-com-condicao", {
     summary:
       "Contar, somar e fazer média só das linhas que atendem a uma ou a várias condições, e conferir cada resultado por uma segunda conta que o acusaria se estivesse errado.",
-    why: "“Quantas saídas de escada teve a Ilha em março?” obriga a escolher linhas antes de contar. Filtrar na tela e anotar o número funciona uma vez e não se refaz. As funções com condição refazem a conta sozinhas, mas erram caladas quando um critério está meio certo: uma casa com nome parecido, um dia a mais na borda, um número que chegou como texto.",
+    why: "“Quantas saídas de escada teve a Ilha em março?” obriga a escolher linhas antes de contar. Filtrar na tela (esconder as linhas que não interessam, pelo menu Dados) e anotar o número funciona uma vez e não se refaz. As funções com condição refazem a conta sozinhas, mas erram caladas quando um critério está meio certo: uma casa com nome parecido, um dia a mais na borda, um número que chegou como texto.",
     subtopics: [
       {
         id: "an-conta-com-condicao--contar-se",
@@ -394,7 +401,7 @@ export const AN_FASE_00: Topic[] = [
       },
       {
         id: "an-conta-com-condicao--datas-como-criterio",
-        text: 'Período é começo e fim sobre a mesma coluna de data. Março: `=CONT.SES(A2:A40;">="&DATA(2026;3;1);A2:A40;"<"&DATA(2026;4;1))`. Usar “menor que o primeiro dia do mês seguinte” evita ter de saber se o mês acaba em 28, 30 ou 31 e não perde registro com hora no último dia. A data precisa ser data de verdade, e não um texto parecido com data',
+        text: 'Período é começo e fim sobre a mesma coluna de data. Março: `=CONT.SES(A2:A40;">="&DATA(2026;3;1);A2:A40;"<"&DATA(2026;4;1))`. Usar “menor que o primeiro dia do mês seguinte” evita ter de saber se o mês acaba em 28, 30 ou 31 e não perde registro com hora no último dia. A data precisa ser data de verdade: digite como `05/03/2026` e, se ela encostar à esquerda da célula, entrou como texto',
       },
       {
         id: "an-conta-com-condicao--numero-como-texto",
@@ -402,11 +409,11 @@ export const AN_FASE_00: Topic[] = [
       },
       {
         id: "an-conta-com-condicao--media-sem-ninguem",
-        text: '`=MÉDIASES(D2:D40;B2:B40;"Serra")` faz a média só das linhas da casa Serra (no Google Planilhas, `AVERAGEIFS`). Se nenhuma linha atende, não há o que dividir e sai `#DIV/0!`. Isso é resposta: não houve caso. Cobrir com `SEERRO(…;0)` transforma “ninguém” em “média zero”, que é uma afirmação sobre quem não existe. Se precisar esconder o erro, escreva o motivo, como “sem casos”',
+        text: '`=MÉDIASES(D2:D40;B2:B40;"Serra")` faz a média só das linhas da casa Serra (no Google Planilhas, `AVERAGEIFS`). Se nenhuma linha atende, não há o que dividir e sai `#DIV/0!`. Isso é resposta: não houve caso. Cobrir com `SEERRO(…;0)`, que troca um erro pelo que se puser depois do ponto e vírgula, transforma “ninguém” em “média zero”, que é uma afirmação sobre quem não existe. Se precisar esconder o erro, escreva o motivo, como “sem casos”',
       },
       {
         id: "an-conta-com-condicao--soma-das-partes",
-        text: "Conferir pela soma das partes. Conte por casa, some as cinco contagens e compare com `=CONT.VALORES` da coluna inteira. Se faltar, há nome escrito de outro jeito (“ilha ” com espaço, “Ilha 2”) ou casa esquecida. Se sobrar, um critério pega mais de uma casa, o que pode acontecer com curinga como `*`. Guarde a conferência numa célula que mostre a diferença: zero quer dizer que fechou",
+        text: "Conferir pela soma das partes. Conte por casa, some as cinco contagens e compare com `=CONT.VALORES` da coluna inteira. Se faltar, há nome escrito de outro jeito (“ilha ” com espaço, “Ilha 2”) ou casa esquecida. Se sobrar, um critério pega mais de uma casa, o que pode acontecer com curinga, um sinal como `*` que vale por qualquer texto. Guarde a conferência numa célula que mostre a diferença: zero quer dizer que fechou",
       },
     ],
     tools: [
@@ -514,15 +521,15 @@ export const AN_FASE_00: Topic[] = [
     resources: [
       {
         kind: "documentacao",
-        title: "ONS: como escrever números e porcentagens",
+        title: "ONS: como escrever números",
         url: "https://service-manual.ons.gov.uk/content/numbers",
         free: true,
         lang: "en",
       },
       {
         kind: "documentacao",
-        title: "Government Analysis Function: escrever sobre estatísticas",
-        url: "https://analysisfunction.civilservice.gov.uk/policy-store/writing-about-statistics-2/",
+        title: "ONS: porcentagens e pontos percentuais",
+        url: "https://service-manual.ons.gov.uk/content/numbers/percentages",
         free: true,
         lang: "en",
       },
@@ -585,7 +592,7 @@ export const AN_FASE_00: Topic[] = [
       },
       {
         id: "an-primeira-resposta-escrita--a-conta-anexada",
-        text: 'A conta vai junto: o arquivo, a aba e a célula, ou as quatro linhas de como se chegou. Melhor ainda, monte a frase por fórmula, juntando texto e célula com `&`: `="Foram "&D2&" recusas em "&C2&" pedidos."`. Para o número não sair com uma fila de casas decimais dentro do texto, arredonde na própria fórmula com `ARRED(…;1)`. Quando o dado mudar, a frase muda junto, e ninguém precisa redigitar',
+        text: 'A conta vai junto: o arquivo, a aba (cada folha do arquivo) e a célula, ou as quatro linhas de como se chegou. Melhor ainda, monte a frase por fórmula, juntando texto e célula com `&`: `="Foram "&D2&" recusas em "&C2&" pedidos."`. Para o número não sair com uma fila de casas decimais dentro do texto, arredonde na própria fórmula com `ARRED(…;1)`. Quando o dado mudar, a frase muda junto, e ninguém precisa redigitar',
       },
       {
         id: "an-primeira-resposta-escrita--redondo-ou-exato",
@@ -600,8 +607,8 @@ export const AN_FASE_00: Topic[] = [
     resources: [
       {
         kind: "documentacao",
-        title: "Government Analysis Function: escrever sobre estatísticas",
-        url: "https://analysisfunction.civilservice.gov.uk/policy-store/writing-about-statistics-2/",
+        title: "Analysis Function: escrever sobre dados",
+        url: "https://analysisfunction.civilservice.gov.uk/policy-store/writing-about-data/",
         free: true,
         lang: "en",
       },
