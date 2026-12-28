@@ -386,7 +386,7 @@ function riverOf(geo: Geometry): { d: string; pts: Pt[]; at: Pt } | null {
   const at = along(bridge, 0.5);
   const far = geo.width + 30;
   const [s, big] = [row.dir, geo.mode === "largo"];
-  const [up, down] = [row.top - (big ? 72 : 26), row.bottom - (big ? 24 : 8)];
+  const [up, down] = [row.top - (big ? 72 : 26), row.bottom - 8];
   let way: Pt[];
   if (geo.mode === "coluna") way = [{ x: -30, y: at.y + 14 }, at, { x: far, y: at.y - 10 }];
   else if (geo.rowOf[BRIDGE] !== geo.rowOf[BRIDGE + 1]) return null;
@@ -422,8 +422,10 @@ function lakeOf(geo: Geometry): { d: string; wet: (p: Pt) => boolean; boats: Pt[
   const p = points.at(-1) ?? { x: 0, y: 0 };
   const flip = rows.at(-1)?.dir === -1;
   const x = (v: number) => (flip ? w - v : v);
-  const u = size / 140;
+  const u = size / (mode === "largo" ? 140 : 180);
   const room = w - x(p.x) - size * 0.74;
+  // A praia passa por fora do nome da última fase.
+  const far = mode === "largo" ? Math.min(1.02, (w - x(p.x) - 118) / room) : 1.02;
   const shore: Pt[] =
     mode === "coluna"
       ? [0, 0.3, 0.6, 0.9, 1.1].map((t, i) => ({
@@ -431,14 +433,14 @@ function lakeOf(geo: Geometry): { d: string; wet: (p: Pt) => boolean; boats: Pt[
           y: p.y + size * (0.84 - (i % 2) * 0.12),
         }))
       : [
-          [-0.1, -186],
-          [0.5, -160],
-          [0.84, -60],
-          [1.02, 30],
-          [1.24, 96],
+          [-0.1, -108],
+          [0.5, -96],
+          [0.84, -46],
+          [far, 30],
+          [far, (h - p.y) * 0.62],
           [2, h - p.y],
-        ].map(([t = 0, dy = 0]) => ({ x: x(w - room * t), y: p.y + dy * (dy > 100 ? 1 : u) }));
-  const corner = mode === "coluna" ? `V${h + 9} H-9` : `V${h + 9} H${x(w + 9)} V${p.y - 186 * u}`;
+        ].map(([t = 0, dy = 0]) => ({ x: x(w - room * t), y: p.y + dy * (dy > 31 ? 1 : u) }));
+  const corner = mode === "coluna" ? `V${h + 9} H-9` : `V${h + 9} H${x(w + 9)} V${p.y - 108 * u}`;
   const near = samplePath(ride(shore), 8);
   return {
     d: `${toD(ride(shore))} ${corner} Z`,
@@ -450,7 +452,7 @@ function lakeOf(geo: Geometry): { d: string; wet: (p: Pt) => boolean; boats: Pt[
       mode === "coluna"
         ? [{ x: w * 0.68, y: p.y + size * 1.1 }]
         : [
-            { x: x(w - room * 0.42), y: p.y - 92 * u },
+            { x: x(w - room * 0.42), y: p.y - 44 * u },
             { x: x(w - room * 0.74), y: p.y + 96 * u },
           ],
   };
@@ -591,26 +593,28 @@ export const scene: Scene = {
     size: SIZE,
     top: { largo: 54, coluna: 44, compacto: 24 },
     bottom: { largo: 20, coluna: 64, compacto: 14 },
-    groupGap: { largo: 34, coluna: 40, compacto: 20 },
+    groupGap: { largo: 46, coluna: 40, compacto: 20 },
     shift: ({ index, mode }) =>
       mode === "coluna"
         ? { x: index % 2 ? 52 : 6, y: 0 }
         : mode === "largo"
-          ? { x: sway(index, 1) * 30, y: 14 + sway(index, 4) * 22 }
+          ? { x: sway(index, 1) * 30, y: 48 + sway(index, 4) * 16 }
           : { x: sway(index, 1) * 3, y: 6 + sway(index, 4) * 6 },
     link,
   },
   Backdrop,
   Station,
+  // Na grama, ao lado da bacia da vez: não cobre o desenho, o nome nem o título da camada.
   companion: ({ geo, current, finished }) => {
-    const p = geo.points[finished ? geo.points.length - 1 : current] ?? { x: 0, y: 0 };
-    const size = geo.mode === "largo" ? 76 : geo.mode === "coluna" ? 44 : 38;
-    // Em pé na beira de cima, do lado esquerdo.
-    return {
-      x: Math.max(size / 2 + 2, p.x - geo.size * 0.5),
-      y: p.y - geo.size * 0.46,
-      size,
-    };
+    const i = finished ? geo.points.length - 1 : current;
+    const p = geo.points[i] ?? { x: 0, y: 0 };
+    const row = geo.rows[geo.rowOf[i] ?? 0];
+    const dir = row?.dir ?? 1;
+    if (geo.mode === "coluna")
+      return i % 2 ? { x: p.x - 70, y: p.y, size: 44 } : { x: p.x - 37, y: p.y - 62, size: 44 };
+    if (geo.mode === "compacto")
+      return { x: p.x + (row?.items[0] === i ? dir : -dir) * 56, y: p.y + 28, size: 38 };
+    return { x: Math.max(38, p.x - dir * 66), y: p.y - 96, size: 70 };
   },
   Runner: () => <span className="dv-barge" />,
   speed: 90,
