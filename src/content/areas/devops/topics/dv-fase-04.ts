@@ -17,7 +17,7 @@ export const DV_FASE_04: Topic[] = [
       },
       {
         id: "dv-um-pacote-para-todos--promover-e-ponteiro",
-        text: "Promover não copia nem reconstrói: é escrever, na lista do ambiente, qual resumo deve estar lá. Um arquivo por ambiente resolve: `ambientes/homologacao/bilhete.txt` com uma linha. Vai de `teste` a `homologacao`, e daí a `producao`, sempre com o mesmo resumo. Voltar é desfazer o commit da última promoção com `git revert`: o resumo anterior volta sem passar de novo pela homologação, porque já esteve no ar. Se o pipeline de produção contém um passo de construção, algo está errado",
+        text: "Promover não copia nem reconstrói: é escrever, na lista do ambiente, qual resumo deve estar lá. Um arquivo por ambiente resolve: `ambientes/homologacao/bilhete.txt` com uma linha. Vai de `teste` a `homologacao`, e daí a `producao`. Voltar é desfazer o commit da última promoção com `git revert`, sem nova homologação: aquele resumo já esteve no ar. Aceite a proposta com squash, que a transforma num commit só: num commit de junção, o `git revert` para com erro",
       },
       {
         id: "dv-um-pacote-para-todos--do-pacote-ou-do-ambiente",

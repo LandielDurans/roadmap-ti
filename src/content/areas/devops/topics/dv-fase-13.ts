@@ -33,7 +33,7 @@ export const DV_FASE_13: Topic[] = [
       },
       {
         id: "dv-plataforma-como-produto--uso-e-satisfacao",
-        text: "Olhe quatro coisas por trimestre: quantas equipes usam por vontade própria, quantas começaram e largaram, quanto a espera caiu e a resposta a “o que mais te atrasou este mês?”. Some as medidas de entrega das equipes, com cuidado: a pesquisa do DORA aponta que plataforma pode, no começo, piorar a vazão e a estabilidade. Uso alto do que é obrigatório não mede nada",
+        text: "Olhe quatro coisas por trimestre: quantas equipes usam por vontade própria, quantas começaram e largaram, quanto a espera caiu e a resposta a “o que mais te atrasou este mês?”. Some as medidas de entrega das equipes, com cuidado: segundo o DORA, plataforma mal cuidada pode baixar a vazão e a estabilidade, e é comum um ganho no começo, uma queda depois e só então a melhora. Uso alto do que é obrigatório não mede nada",
       },
       {
         id: "dv-plataforma-como-produto--dizer-nao",
@@ -230,7 +230,7 @@ export const DV_FASE_13: Topic[] = [
       },
       {
         id: "dv-conta-com-dono--exemplo-em-numeros",
-        text: "Com números inventados, em unidades: as máquinas custam 720 por mês e somam 12 núcleos, ou 60 por núcleo. O `bilhete` reservou 4 e usou 2,5: paga 240. A `fila` reservou 2 e usou 3: paga 180. `embarque` e `aviso` reservaram 1 cada: 60 e 60. As peças comuns do cluster levam 60. A soma dá 600, e os 120 que faltam são núcleos que ninguém pediu. A conta precisa fechar em 720; se não fecha, falta uma linha",
+        text: "Com números inventados, em unidades: as máquinas custam 720 por mês e somam 12 núcleos, ou 60 por núcleo. O `bilhete` reservou 4 e usou 2,5: paga 240. A `fila` reservou 2 e usou 3: paga 180. `embarque` e `aviso` reservaram 1 cada: 60 e 60. As peças comuns do cluster levam 60. A soma dá 600, e os 120 que faltam são os 2 núcleos que ninguém pediu nem usou. A conta precisa fechar em 720; se não fecha, falta uma linha",
       },
       {
         id: "dv-conta-com-dono--o-que-e-de-todos",
@@ -304,7 +304,7 @@ export const DV_FASE_13: Topic[] = [
       "Reparte uma máquina dividida pelo maior entre reserva e uso, com a soma fechando.",
       "Mostra o ocioso separado e diz quem pode reduzi-lo.",
       "Calcula o custo por passagem e explica por que ele sobe em mês fraco.",
-      "Acha uma despesa fora do comum no mesmo dia e a entrega à equipe certa.",
+      "Acha uma despesa fora do comum em até um dia e a entrega à equipe certa.",
     ],
     selfCheck: [
       {
@@ -411,7 +411,7 @@ export const DV_FASE_13: Topic[] = [
         "Tenho uma lista de cortes e quero que você seja a pessoa que vai atender o plantão depois deles.\n\nCortes propostos: [o quê | gasto atual em unidades inventadas | queda prevista]\nUso no dia mais cheio dos últimos doze meses: [serviço | CPU | memória | cópias]\nMeta de cada serviço: [ex.: bilhete 99,9%; aviso 99%]\nFolgas que sei que são de propósito: [liste, com o motivo]\n\nPara cada corte, preencha: quem sente se der errado | em que dia do ano o erro aparece | como eu perceberia antes do cliente | como desfaço e em quantos minutos.\nReordene a lista do menor para o maior arrependimento, e não pelo tamanho da economia.\nMarque os que só arrumam a casa sem mexer na fatura, porque a máquina continua ligada.\nPara os dois mais arriscados, escreva a versão menor que testa a ideia numa semana calma.\n\nSe faltar o dado do pico em alguma linha, não avalie essa linha: escreva “sem pico, sem corte” e diga onde eu busco.\nNão cite preço de fornecedor nem porcentagem típica de economia.",
     },
     challenge:
-      "Use a conta do tópico anterior (1.000 unidades) e chegue perto de 820 sem mexer na proteção do `bilhete` na véspera. Dados inventados: 150 das 720 de máquinas são de ambientes de teste ligados o tempo todo; os registros são 90 das 120 de observabilidade, com prazo de 90 dias e buscas que olham sete; há 25 de discos soltos nos 110 de banco e disco. Entregue a lista de cortes em ordem de risco, a previsão de cada um com a conta, como desfazer, a folga que você decidiu manter e por quê, e a tabela dos três níveis de meta para o `aviso`. No seu cluster de estudo, leve um ambiente a zero cópias e traga de volta, com os dois tempos medidos.",
+      "Use a conta do tópico anterior (1.000 unidades) e chegue perto de 820 sem mexer na proteção do `bilhete` na véspera. Dados inventados: 150 das 720 de máquinas, já dentro das linhas dos serviços, são de ambientes de teste ligados o tempo todo; os registros são 90 das 120 de observabilidade, com prazo de 90 dias e buscas que olham sete; há 25 de discos soltos nos 110 de banco e disco. Entregue a lista de cortes em ordem de risco, a previsão de cada um com a conta, como desfazer, a folga que você decidiu manter e por quê, e a tabela dos três níveis de meta para o `aviso`. No seu cluster de estudo, leve um ambiente a zero cópias e traga de volta, com os dois tempos medidos.",
     mastery: [
       "Ordena cortes pelo risco e diz em que dia do ano cada erro apareceria.",
       "Separa arrumação de economia que chega à fatura.",

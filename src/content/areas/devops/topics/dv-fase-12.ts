@@ -21,7 +21,7 @@ export const DV_FASE_12: Topic[] = [
       },
       {
         id: "dv-plantao-que-se-sustenta--tempo-de-resposta",
-        text: "“Responder em cinco minutos” custa vida: computador na mochila, sinal de celular, nada de cinema nem estrada longa. “Em trinta” já deixa jantar fora. Escolha pelo que a meta do serviço permite: com 99,9% em 30 dias cabem cerca de 43 minutos de falha total, e quem leva 30 só para abrir o computador gasta quase tudo antes de começar. `aviso` e o relatório da noite podem ter prazo bem maior que `bilhete`",
+        text: "“Responder em cinco minutos” custa vida: computador na mochila, sinal de celular, nada de cinema nem estrada longa. “Em trinta” já deixa jantar fora. Escolha pelo que a meta do serviço permite: com 99,9% em 30 dias cabem cerca de 43 minutos de falha total, e quem leva 30 só para abrir o computador gasta mais de dois terços antes de começar. `aviso` e o relatório da noite podem ter prazo bem maior que `bilhete`",
       },
       {
         id: "dv-plantao-que-se-sustenta--passagem",
@@ -41,7 +41,7 @@ export const DV_FASE_12: Topic[] = [
       },
       {
         id: "dv-plantao-que-se-sustenta--quando-nao-fecha",
-        text: "A escala não fecha quando alguém fica mais de um terço do tempo, quando férias dependem de favor ou quando só uma pessoa sabe mexer num serviço. Leve isso a quem decide como escolha, com a conta: menos horas cobertas, meta mais frouxa, mais gente treinada ou menos serviços sob a mesma equipe. “Vamos nos esforçar” é escolher a quarta pessoa a sair",
+        text: "A escala não fecha quando alguém fica mais de 4 semanas em cada 10, quando férias dependem de favor ou quando só uma pessoa sabe mexer num serviço. Leve isso a quem decide como escolha, com a conta: menos horas cobertas, meta mais frouxa, mais gente treinada ou menos serviços sob a mesma equipe. “Vamos nos esforçar” é escolher a quarta pessoa a sair",
       },
     ],
     tools: [
@@ -114,7 +114,7 @@ export const DV_FASE_12: Topic[] = [
   defineTopic("dv-conduzir-o-incidente", {
     summary:
       "O que fazer entre o alarme e o “voltou ao normal” quando há quatro equipes na conversa: declarar cedo, dar gravidade, separar papéis, tentar uma coisa por vez, avisar com hora marcada e encerrar com critério.",
-    why: "Véspera de feriado, 18h12, a compra começa a falhar. Em dez minutos há onze pessoas no grupo: uma volta a versão do `bilhete`, outra reinicia a `fila`, uma terceira aumenta as cópias, e ninguém sabe o que cada mudança causou. Quando melhora, não dá para dizer por quê, e às 19h piora de novo. O conhecimento estava todo ali. Faltou alguém com a única tarefa de manter a ordem: quem faz o quê, o que já foi tentado e quando se olha de novo.",
+    why: "Véspera de feriado, 18h12, o alarme toca: a compra está falhando. Em dez minutos há onze pessoas no grupo: uma volta a versão do `bilhete`, outra reinicia a `fila`, uma terceira aumenta as cópias, e ninguém sabe o que cada mudança causou. Quando melhora, não dá para dizer por quê, e ninguém sabe se vai voltar. O conhecimento estava todo ali. Faltou alguém com a única tarefa de manter a ordem: quem faz o quê, o que já foi tentado e quando se olha de novo.",
     subtopics: [
       {
         id: "dv-conduzir-o-incidente--declarar-cedo",
@@ -245,7 +245,7 @@ export const DV_FASE_12: Topic[] = [
       },
       {
         id: "dv-achar-o-que-mudou--corte-no-historico",
-        text: "Corte o histórico ao meio com o Git quando o defeito se repete sob comando. `git bisect start HEAD v1.4.0` marca o ruim e o bom, e `git bisect run ./prova.sh` testa sozinho a versão do meio, de novo e de novo. A prova sai com 0 se está bom, com 1 se está ruim e com 125 se aquela versão nem dá para testar. Num ensaio com 60 mudanças e uma que não montava, sete provas acharam a culpada. `git bisect reset` devolve você ao ramo",
+        text: "Corte o histórico ao meio com o Git quando o defeito se repete sob comando. `git bisect start HEAD v1.4.0` marca o ruim e o bom, e `git bisect run ~/prova.sh` testa sozinho a versão do meio, várias vezes. Guarde a prova fora do repositório: num commit, ela some nas versões antigas. Ela sai com 0 se está bom, 1 se está ruim e 125 se não dá para testar. Com 60 mudanças e uma que não montava, sete provas acharam a culpada. `git bisect reset` devolve você ao ramo",
       },
       {
         id: "dv-achar-o-que-mudou--comparar-pares",
@@ -306,7 +306,7 @@ export const DV_FASE_12: Topic[] = [
         "Faça o papel de quem tenta derrubar as minhas hipóteses.\n\nSintoma, como a pessoa sente: [descreva]\nPrimeira ocorrência no registro: [hora]. Hora do alarme: [hora].\nO que mudou nos últimos sete dias, com hora: [código, configuração, chave, dado, tarefa, fornecedor]\nO que funciona: [quem, onde, qual caminho]\nO que falha: [quem, onde, qual caminho]\nMinhas hipóteses: [liste]\nJá descartado, e com que prova: [liste]\n\n1. Risque da lista de mudanças tudo o que veio depois da primeira ocorrência e diga o que sobrou.\n2. Para cada hipótese minha, escreva o que eu veria se ela fosse falsa e a consulta ou o comando que só lê, sem alterar nada, para conferir.\n3. Acrescente no máximo três hipóteses novas. Pelo menos uma precisa ser de efeito atrasado, algo que mudou dias antes.\n4. Ordene pelo custo de derrubar, e não pela sua confiança.\n5. Aponte se os exemplos de falha parecem um grupo ou dois.\n\nVocê não viu o sistema: não escreva “a causa é”. Se faltar o grupo que funciona, peça isso antes de tudo.",
     },
     challenge:
-      "Crie um repositório de treino com 60 mudanças pequenas num roteiro que calcula o preço com desconto, uma delas errada em um centavo e outra que nem executa. Peça a alguém para escolher as posições, ou sorteie. Escreva `prova.sh`, use `git bisect run` e confira com o autor. Depois resolva no papel o caso da véspera: a configuração da `fila` passou de 60 para 120 às 17h50, a primeira falha foi às 17h52, o `bilhete` foi publicado às 18h05, o alarme tocou às 18h12 e a volta da versão, às 18h27, não mudou a falha de 30%. Entregue a saída do `bisect` com a quantidade de provas, a linha do tempo, três hipóteses com a prova que derrubaria cada uma e a frase final dizendo o que é causa provável e o que ainda falta provar.",
+      "Crie um repositório de treino com 60 mudanças pequenas num roteiro que calcula o preço com desconto, uma delas errada em um centavo e outra que nem executa, consertada na mudança seguinte e longe da errada. Peça a alguém para escolher as posições, ou sorteie. Escreva `prova.sh`, use `git bisect run` e confira com o autor. Depois resolva no papel o caso da véspera: a configuração da `fila` passou de 60 para 120 às 17h50, a primeira falha foi às 17h52, o `bilhete` foi publicado às 18h05, o alarme tocou às 18h12 e a volta da versão, às 18h27, não mudou a falha de 30%. Entregue a saída do `bisect` com a quantidade de provas, a linha do tempo, três hipóteses com a prova que derrubaria cada uma e a frase final dizendo o que é causa provável e o que ainda falta provar.",
     mastery: [
       "Parte do primeiro sintoma, e não do alarme, e elimina o que veio depois dele.",
       "Escreve hipóteses que dizem o que se veria se fossem falsas.",
@@ -430,7 +430,7 @@ export const DV_FASE_12: Topic[] = [
       {
         question: "No caso do desafio, quanto durou a pane: 38 minutos ou 46?",
         answer:
-          "Quarenta e seis: da primeira falha, às 17h52, até normalizar, às 18h38. O “18h” do rascunho é a hora em que alguém percebeu que era sério, e não o começo. A diferença importa, porque os vinte minutos entre 17h52 e o alarme das 18h12 são tempo em que gente falhava e ninguém sabia. É quase metade da duração, e aponta para uma ação sobre o alarme.",
+          "Quarenta e seis: da primeira falha, às 17h52, até normalizar, às 18h38. O “18h” do rascunho é a hora em que alguém percebeu que era sério, e não o começo. A diferença importa, porque os vinte minutos entre 17h52 e o alarme das 18h12 são tempo em que gente falhava e a equipe ainda não agia. É quase metade da duração, e aponta para uma ação sobre o alarme.",
       },
       {
         question: "Sem culpa quer dizer que ninguém responde por nada?",

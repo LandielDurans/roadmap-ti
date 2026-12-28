@@ -147,7 +147,11 @@ export const DV_FASE_08: Topic[] = [
       },
       {
         id: "dv-cluster-cercado--aviso-antes-e-a-porta-esquecida",
-        text: "Ligue em `Warn` e `Audit`, conserte, depois `Deny`, e tente furar. Regra só para Deployments deixa entrar cópia solta, Job e `initContainers`. Olhando `pods` só na criação, `kubectl debug` e `kubectl set image` puseram um programa de fora dentro do `bilhete`. Cubra `pods` e `pods/ephemeralcontainers`, na criação e na troca de imagem (vigiar toda alteração prende Job antigo), e o volume do tipo `image`. Ainda passam: o que já existia, versão antiga da casa, comando trocado e memória aumentada depois, que a cota segura",
+        text: "Ligue em `Warn` e `Audit`, conserte, depois `Deny`, e tente furar. Regra só para Deployments deixa entrar cópia solta, Job e `initContainers`. Olhando `pods` só na criação, `kubectl debug` e `kubectl set image` puseram um programa de fora dentro do `bilhete`. Cubra `pods` e `pods/ephemeralcontainers`, na criação e na troca de imagem (vigiar toda alteração prende Job antigo), e o volume do tipo `image`",
+      },
+      {
+        id: "dv-cluster-cercado--o-que-ainda-passa",
+        text: "Escreva junto da política o que ela ainda deixa passar: o que já existia, versão antiga da casa, comando trocado, rótulo `dono` tirado de uma cópia já criada e memória aumentada depois, que a cota segura",
       },
       {
         id: "dv-cluster-cercado--excecao-e-quem-mudou",
