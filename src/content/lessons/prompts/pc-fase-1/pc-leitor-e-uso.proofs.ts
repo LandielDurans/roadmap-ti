@@ -56,8 +56,35 @@ ${DATA}${LATERAL}</material>
 lado_a_lado(PORTA, GRUPO, EQUIPE)
 `,
       },
+      // A data por extenso e a hora com dois-pontos.
+      {
+        swap: [
+          [`${DATA}${PORTA}`, `${DATA.replace("de 6/4 a 11/4", "de 6 a 11 de abril")}${PORTA}`],
+          [
+            `${DATA}${OFICINA}`,
+            `${DATA.replace("de 6/4 a 11/4", "de 06/04 até 11/04")}${OFICINA.replace("10h", "10:00")}`,
+          ],
+        ],
+      },
+      // Com a data mais comprida, a abertura do cartaz cai, e os dois recados ficam.
+      {
+        swap: [
+          [
+            `${DATA}${PORTA}`,
+            `${DATA.replace("de 6/4 a 11/4", "do dia 6 ao dia 11 de abril")}${PORTA}`,
+          ],
+          [
+            `${DATA}${OFICINA}`,
+            `${DATA.replace("de 6/4 a 11/4", "de seis a onze de abril")}${OFICINA.replace("10h", "dez da manhã")}`,
+          ],
+        ],
+      },
     ],
     reject: [
+      {
+        why: "o recado ficou fora do material",
+        swap: [[`${DATA}${PORTA}</material>\n`, `${DATA}</material>\n${PORTA}`]],
+      },
       { why: "não diz quem lê o cartaz", swap: [["Leitor: público", "Leitor: ?"]] },
       {
         why: "o do grupo ficou para o público",
@@ -94,6 +121,10 @@ lado_a_lado(PORTA, GRUPO, EQUIPE)
         answer:
           'FALA = """Vamos trocar o telhado, e a biblioteca fecha entre 6 e 11 de abril.\n\nEntregue o seu livro na caixa que fica na entrada.\n\nRepetindo: fechada entre 6 e 11 de abril"""\n\nouvir(FALA)\n',
       },
+      {
+        answer:
+          'FALA = """\nA biblioteca não vai abrir de 6 a 11 de abril.\nO telhado vai ser trocado.\nPode deixar o seu livro na caixa da entrada.\nLembre: ela não abre de 6 a 11 de abril.\n"""\n\nouvir(FALA)\n',
+      },
     ],
     reject: [
       {
@@ -113,6 +144,10 @@ lado_a_lado(PORTA, GRUPO, EQUIPE)
       {
         why: "número exato no ouvido",
         swap: [["Seu livro vence", "São 1.987 livros. O seu vence"]],
+      },
+      {
+        why: "número exato por extenso, que o ouvido também não guarda",
+        swap: [["Seu livro vence", "São mil novecentos e oitenta e sete livros. O seu vence"]],
       },
       {
         why: "data com barra",
@@ -160,6 +195,10 @@ lado_a_lado(PORTA, GRUPO, EQUIPE)
       {
         answer:
           "O aviso é para quem frequenta a sala de estudo toda tarde.\nEle vai ler no celular e já chega bravo, dizendo que agora precisa de internet.\nLogo na primeira linha, diga que o balcão também marca, sem computador.\nTermine com o que ele deve fazer: marcar até as 18h de um dia antes.",
+      },
+      {
+        answer:
+          "Leitor: aluno que está na sala de estudo diariamente e já sabe as regras.\nTeme ficar de fora por não ter internet boa em casa. Na abertura do aviso, responda a esse medo e diga que o balcão aceita reservas.\nLê no celular, no ônibus.\nFaz depois: reserva até 18h da véspera.",
       },
     ],
     reject: [
