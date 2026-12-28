@@ -118,6 +118,8 @@ export class Pipe {
 }
 const PIPE_CAP = 65536;
 const FILE_CAP = 48 << 20;
+/** Quanto de `/dev/urandom` pode passar enquanto alguém espera o fim da entrada: esse fim não vem. */
+const NOISE_CAP = 16 << 20;
 
 export interface OpenFile {
   refs: number;
@@ -172,6 +174,7 @@ export class Proc implements Who {
   /** Passos que ainda pode dar em segundo plano nesta rodada. Quem nasce no meio dela também tem. */
   quota = QUOTA;
   running = false;
+  noise = 0;
   files: Files;
 
   constructor(
@@ -268,7 +271,9 @@ export class Kernel {
   loader!: (p: Proc, path: string, argv: string[]) => Co;
   /** Avisos a cada avanço do relógio (cron, timers, reinício de serviço). */
   onTime: (from: number, to: number) => void = () => {};
-  private depth = 0;
+  /** Próximo instante em que o relógio precisa parar, mesmo que nenhum processo acorde nele. */
+  nextStop: () => number = () => Number.POSITIVE_INFINITY;
+  depth = 0;
   /** Escreveu demais na tela: `run` interrompe. */
   private flood = false;
   /** Um processo foi interrompido por não terminar sozinho. */
@@ -279,12 +284,21 @@ export class Kernel {
    */
   whole = false;
 
-  constructor(readonly fs: Fs) {}
+  constructor(readonly fs: Fs) {
+    fs.random = (n) => this.random(n);
+  }
 
   get now(): number {
     return this.fs.now;
   }
 
+  /** Bytes que já saíram de `/dev/urandom` aos poucos, para quem lê sem dizer quanto quer. */
+  noise = 0;
+  /** Conta por processo: o que ele gerou deixa de contar quando ele acaba. */
+  hiss(p: Proc, n: number) {
+    p.noise += n;
+    this.noise += n;
+  }
   /** Trabalho feito além dos passos: abrir um processo custa muito mais que um comando interno. */
   work = 0;
   spawn(parent: Proc | undefined, o: SpawnOptions): Proc {
@@ -397,7 +411,10 @@ export class Kernel {
     if (!f?.r) throw new BadFd(fd);
     if (f.dev === "null" || f.dev === "full") return f.dev === "full" ? "\0".repeat(4096) : null;
     if (f.dev === "zero") return "\0".repeat(32768);
-    if (f.dev === "random") return this.random(4096);
+    if (f.dev === "random") {
+      this.hiss(p, 4096);
+      return this.random(4096);
+    }
     if (f.dev === "tty") return yield* this.readTty(p);
     if (f.pipe) {
       const pipe = f.pipe;
@@ -417,11 +434,12 @@ export class Kernel {
   }
   *readAll(p: Proc, fd: number): Co<string> {
     let out = "";
+    const { noise } = this;
     for (;;) {
       const s = yield* this.read(p, fd);
       if (s === null) return out;
       out += s;
-      if (out.length > FILE_CAP) throw new Runaway();
+      if (out.length > FILE_CAP || this.noise - noise > NOISE_CAP) throw new Runaway();
     }
   }
   /** Devolve ao descritor o que foi lido a mais. */
@@ -443,12 +461,14 @@ export class Kernel {
   /** Uma linha, com o separador; o que sobra fica para o próximo leitor. */
   *readLine(p: Proc, fd: number, delim = "\n"): Co<string | null> {
     let out = "";
+    const { noise } = this;
     for (;;) {
       const s = yield* this.read(p, fd);
       if (s === null) return out === "" ? null : out;
       const i = s.indexOf(delim);
       if (i < 0) {
         out += s;
+        if (this.noise - noise > NOISE_CAP) throw new Runaway();
         continue;
       }
       this.unread(p, fd, s.slice(i + 1));
@@ -493,6 +513,7 @@ export class Kernel {
     p.code = sig ? 128 + sig : code & 255;
     p.sig = sig;
     p.state = "Z";
+    this.noise -= p.noise;
     this.shells.delete(p.pid);
     if (!p.service && this.sys.ports.some((x) => x.pid === p.pid))
       this.sys.ports = this.sys.ports.filter((x) => x.pid !== p.pid);
@@ -638,7 +659,8 @@ export class Kernel {
     }
   }
 
-  private under(p: Proc, root: number): boolean {
+  /** `p` é este processo ou descende dele? */
+  under(p: Proc, root: number): boolean {
     for (let q: Proc | undefined = p; q; q = this.procs.get(q.ppid)) {
       if (q.pid === root) return true;
       if (q.ppid === q.pid) return false;
@@ -653,7 +675,8 @@ export class Kernel {
   run(o: {
     patience: number;
     steps: number;
-    root?: number;
+    /** Quem está na frente. Sem isto, é o grupo que segura o terminal. */
+    front?: (p: Proc) => boolean;
     done?: () => boolean;
   }): "input" | "time" | "screen" | "idle" | "done" {
     const start = this.now;
@@ -661,10 +684,9 @@ export class Kernel {
     // O que roda em segundo plano divide uma cota: não pode deixar o terminal lento.
     let spare = 12_000;
     for (const p of this.procs.values()) p.quota = QUOTA;
-    const { root } = o;
-    const front = (p: Proc) => (root === undefined ? p.pgid === this.tty.fg : this.under(p, root));
+    const front = o.front ?? ((p: Proc) => p.pgid === this.tty.fg);
     // Numa espera dentro de outra (a tarefa do cron, um `$(...)`), quem está por fora fica parado.
-    const waits = root !== undefined && !(this.whole && this.depth === 1);
+    const waits = o.front !== undefined && !(this.whole && this.depth === 1);
     for (;;) {
       if (o.done?.()) return "done";
       let ran = false;
@@ -698,6 +720,9 @@ export class Kernel {
           next = Math.min(next, p.wait.until);
       }
       if (next === Number.POSITIVE_INFINITY) return "idle";
+      // O serviço que reinicia no meio da espera precisa andar a partir da hora dele.
+      const stop = this.nextStop();
+      if (stop > this.now) next = Math.min(next, stop);
       if (next - start > o.patience) {
         this.advance(start + o.patience);
         return "time";
@@ -712,28 +737,39 @@ export class Kernel {
     this.onTime(from, to);
   }
 
-  /** Roda um filho até o fim, de dentro de um comando comum. */
-  finish(p: Proc): number {
-    this.depth++;
-    try {
-      this.run({
-        patience: 7 * 86400_000,
-        steps: 120_000,
-        root: p.pid,
-        done: () => p.state === "Z" || !this.procs.has(p.pid),
-      });
-    } catch (e) {
-      if (!(e instanceof Runaway)) throw e;
-      this.runaway = true;
-      for (const c of [...this.procs.values()])
-        if (c !== p && this.under(c, p.pid)) this.exit(c, 0, SIG.KILL);
-      this.exit(p, 0, SIG.KILL);
-    } finally {
-      this.depth--;
-    }
+  /** Roda um filho até o fim, de dentro de um comando comum. `also`: quem mais anda enquanto isso. */
+  finish(p: Proc, also?: (q: Proc) => boolean): number {
+    this.hold([p], 7 * 86400_000, also);
     if (p.state !== "Z") this.exit(p, 1);
     this.reap(p.pid);
     return p.code;
+  }
+  /** Espera estes processos por até `patience` ms do relógio. Devolve se todos terminaram. */
+  hold(list: Proc[], patience: number, also?: (q: Proc) => boolean): boolean {
+    const over = () => list.every((p) => p.state === "Z" || !this.procs.has(p.pid));
+    const until = this.now + patience;
+    this.depth++;
+    try {
+      const end = this.run({
+        patience,
+        steps: 120_000,
+        front: (q) => list.some((p) => this.under(q, p.pid)) || (also?.(q) ?? false),
+        done: over,
+      });
+      // Todos parados à espera de quem não vem: o prazo passa do mesmo jeito.
+      if (end !== "done" && patience < 86400_000) this.advance(until);
+    } catch (e) {
+      if (!(e instanceof Runaway)) throw e;
+      this.runaway = true;
+      for (const p of list) {
+        for (const c of [...this.procs.values()])
+          if (c !== p && this.under(c, p.pid)) this.exit(c, 0, SIG.KILL);
+        this.exit(p, 0, SIG.KILL);
+      }
+    } finally {
+      this.depth--;
+    }
+    return over();
   }
 }
 

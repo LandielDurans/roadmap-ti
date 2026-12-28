@@ -101,6 +101,7 @@ const cat: CommandFn = function* (c: Cmd): Co {
       }
       if (n.kind === "c" && n.data !== "null") {
         for (;;) {
+          if (n.data === "random") c.k.hiss(c.p, 2048);
           c.out(n.data === "zero" || n.data === "full" ? "\0".repeat(4096) : c.k.random(2048));
           yield* c.k.drain(c.p);
           yield { t: "run" };
@@ -826,24 +827,28 @@ const tr: CommandFn = function* (c: Cmd): Co {
   if (o.has("t")) a = a.slice(0, b.length);
   else if (b.length > 0 && b.length < a.length && !del)
     b = [...b, ...Array<string>(a.length - b.length).fill(b[b.length - 1] as string)];
-  const text = yield* c.stdin();
-  // O `tr` trabalha com bytes: letra acentuada são dois.
-  const ascii = isAscii(text) && [...a, ...b].every((x) => x < "\x80");
-  const src = ascii ? text : Array.from(toBytes(text), (x) => String.fromCharCode(x)).join("");
+  const plain = [...a, ...b].every((x) => x < "\x80");
   const map = new Map<string, string>();
   if (!del && s2 !== undefined) for (const [i, x] of a.entries()) map.set(x, b[i] ?? x);
   const setA = new Set(a);
   const sq = squeeze ? new Set(s2 === undefined ? a : b) : undefined;
-  let out = "";
   let last = "";
-  for (const ch of src) {
-    if (del && setA.has(ch)) continue;
-    const x = map.get(ch) ?? ch;
-    if (sq?.has(x) && x === last) continue;
-    out += x;
-    last = x;
+  // Escreve à medida que lê: a entrada pode não ter fim, como `/dev/urandom`.
+  for (let text = yield* c.k.read(c.p, 0); text !== null; text = yield* c.k.read(c.p, 0)) {
+    // O `tr` trabalha com bytes: letra acentuada são dois.
+    const ascii = plain && isAscii(text);
+    const src = ascii ? text : Array.from(toBytes(text), (x) => String.fromCharCode(x)).join("");
+    let out = "";
+    for (const ch of src) {
+      if (del && setA.has(ch)) continue;
+      const x = map.get(ch) ?? ch;
+      if (sq?.has(x) && x === last) continue;
+      out += x;
+      last = x;
+    }
+    c.out(ascii ? out : fromBytes(Array.from(out, (x) => x.charCodeAt(0))));
+    yield* c.k.drain(c.p);
   }
-  c.out(ascii ? out : fromBytes(Array.from(out, (x) => x.charCodeAt(0))));
   return 0;
 };
 
@@ -1038,23 +1043,42 @@ const fold: CommandFn = function* (c: Cmd): Co {
   const o = c.opts("w:sbc", { "width:": "w", spaces: "s", bytes: "b" });
   const w = Number(o.get("w") ?? 80);
   if (!(w > 0)) c.fail(`invalid number of columns: ${cq(o.get("w") ?? "")}`);
-  for (const f of yield* c.inputs(o.rest)) {
+  /** Corta o que passa da largura. Devolve o que já saiu e o pedaço de linha que sobrou. */
+  const cut = (text: string): [string, string] => {
     let out = "";
-    for (const part of f.text.match(/[^\n]*\n|[^\n]+$/g) ?? []) {
-      let l = part.replace(/\n$/, "");
-      while ([...l].length > w) {
-        let at = w;
-        if (o.has("s")) {
-          const sp = [...l].slice(0, w).lastIndexOf(" ");
-          if (sp >= 0) at = sp + 1;
-        }
-        out += `${[...l].slice(0, at).join("")}\n`;
-        l = [...l].slice(at).join("");
+    const lines = text.split("\n");
+    for (const [i, line] of lines.entries()) {
+      const l = isAscii(line) ? line : [...line];
+      let from = 0;
+      while (l.length - from > w) {
+        const part = l.slice(from, from + w);
+        const sp = o.has("s") ? part.lastIndexOf(" ") : -1;
+        const at = sp >= 0 ? sp + 1 : w;
+        out += `${typeof part === "string" ? part.slice(0, at) : part.slice(0, at).join("")}\n`;
+        from += at;
       }
-      out += l + (part.endsWith("\n") ? "\n" : "");
+      const rest = l.slice(from);
+      const tail = typeof rest === "string" ? rest : rest.join("");
+      if (i === lines.length - 1) return [out, tail];
+      out += `${tail}\n`;
     }
-    c.out(out);
+    return [out, ""];
+  };
+  if (o.rest.length === 0) {
+    // Escreve à medida que lê: a entrada pode não ter fim, como `/dev/urandom`.
+    let half = "";
+    for (let s = yield* c.k.read(c.p, 0); s !== null; s = yield* c.k.read(c.p, 0)) {
+      // Um caractere de vários bytes pode vir partido: com acento, espera o resto.
+      if (!isAscii(s)) s += yield* c.k.readAll(c.p, 0);
+      const [out, rest] = cut(half + s);
+      half = rest;
+      c.out(out);
+      yield* c.k.drain(c.p);
+    }
+    c.out(half);
+    return c.failed ? 1 : 0;
   }
+  for (const f of yield* c.inputs(o.rest)) c.out(cut(f.text).join(""));
   return c.failed ? 1 : 0;
 };
 const fmt: CommandFn = function* (c: Cmd): Co {
@@ -1579,7 +1603,9 @@ const sums: CommandFn = function* (c: Cmd): Co {
       c.fail(`${path}: ${c.why(e)}`);
     }
     for (const l of linesOf(text)) {
-      const m = /^([0-9a-fA-F]+) [ *](.+)$/.exec(l);
+      const bsd = /^(\w+) \((.+)\) = ([0-9a-fA-F]+)$/.exec(l);
+      const m =
+        bsd?.[1] === algo.toUpperCase() ? [l, bsd[3], bsd[2]] : /^([0-9a-fA-F]+) [ *](.+)$/.exec(l);
       if (!m || (m[1] as string).length !== { md5: 32, sha1: 40, sha256: 64, sha512: 128 }[algo]) {
         malformed++;
         continue;
