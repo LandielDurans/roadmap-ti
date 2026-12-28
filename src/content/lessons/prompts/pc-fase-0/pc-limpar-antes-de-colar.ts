@@ -214,7 +214,7 @@ export const lesson: Lesson = {
         },
         {
           k: "texto",
-          text: "À esquerda, ninguém sabe quem prometeu nem quem desmentiu. O modelo não para por causa disso: distribui os papéis como achar provável, e a resposta pede desculpas pela pessoa errada. À direita, cada pessoa tem um código que conta a função dela na história. A mesma pessoa leva sempre o mesmo código, e duas pessoas nunca dividem um. Vale para coisas também: `CONTRATO_1`, `ENDEREÇO_1`.",
+          text: "Com asteriscos, ninguém sabe quem prometeu nem quem desmentiu. O modelo não para por causa disso: distribui os papéis como achar provável, e a resposta pede desculpas pela pessoa errada. Com códigos, cada pessoa tem uma etiqueta que conta a função dela na história. A mesma pessoa leva sempre o mesmo código, e duas pessoas nunca dividem um. Vale para coisas também: `CONTRATO_1`, `ENDEREÇO_1`.",
         },
         {
           k: "texto",
@@ -673,7 +673,7 @@ export const lesson: Lesson = {
       {
         name: "a senha foi apagada, sem código no lugar",
         hint: "Nenhuma resposta precisa dela. Apague a linha inteira.",
-        expr: '_ainda_tem(LIMPO, a_senha=r"senha|girassol")',
+        expr: '_ainda_tem(LIMPO, o_acesso_ao_cadastro=r"senha|girassol")',
         expect: "certo",
       },
       {
