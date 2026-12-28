@@ -189,7 +189,7 @@ export const BD_FASE_00: Topic[] = [
         "Desenhei uma tabela a partir de um caderno de papel. Cada linha é: [frase]. Comando:\n[cole o CREATE TABLE]\n\nEscreva oito comandos INSERT com dados inventados que um digitador distraído poderia fazer e que deveriam ser recusados ou causar dúvida. Para cada um, diga o que você espera que aconteça no PostgreSQL e no SQLite, e não corrija a minha tabela: eu vou rodar e te contar o que passou. Se faltar informação sobre o caderno, pergunte antes de supor. Os dados são todos inventados.",
     },
     challenge:
-      "Escolha um caderno ou lista com pelo menos cinco informações por linha e passe a limpo no SQLite Fiddle, com dados inventados. Crie a tabela terminando o comando com `) STRICT;` e usando `int`, `real` e `text`, que são os tipos que esse modo aceita (dia vai como texto no formato ano-mês-dia). Grave dez linhas, uma delas com um campo vazio de propósito. Entregue o arquivo com os comandos e três tentativas recusadas, cada uma com a mensagem recebida e a regra que ela protegeu.",
+      "Escolha um caderno ou lista com pelo menos cinco informações por linha e passe a limpo no SQLite Fiddle, com dados inventados. Crie a tabela terminando o comando com `) STRICT;` e usando `int`, `real` e `text`: esse modo não conhece `date`, `boolean` nem `numeric` (dia vai como texto no formato ano-mês-dia, e sim ou não, como 1 ou 0). Grave dez linhas, uma delas com um campo vazio de propósito. Entregue o arquivo com os comandos e três tentativas recusadas, cada uma com a mensagem recebida e a regra que ela protegeu.",
     mastery: [
       "Declara em uma frase o que é cada linha antes de escrever o comando.",
       "Escolhe o tipo de cada coluna e justifica quais ficam obrigatórias.",
@@ -319,7 +319,7 @@ export const BD_FASE_00: Topic[] = [
         question:
           "A consulta `SELECT apicultor FROM recebimento LIMIT 1;` devolveu Zefa dez vezes seguidas. Pode confiar que é o primeiro recebimento?",
         answer:
-          "Não. Sem `ORDER BY`, o banco devolve a linha que for mais fácil. Ela pode mudar depois de alterações na tabela ou de outro plano de execução. Peça a ordem que define “primeiro”, com desempate: `ORDER BY recebido_em, id`.",
+          "Não. Sem `ORDER BY`, o banco devolve a linha que for mais fácil. Ela pode mudar depois de alterações na tabela, ou se o banco escolher outro jeito de ler. Peça a ordem que define “primeiro”, com desempate: `ORDER BY recebido_em, id`.",
       },
       {
         question:
@@ -341,7 +341,7 @@ export const BD_FASE_00: Topic[] = [
       },
       {
         id: "bd-mudar-com-cuidado--numero-escrito-antes",
-        text: "Anote quantas linhas devem mudar antes de rodar, a partir de algo que não seja a própria consulta: o papel do dia, a reclamação, a contagem de sacos. Depois compare com o que o banco responde (`UPDATE 2`, no `psql`). Se você esperava 2 e veio 40, o filtro está errado; se veio 0, também",
+        text: "Anote quantas linhas devem mudar antes de rodar, a partir de algo que não seja a própria consulta: o papel do dia, a reclamação, a contagem de sacos. Depois compare com o que o banco responde (o PostgreSQL escreve `UPDATE 2`; no SQLite Fiddle, rode `SELECT changes();` logo depois). Se você esperava 2 e veio 40, o filtro está errado; se veio 0, também",
       },
       {
         id: "bd-mudar-com-cuidado--sem-where",
@@ -349,7 +349,7 @@ export const BD_FASE_00: Topic[] = [
       },
       {
         id: "bd-mudar-com-cuidado--transacao",
-        text: "`BEGIN;` abre uma transação: o que você mudar fica provisório. Confira com `SELECT` e encerre com `COMMIT;` para valer ou `ROLLBACK;` para desfazer tudo desde o `BEGIN`. Enquanto aberta, outras sessões não veem a mudança, e a linha alterada pode ficar presa para quem também quiser mudá-la: não vá almoçar com a transação aberta. No PostgreSQL, um erro no meio obriga a encerrar; até um `COMMIT` nesse estado desfaz",
+        text: "`BEGIN;` abre uma transação: o que você mudar fica provisório. Confira com `SELECT` e encerre com `COMMIT;` para valer ou `ROLLBACK;` para desfazer tudo desde o `BEGIN`. Enquanto aberta, quem está conectado ao banco por outro programa não vê a mudança, e a linha alterada pode ficar presa para quem também quiser mudá-la: não vá almoçar com a transação aberta. No PostgreSQL, um erro no meio obriga a encerrar; até um `COMMIT` nesse estado desfaz",
       },
       {
         id: "bd-mudar-com-cuidado--returning",
@@ -357,7 +357,7 @@ export const BD_FASE_00: Topic[] = [
       },
       {
         id: "bd-mudar-com-cuidado--divisao-inteira",
-        text: "Com `quilos` inteiro, `25500 / 1000` dá `25`: a divisão entre inteiros corta a parte decimal, sem arredondar e sem avisar. Divida por `1000.0` e garanta que a coluna aceita casas, como `numeric(8,2)`; numa coluna `int`, o `25.5` seria arredondado ao gravar. Faça a conta num `SELECT` antes e olhe o resultado",
+        text: "Com `quilos` inteiro, `25500 / 1000` dá `25`: a divisão entre inteiros corta a parte decimal, sem arredondar e sem avisar. Divida por `1000.0` e garanta que a coluna aceita casas, como `numeric(8,3)`, que guarda até o grama; numa coluna `int`, o `25.5` seria arredondado ao gravar. Faça a conta num `SELECT` antes e olhe o resultado",
       },
       {
         id: "bd-mudar-com-cuidado--segunda-execucao",
@@ -438,11 +438,11 @@ export const BD_FASE_00: Topic[] = [
   defineTopic("bd-laboratorio-postgres", {
     summary:
       "Ter um PostgreSQL só seu, descartável e repetível: subir em contêiner preso à própria máquina, conversar com ele pelo `psql` e refazer o banco inteiro a partir de um roteiro guardado em arquivo.",
-    why: "Praticar no banco de outra pessoa dá medo, e medo ensina pouco. Praticar num banco que você montou clicando e digitando dá outro problema: depois de uma semana, ninguém sabe como ele chegou àquele estado, e o que funciona ali não funciona em outro lugar. O laboratório bom se apaga sem dó, porque um arquivo o reconstrói em um comando. É nele que as próximas fases quebram índice, trava e cópia de propósito.",
+    why: "Praticar no banco de outra pessoa dá medo, e medo ensina pouco. Praticar num banco que você montou clicando e digitando dá outro problema: depois de uma semana, ninguém sabe como ele chegou àquele estado, e o que funciona ali não funciona em outro lugar. O laboratório bom se apaga sem dó, porque um arquivo o reconstrói em um comando. É nele que as próximas fases quebram coisas de propósito.",
     subtopics: [
       {
         id: "bd-laboratorio-postgres--subir",
-        text: "Contêiner é um programa que roda isolado, com os arquivos de que precisa; o Docker sobe um. Com o Docker instalado, numa linha só: `docker run --name mel-pg -e POSTGRES_HOST_AUTH_METHOD=trust -e POSTGRES_DB=mel -p 127.0.0.1:5432:5432 -v mel-dados:/var/lib/postgresql -d postgres:19`. `trust` deixa entrar sem senha e só serve porque `127.0.0.1` prende a porta à sua máquina; nunca use num computador que outros acessam. A pasta montada é essa a partir da imagem 18; guias antigos mostram `/var/lib/postgresql/data`. Instalar o pacote do seu sistema também serve",
+        text: "Terminal é a janela em que se digita um comando e se lê a resposta: no Windows, abra o PowerShell; no macOS e no Linux, o Terminal. Contêiner é um programa que roda isolado, com os arquivos de que precisa; o Docker sobe um. Com o Docker instalado e aberto, numa linha só: `docker run --name mel-pg -e POSTGRES_HOST_AUTH_METHOD=trust -e POSTGRES_DB=mel -p 127.0.0.1:5432:5432 -v mel-dados:/var/lib/postgresql -d postgres:19`. `trust` deixa entrar sem senha e só serve porque `127.0.0.1` prende a porta à sua máquina; nunca use num computador que outros acessam. A pasta montada é essa a partir da imagem 18; guias antigos mostram `/var/lib/postgresql/data`. Instalar o pacote do seu sistema também serve",
       },
       {
         id: "bd-laboratorio-postgres--quem-fica-dentro-de-quem",
@@ -450,7 +450,7 @@ export const BD_FASE_00: Topic[] = [
       },
       {
         id: "bd-laboratorio-postgres--psql",
-        text: "`psql` é o cliente de terminal. `docker exec -it mel-pg psql -U postgres -d mel` entra. `\\l` lista bancos, `\\dt` tabelas, `\\d entrega` descreve uma, `\\timing on` mostra quanto cada comando demorou e `\\q` sai. Comando que começa com `\\` é do `psql` e não leva ponto e vírgula; SQL leva. Se o sinal mudar de `mel=#` para `mel-#`, falta o `;`",
+        text: "`psql` é o cliente de terminal. `docker exec -it mel-pg psql -U postgres -d mel` entra; logo depois do primeiro `docker run`, o servidor leva alguns segundos para aceitar conexão, e um `No such file or directory` nessa hora só pede que você tente de novo. `\\l` lista bancos, `\\dt` tabelas, `\\d entrega` descreve uma, `\\timing on` mostra quanto cada comando demorou e `\\q` sai. Comando que começa com `\\` é do `psql` e não leva ponto e vírgula; SQL leva. Se o sinal mudar de `mel=#` para `mel-#`, falta o `;`",
       },
       {
         id: "bd-laboratorio-postgres--rodar-arquivo",
@@ -458,15 +458,15 @@ export const BD_FASE_00: Topic[] = [
       },
       {
         id: "bd-laboratorio-postgres--roteiro-que-refaz",
-        text: "O `mel.sql` começa com `DROP TABLE IF EXISTS entrega, apicultor;` e depois cria e preenche. Ele apaga somente as tabelas que ele mesmo cria, na ordem em que uma não segura a outra, e nunca o banco inteiro. `CREATE TABLE IF NOT EXISTS` parece cuidado, mas conserva a versão velha da tabela, e o roteiro passa a mentir sobre o que existe",
+        text: "O `mel.sql` começa com `DROP TABLE IF EXISTS entrega, apicultor;` e depois cria e preenche. Na tabela de entregas, a coluna `apicultor_id int REFERENCES apicultor` aponta para o `id` do apicultor e recusa um que não existe; por isso `apicultor` é criada e preenchida primeiro. Ele apaga somente as tabelas que ele mesmo cria, na ordem em que uma não segura a outra, e nunca o banco inteiro. `CREATE TABLE IF NOT EXISTS` parece cuidado, mas conserva a versão velha da tabela, e o roteiro passa a mentir sobre o que existe",
       },
       {
         id: "bd-laboratorio-postgres--dados-plausiveis",
-        text: "`generate_series(1, 10000)` devolve os números de 1 a 10000, um por linha, e um `INSERT … SELECT` transforma cada número numa entrega: `n % 200` (resto da divisão) escolhe o apicultor, `DATE '2026-01-01' + (n % 180)` o dia. Varie floradas e pesos e inclua de propósito vazios e casos estranhos. Conta com o número dá o mesmo resultado em toda execução; `random()`, sozinho, sorteia outro a cada vez, e isso atrapalha quem quer comparar",
+        text: "`generate_series(1, 10000)` devolve os números de 1 a 10000, um por linha, e um `INSERT … SELECT` transforma cada número numa entrega: `INSERT INTO entrega (id, apicultor_id, florada, quilos, entregue_em) SELECT n, 1 + n % 200, (ARRAY['angico', 'marmeleiro', 'cipó-uva'])[1 + n % 3], 5 + (n % 400) / 10.0, DATE '2026-01-01' + (n % 180) FROM generate_series(1, 10000) AS n;`. `n % 200` é o resto da divisão, de 0 a 199; o `1 +` faz o apicultor ir de 1 a 200. O mesmo jeito cria antes os 200 apicultores. Inclua de propósito vazios e casos estranhos. Conta com o número dá o mesmo resultado em toda execução; `random()`, sozinho, sorteia outro a cada vez, e isso atrapalha quem quer comparar",
       },
       {
         id: "bd-laboratorio-postgres--historico",
-        text: 'Guarde a pasta `mel/` no Git, ferramenta que registra cada versão dos arquivos: `git init`, `git add mel.sql`, `git commit -m "primeiro banco"`. Assim dá para voltar ao roteiro que funcionava e ver o que mudou. No roteiro entram comandos e dados inventados; senha e dado de pessoa real, nunca',
+        text: 'Guarde a pasta `mel/` no Git, ferramenta que registra cada versão dos arquivos: dentro dela, `git init`, `git add mel.sql`, `git commit -m "primeiro banco"`. Na primeira vez na máquina, o Git pede quem você é: `git config --global user.name "Seu nome"` e o mesmo com `user.email`. Assim dá para voltar ao roteiro que funcionava e ver o que mudou. No roteiro entram comandos e dados inventados; senha e dado de pessoa real, nunca',
       },
       {
         id: "bd-laboratorio-postgres--grafico-e-sqlite",
@@ -521,7 +521,7 @@ export const BD_FASE_00: Topic[] = [
         "Estou montando um PostgreSQL de estudo, só para a minha máquina, no [sistema operacional]. Comando que rodei:\n[cole]\nSaída completa (sem dado pessoal):\n[cole]\n\nSe a saída não bastar, peça o que falta. Explique o que a mensagem quer dizer, qual comando de leitura confirma a sua hipótese e só depois o que mudar. Não proponha apagar volume, imagem ou pasta sem dizer exatamente o que se perde, e não proponha publicar a porta para fora da minha máquina.",
     },
     challenge:
-      "Monte a pasta `mel/` com um `mel.sql` que cria duas tabelas relacionadas (apicultor e entrega), gera dez mil entregas plausíveis e termina com uma consulta de contagem. Entregue: o roteiro num repositório Git, a saída de duas execuções seguidas com os mesmos totais, e o registro de uma reconstrução do zero (contêiner e volume removidos), com o tempo que levou e o que você precisou fazer à mão.",
+      "Monte a pasta `mel/` com um `mel.sql` que cria duas tabelas relacionadas (apicultor e entrega), gera dez mil entregas plausíveis e termina com `SELECT count(*), sum(quilos) FROM entrega;`, que mostra quantas linhas há e a soma dos quilos. Entregue: o roteiro num repositório Git, a saída de duas execuções seguidas com os mesmos totais, e o registro de uma reconstrução do zero (contêiner e volume removidos), com o tempo que levou e o que você precisou fazer à mão.",
     mastery: [
       "Sobe o laboratório preso a `127.0.0.1` e explica o que `trust` permite.",
       "Diz o que é servidor, banco, esquema e papel.",

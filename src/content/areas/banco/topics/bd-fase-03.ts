@@ -9,7 +9,7 @@ export const BD_FASE_03: Topic[] = [
     subtopics: [
       {
         id: "bd-janelas-vizinhas--sem-derrubar-linhas",
-        text: "Uma função com `OVER` calcula sobre um conjunto de linhas e devolve o valor em cada uma, sem reduzir o resultado. `sum(quilos) OVER ()` é o total geral ao lado de cada entrega, e `round(100 * quilos / sum(quilos) OVER (), 1)` dá a participação: a entrega de 40 num total de 155 é 25,8 por cento",
+        text: "Uma função com `OVER` calcula sobre um conjunto de linhas e devolve o valor em cada uma, sem reduzir o resultado. `sum(quilos) OVER ()` é o total geral ao lado de cada entrega, e `round(100 * quilos / sum(quilos) OVER (), 1)` dá a participação: a entrega de 40 num total de 155 é 25,8 por cento. Os exemplos deste tópico usam seis entregas próprias, em março de 2026, nesta ordem de `id` (pessoa, quilos, dia): 1, 30, dia 1; 2, 20, dia 2; 1, 25, dia 2; 3, 25, dia 5; 2, 40, dia 9; 1, 15, dia 10",
       },
       {
         id: "bd-janelas-vizinhas--dividir-ordenar-olhar",
@@ -112,7 +112,7 @@ export const BD_FASE_03: Topic[] = [
       },
       {
         id: "bd-buracos-e-sequencias--agrupar-dias-seguidos",
-        text: "Em dias consecutivos, a data e a posição (`row_number`) crescem juntas, então `dia - posição` fica constante no bloco e muda quando há salto. Agrupe por essa diferença e peça `min`, `max` e `count`: três períodos, de 3, 2 e 1 dia. Tire dias repetidos antes, senão a diferença se desloca",
+        text: "Em dias consecutivos, a data e a posição (`row_number`) crescem juntas, então `dia - posição` fica constante no bloco e muda quando há salto. Escreva `dia - (row_number() OVER (ORDER BY dia))::int AS grupo`: sem o `::int`, o banco recusa tirar da data um `bigint`, o inteiro grande que `row_number` devolve. Agrupe por essa diferença e peça `min`, `max` e `count`: três períodos, de 3, 2 e 1 dia. Tire dias repetidos antes, senão a diferença se desloca",
       },
       {
         id: "bd-buracos-e-sequencias--inicio-e-fim",
@@ -120,7 +120,7 @@ export const BD_FASE_03: Topic[] = [
       },
       {
         id: "bd-buracos-e-sequencias--juntar-intervalos",
-        text: "Estadas são intervalos `[chegou, saiu)`. `range_agg(tstzrange(chegou, saiu))` une os que se cruzam ou se encostam e devolve um conjunto de intervalos; `unnest` abre em linhas. Cinco estadas viram três períodos: 8:00 a 10:30, 10:45 a 11:00 e 12:00 a 13:00",
+        text: "Estadas são intervalos `[chegou, saiu)`. `range_agg(tstzrange(chegou, saiu))` une os que se cruzam ou se encostam e devolve um conjunto de intervalos; `unnest` abre em linhas. Cinco estadas (8:00 a 9:00, 8:30 a 10:00, 10:00 a 10:30, 10:45 a 11:00 e 12:00 a 13:00) viram três períodos: 8:00 a 10:30, 10:45 a 11:00 e 12:00 a 13:00",
       },
       {
         id: "bd-buracos-e-sequencias--abertos-ao-mesmo-tempo",
@@ -300,11 +300,11 @@ export const BD_FASE_03: Topic[] = [
       },
       {
         id: "bd-gravar-em-conjunto--tabela-de-passagem",
-        text: "Carregue o arquivo numa tabela só de texto, sem restrições: `\\copy passagem (numero, entreposto, safra, quilos) FROM 'tambores.csv' WITH (FORMAT csv, HEADER true)`. `\\copy` lê um arquivo de onde o `psql` roda (no contêiner, o copiado para dentro); `COPY` sem a barra lê do servidor e exige permissão. Uma coluna de identidade guarda o número da linha",
+        text: "Carregue o arquivo numa tabela só de texto, sem restrições: `\\copy passagem (numero, entreposto, safra, quilos) FROM '/tmp/tambores.csv' WITH (FORMAT csv, HEADER true)`, depois de `docker cp tambores.csv mel-pg:/tmp/tambores.csv`. `\\copy` lê um arquivo de onde o `psql` roda (no contêiner, o copiado para dentro); `COPY` sem a barra lê do servidor e exige permissão. Uma coluna de identidade guarda o número da linha",
       },
       {
         id: "bd-gravar-em-conjunto--recusar-sem-perder",
-        text: "Separe com consultas: `pg_input_is_valid(replace(quilos, ',', '.'), 'numeric')` diz o que converte. As boas seguem para a tabela final; as ruins ficam na passagem, com o motivo, para alguém corrigir. Também há `COPY … ON_ERROR ignore`, que pula linha com erro de conversão; sem um registro do que pulou, é fácil perder dado sem notar",
+        text: "Separe com consultas: `pg_input_is_valid(replace(quilos, ',', '.'), 'numeric(6,1)')` diz o que converte e cabe na coluna; só com `'numeric'`, um `1234567` passaria e derrubaria a carga inteira. Confira do mesmo jeito `numero` e `safra`, com `'int'`, e depois a faixa, porque `-3` e `NaN` também são números válidos. As boas seguem para a tabela final; as ruins ficam na passagem, com o motivo, para alguém corrigir. Também há `COPY … ON_ERROR ignore`, que pula linha com erro de conversão; sem um registro do que pulou, é fácil perder dado sem notar",
       },
       {
         id: "bd-gravar-em-conjunto--atualizar-de-outra-tabela",
@@ -324,7 +324,7 @@ export const BD_FASE_03: Topic[] = [
       },
       {
         id: "bd-gravar-em-conjunto--saber-o-que-aconteceu",
-        text: "`RETURNING` mostra as linhas gravadas; desde a 18, `old.quilos` e `new.quilos` dão o antes e o depois, e antes vazio quer dizer inserção. No `MERGE`, `merge_action()` diz se foi inclusão, mudança ou exclusão. `ON CONFLICT DO NOTHING` não devolve a linha que já existia; `DO SELECT` devolve (desde a 19)",
+        text: "`RETURNING` mostra as linhas gravadas; desde a 18, `old.quilos` e `new.quilos` dão o antes e o depois. Para saber se a linha é nova, olhe a chave, `old.id IS NULL`: um peso antigo vazio pode ser só um tambor que já existia sem pesar. No `MERGE`, `merge_action()` diz se foi inclusão, mudança ou exclusão. `ON CONFLICT DO NOTHING` não devolve a linha que já existia; `DO SELECT` devolve (desde a 19)",
       },
       {
         id: "bd-gravar-em-conjunto--repetir-da-no-mesmo",
@@ -481,7 +481,7 @@ export const BD_FASE_03: Topic[] = [
       {
         question: "Por que um índice GIN em `dados` não ajudou `WHERE dados ->> 'pct' = '40'`?",
         answer:
-          "O índice GIN padrão atende operadores como `@>` e `?`, sobre o documento. A comparação sobre o texto extraído precisa de um índice de expressão igual, `((dados ->> 'pct'))`, ou de a consulta ser reescrita com `@>`.",
+          "O índice GIN padrão atende operadores como `@>` e `?`, sobre o documento. A comparação sobre o texto extraído precisa de um índice de expressão igual, `((dados ->> 'pct'))`, ou de a consulta ser reescrita com `@>`, que distingue o número `40` do texto `\"40\"`.",
       },
     ],
   }),
@@ -505,7 +505,7 @@ export const BD_FASE_03: Topic[] = [
       },
       {
         id: "bd-busca-em-portugues--peso-titulo-corpo",
-        text: "Achar no título vale mais que no meio do texto: `setweight(to_tsvector('pt_sem_acento', titulo), 'A') || setweight(to_tsvector('pt_sem_acento', corpo), 'B')`. Os pesos vão de A a D, e a função de relevância os leva em conta. No exemplo, “Mel cristalizado” fica acima da nota de umidade que cita mel",
+        text: "Achar no título vale mais que no meio do texto: `setweight(to_tsvector('pt_sem_acento', coalesce(titulo, '')), 'A') || setweight(to_tsvector('pt_sem_acento', coalesce(corpo, '')), 'B')`. Sem o `coalesce`, uma nota de corpo vazio fica com a busca vazia e some até pelo título. Os pesos vão de A a D, e a função de relevância os leva em conta. No exemplo, “Mel cristalizado” fica acima da nota de umidade que cita mel",
       },
       {
         id: "bd-busca-em-portugues--frase-e-exclusao",
@@ -606,7 +606,7 @@ export const BD_FASE_03: Topic[] = [
       },
       {
         id: "bd-codigo-dentro-do-banco--volatilidade",
-        text: "`VOLATILE` (o padrão) pode mudar o banco e responder diferente; `STABLE` não muda e responde igual dentro de um comando; `IMMUTABLE` depende só dos argumentos, para sempre. É promessa sua, que o banco usa. Uma função `IMMUTABLE` que lê uma tabela e entra num índice deixa o índice mentir: depois de mudar a tabela, a mesma busca dá resultados diferentes com e sem ele",
+        text: "`VOLATILE` (o padrão) pode mudar o banco e responder diferente; `STABLE` não muda e responde igual dentro de um comando; `IMMUTABLE` depende só dos argumentos, para sempre. É promessa sua, que o banco usa. Uma função `IMMUTABLE` que lê uma tabela (para testar, escreva `public.tabela` nela, senão o índice nem é criado) e entra num índice deixa o índice mentir: depois de mudar a tabela, a mesma busca dá resultados diferentes com e sem ele",
       },
       {
         id: "bd-codigo-dentro-do-banco--gatilho",
@@ -614,7 +614,7 @@ export const BD_FASE_03: Topic[] = [
       },
       {
         id: "bd-codigo-dentro-do-banco--por-linha-ou-comando",
-        text: "`FOR EACH ROW` roda uma vez por linha; `FOR EACH STATEMENT`, uma por comando, e com `REFERENCING NEW TABLE AS novas` enxerga o conjunto, muito mais barato em carga grande. `WHEN (OLD.situacao IS DISTINCT FROM NEW.situacao)` evita chamar quando nada mudou. Gatilho que grava em outra tabela deve estar documentado onde quem faz o `UPDATE` vai procurar",
+        text: "`FOR EACH ROW` roda uma vez por linha; `FOR EACH STATEMENT`, uma por comando, e, se for `AFTER`, com `REFERENCING NEW TABLE AS novas` enxerga o conjunto, muito mais barato em carga grande. No gatilho por linha, `WHEN (OLD.situacao IS DISTINCT FROM NEW.situacao)` evita chamar quando nada mudou. Gatilho que grava em outra tabela deve estar documentado onde quem faz o `UPDATE` vai procurar",
       },
       {
         id: "bd-codigo-dentro-do-banco--erro-sem-engolir",

@@ -29,7 +29,7 @@ export const BD_FASE_02: Topic[] = [
       },
       {
         id: "bd-da-conversa-ao-modelo--diagrama",
-        text: "Desenhe caixas para as tabelas, linhas entre elas e, em cada ponta, se pode zero, um ou muitos. Na notação Mermaid, `apiario ||--o{ colmeia : tem` lê-se: cada colmeia está em exatamente um apiário, e um apiário tem zero ou mais colmeias. Poucos símbolos, sempre os mesmos, e o arquivo de texto entra no Git junto do resto",
+        text: "Desenhe caixas para as tabelas, linhas entre elas e, em cada ponta, se pode zero, um ou muitos. Na notação Mermaid, o texto começa com a linha `erDiagram`, e `apiario ||--o{ colmeia : tem` lê-se: cada colmeia está em exatamente um apiário, e um apiário tem zero ou mais colmeias. Poucos símbolos, sempre os mesmos, e o arquivo de texto entra no Git junto do resto",
       },
       {
         id: "bd-da-conversa-ao-modelo--o-que-responde",
@@ -132,11 +132,11 @@ export const BD_FASE_02: Topic[] = [
       },
       {
         id: "bd-chave-e-identidade--fundir-cadastros",
-        text: "Zefa e Josefa eram a mesma pessoa. Apagar o cadastro 6 é recusado enquanto houver entrega apontando para ele. Numa transação, mude `entrega.apicultor_id` de 6 para 1, confira a contagem e só então apague. Repita para cada tabela que referencia apicultor, e guarde o registro de qual `id` virou qual. O nome igual não prova nada: confirme com a pessoa",
+        text: "Zefa e Josefa eram a mesma pessoa. Apagar o cadastro 6 é recusado enquanto houver entrega apontando para ele. Numa transação, mude `entrega.apicultor_id` de 6 para 1, confira a contagem e só então apague. Repita para cada tabela que referencia apicultor (em `cuidado`, se os dois já apareciam no mesmo apiário, junte as partes numa linha só antes), e guarde o registro de qual `id` virou qual. O nome igual não prova nada: confirme com a pessoa",
       },
       {
         id: "bd-chave-e-identidade--o-que-revela",
-        text: "Número sequencial exposto conta coisas para quem está fora: o pedido 412 sugere quantos houve, e trocar por 411 é um convite. Identificador aleatório dificulta adivinhar, mas não é permissão: quem não pode ver precisa ser barrado por regra de acesso, e isso é outra fase",
+        text: "Número sequencial conta coisas para quem está fora: quem recebe o recibo 120 em março e o 180 em abril sabe quantos saíram no intervalo. Identificador aleatório dificulta adivinhar, mas não é permissão: quem não pode ver precisa ser barrado por regra de acesso, e isso é outra fase",
       },
     ],
     tools: ["`psql` no laboratório", "A lista das formas como as pessoas reconhecem cada coisa"],
@@ -317,7 +317,7 @@ export const BD_FASE_02: Topic[] = [
       },
       {
         id: "bd-tipo-certo--texto",
-        text: "`text` não tem limite declarado; `varchar(n)` recusa o que passar de `n` (`value too long for type character varying(5)`). No PostgreSQL os dois são guardados do mesmo jeito. Ponha limite quando ele é regra (sigla de dois caracteres, com `CHECK`), e não por hábito: `varchar(50)` em nome corta a pessoa de nome comprido",
+        text: "`text` não tem limite declarado; `varchar(n)` recusa o que passar de `n` (`value too long for type character varying(5)`). No PostgreSQL os dois são guardados do mesmo jeito. Ponha limite quando ele é regra (sigla de dois caracteres, com `CHECK`), e não por hábito: `varchar(50)` em nome barra a pessoa de nome comprido",
       },
       {
         id: "bd-tipo-certo--lista-de-opcoes",
@@ -329,7 +329,7 @@ export const BD_FASE_02: Topic[] = [
       },
       {
         id: "bd-tipo-certo--tamanho-e-troca",
-        text: "`pg_column_size` mostra o tamanho: `int` 4 bytes, `bigint` 8, `timestamptz` 8, `uuid` 16, e o mesmo UUID escrito como texto, 40. Em milhões de linhas e índices isso aparece. Trocar o tipo depois pode reescrever a tabela e travar quem a usa; o detalhe fica para a fase de mudança com o sistema no ar",
+        text: "`pg_column_size` mostra o tamanho: `int` 4 bytes, `bigint` 8, `timestamptz` 8, `uuid` 16, e o mesmo UUID gravado numa coluna de texto, 37. Em milhões de linhas e índices isso aparece. Trocar o tipo depois pode reescrever a tabela e travar quem a usa; o detalhe fica para a fase de mudança com o sistema no ar",
       },
     ],
     tools: ["PostgreSQL no laboratório", "`psql`, para provar cada recusa"],
@@ -408,7 +408,7 @@ export const BD_FASE_02: Topic[] = [
       },
       {
         id: "bd-regra-no-esquema--vazio-atravessa",
-        text: "`CHECK` recusa só o que dá falso, e comparação com vazio não dá falso: o tambor com `quilos` vazio passa por `quilos > 0`. No exemplo de venda, `'cheio'` com data e sem comprador também passa, porque os dois lados dão falso. Some `NOT NULL` onde o valor é obrigatório, e escreva a regra com `IS NOT NULL` de cada campo quando o par tem de andar junto",
+        text: "`CHECK` recusa só o que dá falso, e comparação com vazio não dá falso: o tambor com `quilos` vazio passa por `quilos > 0`. No exemplo de venda, `'cheio'` com data e sem comprador também passa, porque os dois lados dão falso. Some `NOT NULL` onde o valor é obrigatório (`situacao` também), e compare um campo por vez quando o par tem de andar junto: `CHECK ((situacao = 'vendido') = (vendido_em IS NOT NULL) AND (situacao = 'vendido') = (comprador IS NOT NULL))`",
       },
       {
         id: "bd-regra-no-esquema--unico-e-vazio",
@@ -420,11 +420,11 @@ export const BD_FASE_02: Topic[] = [
       },
       {
         id: "bd-regra-no-esquema--conferida-no-fim",
-        text: "Algumas regras precisam ser violadas no meio de uma troca: inverter duas posições. Declare `UNIQUE (pos) DEFERRABLE INITIALLY IMMEDIATE` e, na transação, `SET CONSTRAINTS ordem_pos_unica DEFERRED`: a conferência fica para o `COMMIT`, que falha se o estado final violar. Vale para unicidade, chave e referência; `CHECK` e `NOT NULL` não adiam",
+        text: "Algumas regras precisam ser violadas no meio de uma troca: inverter duas posições. Declare `CONSTRAINT ordem_pos_unica UNIQUE (pos) DEFERRABLE INITIALLY IMMEDIATE` e, na transação, `SET CONSTRAINTS ordem_pos_unica DEFERRED`: a conferência fica para o `COMMIT`, que falha se o estado final violar. Vale para unicidade, chave, referência e exclusão; `CHECK` e `NOT NULL` não adiam",
       },
       {
         id: "bd-regra-no-esquema--intervalo-que-nao-cruza",
-        text: "“Uma sala não tem dois turnos ao mesmo tempo” depende de outras linhas, e `CHECK` não vê outras linhas. Use uma restrição de exclusão: `EXCLUDE USING gist (sala WITH =, periodo WITH &&)`, com a extensão `btree_gist`. O `&&` quer dizer “se cruzam”. Com períodos `[início, fim)`, 8 às 12 e 12 às 14 convivem, e 11 às 13 é recusado",
+        text: "“A mesma balança não pode estar emprestada a dois apiários ao mesmo tempo” depende de outras linhas, e `CHECK` não vê outras linhas. Use uma restrição de exclusão: `EXCLUDE USING gist (balanca WITH =, periodo WITH &&)`, com a extensão `btree_gist`. O `&&` quer dizer “se cruzam”. Com períodos `[início, fim)`, 8 às 12 e 12 às 14 convivem, e 11 às 13 é recusado",
       },
       {
         id: "bd-regra-no-esquema--dar-nome",
@@ -506,7 +506,7 @@ export const BD_FASE_02: Topic[] = [
       },
       {
         id: "bd-valor-com-prazo--nao-se-cruzam",
-        text: "`CONSTRAINT preco_sem_cruzar PRIMARY KEY (florada, vale WITHOUT OVERLAPS)`, disponível desde o PostgreSQL 18 com `btree_gist`, recusa dois preços da mesma florada em datas que se tocam por dentro. Também recusa intervalo vazio. Em versões anteriores, a mesma garantia se escreve com `EXCLUDE USING gist`",
+        text: "`CONSTRAINT preco_sem_cruzar PRIMARY KEY (florada, vale WITHOUT OVERLAPS)`, disponível desde o PostgreSQL 18 com `btree_gist`, recusa dois preços da mesma florada em datas que se tocam por dentro. Também recusa intervalo vazio. Em versões anteriores, use `EXCLUDE USING gist (florada WITH =, vale WITH &&)` e, como ela aceita intervalo vazio, `CHECK (NOT isempty(vale))`",
       },
       {
         id: "bd-valor-com-prazo--encerrar-e-abrir",
@@ -522,7 +522,7 @@ export const BD_FASE_02: Topic[] = [
       },
       {
         id: "bd-valor-com-prazo--correcao-retroativa",
-        text: "Corrigir apagando perde o que se sabia. Acrescente `sabido tstzrange`, de quando a linha passou a ser a versão conhecida até quando deixou de ser, e a exclusão passa a incluir as três colunas: florada, vale e sabido. Para corrigir, encerre o `sabido` da linha antiga e insira outra com o mesmo `vale` e o preço certo. Nada é apagado",
+        text: "Corrigir apagando perde o que se sabia. Acrescente `sabido tstzrange`, de quando a linha passou a ser a versão conhecida até quando deixou de ser, e troque a chave `preco_sem_cruzar`, que barraria a versão corrigida, por uma exclusão com as três colunas: `EXCLUDE USING gist (florada WITH =, vale WITH &&, sabido WITH &&)`, mais `CHECK (NOT isempty(vale))`. Para corrigir, numa transação, encerre o `sabido` das linhas atingidas e insira as certas. Se só o preço estava errado, o `vale` se repete; se o reajuste valia desde março, são duas linhas novas, uma até março e outra dali em diante. Nada é apagado",
       },
       {
         id: "bd-valor-com-prazo--fato-e-registro",
@@ -687,7 +687,7 @@ export const BD_FASE_02: Topic[] = [
       },
       {
         id: "bd-desenho-em-revisao--padrao-por-ferramenta",
-        text: "Padrão que depende de memória se perde. O SQLFluff, um conferidor de SQL, acusa palavra reservada usada como nome (regra RF04) e caractere especial em identificador (RF05) no arquivo do esquema. O que ele não cobre, como `_em` para data, dá para conferir com uma consulta no catálogo",
+        text: 'Padrão que depende de memória se perde. O SQLFluff, um conferidor de SQL, acusa caractere especial em identificador (regra RF05) e palavra-chave usada como nome (RF04) no arquivo do esquema. A RF04 pede ajuste: sem ele, reclama até de uma coluna `data` e deixa passar `"user"` entre aspas, que só `quoted_identifiers_policy = all`, na seção `[sqlfluff:rules:references.keywords]` do arquivo `.sqlfluff`, alcança. O que ele não cobre, como `_em` para data, dá para conferir com uma consulta no catálogo',
       },
       {
         id: "bd-desenho-em-revisao--comentario",

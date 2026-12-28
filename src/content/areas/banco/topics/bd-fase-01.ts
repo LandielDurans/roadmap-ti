@@ -9,7 +9,7 @@ export const BD_FASE_01: Topic[] = [
     subtopics: [
       {
         id: "bd-juntar-tabelas--zero-uma-varias",
-        text: "Para cada linha de um lado, o outro tem zero, uma ou várias. Nos dados do exemplo, inventados, há cinco apicultores e sete entregas: Zefa tem três, Nonato e cada Maria Alves têm uma, Dito não tem nenhuma, e uma entrega foi anotada sem dono. A coluna `apicultor_id` de `entrega` guarda o `id` de quem entregou. Diga o caso antes de escrever a junção",
+        text: "Para cada linha de um lado, o outro tem zero, uma ou várias. Nos dados do exemplo, inventados, há cinco apicultores e sete entregas: Zefa tem três, Nonato e cada Maria Alves têm uma, Dito não tem nenhuma, e uma entrega foi anotada sem dono. A coluna `apicultor_id` de `entrega` guarda o `id` de quem entregou. Diga o caso antes de escrever a junção. Para repetir os números da fase sem tocar no `mel`, crie outro banco e entre nele: `CREATE DATABASE treino;` e `\\c treino`. Depois: `CREATE TABLE apicultor (id int PRIMARY KEY, nome text NOT NULL, municipio text NOT NULL, telefone text); CREATE TABLE entrega (id int PRIMARY KEY, apicultor_id int REFERENCES apicultor, florada text NOT NULL, quilos numeric(6,1), entregue_em date NOT NULL); INSERT INTO apicultor (id, nome, municipio) VALUES (1, 'Zefa', 'Picos'), (2, 'Nonato', 'Oeiras'), (3, 'Maria Alves', 'Picos'), (4, 'Maria Alves', 'Crato'), (5, 'Dito', 'Crato'); INSERT INTO entrega (id, apicultor_id, florada, quilos, entregue_em) VALUES (1, 1, 'marmeleiro', 42.5, '2026-03-02'), (2, 2, 'cipó-uva', 30, '2026-03-02'), (3, 1, 'angico', 18, '2026-03-09'), (4, 3, 'angico', 25, '2026-03-09'), (5, 1, 'marmeleiro', NULL, '2026-03-11'), (6, 4, 'cipó-uva', 20, '2026-03-11'), (7, NULL, 'angico', 12, '2026-03-12');`",
       },
       {
         id: "bd-juntar-tabelas--juncao-comum",
@@ -41,7 +41,7 @@ export const BD_FASE_01: Topic[] = [
       },
       {
         id: "bd-juntar-tabelas--conferir-o-total",
-        text: "Junte uma tabela por vez e conte a cada passo com `SELECT count(*)`. Partindo das sete entregas com `LEFT JOIN apicultor`, o total tem de continuar sete, porque cada entrega tem no máximo um dono. Se subiu, o lado juntado tem mais de uma linha por chave; se caiu, alguma linha não achou par",
+        text: "Junte uma tabela por vez e conte a cada passo com `SELECT count(*)`. Partindo das sete entregas com `LEFT JOIN apicultor`, o total tem de continuar sete, porque cada entrega tem no máximo um dono. Se subiu, o lado juntado tem mais de uma linha por chave. Com `LEFT JOIN` ele nunca cai, então sete não prova que todas acharam par: conte também as linhas com `a.id IS NULL`. Se caiu, a junção era a comum, ou um filtro no `WHERE` tirou linhas",
       },
     ],
     tools: [
@@ -441,7 +441,7 @@ export const BD_FASE_01: Topic[] = [
       },
       {
         id: "bd-conferir-a-consulta--listar-o-que-nao-fecha",
-        text: "`SELECT apicultor_id, o.quilos, r.quilos FROM origem o FULL JOIN relatorio r USING (apicultor_id) WHERE o.quilos IS DISTINCT FROM r.quilos;`, com `origem` numa etapa `WITH`. `FULL JOIN` acusa quem falta em qualquer lado, e `IS DISTINCT FROM` acusa vazio contra número. Zero linhas quer dizer que fechou; cada linha é um caso para investigar",
+        text: "`SELECT apicultor_id, o.quilos, r.quilos FROM origem o FULL JOIN relatorio r USING (apicultor_id) WHERE o.quilos IS DISTINCT FROM r.quilos;`, com `origem` numa etapa `WITH` que soma as entregas com `WHERE apicultor_id IS NOT NULL`. As sem dono se conferem à parte: o `USING` não casa vazio com vazio, e um grupo sem dono nos dois lados apareceria como diferença que não existe. `FULL JOIN` acusa quem falta em qualquer lado, e `IS DISTINCT FROM` acusa vazio contra número. Zero linhas quer dizer que fechou; cada linha é um caso para investigar",
       },
       {
         id: "bd-conferir-a-consulta--contar-nas-juncoes",
@@ -449,7 +449,7 @@ export const BD_FASE_01: Topic[] = [
       },
       {
         id: "bd-conferir-a-consulta--tres-perguntas-prontas",
-        text: "Há duplicata? Agrupe pelas colunas que deveriam identificar e peça `HAVING count(*) > 1`. Há órfão? `LEFT JOIN` e `WHERE a.id IS NULL`. Há vazio onde a conta precisa de valor? `WHERE quilos IS NULL OR apicultor_id IS NULL`. Rode as três na origem antes de acreditar num total; no exemplo, a última devolve as entregas 5 e 7",
+        text: "Há duplicata? Agrupe pelas colunas que deveriam identificar e peça `HAVING count(*) > 1`. Há órfão, isto é, entrega que aponta para um apicultor que não existe? `LEFT JOIN` e `WHERE a.id IS NULL AND e.apicultor_id IS NOT NULL`. Há vazio onde a conta precisa de valor? `WHERE quilos IS NULL OR apicultor_id IS NULL`. Rode as três na origem antes de acreditar num total; no exemplo, a última devolve as entregas 5 e 7",
       },
       {
         id: "bd-conferir-a-consulta--guardar-junto",
