@@ -3,7 +3,7 @@
 Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e versionamento
 [SemVer](https://semver.org/lang/pt-BR/).
 
-## [2.6.1] - 2026-12-28
+## [2.7.1] - 2026-12-28
 
 Correções do roadmap Prompts depois da auditoria completa, e as cinco aulas que faltavam na segunda fase.
 
@@ -19,6 +19,27 @@ Correções do roadmap Prompts depois da auditoria completa, e as cinco aulas qu
 - Nas quatro últimas fases e nos projetos de Prompts: o aviso sobre CSV com ponto e vírgula, que fazia o teste aprovar
   tudo; a conta de semelhança entre textos; o que a limpeza de um texto recebido não alcança; e o limite de envios
   do plano gratuito.
+
+## [2.7.0] - 2026-12-28
+
+Mais 15 aulas completas, que levam o total a 132 tópicos e 1.187 exercícios.
+
+### Adicionado
+
+- Aulas completas em 15 tópicos: Back-end fase 2 e Hardware fase 1. São 134 exercícios novos corrigidos pelo
+  site.
+- Terminal: `SupplementaryGroups=`, `Restart=on-success`, `RemainAfterExit=`, `Type=forking` e os prazos
+  `TimeoutStartSec=` e `TimeoutStopSec=` nos serviços.
+
+### Corrigido
+
+- Terminal: timers marcados para o mesmo instante disparam todos, e cada hora marcada dentro de um `sleep` longo
+  conta. O timer espera o serviço terminar antes de disparar de novo.
+- Terminal: `cat /dev/urandom | tr -dc a-z | fold -w 16 | head -n 1`, o gerador de senha mais comum, responde na
+  hora em vez de travar a página.
+- Terminal: `KillMode=process` deixa os filhos vivos, o motivo da falha é o certo quando o serviço bate no limite
+  de partidas, `ufw status` sem regra não mostra tabela, `date -Is` mostra a hora e `sed 'a texto\noutro'` quebra
+  a linha.
 
 ## [2.6.0] - 2026-12-27
 
