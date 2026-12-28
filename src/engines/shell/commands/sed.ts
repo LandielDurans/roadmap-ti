@@ -283,7 +283,11 @@ function parse(c: Cmd, src: string, o: { ere: boolean; multi: boolean }, from: s
           ws();
           if (src[i] === "\n") i++;
           else if (src[i] !== undefined) i = text;
-          else err("expected \\ after `a', `c' or `i'");
+          else {
+            // `$a\` sem texto: não escreve nada, só garante a quebra no fim do arquivo.
+            cmd.text = "";
+            break;
+          }
         }
         let t = "";
         while (i < src.length && src[i] !== "\n") {
@@ -291,7 +295,8 @@ function parse(c: Cmd, src: string, o: { ere: boolean; multi: boolean }, from: s
             i++;
             if (src[i] === undefined) break;
             const m = CHAR.exec(src.slice(i - 1));
-            t += m ? char(m[1] as string) : src[i];
+            // `\\n` no meio do texto também quebra a linha.
+            t += m ? char(m[1] as string) : src[i] === "n" ? "\n" : src[i];
             i += m ? m[0].length - 1 : 1;
           } else t += src[i++];
         }
@@ -824,7 +829,11 @@ export const sed: CommandFn = function* (c: Cmd): Co {
           break;
         case "a": {
           const t = x.text as string;
-          after.push(() => emit(t));
+          after.push(() => {
+            if (t === "" && owed) out += D;
+            if (t === "") owed = false;
+            else emit(t);
+          });
           break;
         }
         case "i":
