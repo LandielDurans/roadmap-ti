@@ -3,6 +3,10 @@
 Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e versionamento
 [SemVer](https://semver.org/lang/pt-BR/).
 
+## [2.12.1] - 2026-12-28
+
+Manutenção do repositório: saem arquivos que são só da máquina de quem desenvolve. O site não muda.
+
 ## [2.12.0] - 2026-12-28
 
 Mais 10 aulas completas, que levam o total a 203 tópicos e 1.805 exercícios.

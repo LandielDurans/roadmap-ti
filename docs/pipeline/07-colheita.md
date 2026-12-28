@@ -1,4 +1,4 @@
-# 07 · Colheita (Agente 7, dev-colheita)
+# 07 · Colheita (Agente 7, colheita)
 
 Data: 2026-12-18 · Destino: Livro de Ocorrências do vault (`03 - Recursos/Livro de Ocorrencias - Engenharia.md`). Não alterei código nem outros docs.
 

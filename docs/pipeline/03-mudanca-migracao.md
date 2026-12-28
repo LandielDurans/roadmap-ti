@@ -1,4 +1,4 @@
-# 03 — Mudança e migração v1 → v2 (dev-mudanca · Pipeline Completo)
+# 03 — Mudança e migração v1 → v2 (mudanca · Pipeline Completo)
 
 Data: 2026-12-18 · Branch: `feature/roadmap-nextjs` · Agente 3/8 · modo autônomo (mudança local e reversível no navegador de cada usuário; nada toca servidor ou produção).
 Base: `docs/pipeline/01-consultar.md` (**R01**), `docs/pipeline/02-arquitetura.md` (**R02**), `docs/adr/0004` e `0005`, HTML da v1 (**legado:linha**).

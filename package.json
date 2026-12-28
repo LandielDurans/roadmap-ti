@@ -1,6 +1,6 @@
 {
   "name": "roadmap-ti-2026",
-  "version": "2.12.0",
+  "version": "2.12.1",
   "private": true,
   "description": "Roadmaps de tecnologia interativos, em português (Next.js, export estático relativo).",
   "engines": {
