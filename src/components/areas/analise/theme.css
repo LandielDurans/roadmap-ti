@@ -16,6 +16,12 @@
     rgba(42, 22, 38, 0.9);
   padding-top: 5px;
 }
+/* Tela de 320 px: "Experimentar" não quebra e passaria da etiqueta. */
+@media (max-width: 350px) {
+  .map[data-scene="analise"][data-mode="coluna"] .map-station .station-label {
+    font-size: 0.875rem;
+  }
+}
 .map[data-scene="analise"] .map-station:focus-visible .station-label {
   box-shadow: 0 0 0 7px #2a1626;
 }
@@ -158,6 +164,7 @@
 @layer components {
   :root[data-area="analise"] .btn-cta {
     min-height: 50px;
+    clip-path: none;
     border-radius: 8px;
     box-shadow: inset 0 0 0 2px #87f53d;
   }

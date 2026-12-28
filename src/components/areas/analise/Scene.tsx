@@ -125,21 +125,21 @@ function Station({ index, state, here }: StationProps) {
 /** Onde cada pano ficou: ninguém alinhou o pátio. Largo e celular. */
 const LARGO = [
   [-22, 34],
-  [18, 62],
-  [-12, 40],
+  [16, 62],
+  [-26, 58],
   [10, 66],
   [-14, 18],
-  [46, 58],
-  [-14, 26],
-  [22, 30],
-  [-18, 66],
-  [-24, 24],
-  [-64, 60],
-  [-26, 58],
-  [34, 22],
+  [34, 58],
+  [-12, 26],
+  [20, 30],
+  [-16, 66],
+  [-8, 24],
+  [-36, 60],
+  [-24, 58],
+  [26, 22],
   [-8, 52],
 ] as const;
-const COLUNA = [8, 44, 20, 52, 18, 38, 54, 14, 40, 20, 46, 8, 50, 22] as const;
+const COLUNA = [8, 34, 20, 52, 18, 38, 48, 14, 40, 28, 12, 6, 40, 22] as const;
 
 const place = (x: number, y: number, k = 1) =>
   `translate(${round1(x)} ${round1(y)}) scale(${round1(k * 10) / 10})`;
@@ -170,9 +170,10 @@ function perch({ geo, current, finished }: SceneProps): Pt & { size: number } {
     return { x: p.x + dir * (reach(i, dir) + s * 0.5), y: p.y - size * 0.1, size: s };
   }
   // Fileira apertada: desce para o lado do nome.
+  const side = mode === "compacto" ? (p.x > width / 2 ? -1 : 1) : dir;
   const [s, gap, down] =
     mode === "largo" ? [64, 124, 44] : [32, Math.min(42, geo.cell / 2 + 4), 18];
-  const x = Math.max(s * 0.5, Math.min(width - s * 0.5, p.x + dir * gap));
+  const x = Math.max(s * 0.5, Math.min(width - s * 0.5, p.x + side * gap));
   return { x, y: p.y + size * 0.5 + down, size: s };
 }
 
@@ -459,7 +460,7 @@ function Backdrop(p: SceneProps) {
           ))}
         </g>
       ))}
-      <g transform={place(w * (big ? 0.46 : 0.7), top, k)}>
+      <g transform={place(w * (mode === "coluna" ? 0.7 : 0.46), top, k)}>
         <P d="M-26 0 V-46 C-26 -66 26 -66 26 -46 V0 Z" c="#4a2440" />
         <P d="M-26 0 V-46 C-26 -58 -14 -62 -6 -61 V0 Z" c="#4c8f86" />
         <P d="M-34 0 H34 V6 H-34 Z" c="#efc3a4" />
@@ -492,8 +493,8 @@ export const scene: Scene = {
       const [x = 0, y = 0] = LARGO[index] ?? [];
       if (mode === "coluna") return { x: COLUNA[index] ?? 0, y: (y - 40) * 0.14 };
       return mode === "largo"
-        ? { x: count > 3 ? x * 0.7 : x * 1.6, y }
-        : { x: x * 0.16, y: 22 + y * 0.1 };
+        ? { x: count === 3 ? Math.max(-28, Math.min(28, x)) : x, y }
+        : { x: x * 0.12, y: 22 + y * 0.1 };
     },
     // Nada liga um pano ao outro: a ordem está no número e em quem está pendurado ao lado.
     link: (a, b) => ({ from: a, steps: [{ to: b }] }),

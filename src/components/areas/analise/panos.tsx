@@ -680,7 +680,8 @@ export const PANOS: readonly Pano[] = [
       </>
     ),
     ball: [-20, 44],
-    half: 66,
+    half: 74,
+    left: 56,
   },
   {
     back: <Bamboo d="M-50 -60 V52 M-58 -50 L56 -62" w={5.6} />,
