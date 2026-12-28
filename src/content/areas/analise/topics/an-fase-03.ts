@@ -13,7 +13,7 @@ export const AN_FASE_03: Topic[] = [
       },
       {
         id: "an-dados-abertos--licenca",
-        text: "Licença diz o que se pode fazer. A ODbL (Open Database License) permite usar e adaptar, exigindo citar a origem e, se você publicar uma base derivada, publicá-la sob a mesma licença. A CC BY pede atribuição. A CC BY-ND não permite distribuir obra derivada. Na consulta feita em dezembro de 2026, a licença aparecia no conjunto do Banco Central e do Recife, e em alguns órgãos só havia o rodapé do site. Leia a licença do próprio conjunto",
+        text: "Licença diz o que se pode fazer. A ODbL (Open Database License) permite usar e adaptar. Pede aviso com a origem até no gráfico, como “feito com a base X, do órgão Y, sob ODbL”, e que a base derivada fique sob a mesma licença, inclusive quando você só publica o gráfico feito dela: ofereça a base limpa ou o arquivo com as mudanças. A CC BY pede atribuição. A CC BY-ND não permite distribuir obra derivada. Na consulta feita em dezembro de 2026, a licença aparecia no conjunto do Banco Central e do Recife, e em alguns órgãos só havia o rodapé do site. Leia a licença do próprio conjunto",
       },
       {
         id: "an-dados-abertos--sem-licenca",
@@ -25,7 +25,7 @@ export const AN_FASE_03: Topic[] = [
       },
       {
         id: "an-dados-abertos--quem-contou",
-        text: "Quem contou, quando e para quê. Um registro de atendimentos mede quem chegou ao serviço, e não quem precisava. Uma base feita para pagar um benefício conta o que o pagamento exige. Uma mudança de sistema ou de formulário cria degraus que parecem tendência. Escreva três linhas sobre quem registra, em que momento e com que incentivo; elas explicam metade das estranhezas que aparecem depois",
+        text: "Quem contou, quando e para quê. Um registro de atendimentos mede quem chegou ao serviço, e não quem precisava. Uma base feita para pagar um benefício conta o que o pagamento exige. Uma mudança de sistema ou de formulário cria degraus que parecem tendência. Escreva três linhas sobre quem registra, em que momento e com que incentivo; elas ajudam a explicar as estranhezas que aparecem depois",
       },
       {
         id: "an-dados-abertos--mudou-de-um-ano-para-outro",
@@ -120,7 +120,7 @@ export const AN_FASE_03: Topic[] = [
       },
       {
         id: "an-perfil-da-tabela--vazio-por-coluna",
-        text: "Vazio por coluna: `SELECT COUNT(*) - COUNT(voltou) AS sem_volta FROM emprestimo;` ou `SUM(casa IS NULL OR casa = '')`, porque um texto vazio não é o mesmo que nulo e os dois podem aparecer. Faça para cada coluna e ponha numa tabela. Vazio esperado (quem não voltou) e vazio suspeito (empréstimo sem ferramenta) pedem respostas diferentes. Calcule também a parte vazia de cada casa",
+        text: "Vazio por coluna: `SELECT COUNT(*) - COUNT(voltou) AS sem_volta FROM emprestimo;` ou `SUM(casa IS NULL OR casa = '')`, porque um texto vazio não é o mesmo que nulo e os dois podem aparecer: num `.csv` importado no SQLite, o vazio de qualquer coluna chega como texto vazio, e `COUNT(voltou)` o conta como preenchido. Faça para cada coluna e ponha numa tabela. Vazio esperado (quem não voltou) e vazio suspeito (empréstimo sem ferramenta) pedem respostas diferentes. Calcule também a parte vazia de cada casa",
       },
       {
         id: "an-perfil-da-tabela--distintos",
@@ -128,7 +128,7 @@ export const AN_FASE_03: Topic[] = [
       },
       {
         id: "an-perfil-da-tabela--faixa",
-        text: "Menor e maior: `SELECT MIN(saiu), MAX(saiu) FROM emprestimo;` e, para números, também a quantidade abaixo de zero. Uma data mínima de 1900, um prazo de 3000 dias ou um valor de multa negativo saltam aos olhos. Cuidado: em texto, `MIN` e `MAX` seguem a ordem das letras, e `'10'` vem antes de `'9'`. Datas em `AAAA-MM-DD` ordenam certo como texto; `DD/MM/AAAA` não",
+        text: "Menor e maior: `SELECT MIN(saiu), MAX(saiu) FROM emprestimo;` e, para números, também a quantidade abaixo de zero. Uma data mínima de 1900, um prazo de 3000 dias ou um valor de multa negativo saltam aos olhos. Cuidado: em texto, `MIN` e `MAX` seguem a ordem das letras, e `'10'` vem antes de `'9'`. Datas em `AAAA-MM-DD` ordenam certo como texto; `DD/MM/AAAA` não. Num `.csv` importado no SQLite, número também é texto: use `MAX(CAST(multa AS REAL))`",
       },
       {
         id: "an-perfil-da-tabela--mais-frequentes",
@@ -136,7 +136,7 @@ export const AN_FASE_03: Topic[] = [
       },
       {
         id: "an-perfil-da-tabela--futuro-e-ordem",
-        text: "Datas impossíveis em relação a outras: `SELECT id, saiu, voltou FROM emprestimo WHERE voltou < saiu;` e `WHERE saiu > '2026-04-01'` (a data em que os dados foram extraídos). Devolver antes de sair é erro de digitação ou de sistema. Conte quantos há e olhe cada um se forem poucos. Não apague: anote, pergunte a quem registrou e decida depois",
+        text: "Datas impossíveis em relação a outras: `SELECT id, saiu, voltou FROM emprestimo WHERE voltou < saiu;` e `WHERE saiu > '2026-04-01'` (a data em que os dados foram extraídos). Devolver antes de sair é erro de digitação ou de sistema. Em arquivo importado no SQLite, troque antes o vazio por `NULL`, ou todo empréstimo em aberto aparece nessa lista. Conte quantos há e olhe cada um se forem poucos. Não apague: anote, pergunte a quem registrou e decida depois",
       },
       {
         id: "an-perfil-da-tabela--combinacoes",
@@ -315,7 +315,7 @@ export const AN_FASE_03: Topic[] = [
       },
       {
         id: "an-nome-de-cinco-jeitos--tabela-de-equivalencia",
-        text: "A tabela de equivalência tem, no mínimo: texto como veio, nome oficial, quem decidiu, quando e observação. Junte-a aos dados pelo texto como veio (depois de aparar espaços) e use o nome oficial na conta. O original não muda, e a decisão fica registrada e reversível. Para o que não tem par na tabela, a consulta mostra o texto cru e a contagem, para você decidir",
+        text: "A tabela de equivalência tem, no mínimo: texto como veio, já sem espaços nas pontas e uma vez só cada, nome oficial, quem decidiu, quando e observação. Junte-a aos dados pelo texto aparado, use o nome oficial na conta e conte as linhas antes e depois: se subiu, há texto repetido na tabela. O original não muda, e a decisão fica registrada e reversível. Para o que não tem par na tabela, a consulta mostra o texto cru e a contagem, para você decidir",
       },
       {
         id: "an-nome-de-cinco-jeitos--maquina-sugere",
@@ -408,7 +408,7 @@ export const AN_FASE_03: Topic[] = [
       },
       {
         id: "an-registro-repetido--versao-mais-recente",
-        text: "Cadastro com versões: fica a mais recente, com desempate escrito. `SELECT * FROM (SELECT *, ROW_NUMBER() OVER (PARTITION BY documento ORDER BY mudou DESC, id DESC) AS r FROM cadastro) WHERE r = 1 OR documento IS NULL;`. O `OR` mantém quem não tem documento, que de outro modo seria fundido numa linha só, já que todos os vazios caem na mesma partição. O desempate por `id` torna o resultado igual a cada execução",
+        text: "Cadastro com versões: fica a mais recente, com desempate escrito. `SELECT * FROM (SELECT *, ROW_NUMBER() OVER (PARTITION BY documento ORDER BY mudou DESC, id DESC) AS r FROM cadastro) WHERE r = 1 OR TRIM(COALESCE(documento, '')) = '';`. O `OR` mantém quem não tem documento, seja `NULL` ou texto vazio, e que de outro modo seria fundido numa linha só, já que todos os vazios caem na mesma partição. O desempate por `id` torna o resultado igual a cada execução. Antes, liste os documentos que mais se repetem: um `não informado` ou `000` também funde todo mundo",
       },
       {
         id: "an-registro-repetido--juntar-o-melhor",
@@ -511,7 +511,7 @@ export const AN_FASE_03: Topic[] = [
       },
       {
         id: "an-valor-estranho--com-e-sem",
-        text: "Calcule com e sem. Com os treze valores acima, a média é 11,8 dias com o 95 e 4,9 sem ele; a mediana (o valor do meio) é 5 com ele e 4,5 sem. Se as duas versões levam à mesma decisão, diga e siga; se levam a decisões diferentes, o relatório mostra as duas e explica o caso. Escolher em silêncio a versão que agrada é o erro que mais custa caro a quem assina",
+        text: "Calcule com e sem. Com os treze valores acima, a média é 11,8 dias com o 95 e 4,9 sem ele; a mediana (o valor do meio) é 5 com ele e 4,5 sem. Se as duas versões levam à mesma decisão, diga e siga; se levam a decisões diferentes, o relatório mostra as duas e explica o caso. Escolher em silêncio a versão que agrada é um erro caro para quem assina",
       },
       {
         id: "an-valor-estranho--o-raro-e-o-assunto",
