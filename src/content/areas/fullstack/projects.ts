@@ -448,7 +448,7 @@ export const PROJECTS: Project[] = [
       },
       {
         id: "coluna-trocada-com-trafego",
-        text: "As três publicações da troca de uma coluna com o simulador ligado e a contagem de pedidos que falharam em cada uma, com a meta de nenhum.",
+        text: "As três publicações da troca de uma coluna, com o gatilho que mantém as duas iguais e o simulador ligado, e a contagem de pedidos que falharam em cada uma, inclusive ao apagar a velha, com a meta de nenhum.",
       },
       {
         id: "volta-cronometrada",
