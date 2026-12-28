@@ -39,7 +39,9 @@
 //   - mesmo pedido, caso e semente: mesma resposta, em qualquer máquina;
 //   - pedido vazio chuta os seis campos e os extras; pedido completo não chuta nada, com qualquer
 //     semente, e então a resposta não muda. Num modelo de verdade ela ainda mudaria: diga isso;
-//   - exceção só entra em `chutou` quando o caso a provoca;
+//   - exceção só entra em `chutou` quando o caso a provoca. Em "Tarefa: avisar", material sem dia nem
+//     hora provoca o "Se faltar dado"; em "Tarefa: responder", não;
+//   - "não", "sem", "nada de" e "exceto" tiram o que vem depois: "avise, não pergunte" é avise;
 //   - o texto só passa do tamanho quando a primeira frase, sozinha, já passa. Aí o tamanho sai de
 //     `seguiu`;
 //   - sem material com dia ou hora, "Tarefa: avisar" com "Se faltar: pergunte" devolve só a pergunta;
@@ -160,12 +162,22 @@ _ENCHIMENTO = (
     "Sua visita é muito importante para nós e para todo o bairro.",
 )
 _DATAS = ("O encontro é no sábado, 14/3, às 10h.", "Será na sexta, dia 20, às 15h.", "Vai ser na próxima terça, às 18h30.")
-_QUANDO = r"\d{1,2}/\d{1,2}|\bdia \d|\d ?h\b|\b(?:segunda|terca|quarta|quinta|sexta|sabado|domingo|hoje|amanha)\b"
+_MES = "janeiro|fevereiro|marco|abril|maio|junho|julho|agosto|setembro|outubro|novembro|dezembro"
+_QUANDO = rf"\d{{1,2}}/\d{{1,2}}|\bdia \d|\d ?h(?:\d\d)?\b|\d:\d\d|\d horas?\b|\bde (?:{_MES})\b|\b(?:segunda|terca|quarta|quinta|sexta|sabado|domingo|hoje|amanha)\b"
 _MAXIMO = 4000
 
 
 def _valores(texto, opcoes):
     return [valor for valor, pistas in opcoes.items() if any(_re.search(rf"\b{p}", texto) for p in pistas)]
+
+
+_NEGADO = _re.compile(r"\b(?:sem|nao|nunca|nada de|exceto|menos)\b[^,;.]*")
+
+
+def _sem_negado(acao, acoes):
+    """Tira o trecho negado, menos quando ele é a própria ação: "diga que não sabe"."""
+    inteiras = [p for pistas in acoes.values() for p in pistas if "nao" in p]
+    return acao if any(p in acao for p in inteiras) else _NEGADO.sub("", acao)
 
 
 def _ler_regra(linha):
@@ -176,14 +188,15 @@ def _ler_regra(linha):
         condicao, _, acao = texto.replace(",", ":", 1).partition(":") if ":" not in texto else texto.partition(":")
         for nome, (pistas, acoes) in _EXCECOES.items():
             if any(_re.search(rf"\b{p}", condicao) for p in pistas):
-                achados = _valores(acao, acoes)
+                # "avise, não pergunte": o que vem depois do "não" é o que a pessoa não quer.
+                achados = _valores(_sem_negado(acao, acoes), acoes)
                 return (nome, achados[0]) if achados else None
         return None
     nome, dois_pontos, valor = (parte.strip() for parte in texto.partition(":"))
     if not dois_pontos:
         return None
     if nome in ("inclua", "incluir", "nao inclua", "nao incluir"):
-        itens = _valores(valor, _ITENS)
+        itens = _valores(_NEGADO.sub("", valor), _ITENS)
         return ("não inclua" if nome.startswith("nao") else "inclua", itens) if itens else None
     for campo, (nomes, opcoes) in _CAMPOS.items():
         if nome in nomes:
@@ -192,7 +205,7 @@ def _ler_regra(linha):
                 quantas = int(numero[1].replace(".", "")) if numero else 0
                 return (campo, quantas) if quantas else None
             # "texto corrido, sem lista": o que vem depois do "sem" não é o que a pessoa quer.
-            achados = _valores(_re.sub(r"\b(?:sem|nao|nunca)\b[^,;.]*", "", valor), opcoes)
+            achados = _valores(_NEGADO.sub("", valor), opcoes)
             serve = len(achados) == 1 if campo in ("tarefa", "tom") else achados
             return (campo, achados[0]) if serve else None
     return None
@@ -313,7 +326,7 @@ def responder(pedido, caso=None, semente=1):
     situacao = _TIPOS.get(caso["tipo"]) if caso else None
     if caso:
         fatos = list(caso.get("fatos", ())) + fatos
-    elif not any(_re.search(_QUANDO, _simples(f)) for f in fatos):
+    elif lido["campos"].get("tarefa") != "responder" and not any(_re.search(_QUANDO, _simples(f)) for f in fatos):
         situacao = "falta"
     if situacao:
         sem_regra = {
