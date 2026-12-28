@@ -211,4 +211,10 @@ export const BRIDGES: AreaBridge[] = [
     kind: "aprofunda",
     why: "Os casos daqui têm um modelo no meio. Lá estão os clássicos, que muita empresa também pergunta.",
   },
+  {
+    from: "ae-pacote-de-comportamento",
+    to: "pc-revisar-prompt-alheio",
+    kind: "aprofunda",
+    why: "O pacote registra quem aprovou a instrução. Lá está como ler o texto de um colega e o que cobrar dele.",
+  },
 ];
