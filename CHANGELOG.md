@@ -3,7 +3,7 @@
 Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e versionamento
 [SemVer](https://semver.org/lang/pt-BR/).
 
-## [2.10.0] - 2026-12-28
+## [2.11.0] - 2026-12-28
 
 Entra o nono roadmap, **Full Stack**: da tela ao banco e de volta, com a mesma pessoa cuidando do caminho inteiro. O
 assunto é a costura, o que se perde, se repete ou se cruza entre uma ponta e a outra. Os outros oito e o progresso
@@ -21,6 +21,21 @@ salvo não mudam.
 ### Corrigido
 
 - No terminal simulado, `lsof -ti :3000` devolve só o processo dono da porta, como no Linux.
+
+## [2.10.0] - 2026-12-28
+
+Mais 12 aulas completas, que levam o total a 179 tópicos e 1.599 exercícios.
+
+### Adicionado
+
+- Aulas completas em 12 tópicos: Front-end fase 4 (React, estado e efeitos, Next.js, dados e mutações, componentes e
+  estilo) e as sete que faltavam na fase 4 de Hardware (microcontroladores, arquitetura de firmware, sensores e
+  atuadores, barramentos industriais, USB, baixo consumo e memória flash). São 106 exercícios novos corrigidos pelo
+  site.
+
+### Corrigido
+
+- Hardware: o tópico de baixo consumo cita a função atual do ESP-IDF para saber o que acordou a placa.
 
 ## [2.9.0] - 2026-12-28
 
