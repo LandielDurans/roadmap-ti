@@ -29,11 +29,11 @@ export const BD_FASE_06: Topic[] = [
       },
       {
         id: "bd-transacao-inteira--curta",
-        text: "Transação aberta segura travas e impede a faxina de recolher o que mudou desde o começo dela. Nunca espere uma pessoa ou um serviço externo com ela aberta. `idle_in_transaction_session_timeout` derruba a sessão parada, e `transaction_timeout` limita a duração total; os dois vêm desligados",
+        text: "Transação aberta segura travas e, se já gravou ou usa foto única (`REPEATABLE READ`), impede a faxina de recolher o que mudou desde então. Nunca espere uma pessoa ou um serviço externo com ela aberta. `idle_in_transaction_session_timeout` derruba a sessão parada, e `transaction_timeout` limita a duração total; os dois vêm desligados",
       },
       {
         id: "bd-transacao-inteira--sessao-parada",
-        text: "Em `pg_stat_activity`, `state = 'idle in transaction'` com `xact_start` antigo é a transação esquecida: um `psql` aberto antes do almoço ou um programa que não fechou após um erro. Ela não consome processador e mesmo assim faz tabelas incharem e pode segurar uma fila inteira",
+        text: "Em `pg_stat_activity`, `state = 'idle in transaction'` com `xact_start` antigo é a transação esquecida: um `psql` aberto antes do almoço ou um programa que não fechou após um erro. Ela não consome processador e mesmo assim pode fazer tabelas incharem e segurar uma fila inteira",
       },
       {
         id: "bd-transacao-inteira--confirmou-ou-nao",
@@ -123,11 +123,11 @@ export const BD_FASE_06: Topic[] = [
       },
       {
         id: "bd-isolamento-na-pratica--o-mesmo-nome",
-        text: "Os padrões diferem: PostgreSQL, Oracle e SQL Server partem de `READ COMMITTED`; o InnoDB, de `REPEATABLE READ`. No SQL Server o padrão usa travas de leitura, salvo com `READ_COMMITTED_SNAPSHOT`; o Oracle oferece só `READ COMMITTED` e `SERIALIZABLE`. Levar o código de um para outro muda o comportamento sem mudar uma linha",
+        text: "Os padrões diferem: PostgreSQL, Oracle e SQL Server partem de `READ COMMITTED`; o InnoDB, de `REPEATABLE READ`. No SQL Server o padrão usa travas de leitura, salvo com `READ_COMMITTED_SNAPSHOT`; o Oracle oferece `READ COMMITTED`, `SERIALIZABLE` e um modo só de leitura, sem `REPEATABLE READ`. Levar o código de um para outro muda o comportamento sem mudar uma linha",
       },
       {
         id: "bd-isolamento-na-pratica--o-nivel-forte-devolve-erro",
-        text: "`SERIALIZABLE` garante o mesmo resultado de alguma ordem em fila, mas paga abortando quem cria conflito, com o código `40001`. O programa precisa repetir a transação inteira, desde a primeira leitura. Aqui, numa disputa de 200 vendas, 54 foram repetidas e o estoque fechou certo",
+        text: "`SERIALIZABLE` garante o mesmo resultado de alguma ordem em fila, mas paga abortando quem cria conflito, com o código `40001`. O programa precisa repetir a transação inteira, desde a primeira leitura. A garantia só existe entre transações que usam o nível: no caso do tanque, com uma em `SERIALIZABLE` e a outra em `READ COMMITTED`, as duas confirmaram e sobrou zero. Aqui, numa disputa de 200 vendas, 54 foram repetidas e o estoque fechou certo",
       },
       {
         id: "bd-isolamento-na-pratica--repetir-com-juizo",
@@ -176,7 +176,7 @@ export const BD_FASE_06: Topic[] = [
         "Minha regra de negócio é: [frase, por exemplo: nunca vender mais quilos de um lote do que ele tem]. Operação que a altera:\n\n```sql\n[comandos]\n```\n\nBanco e nível de isolamento: [informe].\n\nEscreva um roteiro intercalado de duas sessões, passo numerado, que viole a regra, e diga o resultado esperado em cada passo. Se achar que o nível escolhido impede, explique por qual mecanismo e como eu testaria isso. Não proponha conserto antes de eu rodar e colar a saída.",
     },
     challenge:
-      "Reproduza leitura não repetível, atualização perdida e escrita enviesada, cada uma nos três níveis do PostgreSQL, e preencha a tabela do que aconteceu. Escreva o laço de repetição de um `SERIALIZABLE` e rode com `pgbench`. Entregue os roteiros com passos numerados, as saídas e a tabela.",
+      "Reproduza leitura não repetível, atualização perdida e escrita enviesada, cada uma nos três níveis do PostgreSQL, e preencha a tabela do que aconteceu. Depois grave uma disputa em `SERIALIZABLE` num arquivo e rode, dentro do contêiner, `pgbench -U postgres -n -f disputa.sql -c 50 -j 4 -t 4 mel` (`-c` são os clientes, `-t` as vezes de cada um), sem e com `--max-tries=100`, que repete a transação quando recebe `40001`. Entregue os roteiros com passos numerados, as saídas e a tabela.",
     mastery: [
       "Reproduz cada anomalia com um roteiro de duas sessões.",
       "Diz qual nível a evita no PostgreSQL e por que o nome engana em outro banco.",
@@ -329,7 +329,7 @@ export const BD_FASE_06: Topic[] = [
       },
       {
         id: "bd-impasse--mesma-ordem",
-        text: "O remédio principal é ordem: se toda transação trava as contas pelo menor `id` primeiro, o círculo não se forma. Em lote, ordene a lista antes de gravar. Para várias linhas lidas e depois mudadas, `SELECT ... FOR UPDATE ORDER BY id` pega tudo de uma vez na ordem combinada",
+        text: "O remédio principal é ordem: se toda transação trava as contas pelo menor `id` primeiro, o círculo não se forma. Em lote, ordene a lista antes de gravar. Para várias linhas lidas e depois mudadas, `SELECT ... ORDER BY id FOR UPDATE` pega tudo de uma vez na ordem combinada",
       },
       {
         id: "bd-impasse--o-escondido",
@@ -407,7 +407,7 @@ export const BD_FASE_06: Topic[] = [
     subtopics: [
       {
         id: "bd-disputa-pela-linha--o-teste-primeiro",
-        text: "Monte a prova antes da solução: 10 unidades, 50 clientes, 4 tentativas cada, com `pgbench`, e conte vendas e o que restou. Aqui, a versão ingênua (ler, pausar, gravar) registrou 200 vendas com 10 unidades e ainda deixou estoque 6, numa medida feita aqui",
+        text: "Monte a prova antes da solução: 10 unidades, 50 clientes, 4 tentativas cada, com `pgbench -U postgres -n -f venda.sql -c 50 -j 4 -t 4 mel` dentro do contêiner, e conte vendas e o que restou. No arquivo, `SELECT restam AS r FROM estoque WHERE id = 1 \\gset` guarda o valor lido em `:r`, e `\\if :r > 0` até `\\endif` cerca a gravação. Aqui, a versão ingênua (ler, pausar, gravar) registrou 200 vendas com 10 unidades e ainda deixou estoque 6, numa medida feita aqui",
       },
       {
         id: "bd-disputa-pela-linha--uma-instrucao",
@@ -423,7 +423,7 @@ export const BD_FASE_06: Topic[] = [
       },
       {
         id: "bd-disputa-pela-linha--trava-com-nome",
-        text: '`pg_advisory_xact_lock(chave)` trava um número que só tem significado para o seu programa, liberado no fim da transação. Útil quando não há linha para travar, como "o fechamento da safra". Quem não pede a trava passa direto: a disciplina é sua, não do banco',
+        text: '`pg_advisory_xact_lock(chave)` trava um número que só tem significado para o seu programa, liberado no fim da transação. Peça a trava num comando e leia no seguinte, em `READ COMMITTED`: na mesma instrução, ou em `REPEATABLE READ`, a leitura usa uma foto anterior à espera, e no ensaio dois fechamentos passaram. Útil quando não há linha para travar, como "o fechamento da safra". Quem não pede a trava passa direto: a disciplina é sua, não do banco',
       },
       {
         id: "bd-disputa-pela-linha--restricao-como-juiz",
@@ -533,11 +533,11 @@ export const BD_FASE_06: Topic[] = [
       },
       {
         id: "bd-livro-de-lancamentos--saldo-em-qualquer-data",
-        text: "Saldo em 31 de março é `SUM(centavos)` com `em < '2026-04-01'`: ponta aberta, para não perder o último dia. Decida qual data vale, a do fato ou a do registro, e guarde as duas. Lançamento atrasado muda o passado visto pela data do fato, nunca pela do registro",
+        text: "Saldo em 31 de março é `SUM(centavos)` com `em < '2026-04-01 00:00-03'`: ponta aberta, para não perder o último dia, e fuso escrito, porque a sessão do laboratório está em UTC e, sem ele, o lançamento das 22h do dia 31 ficaria de fora. Decida qual data vale, a do fato ou a do registro, e guarde as duas. Lançamento atrasado muda o passado visto pela data do fato, nunca pela do registro",
       },
       {
         id: "bd-livro-de-lancamentos--fechar-o-periodo",
-        text: "Fechar o mês é recusar lançamento com data dentro dele e guardar o saldo de abertura do seguinte. Ajuste de mês fechado entra no mês aberto, com referência. Um gatilho confere a data contra a tabela de períodos, e a reabertura, se existir, também fica registrada",
+        text: "Fechar o mês é recusar lançamento com data dentro dele e guardar o saldo de abertura do seguinte. Ajuste de mês fechado entra no mês aberto, com referência. Um gatilho confere a data lendo a linha do mês com `FOR SHARE`; o fechamento, em `READ COMMITTED`, primeiro marca essa linha e só no comando seguinte soma. Sem a trava, aqui um lançamento aberto antes confirmou depois, e o saldo guardado ficou em 100 com soma real de 600. A reabertura, se existir, também fica registrada",
       },
       {
         id: "bd-livro-de-lancamentos--conferir-com-o-de-fora",

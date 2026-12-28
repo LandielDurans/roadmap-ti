@@ -25,7 +25,7 @@ export const BD_FASE_07: Topic[] = [
       },
       {
         id: "bd-servidor-e-parametros--dez-parametros",
-        text: "Comece por poucos: `max_connections`, `shared_buffers`, `work_mem`, `maintenance_work_mem`, `effective_cache_size`, `max_wal_size`, `checkpoint_timeout`, `random_page_cost`, `autovacuum_max_workers` e `log_min_duration_statement`. Para cada um escreva a conta: memória da máquina, sessões no pico, volume de escrita, tipo de disco",
+        text: "Comece por poucos: `max_connections`, `shared_buffers`, `work_mem`, `maintenance_work_mem`, `effective_cache_size`, `max_wal_size`, `checkpoint_timeout`, `random_page_cost`, `autovacuum_max_workers` e `log_min_duration_statement`. Para cada um escreva a conta: memória da máquina, sessões no pico, volume de escrita, tipo de disco. Exemplo com números supostos: 8 GB só para o banco dão `shared_buffers` de 2 GB (25%), e 40 sessões com duas ordenações cada, a 16 MB de `work_mem`, já somam 1,3 GB",
       },
       {
         id: "bd-servidor-e-parametros--o-resto-fica",
@@ -131,11 +131,11 @@ export const BD_FASE_07: Topic[] = [
       },
       {
         id: "bd-conexao-e-agrupador--o-que-se-perde",
-        text: "Em modo transação não valem `SET` de sessão, `LISTEN`, travas consultivas de sessão, cursor `WITH HOLD`, `PREPARE` por SQL nem tabela temporária que sobrevive à transação. E o erro pode ser silencioso: um `SET work_mem = '99MB'` de um cliente apareceu depois para outro, na mesma conexão do banco. Use `SET LOCAL` dentro da transação",
+        text: "Em modo transação não valem `SET` de sessão (salvo os poucos parâmetros que o PgBouncer acompanha), `LISTEN`, travas consultivas de sessão, cursor `WITH HOLD`, `PREPARE` por SQL nem tabela temporária que sobrevive à transação. E o erro pode ser silencioso: um `SET work_mem = '99MB'` de um cliente apareceu depois para outro, na mesma conexão do banco. Use `SET LOCAL` dentro da transação",
       },
       {
         id: "bd-conexao-e-agrupador--preparados",
-        text: "Comando preparado pelo protocolo, o que as bibliotecas costumam usar, funciona em modo transação desde o PgBouncer 1.21, controlado por `max_prepared_statements`, ligado por padrão desde o 1.24. `PREPARE` escrito em SQL continua não servindo. Confirme a versão instalada antes de decidir",
+        text: "Comando preparado pelo protocolo, o que as bibliotecas costumam usar, funciona em modo transação desde o PgBouncer 1.21, controlado por `max_prepared_statements`, ligado por padrão desde o 1.24. `PREPARE` escrito em SQL continua não servindo. Use a 1.26.2 ou mais nova: ela corrige uma falha que, em modo transação, podia mandar dados de um cliente para a conexão de outro, e uma no código dos preparados que vai da 1.21.0 à 1.26.1 (lista oficial consultada em 28/12/2026)",
       },
       {
         id: "bd-conexao-e-agrupador--duas-filas",
@@ -193,9 +193,9 @@ export const BD_FASE_07: Topic[] = [
       },
       {
         question:
-          "Um programa define `SET search_path` ao conectar e passa pelo agrupador em modo transação. O que acontece?",
+          "Um programa define `SET statement_timeout = '5s'` ao conectar e passa pelo agrupador em modo transação. O que acontece?",
         answer:
-          "O ajuste fica na conexão do banco que atendeu aquele momento e não acompanha o cliente: a próxima transação pode cair em outra sem ele, e outro cliente pode herdá-lo. Defina no papel com `ALTER ROLE` ou use `SET LOCAL`.",
+          "O ajuste fica na conexão do banco que atendeu aquele momento e não acompanha o cliente: a próxima transação pode cair em outra sem ele, e outro cliente pode herdá-lo. Defina no papel com `ALTER ROLE` ou use `SET LOCAL`. O `search_path` é exceção no PgBouncer 1.26 com PostgreSQL 18 ou mais novo: ali ele acompanha o cliente.",
       },
       {
         question: "Os papéis comuns recebem erro de vagas reservadas. O que isso permite a você?",
@@ -227,7 +227,7 @@ export const BD_FASE_07: Topic[] = [
       },
       {
         id: "bd-vigiar-o-banco--transacao-e-numero",
-        text: "Alarme em `now() - xact_start` acima do aceitável para o sistema e em `age(datfrozenxid)` perto do gatilho de 200 milhões. Os dois avisam com folga o que vira inchaço, fila e, no limite, parada de escrita. O primeiro pede encerrar a sessão; o segundo, achar quem segura a faxina",
+        text: "Alarme em `now() - xact_start` acima do aceitável para o sistema e em `age(datfrozenxid)` bem acima do gatilho de 200 milhões, por exemplo em 400 milhões: chegar a 200 é o ciclo normal, e continuar subindo diz que a faxina forçada não está dando conta. Os dois avisam com folga o que vira inchaço, fila e, no limite, parada de escrita. O primeiro pede encerrar a sessão; o segundo, achar quem segura a faxina",
       },
       {
         id: "bd-vigiar-o-banco--disco-com-data",
@@ -425,7 +425,7 @@ export const BD_FASE_07: Topic[] = [
       },
       {
         id: "bd-dia-ruim--disco-cheio",
-        text: "No laboratório, com disco de 400 MB e um ponto de replicação sem consumidor, o registro cresceu até `PANIC: could not write to file ... No space left on device`, e o servidor não voltou. Aumente o volume ou libere arquivos que não são do banco; depois remova o ponto órfão. `max_slot_wal_keep_size` põe teto",
+        text: "No laboratório, com disco de 400 MB e um ponto de replicação sem consumidor, o registro cresceu até `PANIC: could not write to file ... No space left on device`, e o servidor não voltou. Aumente o volume ou libere arquivos que não são do banco; depois remova o ponto órfão e rode `CHECKPOINT`, que é quando o registro solto sai do disco. `max_slot_wal_keep_size` põe teto",
       },
       {
         id: "bd-dia-ruim--o-que-cresceu",
@@ -483,7 +483,7 @@ export const BD_FASE_07: Topic[] = [
         "Simule um dia ruim num PostgreSQL de estudo para eu treinar. Escolha em segredo um destes: disco cheio, conexões esgotadas, consulta que consome tudo ou ponto de replicação esquecido.\n\nDescreva só o sintoma que um usuário relataria. Eu digo o comando que rodaria, e você responde com uma saída plausível. Se o comando for destrutivo, pare e me pergunte o que ele apaga. No fim, revele a causa e liste os passos que sobraram ou faltaram na minha condução.",
     },
     challenge:
-      "Num contêiner com disco pequeno (`--tmpfs`), provoque o disco cheio por ponto de replicação parado e recupere sem apagar nada de `pg_wal`; depois esgote as conexões e solte-as. Cronometre os dois. Entregue a linha do tempo, os comandos, o roteiro revisado de uma página e a ação preventiva de cada caso.",
+      "Suba um contêiner descartável com disco pequeno, em que o servidor não é o processo principal (se o contêiner parar, o `--tmpfs` some com os dados): `docker run -d --name mel-cheio --entrypoint sleep -u postgres --tmpfs '/disco:size=400m,uid=999,gid=999' postgres:19 infinity`. Com `docker exec mel-cheio`, rode `initdb -D /disco/dados`, `pg_ctl -D /disco/dados -o '-c max_wal_size=128MB' -l /tmp/log start` e `dd if=/dev/zero of=/disco/lastro bs=1M count=50`. No `psql`, `SELECT pg_create_physical_replication_slot('orfao', true);` cria o ponto parado e `SELECT count(pg_logical_emit_message(false, 'x', repeat('m', 1000000))) FROM generate_series(1, 400);` enche o disco de registro. Recupere sem apagar nada de `pg_wal`: remova o lastro, suba, remova o ponto (`pg_drop_replication_slot`) e rode `CHECKPOINT`. Depois esgote as conexões e solte-as. Cronometre os dois. Entregue a linha do tempo, os comandos, o roteiro revisado de uma página e a ação preventiva de cada caso.",
     mastery: [
       "Segue a ordem estancar, entender e registrar sem destruir evidência.",
       "Acha o que encheu o disco e libera espaço com segurança.",

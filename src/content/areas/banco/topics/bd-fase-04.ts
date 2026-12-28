@@ -9,11 +9,11 @@ export const BD_FASE_04: Topic[] = [
     subtopics: [
       {
         id: "bd-pagina-e-linha--pagina-nao-linha",
-        text: "Página (ou bloco) é a unidade de leitura e gravação, com 8 kB no PostgreSQL como vem compilado: pedir uma linha traz a página toda para a memória, com as vizinhas junto. Numa medida feita aqui, a tabela `pesagem` com um milhão de linhas inventadas ocupou 7353 páginas, e somar `gramas` leu as 7353",
+        text: "Página (ou bloco) é a unidade de leitura e gravação, com 8 kB no PostgreSQL como vem compilado: pedir uma linha traz a página toda para a memória, com as vizinhas junto. Numa medida feita aqui, a tabela `pesagem` com um milhão de linhas inventadas ocupou 7353 páginas, e somar `gramas` leu as 7353. Crie a sua, que as fases 4 e 5 usam: `CREATE TABLE pesagem (id bigint GENERATED ALWAYS AS IDENTITY, colmeia int NOT NULL, lido_em timestamptz NOT NULL, gramas int NOT NULL);` e `INSERT INTO pesagem (colmeia, lido_em, gramas) SELECT (random() * 999)::int, timestamptz '2026-01-01 00:00Z' + n * interval '20 seconds', 20000 + (random() * 9999)::int FROM generate_series(1, 1000000) AS n;`",
       },
       {
         id: "bd-pagina-e-linha--dentro-dos-8kb",
-        text: "Dentro da página: 24 bytes de cabeçalho, depois um vetor de ponteiros de 4 bytes que cresce para a frente, o espaço livre no meio e as linhas empilhadas de trás para a frente. Com a extensão `pageinspect` (só superusuário usa), `page_header(get_raw_page('tambor', 0))` mostra onde o espaço livre começa (`lower`) e termina (`upper`)",
+        text: "Dentro da página: 24 bytes de cabeçalho, depois um vetor de ponteiros de 4 bytes que cresce para a frente, o espaço livre no meio e as linhas empilhadas de trás para a frente. Com a extensão `pageinspect` (`CREATE EXTENSION pageinspect;` uma vez por banco, como as outras citadas daqui em diante; só superusuário usa), `page_header(get_raw_page('tambor', 0))` mostra onde o espaço livre começa (`lower`) e termina (`upper`)",
       },
       {
         id: "bd-pagina-e-linha--endereco-ctid",
@@ -200,7 +200,7 @@ export const BD_FASE_04: Topic[] = [
         "Preciso decidir a memória de um PostgreSQL. Máquina: [memória total] e [o que mais roda nela]. Sessões simultâneas no pico: [número]. Saída de `pg_stat_database` e de `pg_stat_io`:\n\n```text\n[cole aqui]\n```\n\nConsulta mais pesada e o plano dela com BUFFERS: [cole].\n\nMostre a conta do pior caso de memória com `work_mem`, diga o que os contadores permitem concluir e o que eles não permitem, e proponha uma mudança só, com a medida que a confirmaria ou derrubaria.",
     },
     challenge:
-      "No laboratório, reinicie o servidor e rode a mesma varredura três vezes, anotando `hit`, `read` e tempo. Repita com `shared_buffers` em 512 MB (pede reinício). Depois conte em `pg_buffercache` quantas páginas da tabela ficaram. Entregue a tabela das medidas e três frases dizendo o que mudou e o que não mudou.",
+      "No laboratório, reinicie o servidor e rode a mesma varredura três vezes, anotando `hit`, `read` e tempo. Repita com `ALTER SYSTEM SET shared_buffers = '512MB';` e `docker restart mel-pg`, e desfaça no fim com `ALTER SYSTEM RESET shared_buffers;` e outro reinício. Depois conte em `pg_buffercache` quantas páginas da tabela ficaram. Entregue a tabela das medidas e três frases dizendo o que mudou e o que não mudou.",
     mastery: [
       "Lê um plano com BUFFERS e diz o que veio da memória do banco e o que veio de fora.",
       "Calcula o pior caso de `work_mem` para um número de sessões.",
@@ -237,7 +237,7 @@ export const BD_FASE_04: Topic[] = [
       },
       {
         id: "bd-registro-de-escrita--o-que-o-commit-promete",
-        text: 'Quando o `COMMIT` responde, o registro daquela transação foi forçado para o armazenamento, e ela sobrevive à queda. A promessa depende de quem está embaixo: disco ou controladora que responde "gravei" com o dado ainda em memória volátil mente, e `fsync = off` desliga a proteção toda. Nunca faça isso com dado que importa',
+        text: 'Quando o `COMMIT` responde, o registro daquela transação foi forçado para o armazenamento, e ela sobrevive à queda. A promessa depende de quem está embaixo: disco ou controladora que responde "gravei" com o dado ainda em memória volátil está mentindo, e `fsync = off` desliga a proteção toda. Nunca faça isso com dado que importa',
       },
       {
         id: "bd-registro-de-escrita--refazer",
@@ -368,7 +368,7 @@ export const BD_FASE_04: Topic[] = [
       },
       {
         id: "bd-versoes-da-linha--atualizacao-hot",
-        text: "Se a versão nova cabe na mesma página e nenhuma coluna indexada mudou, o índice não ganha entrada nova (atualização HOT). Aqui, com a página cheia (`fillfactor = 100`), nenhuma de 10 mil atualizações foi HOT; com `fillfactor = 50`, todas; mudando a coluna indexada, nenhuma outra. `pg_stat_user_tables` mostra `n_tup_hot_upd`",
+        text: "Se a versão nova cabe na mesma página e nenhuma coluna indexada mudou, o índice não ganha entrada nova (atualização HOT). Aqui, com a página cheia (`fillfactor = 100`), nenhuma de 10 mil atualizações foi HOT; com `fillfactor = 50`, todas; quando a coluna mudada tem índice, nenhuma. `pg_stat_user_tables` mostra `n_tup_hot_upd`",
       },
       {
         id: "bd-versoes-da-linha--outros-jeitos",
@@ -470,7 +470,7 @@ export const BD_FASE_04: Topic[] = [
       },
       {
         id: "bd-faxina-e-inchaco--quem-segura",
-        text: "Se `VERBOSE` diz que há mortas que ainda não podem sair, alguém guarda uma foto antiga: transação longa ou parada (`backend_xmin` em `pg_stat_activity`), transação preparada (`pg_prepared_xacts`), ponto de replicação sem uso (`pg_replication_slots`) ou réplica que avisa o que está lendo. Aqui, uma sessão em `REPEATABLE READ` reteve 5 mil versões",
+        text: "Se `VERBOSE` diz que há mortas que ainda não podem sair, alguém guarda uma foto antiga: transação longa ou parada (`backend_xmin` ou `backend_xid` em `pg_stat_activity`: em `READ COMMITTED`, quem gravou e ficou parado só preenche o segundo), transação preparada (`pg_prepared_xacts`), ponto de replicação sem uso (`pg_replication_slots`) ou réplica que avisa o que está lendo. Aqui, uma sessão em `REPEATABLE READ` reteve 5 mil versões",
       },
       {
         id: "bd-faxina-e-inchaco--medir-inchaco",
@@ -478,7 +478,7 @@ export const BD_FASE_04: Topic[] = [
       },
       {
         id: "bd-faxina-e-inchaco--reescrever",
-        text: "`REPACK (CONCURRENTLY) tabela` (desde a 19) reescreve tabela e índices com pouca trava no fim; aqui, foi de 27 para 17 MB. Exige chave primária, espaço livre igual ao da tabela mais índices e não roda dentro de transação. A documentação avisa: uma transação com foto anterior pode ver a tabela vazia depois da troca. `VACUUM FULL` é o caminho antigo e trava tudo",
+        text: "`REPACK (CONCURRENTLY) tabela` (desde a 19) reescreve tabela e índices com pouca trava no fim; aqui, foi de 27 para 17 MB. Exige chave primária (ou índice único escolhido com `REPLICA IDENTITY`), espaço livre igual ao da tabela mais índices e não roda dentro de transação. A documentação avisa: uma transação com foto anterior pode ver a tabela vazia depois da troca. `VACUUM FULL` é o caminho antigo e trava tudo",
       },
       {
         id: "bd-faxina-e-inchaco--o-numero-que-acaba",
@@ -525,7 +525,7 @@ export const BD_FASE_04: Topic[] = [
       strategy:
         "Entregue ao assistente os contadores e a lista de sessões, sem o texto das consultas se houver dado pessoal nelas. Peça um diagnóstico em ordem de verificação, não um comando de limpeza.",
       prompt:
-        "Uma tabela PostgreSQL parece inchada. Não sugira reescrever antes de diagnosticar.\n\nSaídas que tenho:\n\n```text\n[pg_stat_user_tables da tabela]\n[pgstattuple_approx]\n[idade de backend_xmin, pontos de replicação e transações preparadas]\n```\n\nPadrão de escrita: [descreva]. Disco livre: [quanto].\n\nListe, na ordem, o que verificar, qual hipótese cada resultado eliminaria e só no fim a ação, com o que ela trava, quanto espaço pede e como saber que funcionou depois.",
+        "Uma tabela PostgreSQL parece inchada. Não sugira reescrever antes de diagnosticar.\n\nSaídas que tenho:\n\n```text\n[pg_stat_user_tables da tabela]\n[pgstattuple_approx]\n[idade de backend_xmin e de backend_xid, pontos de replicação e transações preparadas]\n```\n\nPadrão de escrita: [descreva]. Disco livre: [quanto].\n\nListe, na ordem, o que verificar, qual hipótese cada resultado eliminaria e só no fim a ação, com o que ela trava, quanto espaço pede e como saber que funcionou depois.",
     },
     challenge:
       "Reproduza o ciclo completo: crie 200 mil linhas com chave primária, desligue o autovacuum só dessa tabela, apague 90%, meça, rode `VACUUM`, meça e reescreva com `REPACK`. Depois repita com uma segunda sessão segurando uma transação em `REPEATABLE READ` e mostre a faxina impedida. Entregue a tabela de tamanhos em cada passo e religue o autovacuum no fim.",

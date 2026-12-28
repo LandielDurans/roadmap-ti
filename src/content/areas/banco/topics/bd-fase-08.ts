@@ -127,7 +127,7 @@ export const BD_FASE_08: Topic[] = [
       },
       {
         id: "bd-copia-logica--codigo-de-saida",
-        text: "`psql -f copia.sql` sem `ON_ERROR_STOP` terminou com código 0 aqui, mesmo com erros em um banco já preenchido; com a opção, saiu com 3. `pg_dump` que falha deixa arquivo vazio para trás. No roteiro, pare no primeiro erro (`--exit-on-error`, `ON_ERROR_STOP`), confira o código e o tamanho",
+        text: "`psql -f copia.sql` sem `ON_ERROR_STOP` terminou com código 0 aqui, mesmo com erros em um banco já preenchido; com a opção, saiu com 3. `pg_dump` que falha deixa para trás um arquivo vazio ou pela metade (interrompido no meio, aqui sobraram 45 MB). No roteiro, pare no primeiro erro (`--exit-on-error`, `ON_ERROR_STOP`), confira o código e o tamanho",
       },
       {
         id: "bd-copia-logica--ate-onde-serve",
@@ -212,7 +212,7 @@ export const BD_FASE_08: Topic[] = [
       },
       {
         id: "bd-copia-fisica--diz-que-guardou",
-        text: "O servidor confia no código de saída: zero quer dizer guardado, e o pedaço pode ser reciclado. O comando não pode sobrescrever arquivo existente nem responder zero em falha. Teste com o destino cheio. Aqui, `archive_command = 'false'` acumulou arquivos `.ready` e falhas em `pg_stat_archiver`",
+        text: "O servidor confia no código de saída: zero quer dizer guardado, e o pedaço pode ser reciclado. O comando não pode sobrescrever arquivo existente nem responder zero em falha. Grave com outro nome e troque só no fim: `cmp -s %p /copias/%f || { test ! -f /copias/%f && cp %p /copias/%f.parte && sync /copias/%f.parte && mv /copias/%f.parte /copias/%f; }`. O comum `test ! -f` seguido de `cp` direto deixou um pedaço truncado no teste com o destino cheio, e nunca mais andou depois de liberado o espaço. Aqui, `archive_command = 'false'` acumulou arquivos `.ready` e falhas em `pg_stat_archiver`",
       },
       {
         id: "bd-copia-fisica--fila-que-enche-o-disco",
@@ -306,7 +306,7 @@ export const BD_FASE_08: Topic[] = [
     subtopics: [
       {
         id: "bd-voltar-a-um-instante--copia-e-parada",
-        text: "Precisa de uma cópia de base anterior ao estrago e de todo o registro entre ela e o alvo. A recuperação só anda para a frente: cópia tirada depois do erro não serve. `recovery.signal` na pasta restaurada e `restore_command` dizem de onde buscar o registro",
+        text: "Precisa de uma cópia de base anterior ao estrago e de todo o registro entre ela e o alvo. A recuperação só anda para a frente: cópia tirada depois do erro não serve. O pedaço de registro ainda aberto não foi arquivado: rode `SELECT pg_switch_wal()` no original para fechá-lo, ou a volta termina em `recovery ended before configured recovery target was reached`. `recovery.signal` na pasta restaurada e `restore_command` dizem de onde buscar o registro",
       },
       {
         id: "bd-voltar-a-um-instante--hora-posicao-nome",
@@ -322,11 +322,11 @@ export const BD_FASE_08: Topic[] = [
       },
       {
         id: "bd-voltar-a-um-instante--olhar-antes-de-abrir",
-        text: "Com `recovery_target_action = 'pause'`, o servidor para no alvo e aceita só leitura: conte, confira os últimos registros e, se parou cedo, avance o alvo e reinicie. Aqui, `INSERT` respondeu `cannot execute INSERT in a read-only transaction`. Para abrir, `pg_wal_replay_resume()`",
+        text: "Com `recovery_target_action = 'pause'`, o servidor para no alvo e aceita só leitura: conte, confira os últimos registros e, se parou cedo, avance o alvo e reinicie; se passou do ponto, não há como recuar, e a cópia precisa ser restaurada de novo. Aqui, `INSERT` respondeu `cannot execute INSERT in a read-only transaction`. Para abrir, `pg_wal_replay_resume()`",
       },
       {
         id: "bd-voltar-a-um-instante--achar-o-instante",
-        text: "Se ninguém sabe a hora, procure no registro: `pg_waldump --rmgr=Transaction` lista cada `COMMIT` com hora, e o `DELETE` grande aparece como transação com muitas entradas. A extensão `pg_walinspect` faz o mesmo por SQL, só para o trecho ainda presente. Pare antes daquele `COMMIT`",
+        text: "Se ninguém sabe a hora, procure no registro: `pg_waldump --rmgr=Transaction` lista cada `COMMIT` com número da transação (`tx`) e hora; sem esse filtro, o `DELETE` grande aparece como a transação com muitas entradas. A extensão `pg_walinspect` faz o mesmo por SQL, só para o trecho ainda presente. Para parar antes daquele `COMMIT`, ponha o número em `recovery_target_xid` com `recovery_target_inclusive = off`: o padrão é `on`, que inclui a transação do estrago, e aqui devolveu a tabela vazia",
       },
       {
         id: "bd-voltar-a-um-instante--trazer-so-a-tabela",
@@ -518,7 +518,7 @@ export const BD_FASE_08: Topic[] = [
       },
       {
         id: "bd-dado-corrompido--salvar-o-que-le",
-        text: "Sem cópia, leia contornando o bloco: `SELECT ... WHERE ctid < '(3,0)' UNION ALL ... WHERE ctid >= '(4,0)'` salvou 942 de 1000 linhas aqui. `zero_damaged_pages` descarta o bloco ao ler: último recurso, sobre cópia. Depois reconstrua a tabela a partir do salvo e de outras fontes (recibos, sistemas vizinhos)",
+        text: "Sem cópia, leia contornando o bloco: `SELECT ... WHERE ctid < '(3,0)' UNION ALL ... WHERE ctid >= '(4,0)'` salvou 942 de 1000 linhas aqui. Se só a soma não bate, `SET ignore_checksum_failure = on` e `CREATE TABLE salvo AS SELECT * FROM lote`, numa cópia da pasta, trazem também o que se lê no bloco: no ensaio, com um byte trocado, vieram as 1000, uma com texto errado e sem aviso de qual, então confira. `zero_damaged_pages` descarta o bloco ao ler: último recurso, sobre cópia. Depois reconstrua a tabela a partir do salvo e de outras fontes (recibos, sistemas vizinhos)",
       },
       {
         id: "bd-dado-corrompido--replica-e-copia-doentes",

@@ -41,7 +41,7 @@ export const BD_FASE_05: Topic[] = [
       },
       {
         id: "bd-indice-por-dentro--conferir-a-altura",
-        text: "Com `pageinspect`, `SELECT level, fastroot FROM bt_metap('pesagem_id')` dá a altura (2 quer dizer folha mais dois andares) e o número da raiz; `bt_page_stats` diz o tipo de cada página e quantas entradas tem. `bt_index_check`, da extensão `amcheck`, confere se a ordem interna está íntegra",
+        text: "Depois de `CREATE INDEX pesagem_id ON pesagem (id)`, e com `pageinspect`, `SELECT level, fastroot FROM bt_metap('pesagem_id')` dá a altura (2 quer dizer folha mais dois andares) e o número da raiz; `bt_page_stats` diz o tipo de cada página e quantas entradas tem. `bt_index_check`, da extensão `amcheck`, confere se a ordem interna está íntegra",
       },
     ],
     tools: ["`psql`", "Extensões `pageinspect`, `pgstattuple` e `amcheck`"],
@@ -639,7 +639,7 @@ export const BD_FASE_05: Topic[] = [
       },
       {
         id: "bd-consulta-lenta--somar-o-tempo",
-        text: "A extensão `pg_stat_statements` agrupa consultas por forma, com os valores trocados por `$1`, e soma chamadas, tempo e linhas. Ordene por `total_exec_time`: uma de 2 ms chamada um milhão de vezes pesa mais que uma de 3 s chamada uma vez. Exige `shared_preload_libraries` e reinício; acrescente à lista, não a substitua",
+        text: "A extensão `pg_stat_statements` agrupa consultas por forma, com os valores trocados por `$1`, e soma chamadas, tempo e linhas. Ordene por `total_exec_time`: uma de 2 ms chamada um milhão de vezes pesa mais que uma de 3 s chamada uma vez. Exige `shared_preload_libraries` e reinício: no laboratório, `ALTER SYSTEM SET shared_preload_libraries = 'pg_stat_statements'`, `docker restart mel-pg` e `CREATE EXTENSION pg_stat_statements`; se a lista já tiver outros nomes, acrescente, não a substitua",
       },
       {
         id: "bd-consulta-lenta--reproduzir",
@@ -659,7 +659,7 @@ export const BD_FASE_05: Topic[] = [
       },
       {
         id: "bd-consulta-lenta--contar-e-paginar",
-        text: "Para saber se existe, use `EXISTS`, que para na primeira; `count(*)` percorre tudo. E pagine por posição: `OFFSET 900000` leu 26 816 páginas para devolver 10 linhas, enquanto `WHERE id > 900000 ORDER BY id LIMIT 10` leu 4. O preço é não saltar para uma página qualquer",
+        text: "Para saber se existe, use `EXISTS`, que para na primeira; `count(*)` percorre tudo. E pagine por posição: `OFFSET 900000` fez 26 816 acessos a página para devolver 10 linhas (cerca de 9 mil numa tabela recém-carregada), enquanto `WHERE id > 900000 ORDER BY id LIMIT 10` leu 4. O preço é não saltar para uma página qualquer",
       },
       {
         id: "bd-consulta-lenta--tamanho-real-e-quem-piorou",
@@ -764,7 +764,7 @@ export const BD_FASE_05: Topic[] = [
       },
       {
         id: "bd-indice-demais--desligar-antes-de-apagar",
-        text: "A extensão HypoPG (não vem na imagem oficial; instale o pacote) tem `hypopg_hide_index`, que esconde o índice do planejador só na sua sessão: rode os planos importantes e veja o que muda. Ela também cria índice imaginário para prever o plano. `DROP INDEX` dentro de transação trava a tabela, então não sirva de teste em produção",
+        text: "A extensão HypoPG (não vem na imagem oficial; instale o pacote) tem `hypopg_hide_index`, que esconde o índice do planejador só na sua sessão: rode os planos importantes e veja o que muda. Ela também cria índice imaginário para prever o plano. `DROP INDEX` dentro de transação trava a tabela: não use isso como teste em produção",
       },
       {
         id: "bd-indice-demais--sem-parar",
@@ -772,7 +772,7 @@ export const BD_FASE_05: Topic[] = [
       },
       {
         id: "bd-indice-demais--invalido",
-        text: "Se a criação concorrente falha (valor repetido em índice único, por exemplo), sobra um índice marcado inválido: não serve a consulta, mas continua sendo atualizado. Ache com `SELECT indexrelid::regclass FROM pg_index WHERE NOT indisvalid`, apague, resolva a causa e crie de novo",
+        text: "Se a criação concorrente falha (valor repetido em índice único, por exemplo), sobra um índice marcado inválido: não serve a consulta e, conforme o ponto da falha, continua sendo atualizado a cada gravação. Ache com `SELECT indexrelid::regclass FROM pg_index WHERE NOT indisvalid`, apague, resolva a causa e crie de novo",
       },
     ],
     tools: ["Visão `pg_stat_user_indexes`", "Extensão HypoPG", "`pg_get_indexdef`"],
@@ -827,7 +827,7 @@ export const BD_FASE_05: Topic[] = [
       {
         question: "O que um índice inválido faz?",
         answer:
-          "Não é usado em consulta, mas continua custando em cada gravação. Aparece em `pg_index` com `indisvalid` falso e deve ser apagado ou reconstruído.",
+          "Não é usado em consulta e pode continuar custando em cada gravação. Aparece em `pg_index` com `indisvalid` falso e deve ser apagado ou reconstruído.",
       },
     ],
   }),
