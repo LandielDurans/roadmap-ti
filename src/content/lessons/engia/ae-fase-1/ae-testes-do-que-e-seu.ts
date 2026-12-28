@@ -93,7 +93,7 @@ export const lesson: Lesson = {
       blocks: [
         {
           k: "texto",
-          text: "Um teste chama a sua função com uma entrada conhecida e reclama se o resultado não for o esperado. Em Python, a reclamação é o `assert`: se a comparação dá falso, ele levanta `AssertionError`. O erro daquela equipe foi comparar a frase do modelo. A frase não é dela. A função que lê a frase é.",
+          text: "Um teste chama a sua função com uma entrada conhecida e reclama se o resultado não for o esperado. Em Python, a reclamação é o `assert`: se a comparação dá falso, ele levanta `AssertionError`. O conjunto dos testes de um projeto se chama suíte. O erro daquela equipe foi comparar a frase do modelo. A frase não é dela. A função que lê a frase é.",
         },
         {
           k: "codigo",
@@ -266,6 +266,12 @@ print(conferir(mensagem, {"assunto": "dinheiro", "urgente": "sim", "trecho": "tr
                 expect: "['trecho']",
               },
               {
+                name: "trecho mudado não conta como citação",
+                hint: "Vale só o pedaço igual ao da mensagem, com as mesmas maiúsculas e as palavras na mesma ordem. Não passe nada para minúscula.",
+                expr: `[list(conferir("Meu pedido não chegou", {"assunto": "entrega", "urgente": True, "trecho": t})) for t in ("meu pedido", "chegou pedido")]`,
+                expect: "[['trecho'], ['trecho']]",
+              },
+              {
                 name: "assunto fora da lista e urgência em texto",
                 hint: "Junte as duas conferências. `isinstance(valor, bool)` diz se é `True` ou `False`.",
                 expr: `[list(conferir("Meu pedido não chegou", {"assunto": "atraso", "urgente": True, "trecho": "pedido"})), list(conferir("Meu pedido não chegou", {"assunto": "entrega", "urgente": "sim", "trecho": "pedido"}))]`,
@@ -355,11 +361,60 @@ print(duble.perguntas[1])`,
         },
         {
           k: "texto",
-          text: "Use o dublê para provar uma decisão do seu código, a gravação para provar que você lê o formato verdadeiro, e o simulado para rodar um lote de duzentas mensagens com falhas no meio. A gravação envelhece. Guarde junto a data e o nome do modelo, e tire dela o que for dado de cliente antes de pôr no projeto.",
+          text: "Use o dublê para provar uma decisão do seu código, a gravação para provar que você lê o formato verdadeiro, e o simulado para rodar um lote de duzentas mensagens com falhas no meio. A gravação envelhece. Guarde junto a data e o nome do modelo, e tire dela o que for dado de cliente antes de pôr no projeto. Com a data ali, um teste avisa quando ela passou da idade:",
+        },
+        {
+          k: "codigo",
+          lang: "python",
+          title: "Uma gravação com etiqueta",
+          code: `import json
+from datetime import date
+
+gravada = json.loads("""{
+  "gravada_em": "2026-03-20",
+  "modelo": "modelo-a",
+  "resposta": {"texto": "Assunto: Troca.", "motivo": "fim", "ms": 812}
+}""")
+
+
+def velha(gravada, hoje, limite=90):
+    return (hoje - date.fromisoformat(gravada["gravada_em"])).days > limite
+
+
+print(gravada["resposta"]["texto"])
+print(velha(gravada, hoje=date(2026, 5, 4)), velha(gravada, hoje=date(2026, 7, 1)))`,
+          notes: [
+            { from: 4, text: "No projeto, este texto fica num arquivo dentro de `tests`." },
+            { from: 11, text: "O dia de hoje entra por parâmetro, e o teste escolhe a data." },
+          ],
+          output: `Assunto: Troca.
+False True`,
         },
         {
           k: "texto",
           text: "Há código que não recebe o modelo por parâmetro: chama direto, lá no meio. O `unittest.mock`, que já vem no Python, troca essa peça enquanto dura um teste, com `patch`. É a saída para o que você não pode mudar. No que é seu, prefira o parâmetro: quem lê vê a dependência, e o teste não precisa saber em que arquivo ela mora.",
+        },
+        {
+          k: "codigo",
+          lang: "python",
+          title: "A peça trocada só dentro do `with`",
+          code: `import time
+from unittest.mock import patch
+
+
+def avisar_depois():
+    time.sleep(30)
+    return "avisei"
+
+
+with patch("time.sleep") as falsa:
+    print(avisar_depois())
+    falsa.assert_called_once_with(30)`,
+          notes: [
+            { from: 10, text: "Enquanto o bloco dura, `time.sleep` é um dublê que volta na hora." },
+            { from: 12, text: "Reprova se a espera não foi pedida, ou se não foi de 30." },
+          ],
+          output: "avisei",
         },
         {
           k: "exercicio",
@@ -449,7 +504,7 @@ def test_interpretar(boa, mudanca, esperado):
           k: "terminal",
           title: "Uma linha reprova, e o nome já conta o motivo",
           lines: [
-            { cmd: "pytest -q --tb=no" },
+            { cmd: "uv run pytest -q --tb=no" },
             { out: "..F                     [100%]" },
             { out: "FAILED tests/test_triagem.py::test_interpretar[no-limite-do-prazo]" },
             { out: "1 failed, 2 passed in 0.01s" },
@@ -457,7 +512,7 @@ def test_interpretar(boa, mudanca, esperado):
         },
         {
           k: "texto",
-          text: "A função usava `>=` onde devia usar `>`, e a chamada que levou exatamente 5.000 ms foi descartada. Sem o `id`, você leria um número de linha. Quando aparecer um defeito novo, o reparo começa por uma linha nova nesta tabela, que reprova antes do conserto e passa depois. O `pytest` não roda nesta página; na sua máquina, ele entra como qualquer biblioteca do projeto.",
+          text: "A função usava `>=` onde devia usar `>`, e a chamada que levou exatamente 5.000 ms foi descartada. Sem o `id`, você leria um número de linha. Quando aparecer um defeito novo, o reparo começa por uma linha nova nesta tabela, que reprova antes do conserto e passa depois. O `pytest` não roda nesta página. Na sua máquina ele já está no projeto da oficina, e `uv run` o encontra; sem o `uv`, ative a `.venv` e digite só `pytest`.",
         },
         {
           k: "exercicio",
@@ -517,7 +572,7 @@ def test_depois_do_corte_pergunta_de_novo({{5}}):
       blocks: [
         {
           k: "texto",
-          text: "O caso comum você testa sem querer, toda vez que usa o sistema. A falha só aparece no dia ruim. Por isso ela vem primeiro na tabela: JSON cortado no meio, recusa com texto vazio, motivo que não existia ontem, campo a mais, prazo vencido. Para cada uma, decida antes o que o programa devolve. Escrever o esperado é onde aparecem as perguntas que ninguém fez.",
+          text: "O caso comum você testa sem querer, toda vez que usa o sistema. A falha só aparece no dia ruim. Por isso ela vem primeiro na tabela: JSON cortado no meio, recusa com texto vazio, motivo que não existia ontem, campo a mais, acento quebrado como em `cobranÃ§a`, prazo vencido. Para cada uma, decida antes o que o programa devolve. Escrever o esperado é onde aparecem as perguntas que ninguém fez.",
         },
         {
           k: "pense",
@@ -543,6 +598,7 @@ def test_depois_do_corte_pergunta_de_novo({{5}}):
               from: 2,
               text: "Peça o erro exato. `Exception` aqui aceitaria até um erro de digitação do teste.",
             },
+            { from: 4, text: "`pego.value` é o erro levantado, com os campos que você deu a ele." },
           ],
         },
         {
@@ -605,8 +661,8 @@ print(interpretar(resposta("", motivo="recusa")))
                   "[('recusa', None), ('recusa', None), ('recusa', None), ('corte', None), ('corte', None), ('corte', None)]",
               },
               {
-                name: "motivo que ninguém conhece",
-                hint: "Compare com `fim`: tudo que não é `fim`, recusa ou corte cai aqui.",
+                name: "motivo que esta função não trata, conhecido ou novo",
+                hint: "Compare com `fim`: tudo que não é `fim`, recusa ou corte cai aqui, inclusive `ferramenta`, que está na lista da área.",
                 expr: `[interpretar(resposta(motivo=m)) for m in ("ferramenta", "pausa")]`,
                 expect: "[('desconhecido', None), ('desconhecido', None)]",
               },
@@ -615,6 +671,13 @@ print(interpretar(resposta("", motivo="recusa")))
                 hint: "Maior que o prazo, e não maior ou igual. E use o parâmetro, não o número 5.000.",
                 expr: `[interpretar(resposta(ms=5000)), interpretar(resposta(ms=5001)), interpretar(resposta(ms=901), 900)]`,
                 expect: "[('ok', 'troca'), ('prazo', None), ('prazo', None)]",
+              },
+              {
+                name: "quando duas regras valem, a primeira decide",
+                hint: "Motivo, depois prazo, depois o texto. Uma recusa que demorou demais ainda é recusa, e um texto vazio que passou do prazo é prazo.",
+                expr: `[interpretar(resposta(t, motivo=m, ms=9000)) for t, m in (("", "recusa"), ("", "corte"), ("", "pausa"), ("", "fim"), ('{"assunto": "atraso"}', "fim"))]`,
+                expect:
+                  "[('recusa', None), ('corte', None), ('desconhecido', None), ('prazo', None), ('prazo', None)]",
               },
               {
                 name: "texto que não é JSON, e JSON que não é objeto",
@@ -643,7 +706,7 @@ print(interpretar(resposta("", motivo="recusa")))
               "Limpe com `strip().lower()` antes de procurar em `ASSUNTOS`, e devolva o valor limpo.",
             ],
             explain:
-              "Cinco regras de falha e uma de sucesso: é essa a proporção de quase todo código que fala com um modelo. Cada saída tem nome próprio porque cada uma pede uma ação diferente. Corte pede teto maior; recusa pede uma pessoa; formato pede olhar o que mudou.",
+              "Seis finais de falha e um de sucesso: código que fala com um modelo costuma ter essa cara. Cada saída tem nome próprio porque cada uma pede uma ação diferente. Corte pede teto maior; recusa pede uma pessoa; formato pede olhar o que mudou.",
           },
         },
       ],
@@ -702,7 +765,7 @@ passaram 30 segundos no relógio de mentira`,
         },
         {
           k: "texto",
-          text: "Outra fonte de oscilação é o que um teste deixa para trás: um arquivo gravado, uma lista de módulo, uma variável de ambiente. O seguinte encontra a sujeira e passa ou falha conforme a ordem. Quando um teste passa sozinho e falha junto com os outros, procure ali primeiro. Preparo novo para cada teste, como o da `fixture`, evita boa parte disso.",
+          text: "Outra fonte de oscilação é o que um teste deixa para trás: um arquivo gravado, uma lista de módulo, uma variável de ambiente. O seguinte encontra a sujeira e passa ou falha conforme a ordem. Quando um teste passa sozinho e falha junto com os outros, procure ali primeiro. Preparo novo para cada teste, como o da `fixture`, evita boa parte disso. O `pytest` já traz duas prontas: quem pede `tmp_path` recebe uma pasta vazia só sua, e `monkeypatch.setenv` muda uma variável de ambiente e a devolve no fim do teste.",
         },
         {
           k: "exercicio",
@@ -832,15 +895,39 @@ markers = ["pago: chama o modelo de verdade e gasta"]`,
           notes: [
             {
               from: 2,
-              text: "Marca que não está na lista vira erro. Sem isso, um `pgo` digitado errado rodaria todo dia.",
+              text: "Do pytest 9 em diante, marca que não está na lista vira erro. Sem isso, um `pgo` digitado errado só dá um aviso, e o teste pago roda todo dia.",
             },
+          ],
+        },
+        {
+          k: "codigo",
+          lang: "python",
+          title: "tests/test_servico.py",
+          code: `import pytest
+
+from triagem import perguntar
+
+
+@pytest.mark.pago
+def test_a_forma_continua_a_mesma():
+    r = perguntar("Quero trocar o tênis", teto=60)
+    campos = ("texto", "motivo", "entrada", "saida", "ms")
+    assert [c for c in campos if c not in r] == []
+    assert isinstance(r["texto"], str) and isinstance(r["saida"], int)`,
+          notes: [
+            {
+              from: 8,
+              text: "A única chamada de verdade, com teto de saída para limitar o gasto.",
+            },
+            { from: 10, text: "Se faltar um campo, o nome dele aparece na reprovação." },
+            { from: 11, text: "Só os tipos. O que o modelo respondeu não entra na conta." },
           ],
         },
         {
           k: "terminal",
           title: "O teste marcado com `@pytest.mark.pago` fica de fora",
           lines: [
-            { cmd: 'pytest -q -m "not pago"' },
+            { cmd: 'uv run pytest -q -m "not pago"' },
             { out: "...                     [100%]" },
             { out: "3 passed, 1 deselected in 0.01s" },
           ],
@@ -922,7 +1009,7 @@ comparar(CASOS)
     ("um a mais que o prazo", resposta(ms=5001), ("prazo", None)),
     ("corte com JSON inteiro", resposta('{"assunto": "troca"}', motivo="corte"), ("corte", None)),
     ("maiúscula e espaço", resposta('{"assunto": " Troca "}'), ("ok", "troca")),
-    ("motivo novo", resposta(motivo="ferramenta"), ("desconhecido", None)),
+    ("motivo fora dos três", resposta(motivo="ferramenta"), ("desconhecido", None)),
     ("lista no lugar do objeto", resposta('["troca"]'), ("formato", None)),
     ("recusa com texto bom", resposta('{"assunto": "troca"}', motivo="recusa"), ("recusa", None)),
     ("assunto fora da lista", resposta('{"assunto": "atraso"}'), ("assunto", None)),
@@ -980,7 +1067,7 @@ comparar(CASOS)
       "Combine o que parece não combinar: texto perfeito com motivo ruim, JSON válido com forma errada.",
     ],
     explain:
-      "Os casos que derrubam têm algo em comum: neles, só uma coisa está errada, e o resto parece perfeito. Um corte com o texto partido cai em qualquer versão, até na que ignora o motivo, porque o JSON já falha sozinho. Faça o mesmo com o seu projeto: peça seis cópias sabotadas de uma função sua e veja quantas a suíte percebe. Tudo isto rodou sem rede e em menos de um segundo.",
+      "Os casos que derrubam têm algo em comum: neles, só uma coisa está errada, e o resto parece perfeito. Um corte com o texto partido não derruba nenhuma das seis: até a versão que aproveita cortes desiste quando o JSON não abre. Só o corte com o texto inteiro separa as duas. Faça o mesmo com o seu projeto: peça seis cópias sabotadas de uma função sua e veja quantas a suíte percebe. Tudo isto rodou sem rede e em menos de um segundo.",
   },
   recap: [
     "O que é seu tem resposta única e pede igualdade. O que o modelo escolhe pede uma propriedade.",

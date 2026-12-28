@@ -199,6 +199,15 @@ async def perguntar_uma(pedido):
         ],
       },
       { why: "não devolve a resposta", swap: [["return await conexao", "await conexao"]] },
+      {
+        why: "devolve só o texto, e não a resposta",
+        swap: [
+          [
+            "return await conexao.perguntar(pedido)",
+            'return (await conexao.perguntar(pedido))["texto"]',
+          ],
+        ],
+      },
     ],
   },
   "o-lote-do-feriado": {
@@ -298,6 +307,40 @@ async def perguntar_todas(pedidos, teto, prazo):
       {
         why: "marca toda resposta como fim",
         swap: [['"final": resposta["motivo"]', '"final": "fim"']],
+      },
+      {
+        why: "joga fora o texto do corte e da recusa",
+        swap: [
+          [
+            '"texto": resposta["texto"]}',
+            '"texto": resposta["texto"] if resposta["motivo"] == "fim" else None}',
+          ],
+        ],
+      },
+      {
+        why: "marca o prazo pelo relógio e espera a lenta até o fim",
+        answer: `import asyncio
+import time
+
+
+async def perguntar_todas(pedidos, teto, prazo):
+    vagas = asyncio.Semaphore(teto)
+
+    async def uma(pedido):
+        async with vagas:
+            comeco = time.perf_counter()
+            try:
+                resposta = await chamar(pedido)
+            except ConnectionError:
+                return {"id": pedido["id"], "final": "erro", "texto": None}
+            if time.perf_counter() - comeco > prazo:
+                return {"id": pedido["id"], "final": "prazo", "texto": None}
+        return {"id": pedido["id"], "final": resposta["motivo"], "texto": resposta["texto"]}
+
+    async with asyncio.TaskGroup() as grupo:
+        tarefas = [grupo.create_task(uma(pedido)) for pedido in pedidos]
+    return [tarefa.result() for tarefa in tarefas]
+`,
       },
       { why: "chama prazo de erro", swap: [['"final": "prazo"', '"final": "erro"']] },
       {
