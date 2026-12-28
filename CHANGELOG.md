@@ -3,6 +3,23 @@
 Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e versionamento
 [SemVer](https://semver.org/lang/pt-BR/).
 
+## [2.6.1] - 2026-12-28
+
+Correções do roadmap Prompts depois da auditoria completa, e as cinco aulas que faltavam na segunda fase.
+
+### Adicionado
+
+- Aulas completas em mais cinco tópicos de Prompts, que fecham a segunda fase: limites e exceções, regra com motivo,
+  regras que brigam, papel sem magia e perguntar antes de fazer.
+
+### Corrigido
+
+- As aulas de Prompts aceitam data, hora e recado escritos de outro jeito, como `6 de abril` e `10:00`, e não
+  confundem mais piso com limite máximo.
+- Nas quatro últimas fases e nos projetos de Prompts: o aviso sobre CSV com ponto e vírgula, que fazia o teste aprovar
+  tudo; a conta de semelhança entre textos; o que a limpeza de um texto recebido não alcança; e o limite de envios
+  do plano gratuito.
+
 ## [2.6.0] - 2026-12-27
 
 Entra o oitavo roadmap, **Prompts e engenharia de contexto**: escrever o pedido, escolher o que vai junto e conferir
