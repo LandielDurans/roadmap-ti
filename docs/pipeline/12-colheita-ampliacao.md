@@ -1,4 +1,4 @@
-# 12 · Colheita da ampliação (Agente 7, dev-colheita)
+# 12 · Colheita da ampliação (Agente 7, colheita)
 
 Data: 2026-12-25 · Situação: rascunho · Entrega: cinco roadmaps, front-end com IA e cursos (docs 09 a 11, ADR 0010).
 Destino: o mesmo livro de ocorrências da colheita anterior (`07-colheita.md`), que fica fora deste repositório. Não alterei código, conteúdo nem outros docs.
@@ -43,7 +43,7 @@ Nenhuma. Comparei as causas com as 48 entradas que já existiam. Há parentesco,
 
 | Item | Motivo |
 |---|---|
-| Auditores que leem e executam acham erro grave que o teste de forma não pega | É método, não causa raiz, e já é regra do papel `dev-auditor`. A evidência é real: 17 🔴, por exemplo no front-end, que passava em 12 de 12 testes de área quando a auditoria achou o exercício em `file://`. As lições reaproveitáveis entraram em entradas próprias |
+| Auditores que leem e executam acham erro grave que o teste de forma não pega | É método, não causa raiz, e já é regra do papel `auditor`. A evidência é real: 17 🔴, por exemplo no front-end, que passava em 12 de 12 testes de área quando a auditoria achou o exercício em `file://`. As lições reaproveitáveis entraram em entradas próprias |
 
 ## Fica para a próxima colheita
 `auditoria/ia-modelos-do-zero.md` foi gravado durante este trabalho. Os achados #1 (embedding compartilhado sem ajuste da inicialização) e #2 (defeitos que não mostram o sintoma com Adam) são candidatos, mas não conferi a evidência nem a correção.
