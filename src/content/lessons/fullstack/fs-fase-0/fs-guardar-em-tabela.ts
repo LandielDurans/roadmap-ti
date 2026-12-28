@@ -435,7 +435,7 @@ export const lesson: Lesson = {
             prompt:
               "Faltam duas funções. A primeira devolve a lista das reservas válidas de um dia, em ordem. A segunda devolve uma linha só, pelo número. A tabela logo acima ajuda a escolher os verbos.",
             template:
-              'const listar = banco.{{1}}(\n  "SELECT id, inicio, apto FROM reserva WHERE dia = {{2}} AND cancelada = 0 {{3}} inicio, maquina",\n);\nexport function listarDia(dia) {\n  return listar.{{4}}(dia);\n}\n\nconst buscar = banco.prepare("SELECT * FROM reserva WHERE id = ?");\nexport function buscarReserva(id) {\n  return buscar.{{5}}(id);\n}',
+              'const listar = banco.{{1}}(\n  "SELECT id, inicio, maquina, apto FROM reserva WHERE dia = {{2}} AND cancelada = 0 {{3}} inicio, maquina",\n);\nexport function listarDia(dia) {\n  return listar.{{4}}(dia);\n}\n\nconst buscar = banco.prepare("SELECT * FROM reserva WHERE id = ?");\nexport function buscarReserva(id) {\n  return buscar.{{5}}(id);\n}',
             blanks: [
               { accept: ["prepare"] },
               { accept: ["?", "?1"] },
