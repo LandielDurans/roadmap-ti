@@ -114,7 +114,7 @@ export const FS_FASE_11: Topic[] = [
   defineTopic("fs-dependencias-em-dia", {
     summary:
       "Tratar pacote de terceiros como código que você mantém: trava de versões, atualização pequena e frequente, aviso de segurança lido com critério e a pergunta “preciso mesmo?” antes de instalar.",
-    why: "O relatório de segurança do repositório mostra 31 avisos em vermelho. Você roda o conserto forçado, a biblioteca de datas pula duas versões principais, e a agenda do prédio passa a começar no domingo. Desfaz tudo e não olha mais o relatório por oito meses. Aí aparece um aviso que atinge mesmo a porta de entrada, e atualizar virou um projeto de duas semanas. Dependência não dá trabalho pelo tamanho: dá trabalho por acumular. Um pouco por semana, com critério, quase não se nota.",
+    why: "O relatório de segurança do repositório mostra 31 avisos em vermelho. Você roda o conserto forçado, a biblioteca de datas pula duas versões principais, e a agenda do prédio passa a começar no domingo. Desfaz tudo e não olha mais o relatório por oito meses. Aí aparece um aviso que atinge mesmo a porta de entrada, e atualizar virou um projeto de duas semanas. Dependência não dá trabalho pelo tamanho: dá trabalho por acumular. Um pouco por semana, com critério, cabe numa manhã.",
     subtopics: [
       {
         id: "fs-dependencias-em-dia--o-que-a-trava-garante",
