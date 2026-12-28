@@ -136,6 +136,10 @@ lixadeira  | 5.3`,
           text: "Falta a caixa Colunas, e ela não tem tradução direta. Em vez de arrastar `ferramenta` e ganhar uma coluna para cada uma, você escreve uma conta por coluna, com o filtro dela junto: `COUNT(*) FILTER (WHERE ferramenta = 'escada') AS escada`. Dá mais trabalho, e uma ferramenta nova não aparece sozinha. Em troca, o relatório não muda de largura sem ninguém pedir.",
         },
         {
+          k: "texto",
+          text: "Um descuido passa calado aqui. Se você puser `ferramenta` no `SELECT` e deixar só `casa` no `GROUP BY`, o SQLite aceita e mostra uma ferramenta qualquer do grupo, ao lado da contagem de todas: `Barra`, `escada`, 4, quando só duas das quatro eram escadas. O PostgreSQL recusa. Regra para não cair: o que aparece solto no `SELECT` aparece também no `GROUP BY`.",
+        },
+        {
           k: "exercicio",
           exercise: {
             kind: "codigo",
@@ -293,6 +297,10 @@ WHERE saiu >= '2026-03-01' AND saiu < '2026-04-01';`,
         {
           k: "texto",
           text: "`COUNT(*)` conta linhas. Com o nome de uma coluna, conta as linhas em que ela está preenchida, e duas ferramentas ainda não voltaram. Com `DISTINCT`, conta valores diferentes. São as três perguntas da sua primeira aula de dinâmica: quantas visitas, quantas com resposta e quanta gente. Antes de escrever, complete a frase “quantos…” com uma palavra só. Se ela for `casas`, `COUNT(*)` está errado.",
+        },
+        {
+          k: "texto",
+          text: "E, como você já viu na dinâmica, valores diferentes não se somam entre grupos. Três casas em março mais uma em abril não são quatro casas. Para o total dos dois meses, faça outra consulta com o período inteiro.",
         },
         {
           k: "exercicio",
