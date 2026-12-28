@@ -67,4 +67,22 @@ export const BRIDGES: AreaBridge[] = [
     kind: "prepara",
     why: "Conter um vazamento exige trocar chave depressa. Aqui a troca é ensaiada sem parar ninguém.",
   },
+  {
+    from: "cs-injecoes",
+    to: "bd-atacar-o-proprio-banco",
+    kind: "aprofunda",
+    why: "A injeção entrou. Aqui se decide o que ela alcança depois.",
+  },
+  {
+    from: "cs-logs-e-siem",
+    to: "bd-trilha-de-acesso",
+    kind: "aprofunda",
+    why: "O registro chega à central. Aqui se decide o que o banco escreve nele.",
+  },
+  {
+    from: "cs-governanca-riscos-e-normas",
+    to: "bd-dado-pessoal-no-banco",
+    kind: "aprofunda",
+    why: "A regra está escrita. Aqui ela vira coluna, prazo e comando.",
+  },
 ];

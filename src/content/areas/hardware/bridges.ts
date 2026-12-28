@@ -37,4 +37,10 @@ export const BRIDGES: AreaBridge[] = [
     kind: "aprofunda",
     why: "Com placa na fila, ordem é tudo. Aqui a mesma conta vale para qualquer projeto.",
   },
+  {
+    from: "apis-e-bancos-de-dados",
+    to: "bd-banco-em-arquivo",
+    kind: "aprofunda",
+    why: "O arquivo guarda leituras. Aqui se aprende até onde ele aguenta.",
+  },
 ];

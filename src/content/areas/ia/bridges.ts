@@ -73,4 +73,16 @@ export const BRIDGES: AreaBridge[] = [
     kind: "aprofunda",
     why: "O agente já mexe no seu código. Aqui ele chega perto da produção, com chave só de leitura.",
   },
+  {
+    from: "ia-neo4j-e-cypher",
+    to: "bd-perguntas-de-caminho",
+    kind: "aprofunda",
+    why: "O grafo responde. Aqui se pergunta se uma recursão em SQL bastava.",
+  },
+  {
+    from: "ia-bancos-vetoriais",
+    to: "bd-quando-a-arvore-nao-serve",
+    kind: "aprofunda",
+    why: "O índice aproximado tem parentes. Aqui estão os que servem a texto, intervalo e tabela enorme.",
+  },
 ];
