@@ -101,7 +101,7 @@ const cat: CommandFn = function* (c: Cmd): Co {
       }
       if (n.kind === "c" && n.data !== "null") {
         for (;;) {
-          if (n.data === "random") c.k.noise += 2048;
+          if (n.data === "random") c.k.hiss(c.p, 2048);
           c.out(n.data === "zero" || n.data === "full" ? "\0".repeat(4096) : c.k.random(2048));
           yield* c.k.drain(c.p);
           yield { t: "run" };

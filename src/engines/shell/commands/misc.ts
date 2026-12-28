@@ -226,6 +226,10 @@ const date: CommandFn = (c: Cmd) => {
     c.say(strftime("%a %b %e %H:%M:%S %Z %Y", t, tz));
     if (!c.root) return 1;
     c.k.fs.now = t;
+    // Como `timer_time_change`: disparo que ficou no futuro passa a valer agora. Dentro de uma
+    // tarefa não: ela mesma voltaria o relógio e se chamaria outra vez, sem fim.
+    if (c.k.depth === 0)
+      for (const [n, at] of c.k.sys.lastRun) if (at > t) c.k.sys.lastRun.set(n, t);
     return 0;
   }
   let t = c.now;

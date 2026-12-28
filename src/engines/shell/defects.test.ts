@@ -814,6 +814,11 @@ suite("diferenças achadas ao escrever as aulas de shell", [
       { run: "xxd -l 8 -p /dev/urandom", out: /^[0-9a-f]{16}$/ },
       { run: "tr -dc a-z < /dev/urandom | head -c 12 | wc -c", out: "12" },
       { run: "cat /dev/urandom | tr -dc a-z | fold -w 16 | head -n 1 | wc -c", out: "17" },
+      // Cada comando tem a sua cota: doze senhas pequenas não somam uma leitura sem fim.
+      {
+        run: "for i in $(seq 12); do tr -dc 0-9 < /dev/urandom | head -c 6; echo; done | wc -l",
+        out: "12",
+      },
     ],
   },
 ]);
@@ -1157,6 +1162,46 @@ suite("serviços do systemd", [
       // A tarefa roda inteira dentro do disparo: o relógio passa do `sleep` em até uma execução.
       { run: "echo $(( $(cat /tmp/ate) - $(cat /tmp/de) <= 240 + 90 ))", out: "1" },
       { run: "journalctl -u a -o cat | grep -E '^(ini|fim)' | xargs", out: /^(ini fim ){2}ini/ },
+    ],
+  },
+  {
+    name: "o `cron` atende os minutos de antes do disparo de um timer demorado",
+    steps: [
+      service("a", "Type=oneshot\nExecStart=/bin/sleep 90"),
+      timer("a", "14:35:10"),
+      "echo '* * * * * echo x >> /tmp/c' | crontab -; sudo systemctl start a.timer; sleep 240",
+      { run: "wc -l < /tmp/c", out: "4" },
+    ],
+  },
+  {
+    name: "com o relógio atrasado, `cron` e timer seguem disparando",
+    steps: [
+      service("a", "Type=oneshot\nExecStart=/bin/echo foi"),
+      timer("a", "minutely"),
+      "echo '* * * * * echo x >> /tmp/c' | crontab -; sudo systemctl start a.timer; sleep 240",
+      "sudo date -s '3 minutes ago' >/dev/null; sleep 240",
+      { run: "wc -l < /tmp/c", out: "8" },
+      "sudo date -s '1 hour ago' >/dev/null; sleep 120",
+      { run: "journalctl -u a -o cat | grep -c '^foi'", out: "10" },
+    ],
+  },
+  {
+    name: "tarefa que atrasa o relógio não se chama sem fim",
+    steps: [
+      service("a", "Type=oneshot\nExecStart=/bin/bash -c 'echo foi; date -s \"3 minutes ago\"'"),
+      timer("a", "minutely"),
+      "echo '*/2 * * * * date -s \"3 minutes ago\"' | sudo crontab -",
+      "sudo systemctl start a.timer; sleep 240",
+      { run: "[ $(journalctl -u a -o cat | grep -c '^foi') -lt 20 ]", code: 0 },
+    ],
+  },
+  {
+    name: "`Type=forking`: o filho que cai durante o `ExecStartPost=` derruba o serviço",
+    steps: [
+      script("p.sh", "(sleep 1; exit 3) &\nexit 0"),
+      service("a", "Type=forking\nExecStart=/opt/p.sh\nExecStartPost=/bin/sleep 3"),
+      { run: "sudo systemctl start a", out: "", code: 1 },
+      state("a", "exit-code failed"),
     ],
   },
   {

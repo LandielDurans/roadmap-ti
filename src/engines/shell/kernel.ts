@@ -174,6 +174,7 @@ export class Proc implements Who {
   /** Passos que ainda pode dar em segundo plano nesta rodada. Quem nasce no meio dela também tem. */
   quota = QUOTA;
   running = false;
+  noise = 0;
   files: Files;
 
   constructor(
@@ -272,7 +273,7 @@ export class Kernel {
   onTime: (from: number, to: number) => void = () => {};
   /** Próximo instante em que o relógio precisa parar, mesmo que nenhum processo acorde nele. */
   nextStop: () => number = () => Number.POSITIVE_INFINITY;
-  private depth = 0;
+  depth = 0;
   /** Escreveu demais na tela: `run` interrompe. */
   private flood = false;
   /** Um processo foi interrompido por não terminar sozinho. */
@@ -293,6 +294,11 @@ export class Kernel {
 
   /** Bytes que já saíram de `/dev/urandom` aos poucos, para quem lê sem dizer quanto quer. */
   noise = 0;
+  /** Conta por processo: o que ele gerou deixa de contar quando ele acaba. */
+  hiss(p: Proc, n: number) {
+    p.noise += n;
+    this.noise += n;
+  }
   /** Trabalho feito além dos passos: abrir um processo custa muito mais que um comando interno. */
   work = 0;
   spawn(parent: Proc | undefined, o: SpawnOptions): Proc {
@@ -406,7 +412,7 @@ export class Kernel {
     if (f.dev === "null" || f.dev === "full") return f.dev === "full" ? "\0".repeat(4096) : null;
     if (f.dev === "zero") return "\0".repeat(32768);
     if (f.dev === "random") {
-      this.noise += 4096;
+      this.hiss(p, 4096);
       return this.random(4096);
     }
     if (f.dev === "tty") return yield* this.readTty(p);
@@ -507,6 +513,7 @@ export class Kernel {
     p.code = sig ? 128 + sig : code & 255;
     p.sig = sig;
     p.state = "Z";
+    this.noise -= p.noise;
     this.shells.delete(p.pid);
     if (!p.service && this.sys.ports.some((x) => x.pid === p.pid))
       this.sys.ports = this.sys.ports.filter((x) => x.pid !== p.pid);
