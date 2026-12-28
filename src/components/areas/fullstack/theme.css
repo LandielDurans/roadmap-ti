@@ -1,1 +1,329 @@
-/* Vaga reservada. */
+/* Full Stack: bondinho de ladeira. Verde-água é a linha funcionando; coral é a telha, o cabo e o foco.
+   Verde-água com texto branco não se lê, então o que é cheio usa `--on-primary`. */
+
+/* Texto sobre o verde-água cheio, e a cor da telha. */
+[data-area="fullstack"] {
+  --on-primary: #0d1d20;
+  --telha: #ff9e7a;
+}
+.map[data-scene="fullstack"] {
+  --map-halo: 0 0 4px #0c2428, 0 0 9px #0c2428;
+}
+.map[data-scene="fullstack"] .map-layer {
+  --layer: #ffd9c9;
+  text-shadow: var(--map-halo);
+}
+/* Parada em obra: o mesmo desenho, só no contorno, sem as miudezas. */
+[data-scene="fullstack"] .fs-ghost * {
+  fill: #17393d;
+  stroke: #a9d6cf;
+  stroke-width: 1.8;
+}
+[data-scene="fullstack"] .fs-ghost [fill="none"] {
+  fill: none;
+}
+[data-scene="fullstack"] .fs-ghost [data-x] {
+  display: none;
+}
+/* O carro que percorre a linha: teto, janelas acesas e saia. */
+[data-scene="fullstack"] .fs-tram {
+  position: absolute;
+  width: 34px;
+  height: 22px;
+  margin: -21px -17px;
+  border-radius: 4px 4px 3px 3px;
+  background:
+    linear-gradient(#e4f6f0 0 0) 0 0 / 100% 4px no-repeat,
+    linear-gradient(
+      90deg,
+      transparent 0 3px,
+      #ffd98a 3px 11px,
+      transparent 11px 13px,
+      #ffd98a 13px 21px,
+      transparent 21px 23px,
+      #ffd98a 23px 31px,
+      transparent 31px
+    )
+    0 6px / 100% 7px no-repeat,
+    linear-gradient(#ff9e7a 0 14px, #d8694a 14px);
+  box-shadow: 0 2px 5px rgba(6, 18, 20, 0.55);
+}
+
+[data-scene="fullstack"][data-mode="compacto"] .fs-tram {
+  scale: 0.66;
+  transform-origin: 50% 100%;
+}
+
+/* Ladeira da aula: cada tom clareia até a cor cheia com `--k`. `--d` é o peso do tom, para as peças
+   continuarem separadas quando a tela pinta tudo de uma cor só. */
+[data-scene="fullstack"] .piece [data-tone] {
+  fill: color-mix(in oklab, var(--c) calc(var(--k) * var(--d, 1)), var(--under));
+}
+[data-scene="fullstack"] [data-tone="terra"] {
+  --c: #2f6a6b;
+  --d: 0.4;
+}
+[data-scene="fullstack"] [data-tone="terra2"] {
+  --c: #1f4c50;
+  --d: 0.26;
+}
+[data-scene="fullstack"] [data-tone="grama"] {
+  --c: #5fb39f;
+  --d: 0.72;
+}
+[data-scene="fullstack"] [data-tone="pedra"] {
+  --c: #6fa19c;
+  --d: 0.58;
+}
+[data-scene="fullstack"] [data-tone="mata"] {
+  --c: #3b9482;
+  --d: 0.62;
+}
+[data-scene="fullstack"] [data-tone="mata2"] {
+  --c: #23685f;
+  --d: 0.46;
+}
+[data-scene="fullstack"] [data-tone="dormente"] {
+  --c: #b98a6c;
+  --d: 0.62;
+}
+[data-scene="fullstack"] [data-tone="trilho"] {
+  --c: #e4f6f0;
+  --d: 0.94;
+}
+[data-scene="fullstack"] [data-tone="parede"] {
+  --c: #d8ebe4;
+  --d: 0.84;
+}
+[data-scene="fullstack"] [data-tone="parede2"] {
+  --c: #9cc4be;
+  --d: 0.68;
+}
+[data-scene="fullstack"] [data-tone="telha"] {
+  --c: #ff9e7a;
+  --d: 0.86;
+}
+[data-scene="fullstack"] [data-tone="telha2"] {
+  --c: #d8694a;
+  --d: 0.66;
+}
+[data-scene="fullstack"] [data-tone="funda"] {
+  --c: #1d4a4e;
+  --d: 0.24;
+}
+[data-scene="fullstack"] [data-tone="gaveta"] {
+  --c: #2fb7a3;
+  --d: 0.66;
+}
+[data-scene="fullstack"] [data-tone="cabo"] {
+  --c: #ffb497;
+  --d: 0.92;
+}
+[data-scene="fullstack"] [data-tone="carro"] {
+  --c: #ff9e7a;
+  --d: 0.86;
+}
+[data-scene="fullstack"] [data-tone="carro2"] {
+  --c: #d8694a;
+  --d: 0.62;
+}
+[data-scene="fullstack"] [data-tone="verde"] {
+  --c: #6ef7dc;
+  --d: 0.88;
+}
+[data-scene="fullstack"] [data-tone="verde2"] {
+  --c: #2fb7a3;
+  --d: 0.64;
+}
+[data-scene="fullstack"] [data-tone="ferro"] {
+  --c: #6d9a97;
+  --d: 0.56;
+}
+[data-scene="fullstack"] [data-tone="vao"] {
+  --c: #1d4a4e;
+  --d: 0.2;
+}
+[data-scene="fullstack"] [data-tone="claro"] {
+  --c: #f2fbf8;
+}
+[data-scene="fullstack"] [data-tone="luz"] {
+  --c: #ffd98a;
+}
+[data-scene="fullstack"] .piece [data-tone="facho"] {
+  --c: #ffd98a;
+  fill: color-mix(in srgb, var(--c) calc(var(--k) * 0.2), transparent);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  [data-scene="fullstack"] .fs-flag {
+    transform-origin: 46px -68px;
+    animation: fs-wave 2.6s ease-in-out infinite;
+  }
+  [data-scene="fullstack"] .fs-lamp {
+    animation: c-breathe 4.2s ease-in-out infinite;
+  }
+  .hero .fs-cable {
+    animation: fs-pull 1.6s linear infinite;
+  }
+  .companion .fs-tail {
+    transform-origin: 32px 48px;
+    animation: fs-swish 4.4s ease-in-out infinite;
+  }
+  .companion[data-mood="andando"] .fs-tail {
+    transform-origin: 24px 47px;
+    animation-duration: 0.7s;
+  }
+  .companion[data-mood="comemora"] .fs-tail {
+    animation: none;
+  }
+  .companion .fs-head {
+    transform-origin: 32px 26px;
+    animation: fs-look 6.8s ease-in-out infinite;
+  }
+  .companion .fs-cap {
+    animation: fs-slip 1.4s ease-in-out infinite;
+  }
+  @keyframes fs-wave {
+    50% {
+      transform: skewY(7deg);
+    }
+  }
+  @keyframes fs-pull {
+    to {
+      stroke-dashoffset: 18;
+    }
+  }
+  @keyframes fs-swish {
+    50% {
+      transform: rotate(5deg);
+    }
+  }
+  @keyframes fs-look {
+    0%,
+    44%,
+    100% {
+      transform: rotate(0);
+    }
+    56%,
+    78% {
+      transform: rotate(-9deg);
+    }
+  }
+  @keyframes fs-slip {
+    50% {
+      translate: 0 2px;
+    }
+  }
+}
+
+@layer components {
+  :root[data-area="fullstack"]
+    :is(.btn-primary, .skip-link, .segmented > button[aria-checked="true"]),
+  :root[data-area="fullstack"] .check-row:has(input:checked) .check-box {
+    background: var(--color-primary);
+    color: var(--on-primary);
+  }
+  :root[data-area="fullstack"] .check-row:has(input:checked) .check-box {
+    border-color: var(--color-primary);
+  }
+  :root[data-area="fullstack"] .btn-primary:hover {
+    background: #c3fcef;
+  }
+  /* Botão principal cortado na inclinação da ladeira. Com foco, some o corte e o contorno aparece. */
+  :root[data-area="fullstack"] .btn-cta {
+    clip-path: none;
+    min-height: 50px;
+    border: 0;
+    border-radius: 6px;
+    padding-inline: 30px;
+  }
+  :root[data-area="fullstack"] .btn-cta:not(:focus-visible) {
+    clip-path: polygon(14px 0, 100% 0, calc(100% - 14px) 100%, 0 100%);
+  }
+  :root[data-area="fullstack"] main a:is(:not([class]), .inline-flex):not(.btn, .no-underline) {
+    text-decoration: underline;
+    text-decoration-color: var(--telha);
+    text-decoration-thickness: 2px;
+    text-underline-offset: 4px;
+  }
+
+  /* Aba atual: a plataforma onde o carro parou, com o trilho embaixo. */
+  :root[data-area="fullstack"] .side-tab[aria-current="page"] {
+    border-radius: 8px 8px 3px 3px;
+    background:
+      linear-gradient(var(--color-primary) 0 0) 0 100% / 100% 3px no-repeat,
+      rgba(110, 247, 220, 0.14);
+    color: var(--color-text);
+  }
+  :root[data-area="fullstack"] .side-tab[aria-current="page"]::after {
+    content: "";
+    position: absolute;
+    right: 12px;
+    bottom: 3px;
+    width: 20px;
+    height: 12px;
+    border-radius: 3px 3px 1px 1px;
+    background:
+      linear-gradient(
+        90deg,
+        transparent 3px,
+        #0d1d20 3px 8px,
+        transparent 8px 12px,
+        #0d1d20 12px 17px,
+        transparent 17px
+      )
+      0 3px / 100% 4px no-repeat,
+      var(--telha);
+  }
+  @media (max-width: 1279px) {
+    :root[data-area="fullstack"] .side-tab[aria-current="page"]::after {
+      right: 6px;
+      width: 13px;
+      height: 7px;
+      background: var(--telha);
+    }
+  }
+  :root[data-area="fullstack"] .bottom-nav [aria-current="page"] {
+    border-radius: 6px 6px 0 0;
+    box-shadow: inset 0 -3px 0 var(--telha);
+    color: var(--color-primary-text);
+  }
+
+  /* Trilho com dormentes no pé da abertura. */
+  :root[data-area="fullstack"] .hero::after {
+    content: "";
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    height: 12px;
+    background:
+      linear-gradient(#e4f6f0 0 0) 0 3px / 100% 2px no-repeat,
+      linear-gradient(#e4f6f0 0 0) 0 8px / 100% 2px no-repeat,
+      repeating-linear-gradient(90deg, #8f5a3f 0 6px, transparent 6px 18px);
+    pointer-events: none;
+  }
+  /* O ícone da tela em cima da encosta. */
+  :root[data-area="fullstack"] .view-icon {
+    border: 0;
+    border-radius: 8px 8px 8px 2px;
+    background: linear-gradient(162deg, #0f766a 0 66%, #6ef7dc 66% 72%, #0b574e 72%);
+    color: #fff;
+  }
+  :root[data-area="fullstack"] .view-eyebrow::before {
+    content: "";
+    display: inline-block;
+    width: 26px;
+    height: 9px;
+    margin-right: 10px;
+    background:
+      linear-gradient(var(--color-primary) 0 0) 0 2px / 100% 2px no-repeat,
+      linear-gradient(var(--color-primary) 0 0) 0 6px / 100% 2px no-repeat,
+      repeating-linear-gradient(90deg, var(--telha) 0 3px, transparent 3px 7px);
+  }
+  /* Beira de telha no alto de cada cartão. */
+  :root[data-area="fullstack"] .card {
+    border-top-color: rgba(255, 158, 122, 0.5);
+    border-bottom-left-radius: 3px;
+  }
+}
