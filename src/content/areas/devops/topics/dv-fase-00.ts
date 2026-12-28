@@ -512,7 +512,7 @@ export const DV_FASE_00: Topic[] = [
       },
       {
         id: "dv-publicar-a-mao--uma-pasta-por-versao",
-        text: "Instale ao lado, nunca por cima: `sudo mkdir /srv/bilhete/versoes/1.5.0` e `sudo tar -xzf bilhete-1.5.0.tar.gz --no-same-owner -C /srv/bilhete/versoes/1.5.0`. Sem `-p`, o `mkdir` reclama se a pasta já existir, e é isso que se quer. `--no-same-owner` deixa os arquivos com o administrador, e não com quem montou o pacote. Até aqui nada mudou para o cliente: dá para parar e pensar",
+        text: "Instale ao lado, nunca por cima: `sudo mkdir /srv/bilhete/versoes/1.5.0` e `sudo tar -xzf bilhete-1.5.0.tar.gz --no-same-owner --no-same-permissions -C /srv/bilhete/versoes/1.5.0`. Sem `-p`, o `mkdir` reclama se a pasta já existir, e é isso que se quer. `--no-same-owner` deixa os arquivos com o administrador, e não com quem montou o pacote; `--no-same-permissions` tira a marca que faria um programa do pacote rodar como administrador. Até aqui nada mudou para o cliente: dá para parar e pensar",
       },
       {
         id: "dv-publicar-a-mao--configuracao-fora",
@@ -573,7 +573,7 @@ export const DV_FASE_00: Topic[] = [
         url: "https://man7.org/linux/man-pages/man1/tar.1.html",
         free: true,
         lang: "en",
-        note: "Procure por --no-same-owner e por -C.",
+        note: "Procure por --no-same-owner, --no-same-permissions e -C.",
       },
     ],
     ai: {
@@ -617,11 +617,19 @@ export const DV_FASE_00: Topic[] = [
     subtopics: [
       {
         id: "dv-script-de-publicacao--do-papel-ao-arquivo",
-        text: "Script é um arquivo de texto com os comandos na ordem. A primeira linha, `#!/bin/bash`, diz quem o interpreta; `chmod u+x publicar.sh` permite rodá-lo como `./publicar.sh 1.5.0`. Guarde-o em `~/balsa`, no Git. Nome para o que se repete: `conf=/etc/balsa/bilhete.conf`, `versoes=/srv/bilhete/versoes`, `url=http://127.0.0.1:8080`. Só os passos que alteram o servidor levam `sudo`",
+        text: "Script é um arquivo de texto com os comandos na ordem. A primeira linha, `#!/bin/bash`, diz quem o interpreta; `chmod u+x publicar.sh` permite rodá-lo. Guarde-o em `~/balsa`, no Git. Nome para o que se repete: `conf=/etc/balsa/bilhete.conf`, `versoes=/srv/bilhete/versoes`, `url=http://127.0.0.1:8080` e `pacotes=/home/ana/pacotes`, com o seu usuário no lugar de `ana`. Comece com cinco linhas que só mostram a versão no ar, rode, e acrescente uma parte por vez",
+      },
+      {
+        id: "dv-script-de-publicacao--quatro-formas",
+        text: 'Quatro formas montam o resto; experimente cada uma no terminal. `versao=$(curl -s http://127.0.0.1:8080/versao)` guarda o que o comando escreveu. `if [ "$versao" = 1.4.0 ]; then echo antiga; else echo outra; fi` escolhe pelo código de saída: `[ ]` é um comando que compara, com `=` para texto e `-eq` ou `-ne` (diferente) para número, e os espaços por dentro são obrigatórios. `for n in {1..3}; do echo "pergunta $n"; sleep 1; done` repete. `avisar() { echo "vou para $1"; }` cria uma função, chamada com `avisar 1.5.0`; dentro dela, `return 0` termina com sucesso e `return 1`, com falha. No arquivo, cada `;` pode virar uma quebra de linha',
       },
       {
         id: "dv-script-de-publicacao--versao-como-argumento",
         text: "O que vem depois do nome do script chega em `$1`, e `$#` conta quantos vieram. Recuse cedo: sem exatamente um argumento, escreva o modo de usar e saia com 2. Confira a forma com `[[ $1 =~ ^[0-9]+\\.[0-9]+\\.[0-9]+$ ]]`, que aceita três números separados por ponto. Sem isso, `../../etc` viraria pedaço de um caminho que você vai apagar",
+      },
+      {
+        id: "dv-script-de-publicacao--onde-ele-mora",
+        text: 'Publicar altera o servidor, então o script inteiro roda com `sudo`, e quem puder editá-lo manda na máquina. Escreva em `~/balsa` e instale a cópia que roda numa pasta em que só o administrador grava: `sudo install -m 755 publicar.sh /opt/balsa/`, de novo a cada mudança. Rode com `sudo /opt/balsa/publicar.sh 1.5.0`. No começo dele, saia com 2 se `[ "$(id -u)" -ne 0 ]`, que quer dizer “não sou o administrador”. Com `sudo`, `~` passa a ser a pasta do administrador: por isso o caminho dos pacotes vai inteiro',
       },
       {
         id: "dv-script-de-publicacao--parar-no-primeiro-erro",
@@ -637,7 +645,7 @@ export const DV_FASE_00: Topic[] = [
       },
       {
         id: "dv-script-de-publicacao--trocar",
-        text: 'Antes de mudar, guarde a versão atual: `antes=$(sed -n \'s/^VERSAO=//p\' "$conf")`. A troca é uma função, para servir na ida e na volta: `sudo sed -i "s/^VERSAO=.*/VERSAO=$1/" "$conf"`, depois `sudo systemctl reset-failed bilhete || true` e `sudo systemctl restart bilhete`. A linha do meio zera a contagem: o systemd recusa a sexta partida em dez segundos, e a recusa poderia cair justo na volta. Dentro de uma função, `$1` é o que ela recebeu, e não o argumento do script. Chame com `trocar "$nova" || true`: um reinício que falha não pode encerrar o script antes da volta',
+        text: 'Antes de mudar, guarde a versão atual: `antes=$(sed -n \'s/^VERSAO=//p\' "$conf")`. A troca é uma função, para servir na ida e na volta: `sed -i "s/^VERSAO=.*/VERSAO=$1/" "$conf"`, depois `systemctl reset-failed bilhete || true` e `systemctl restart bilhete`. A linha do meio zera a contagem: o systemd recusa a sexta partida em dez segundos, e a recusa poderia cair justo na volta. Dentro de uma função, `$1` é o que ela recebeu, e não o argumento do script. Chame com `trocar "$nova" || true`: um reinício que falha não pode encerrar o script antes da volta',
       },
       {
         id: "dv-script-de-publicacao--conferir-depois",
@@ -645,7 +653,7 @@ export const DV_FASE_00: Topic[] = [
       },
       {
         id: "dv-script-de-publicacao--voltar-e-avisar",
-        text: "Se a resposta não vier, troque para `$antes`, confira de novo e saia com 1: voltar não é sucesso, e quem chamou precisa saber. Se nem a antiga responder, saia com 3 e escreva “chame alguém”. `trap voltar INT TERM HUP`, logo antes da troca, faz a volta acontecer também quando alguém aperta Ctrl+C ou a conexão cai no meio",
+        text: "Se a resposta não vier, troque para `$antes`, confira de novo e saia com 1: voltar não é sucesso, e quem chamou precisa saber. Se nem a antiga responder, saia com 3 e escreva “chame alguém”. `trap voltar INT TERM HUP`, logo antes da troca, faz a volta acontecer também quando alguém aperta Ctrl+C, encerra o script com `kill` ou fecha a janela no meio. Comece a função `voltar` com `set +e` e `trap '' INT TERM HUP PIPE`, que desligam a parada no erro e esses avisos: sem janela, até um `echo` falha, e o script morreria antes de voltar. É também por isso que o `sudo` fica do lado de fora: sem janela, ele não tem onde pedir a senha",
       },
       {
         id: "dv-script-de-publicacao--para-as-tres-da-manha",
@@ -653,7 +661,7 @@ export const DV_FASE_00: Topic[] = [
       },
       {
         id: "dv-script-de-publicacao--quebrar-de-proposito",
-        text: "Teste o que dói, não só o que funciona: sem argumento, versão que não existe, pacote com soma errada, versão doente, a mesma versão duas vezes, dois scripts juntos, Ctrl+C no meio. Depois de cada um, três perguntas: qual foi o código de saída, para onde o ponteiro aponta e o que `/versao` responde. Passe antes o `shellcheck publicar.sh`, que acha aspas faltando e condição escrita errada",
+        text: "Teste o que dói, não só o que funciona: sem argumento, versão que não existe, pacote com soma errada, versão doente, a mesma versão duas vezes, dois scripts juntos, Ctrl+C no meio e janela fechada no meio (use a 1.6.0, que dá uns dez segundos para agir). Depois de cada um, três perguntas: qual foi o código de saída, para onde o ponteiro aponta e o que `/versao` responde. Passe antes o `shellcheck publicar.sh`, que acha aspas faltando e condição escrita errada",
       },
     ],
     tools: [
@@ -701,7 +709,7 @@ export const DV_FASE_00: Topic[] = [
         "Tente quebrar o meu script de publicação. Não o reescreva.\n\nO que ele promete:\n- sai com 0 só se a versão pedida estiver respondendo;\n- sai com 1 se não publicou e a versão antiga continua no ar;\n- sai com 2 se foi chamado do jeito errado;\n- sai com 3 se nem a antiga responde.\n\nScript:\n```bash\n[cole o publicar.sh, sem senha nem endereço real]\n```\n\nProcure situações em que a promessa é quebrada. Para cada uma, escreva:\n1. o passo a passo para eu provocar na minha máquina, com comandos;\n2. a linha exata onde o script se engana e por quê;\n3. o código de saída que ele daria e o que deveria dar;\n4. o menor conserto, em até três linhas.\n\nOlhe pelo menos: falha dentro de função chamada em `if` ou com `||`; variável vazia num caminho que será apagado; processo antigo que continua respondendo na porta; interrupção entre trocar o ponteiro e conferir; duas execuções ao mesmo tempo.\n\nSe não tiver certeza do comportamento do bash em algum ponto, diga isso e me dê um teste de duas linhas para descobrir.",
     },
     challenge:
-      "Transforme a folha do tópico anterior em `~/balsa/publicar.sh`, com as recusas, a trava, a conferência antes e depois, e a volta automática. Use os pacotes que você já tem (1.4.0, 1.5.0 e a 1.6.0 doente). Peça a alguém, ou a um assistente, um pacote de número que você não conheça: o script não pode ter versão escrita dentro. Rode os sete testes do último ponto e monte uma tabela com comando, código de saída, valor de `VERSAO=` e resposta de `/versao` depois de cada um. Faça um commit a cada defeito corrigido, com o motivo na mensagem. Entregue o script sem aviso do ShellCheck, a tabela e o `git log --oneline`.",
+      "Transforme a folha do tópico anterior em `~/balsa/publicar.sh`, com as recusas, a trava, a conferência antes e depois, e a volta automática, e instale-o em `/opt/balsa`. Use os pacotes que você já tem (1.4.0, 1.5.0 e a 1.6.0 doente). Peça a alguém, ou a um assistente, um pacote de número que você não conheça: o script não pode ter versão escrita dentro. Rode os oito testes do último ponto e monte uma tabela com comando, código de saída, valor de `VERSAO=` e resposta de `/versao` depois de cada um. Faça um commit a cada defeito corrigido, com o motivo na mensagem. Entregue o script sem aviso do ShellCheck, a tabela e o `git log --oneline`.",
     mastery: [
       "Publica uma versão que nunca viu, sem editar o script.",
       "Mostra o script voltando sozinho e saindo com erro diante de uma versão doente.",
