@@ -46,6 +46,8 @@ def _resumo(texto):
 
 with _b.open("chamadas.jsonl", "w", encoding="utf-8") as _f:
     _f.write(_BOA + "\n" + _CORTADA + "\n\n" + _BOA.replace("1", "4", 1) + "\n")
+with _b.open("outra-tabela.jsonl", "w", encoding="cp1252") as _f:
+    _f.write(_BOA + "\n")
 `;
 
 // Guarda como estavam os dois arquivos no instante em que a pessoa pede a troca.
@@ -71,7 +73,8 @@ def _quebra_no_meio():
 
 def _na_troca():
     _TROCAS.clear()
-    gravar_jsonl(_arquivo('{"id": 0}\n', "saida.jsonl"), [{"id": 1}, {"id": 2}])
+    _os.makedirs("relatorios", exist_ok=True)
+    gravar_jsonl(_arquivo('{"id": 0}\n', "relatorios/saida.jsonl"), [{"id": 1}, {"id": 2}])
     if not _TROCAS:
         return "ninguém chamou os.replace"
     mesma_pasta, antigo, novo = _TROCAS[-1]
@@ -157,7 +160,7 @@ cp1252 b'cobran\\xe7a'`,
         },
         {
           k: "texto",
-          text: "Dois bytes no lugar do `ç`: o arquivo está em UTF-8, e o engano é de quem lê. Um byte só: quem gravou fugiu do combinado.",
+          text: "Dois bytes no lugar do `ç`: o arquivo está em UTF-8, e o engano é de quem lê. Um byte só: quem gravou fugiu do combinado. Quatro bytes, `\\xc3\\x83\\xc2\\xa7`: alguém leu com a tabela errada e gravou o resultado em UTF-8. Agora o estrago está dentro do arquivo, e corrigir a leitura já não basta.",
         },
         {
           k: "exercicio",
@@ -167,7 +170,7 @@ cp1252 b'cobran\\xe7a'`,
             title: "De onde veio o estrago?",
             level: "aquecimento",
             prompt:
-              "Quatro jeitos de um acento aparecer num sistema. Ligue o que está na tela ao que aconteceu. Em um deles, nada se perdeu.",
+              "Quatro jeitos de um acento aparecer num sistema. Ligue o que está na tela ao que aconteceu. Um deles nem é estrago.",
             pairs: [
               {
                 left: "`cobranÃ§a`",
@@ -282,7 +285,7 @@ True`,
       blocks: [
         {
           k: "texto",
-          text: "Uma lista de mil chamadas num JSON só tem um problema: o colchete que fecha está no fim. Se o disco enche antes dele, nenhum leitor abre o arquivo, e as 999 chamadas boas vão junto. O JSONL, ou JSON Lines, põe um JSON completo em cada linha. Uma linha estragada estraga só a si mesma, e acrescentar um registro é escrever mais uma linha no fim.",
+          text: "Uma lista de mil chamadas num JSON só tem um problema: o colchete que fecha está no fim. Se o disco enche antes dele, nenhum leitor abre o arquivo, e as 999 chamadas boas vão junto. O JSONL, ou JSON Lines, põe um JSON completo em cada linha. Uma linha estragada estraga só a si mesma, e acrescentar um registro é escrever mais uma linha no fim. Num `.json` comum isso não funciona: outro objeto escrito no fim deixa dois JSON colados, que `json.load` recusa.",
         },
         {
           k: "exercicio",
@@ -301,7 +304,7 @@ def registrar(chamada):
         texto = json.{{3}}(chamada, ensure_ascii=False)
         arquivo.write(texto + {{4}})`,
             blanks: [
-              { accept: ['"a"', "'a'", '"at"', "'at'"] },
+              { accept: ['"a"', "'a'", '"at"', "'at'", '"a+"', "'a+'"] },
               { accept: ["encoding"] },
               { accept: ["dumps"] },
               { accept: ['"\\n"', "'\\n'"] },
@@ -378,7 +381,7 @@ torto: Expecting property name enclosed in double quotes: line 1 column 2 (char 
         },
         {
           k: "texto",
-          text: "O leitor da abertura tinha um `except` com `continue`, que quer dizer: passe à próxima volta. Foi assim que 30 registros sumiram. A linha torta precisa ir para uma lista própria, com o número dela e o motivo. Para numerar, `enumerate(arquivo, start=1)` entrega o número junto com a linha, contando a partir de 1, como o editor de texto.",
+          text: 'O leitor da abertura tinha um `except` com `continue`, que quer dizer: passe à próxima volta. Foi assim que 30 registros sumiram. A linha torta precisa ir para uma lista própria, com o número dela e o motivo. Para numerar, `enumerate(arquivo, start=1)` entrega o número junto com a linha, contando a partir de 1, como o editor de texto. E a linha em branco não chega vazia, porque traz o `\\n` e às vezes espaços. `linha.strip()` devolve o texto sem o espaço das pontas: se sobrar `""`, a linha está em branco.',
         },
         {
           k: "pense",
@@ -436,7 +439,7 @@ torto: Expecting property name enclosed in double quotes: line 1 column 2 (char 
             level: "pratica",
             runtime: "python",
             prompt:
-              'Escreva `ler_jsonl(caminho)`. O arquivo está em UTF-8. Ela devolve um dicionário com:\n- `"lidas"`: o total de linhas do arquivo;\n- `"bons"`: a lista dos registros, como dicionários;\n- `"tortas"`: uma lista de dicionários com `"linha"` (o número, a partir de 1) e `"motivo"` (um texto seu ou o do erro);\n- `"em_branco"`: quantas linhas só têm espaço ou nada.\nLinha que é JSON válido mas não é um objeto, como `42` ou `null`, também é torta. `isinstance(x, dict)` diz se `x` é um dicionário.',
+              'Escreva `ler_jsonl(caminho)`. O arquivo está em UTF-8. Ela devolve um dicionário com:\n- `"lidas"`: o total de linhas do arquivo;\n- `"bons"`: a lista dos registros, como dicionários;\n- `"tortas"`: uma lista de dicionários com `"linha"` (o número, a partir de 1) e `"motivo"` (um texto seu ou o do erro);\n- `"em_branco"`: quantas linhas só têm espaço ou nada.\nA última linha conta mesmo que o arquivo não termine com `\\n`. Byte que não é UTF-8 não some calado: deixe o erro aparecer ou ponha a linha nas tortas. Linha que é JSON válido mas não é um objeto, como `42` ou `null`, também é torta. `isinstance(x, dict)` diz se `x` é um dicionário.',
             setup: ARQUIVOS + LINHAS_DE_TESTE,
             starter: `import json
 
@@ -512,6 +515,18 @@ print(ler_jsonl("chamadas.jsonl"))
                 hint: 'Aqui o `open` sem `encoding` lê com a tabela do Windows. Escreva `encoding="utf-8"`.',
                 expr: `ler_jsonl(_arquivo(_BOA + "\\n"))["bons"][0]["mensagem"]`,
                 expect: "'cadê a cobrança?'",
+              },
+              {
+                name: "a última linha conta mesmo sem fim de linha",
+                hint: "Quando a gravação cai, a linha cortada é a última e não tem `\\n`. Conte linhas, e não sinais de fim de linha.",
+                expr: `_resumo(_BOA + "\\n" + _CORTADA)`,
+                expect: "(2, 1, [2], 0)",
+              },
+              {
+                name: "arquivo em outra tabela não passa calado",
+                hint: "`errors` com `ignore` ou `replace` estraga a letra sem avisar. Sem ele, a leitura para com `UnicodeDecodeError`.",
+                expr: `(lambda r: r == "UnicodeDecodeError" or [t["linha"] for t in r["tortas"]] == [1])(_tenta(ler_jsonl, "outra-tabela.jsonl"))`,
+                expect: "True",
               },
               {
                 name: "mensagem com separador raro continua sendo uma linha",
@@ -652,7 +667,7 @@ with open("saida.jsonl", encoding="utf-8") as arquivo:
               },
               {
                 name: "na hora da troca, o temporário está completo e na mesma pasta",
-                hint: "`os.replace` vem depois do `with`, sem recuo: antes disso o arquivo ainda está aberto.",
+                hint: "O nome do temporário sai do caminho inteiro, com a pasta. E `os.replace` vem depois do `with`, sem recuo: antes disso o arquivo ainda está aberto.",
                 expr: "_na_troca()",
                 expect: "'troca certa'",
               },
@@ -731,6 +746,35 @@ with open("um.csv", encoding="utf-8", newline="") as arquivo:
         {
           k: "codigo",
           lang: "python",
+          title: "Uma marca no começo, uma coluna a menos",
+          code: `import csv
+
+with open("planilha.csv", "w", encoding="utf-8-sig", newline="") as arquivo:
+    arquivo.write("id;ms\\n7;812\\n8\\n")
+
+for tabela in ["utf-8", "utf-8-sig"]:
+    with open("planilha.csv", encoding=tabela, newline="") as arquivo:
+        for linha in csv.DictReader(arquivo, delimiter=";"):
+            print(tabela, linha)`,
+          notes: [
+            {
+              from: 3,
+              text: "`utf-8-sig` grava três bytes antes do texto, uma marca que alguns programas do Windows põem.",
+            },
+            { from: 4, text: "A segunda linha de dados tem só o `id`." },
+          ],
+          output: `utf-8 {'\\ufeffid': '7', 'ms': '812'}
+utf-8 {'\\ufeffid': '8', 'ms': None}
+utf-8-sig {'id': '7', 'ms': '812'}
+utf-8-sig {'id': '8', 'ms': None}`,
+        },
+        {
+          k: "texto",
+          text: 'Lida como `utf-8`, a marca gruda no nome da primeira coluna, e `linha["id"]` dá `KeyError` num arquivo que parece certo. Para CSV de planilha, leia com `utf-8-sig`: ele tira a marca quando ela existe e lê igual quando não existe. E repare no `8`: coluna que nem veio na linha chega como `None`, e não como texto vazio.',
+        },
+        {
+          k: "codigo",
+          lang: "python",
           title: "Uma regra por coluna",
           code: `def logico(texto):
     return {"True": True, "False": False}[texto]
@@ -782,7 +826,10 @@ def numero_br(texto):
 
 
 print(numero_br("1.234,56"))
-print(numero_br("1,234.56"))
+try:
+    print("aceitou", numero_br("1,234.56"))
+except ValueError as erro:
+    print("recusou:", erro)
 `,
             solution: `import re
 
@@ -800,7 +847,10 @@ def numero_br(texto):
 
 
 print(numero_br("1.234,56"))
-print(numero_br(""))
+try:
+    print("aceitou", numero_br("1,234.56"))
+except ValueError as erro:
+    print("recusou:", erro)
 `,
             tests: [
               {
@@ -833,7 +883,7 @@ print(numero_br(""))
               "Use `if NUMERO_BR.fullmatch(texto) is None:` e, dentro dele, o `raise`.",
             ],
             explain:
-              "O ponto de partida transforma `1,234.56` em `1.23456`: mil e tantos viram um e pouco, e nenhuma linha reclama. Recusar com `ValueError` manda o registro para a lista das tortas, onde alguém vê. E o vazio volta como `None`, porque zero seria uma afirmação que ninguém fez.",
+              "O ponto de partida transforma `1,234.56` em `1.23456`: mil e tantos viram um e pouco, e nenhuma linha reclama. Recusar com `ValueError` manda o registro para a lista das tortas, onde alguém vê. E o vazio volta como `None`, porque zero seria uma afirmação que ninguém fez. Se a coluna nem veio, o `DictReader` entrega `None`, e o `strip` para com `AttributeError`: trate esse caso antes de chamar a função.",
           },
         },
       ],
