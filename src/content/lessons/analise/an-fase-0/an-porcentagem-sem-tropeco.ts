@@ -39,12 +39,22 @@ export const lesson: Lesson = {
             title: "Três roupas do mesmo número",
             level: "aquecimento",
             prompt:
-              "Cada linha é um só valor, escrito de três jeitos. Complete. Use vírgula nos decimais.",
+              "Cada grupo de linhas é um só valor, escrito de três jeitos. Complete. Use vírgula nos decimais.",
             lang: "texto",
-            template: `conta        | na planilha | por cento | em palavras
-7 de 28      | 0,25        | {{1}} %      | 1 em cada {{2}}
-6 de 120     | {{3}}        | 5 %       | 1 em cada {{4}}
-9 de 30      | 0,3         | {{5}} %      | {{6}} em cada 10`,
+            template: `7 de 28
+  na planilha: 0,25
+  por cento: {{1}} %
+  em palavras: 1 em cada {{2}}
+
+6 de 120
+  na planilha: {{3}}
+  por cento: 5 %
+  em palavras: 1 em cada {{4}}
+
+9 de 30
+  na planilha: 0,3
+  por cento: {{5}} %
+  em palavras: {{6}} em cada 10`,
             blanks: [
               { accept: ["25", "25,0"] },
               { accept: ["4", "quatro"], ignoreCase: true },

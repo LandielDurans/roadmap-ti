@@ -318,20 +318,18 @@ Avisar no mural que a escada nova chega na sexta
           text: "Uma aula inteira sobre fórmulas vem daqui a três tópicos. Para fechar este caso bastam duas ideias. A primeira: cada quadradinho da grade tem um endereço, a letra da coluna e o número da linha. A segunda: o que começa com o sinal de igual é uma conta, e pode usar endereços no lugar de números.",
         },
         {
-          k: "codigo",
-          lang: "texto",
-          title: "Quantos sócios foram ao mutirão?",
-          code: `  | A      | B      | C     | D
-1 | casa   | sócios | foram | parte que foi
-2 | Centro | 120    | 18    | 0,15
-3 | Ilha   | 40     | 14    |`,
-          notes: [
-            { from: 1, text: "As letras das colunas. Elas não fazem parte dos dados." },
-            {
-              from: 3,
-              text: "Em `D2` foi escrito `=C2/B2`: 18 dividido por 120. A barra é a divisão, e 0,15 quer dizer 15 em cada 100.",
-            },
+          k: "tabela",
+          caption: "Quantos sócios foram ao mutirão? As letras são as colunas da planilha",
+          head: ["Linha", "A", "B", "C", "D"],
+          rows: [
+            ["1", "casa", "sócios", "foram", "parte que foi"],
+            ["2", "Centro", "120", "18", "0,15"],
+            ["3", "Ilha", "40", "14", "(vazia)"],
           ],
+        },
+        {
+          k: "texto",
+          text: "Em `D2` foi escrito `=C2/B2`, que é 18 dividido por 120. A barra faz a divisão, e 0,15 quer dizer 15 em cada 100. As letras e os números da borda são endereços, e não fazem parte dos dados.",
         },
         {
           k: "texto",

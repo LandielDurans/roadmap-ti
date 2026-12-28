@@ -283,22 +283,18 @@ Proponho comprar a peça antes do mutirão de maio e contar de novo em junho.`,
           text: "Quem duvida precisa chegar à conta sem pedir. Diga o arquivo, a aba, que é cada folha dele, e a célula. Melhor ainda é montar a própria frase na planilha. Você já usou `&` para colar um sinal numa célula. Ele cola qualquer coisa: texto entre aspas de um lado, endereço sem aspas do outro.",
         },
         {
-          k: "codigo",
-          lang: "texto",
-          title: "Uma frase montada por fórmula em B4",
-          code: `  | A                         | B
-1 | dias do mês               | 31
-2 | dias parada               | 14
-3 |                           |
-4 | A betoneira parou 14 dias |
-
-A4: ="A betoneira parou "&B2&" dias"`,
-          notes: [
-            {
-              from: 7,
-              text: "Repare nos espaços dentro das aspas, antes e depois do número. Sem eles, sairia `parou14dias`.",
-            },
+          k: "tabela",
+          caption: "Uma frase montada por fórmula",
+          head: ["Célula", "O que está escrito", "O que se vê"],
+          rows: [
+            ["`B1`", "`31`", "31, os dias do mês"],
+            ["`B2`", "`14`", "14, os dias parada"],
+            ["`A4`", '`="A betoneira parou "&B2&" dias"`', "A betoneira parou 14 dias"],
           ],
+        },
+        {
+          k: "texto",
+          text: "Repare nos espaços dentro das aspas, antes e depois do número. Sem eles, sairia “parou14dias”.",
         },
         {
           k: "texto",

@@ -21,14 +21,15 @@ export const lesson: Lesson = {
           text: "Parece bobo até a frase não sair. No caderno do conserto, cada linha é uma ida ao conserto, e a mesma furadeira pode aparecer três vezes. Numa lista de presença, cada linha pode ser uma pessoa num dia. Na primeira aula, a tabela do mutirão tinha uma linha para cada casa. Quando a frase travar, pegue duas linhas bem parecidas e veja o que as separa. O que muda de uma para a outra faz parte da resposta.",
         },
         {
-          k: "codigo",
-          lang: "texto",
-          title: "Uma tabela que chegou sem explicação",
-          code: `ferramenta | casa  | mês       | pedidos
-furadeira  | Ilha  | fevereiro | 12
-furadeira  | Ilha  | março     | 15
-furadeira  | Barra | fevereiro | 20
-escada     | Ilha  | fevereiro | 9`,
+          k: "tabela",
+          caption: "Uma tabela que chegou sem explicação",
+          head: ["ferramenta", "casa", "mês", "pedidos"],
+          rows: [
+            ["furadeira", "Ilha", "fevereiro", "12"],
+            ["furadeira", "Ilha", "março", "15"],
+            ["furadeira", "Barra", "fevereiro", "20"],
+            ["escada", "Ilha", "fevereiro", "9"],
+          ],
         },
         {
           k: "exercicio",
@@ -160,26 +161,21 @@ escada     | Ilha  | fevereiro | 9`,
       blocks: [
         { k: "texto", text: "Aqui está o arquivo do Mirante, o dos 280 empréstimos:" },
         {
-          k: "codigo",
-          lang: "texto",
-          title: "Mirante, janeiro e fevereiro",
-          code: `mês                | ferramenta | empréstimos
-janeiro            | escada     | 26
-janeiro            | furadeira  | 39
-total de janeiro   |            | 65
-fevereiro          | escada     | 31
-fevereiro          | furadeira  | 44
-total de fevereiro |            | 75`,
-          notes: [
-            {
-              from: 4,
-              text: "Esta linha não é uma ferramenta num mês. É a soma das duas de cima, e a célula do meio está vazia.",
-            },
+          k: "tabela",
+          caption: "Mirante, janeiro e fevereiro",
+          head: ["mês", "ferramenta", "empréstimos"],
+          rows: [
+            ["janeiro", "escada", "26"],
+            ["janeiro", "furadeira", "39"],
+            ["total de janeiro", "(vazia)", "65"],
+            ["fevereiro", "escada", "31"],
+            ["fevereiro", "furadeira", "44"],
+            ["total de fevereiro", "(vazia)", "75"],
           ],
         },
         {
           k: "texto",
-          text: "Faça a frase: cada linha é uma ferramenta num mês. Agora leia a quarta linha em voz alta. Ela não cabe na frase. Quem soma a coluna inteira conta cada empréstimo uma vez na linha dele e outra no total, e chega a 280 em vez de 140.",
+          text: "Faça a frase: cada linha é uma ferramenta num mês. Agora leia “total de janeiro” em voz alta. Não cabe na frase: ali está a soma das duas linhas de cima. Quem soma a coluna inteira conta cada empréstimo uma vez na linha dele e outra no total, e chega a 280 em vez de 140.",
         },
         {
           k: "texto",
@@ -342,25 +338,29 @@ linhas novas em abril: {{6}}`,
           text: "A mesma tabela responde a contagens diferentes, e a planilha conta por você. São duas funções, que são contas prontas com nome. `CONT.VALORES` conta as células preenchidas. `ÚNICO` devolve a lista sem repetição. Entre os parênteses vai o pedaço da coluna: `B2:B6` quer dizer de `B2` até `B6`.",
         },
         {
-          k: "codigo",
-          lang: "texto",
-          title: "O caderno do conserto, com duas contagens",
-          code: `  | A           | B          | C             | D | E           | F
-1 | dia         | ferramenta | defeito       |   | consertos   | 5
-2 | 2 de março  | furadeira  | mandril preso |   | ferramentas | 3
-3 | 5 de março  | escada     | pé solto      |   |             |
-4 | 9 de março  | furadeira  | cabo rompido  |   |             |
-5 | 16 de março | plaina     | lâmina cega   |   |             |
-6 | 23 de março | furadeira  | mandril preso |   |             |`,
-          notes: [
-            {
-              from: 2,
-              text: "Em `F1` está `=CONT.VALORES(B2:B6)`. Começa em `B2` porque `B1` é o cabeçalho.",
-            },
-            {
-              from: 3,
-              text: "Em `F2` está `=CONT.VALORES(ÚNICO(B2:B6))`: primeiro tira as repetidas, depois conta o que sobrou.",
-            },
+          k: "tabela",
+          caption: "O caderno do conserto. As letras são as colunas da planilha",
+          head: ["Linha", "A", "B", "C"],
+          rows: [
+            ["1", "dia", "ferramenta", "defeito"],
+            ["2", "2 de março", "furadeira", "mandril preso"],
+            ["3", "5 de março", "escada", "pé solto"],
+            ["4", "9 de março", "furadeira", "cabo rompido"],
+            ["5", "16 de março", "plaina", "lâmina cega"],
+            ["6", "23 de março", "furadeira", "mandril preso"],
+          ],
+        },
+        {
+          k: "tabela",
+          caption: "Duas contas sobre a coluna B",
+          head: ["Fórmula", "Mostra", "O que conta"],
+          rows: [
+            ["`=CONT.VALORES(B2:B6)`", "5", "Consertos. Começa em `B2` porque `B1` é o cabeçalho"],
+            [
+              "`=CONT.VALORES(ÚNICO(B2:B6))`",
+              "3",
+              "Ferramentas: tira as repetidas e conta o que sobrou",
+            ],
           ],
         },
         {

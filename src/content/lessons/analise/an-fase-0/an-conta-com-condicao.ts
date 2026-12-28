@@ -14,29 +14,37 @@ export const lesson: Lesson = {
       blocks: [
         {
           k: "texto",
-          text: "Dá para filtrar a tabela na tela, pelo menu Dados, olhar quantas linhas sobraram e anotar. Funciona uma vez. No mês que vem, alguém filtra de novo, esquece uma opção marcada e anota outro número. Uma função com condição guarda a escolha dentro da conta, e a conta se refaz sozinha.",
+          text: "Dá para filtrar a tabela na tela: no menu Dados, Criar um filtro (no LibreOffice, Autofiltro), e depois a seta que aparece no cabeçalho. Você olha quantas linhas sobraram e anota. Funciona uma vez. No mês que vem, alguém filtra de novo, esquece uma opção marcada e anota outro número. Uma função com condição guarda a escolha dentro da conta, e a conta se refaz sozinha.",
         },
         {
-          k: "codigo",
-          lang: "texto",
-          title: "Saídas de ferramenta, e quatro contas em F",
-          code: `  | A       | B          | C        | D    | E | F
-1 | casa    | ferramenta | situação | dias |   | 4
-2 | Ilha    | escada     | voltou   | 3    |   | 3
-3 | Ilha    | furadeira  | voltou   | 12   |   | 40
-4 | Mirante | escada     | fora     |      |   | 28
-5 | ilha    | escada     | voltou   | 10   |   |
-6 | Centro  | plaina     | voltou   | 1    |   |
-7 | Ilha    | escada     | voltou   | 15   |   |`,
-          notes: [
-            {
-              from: 2,
-              text: 'Em `F1`: `=CONT.SE(A2:A7;"Ilha")`. A linha 5, com inicial minúscula, também entrou.',
-            },
-            {
-              from: 3,
-              text: 'Em `F2`: `=CONT.SES(A2:A7;"Ilha";B2:B7;"escada")`. Só as linhas que cumprem as duas condições.',
-            },
+          k: "tabela",
+          caption: "Saídas de ferramenta. As letras são as colunas da planilha",
+          head: ["Linha", "A", "B", "C", "D"],
+          rows: [
+            ["1", "casa", "ferramenta", "situação", "dias"],
+            ["2", "Ilha", "escada", "voltou", "3"],
+            ["3", "Ilha", "furadeira", "voltou", "12"],
+            ["4", "Mirante", "escada", "fora", "(vazia)"],
+            ["5", "ilha", "escada", "voltou", "10"],
+            ["6", "Centro", "plaina", "voltou", "1"],
+            ["7", "Ilha", "escada", "voltou", "15"],
+          ],
+        },
+        {
+          k: "tabela",
+          caption: "Duas contagens sobre a tabela",
+          head: ["Fórmula", "Mostra", "O que entrou"],
+          rows: [
+            [
+              '`=CONT.SE(A2:A7;"Ilha")`',
+              "4",
+              "As linhas da Ilha, inclusive a que está com inicial minúscula",
+            ],
+            [
+              '`=CONT.SES(A2:A7;"Ilha";B2:B7;"escada")`',
+              "3",
+              "Só as que cumprem as duas condições",
+            ],
           ],
         },
         {
@@ -59,7 +67,7 @@ export const lesson: Lesson = {
             title: "Conte antes da máquina",
             level: "aquecimento",
             prompt:
-              "Use a tabela de saídas, logo acima. Escreva o número que cada fórmula devolve, contando as linhas você mesmo.",
+              "Use a tabela de saídas do começo do capítulo. Escreva o número que cada fórmula devolve, contando as linhas você mesmo.",
             lang: "texto",
             template: `=CONT.SE(B2:B7;"escada")
 {{1}}
@@ -91,7 +99,7 @@ export const lesson: Lesson = {
       blocks: [
         {
           k: "texto",
-          text: 'Para somar, a ideia é a mesma: testar uma coluna e somar outra. Os 40 dias de `F3`, na tabela acima, são `=SOMASE(A2:A7;"Ilha";D2:D7)`: onde a coluna A diz Ilha, some a D. Os 28 de `F4` pedem duas condições: `=SOMASES(D2:D7;A2:A7;"Ilha";B2:B7;"escada")`.',
+          text: 'Para somar, a ideia é a mesma: testar uma coluna e somar outra. Os dias da Ilha, na tabela das saídas, são 40: `=SOMASE(A2:A7;"Ilha";D2:D7)`: onde a coluna A diz Ilha, some a D. Só os de escada na Ilha são 28, e pedem duas condições: `=SOMASES(D2:D7;A2:A7;"Ilha";B2:B7;"escada")`.',
         },
         {
           k: "texto",
@@ -194,7 +202,7 @@ dias da Ilha, outra vez:   =SOMASES(D2:D7;A2:A6;"Ilha")`,
         },
         {
           k: "texto",
-          text: "Tudo isso só vale se a data for data. Digite `05/03/2026`. Se ela encostar à esquerda da célula, entrou como texto, e nenhum critério de período vai achá-la. “5 de março” também é texto, por mais claro que seja para você.",
+          text: "Tudo isso só vale se a data for data. Para testar, digite uma com dia maior que 12, como `25/03/2026`. Se ela encostar à esquerda da célula, entrou como texto, ou o arquivo está configurado para outro país, e nenhum critério de período vai achá-la. “5 de março” também é texto, por mais claro que seja para você.",
         },
         {
           k: "exercicio",
@@ -252,7 +260,7 @@ ABAS = {"Planilha": tabela(["saiu em", "ferramenta"], [_d(2026, 2, 28), "escada"
       blocks: [
         {
           k: "texto",
-          text: "Na tabela das saídas, a escada do Mirante não tem dias, porque ainda está fora. Isso é diferente de zero, que diria “voltou no mesmo dia”. Três funções separam os casos: `CONTAR.VAZIO` conta as células vazias, `CONT.VALORES` conta as preenchidas e `CONT.NÚM` conta só as que têm número.",
+          text: "Na tabela das saídas, a escada do Mirante não tem dias, porque ainda está fora. Isso é diferente de zero, que diria “voltou no mesmo dia”. Três funções separam os casos: `CONTAR.VAZIO` conta as células vazias (pare na última linha com dado, porque as em branco lá embaixo também contam), `CONT.VALORES` conta as preenchidas e `CONT.NÚM` conta só as que têm número.",
         },
         {
           k: "texto",

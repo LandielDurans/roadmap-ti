@@ -10,35 +10,33 @@ export const lesson: Lesson = {
     {
       id: "o-que-esta-escrito-na-celula",
       title: "O que se vê e o que está escrito",
-      covers: ["an-planilha-que-calcula--celula-intervalo-formula"],
+      covers: [
+        "an-planilha-que-calcula--celula-intervalo-formula",
+        "an-planilha-que-calcula--endereco-e-formula",
+      ],
       blocks: [
         {
           k: "texto",
-          text: "Abra uma planilha de verdade ao lado desta aula. No navegador, `sheets.google.com` pede uma conta do Google; instalado no computador, o LibreOffice Calc faz o mesmo sem conta. Clique numa célula, digite e aperte Enter. Para marcar várias, clique num canto e arraste até o canto oposto.",
+          text: "Abra uma planilha de verdade ao lado desta aula. No navegador, `sheets.google.com` pede uma conta do Google; instalado no computador, o LibreOffice Calc faz o mesmo sem conta. Clique numa célula, digite e aperte Enter. Para marcar várias, clique num canto e arraste até o canto oposto. O Google salva sozinho; no LibreOffice, use Ctrl+S.",
         },
         {
           k: "texto",
           text: "Você já conhece o endereço, como `B3`: coluna B, linha 3. Um bloco de células se chama intervalo e se escreve com os dois cantos: `B2:B9` são oito células numa coluna, e `B2:D3` são seis, em duas linhas. Uma fórmula começa com `=` e pode usar os quatro sinais de conta: `+`, `-`, `*` para multiplicar e `/` para dividir.",
         },
         {
-          k: "codigo",
-          lang: "texto",
-          title: "Horas do mutirão",
-          code: `  | A     | B             | C    | D
-1 | nome  | horas por dia | dias | horas ao todo
-2 | Ana   | 2             | 5    | 10
-3 | Bento | 3             | 4    | 12
-4 | Caio  | 1             | 6    | 6`,
-          notes: [
-            {
-              from: 3,
-              text: "O que se vê em `D2` é 10. O que está escrito nela é `=B2*C2`.",
-            },
+          k: "tabela",
+          caption: "Horas do mutirão, com as letras e os números da planilha",
+          head: ["Linha", "A", "B", "C", "D"],
+          rows: [
+            ["1", "nome", "horas por dia", "dias", "horas ao todo"],
+            ["2", "Ana", "2", "5", "10"],
+            ["3", "Bento", "3", "4", "12"],
+            ["4", "Caio", "1", "6", "6"],
           ],
         },
         {
           k: "texto",
-          text: "Essa diferença entre o que se vê e o que está escrito explica muito susto com planilha. Clique em `D2` e olhe a barra de fórmulas, a faixa acima da grade: ali aparece o que está escrito. Um 10 calculado e um 10 digitado têm a mesma cara. Só que, se Ana passar a vir 6 dias, o calculado vira 12, e o digitado continua 10. E sem o `=` na frente não há conta nenhuma: a célula guarda o texto `B2*C2` e pronto.",
+          text: "O que se vê em `D2` é 10. O que está escrito nela é `=B2*C2`. Essa diferença explica muito susto com planilha. Clique em `D2` e olhe a barra de fórmulas, a faixa acima da grade: ali aparece o que está escrito. Um 10 calculado e um 10 digitado têm a mesma cara. Só que, se Ana passar a vir 6 dias, o calculado vira 12, e o digitado continua 10. E sem o `=` na frente não há conta nenhuma: a célula guarda o texto `B2*C2` e pronto.",
         },
         {
           k: "exercicio",
@@ -132,24 +130,19 @@ export const lesson: Lesson = {
           text: "Agora a ajuda de custo. O valor por hora mora numa célula só, `F1`, e vale para todo mundo. Em `C2` escreve-se `=B2*F1`, que dá 40 para Ana. Certo. Arraste até `C4` e veja:",
         },
         {
-          k: "codigo",
-          lang: "texto",
-          title: "Depois de arrastar =B2*F1",
-          code: `  | A     | B     | C     | D | E              | F
-1 | nome  | horas | ajuda |   | reais por hora | 4
-2 | Ana   | 10    | 40    |   |                |
-3 | Bento | 12    | 0     |   |                |
-4 | Caio  | 6     | 0     |   |                |`,
-          notes: [
-            {
-              from: 4,
-              text: "Em `C3` ficou `=B3*F2`. O B andou, como se queria, e o F também. `F2` está vazia, e célula vazia vale zero na multiplicação.",
-            },
+          k: "tabela",
+          caption: "Depois de arrastar `=B2*F1`. Em `F1` está o valor por hora, 4",
+          head: ["Linha", "A", "B", "C", "O que ficou em C"],
+          rows: [
+            ["1", "nome", "horas", "ajuda", "o cabeçalho"],
+            ["2", "Ana", "10", "40", "`=B2*F1`"],
+            ["3", "Bento", "12", "0", "`=B3*F2`"],
+            ["4", "Caio", "6", "0", "`=B4*F3`"],
           ],
         },
         {
           k: "texto",
-          text: "Bento trabalhou 12 horas e recebe zero, sem erro nenhum na tela. O remédio é o cifrão, que aqui não tem nada a ver com dinheiro. Ele prende o que vem logo depois: `$F$1` não anda para lado nenhum. Com `=B2*$F$1`, a coluna vira 40, 48 e 24.",
+          text: "O B andou, como se queria, e o F também. `F2` está vazia, e célula vazia vale zero na multiplicação. Bento trabalhou 12 horas e recebe zero, sem erro nenhum na tela. O remédio é o cifrão, que aqui não tem nada a ver com dinheiro. Ele prende o que vem logo depois: `$F$1` não anda para lado nenhum. Com `=B2*$F$1`, a coluna vira 40, 48 e 24.",
         },
         {
           k: "tabela",
@@ -342,7 +335,7 @@ C7: =$B7*$F$1`,
         },
         {
           k: "texto",
-          text: "Por que ponto e vírgula? Porque em português a vírgula já tem serviço: separa os centavos. `=ARRED(B2/C2;1)` divide e arredonda para uma casa decimal. Num arquivo configurado em inglês, o decimal é ponto e os argumentos se separam por vírgula. Uma fórmula copiada de um tutorial pode falhar só por isso, e a configuração regional do arquivo, no menu, diz qual dos dois ele espera.",
+          text: "Por que ponto e vírgula? Porque em português a vírgula já tem serviço: separa os centavos. `=ARRED(B2/C2;1)` divide e arredonda para uma casa decimal. Num arquivo configurado em inglês, o decimal é ponto e os argumentos se separam por vírgula. Uma fórmula copiada de um tutorial pode falhar só por isso, e a configuração regional diz qual dos dois ele espera. No Google, ela fica em Arquivo, Configurações, Localidade; no LibreOffice, em Ferramentas, Opções, Idiomas e localidades.",
         },
         {
           k: "exercicio",
@@ -406,18 +399,21 @@ def resumo_da_semana(muda=None): return re.sub("ligar|esperar", lambda m: m[0].l
           text: "Uma célula com `#` e letras maiúsculas é um recado, e ele diz o que procurar. Pior é o zero do Bento, que não reclamou. Leia a mensagem, abra a célula e siga os endereços um a um, como você fez no primeiro exercício. A célula que mostra o erro nem sempre é a culpada: ela pode só ter lido outra que já estava quebrada.",
         },
         {
-          k: "codigo",
-          lang: "texto",
-          title: "Fórmulas tortas e o que cada uma mostra",
-          code: `  | A  | B    | C
-1 | a  | b    | resultado
-2 | 12 |      | #DIV/0!
-3 | 5  | 3    | #NOME?
-4 | 4  | dois | #VALOR!`,
-          notes: [
-            { from: 3, text: "`=A2/B2`: dividir por célula vazia é dividir por zero." },
-            { from: 4, text: "`=SOM(A2:A3)`: não existe função com esse nome." },
-            { from: 5, text: "`=A4*B4`: entrou um texto onde a conta esperava número." },
+          k: "tabela",
+          caption: "Três fórmulas tortas e o que cada uma mostra",
+          head: ["Fórmula", "Mostra", "Por quê"],
+          rows: [
+            [
+              "`=A2/B2`, com `B2` vazia",
+              "`#DIV/0!`",
+              "Dividir por célula vazia é dividir por zero",
+            ],
+            ["`=SOM(A2:A3)`", "`#NOME?`", "Não existe função com esse nome"],
+            [
+              "`=A4*B4`, com “dois” em `B4`",
+              "`#VALOR!`",
+              "Entrou um texto onde a conta esperava número",
+            ],
           ],
         },
         {

@@ -229,20 +229,21 @@ Será que alguém ainda acredita em mutirão?`,
           text: "Volte aos sócios que somem. Esta é a lista dos dez que entraram em janeiro, olhada em 1º de abril:",
         },
         {
-          k: "codigo",
-          lang: "texto",
-          title: "Sócios que entraram em janeiro",
-          code: `sócio | retiradas | última retirada
-S-21  | 0         | nenhuma
-S-22  | 1         | 10 de janeiro
-S-23  | 3         | 28 de março
-S-24  | 1         | 20 de fevereiro
-S-25  | 0         | nenhuma
-S-26  | 2         | 14 de março
-S-27  | 1         | 22 de janeiro
-S-28  | 4         | 30 de março
-S-29  | 2         | 25 de fevereiro
-S-30  | 1         | 31 de janeiro`,
+          k: "tabela",
+          caption: "Sócios que entraram em janeiro",
+          head: ["Sócio", "Retiradas", "Última retirada"],
+          rows: [
+            ["S-21", "0", "nenhuma"],
+            ["S-22", "1", "10 de janeiro"],
+            ["S-23", "3", "28 de março"],
+            ["S-24", "1", "20 de fevereiro"],
+            ["S-25", "0", "nenhuma"],
+            ["S-26", "2", "14 de março"],
+            ["S-27", "1", "22 de janeiro"],
+            ["S-28", "4", "30 de março"],
+            ["S-29", "2", "25 de fevereiro"],
+            ["S-30", "1", "31 de janeiro"],
+          ],
         },
         {
           k: "texto",

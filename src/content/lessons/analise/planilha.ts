@@ -709,7 +709,22 @@ def grade(p, aba=None):
             linha.append(s)
         t.append(linha)
     larg = [max(len(l[i]) for l in t) for i in range(len(t[0]))]
-    return "\n".join([" | ".join(x.ljust(w) for x, w in zip(l, larg)).rstrip() for l in t] + longas)
+    if sum(larg) + 3 * len(larg) - 3 <= 56:
+        partes = [[*range(1, len(larg))]]
+    else:
+        # Larga demais para a tela: continua embaixo, como folha impressa, sem as colunas vazias.
+        partes, soma = [[]], larg[0]
+        for i in (i for i in range(1, len(larg)) if any(l[i] for l in t[1:])):
+            if partes[-1] and soma + 3 + larg[i] > 56:
+                partes.append([])
+                soma = larg[0]
+            partes[-1].append(i)
+            soma += 3 + larg[i]
+    out = []
+    for q in partes:
+        n = max([k for k, l in enumerate(t) if q is partes[0] or any(l[i] for i in q)], default=0)
+        out.append("\n".join(" | ".join(l[i].ljust(larg[i]) for i in [0, *q]).rstrip() for l in t[: n + 1]))
+    return "\n\n".join(out) + "".join("\n" + x for x in longas)
 
 
 def planilha(texto):
