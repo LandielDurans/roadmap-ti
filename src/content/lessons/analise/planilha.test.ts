@@ -54,6 +54,10 @@ const CALC: [string, string | number][] = [
   ['=CONT.SES(A2:A7;"Barra";C2:C7;">5")', 1],
   ['=CONT.SES(E2:E7;">="&DATA(2026;3;1);E2:E7;"<"&DATA(2026;4;1))', 4],
   ['=CONT.SES(E2:E7;">="&DATA(2026;3;1);E2:E7;"<="&DATA(2026;3;31))', 4],
+  ['=CONT.SES(E2:E7;">=01/03/2026";E2:E7;"<=31/03/2026")', 4],
+  ['=CONT.SE(E2:E7;">1/3/2026")', 5],
+  ['=CONT.SE(E2:E7;"02/03/2026")', 1],
+  ['=CONT.SE(E2:E7;"<>02/03/2026")', 5],
   ['=SOMASES(D2:D7;A2:A7;"Barra")', 0],
   ['=SOMASES(D2:D7;D2:D7;">1")', 17.75],
   ['=SOMASE(A2:A7;"Barra";C2:C7)', 12],
@@ -180,7 +184,7 @@ for f, certo in ${py([...CALC, ...DIFERE])}:
 `,
     DADOS,
   );
-  expect(CALC.length + DIFERE.length).toBe(131);
+  expect(CALC.length + DIFERE.length).toBe(135);
   expect(lidas).toBe("");
 });
 

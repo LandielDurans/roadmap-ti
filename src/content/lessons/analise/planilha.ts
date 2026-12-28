@@ -231,6 +231,11 @@ def _criterio(c):
         n = _num(alvo)
     except ErroPlanilha:
         n = None
+        d = re.fullmatch(r"\s*(\d{1,2})/(\d{1,2})/(\d{4})\s*", str(alvo))
+        try:
+            n = d and _num(_dt.date(int(d[3]), int(d[2]), int(d[1])))
+        except ValueError:
+            pass
     compara = {"<": lambda a, b: a < b, ">": lambda a, b: a > b, "<=": lambda a, b: a <= b, ">=": lambda a, b: a >= b}.get(op)
     if n is not None:
         # Número guardado como texto não entra na contagem (conferido no LibreOffice).
