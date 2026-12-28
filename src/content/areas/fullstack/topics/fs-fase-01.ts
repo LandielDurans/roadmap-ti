@@ -243,7 +243,7 @@ export const FS_FASE_01: Topic[] = [
       },
       {
         id: "fs-dado-que-viaja--centavos",
-        text: "Dinheiro viaja em centavos inteiros, `centavos: 850`, e o nome diz a unidade. Fração em ponto flutuante não fecha: em JavaScript, `4.35 * 100` dá `434.99999999999994`. A vírgula entra só na hora de mostrar, com `Intl.NumberFormat`",
+        text: "Dinheiro viaja em centavos inteiros, `centavos: 450`, e o nome diz a unidade. Fração em ponto flutuante não fecha: em JavaScript, `4.35 * 100` dá `434.99999999999994`. A vírgula entra só na hora de mostrar, com `Intl.NumberFormat`",
       },
       {
         id: "fs-dado-que-viaja--numero-grande",
