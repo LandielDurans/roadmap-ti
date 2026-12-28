@@ -703,12 +703,12 @@ export const QUESTIONS: InterviewQuestion[] = [
       "Você precisa trocar `reserva.centavos` por `preco_centavos` com gente usando. Por que não um `RENAME COLUMN` na madrugada?",
     answer: [
       "O comando é rápido, e o problema não é esse: no instante seguinte, a versão antiga do servidor, que ainda atende, procura uma coluna que não existe mais. E, se for preciso voltar o código, o banco não volta junto. Madrugada diminui a quantidade de gente, não o problema.",
-      "São três publicações. Expandir: a coluna nova nasce sem exigir nada. Migrar: o código grava nas duas, lê a nova quando existir, e as linhas antigas são copiadas em lotes. Encolher: depois de dias sem ninguém usar a velha, ela sai, sozinha e com cópia guardada. As duas primeiras têm volta; a terceira, não.",
+      "São três publicações. Expandir: a coluna nova nasce sem exigir nada, com um gatilho no banco que mantém as duas iguais enquanto a versão velha grava. Migrar: o código grava nas duas, lê a nova quando existir, e as linhas antigas são copiadas em lotes. Encolher: entra o código que não cita mais a velha e, dias depois, com cópia guardada, ela sai junto com o gatilho; apagada antes disso, o código de pé quebra com `42703`. Até apagar a coluna, tudo tem volta; depois, não.",
       "Cada migração roda com `lock_timeout` curto. Alterar tabela pede uma trava forte e, enquanto espera um relatório aberto, todos os pedidos seguintes entram na fila atrás dela. Desistir com `55P03` e tentar depois é melhor do que parar a lavanderia.",
     ],
     followUps: [
       "Quais são os quatro pares de versões que você testa antes?",
-      "Como as duas colunas ficam iguais se a versão velha ainda grava?",
+      "O que dá errado se o gatilho entrar só depois do código que lê a coluna nova?",
       "A tarefa que já estava na fila foi escrita pela versão anterior. E daí?",
     ],
     topicIds: ["fs-publicar-com-gente-dentro", "fs-migracao-junto-do-codigo"],

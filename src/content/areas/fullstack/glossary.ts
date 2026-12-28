@@ -459,7 +459,7 @@ export const GLOSSARY: GlossaryTerm[] = [
     id: "fs-expandir-migrar-encolher",
     term: "Expandir, migrar, encolher",
     definition:
-      "Troca de uma coluna em três publicações: cria a nova sem exigir nada, grava nas duas enquanto copia o que é antigo e só então remove a velha. As duas primeiras têm volta; a terceira, não.",
+      "Troca de uma coluna em três publicações: cria a nova sem exigir nada, com um gatilho no banco que mantém as duas iguais; grava nas duas enquanto copia o que é antigo; publica o código que não cita mais a velha e só dias depois a remove. Tudo tem volta até essa remoção.",
     topicIds: ["fs-publicar-com-gente-dentro"],
     seeAlso: ["fs-mudanca-paralela", "fs-lock-timeout"],
   },
