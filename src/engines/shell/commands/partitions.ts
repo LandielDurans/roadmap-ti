@@ -14,6 +14,16 @@ const TYPES: Record<string, { gpt: string; dos: string; hex: string; alias?: str
   uefi: { gpt: "EFI System", dos: "EFI (FAT-12/16/32)", hex: "ef" },
   fat: { gpt: "Microsoft basic data", dos: "W95 FAT32 (LBA)", hex: "c" },
 };
+/** Identificadores que o `sfdisk -d` escreve e lê de volta numa tabela GPT. */
+const GUID: Record<string, string> = {
+  linux: "0FC63DAF-8483-4772-8E79-3D69D8477DE4",
+  swap: "0657FD6D-A4AB-43C4-84E5-0933C84B4F4F",
+  lvm: "E6D6D379-F507-44C2-A23C-238F2A3DF928",
+  raid: "A19D880F-05FC-4D3B-A006-743F0F84911E",
+  uefi: "C12A7328-F81F-11D2-BA4B-00A0C93EC93B",
+  fat: "EBD0A0A2-B9E5-4433-87C0-68B6B72699C7",
+  "BIOS boot": "21686148-6449-6E6F-744E-656564454649",
+};
 const GPT_CODE: Record<string, string> = {
   "1": "uefi",
   "19": "swap",
@@ -693,7 +703,7 @@ const sfdisk: CommandFn = function* (c: Cmd): Co {
     );
     for (const p of load(c.k, d))
       c.say(
-        `/dev/${d.name}${p.n} : start=${lpad(String(p.start), 12)}, size=${lpad(String(p.end - p.start + 1), 12)}, type=${TYPES[p.type]?.hex ?? "83"}`,
+        `/dev/${d.name}${p.n} : start=${lpad(String(p.start), 12)}, size=${lpad(String(p.end - p.start + 1), 12)}, type=${(d.table === "gpt" ? GUID[p.type] : TYPES[p.type]?.hex) ?? (d.table === "gpt" ? GUID.linux : "83")}`,
       );
     return 0;
   }
@@ -735,12 +745,14 @@ const sfdisk: CommandFn = function* (c: Cmd): Co {
         "8e": "lvm",
         "82": "swap",
         "83": "linux",
-      }[t] ?? (TYPES[t] ? t : "linux");
+      }[t] ??
+      Object.keys(GUID).find((x) => GUID[x] === t.toUpperCase() || TYPES[x]?.hex === t) ??
+      (TYPES[t] ? t : "linux");
     ps.push({ n: ps.length + 1, start, end: Math.min(end, g.to), type: key });
   }
   commit(c.k, d, table, ps);
   c.say(
-    `Checking that no-one is using this disk right now ... OK\n\n>>> Created a new ${table === "gpt" ? "GPT disklabel" : "DOS (MBR) disklabel"}.\n${ps.map((p) => `/dev/${d.name}${p.n}: Created a new partition ${p.n} of type '${table === "gpt" ? TYPES[p.type]?.gpt : TYPES[p.type]?.dos}' and of size ${long((p.end - p.start + 1) * SECTOR)}.\n`).join("")}/dev/${d.name}${ps.length + 1}: Done.\n\nThe partition table has been altered.\nCalling ioctl() to re-read partition table.\nSyncing disks.`,
+    `Checking that no-one is using this disk right now ... OK\n\n>>> Created a new ${table === "gpt" ? "GPT disklabel" : "DOS (MBR) disklabel"}.\n${ps.map((p) => `/dev/${d.name}${p.n}: Created a new partition ${p.n} of type '${(table === "gpt" ? TYPES[p.type]?.gpt : TYPES[p.type]?.dos) ?? p.type}' and of size ${long((p.end - p.start + 1) * SECTOR)}.\n`).join("")}/dev/${d.name}${ps.length + 1}: Done.\n\nThe partition table has been altered.\nCalling ioctl() to re-read partition table.\nSyncing disks.`,
   );
   return 0;
 };

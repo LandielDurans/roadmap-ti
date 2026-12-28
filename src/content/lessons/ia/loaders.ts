@@ -6,6 +6,7 @@ export const LOADERS: LessonLoaders = {
   "ia-fase-0": () => import("./ia-fase-0"),
   "ia-fase-1": () => import("./ia-fase-1"),
   "ia-fase-2": () => import("./ia-fase-2"),
+  "ia-fase-3": () => import("./ia-fase-3"),
   "ia-fase-5": () => import("./ia-fase-5"),
 };
 /** Tópicos que já têm aula. */
@@ -30,6 +31,10 @@ export const TOPICS: readonly string[] = [
   "ia-claude-skills",
   "ia-criacao-de-conteudo-com-ia",
   "ia-produtividade-com-ia",
+  "ia-claude-code-contexto-do-projeto",
+  "ia-claude-code-extensoes",
+  "ia-claude-code-fundamentos",
+  "ia-desenvolvimento-com-agentes",
   "ia-bancos-vetoriais",
   "ia-busca-lexical-e-hibrida",
   "ia-embeddings",
