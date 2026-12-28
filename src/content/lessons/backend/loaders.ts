@@ -5,6 +5,7 @@ import type { LessonLoaders } from "@/domain/lesson";
 export const LOADERS: LessonLoaders = {
   "be-fase-0": () => import("./be-fase-0"),
   "be-fase-1": () => import("./be-fase-1"),
+  "be-fase-2": () => import("./be-fase-2"),
   "be-fase-3": () => import("./be-fase-3"),
 };
 /** Tópicos que já têm aula. */
@@ -20,5 +21,12 @@ export const TOPICS: readonly string[] = [
   "be-java-sintaxe-e-tipos",
   "be-lambdas-e-streams",
   "be-orientacao-a-objetos",
+  "be-arquivos-datas-e-serializacao",
+  "be-build-com-maven-e-gradle",
+  "be-codigo-limpo-solid-e-padroes",
+  "be-concorrencia-e-virtual-threads",
+  "be-estruturas-de-dados-e-algoritmos",
+  "be-jvm-memoria-e-gc",
+  "be-testes-unitarios",
   "be-sql-e-modelagem",
 ];
