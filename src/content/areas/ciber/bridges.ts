@@ -31,4 +31,10 @@ export const BRIDGES: AreaBridge[] = [
     kind: "prepara",
     why: "Depois de examinar a placa, veja como quem fabrica fecha essas portas: inicialização assinada e chave guardada.",
   },
+  {
+    from: "cs-engenharia-social-e-phishing",
+    to: "pc-instrucao-escondida",
+    kind: "aprofunda",
+    why: "O golpe também tenta enganar o assistente. Lá se aprende a reconhecer a ordem plantada num arquivo.",
+  },
 ];
