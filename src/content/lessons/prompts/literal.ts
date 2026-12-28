@@ -94,7 +94,7 @@ _CAMPOS = {
     }),
     "leitor": (("leitor", "leitora", "quem le", "para quem", "publico"), {
         "equipe": ("equipe", "funcionari", "colega", "atendente", "bibliotecari"),
-        "responsáveis": ("respons", "pais", "maes", "familia"),
+        "responsáveis": ("respons", r"pais?\b", r"maes?\b", "familia"),
         "criança": ("crianc", "alun"),
         "público": ("publico", "todos", "qualquer pessoa", "quem usa", "visitante", "morador", "adulto"),
     }),
