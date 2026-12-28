@@ -6,6 +6,7 @@ export const LOADERS: LessonLoaders = {
   "cs-fase-0": () => import("./cs-fase-0"),
   "cs-fase-1": () => import("./cs-fase-1"),
   "cs-fase-2": () => import("./cs-fase-2"),
+  "cs-fase-3": () => import("./cs-fase-3"),
 };
 /** Tópicos que já têm aula. */
 export const TOPICS: readonly string[] = [
@@ -25,4 +26,11 @@ export const TOPICS: readonly string[] = [
   "cs-identidade-e-acesso",
   "cs-modelagem-de-ameacas",
   "cs-vulnerabilidades-cve-e-cvss",
+  "cs-ctfs-e-writeups",
+  "cs-engenharia-social-e-phishing",
+  "cs-escalacao-de-privilegios",
+  "cs-exploracao-em-laboratorio",
+  "cs-metodologia-de-pentest",
+  "cs-osint-e-reconhecimento",
+  "cs-varredura-e-enumeracao",
 ];
