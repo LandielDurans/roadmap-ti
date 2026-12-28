@@ -262,7 +262,7 @@ export const PROJECTS: Project[] = [
       },
       {
         id: "gasto-da-esteira",
-        text: "Custo por pedido de revisão, teto diário configurado e prova de que uma cópia do repositório não alcança a chave. Para o teste, deixe o repositório público e copie-o para uma organização gratuita sua.",
+        text: "Custo por pedido de revisão, teto diário configurado e prova de que uma cópia do repositório não alcança a chave. Para o teste, deixe o repositório público e copie-o, com o botão Fork, para uma organização gratuita sua.",
       },
     ],
     proves:

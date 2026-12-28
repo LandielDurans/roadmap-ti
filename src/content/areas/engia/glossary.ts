@@ -309,7 +309,7 @@ export const GLOSSARY: GlossaryTerm[] = [
     id: "ae-diario-de-mudancas",
     term: "Diário de mudanças",
     definition:
-      "Tabela única com tudo que mudou no sistema: publicação, documento, limite, configuração, regra. Existe para responder à frase “não mexemos em nada”, que costuma cair na leitura.",
+      "Tabela única com tudo que mudou no sistema: publicação, documento, limite, configuração, regra. Existe para responder à frase “não mexemos em nada”, que costuma cair quando alguém lê a tabela.",
     topicIds: ["ae-perceber-a-mudanca", "ae-incidente-com-modelo"],
     seeAlso: ["ae-caso-sentinela", "ae-pacote-de-comportamento"],
   },

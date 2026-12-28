@@ -280,7 +280,7 @@ Ao final, uma única mudança na regra que diminua a espera de A sem piorar o te
       },
       {
         id: "ae-cache-em-camadas--prefixo-por-desenho",
-        text: "O prefixo se projeta: instrução, política e exemplos no começo, igual byte por byte; data, loja e mensagem no fim. Na Claude, ele precisa de um tamanho mínimo, de 512 a 4.096 tokens conforme o modelo, e vive 5 minutos: com um pedido a cada dez minutos, você só paga a gravação",
+        text: "O prefixo se projeta: instrução, política e exemplos no começo, igual byte por byte; data, loja e mensagem no fim. Na Claude, ele precisa de 512 a 4.096 tokens, conforme o modelo, e vive 5 minutos por padrão (1 hora custa mais): com um pedido a cada dez minutos, você só paga a gravação",
       },
     ],
     tools: [
