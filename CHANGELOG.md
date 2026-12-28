@@ -3,6 +3,21 @@
 Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e versionamento
 [SemVer](https://semver.org/lang/pt-BR/).
 
+## [2.10.0] - 2026-12-28
+
+Mais 12 aulas completas, que levam o total a 179 tópicos e 1.599 exercícios.
+
+### Adicionado
+
+- Aulas completas em 12 tópicos: Front-end fase 4 (React, estado e efeitos, Next.js, dados e mutações, componentes e
+  estilo) e as sete que faltavam na fase 4 de Hardware (microcontroladores, arquitetura de firmware, sensores e
+  atuadores, barramentos industriais, USB, baixo consumo e memória flash). São 106 exercícios novos corrigidos pelo
+  site.
+
+### Corrigido
+
+- Hardware: o tópico de baixo consumo cita a função atual do ESP-IDF para saber o que acordou a placa.
+
 ## [2.9.0] - 2026-12-28
 
 Mais 18 aulas completas, que levam o total a 167 tópicos e 1.493 exercícios.
