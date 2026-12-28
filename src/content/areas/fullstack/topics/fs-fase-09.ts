@@ -469,15 +469,15 @@ export const FS_FASE_09: Topic[] = [
       },
       {
         id: "fs-publicar-com-gente-dentro--expandir",
-        text: "Primeira publicação, expandir: acrescente a coluna nova sem exigir nada dela. Coluna obrigatória sem valor padrão é recusada numa tabela com linhas (`23502`); com padrão constante, o PostgreSQL guarda o valor no catálogo e não reescreve a tabela. Nada é renomeado e nada é apagado",
+        text: "Primeira publicação, expandir: acrescente a coluna nova sem exigir nada dela e, junto, um gatilho, a função que o banco roda a cada gravação, para manter as duas iguais: quem preenche só uma recebe a outra preenchida. Sem ele, a versão velha, ainda de pé no próximo passo, corrige um preço, e a nova continua lendo o antigo. Coluna obrigatória sem valor padrão é recusada numa tabela com linhas (`23502`); com padrão constante, o PostgreSQL guarda o valor no catálogo e não reescreve a tabela. Nada é renomeado e nada é apagado",
       },
       {
         id: "fs-publicar-com-gente-dentro--migrar-os-dados",
-        text: "Segunda publicação, migrar: o código novo grava nas duas colunas e lê a nova quando existir, e o que é antigo é copiado em lotes pequenos, por uma tarefa que pode parar e continuar. Um gatilho no banco também mantém as duas iguais, e cobre a versão velha que ainda estiver gravando",
+        text: "Segunda publicação, migrar: o código novo grava nas duas colunas e lê a nova quando existir, e o que é antigo é copiado em lotes pequenos, por uma tarefa que pode parar e continuar. Copie num comando só, `SET preco_centavos = centavos` onde a nova está nula: ler no programa e gravar depois desfaz a correção que entrou no meio. No fim, torne a nova obrigatória com `SET NOT NULL`, que é recusado se sobrou linha sem ela",
       },
       {
         id: "fs-publicar-com-gente-dentro--encolher",
-        text: "Terceira publicação, encolher: só depois de o registro mostrar que ninguém usa a coluna velha. É o passo sem volta, então espere dias, guarde uma cópia e faça sozinho, sem outra mudança junto. Se você nunca encolhe, o esquema vira um depósito de colunas que ninguém sabe se pode tirar",
+        text: "Terceira publicação, encolher, em dois passos. Primeiro entra o código que não cita mais a coluna velha; o gatilho continua a preenchê-la, e por isso ainda dá para voltar. Dias depois, com o último processo antigo fora e uma cópia guardada, apague o gatilho e a coluna na mesma transação, sem outra mudança junto. Com o código anterior de pé, as reservas cairiam com `42703`, e esse é o passo sem volta. Se você nunca encolhe, o esquema vira um depósito de colunas que ninguém sabe se pode tirar",
       },
       {
         id: "fs-publicar-com-gente-dentro--trava-curta",
@@ -520,6 +520,14 @@ export const FS_FASE_09: Topic[] = [
       },
       {
         kind: "documentacao",
+        title: "PostgreSQL: gatilhos em PL/pgSQL",
+        url: "https://www.postgresql.org/docs/current/plpgsql-trigger.html",
+        free: true,
+        lang: "en",
+        note: "Você precisa do que roda antes de cada linha gravada, com `NEW` e `OLD`.",
+      },
+      {
+        kind: "documentacao",
         title: "Next.js: deploymentId",
         url: "https://nextjs.org/docs/app/api-reference/config/next-config-js/deploymentId",
         free: true,
@@ -540,7 +548,7 @@ export const FS_FASE_09: Topic[] = [
         'Vou mudar algo que está em uso agora. Quero o plano, não o código final.\n\nMudança: [ex.: trocar `reserva.centavos` por `reserva.preco_centavos`]\nQuem lê e quem grava essa informação hoje: [telas, ações, tarefas, relatórios]\nTamanho da tabela e gravações por minuto no pico: [cole]\nPor quanto tempo uma aba fica aberta: [ex.: até dois dias no tablet da portaria]\n\n1. Preencha o quadro de convivência (servidor velho e banco novo; servidor novo e banco velho; tela velha e servidor novo; trabalhador novo e tarefa velha): o que acontece hoje em cada par, e o que deveria acontecer.\n2. Divida em publicações. Para cada uma: comandos no banco, mudança no código, o que observar antes de seguir e como voltar sozinha.\n3. Marque com SEM VOLTA o ponto em que voltar o código deixa de bastar, e diga o que preciso ter em mãos ali.\n4. Escreva o teste de tráfego: que gravações o meu programa deve repetir durante cada passo e qual contagem prova que nada se perdeu.\n\nSe couber em menos de três publicações, explique qual par deixou de existir. Não use o verbo "renomear" em nenhum passo.',
     },
     challenge:
-      "Escreva um programa que reserva e cancela sem parar, dez vezes por segundo, imitando a versão antiga. Com ele rodando, troque `centavos` por `preco_centavos` em três publicações, usando `lock_timeout` e cópia em lotes. Em paralelo, deixe uma aba aberta desde antes da primeira e, no fim, grave por ela. Depois repita do jeito apressado, com um `RENAME COLUMN` direto, e conte os erros. Entregue o quadro dos quatro pares, a tabela com erros por passo nos dois jeitos (o cuidadoso precisa dar zero até o encolhimento) e o que a aba antiga mostrou para a pessoa.",
+      "Escreva um programa que reserva e cancela sem parar, dez vezes por segundo, corrigindo alguns preços, com o SQL da versão que você escolher: a antiga, a que grava nas duas colunas ou a que só conhece a nova. Com ele rodando, troque `centavos` por `preco_centavos` em três publicações, usando gatilho, `lock_timeout` e cópia em lotes; em cada passagem, a versão que sai e a que entra gravam juntas por um tempo, e uma lê o preço que a outra corrigiu. Antes de apagar a coluna, volte uma vez à versão anterior. Em paralelo, deixe uma aba aberta desde antes da primeira e, no fim, grave por ela. Depois repita do jeito apressado, com um `RENAME COLUMN` direto, e conte os erros. Entregue o quadro dos quatro pares, a tabela com erros por passo nos dois jeitos (o cuidadoso precisa dar zero em todos, inclusive no encolhimento e na volta) e o que a aba antiga mostrou para a pessoa.",
     mastery: [
       "Desenha os quatro pares de convivência de uma mudança e acha o que quebra.",
       "Troca uma coluna com gravação contínua e nenhum erro.",
