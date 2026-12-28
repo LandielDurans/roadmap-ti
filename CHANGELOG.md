@@ -3,7 +3,9 @@
 Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e versionamento
 [SemVer](https://semver.org/lang/pt-BR/).
 
-## [Não lançado]
+## [2.13.0] - 2026-12-28
+
+O projeto ganha licença e um guia para quem quiser contribuir. Aulas, roadmaps e progresso salvo não mudam.
 
 ### Adicionado
 
