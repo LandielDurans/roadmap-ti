@@ -3,6 +3,16 @@
 Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e versionamento
 [SemVer](https://semver.org/lang/pt-BR/).
 
+## [2.8.0] - 2026-12-28
+
+Mais 12 aulas completas, que levam o total a 144 tópicos e 1.293 exercícios.
+
+### Adicionado
+
+- Aulas completas em 12 tópicos: Front-end fase 3 (JavaScript, DOM, rede, TypeScript e ferramentas) e IA & Claude
+  fase 2 (modelos, Projetos, documentos, pesquisa, skills, produtividade e conteúdo). São 106 exercícios novos
+  corrigidos pelo site.
+
 ## [2.7.0] - 2026-12-28
 
 Mais 15 aulas completas, que levam o total a 132 tópicos e 1.187 exercícios.
