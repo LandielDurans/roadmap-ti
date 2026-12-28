@@ -199,14 +199,20 @@ SELECT etiqueta FROM tambor ORDER BY etiqueta;`,
               },
               {
                 name: "corrigir o número pintado não solta os movimentos",
-                hint: "O movimento guarda o `id`, que não muda.",
-                expr: "INSERT INTO tambor (id, entreposto, safra, numero) VALUES (10, 'Picos', 2026, 1); INSERT INTO movimento (id, tambor_id) VALUES (1, 10); UPDATE tambor SET numero = 7 WHERE id = 10; SELECT t.numero FROM movimento m JOIN tambor t ON t.id = m.tambor_id",
-                rows: [[7]],
+                hint: "O movimento guarda o `id`, que não muda. E um tambor pode ter vários movimentos.",
+                expr: "INSERT INTO tambor (id, entreposto, safra, numero) VALUES (10, 'Picos', 2026, 1); INSERT INTO movimento (id, tambor_id) VALUES (1, 10), (2, 10); UPDATE tambor SET numero = 7 WHERE id = 10; SELECT t.numero FROM movimento m JOIN tambor t ON t.id = m.tambor_id",
+                rows: [[7], [7]],
+              },
+              {
+                name: "a chave primária das duas tabelas é o `id`",
+                hint: "O trio é `UNIQUE`. Quem aponta a linha é `id`, com `PRIMARY KEY`, em `tambor` e em `movimento`.",
+                expr: "SELECT (SELECT lower(group_concat(name)) FROM pragma_table_info('tambor') WHERE pk > 0), (SELECT lower(group_concat(name)) FROM pragma_table_info('movimento') WHERE pk > 0)",
+                rows: [["id", "id"]],
               },
               {
                 name: "movimento aponta para o `id` do tambor",
                 hint: "`tambor_id INTEGER NOT NULL REFERENCES tambor(id)`.",
-                expr: 'SELECT "table", "from", COALESCE("to", \'id\') FROM pragma_foreign_key_list(\'movimento\')',
+                expr: 'SELECT lower("table"), lower("from"), lower(COALESCE("to", \'id\')) FROM pragma_foreign_key_list(\'movimento\')',
                 rows: [["tambor", "tambor_id", "id"]],
               },
               {
@@ -507,6 +513,35 @@ COMMIT;`,
           text: "Agora `cuidado`, em que a chave é a dupla. Se Zefa e Josefa apareciam no mesmo apiário, trocar 6 por 1 criaria duas linhas iguais, e o banco recusa: `Key (apiario_id, apicultor_id)=(11, 1) already exists`. As duas partes pertencem à mesma pessoa. Some-as numa linha só, apague a que sobrou e então troque o resto. Pular esse caso e apagar a linha do 6 tiraria de Zefa um pedaço do mel.",
         },
         {
+          k: "codigo",
+          lang: "sql",
+          title: "Somar uma linha na outra, no apiário 11",
+          code: `UPDATE cuidado
+SET parte = parte + (SELECT c.parte FROM cuidado c
+                     WHERE c.apiario_id = 11 AND c.apicultor_id = 6)
+WHERE apiario_id = 11 AND apicultor_id = 1
+RETURNING apiario_id, apicultor_id, parte;`,
+          notes: [
+            {
+              from: 2,
+              to: 3,
+              text: "O valor novo pode vir de uma consulta entre parênteses, desde que ela devolva uma linha só. Aqui a dupla é a chave, e garante isso.",
+            },
+            {
+              from: 4,
+              text: "Sem este filtro, as outras linhas receberiam a soma também.",
+            },
+          ],
+          output: ` apiario_id | apicultor_id | parte
+------------+--------------+-------
+         11 |            1 |    80
+(1 row)`,
+        },
+        {
+          k: "texto",
+          text: "Para valer em qualquer apiário, a consulta de dentro olha a linha que está sendo mudada: `c.apiario_id = cuidado.apiario_id`. É a mesma ligação entre dentro e fora que você escreveu com `EXISTS`.",
+        },
+        {
           k: "aviso",
           tone: "cuidado",
           title: "Fundir não tem desfazer fácil",
@@ -528,7 +563,7 @@ COMMIT;`,
             items: [
               "Confirmar com a pessoa que os dois cadastros são dela",
               "Anotar entregas, quilos e partes de cada cadastro",
-              "Abrir a transação com `BEGIN`",
+              "Com tudo anotado, abrir a transação com `BEGIN`",
               "Passar as entregas do 6 para o 1",
               "Somar as partes nos apiários em que os dois aparecem, e apagar ali a linha do 6",
               "Passar para o 1 os cuidados que ainda restam no 6",
@@ -604,6 +639,12 @@ COMMIT;`,
         hint: "Uma linha em `fusao`, com o antigo e o novo, e o `DELETE` por último.",
         expr: "SELECT (SELECT group_concat(id || ' ' || nome, ', ') FROM (SELECT * FROM apicultor ORDER BY id)), (SELECT group_concat(antigo || '>' || novo) FROM fusao)",
         rows: [["1 Zefa, 2 Nonato", "6>1"]],
+      },
+      {
+        name: "a fusão ficou confirmada",
+        hint: "Abriu com `BEGIN`? Falta encerrar com `COMMIT`. Sem ele, nada fica gravado.",
+        expr: "BEGIN; COMMIT; SELECT COUNT(*) FROM apicultor",
+        rows: [[2]],
       },
     ],
     hints: [

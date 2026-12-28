@@ -73,6 +73,7 @@ export const proofs: LessonProofs = {
     ],
     reject: [
       { why: "aceita vazio", swap: [["TEXT NOT NULL", "TEXT"]] },
+      { why: "tabela sem chave primária", swap: [["id INT PRIMARY KEY", "id INT"]] },
       {
         why: "só limita o tamanho",
         swap: [
@@ -97,6 +98,18 @@ export const proofs: LessonProofs = {
   },
   "a-ficha-da-balanca": {
     accept: [
+      {
+        answer: [
+          "numeric(6,1)",
+          "VALUE",
+          "timestamptz",
+          "date",
+          "peso_kg",
+          "em_centavos",
+          "interval",
+          "IN",
+        ],
+      },
       {
         answer: [
           "DECIMAL(6,1)",

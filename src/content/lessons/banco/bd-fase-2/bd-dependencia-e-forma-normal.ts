@@ -64,21 +64,21 @@ export const lesson: Lesson = {
               {
                 name: "Diz o que o laudo determina",
                 must: [
-                  "laudo[^.;\\n]{0,40}(sei|sab|determin|descubr|defin|tenho|diz|->|→)[^.;\\n]{0,60}(umidade|lote|laborat)|(umidade|lote|laborat[óo]rio)[^.;\\n]{0,40}(depende|vem|sai|determinad)[^.;\\n]{0,30}laudo",
+                  "laudo[^.;\\n]{0,40}(?<!n[ãa]o\\s(me\\s)?)(sei|sab|conhe[çc]|determin|descubr|descob|defin|tenho|diz|me d[áa]|(?<!\\p{L})dá(?!\\p{L})|->|=>|→)\\s*[^.;\\n]{0,60}(umidade|lote|laborat)|(umidade|lote|laborat[óo]rio)[^.;\\n]{0,40}(?<!n[ãa]o\\s)(depende|vem|sai|determinad)[^.;\\n]{0,30}laudo",
                 ],
                 fix: "Escreva uma frase que comece pelo número do laudo e chegue ao que é só dele, como a umidade.",
               },
               {
                 name: "Liga a florada ao lote, no sentido certo",
                 must: [
-                  "lote[^.;\\n]{0,40}(sei|sab|determin|descubr|defin|tenho|diz|->|→)[^.;\\n]{0,40}florada|florada[^.;\\n]{0,40}(depende|vem|sai|determinad)[^.;\\n]{0,30}lote",
+                  "lote[^.;\\n]{0,40}(?<!n[ãa]o\\s(me\\s)?)(sei|sab|conhe[çc]|determin|descubr|descob|defin|tenho|diz|me d[áa]|(?<!\\p{L})dá(?!\\p{L})|->|=>|→)\\s*[^.;\\n]{0,40}florada|florada[^.;\\n]{0,40}(?<!n[ãa]o\\s)(depende|vem|sai|determinad)[^.;\\n]{0,30}lote",
                 ],
                 fix: "Um lote tem uma florada só, e a mesma florada aparece em muitos lotes. Qual dos dois vem primeiro na frase?",
               },
               {
                 name: "Liga a cidade ao laboratório, no sentido certo",
                 must: [
-                  "laborat[óo]rio[^.;\\n]{0,40}(sei|sab|determin|descubr|defin|tenho|diz|->|→)[^.;\\n]{0,40}cidade|cidade[^.;\\n]{0,40}(depende|vem|sai|determinad)[^.;\\n]{0,30}laborat",
+                  "laborat[óo]rio[^.;\\n]{0,40}(?<!n[ãa]o\\s(me\\s)?)(sei|sab|conhe[çc]|determin|descubr|descob|defin|tenho|diz|me d[áa]|(?<!\\p{L})dá(?!\\p{L})|->|=>|→)\\s*[^.;\\n]{0,40}cidade|cidade[^.;\\n]{0,40}(?<!n[ãa]o\\s)(depende|vem|sai|determinad)[^.;\\n]{0,30}laborat",
                 ],
                 fix: "A cidade é um fato sobre quem? Comece a frase por ele.",
               },
@@ -540,7 +540,7 @@ SELECT count(*) FROM chegada JOIN gente USING (municipio);`,
     title: "Separar sem perder",
     level: "desafio",
     prompt:
-      "A tabela `entrega_bruta (recibo, cadastro, nome, municipio, quilos)` repete nome e município de quem entregou. Separe em duas, já com os dados:\n- `apicultor`: `cadastro` (chave primária), `nome`, `municipio`;\n- `entrega`: `recibo` (chave primária), `cadastro` (aponta para `apicultor`), `quilos`.\nCada pessoa aparece uma vez em `apicultor`, e juntar as duas tabelas devolve exatamente a original. Leia os dados de `entrega_bruta`, sem copiá-los à mão: o teste acrescenta linhas.",
+      "A tabela `entrega_bruta (recibo, cadastro, nome, municipio, quilos)` repete nome e município de quem entregou. Separe em duas, já com os dados:\n- `apicultor`: `cadastro` (chave primária), `nome`, `municipio`;\n- `entrega`: `recibo` (chave primária), `cadastro` (aponta para `apicultor`), `quilos`.\nCada pessoa aparece uma vez em `apicultor`, e juntar as duas tabelas devolve exatamente a original. Leia os dados de `entrega_bruta`, sem copiá-los à mão: o teste acrescenta linhas. A original fica como está, porque a conferência a usa.",
     setup: BRUTA,
     starter:
       "CREATE TABLE apicultor (cadastro TEXT PRIMARY KEY, nome TEXT, municipio TEXT);\nCREATE TABLE entrega (recibo INTEGER PRIMARY KEY, cadastro TEXT REFERENCES apicultor(cadastro), quilos INTEGER);\n",
@@ -568,14 +568,14 @@ SELECT count(*) FROM chegada JOIN gente USING (municipio);`,
       {
         name: "`entrega` tem só as três colunas, com `recibo` de chave, e aponta para `apicultor`",
         hint: "Nome e município saem de `entrega`. O `cadastro` fica, com `REFERENCES`.",
-        expr: "SELECT (SELECT COUNT(*) FROM pragma_table_info('entrega')), (SELECT \"table\" FROM pragma_foreign_key_list('entrega')), (SELECT COUNT(*) FROM pragma_table_info('entrega') WHERE name IN ('recibo', 'cadastro', 'quilos')), (SELECT GROUP_CONCAT(name) FROM pragma_table_info('entrega') WHERE pk > 0)",
+        expr: "SELECT (SELECT COUNT(*) FROM pragma_table_info('entrega')), (SELECT lower(\"table\") FROM pragma_foreign_key_list('entrega')), (SELECT COUNT(*) FROM pragma_table_info('entrega') WHERE lower(name) IN ('recibo', 'cadastro', 'quilos')), (SELECT lower(GROUP_CONCAT(name)) FROM pragma_table_info('entrega') WHERE pk > 0)",
         rows: [[3, "apicultor", 3, "recibo"]],
       },
       {
-        name: "o cadastro é a chave primária de `apicultor`",
-        hint: "Sem a chave, o banco deixaria gravar a mesma pessoa de novo.",
-        expr: "SELECT GROUP_CONCAT(name) FROM pragma_table_info('apicultor') WHERE pk > 0",
-        rows: [["cadastro"]],
+        name: "`apicultor` tem só as três colunas, com `cadastro` de chave primária",
+        hint: "Sem a chave, o banco deixaria gravar a mesma pessoa de novo. E os quilos são da entrega, não da pessoa.",
+        expr: "SELECT (SELECT lower(GROUP_CONCAT(name)) FROM pragma_table_info('apicultor') WHERE pk > 0), (SELECT COUNT(*) FROM pragma_table_info('apicultor'))",
+        rows: [["cadastro", 3]],
       },
     ],
     hints: [

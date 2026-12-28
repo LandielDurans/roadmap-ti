@@ -17,6 +17,10 @@ export const proofs: LessonProofs = {
       },
     ],
     reject: [
+      {
+        why: "só aceita quem não trouxe nenhuma outra florada, e não só marmeleiro",
+        swap: [["e.florada = 'marmeleiro'", "e.florada <> 'angico'"]],
+      },
       { why: "esqueceu a segunda metade do pedido", swap: [["AND NOT EXISTS", "OR EXISTS"]] },
       {
         why: "a carga de marmeleiro sem dono cala o `NOT IN`",

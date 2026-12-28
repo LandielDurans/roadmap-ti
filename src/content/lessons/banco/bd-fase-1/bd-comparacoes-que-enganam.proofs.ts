@@ -66,6 +66,10 @@ export const proofs: LessonProofs = {
         why: "tira os dois espaços um depois do outro e perde a mistura",
         answer: "SELECT id FROM cadastro WHERE lower(trim(trim(nome), char(160))) = 'zefa'",
       },
+      {
+        why: "alterna os dois `trim` três vezes, e uma quarta camada escapa",
+        answer: "SELECT id FROM cadastro WHERE lower(trim(trim(trim(nome), char(160)))) = 'zefa'",
+      },
       { why: "copiou à mão", answer: "VALUES (1), (2), (3), (4)" },
     ],
   },

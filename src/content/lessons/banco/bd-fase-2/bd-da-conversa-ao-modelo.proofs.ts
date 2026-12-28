@@ -22,6 +22,11 @@ export const proofs: LessonProofs = {
       },
       {
         answer:
+          // Para o banco, `Apiario`, `APIARIO` e `apiario` são o mesmo nome.
+          "CREATE TABLE APICULTOR (ID INTEGER PRIMARY KEY, NOME TEXT NOT NULL); CREATE TABLE Apiario (id INTEGER PRIMARY KEY, nome TEXT NOT NULL); CREATE TABLE CUIDADO (APIARIO_ID INTEGER NOT NULL REFERENCES Apiario(id), APICULTOR_ID INTEGER NOT NULL REFERENCES APICULTOR(ID), PARTE INTEGER NOT NULL, DESDE DATE NOT NULL, PRIMARY KEY (APIARIO_ID, APICULTOR_ID));",
+      },
+      {
+        answer:
           "CREATE TABLE apicultor (nome TEXT NOT NULL, id INTEGER NOT NULL, CONSTRAINT quem PRIMARY KEY (id)); CREATE TABLE apiario (id INTEGER PRIMARY KEY, nome TEXT NOT NULL); CREATE TABLE cuidado (desde DATE NOT NULL, parte SMALLINT NOT NULL, apiario_id INTEGER NOT NULL, apicultor_id INTEGER NOT NULL, CONSTRAINT dupla PRIMARY KEY (apicultor_id, apiario_id), CONSTRAINT lugar FOREIGN KEY (apiario_id) REFERENCES apiario (id), CONSTRAINT gente FOREIGN KEY (apicultor_id) REFERENCES apicultor (id));",
       },
     ],
@@ -69,6 +74,10 @@ export const proofs: LessonProofs = {
       },
       {
         answer:
+          "CREATE TABLE COLHEITA (LOTE_ID INTEGER NOT NULL REFERENCES LOTE(ID), DIA DATE NOT NULL, QUILOS REAL NOT NULL, PRIMARY KEY (LOTE_ID, DIA)); INSERT INTO COLHEITA VALUES (7, '2026-03-02', 30), (7, '2026-03-03', 22);",
+      },
+      {
+        answer:
           "CREATE TABLE colheita (lote_id INT NOT NULL, dia DATE NOT NULL, quilos INT NOT NULL CHECK (quilos > 0), CONSTRAINT um_por_dia PRIMARY KEY (dia, lote_id), FOREIGN KEY (lote_id) REFERENCES lote (id)); INSERT INTO colheita VALUES (7, '2026-03-02', 30), (7, '2026-03-03', 22);",
       },
     ],
@@ -97,6 +106,18 @@ export const proofs: LessonProofs = {
       {
         answer:
           "Pode uma carga ocupar vários tambores? E pode não ir para nenhum, quando é recusada? O mesmo tambor junta cargas de gente diferente?",
+      },
+      {
+        answer:
+          "Uma entrega sempre cabe num tambor só?\nToda entrega vai para tambor?\nDá para um tambor receber mel de mais de uma entrega?",
+      },
+      {
+        answer:
+          "Já precisou usar mais tambores para a mesma entrega? Já teve entrega que voltou para casa? Já puseram duas entregas no mesmo tambor?",
+      },
+      {
+        answer:
+          "O mel de uma entrega pode ficar em tambores diferentes? Existe entrega que nunca chega a um tambor? Num tambor entra mel de quantas pessoas?",
       },
     ],
     reject: [

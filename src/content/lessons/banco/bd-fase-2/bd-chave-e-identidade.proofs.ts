@@ -27,6 +27,10 @@ export const proofs: LessonProofs = {
       },
       {
         answer:
+          "CREATE TABLE TAMBOR (ID INTEGER PRIMARY KEY, ENTREPOSTO TEXT NOT NULL, SAFRA INTEGER NOT NULL, NUMERO INTEGER NOT NULL, UNIQUE (ENTREPOSTO, SAFRA, NUMERO)); CREATE TABLE MOVIMENTO (ID INTEGER PRIMARY KEY, TAMBOR_ID INTEGER NOT NULL REFERENCES TAMBOR(ID));",
+      },
+      {
+        answer:
           "CREATE TABLE tambor (id INT NOT NULL, entreposto VARCHAR(40) NOT NULL, safra INT NOT NULL, numero INT NOT NULL, CONSTRAINT tambor_pk PRIMARY KEY (id), CONSTRAINT tambor_pintado UNIQUE (numero, safra, entreposto)); CREATE TABLE movimento (id INT PRIMARY KEY, tambor_id INT NOT NULL, CONSTRAINT mov_tambor FOREIGN KEY (tambor_id) REFERENCES tambor (id));",
       },
     ],
@@ -52,6 +56,21 @@ export const proofs: LessonProofs = {
       {
         why: "movimento sem referência",
         swap: [["tambor_id INTEGER NOT NULL REFERENCES tambor(id)", "tambor_id INTEGER NOT NULL"]],
+      },
+      {
+        why: "a chave primária é o trio, e o `id` ficou só como `UNIQUE`",
+        swap: [
+          ["id INTEGER PRIMARY KEY,\n  entreposto", "id INTEGER NOT NULL UNIQUE,\n  entreposto"],
+          ["UNIQUE (entreposto, safra, numero)", "PRIMARY KEY (entreposto, safra, numero)"],
+        ],
+      },
+      {
+        why: "`movimento` sem chave primária",
+        swap: [["id INTEGER PRIMARY KEY,\n  tambor_id", "id INTEGER,\n  tambor_id"]],
+      },
+      {
+        why: "um movimento só por tambor",
+        swap: [["tambor_id INTEGER NOT NULL", "tambor_id INTEGER NOT NULL UNIQUE"]],
       },
       { why: "movimento sem tambor", swap: [["tambor_id INTEGER NOT NULL", "tambor_id INTEGER"]] },
     ],
@@ -112,6 +131,7 @@ export const proofs: LessonProofs = {
       },
       { why: "registrou ao contrário", swap: [["VALUES (6, 1)", "VALUES (1, 6)"]] },
       { why: "deixou o cadastro 6", swap: [["DELETE FROM apicultor WHERE id = 6;\n", ""]] },
+      { why: "abriu a transação e não confirmou", swap: [["\nCOMMIT;", ""]] },
       { why: "terminou com `ROLLBACK`", swap: [["COMMIT;", "ROLLBACK;"]] },
     ],
   },

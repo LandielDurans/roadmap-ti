@@ -13,6 +13,10 @@ export const proofs: LessonProofs = {
       {
         answer: `${GENTE} (1, 'Zefa'), (2, 'Zefa'), (3, 'Dito'); ${MEL} (10, 1, 12.5), (11, 1, 12.5), (12, 2, NULL); SELECT * FROM certo;`,
       },
+      {
+        // As duas Anas dão a mesma linha em `certo`: só o sentido contrário do `EXCEPT` acusa.
+        answer: `${GENTE} (1, 'Ana'), (2, 'Ana'), (3, 'Rui'); ${MEL} (1, 1, 20), (2, 1, 20), (3, 1, NULL), (4, 2, 10), (5, 2, 30), (6, 2, NULL);`,
+      },
     ],
     reject: [
       {
@@ -65,6 +69,10 @@ export const proofs: LessonProofs = {
           "SELECT recibo, 'repetido' FROM planilha GROUP BY recibo HAVING count(*) > 1 UNION ALL SELECT p.recibo, 'sem cadastro' FROM planilha p LEFT JOIN apicultor a ON a.id = p.apicultor_id WHERE a.id IS NULL AND p.apicultor_id IS NOT NULL UNION ALL SELECT recibo, 'falta dado' FROM planilha WHERE quilos IS NULL OR apicultor_id IS NULL",
       },
       {
+        why: "só vê repetição quando a linha inteira é igual",
+        swap: [["GROUP BY recibo", "GROUP BY recibo, apicultor_id, quilos"]],
+      },
+      {
         why: "só procura peso vazio",
         swap: [["quilos IS NULL OR apicultor_id IS NULL", "quilos IS NULL"]],
       },
@@ -110,6 +118,18 @@ export const proofs: LessonProofs = {
       {
         answer:
           "A sua conta inclui um recibo de 12,0 kg que deixei fora de propósito: o campo do apicultor veio em branco. Se alguém lembrar quem deixou esse mel no dia 12 de março, ele entra na folha.",
+      },
+      {
+        answer:
+          "São 12 quilos de diferença, já conhecida. Um recibo veio sem assinatura e ninguém sabe de quem é o mel. Entra na conta quando o entregador for identificado.",
+      },
+      {
+        answer:
+          "Os dois números estão certos. Os 12 kg que faltam são de uma carga anônima. Assim que alguém reconhecer a carga, ela entra no relatório.",
+      },
+      {
+        answer:
+          "Faltam 12 quilos porque não sabemos quem trouxe um dos tambores. Preciso do nome dessa pessoa para poder pagar e incluir.",
       },
     ],
     reject: [
@@ -160,6 +180,16 @@ export const proofs: LessonProofs = {
       {
         why: "só parte do relatório, e perde quem não está nele",
         swap: [["FULL JOIN", "LEFT JOIN"]],
+      },
+      {
+        why: "troca o vazio por zero, e quem tem 0 no relatório sem nenhuma entrega passa por certo",
+        swap: [
+          ["r.quilos IS DISTINCT FROM c.quilos", "coalesce(r.quilos, 0) <> coalesce(c.quilos, 0)"],
+        ],
+      },
+      {
+        why: "`DISTINCT` apaga a entrega de peso igual",
+        swap: [["sum(quilos)", "sum(DISTINCT quilos)"]],
       },
       { why: "`<>` não vê o vazio", swap: [["IS DISTINCT FROM", "<>"]] },
       {

@@ -172,10 +172,11 @@ WHERE EXISTS (
               },
               {
                 name: "duas entregas de angico não repetem Dito, e marmeleiro sem dono não atrapalha ninguém",
-                hint: "São duas perguntas sobre a mesma pessoa: existe angico dela? Existe marmeleiro dela?",
+                hint: "São duas perguntas sobre a mesma pessoa: existe angico dela? Existe marmeleiro dela? Nonato trouxe angico e cipó-uva, e o cipó-uva não o tira da lista.",
                 stdin:
-                  "INSERT INTO entrega VALUES (8, 5, 'angico', 10, '2026-03-13'), (9, 5, 'angico', 11, '2026-03-14'), (10, 4, 'angico', 5, '2026-03-14'), (11, 4, 'marmeleiro', 5, '2026-03-14'), (12, NULL, 'marmeleiro', 7, '2026-03-14')",
+                  "INSERT INTO entrega VALUES (8, 5, 'angico', 10, '2026-03-13'), (9, 5, 'angico', 11, '2026-03-14'), (10, 4, 'angico', 5, '2026-03-14'), (11, 4, 'marmeleiro', 5, '2026-03-14'), (12, NULL, 'marmeleiro', 7, '2026-03-14'), (13, 2, 'angico', 6, '2026-03-15')",
                 rows: [
+                  [2, "Nonato"],
                   [3, "Maria Alves"],
                   [5, "Dito"],
                 ],

@@ -18,8 +18,25 @@ export const proofs: LessonProofs = {
         answer:
           "O número do laudo determina a umidade e o lote analisado. A florada depende do lote, e não do laudo. A cidade depende só do laboratório.",
       },
+      {
+        answer:
+          "Conhecendo o número do laudo, conheço o lote, o laboratório e a umidade. Conhecendo o lote, conheço a florada. Conhecendo o laboratório, conheço a cidade.",
+      },
+      {
+        answer:
+          "O laudo me dá lote, laboratório e umidade. O lote me dá a florada. O laboratório me dá a cidade.",
+      },
+      {
+        answer:
+          "Sabendo o número do laudo, sei\nlote, laboratório e umidade\nlote => florada\nlaboratório => cidade",
+      },
     ],
     reject: [
+      {
+        why: "negou as três",
+        answer:
+          "O laudo não determina a umidade. O lote não determina a florada. A cidade não depende do laboratório.",
+      },
       {
         why: "florada e lote ao contrário",
         answer:
@@ -91,6 +108,10 @@ export const proofs: LessonProofs = {
       },
       {
         answer:
+          "CREATE TABLE APICULTOR (CADASTRO TEXT PRIMARY KEY, NOME TEXT, MUNICIPIO TEXT); CREATE TABLE ENTREGA (RECIBO INTEGER PRIMARY KEY, CADASTRO TEXT REFERENCES APICULTOR(CADASTRO), QUILOS INTEGER); INSERT INTO APICULTOR SELECT DISTINCT CADASTRO, NOME, MUNICIPIO FROM ENTREGA_BRUTA; INSERT INTO ENTREGA SELECT RECIBO, CADASTRO, QUILOS FROM ENTREGA_BRUTA;",
+      },
+      {
+        answer:
           "CREATE TABLE apicultor (cadastro TEXT PRIMARY KEY, nome TEXT, municipio TEXT); CREATE TABLE entrega (recibo INTEGER PRIMARY KEY, cadastro TEXT REFERENCES apicultor, quilos INTEGER); INSERT INTO apicultor SELECT cadastro, nome, municipio FROM entrega_bruta WHERE true ON CONFLICT DO NOTHING; INSERT INTO entrega SELECT recibo, cadastro, quilos FROM entrega_bruta;",
       },
     ],
@@ -111,6 +132,11 @@ export const proofs: LessonProofs = {
         why: "deixou o nome na entrega",
         answer:
           "CREATE TABLE apicultor (cadastro TEXT PRIMARY KEY, nome TEXT, municipio TEXT); CREATE TABLE entrega (recibo INTEGER PRIMARY KEY, cadastro TEXT REFERENCES apicultor(cadastro), nome TEXT, quilos INTEGER); INSERT INTO apicultor SELECT DISTINCT cadastro, nome, municipio FROM entrega_bruta; INSERT INTO entrega SELECT recibo, cadastro, nome, quilos FROM entrega_bruta;",
+      },
+      {
+        why: "levou os quilos para a pessoa também",
+        answer:
+          "CREATE TABLE apicultor (cadastro TEXT PRIMARY KEY, nome TEXT, municipio TEXT, quilos INTEGER); CREATE TABLE entrega (recibo INTEGER PRIMARY KEY, cadastro TEXT REFERENCES apicultor(cadastro), quilos INTEGER); INSERT INTO apicultor SELECT cadastro, nome, municipio, sum(quilos) FROM entrega_bruta GROUP BY cadastro, nome, municipio; INSERT INTO entrega SELECT recibo, cadastro, quilos FROM entrega_bruta;",
       },
       {
         why: "município vazio virou texto",

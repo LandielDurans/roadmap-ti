@@ -199,7 +199,7 @@ ORDER BY id;`,
             title: "Três vazios, três decisões",
             level: "pratica",
             prompt:
-              "Complete as três consultas seguindo o comentário de cada uma. A primeira lacuna é o nome de uma função, a segunda é a comparação inteira e a terceira é o que vai dentro dos parênteses.",
+              "Complete as três consultas do PostgreSQL seguindo o comentário de cada uma. A primeira lacuna é o nome de uma função, a segunda é a comparação inteira e a terceira é o que vai dentro dos parênteses.",
             lang: "sql",
             template: `-- etiqueta: sem sítio, mostra só o município
 SELECT {{1}}(sitio || ', ', '') || municipio FROM lugar;
@@ -296,7 +296,7 @@ ORDER BY id;`,
             title: "O que a medida denuncia",
             level: "pratica",
             prompt:
-              "Cada nome aparece perfeito na tela. O par de números é `length` e `octet_length`. Ligue à explicação mais simples que combina com eles.",
+              "Cada nome aparece perfeito na tela. O par de números é `length` e `octet_length`. Ligue cada par a uma explicação que combine com ele. Cada explicação serve uma vez só.",
             pairs: [
               { left: "Iraci, 5 e 5", right: "Nada escondido: o problema está em outro lugar" },
               { left: "Iraci, 6 e 6", right: "Um espaço comum depois da última letra" },
@@ -309,7 +309,7 @@ ORDER BY id;`,
               "Um caractere a mais que ocupa um byte é diferente de um que ocupa dois.",
             ],
             explain:
-              "Dois números resolvem a maior parte da investigação, sem adivinhar. O último caso é o mais traiçoeiro, porque nenhum `btrim` ajuda: não há nada sobrando nas pontas, e sim uma letra escrita de outro jeito.",
+              "Só um par tem duas leituras. Inês com um espaço comum no fim também daria 5 e 6, e aqui quem decide é a sobra: o espaço comum já foi para a Iraci de 6 e 6. Num caso real, meça de novo depois do `btrim`. Voltou para 4 e 5? Era espaço. Continuou 5 e 6? A letra foi gravada em dois pedaços, e quem junta é o `normalize`.",
           },
         },
         {
@@ -340,8 +340,8 @@ ORDER BY id;`,
                 name: "com os dois espaços misturados e nas duas pontas",
                 hint: "A lista de caracteres do `trim` vale para as duas pontas, em qualquer ordem.",
                 stdin:
-                  "INSERT INTO cadastro VALUES (8, char(160) || ' zEFA ' || char(160)), (9, 'Zefa' || char(160) || 'Lima'), (10, 'Ze' || char(160) || 'fa'), (11, 'Zefinha')",
-                rows: [[1], [2], [3], [4], [8]],
+                  "INSERT INTO cadastro VALUES (8, char(160) || ' zEFA ' || char(160)), (9, 'Zefa' || char(160) || 'Lima'), (10, 'Ze' || char(160) || 'fa'), (11, 'Zefinha'), (12, ' ' || char(160) || ' ' || char(160) || 'Zefa')",
+                rows: [[1], [2], [3], [4], [8], [12]],
               },
             ],
             hints: [
@@ -437,6 +437,10 @@ FROM recebimento;`,
         {
           k: "texto",
           text: "Escreva o mês como um intervalo que inclui o começo e exclui o fim: `quando >= '2026-03-01' AND quando < '2026-04-01'`. Serve para mês de 28, 30 ou 31 dias, com qualquer fração de segundo, e meses vizinhos encostam sem sobrar nem repetir. Também evita depender de conta de calendário: no PostgreSQL, 31 de janeiro mais um mês dá 28 de fevereiro, e mais um mês a partir dali dá 28 de março.",
+        },
+        {
+          k: "texto",
+          text: "Se a coluna for `timestamptz`, os dois cuidados andam juntos. Uma data escrita sozinha vale meia-noite no fuso da sessão. Numa sessão em UTC, `quando < '2026-04-01'` para às 21h do dia 31 em Fortaleza, e a carga das 22h30 vai para abril de novo. Compare o relógio do balcão: `quando AT TIME ZONE 'America/Fortaleza' >= '2026-03-01'`, e o mesmo do lado do fim.",
         },
         {
           k: "exercicio",
@@ -587,7 +591,7 @@ ORDER BY id;`,
     title: "Revise a importação",
     level: "desafio",
     prompt:
-      "Pedido: a média de quilos por apicultor em março, no fuso de Fortaleza, da maior para a menor. Peso ilegível fica fora da média, e o cadastro de treino, gravado como `Teste`, fica fora da lista. A fonte usa vírgula decimal e não tem ponto de milhar. A consulta roda sem erro no PostgreSQL. Marque as quatro linhas que desobedecem ao pedido.",
+      "Pedido: a média de quilos por apicultor em março, no fuso de Fortaleza, da maior para a menor. Peso ilegível fica fora da média, e o cadastro de treino, gravado como `Teste`, fica fora da lista. A fonte usa vírgula decimal, não tem ponto de milhar, e nela cada nome é de uma pessoa só. A consulta roda sem erro no PostgreSQL. Marque as quatro linhas que desobedecem ao pedido.",
     lang: "sql",
     code: `WITH limpa AS (
   SELECT lower(btrim(nome, ' ' || chr(160))) AS nome,

@@ -19,7 +19,7 @@ CREATE VIEW peso_distinto AS
   FROM apicultor a LEFT JOIN entrega e ON e.apicultor_id = a.id GROUP BY a.id, a.nome;`;
 
 const difere = (relatorio: string) =>
-  `SELECT (SELECT count(*) FROM certo) <> (SELECT count(*) FROM ${relatorio}) OR EXISTS (SELECT * FROM certo EXCEPT SELECT * FROM ${relatorio})`;
+  `SELECT (SELECT count(*) FROM certo) <> (SELECT count(*) FROM ${relatorio}) OR EXISTS (SELECT * FROM certo EXCEPT SELECT * FROM ${relatorio}) OR EXISTS (SELECT * FROM ${relatorio} EXCEPT SELECT * FROM certo)`;
 
 const PLANILHA = `CREATE TABLE apicultor (id INT PRIMARY KEY, nome TEXT NOT NULL);
 CREATE TABLE planilha (linha INT PRIMARY KEY, recibo TEXT NOT NULL, apicultor_id INT, quilos REAL);
@@ -328,7 +328,7 @@ WHERE o.quilos IS DISTINCT FROM r.quilos;`,
         },
         {
           k: "texto",
-          text: "O filtro da linha 4 merece explicação. Sem ele, a pilha dos sem dono teria `apicultor_id` vazio nos dois lados, e vazio não casa com vazio na junção. Sairiam duas linhas acusando 12 contra nada e nada contra 12, uma diferença que não existe. Conferência que grita à toa é abandonada em duas semanas.",
+          text: "O filtro da linha 4 merece explicação. Sem ele, a pilha dos sem dono sairia todo mês na lista, com 12 contra nada, embora todos saibam que ela ficou de fora. Se o relatório também tivesse uma linha para os sem dono, seria pior: vazio não casa com vazio na junção, e sairiam duas, 12 contra nada e nada contra 12. Conferência que grita à toa é abandonada em duas semanas.",
         },
         {
           k: "texto",
@@ -436,10 +436,11 @@ SELECT (SELECT count(*) FROM p1) AS entregas,
               },
               {
                 name: "um recibo com dois problemas sai duas vezes, e o mesmo problema uma vez só",
-                hint: "O R-20 está em duas linhas, as duas sem peso e com cadastro que não existe.",
+                hint: "O R-20 está em duas linhas, as duas sem peso e com cadastro que não existe. O R-10 também está em duas, com pessoa e peso diferentes: o recibo repete do mesmo jeito.",
                 stdin:
-                  "INSERT INTO planilha VALUES (8, 'R-20', 9, NULL), (9, 'R-20', 9, NULL), (10, 'R-21', 1, 0)",
+                  "INSERT INTO planilha VALUES (8, 'R-20', 9, NULL), (9, 'R-20', 9, NULL), (10, 'R-21', 1, 0), (11, 'R-10', 3, 5)",
                 rows: [
+                  ["R-10", "repetido"],
                   ["R-11", "repetido"],
                   ["R-13", "sem cadastro"],
                   ["R-14", "falta dado"],
@@ -550,14 +551,14 @@ WHERE apicultor_id IS NULL;`,
               {
                 name: "Diz por que ficou de fora",
                 must: [
-                  "sem\\s+(o\\s+)?(dono|dona|nome|apicultor|identifica|anota|respons)|n[ãa]o\\s+(tem|tinha|traz|trazia|diz|dizia|consta|constava|sab|foi|est[áa]|anot|informa|h[áa])[^.!?]{0,50}(dono|dona|nome|quem|apicultor|anotad|identificad)|(falta|faltou|esquec)[^.!?]{0,50}(dono|dona|nome|quem|apicultor)|em\\s+branco",
+                  "sem\\s+(o\\s+)?(dono|dona|nome|apicultor|identifica|anota|respons|assina)|an[ôo]nim|ningu[ée]m\\s+(sabe|anotou|escreveu|assinou|identificou)|(dono|dona|nome|quem|apicultor)[^.!?]{0,40}desconhec|desconhec[^.!?]{0,40}(dono|dona|nome|quem|apicultor)|n[ãa]o\\s+(tem|tinha|traz|trazia|diz|dizia|consta|constava|sab|foi|est[áa]|anot|informa|h[áa])[^.!?]{0,50}(dono|dona|nome|quem|apicultor|anotad|identificad)|(falta|faltou|esquec)[^.!?]{0,50}(dono|dona|nome|quem|apicultor)|em\\s+branco",
                 ],
                 fix: "Conte o motivo: um recibo chegou sem dizer de quem era o mel.",
               },
               {
                 name: "Diz o que falta para entrar",
                 must: [
-                  "(assim que|quando|depois que|logo que|t[ãa]o logo|se)\\s[^.!?]{0,60}(descobr|identific|encontr|ach|soub|confirm|diss|anot|aparec|lembr|localiz)|(precis|falta|vamos|vou|é só|basta|pe[çc]o|pedi|preciso)[^.!?]{0,60}(descobr|identific|encontr|achar|saber|confirm|perguntar|localiz|procurar|verificar)",
+                  "(assim que|quando|depois que|logo que|t[ãa]o logo|se)\\s[^.!?]{0,60}(descobr|identific|encontr|ach|soub|confirm|diss|anot|aparec|lembr|localiz|reconhec)|(precis|falta|vamos|vou|é só|basta|pe[çc]o|pedi|preciso)[^.!?]{0,60}(descobr|identific|encontr|achar|saber|confirm|perguntar|localiz|procurar|verificar|reconhec|contar|conte|do nome)|(depois|antes)\\s+d[aeo][^.!?]{0,30}(identifica|descobr|confirma)",
                 ],
                 fix: "Diga o próximo passo: descobrir de quem é o recibo.",
               },
@@ -594,6 +595,13 @@ WHERE apicultor_id IS NULL;`,
         rows: [],
       },
       {
+        name: "duas entregas de mesmo peso são duas entregas",
+        hint: "Some todas as entregas da pessoa. `DISTINCT` jogaria uma das iguais fora.",
+        stdin:
+          "INSERT INTO entrega VALUES (5, 'Iraci', 12); UPDATE relatorio SET quilos = 24 WHERE apicultor = 'Iraci'",
+        rows: [],
+      },
+      {
         name: "acusa o total errado mesmo quando a soma geral bate",
         hint: "Um erro para mais e outro para menos se escondem no total. Confira pessoa por pessoa.",
         stdin:
@@ -605,12 +613,13 @@ WHERE apicultor_id IS NULL;`,
       },
       {
         name: "acusa quem falta e quem sobra",
-        hint: "Que junção mantém quem só existe de um lado, seja qual for o lado? E de que lado vem o nome?",
+        hint: "Que junção mantém quem só existe de um lado, seja qual for o lado? E de que lado vem o nome? Dito tem 0 no relatório e nenhuma entrega: 0 e vazio não são iguais.",
         stdin:
-          "DELETE FROM relatorio WHERE apicultor = 'Iraci'; INSERT INTO relatorio VALUES ('Raimundo', 50)",
+          "DELETE FROM relatorio WHERE apicultor = 'Iraci'; INSERT INTO relatorio VALUES ('Raimundo', 50), ('Dito', 0)",
         rows: [
           ["Iraci", null, 12],
           ["Raimundo", 50, null],
+          ["Dito", 0, null],
         ],
       },
       {
@@ -626,7 +635,7 @@ WHERE apicultor_id IS NULL;`,
       "Quem só existe nas entregas chega com `r.apicultor` vazio: `coalesce(r.apicultor, c.apicultor)`.",
     ],
     explain:
-      "Repare que o primeiro teste pede silêncio e os outros três pedem barulho. Uma consulta que nunca acusa passaria no primeiro. Foi assim, plantando a troca, a falta, a sobra e o vazio, que se provou que esta serve. O que ela ainda não pega: uma entrega anotada com o peso errado no balcão, porque aí as duas contas partem do mesmo erro.",
+      "Repare que os dois primeiros testes pedem silêncio e os outros três pedem barulho. Uma consulta que nunca acusa passaria nos dois primeiros. Foi assim, plantando a troca, a falta, a sobra e o vazio, que se provou que esta serve. O que ela ainda não pega: uma entrega anotada com o peso errado no balcão, porque aí as duas contas partem do mesmo erro.",
   },
   recap: [
     "Pergunte que linha faria a consulta errar, plante essa linha num banco pequeno e calcule a resposta antes de rodar.",

@@ -373,7 +373,7 @@ FROM p;`,
         },
         {
           k: "texto",
-          text: 'As três respondem à grafia errada com uma recusa. O tipo enumerado diz `invalid input value for enum situacao: "Paga"`, porque maiúscula conta. Tirar uma opção dele não tem comando: o PostgreSQL responde `dropping an enum value is not implemented`. Na dúvida, pergunte quem vai criar a próxima opção. Se for você, o `CHECK` basta. Se for o pessoal do depósito, numa tela, é tabela.',
+          text: '`CHECK` é uma condição escrita na tabela, ao lado da coluna: o banco a testa a cada gravação e recusa a linha em que ela dá falso. As três formas respondem à grafia errada com uma recusa. O tipo enumerado diz `invalid input value for enum situacao: "Paga"`, porque maiúscula conta. Tirar uma opção dele não tem comando: o PostgreSQL responde `dropping an enum value is not implemented`. Na dúvida, pergunte quem vai criar a próxima opção. Se for você, o `CHECK` basta. Se for o pessoal do depósito, numa tela, é tabela.',
         },
         {
           k: "exercicio",
@@ -420,6 +420,12 @@ FROM p;`,
                 expr: soEntraOCerto("(2, NULL)"),
                 rows: [[1]],
               },
+              {
+                name: "a chave primária é o `id`",
+                hint: "`id INT PRIMARY KEY`, como na partida.",
+                expr: "SELECT lower(group_concat(name)) FROM pragma_table_info('tambor') WHERE pk > 0",
+                rows: [["id"]],
+              },
             ],
             hints: [
               "A lista vai entre parênteses, cada valor entre aspas simples.",
@@ -461,7 +467,7 @@ ERROR:  value for domain peso_kg violates check constraint "peso_kg_check"`,
         },
         {
           k: "texto",
-          text: "E errar agora sai mais caro depois. Trocar texto por número exige que todo valor antigo se converta, e basta um “42,5” com vírgula para o PostgreSQL parar em `invalid input syntax for type numeric`. Dá para ensinar a conversão no próprio comando, com `USING replace(peso, ',', '.')::numeric`. Mas a tabela pode ser reescrita inteira, com todo mundo esperando do lado de fora. Como fazer isso com o sistema no ar é assunto de outra fase.",
+          text: "E errar agora sai mais caro depois. Trocar texto por número exige que todo valor antigo se converta, e o PostgreSQL só tenta se você disser como, com `USING`. Em `USING peso::numeric`, basta um “42,5” com vírgula para ele parar em `invalid input syntax for type numeric`. Com `USING replace(peso, ',', '.')::numeric`, esse valor passa. Mas a tabela pode ser reescrita inteira, com todo mundo esperando do lado de fora. Como fazer isso com o sistema no ar é assunto de outra fase.",
         },
         {
           k: "texto",
@@ -538,7 +544,7 @@ CREATE TABLE pesagem (
       { accept: ["timestamptz", "timestamp with time zone"], ignoreCase: true },
       { accept: ["date"], ignoreCase: true },
       { accept: ["peso_kg"], ignoreCase: true },
-      { accept: ["centavos"], ignoreCase: true },
+      { accept: ["centavos", "em_centavos"], ignoreCase: true },
       { accept: ["interval"], ignoreCase: true },
       { accept: ["IN"], ignoreCase: true },
     ],
@@ -548,7 +554,7 @@ CREATE TABLE pesagem (
       "O domínio criado na primeira linha serve para alguma coluna lá embaixo.",
     ],
     explain:
-      "Cada lacuna barra um erro que já aconteceu nesta aula: o quilo negativo, a pesagem que mudou de dia, o frete que ninguém sabia se era em reais, o “vend.”. O que a tabela ainda aceita: colheita depois da pesagem, e um peso de 90 toneladas. Essas são regras, e não tipos, e a próxima aula é sobre elas.",
+      "Cada lacuna barra um erro que já aconteceu nesta aula: o quilo negativo, a pesagem que mudou de dia, o frete que ninguém sabia se era em reais, o “vend.”. O que a tabela ainda aceita: colheita depois da pesagem, e um peso de 90 toneladas. Essas são regras, e não tipos, e o próximo tópico é sobre elas.",
   },
   recap: [
     "Escolha o tipo perguntando que valor errado ele deve recusar.",
