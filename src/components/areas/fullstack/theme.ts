@@ -1,2 +1,39 @@
-/** Provisório: a cara própria entra depois. */
-export { THEME } from "../engia/theme";
+import type { AreaTheme } from "@/components/area/visual";
+
+export const THEME: AreaTheme = {
+  "--color-bg": "#0d1d20",
+  "--color-bg-2": "#112427",
+  "--color-surface": "#152b2f",
+  "--color-surface-2": "#1a3135",
+  "--color-surface-3": "#1e363b",
+  "--color-line": "rgba(196, 240, 230, 0.13)",
+  "--color-line-strong": "rgba(196, 240, 230, 0.24)",
+  "--color-text": "#f0f7f4",
+  "--color-text-muted": "#b9ccc8",
+  "--color-text-subtle": "#8fa8a4",
+  "--color-primary": "#6ef7dc",
+  "--color-primary-strong": "#0f766a",
+  "--color-primary-text": "#8df9e4",
+  "--primary-hover": "#0b6157",
+  "--radius-sm": "5px",
+  "--radius-md": "8px",
+  "--radius-lg": "10px",
+  "--radius-xl": "14px",
+  "--radius-2xl": "18px",
+  "--radius-pill": "8px",
+  "--focus-ring": "#ff9e7a",
+  "--selection": "rgba(255, 158, 122, 0.36)",
+  "--code-bg": "rgba(110, 247, 220, 0.09)",
+  "--code-line": "rgba(110, 247, 220, 0.18)",
+  "--code-text": "#d6fbf2",
+  "--nav-bg": "rgba(17, 36, 39, 0.96)",
+  "--nav-active": "rgba(110, 247, 220, 0.15)",
+  "--ring-1": "#6ef7dc",
+  "--ring-2": "#ff9e7a",
+  "--ring-3": "#9ccfe0",
+  "--gradient-brand": "linear-gradient(102deg, #6ef7dc 0%, #d3f7e0 52%, #ffb497 100%)",
+  "--gradient-iridescent": "linear-gradient(90deg, #6ef7dc, #9ccfe0, #ff9e7a)",
+  "--glow-mesh":
+    "radial-gradient(58% 60% at 84% 12%, rgba(255, 158, 122, 0.2), transparent 72%), linear-gradient(158deg, transparent 54%, rgba(15, 118, 106, 0.3) 54.2%, rgba(15, 118, 106, 0.08) 100%)",
+  "--card-glow": "linear-gradient(172deg, rgba(110, 247, 220, 0.06), transparent 36%)",
+};
