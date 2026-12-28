@@ -3,6 +3,25 @@
 Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e versionamento
 [SemVer](https://semver.org/lang/pt-BR/).
 
+## [2.10.0] - 2026-12-28
+
+Entra o nono roadmap, **Full Stack**: da tela ao banco e de volta, com a mesma pessoa cuidando do caminho inteiro. O
+assunto é a costura, o que se perde, se repete ou se cruza entre uma ponta e a outra. Os outros oito e o progresso
+salvo não mudam.
+
+### Adicionado
+
+- Roadmap **Full Stack**, na família de software: 13 fases, 83 tópicos, 691 subtópicos, 10 projetos, 55 perguntas de
+  entrevista, 140 termos, 20 cursos conferidos na página oficial e 8 cargos. O mapa é a linha de um bondinho de
+  ladeira, com uma lagartixa de quepe como personagem.
+- Aulas completas das duas primeiras fases: 14 aulas e 118 exercícios corrigidos no site. A primeira fase monta uma
+  fatia inteira, do formulário à tabela.
+- Pontes entre Full Stack e Front-end, Back-end, Engenharia de IA, Linux e Cibersegurança, nos dois sentidos.
+
+### Corrigido
+
+- No terminal simulado, `lsof -ti :3000` devolve só o processo dono da porta, como no Linux.
+
 ## [2.9.0] - 2026-12-28
 
 Mais 18 aulas completas, que levam o total a 167 tópicos e 1.493 exercícios.
