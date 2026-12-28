@@ -1,2 +1,40 @@
-/** Vaga reservada. */
-export const THEME = null;
+import type { AreaTheme } from "@/components/area/visual";
+
+export const THEME: AreaTheme = {
+  "--color-bg": "#0f0a17",
+  "--color-bg-2": "#150e1f",
+  "--color-surface": "#1c1329",
+  "--color-surface-2": "#281b39",
+  "--color-surface-3": "#37254c",
+  "--color-line": "rgba(247, 219, 255, 0.12)",
+  "--color-line-strong": "rgba(247, 219, 255, 0.22)",
+  "--color-text": "#f6eefb",
+  "--color-text-muted": "#c9b8d6",
+  "--color-text-subtle": "#a996ba",
+  "--color-primary": "#e30df2",
+  "--color-primary-strong": "#9a0aa6",
+  "--color-primary-text": "#f58bff",
+  "--primary-hover": "#7a0885",
+  "--radius-sm": "5px",
+  "--radius-md": "9px",
+  "--radius-lg": "13px",
+  "--radius-xl": "16px",
+  "--radius-2xl": "20px",
+  "--radius-pill": "8px",
+  "--focus-ring": "#ffc86b",
+  "--selection": "rgba(227, 13, 242, 0.42)",
+  "--code-bg": "rgba(255, 200, 107, 0.09)",
+  "--code-line": "rgba(255, 200, 107, 0.18)",
+  "--code-text": "#ffe7bf",
+  "--nav-bg": "rgba(21, 14, 31, 0.95)",
+  "--nav-active": "rgba(227, 13, 242, 0.2)",
+  "--ring-1": "#e30df2",
+  "--ring-2": "#ffc86b",
+  "--ring-3": "#f3dfc8",
+  "--gradient-brand": "linear-gradient(100deg, #f04dff 0%, #ff9bd2 52%, #ffc86b 100%)",
+  "--gradient-iridescent": "linear-gradient(90deg, #e30df2, #ff9bd2, #ffc86b)",
+  // Dois focos: o magenta que vem do urdimento e o âmbar da mesa de deixas.
+  "--glow-mesh":
+    "radial-gradient(34% 96% at 74% -10%, rgba(227, 13, 242, 0.32), transparent 72%), radial-gradient(46% 52% at 8% 106%, rgba(255, 200, 107, 0.15), transparent 70%)",
+  "--card-glow": "radial-gradient(56% 90px at 50% 0, rgba(255, 200, 107, 0.07), transparent 100%)",
+};
