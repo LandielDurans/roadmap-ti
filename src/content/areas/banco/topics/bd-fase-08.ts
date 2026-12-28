@@ -265,12 +265,6 @@ export const BD_FASE_08: Topic[] = [
         free: true,
         lang: "en",
       },
-      {
-        kind: "ferramenta",
-        title: "Barman: gestão de cópias do PostgreSQL",
-        free: true,
-        lang: "en",
-      },
     ],
     ai: {
       strategy:
