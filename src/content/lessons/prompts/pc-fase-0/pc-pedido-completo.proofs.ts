@@ -172,6 +172,15 @@ mostrar(PEDIDO)
         ],
       },
       {
+        why: "colou a lista da coordenadora, sem pedir nada",
+        answer:
+          "- É para os pais das crianças do clube de leitura.\n- Eles vão ler no celular, no meio do dia, e decidir se conseguem ir.\n- A reunião é no sábado, 14/3, às 10h, na sala infantil. Cada família leva a autorização assinada.\n- O horário da biblioteca talvez mude. Isso ainda não foi decidido e não pode aparecer.\n- O texto volta pronto para copiar, com até 40 palavras.",
+      },
+      {
+        why: "não diz para que serve o aviso",
+        swap: [[", no meio do dia, e decidir se conseguem ir.", "."]],
+      },
+      {
         why: "escreveu o aviso no lugar do pedido",
         answer:
           "Oi, famílias! A reunião do clube de leitura é no sábado, 14/3, às 10h, na sala infantil. Não esqueçam a autorização assinada. Esperamos vocês!",

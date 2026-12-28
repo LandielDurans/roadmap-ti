@@ -234,6 +234,37 @@ if len(textos) != 36: print(len(textos))
 `);
   });
 
+  it("a negação tira o que vem depois dela", async () => {
+    await holds(`
+def leu(linha, campo):
+    return str(ler_pedido(linha)["excecoes" if campo.startswith("se ") else "campos"].get(campo))
+for linha, sim, nao in [
+    ("Se faltar dado: avise, não pergunte", "avis", "pergunt"),
+    ("Formato: um parágrafo, nada de itens", "corrido", "lista"),
+]:
+    tudo = str(ler_pedido(linha))
+    if sim not in tudo or nao in tudo.replace(linha, ""):
+        print(linha, tudo)`);
+  });
+
+  it("responder sem data no material não inventa um dia", async () => {
+    await holds(`
+pedido = BALCAO + "\\n<material>\\nA carteirinha é gratuita e sai na hora.\\n</material>"
+for semente in range(30):
+    r = responder(pedido, POR_ID["c03"], semente)
+    if r["inventou"] or r["chutou"]:
+        print(semente, r)`);
+  });
+
+  it("reconhece dia e hora escritos de vários jeitos", async () => {
+    await holds(`
+for quando in ["em 14 de março", "às 10h30", "às 10:00", "às 10 horas"]:
+    pedido = AVISO.replace("no sábado, 14/3, às 10h", quando) + "\\nSe faltar dado: pergunte"
+    texto = responder(pedido)["texto"]
+    if "preciso saber" in texto.lower():
+        print(quando, texto)`);
+  });
+
   it("entrada impossível para com frase em português", async () => {
     await holds(`
 for ruim, trecho in ((None, "entre aspas"), ("a" * 4001, "4000 letras"), ("<material>\\nfato", "abrir e fechar")):

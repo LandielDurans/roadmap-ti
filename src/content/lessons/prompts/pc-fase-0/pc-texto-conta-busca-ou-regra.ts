@@ -123,6 +123,9 @@ def aplicar(regra):
 
 
 def _casos(regra, *quais):
+    limite = regra.get("renova até")
+    if not isinstance(limite, int) or isinstance(limite, bool):
+        return _Fala("em renova até, use só o número, sem aspas")
     for i in quais:
         nome, dias, reservado, certo = _CASOS[i]
         saiu = _decidir(regra, dias, reservado)
@@ -533,7 +536,7 @@ export const lesson: Lesson = {
             level: "pratica",
             title: "Passe a regra para a tabela",
             prompt:
-              "O regulamento diz: `Livro com até 7 dias de atraso pode ser renovado. Com mais de 7, a pessoa precisa falar com o balcão. Livro que outra pessoa reservou deve ser devolvido, com qualquer atraso.` Alguém começou a tabela e errou. Corrija os três valores:\n- `renova até`: um número, sem aspas;\n- `acima disso` e `se outra pessoa reservou`: `renovar`, `devolver` ou `falar com o balcão`, entre aspas.",
+              "O regulamento diz: `Livro com até 7 dias de atraso pode ser renovado. Com mais de 7, a pessoa precisa falar com o balcão. Livro que outra pessoa reservou deve ser devolvido, com qualquer atraso.` A suspensão, de 2 dias para cada dia de atraso, corre à parte e não entra aqui. Alguém começou a tabela e errou. Corrija os três valores:\n- `renova até`: um número, sem aspas;\n- `acima disso` e `se outra pessoa reservou`: `renovar`, `devolver` ou `falar com o balcão`, entre aspas.",
             setup: TABELA,
             starter:
               'REGRA = {\n    "renova até": 6,\n    "acima disso": "devolver",\n    "se outra pessoa reservou": "renovar",\n}\n\naplicar(REGRA)\n',
