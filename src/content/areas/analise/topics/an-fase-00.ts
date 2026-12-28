@@ -203,11 +203,11 @@ export const AN_FASE_00: Topic[] = [
       },
       {
         id: "an-ler-uma-tabela--linha-de-total",
-        text: "Linha de total no meio dos dados. Quem monta um relatório escreve os empréstimos de janeiro, um subtotal, os de fevereiro, outro subtotal. Para gente, ajuda; para a conta, é uma linha que não é um caso. Somar a coluna inclui os subtotais, e o resultado sai dobrado. Sinais: célula com a palavra “total”, linhas vazias separando blocos, célula mesclada. Guarde a tabela só com casos e faça os totais em outro lugar",
+        text: "Linha de total no meio dos dados. Quem monta um relatório escreve os empréstimos de janeiro, um subtotal, os de fevereiro, outro subtotal. Para gente, ajuda; para a conta, é uma linha que não é um caso. Somar a coluna inclui os subtotais, e o resultado sai dobrado. Sinais: célula com a palavra “total”, linhas vazias separando blocos, célula mesclada (várias juntadas numa só). Guarde a tabela só com casos e faça os totais em outro lugar",
       },
       {
         id: "an-ler-uma-tabela--larga-e-comprida",
-        text: "Larga e comprida. Na larga, cada mês é uma coluna: `casa | jan | fev | mar`. É boa para ler. Na comprida, cada linha diz uma coisa só: `casa | mês | empréstimos`. É melhor para contar e filtrar, porque um mês novo é uma linha nova, e não uma coluna nova que todas as contas precisam passar a incluir. As duas guardam o mesmo; saiba qual está na mão e para qual lado converter",
+        text: "Larga e comprida. Na larga, cada mês é uma coluna: `casa | jan | fev | mar`. É boa para ler. Na comprida, cada linha diz uma coisa só: `casa | mês | empréstimos`. É melhor para contar e separar, porque um mês novo é uma linha nova, e não uma coluna nova que todas as contas precisam passar a incluir. As duas guardam o mesmo; saiba qual está na mão e para qual lado converter",
       },
       {
         id: "an-ler-uma-tabela--unidade-no-nome",
@@ -284,11 +284,15 @@ export const AN_FASE_00: Topic[] = [
     subtopics: [
       {
         id: "an-planilha-que-calcula--celula-intervalo-formula",
-        text: "Para começar: abra `sheets.google.com` (pede conta do Google) e clique em Novo, ou abra o LibreOffice Calc. Clique numa célula, digite e aperte Enter; para marcar um bloco, arraste de um canto ao outro. Célula é o cruzamento de uma coluna (letra) com uma linha (número): `B3` é a coluna B na linha 3. Intervalo é um bloco, escrito com os dois cantos: `B2:B9`. Fórmula começa com `=` e usa endereços: `=B2*C2` multiplica o conteúdo das duas células, e refaz a conta se qualquer uma mudar. O que aparece na célula é o resultado; o que está escrito nela se vê na barra de fórmulas, a faixa acima da grade. Sem o `=`, é só texto",
+        text: "Para começar: abra `sheets.google.com` (pede conta do Google) e clique em Novo, ou abra o LibreOffice Calc. Clique numa célula, digite e aperte Enter; para marcar um bloco, arraste de um canto ao outro. O Google salva sozinho; no LibreOffice, use Ctrl+S",
+      },
+      {
+        id: "an-planilha-que-calcula--endereco-e-formula",
+        text: "Célula é o cruzamento de uma coluna (letra) com uma linha (número): `B3` é a coluna B na linha 3. Intervalo é um bloco, escrito com os dois cantos: `B2:B9`. Fórmula começa com `=` e usa endereços: `=B2*C2` multiplica o conteúdo das duas células, e refaz a conta se qualquer uma mudar. O que aparece na célula é o resultado; o que está escrito nela se vê na barra de fórmulas, a faixa acima da grade. Sem o `=`, é só texto",
       },
       {
         id: "an-planilha-que-calcula--ponto-e-virgula",
-        text: "Função é uma conta pronta, com nome, e os argumentos são o que vai entre os parênteses dela. Em planilha configurada para o português do Brasil, a vírgula é decimal (`1,5`) e os argumentos se separam por ponto e vírgula: `=ARRED(B2/C2;3)` divide e arredonda para três casas. Numa configuração em inglês, é `1.5` e vírgula entre argumentos, e uma fórmula copiada de um tutorial pode dar erro só por isso. Confira a configuração regional do arquivo antes de concluir que a fórmula está errada",
+        text: "Função é uma conta pronta, com nome, e os argumentos são o que vai entre os parênteses dela. Em planilha configurada para o português do Brasil, a vírgula é decimal (`1,5`) e os argumentos se separam por ponto e vírgula: `=ARRED(B2/C2;3)` divide e arredonda para três casas. Numa configuração em inglês, é `1.5` e vírgula entre argumentos, e uma fórmula copiada de um tutorial pode dar erro só por isso. Confira a configuração regional (no Google, Arquivo, Configurações, Localidade; no LibreOffice, Ferramentas, Opções, Idiomas e localidades) antes de concluir que a fórmula está errada",
       },
       {
         id: "an-planilha-que-calcula--arrastar",
@@ -381,7 +385,7 @@ export const AN_FASE_00: Topic[] = [
   defineTopic("an-conta-com-condicao", {
     summary:
       "Contar, somar e fazer média só das linhas que atendem a uma ou a várias condições, e conferir cada resultado por uma segunda conta que o acusaria se estivesse errado.",
-    why: "“Quantas saídas de escada teve a Ilha em março?” obriga a escolher linhas antes de contar. Filtrar na tela (esconder as linhas que não interessam, pelo menu Dados) e anotar o número funciona uma vez e não se refaz. As funções com condição refazem a conta sozinhas, mas erram caladas quando um critério está meio certo: uma casa com nome parecido, um dia a mais na borda, um número que chegou como texto.",
+    why: "“Quantas saídas de escada teve a Ilha em março?” obriga a escolher linhas antes de contar. Filtrar na tela (esconder as linhas que não interessam: menu Dados, Criar um filtro, ou Autofiltro no LibreOffice, e a seta que aparece no cabeçalho) e anotar o número funciona uma vez e não se refaz. As funções com condição refazem a conta sozinhas, mas erram caladas quando um critério está meio certo: uma casa com nome parecido, um dia a mais na borda, um número que chegou como texto.",
     subtopics: [
       {
         id: "an-conta-com-condicao--contar-se",
@@ -397,11 +401,11 @@ export const AN_FASE_00: Topic[] = [
       },
       {
         id: "an-conta-com-condicao--vazio-e-nao-vazio",
-        text: '`=CONTAR.VAZIO(E2:E40)` conta células vazias; `=CONT.VALORES(E2:E40)` conta as preenchidas; `=CONT.NÚM(E2:E40)` conta as que têm número. Vazio não é zero: quem ainda não devolveu tem a coluna de devolução vazia, e zero dia de atraso é outra coisa. Uma fórmula que devolve texto vazio (`""`) deixa a célula com cara de vazia, e as funções de contagem podem tratá-la de modos diferentes; teste no seu programa',
+        text: '`=CONTAR.VAZIO(E2:E40)` conta células vazias (pare na última linha com dado: as em branco abaixo também contam); `=CONT.VALORES(E2:E40)` conta as preenchidas; `=CONT.NÚM(E2:E40)` conta as que têm número. Vazio não é zero: quem ainda não devolveu tem a coluna de devolução vazia, e zero dia de atraso é outra coisa. Uma fórmula que devolve texto vazio (`""`) deixa a célula com cara de vazia, e as funções de contagem podem tratá-la de modos diferentes; teste no seu programa',
       },
       {
         id: "an-conta-com-condicao--datas-como-criterio",
-        text: 'Período é começo e fim sobre a mesma coluna de data. Março: `=CONT.SES(A2:A40;">="&DATA(2026;3;1);A2:A40;"<"&DATA(2026;4;1))`. Usar “menor que o primeiro dia do mês seguinte” evita ter de saber se o mês acaba em 28, 30 ou 31 e não perde registro com hora no último dia. A data precisa ser data de verdade: digite como `05/03/2026` e, se ela encostar à esquerda da célula, entrou como texto',
+        text: 'Período é começo e fim sobre a mesma coluna de data. Março: `=CONT.SES(A2:A40;">="&DATA(2026;3;1);A2:A40;"<"&DATA(2026;4;1))`. Usar “menor que o primeiro dia do mês seguinte” evita ter de saber se o mês acaba em 28, 30 ou 31 e não perde registro com hora no último dia. A data precisa ser data de verdade: digite uma com dia maior que 12, como `25/03/2026`; se ela encostar à esquerda da célula, entrou como texto, ou o arquivo está configurado para outro país',
       },
       {
         id: "an-conta-com-condicao--numero-como-texto",

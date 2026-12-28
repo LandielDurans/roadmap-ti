@@ -9,7 +9,7 @@ export const AN_FASE_02: Topic[] = [
     subtopics: [
       {
         id: "an-da-dinamica-ao-sql--por-que-escrever",
-        text: "Consulta é um texto que pede um resultado a um banco. Vantagens sobre o clique: fica registrada, pode ser revisada por outra pessoa, roda igual amanhã e mostra, em palavras, o que entrou. Custo: erro de digitação impede a resposta, e é preciso saber o nome de cada coluna. Aqui só se lê: nada é gravado, alterado ou apagado. A planilha continua útil, inclusive para conferir a consulta",
+        text: "Consulta é um texto que pede um resultado a um banco. Vantagens sobre o clique: fica registrada, pode ser revisada por outra pessoa, roda igual amanhã e mostra, em palavras, o que entrou. Custo: erro de digitação impede a resposta, e é preciso saber o nome de cada coluna. Aqui só se lê. A única exceção é arrumar a sua cópia de um arquivo importado, mais adiante, com `UPDATE`, que altera valores. A planilha continua útil, inclusive para conferir a consulta",
       },
       {
         id: "an-da-dinamica-ao-sql--lado-a-lado",
@@ -33,7 +33,7 @@ export const AN_FASE_02: Topic[] = [
       },
       {
         id: "an-da-dinamica-ao-sql--a-mesma-resposta",
-        text: "Conferir é obrigatório na primeira vez: monte a dinâmica e rode a consulta sobre os mesmos dados. Compare número de linhas, total geral e duas células escolhidas. Se divergir, procure nesta ordem: filtro diferente (borda de data, cancelados), contagem de linhas contra distintos, vazios, número que entrou como texto, origem que não é a mesma. A divergência costuma estar na pergunta ou no dado que entrou, e não no banco, e achar a causa ensina mais que ver os dois iguais",
+        text: "Conferir é obrigatório na primeira vez: monte a dinâmica e rode a consulta sobre os mesmos dados. Compare número de linhas, total geral e duas células escolhidas. Se divergir, procure nesta ordem: filtro diferente (borda de data, cancelados), contagem de linhas contra distintos, vazios, número ou data que entrou como texto, origem que não é a mesma. A divergência costuma estar na pergunta ou no dado que entrou, e não no banco, e achar a causa ensina mais que ver os dois iguais",
       },
       {
         id: "an-da-dinamica-ao-sql--onde-praticar",
@@ -41,7 +41,11 @@ export const AN_FASE_02: Topic[] = [
       },
       {
         id: "an-da-dinamica-ao-sql--arquivo-importado",
-        text: "Arquivo importado engana calado. No SQLite, o `.import --csv` numa tabela nova guarda toda coluna como texto, e a célula vazia como `''`, não como `NULL`. Com multas 9, 10.5 e 100, `multa > 10` traz as três, `MAX(multa)` responde 9 e a ordem sai 10.5, 100, 9. Na sua cópia, antes de qualquer conta, rode `UPDATE emprestimo SET voltou = NULL WHERE TRIM(voltou) = '';`, repetindo em cada coluna que pode faltar, e escreva `CAST(multa AS REAL)` onde compara, ordena ou calcula. Vírgula decimal precisa virar ponto antes: `CAST('10,5' AS REAL)` dá 10. O DuckDB descobre os tipos e já traz `NULL`; com vírgula decimal, avise na leitura, com `read_csv('arquivo.csv', decimal_separator = ',')`",
+        text: "Arquivo importado engana calado. No SQLite, `.import --csv emprestimo.csv emprestimo` cria a tabela com toda coluna como texto (se o arquivo separa por ponto e vírgula, acrescente `--colsep ';'` depois de `--csv`), e a célula vazia como `''`, não como `NULL`. Com multas 9, 10.5 e 100, `multa > 10` traz as três, `MAX(multa)` responde 9 e a ordem sai 10.5, 100, 9. Na sua cópia, antes de qualquer conta, rode `UPDATE emprestimo SET voltou = NULL WHERE TRIM(voltou) = '';`, repetindo em cada coluna que pode faltar, e escreva `CAST(multa AS REAL)` onde compara, ordena ou calcula. Para o menor valor, `CAST(NULLIF(TRIM(multa), '') AS REAL)`, senão o vazio conta como zero. Código se compara com aspas: `id = '3'`",
+      },
+      {
+        id: "an-da-dinamica-ao-sql--data-e-virgula-do-arquivo",
+        text: "O arquivo de uma planilha brasileira traz mais duas armadilhas. Data gravada como `05/03/2026` se compara errado com `'2026-04-01'`, sem erro nenhum: antes de exportar, mude o formato das colunas de data na planilha para `AAAA-MM-DD`, e confira com `SELECT MIN(saiu), MAX(saiu) FROM emprestimo;`. Vírgula decimal corta o número: `CAST('10,5' AS REAL)` dá 10, e `CAST(REPLACE(multa, ',', '.') AS REAL)` dá 10,5. Com ponto de milhar, como em `1.250,50`, tire o ponto antes, com outro `REPLACE`, ou o valor vira 1,25. O DuckDB lê a data brasileira e já traz `NULL`; para o número, avise na leitura: `read_csv('arquivo.csv', decimal_separator = ',', thousands = '.')`",
       },
       {
         id: "an-da-dinamica-ao-sql--o-que-muda-entre-bancos",
@@ -89,7 +93,7 @@ export const AN_FASE_02: Topic[] = [
         "Montei uma tabela dinâmica assim: origem com as colunas [nomes], filtro [qual], linhas [campo], colunas [campo ou nenhum], valores [conta e campo]. Traduza para uma consulta SQL que rode em SQLite, explicando qual parte veio de qual caixa, sem usar nada que eu não precise. Diga depois duas situações em que a consulta e a dinâmica dariam números diferentes, para eu testar. Não use dado pessoal. Depois que eu rodar, vou colar o resultado dos dois lados: se diferirem, faça uma pergunta de cada vez até acharmos o filtro ou a contagem que mudou.",
     },
     challenge:
-      "Escolha três perguntas que você já respondeu com tabela dinâmica e escreva as três consultas. Rode sobre os mesmos dados (no site, no SQLite ou no DuckDB; se importar um `.csv` no SQLite, trate antes o vazio e o número que entrou como texto), ponha o resultado ao lado do resumo da planilha e, onde diferirem, escreva a causa. Inclua uma consulta com filtro de grupo e uma com desempate que importe.",
+      "Escolha três perguntas que você já respondeu com tabela dinâmica e escreva as três consultas. Rode sobre os mesmos dados (no site, no SQLite ou no DuckDB; se importar um `.csv` no SQLite, trate antes o vazio, o número e a data que entraram como texto), ponha o resultado ao lado do resumo da planilha e, onde diferirem, escreva a causa. Inclua uma consulta com filtro de grupo e uma com desempate que importe.",
     mastery: [
       "Traduz filtro, linha, valor e ordem de uma dinâmica para as partes da consulta",
       "Escolhe entre contar linhas, preenchidos e distintos a partir da pergunta",

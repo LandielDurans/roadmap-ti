@@ -587,7 +587,7 @@ export const AN_FASE_04: Topic[] = [
       },
       {
         id: "an-dinheiro-de-anos-diferentes--trazer-para-o-mesmo-mes",
-        text: "Para trazer um valor a um mês de referência: `valor × índice_do_mês_de_destino / índice_do_mês_de_origem`. Uma multa de 1,50 definida quando o índice era 100 equivale a 1,80 quando ele está em 120. Ao contrário: 1,50 de hoje, medido nos preços do começo, vale 1,25. Escreva sempre “em reais de março de 2026” ao lado do resultado, e use o mesmo mês em toda a tabela",
+        text: "Para trazer um valor a um mês de referência: `valor × índice_do_mês_de_destino / índice_do_mês_de_origem`. Uma multa de 1,50 definida quando o índice era 100 equivale a 1,80 quando ele está em 120. Ao contrário: 1,50 de hoje, medido nos preços do começo, vale 1,25. Escreva sempre “em reais de março de 2026” ao lado do resultado, e use o mesmo mês em toda a tabela. Se você tem taxas mensais, e não o índice, multiplique da taxa do mês seguinte ao do valor até a do mês de destino",
       },
       {
         id: "an-dinheiro-de-anos-diferentes--qual-indice",
