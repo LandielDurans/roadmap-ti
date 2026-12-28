@@ -124,7 +124,7 @@ export const FS_FASE_00: Topic[] = [
       },
       {
         id: "fs-oficina-pronta--arquivo-de-trava",
-        text: "Biblioteca é código pronto que o `npm install` baixa para `node_modules`. O `package.json` anota a faixa aceita e o `package-lock.json`, o arquivo de trava, anota a versão exata. A trava entra no repositório, a pasta `node_modules` não: `npm ci` a refaz igual em qualquer máquina",
+        text: "Biblioteca é código pronto que o `npm install` baixa para `node_modules`. O `package.json` anota a faixa aceita e o `package-lock.json`, o arquivo de trava, anota a versão exata. Rode `npm install` uma vez mesmo sem biblioteca nenhuma: é ele que cria a trava, e sem ela o `npm ci` para com erro. A trava entra no repositório, a pasta do projeto com o histórico do Git; a `node_modules`, não: `npm ci` a refaz igual em qualquer máquina",
       },
       {
         id: "fs-oficina-pronta--gitignore-primeiro",
@@ -132,11 +132,15 @@ export const FS_FASE_00: Topic[] = [
       },
       {
         id: "fs-oficina-pronta--commit-ramo-volta",
-        text: "Git guarda fotos do projeto. `git init` começa, `git status` mostra o que mudou, `git add` escolhe e `git commit -m` registra com uma frase. `git switch -c formulario` abre um ramo, uma linha paralela para tentar; `git restore servidor.js` desfaz o que ainda não foi registrado, e o que foi desfeito assim não volta",
+        text: 'Git guarda fotos do projeto. Na primeira vez, diga quem assina: `git config --global user.name "Bia"` e `git config --global user.email "bia@example.com"`; sem isso o primeiro registro é recusado, e o e-mail fica visível em repositório público. `git init` começa, `git status` mostra o que mudou, `git add` escolhe e `git commit -m` registra com uma frase. `git switch -c formulario` abre um ramo, uma linha paralela para tentar; `git restore servidor.js` desfaz o que ainda não foi registrado, e o que foi desfeito assim não volta',
+      },
+      {
+        id: "fs-oficina-pronta--juntar-e-clonar",
+        text: "Juntar e copiar: `git switch -` volta ao ramo em que você estava, e `git merge formulario` traz para ele o que foi feito no outro. Na pasta de cima, `git clone lavanderia copia` cria uma segunda pasta só com o que foi registrado; é assim que se descobre o arquivo que faltou",
       },
       {
         id: "fs-oficina-pronta--porta-ocupada",
-        text: "Porta é o número em que um programa espera pedidos. `EADDRINUSE` quer dizer que outro já está nela; veja primeiro se não é o seu, esquecido em outra janela. Ache o número do processo com `ss -ltnp` (Linux), `lsof -i :3000` (macOS) ou `netstat -ano` (Windows) e encerre só ele, com `kill 2101` ou, no PowerShell, `taskkill /PID 2101 /F`. `pkill node` derruba todos, inclusive o que estava trabalhando",
+        text: "Porta é o número em que um programa espera pedidos. `EADDRINUSE` quer dizer que outro já está nela; veja primeiro se não é o seu, esquecido em outra janela. Ache o número do processo com `ss -ltnp` (Linux, em que o Node 26 aparece como `node-MainThread` e o 24, como `MainThread`), `lsof -i :3000 -sTCP:LISTEN` (macOS) ou `netstat -ano` (Windows) e encerre só ele, com `kill 2101` ou, no PowerShell, `taskkill /PID 2101 /F`. `pkill node` derruba todos, inclusive o que estava trabalhando",
       },
       {
         id: "fs-oficina-pronta--ler-o-erro",
@@ -144,7 +148,7 @@ export const FS_FASE_00: Topic[] = [
       },
       {
         id: "fs-oficina-pronta--sem-instalar",
-        text: "Sem permissão para instalar nada? O GitHub Codespaces abre editor, terminal, Node e Git dentro do navegador, num computador emprestado. A conta gratuita tem uma cota mensal de uso: confira a sua na página de cobrança e desligue o ambiente ao terminar",
+        text: "Sem permissão para instalar nada? O GitHub Codespaces abre editor, terminal, Node e Git dentro do navegador, num computador emprestado. A conta gratuita tem uma cota mensal de uso: confira a sua na página de cobrança e desligue o ambiente ao terminar. Confira o `node -v` ali também: se vier o 24, `nvm install 26` traz a versão usada aqui",
       },
     ],
     tools: [
@@ -191,7 +195,7 @@ export const FS_FASE_00: Topic[] = [
         "Estou montando a minha oficina de programação e travei.\n\nSistema: [Windows, macOS ou Linux]. Terminal: [Git Bash, PowerShell, outro].\nO que eu queria: [ex.: iniciar o servidor do projeto].\nComando exato: [cole].\nMensagem inteira, sem nome de usuário nem senha: [cole].\nSaída de `node -v`, `npm -v` e `git --version`: [cole].\n\nFaça nesta ordem:\n1. Aponte a única linha da mensagem que importa e traduza para português simples.\n2. Dê até três causas, da mais provável para a menos, e um comando que só OLHA, sem mudar nada, para separar uma da outra.\n3. Pare e espere eu colar o resultado.\n4. Só então proponha o conserto, dizendo o que ele altera e como desfazer.\n\nProibido: apagar pastas, usar `--force`, encerrar programas por nome ou mandar reinstalar tudo sem que o passo 2 tenha apontado para isso.",
     },
     challenge:
-      "Monte a pasta `lavanderia` com `package.json`, `.gitignore`, um `servidor.js` que só escreve uma frase e uma pasta `publico` com um `index.html`. Registre em dois commits, um deles feito num ramo e trazido de volta com `git merge`. Depois copie o projeto com `git clone` para outra pasta, rode `npm ci` e `npm run dev` e veja se funciona sem nada escondido. Entregue a saída de `git log --oneline`, a de `git status` limpa e a prova de que um `.env` de teste, com uma palavra inventada, não aparece no repositório.",
+      "Monte a pasta `lavanderia` com `package.json`, `.gitignore`, um `servidor.js` que só escreve uma frase e uma pasta `publico` com um `index.html`. Rode `npm install` para criar a trava e registre em dois commits, um deles feito num ramo e trazido de volta com `git merge`. Depois copie o projeto com `git clone` para outra pasta, rode `npm ci` e `npm run dev` e veja se funciona sem nada escondido. Entregue a saída de `git log --oneline`, a de `git status` limpa e a prova de que um `.env` de teste, com uma palavra inventada, não aparece no repositório.",
     mastery: [
       "Cria um projeto do zero e o roda numa segunda pasta a partir do clone.",
       "Explica o papel do `package.json`, do arquivo de trava e da pasta `node_modules`.",
@@ -305,7 +309,7 @@ export const FS_FASE_00: Topic[] = [
         "Confira este formulário como se você fosse o servidor que vai recebê-lo. Você não vê a tela: só recebe pares de nome e valor.\n\nPara que serve: [ex.: reservar uma máquina da lavanderia do prédio].\nHTML:\n[cole o formulário]\n\n1. Liste os pares que chegariam se a pessoa preenchesse tudo, no formato `nome=valor`, e os que chegariam se ela deixasse em branco o que não é obrigatório.\n2. Aponte campo que não chegaria e diga o motivo exato.\n3. Para cada campo, diga se o `type` ajuda ou atrapalha quem digita no celular.\n4. Diga quais rótulos não estão ligados ao campo.\n\nNão reescreva o formulário inteiro: mostre só a linha a trocar, antes e depois. Não acrescente biblioteca, classe nem JavaScript. Se um nome de campo for ambíguo para quem lê do outro lado, sugira um e explique.\n\nVou comparar a sua lista do item 1 com o que o Console mostrar; se divergir, eu colo o resultado e você corrige.",
     },
     challenge:
-      "Faça a página da lavanderia com título, uma tabela de três reservas inventadas e um formulário com apartamento, dia, máquina (lista de escolhas) e observação opcional. Antes de abrir, escreva num papel os pares que o envio vai produzir. Abra o arquivo no navegador, preencha e compare com o `FormData` no Console. Entregue o HTML, a previsão, o resultado e duas imagens da página, em 360 pixels e em tela larga, sem rolagem para o lado. Peça a alguém que nunca viu a página para reservar sem ajuda e anote onde parou.",
+      "Faça a página da lavanderia com título, uma tabela de três reservas inventadas e um formulário com apartamento, dia, máquina (lista de escolhas), início, fim e observação opcional. Antes de abrir, escreva num papel os pares que o envio vai produzir. Abra o arquivo no navegador, preencha e compare com o `FormData` no Console. Entregue o HTML, a previsão, o resultado e duas imagens da página, em 360 pixels e em tela larga, sem rolagem para o lado. Peça a alguém que nunca viu a página para reservar sem ajuda e anote onde parou.",
     mastery: [
       "Prevê os pares que um formulário envia, inclusive os que somem.",
       "Liga cada rótulo ao seu campo e escolhe o tipo certo para dia, hora e lista.",
@@ -446,11 +450,11 @@ export const FS_FASE_00: Topic[] = [
     subtopics: [
       {
         id: "fs-servidor-que-responde--criar-e-escutar",
-        text: 'O menor servidor: `http.createServer((pedido, resposta) => resposta.end("oi")).listen(3000)`, com `import http from "node:http"`. A função roda uma vez para cada pedido, o programa não termina sozinho e `Ctrl+C` o encerra. O endereço para testar é `http://localhost:3000`, em que `localhost` quer dizer este computador',
+        text: 'O menor servidor: `http.createServer((pedido, resposta) => resposta.end("oi")).listen(3000)`, com `import http from "node:http"`. A função roda uma vez para cada pedido, o programa não termina sozinho e `Ctrl+C` o encerra. O endereço para testar é `http://localhost:3000`, em que `localhost` quer dizer este computador. Para testar sem página, `fetch` é o pedido feito por código: num arquivo `pedir.js`, `const r = await fetch("http://localhost:3000"); console.log(r.status, await r.text())`',
       },
       {
         id: "fs-servidor-que-responde--metodo-e-endereco",
-        text: 'Duas perguntas decidem o caminho: `pedido.method` diz a intenção (`GET` para ler, `POST` para criar) e `pedido.url` diz o alvo. O `url` traz a busca junto, como `/reservas?dia=2027-03-20`, então separe com `new URL(pedido.url, "http://localhost").pathname` antes de comparar',
+        text: 'Duas perguntas decidem o caminho: `pedido.method` diz a intenção (`GET` para ler, `POST` para criar) e `pedido.url` diz o alvo. O `url` traz a busca junto, como `/reservas?dia=2027-03-20`, então separe com `new URL(pedido.url, "http://localhost").pathname` antes de comparar; no lugar de `pathname`, `searchParams.get("dia")` lê o dia',
       },
       {
         id: "fs-servidor-que-responde--corpo-em-pedacos",
@@ -458,11 +462,11 @@ export const FS_FASE_00: Topic[] = [
       },
       {
         id: "fs-servidor-que-responde--json-de-ida-e-volta",
-        text: "JSON é o texto combinado para levar listas e objetos: `JSON.stringify` transforma em texto antes de enviar e `JSON.parse` desfaz na chegada. Avise o que está mandando com o cabeçalho, uma linha de informação que acompanha a resposta: `Content-Type: application/json; charset=utf-8`",
+        text: 'JSON é o texto combinado para levar listas e objetos: `JSON.stringify` transforma em texto antes de enviar e `JSON.parse` desfaz na chegada. Avise o que está mandando no cabeçalho, uma linha de informação que acompanha a resposta: `resposta.setHeader("Content-Type", "application/json; charset=utf-8")`, antes do `end`',
       },
       {
         id: "fs-servidor-que-responde--codigo-que-diz-a-verdade",
-        text: "O código resume o resultado: 200 leu, 201 criou, 404 o endereço não existe, 405 o endereço existe e não aceita esse método, 422 o dado chegou inteiro e não serve. Sem dizer nada, o Node responde 200, inclusive quando você devolve uma mensagem de erro",
+        text: "O código resume o resultado: 200 leu, 201 criou, 404 o endereço não existe, 405 o endereço existe e não aceita esse método, 422 o dado chegou inteiro e não serve. Sem dizer nada, o Node responde 200, inclusive quando você devolve uma mensagem de erro. Para mudar, escreva `resposta.statusCode = 422` antes do `end`",
       },
       {
         id: "fs-servidor-que-responde--conferir-antes-de-gravar",
@@ -478,7 +482,7 @@ export const FS_FASE_00: Topic[] = [
       },
       {
         id: "fs-servidor-que-responde--nao-cair",
-        text: "Um pedido ruim não pode derrubar os outros: numa função `async`, um erro sem `try` e `catch` encerra o processo do Node, e o prédio inteiro fica sem sistema. Cerque o tratamento, escreva o erro no registro com `console.error` e responda 500 com uma frase neutra. Limite também o tamanho do corpo, com 413 para o que passar",
+        text: "Um pedido ruim não pode derrubar os outros: numa função `async`, um erro sem `try` e `catch` encerra o processo do Node, e o prédio inteiro fica sem sistema. Em `try { … } catch (erro) { … }`, o segundo bloco só roda se algo quebrar no primeiro, e o programa continua. Cerque assim o tratamento, escreva o erro no registro com `console.error` e responda 500 com uma frase neutra. Limite também o tamanho do corpo, com 413 para o que passar",
       },
     ],
     tools: [
@@ -515,7 +519,7 @@ export const FS_FASE_00: Topic[] = [
       strategy:
         "Deixe a IA no papel de quem ataca o servidor. Ela propõe pedidos malfeitos, você prevê o código da resposta e só depois executa. Quando ela sugerir trocar tudo por um framework, recuse: a finalidade desta etapa é ver as peças.",
       prompt:
-        'Você vai tentar derrubar o meu servidor de estudo, que roda só no meu computador.\n\nEle é feito com `node:http`, sem bibliotecas, e atende `GET /reservas` e `POST /reservas` com corpo `{ "apto": "12", "inicio": 8 }`.\nCódigo:\n[cole]\n\nMonte doze pedidos em `fetch`, num arquivo só que eu rode com `node atacar.js`, imprimindo para cada um: descrição, código esperado e código recebido.\n\nInclua: corpo vazio, JSON quebrado, corpo `null`, lista no lugar de objeto, `inicio` como texto, `inicio` zero (que é válido), endereço com barra no fim, endereço com busca, método não aceito, corpo de 200 mil letras e dois pedidos bons depois dos ruins.\n\nRegras:\n1. O endereço alvo é `http://localhost:3000` e nada mais.\n2. Não corrija o meu código. Para cada falha, diga em uma frase o que a pessoa do outro lado sentiria.\n3. O último pedido bom prova que o servidor continua de pé. Se ele falhar, esse é o primeiro problema a discutir.',
+        'Você vai tentar derrubar o meu servidor de estudo, que roda só no meu computador.\n\nEle é feito com `node:http`, sem bibliotecas, e atende `GET /reservas` e `POST /reservas` com corpo `{ "apto": "12", "maquina": 1, "dia": "2027-03-20", "inicio": 8, "fim": 10 }`.\nCódigo:\n[cole]\n\nMonte doze pedidos em `fetch`, num arquivo só que eu rode com `node atacar.js`, imprimindo para cada um: descrição, código esperado e código recebido.\n\nInclua: corpo vazio, JSON quebrado, corpo `null`, lista no lugar de objeto, `inicio` como texto, `inicio` zero (que é válido), endereço com barra no fim, endereço com busca, método não aceito, corpo de 200 mil letras e dois pedidos bons depois dos ruins.\n\nRegras:\n1. O endereço alvo é `http://localhost:3000` e nada mais.\n2. Não corrija o meu código. Para cada falha, diga em uma frase o que a pessoa do outro lado sentiria.\n3. O último pedido bom prova que o servidor continua de pé. Se ele falhar, esse é o primeiro problema a discutir.',
     },
     challenge:
       "Escreva `servidor.js` sem biblioteca, com `GET /`, que entrega a página do tópico anterior, `GET /reservas` e `POST /reservas`, guardando numa lista em memória. Escreva `pedir.js` com oito pedidos em `fetch`: três bons e cinco ruins, cada um com o código esperado. Entregue a saída com os oito acertos, o registro do servidor durante o teste e a prova de que um pedido bom funciona logo depois do JSON quebrado. Reinicie o programa, liste de novo e escreva uma frase sobre o que sumiu.",
@@ -536,7 +540,7 @@ export const FS_FASE_00: Topic[] = [
         question:
           "Uma reserva à meia-noite é recusada com 422, e `inicio` chegou como 0. Onde está o erro?",
         answer:
-          'A conferência provavelmente é `if (!corpo.inicio)`. Em JavaScript, zero, texto vazio e `null` contam como falso, então a pergunta “veio alguma coisa?” respondeu não para um valor bom. Pergunte pelo tipo: `typeof corpo.inicio !== "number"`. Depois confira a faixa, de 0 a 24, em outra linha.',
+          'A conferência provavelmente é `if (!corpo.inicio)`. Em JavaScript, zero, texto vazio e `null` contam como falso, então a pergunta “veio alguma coisa?” respondeu não para um valor bom. Pergunte pelo tipo: `typeof corpo.inicio !== "number"`. Depois confira a faixa, de 0 a 23, em outra linha.',
       },
       {
         question:
@@ -558,11 +562,11 @@ export const FS_FASE_00: Topic[] = [
       },
       {
         id: "fs-guardar-em-tabela--criar-e-inserir",
-        text: "SQL é a língua dos bancos de tabela. `CREATE TABLE IF NOT EXISTS reserva (…)` cria uma vez só, e `INSERT INTO reserva (apto, maquina, dia, inicio) VALUES (…)` acrescenta uma linha. Escreva os nomes das colunas no `INSERT`: sem eles, uma coluna nova no meio troca os valores de lugar",
+        text: "SQL é a língua dos bancos de tabela. `CREATE TABLE IF NOT EXISTS reserva (…)` cria uma vez só, e `INSERT INTO reserva (apto, maquina, dia, inicio, fim) VALUES (…)` acrescenta uma linha. Escreva os nomes das colunas no `INSERT`: sem eles, uma coluna nova no meio troca os valores de lugar",
       },
       {
         id: "fs-guardar-em-tabela--listar-com-filtro",
-        text: "`SELECT inicio, maquina, apto FROM reserva WHERE dia = '2027-03-20' AND cancelada = 0` pede três colunas das linhas que passam no filtro. Em SQL, texto vai entre aspas simples, e o igual é um só. Esquecer a cancelada é mostrar como ocupado um horário livre",
+        text: "`SELECT inicio, fim, maquina, apto FROM reserva WHERE dia = '2027-03-20' AND cancelada = 0` pede quatro colunas das linhas que passam no filtro. Em SQL, texto vai entre aspas simples, e o igual é um só. Esquecer a cancelada é mostrar como ocupado um horário livre",
       },
       {
         id: "fs-guardar-em-tabela--ordem-pedida",
@@ -574,7 +578,7 @@ export const FS_FASE_00: Topic[] = [
       },
       {
         id: "fs-guardar-em-tabela--parametro",
-        text: 'Valor da pessoa entra por parâmetro: `banco.prepare("INSERT INTO reserva (apto) VALUES (?)").run(apto)`. O comando e o dado seguem separados. Colar o texto no meio quebra com `O\'Neill` e, com o texto certo, apaga a tabela; o nome disso é injeção de SQL',
+        text: 'Valor da pessoa entra por parâmetro: `banco.prepare("INSERT INTO reserva (apto) VALUES (?)").run(apto)`. O comando e o dado seguem separados. Colar o texto no meio quebra com `O\'Neill` e, onde o banco aceita vários comandos de uma vez, o texto certo apaga a tabela; o nome disso é injeção de SQL',
       },
       {
         id: "fs-guardar-em-tabela--sqlite-no-node",
@@ -623,10 +627,10 @@ export const FS_FASE_00: Topic[] = [
       strategy:
         "Treine leitura de consulta: a IA mostra uma tabela pequena e um comando, e você escreve o resultado antes de rodar. Todo comando sugerido que altera dados passa primeiro por um `SELECT` com o mesmo filtro. E recuse código que monte SQL somando textos, mesmo que funcione.",
       prompt:
-        "Seja o meu banco de dados de papel.\n\nTabela `reserva`: id, apto, maquina, dia (texto AAAA-MM-DD), inicio (inteiro), cancelada (0 ou 1).\nInvente oito linhas para dois dias, com duas canceladas, dois inícios iguais em máquinas diferentes e os ids fora da ordem dos horários. Mostre a tabela.\n\nDepois, seis rodadas. Em cada uma:\n1. Dê um pedido em português, como o síndico falaria, sem citar coluna.\n2. Eu escrevo o SQL.\n3. Execute no papel exatamente o que escrevi, com os meus defeitos, e mostre as linhas que sairiam. Se eu não pedi ordem, embaralhe.\n4. Diga só “era isso” ou “o síndico estranhou” e espere eu corrigir.\n\nNa quinta rodada, peça uma alteração e, se eu esquecer o `WHERE`, mostre a tabela inteira alterada. Na sexta, o valor digitado pela pessoa terá um apóstrofo, e eu preciso mostrar como o código em Node passa esse valor.\n\nNível: [primeira vez com SQL, ou já fiz alguns `SELECT`].",
+        "Seja o meu banco de dados de papel.\n\nTabela `reserva`: id, apto, maquina, dia (texto AAAA-MM-DD), inicio e fim (inteiros), cancelada (0 ou 1).\nInvente oito linhas para dois dias, com duas canceladas, dois inícios iguais em máquinas diferentes e os ids fora da ordem dos horários. Mostre a tabela.\n\nDepois, seis rodadas. Em cada uma:\n1. Dê um pedido em português, como o síndico falaria, sem citar coluna.\n2. Eu escrevo o SQL.\n3. Execute no papel exatamente o que escrevi, com os meus defeitos, e mostre as linhas que sairiam. Se eu não pedi ordem, embaralhe.\n4. Diga só “era isso” ou “o síndico estranhou” e espere eu corrigir.\n\nNa quinta rodada, peça uma alteração e, se eu esquecer o `WHERE`, mostre a tabela inteira alterada. Na sexta, o valor digitado pela pessoa terá um apóstrofo, e eu preciso mostrar como o código em Node passa esse valor.\n\nNível: [primeira vez com SQL, ou já fiz alguns `SELECT`].",
     },
     challenge:
-      "Troque a lista em memória do seu servidor por uma tabela `reserva` no SQLite, com apartamento, máquina, dia, início e a marca de cancelada. Faça as cinco operações num arquivo `banco.js`: criar a tabela, inserir, listar um dia em ordem, cancelar e apagar. Entregue a saída antes e depois de reiniciar o programa, a lista sem as canceladas, o teste com o apartamento `O'Neill` gravado certo e a contagem de linhas ao cancelar um `id` que não existe. Num arquivo descartável, repita com texto colado e mostre o que quebra.",
+      "Troque a lista em memória do seu servidor por uma tabela `reserva` no SQLite, com apartamento, máquina, dia, início, fim e a marca de cancelada. Faça as cinco operações num arquivo `banco.js`: criar a tabela, inserir, listar um dia em ordem, cancelar e apagar. Entregue a saída antes e depois de reiniciar o programa, a lista sem as canceladas, o teste com o apartamento `O'Neill` gravado certo e a contagem de linhas ao cancelar um `id` que não existe. Num arquivo descartável, repita com texto colado e mostre o que quebra.",
     mastery: [
       "Lista as reservas de um dia, sem as canceladas, na ordem e com desempate.",
       "Mostra por que o parâmetro protege e o texto colado não, com um caso executado.",
@@ -661,23 +665,27 @@ export const FS_FASE_00: Topic[] = [
     subtopics: [
       {
         id: "fs-primeira-fatia--segurar-o-envio",
-        text: 'Segure o envio do formulário: `form.addEventListener("submit", async (evento) => { evento.preventDefault(); … })`. Sem o `preventDefault`, o navegador envia do jeito dele e recarrega a página no meio do seu `fetch`. Ouça o `submit` do formulário, e não o clique do botão, para que a tecla Enter também funcione',
+        text: 'O código da página fica num `<script type="module">` no fim do `index.html`, ou num `tela.js` que o servidor também entrega, e `const form = document.querySelector("form")` acha o formulário. Segure o envio: `form.addEventListener("submit", async (evento) => { evento.preventDefault(); … })`. Sem o `preventDefault`, o navegador envia do jeito dele e recarrega a página no meio do seu `fetch`. Ouça o `submit` do formulário, e não o clique do botão, para que a tecla Enter também funcione',
       },
       {
         id: "fs-primeira-fatia--enviar-com-fetch",
-        text: '`fetch` é o pedido feito por código: `await fetch("/reservas", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(dados) })`, com `dados` vindo de `Object.fromEntries(new FormData(form))`. Aqui a hora viaja como o campo entrega, `"08:00"`, e não como o número 8 dos tópicos anteriores',
+        text: '`fetch` é o pedido feito por código: `await fetch("/reservas", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(dados) })`, com `dados` vindo de `Object.fromEntries(new FormData(form))`. Tudo o que sai dali é texto, até a hora e a máquina',
+      },
+      {
+        id: "fs-primeira-fatia--acertar-os-tipos",
+        text: 'A hora viaja como o campo entrega, `"08:00"`, e não como o número 8 dos tópicos anteriores. Crie de novo o arquivo do banco, com `inicio` e `fim` em `TEXT`, e no servidor confira o formato com `/^\\d\\d:\\d\\d$/.test(corpo.inicio)`: dois dígitos, dois-pontos, dois dígitos. A regra continua valendo, porque hora com dois dígitos se compara certo como texto. A máquina também chega como texto: passe por `Number` antes de comparar, senão `"1" === 1` dá falso e nenhum choque aparece',
       },
       {
         id: "fs-primeira-fatia--ouvir-a-recusa",
-        text: "`fetch` só dá erro quando o pedido não se completa; um 409, código de conflito, chega como resposta normal. Quem separa é `resposta.ok`, verdadeiro de 200 a 299. Se não for, leia o corpo e escreva a frase do servidor na tela, sem limpar o que a pessoa digitou",
+        text: "Antes de gravar, o servidor chama `podeReservar` com as reservas daquele dia: “horário inválido” vira 422, e “ocupada” vira 409, código de conflito, sempre com uma frase. `fetch` só dá erro quando o pedido não se completa, e o 409 chega como resposta normal. Quem separa é `resposta.ok`, verdadeiro de 200 a 299. Se não for, leia o corpo e escreva a frase do servidor na tela, sem limpar o que a pessoa digitou",
       },
       {
         id: "fs-primeira-fatia--lista-do-servidor",
-        text: "A lista vem sempre do servidor: ao abrir a página e depois de cada gravação, peça de novo e refaça. Acrescentar na tela o que foi digitado mostra ` 31b ` onde o banco guardou `31B`, e esconde a reserva que outra pessoa fez no meio-tempo",
+        text: "A lista vem sempre do servidor: ao abrir a página e depois de cada gravação, peça de novo o dia, como em `/reservas?dia=2027-03-20`, e refaça. Acrescentar na tela o que foi digitado mostra ` 31b ` onde o banco guardou `31B`, e esconde a reserva que outra pessoa fez no meio-tempo",
       },
       {
         id: "fs-primeira-fatia--texto-nao-e-html",
-        text: "Escreva na página com `textContent`, e não com `innerHTML`. O primeiro trata o que a pessoa digitou como texto; o segundo o trata como página, e um recado com etiquetas HTML passaria a rodar código no aparelho dos outros moradores",
+        text: 'Esvazie a lista com `lista.replaceChildren()` e, para cada reserva, crie a linha com `document.createElement("li")`, escreva nela com `textContent`, e não com `innerHTML`, e ponha na lista com `append`. O `textContent` trata o que a pessoa digitou como texto; o `innerHTML` o trata como página, e um recado com etiquetas HTML passaria a rodar código no aparelho dos outros moradores',
       },
       {
         id: "fs-primeira-fatia--quando-a-lista-nao-muda",
@@ -729,7 +737,7 @@ export const FS_FASE_00: Topic[] = [
       strategy:
         "Junte as peças você mesmo e use a IA para revisar as emendas. Mande os três arquivos e peça a lista do que um lado supõe sobre o outro. Se ela quiser reescrever tudo num modelo novo, peça de volta só o ponto em que as partes discordam.",
       prompt:
-        "Revise só as emendas do meu primeiro programa completo. Ele tem três partes, sem framework:\n\nPágina (HTML e JavaScript): [cole]\nServidor em Node: [cole]\nComandos SQL: [cole]\n\nMonte uma tabela com uma linha por informação que atravessa: apartamento, hora de início, id, mensagem de recusa. Colunas: nome e formato na página | no pedido | no servidor | na tabela | na resposta. Marque onde o nome ou o formato muda sem conversão.\n\nDepois responda com sim ou não, citando a linha do meu código:\n1. A tela mostra a frase que o servidor mandou no 409?\n2. A lista é pedida de novo depois de gravar, e só depois?\n3. O que a pessoa digita pode virar HTML na tela de outra?\n4. Algum endereço está preso a `localhost`?\n\nNão reescreva os arquivos. Para cada “não”, mostre no máximo três linhas de conserto. Se faltar um arquivo para responder, peça em vez de supor.",
+        "Revise só as emendas do meu primeiro programa completo. Ele tem três partes, sem framework:\n\nPágina (HTML e JavaScript): [cole]\nServidor em Node: [cole]\nComandos SQL: [cole]\n\nMonte uma tabela com uma linha por informação que atravessa: apartamento, máquina, início e fim, id, mensagem de recusa. Colunas: nome e formato na página | no pedido | no servidor | na tabela | na resposta. Marque onde o nome ou o formato muda sem conversão.\n\nDepois responda com sim ou não, citando a linha do meu código:\n1. A tela mostra a frase que o servidor mandou no 409?\n2. A lista é pedida de novo depois de gravar, e só depois?\n3. O que a pessoa digita pode virar HTML na tela de outra?\n4. Algum endereço está preso a `localhost`?\n\nNão reescreva os arquivos. Para cada “não”, mostre no máximo três linhas de conserto. Se faltar um arquivo para responder, peça em vez de supor.",
     },
     challenge:
       "Entregue a reserva de máquina funcionando de ponta a ponta: formulário, lista, recusa de horário já ocupado com a frase na tela e dados que continuam depois de reiniciar. Peça a alguém que abra no aparelho dele e reserve; em seguida, tente o mesmo horário no seu. Grave um vídeo curto ou três imagens com a reserva dele, a sua recusa e a lista igual nos dois. No repositório, o README de cinco linhas testado por outra pessoa e uma nota com o defeito de emenda que mais demorou para achar.",
