@@ -80,15 +80,15 @@ export const lesson: Lesson = {
       blocks: [
         {
           k: "texto",
-          text: "Quando uma quantidade muda, a variação em porcentagem compara a diferença com o ponto de partida: novo menos antigo, dividido pelo antigo. A Barra tinha 160 sócios e agora tem 200. A diferença é 40, a partida é 160, e 40 dividido por 160 dá 0,25: subiu 25%. Na planilha, com o antigo em `B2` e o novo em `C2`, fica `=(C2-B2)/B2`. Os parênteses mandam fazer a subtração primeiro.",
+          text: "Quando uma quantidade muda, a variação em porcentagem compara a diferença com o ponto de partida: novo menos antigo, dividido pelo antigo. O Centro tinha 120 sócios e agora tem 150. A diferença é 30, a partida é 120, e 30 dividido por 120 dá 0,25: subiu 25%. Na planilha, com o antigo em `B2` e o novo em `C2`, fica `=(C2-B2)/B2`. Os parênteses mandam fazer a subtração primeiro.",
         },
         {
           k: "texto",
-          text: "Há um atalho que dá no mesmo: 200 dividido por 160 é 1,25. O 1 é o que já existia, e o 0,25 que passa dele é a subida. Serve também para ler uma alta grande: de 20 para 60 é 3 vezes, ou seja, 200% a mais, e não 300%. Se partir de zero, não há conta possível. Diga só “de 0 para 12”.",
+          text: "Há um atalho que dá no mesmo: 150 dividido por 120 é 1,25. O 1 é o que já existia, e o 0,25 que passa dele é a subida. Serve também para ler uma alta grande: de 20 para 60 é 3 vezes, ou seja, 200% a mais, e não 300%. Se partir de zero, não há conta possível. Diga só “de 0 para 12”.",
         },
         {
           k: "texto",
-          text: "Resultado negativo quer dizer queda. Uma casa que vai de 200 para 150 sócios dá -0,25, e se escreve “caiu 25%”, sem o sinal, porque “caiu” já fez o serviço dele. E escreva os dois números junto: “de 160 para 200, alta de 25%”. Sem a partida, ninguém refaz a conta.",
+          text: "Resultado negativo quer dizer queda. Uma casa que vai de 200 para 150 sócios dá -0,25, e se escreve “caiu 25%”, sem o sinal, porque “caiu” já fez o serviço dele. E escreva os dois números junto: “de 120 para 150, alta de 25%”. Sem a partida, ninguém refaz a conta.",
         },
         {
           k: "exercicio",
@@ -389,9 +389,12 @@ A parte recusada em março é uma vez e meia a de fevereiro`,
     title: "Atrasos: quanto subiu, afinal?",
     level: "desafio",
     prompt:
-      "O boletim quer publicar a mudança no atraso das devoluções, de fevereiro para março. Calcule:\n- em `D2` e `D3`, a taxa de cada mês, isto é, a parte das devoluções que atrasou;\n- em `B5`, quantos pontos percentuais a taxa subiu (escreva a conta de modo que 1 queira dizer um ponto);\n- em `B6`, quanto a taxa subiu em relação a fevereiro;\n- em `B7`, quanto ela precisa cair, a partir de março, para voltar ao que era.\nEm `B6` e `B7`, tanto faz 0,5 ou 50 para dizer 50%, desde que as duas usem o mesmo jeito.",
+      "O boletim quer publicar a mudança no atraso das devoluções do Mirante, de fevereiro para março. Calcule:\n- em `D2` e `D3`, a taxa de cada mês, isto é, a parte das devoluções que atrasou;\n- em `B5`, quantos pontos percentuais a taxa subiu (escreva a conta de modo que 1 queira dizer um ponto);\n- em `B6`, quanto a taxa subiu em relação a fevereiro;\n- em `B7`, quanto ela precisa cair, a partir de março, para voltar ao que era (com ou sem o sinal de menos).\nEm `B6` e `B7`, tanto faz 0,5 ou 50 para dizer 50%, desde que as duas usem o mesmo jeito.",
     setup: comDados(
-      `ABAS = {"Planilha": tabela(["mês", "atrasos", "devoluções", "taxa"], ["fevereiro", 20, 250], ["março", 30, 300]) | {"A5": "subiu, em pontos", "A6": "subiu, em relação a fevereiro", "A7": "queda para voltar"}}`,
+      `ABAS = {"Planilha": tabela(["mês", "atrasos", "devoluções", "taxa"], ["fevereiro", 20, 250], ["março", 30, 300]) | {"A5": "subiu, em pontos", "A6": "subiu, em relação a fevereiro", "A7": "queda para voltar"}}
+def subida_e_queda(sobe, cai, muda=None):
+    m = fracoes("B6 B7", (sobe, -cai), muda)
+    return m.replace("B7 = -", "B7 = ") if "B7 = -" in m else fracoes("B6 B7", (sobe, cai), muda)`,
     ),
     starter: formulas("D2 até D3: =B2/C2\nB5: =D3-D2\nB6: =D3-D2\nB7: "),
     solution: formulas("D2 até D3: =B2/C2\nB5: =(D3-D2)*100\nB6: =(D3-D2)/D2\nB7: =(D3-D2)/D3"),
@@ -411,13 +414,13 @@ A parte recusada em março é uma vez e meia a de fevereiro`,
       {
         name: "subiu um quarto, e precisa cair um quinto para voltar",
         hint: "A diferença é a mesma nas duas. O que muda é o número que vai embaixo: a taxa de onde se parte.",
-        expr: `fracoes("B6 B7", (0.25, 0.2))`,
+        expr: `subida_e_queda(0.25, 0.2)`,
         expect: "'B6 = 0,25; B7 = 0,2'",
       },
       {
         name: "vale para outros números",
         hint: "Aqui a taxa vai de 10% para 20%: dez pontos, o dobro, e a metade para voltar. Parta das células.",
-        expr: `ver("B5", {"B2": 25, "B3": 60}) + "; " + fracoes("B6 B7", (1, 0.5), {"B2": 25, "B3": 60})`,
+        expr: `ver("B5", {"B2": 25, "B3": 60}) + "; " + subida_e_queda(1, 0.5, {"B2": 25, "B3": 60})`,
         expect: "'B5 = 10; B6 = 1; B7 = 0,5'",
       },
     ],

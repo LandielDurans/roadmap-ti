@@ -345,7 +345,7 @@ Avisar no mural que a escada nova chega na sexta
             prompt:
               "A tabela é a do mutirão, logo acima, e a conta do Centro já está em `D2`. Escreva em `D3` a conta da Ilha: quem foi, dividido pelos sócios. Use endereços, e não os números, porque a lista ainda pode mudar.",
             setup: comDados(
-              `ABAS = {"Planilha": tabela(["casa", "sócios", "foram", "parte que foi"], ["Centro", 120, 18], ["Ilha", 40, 14])}`,
+              `ABAS = {"Planilha": tabela(["casa", "sócios", "foram", "parte que foi"], ["Centro", 120, 18], ["Ilha", 40, 14]) | {"D2": "=C2/B2"}}`,
             ),
             starter: formulas("D2: =C2/B2\nD3: "),
             solution: formulas("D2: =C2/B2\nD3: =C3/B3"),

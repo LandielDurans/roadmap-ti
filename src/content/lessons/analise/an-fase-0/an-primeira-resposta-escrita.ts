@@ -7,6 +7,8 @@ def frase(cel, muda=None): return " " + re.sub(r"[^\\w,]+", " ", str(valor(cel, 
 def falta(cel, partes, muda=None):
     f = [x for x in partes.split("|") if not re.search(rf" {re.escape(x)}(,0)? ", frase(cel, muda))]
     return "não falta nada" if not f else "falta " + ", ".join(f)
+def trocados(a, b, muda=None):
+    return "; recusas e pedidos trocados" if re.search(rf" {b} recus| {a} pedid", frase("B4", muda)) else ""
 `;
 
 export const lesson: Lesson = {
@@ -323,13 +325,13 @@ Proponho comprar a peça antes do mutirão de maio e contar de novo em junho.`,
               {
                 name: "traz as recusas, os pedidos e a ferramenta",
                 hint: "Feche as aspas antes de cada endereço e abra de novo depois. Entre um pedaço e outro vai um `&`. Confira os espaços.",
-                expr: `falta("B4", "9|60|extensão")`,
+                expr: `falta("B4", "9|60|extensão") + trocados(9, 60)`,
                 expect: "'não falta nada'",
               },
               {
                 name: "se refaz com outra linha de dados",
                 hint: "Aqui são 4 recusas em 25 pedidos de escada. Os três valores precisam vir das células.",
-                expr: `falta("B4", "4|25|escada", {"A2": "escada", "B2": 25, "C2": 4})`,
+                expr: `falta("B4", "4|25|escada", {"A2": "escada", "B2": 25, "C2": 4}) + trocados(4, 25, {"A2": "escada", "B2": 25, "C2": 4})`,
                 expect: "'não falta nada'",
               },
             ],
@@ -375,7 +377,7 @@ Proponho comprar a peça antes do mutirão de maio e contar de novo em junho.`,
               {
                 name: "Abre com o número e a base",
                 must: [
-                  "(?<![\\s\\S])[\\s\\S]{0,170}?(\\b12\\b[^.\\n]{0,45}\\b40\\b|\\b40 pedidos[^.\\n]{0,70}\\b12\\b|\\b40\\b[^.:\\n]{0,45}\\b12\\b[^.\\n]{0,15}(sem|recus|n[ãa]o)|30 ?%|30 por cento|(3|tr[êe]s) (em|de|a) cada (10|dez))",
+                  "(?<![\\s\\S])[\\s\\S]{0,170}?(\\b(12|doze)\\b[^.\\n]{0,80}\\b(40|quarenta)\\b|\\b40 pedidos[^.\\n]{0,70}\\b12\\b|\\b40\\b[^.:\\n]{0,45}\\b12\\b[^.\\n]{0,15}(sem|recus|n[ãa]o)|30 ?%|30 por cento|(3|tr[êe]s) (em|de|a) cada (10|dez))",
                 ],
                 mustNot: [
                   "(?<![\\s\\S])[\\s\\S]{0,60}(analisei|cruzei|levantei|baixei|fiz um|fiz uma|comecei)",
@@ -386,14 +388,14 @@ Proponho comprar a peça antes do mutirão de maio e contar de novo em junho.`,
                 name: "Diz o mês e compara com o anterior",
                 must: [
                   "mar[çc]o",
-                  "\\b7\\b[^.\\n]{0,25}\\b35\\b|\\b35\\b[^.\\n]{0,40}\\b7\\b|20 ?%|20 por cento|(2|dois|1|um) (em|de|a) cada (10|dez|5|cinco)|10 pontos",
+                  "\\b7\\b[^.\\n]{0,25}\\b35\\b|\\b35\\b[^.\\n]{0,40}\\b7\\b|20 ?%|20 por cento|(2|dois|1|um) (em|de|a)( cada)? (10|dez|5|cinco)\\b|\\b1/5\\b|10 pontos",
                 ],
                 fix: "Diga que é de março e ponha fevereiro ao lado: 7 de 35.",
               },
               {
                 name: "Traz o limite, sem desculpa",
                 must: [
-                  "desist|(nem|n[ãa]o)( se)? (chegou|chegaram|pediu|pediram|pede|pedem|vieram|veio|foi|foram|tentou|tentaram)|deix(ou|aram) de (pedir|vir)|sem pedir|antes de pedir|n[ãa]o est([áa]|[ãa]o) anotad|sem registro|n[ãa]o (temos|h[áa]) registro",
+                  "desist|(nem|sequer|n[ãa]o)( se)? (chegou|chegaram|pediu|pediram|pede|pedem|vieram|veio|tentou|tentaram|perguntou|perguntaram|procurou|procuraram|fez pedido|fizeram pedido|fez o pedido|fizeram o pedido)|(nem|sequer) (foi|foram)|deix(ou|aram) de (pedir|vir)|sem (pedir|perguntar|tentar)|antes de pedir|n[ãa]o est([áa]|[ãa]o) anotad|sem registro|n[ãa]o (temos|h[áa]) registro|quant[oa]s [^.\\n]{0,50}(foram|foi) embora|nem todo mundo (que )?(precis|ped|faz|fez|anot)|s[óo] (conta|contamos|contei|tem|temos|mostra|inclui|entra|entram|traz|vale)[^.\\n]{0,25}(pediu|pediram|pedidos feitos|anotad|registrad)",
                 ],
                 mustNot: [
                   "posso ter errado|preliminar|desculp|n[ãa]o tenho certeza|se n[ãa]o me engano",
@@ -403,7 +405,7 @@ Proponho comprar a peça antes do mutirão de maio e contar de novo em junho.`,
               {
                 name: "Propõe o que fazer e quando olhar de novo",
                 must: [
-                  "lev(ar|e|amos|em)|tra(zer|ga|zemos|gam|z)|emprest|mand(ar|e|em)|pass(ar|e|em)|busc(ar|que|amos)|peg(ar|ue|amos)|transfer|mov(er|a)|us(ar|e|em)|pedir (ao|a do) centro|ced(er|a)|comprar",
+                  "\\b((lev|mand|emprest|us|compr|envi|pass|busc|troc)[áa]-l[ao]s?|pedi-l[ao]s?|lev(ar|e|amos|em)|tra(zer|zê-la|ga|zemos|gam|z)|emprest(ar|a|e|em|amos|ada|ado)|mand(ar|e|em)|pass(ar|e|em) (a|para|uma|essa|ess[ae] a)|busc(ar|á-la|que|amos)|peg(ar|ue|amos)|us(ar|e|em)|ced(er|a|e)|compr(ar|e|em|amos)|troc(ar|amos|a|ando)|divid(ir|am|a|imos)|combin(ar|e|amos|em)|envi(ar|e|em|a)|solicit(ar|e|em|amos)|fic(ar|amos) com|aproveit(ar|e|em|amos)|compartilh(ar|e|em|amos))(?![a-zà-ú])|transfer|desloc|remanej|realoc|pe([çc][oa]|dir|dimos)\\b[^.\\n]{0,40}centro",
                   "abril|maio|junho|fim do m[êe]s|m[êe]s que vem|pr[óo]ximo m[êe]s|semanas?|\\bdia \\d|daqui a|em \\d+ dias|\\d+/\\d+",
                 ],
                 fix: "Proponha um passo, como trazer a lixadeira que está sem uso no Centro, e diga em que mês contar de novo.",

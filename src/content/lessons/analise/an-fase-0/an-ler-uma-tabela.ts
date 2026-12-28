@@ -365,7 +365,7 @@ linhas novas em abril: {{6}}`,
         },
         {
           k: "texto",
-          text: "Repare em quem faz o quê. `ÚNICO(B2:B6)` sozinho não dá um número: dá a lista furadeira, escada, plaina, uma embaixo da outra. É `CONT.VALORES`, do lado de fora, que transforma essa lista em 3. Uma função dentro da outra se lê de dentro para fora.",
+          text: "Repare em quem faz o quê. `ÚNICO(B2:B6)` sozinho não dá um número: dá a lista furadeira, escada, plaina, uma embaixo da outra. É `CONT.VALORES`, do lado de fora, que transforma essa lista em 3. Uma função dentro da outra se lê de dentro para fora. Aqui no site a lista não se espalha pelas células de baixo: só o primeiro nome aparece, por isso conte na mesma fórmula.",
         },
         {
           k: "texto",

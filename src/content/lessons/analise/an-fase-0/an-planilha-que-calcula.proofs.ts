@@ -54,6 +54,11 @@ export const proofs: LessonProofs = {
   "o-resumo-da-semana": {
     accept: [
       {
+        answer: formulas(
+          `F1: =MÉDIA(B2;B3;B4;B5;B6)\nF2: =MÁXIMO(B2;B3;B4;B5;B6)\nF4: =SE(F2>F3;"ligar";"esperar")`,
+        ),
+      },
+      {
         answer: formulas('F1: =AVERAGE(B2:B6)\nF2: =MAX(B2:B6)\nF4: =IF(F2<=F3;"esperar";"ligar")'),
       },
       {

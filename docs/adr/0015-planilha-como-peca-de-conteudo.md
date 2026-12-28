@@ -21,4 +21,4 @@ As primeiras aulas de Análise de dados ensinam fórmula, busca e tabela dinâmi
 
 ## Consequências
 - A peça cobre as funções que as aulas usam, e não o Excel inteiro. Função nova entra na peça com prova.
-- Foi comparada com o LibreOffice 26.8: 90 fórmulas e 9 arrastadas, com 4 diferenças esperadas entre Excel e Calc. Excel e Google Planilhas foram conferidos só na documentação.
+- Foi comparada com o LibreOffice 26.8: 139 fórmulas e 9 arrastadas, com 5 diferenças esperadas entre Excel e Calc. Excel e Google Planilhas foram conferidos só na documentação.

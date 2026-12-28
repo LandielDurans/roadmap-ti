@@ -15,7 +15,7 @@ def _responde(texto, reg):
     c = _campos(texto, _CAMPOS)
     total, parte = MEDIDAS
     taxa = f"{parte} a cada 100 {total}"
-    med = _simples(c.get("medida", "")).replace("em cada", "a cada").replace("por cada", "a cada").replace("por 100", "a cada 100").replace("cem", "100")
+    med = _simples(c.get("medida", "").strip(" .;“”" + chr(34) + chr(96))).replace("em cada", "a cada").replace("por cada", "a cada").replace("por 100", "a cada 100").replace("cem", "100")
     conta = {_simples(total): lambda t, p: t, _simples(parte): lambda t, p: p, _simples(taxa): lambda t, p: round(100 * p / t, 1)}.get(med)
     if not conta:
         raise ErroDeEscrita(f"medida: use {_c(total)}, {_c(parte)} ou {_c(taxa)}")
@@ -226,7 +226,7 @@ Será que alguém ainda acredita em mutirão?`,
       blocks: [
         {
           k: "texto",
-          text: "Volte aos sócios que somem. Esta é a lista dos dez que entraram em janeiro, olhada em 1º de abril:",
+          text: "Volte aos sócios que somem. Estes são dez dos que entraram em janeiro, olhados em 1º de abril:",
         },
         {
           k: "codigo",
@@ -503,14 +503,14 @@ Comparação: o limite combinado de 3 em cada 10`,
       {
         name: "Decisão: diz o que pode ser feito, e não só que há um problema",
         must: [
-          "^[\\W\\d]*decis[ãa]o[\\s*]*:.*(troc|marca|mant[eé]|fic(ar|o|a) com|substitu|comprar|outr[ao]s? lixadeira)",
+          "^[\\W\\d]*decis[ãa]o[\\s*]*:.*(troc|marca|mant[eé]|mud(ar|o|a|amos) de|continu(ar|o|amos)\\b|segu(ir|imos|e) com|permanec|fic(ar|o|a|amos) com|fabricante|fornecedor|substitu|comprar|outr[ao]s? lixadeira)",
         ],
         fix: "Na linha `Decisão:`, escreva a escolha que ela tem na mão: trocar de marca ou ficar com as lixadeiras que tem.",
       },
       {
         name: "Medida: diz o que se conta",
         must: [
-          "^[\\W\\d]*medida[\\s*]*:.*(quant|vezes|n[úu]mero|total|idas?|entradas?|sa[íi]das?|contagem|envios?|consertos? (por|de cada|a cada|em cada)).*",
+          "^[\\W\\d]*medida[\\s*]*:.*(quant|vezes|n[úu]mero|total|idas?|entradas?|sa[íi]das?|contagem|envios?|consertos? (por|de cada|a cada|em cada|mensa)|dias em que).*",
           "^[\\W\\d]*medida[\\s*]*:.*(consert|oficina|quebr|repar|manuten)",
         ],
         fix: "Na linha `Medida:`, escreva algo que se conte: o número de idas ao conserto, por lixadeira e por mês.",
@@ -523,15 +523,15 @@ Comparação: o limite combinado de 3 em cada 10`,
       {
         name: "Período: tem começo e fim",
         must: [
-          "^[\\W\\d]*per[íi]odo[\\s*]*:.*(jan|fev|0?[12]/|tr[êe]s meses|3 meses|dois meses|2 meses|trimestre).*",
-          "^[\\W\\d]*per[íi]odo[\\s*]*:.*(mar[çc]|0?3/|abril|0?4/|/0?[34]\\b|trimestre)",
+          "^[\\W\\d]*per[íi]odo[\\s*]*:.*(jan|fev|0?[12]/|\\b(tr[êe]s|3|dois|2)( [úu]ltimos| primeiros)? meses|come[çc]o do ano|\\b0?1[º°o]? (a|at[ée]) (o dia )?3[01]\\b|trimestre).*",
+          "^[\\W\\d]*per[íi]odo[\\s*]*:.*(mar([çc]|\\b)|0?3/|abril|0?4/|/0?[34]\\b|primeiros meses do ano|trimestre)",
         ],
         fix: "Na linha `Período:`, ponha o primeiro e o último mês da conta, como de janeiro a março.",
       },
       {
         name: "Comparação: traz o limite que ela deu, ou o mês tranquilo",
         must: [
-          "^[\\W\\d]*compara[çc][ãa]o[\\s*]*:.*((uma?|1)( [úu]nica)? (vez|ida|conserto|por m[êe]s|a cada m[êe]s|ao m[êe]s)|uma? .{0,30}m[êe]s|janeiro)",
+          "^[\\W\\d]*compara[çc][ãa]o[\\s*]*:.*(\\b1 ?x\\b|\\b1/m[êe]s|(uma?|1)( [úu]nica)? (vez|ida|conserto|por m[êe]s|a cada m[êe]s|ao m[êe]s)|uma? .{0,30}m[êe]s|janeiro)",
         ],
         fix: "Na linha `Comparação:`, use o limite que ela já disse, uma vez por mês, ou janeiro, o mês tranquilo.",
       },

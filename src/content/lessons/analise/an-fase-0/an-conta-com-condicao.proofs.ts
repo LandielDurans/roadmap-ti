@@ -39,6 +39,18 @@ export const proofs: LessonProofs = {
     ],
     reject: [
       {
+        why: "tirou um do total",
+        answer: formulas(
+          `E1: =CONT.SES(A2:A7;">="&DATA(2026;3;1);A2:A7;"<"&DATA(2026;4;1))\nE2: =E1-1`,
+        ),
+      },
+      {
+        why: "descontou a plaina de qualquer mês",
+        answer: formulas(
+          `E1: =CONT.SES(A2:A7;">="&DATA(2026;3;1);A2:A7;"<"&DATA(2026;4;1))\nE2: =E1-CONT.SE(B2:B7;"plaina")`,
+        ),
+      },
+      {
         why: "deixou o dia 1º de fora",
         answer: formulas(
           `E1: =CONT.SES(A2:A7;">"&DATA(2026;3;1);A2:A7;"<"&DATA(2026;4;1))\nE2: =CONT.SES(${PERIODO};B2:B7;"escada")`,
@@ -101,6 +113,10 @@ export const proofs: LessonProofs = {
     ],
     reject: [
       {
+        why: "digitou o total de linhas",
+        answer: formulas(`D2 até D6: =CONT.SE($A$2:$A$10;C2)\nD7: =9-SOMA(D2:D6)\nD8: Iha`),
+      },
+      {
         why: "deixou o intervalo andar",
         answer: formulas(
           "D2 até D6: =CONT.SE(A2:A10;C2)\nD7: =CONT.VALORES(A2:A10)-SOMA(D2:D6)\nD8: Iha",
@@ -160,6 +176,18 @@ export const proofs: LessonProofs = {
       },
     ],
     reject: [
+      {
+        why: "digitou os que estão fora",
+        answer: formulas(
+          `G2: =CONT.SES(A2:A9;"Barra";B2:B9;">7")\nG3: =SOMASES(C2:C9;A2:A9;"Barra";B2:B9;">7")\nG4: 2`,
+        ),
+      },
+      {
+        why: "olhou o vazio da coluna da multa",
+        answer: formulas(
+          `G2: =CONT.SES(A2:A9;"Barra";B2:B9;">7")\nG3: =SOMASES(C2:C9;A2:A9;"Barra";B2:B9;">7")\nG4: =CONTAR.VAZIO(C2:C9)`,
+        ),
+      },
       {
         why: "contou o sétimo dia como atraso",
         answer: formulas(

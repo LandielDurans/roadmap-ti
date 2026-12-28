@@ -14,6 +14,11 @@ export const proofs: LessonProofs = {
   "a-primeira-ficha": {
     accept: [
       {
+        answer: ficha(
+          "medida: pedidos.\ngrupo: cada casa.\nperíodo: março.\ncomparação: fevereiro.",
+        ),
+      },
+      {
         answer: ficha("comparação: fevereiro\nperíodo: março\ngrupo: cada casa\nmedida: pedidos"),
       },
       { answer: ficha("Medida: Pedidos\nGrupo: casa\nPeriodo: 2026-02\nComparacao: marco") },
@@ -106,6 +111,17 @@ export const proofs: LessonProofs = {
   },
   "a-ficha-das-lixadeiras": {
     accept: [
+      { swap: [["de janeiro a março", "1º a 31 de março"]] },
+      { swap: [["de janeiro a março", "os três primeiros meses do ano"]] },
+      {
+        swap: [
+          [
+            "trocar as lixadeiras de marca ou ficar com as que temos",
+            "continuar com as atuais ou não",
+          ],
+        ],
+      },
+      { swap: [["o limite combinado de uma ida por mês", "1x por mês"]] },
       {
         answer:
           "Decisão: se troco de marca ou não\nMedida: quantas vezes cada lixadeira foi para o conserto\nGrupo: lixadeiras da casa do Mirante\nPeríodo: janeiro, fevereiro e março\nComparação: 1 vez por mês",

@@ -91,6 +91,12 @@ export const proofs: LessonProofs = {
   },
   "oito-para-dez": {
     accept: [
+      { answer: formulas(`D2 até D3: =B2/C2\nB5: =(D3-D2)*100\nB6: =(D3-D2)/D2\nB7: =(D2-D3)/D3`) },
+      {
+        answer: formulas(
+          `D2 até D3: =B2/C2\nB5: =(D3-D2)*100\nB6: =(D3-D2)/D2*100\nB7: =(D2/D3-1)*100`,
+        ),
+      },
       {
         answer: formulas("D2: =B2/C2\nD3: =B3/C3\nB5: =D3*100-D2*100\nB6: =D3/D2-1\nB7: =1-D2/D3"),
       },
@@ -107,6 +113,10 @@ export const proofs: LessonProofs = {
       },
     ],
     reject: [
+      {
+        why: "queda negativa com a base errada",
+        answer: formulas(`D2 até D3: =B2/C2\nB5: =(D3-D2)*100\nB6: =(D3-D2)/D2\nB7: =(D2-D3)/D2`),
+      },
       {
         why: "deixou os pontos como 0,02",
         answer: formulas("D2 até D3: =B2/C2\nB5: =D3-D2\nB6: =(D3-D2)/D2\nB7: =(D3-D2)/D3"),

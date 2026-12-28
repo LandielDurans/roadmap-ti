@@ -5,7 +5,7 @@ export const lesson: Lesson = {
   topicId: "an-planilha-que-calcula",
   opening:
     "Na quinta, a direção subiu a ajuda de custo do mutirão de 4 para 5 reais por hora. Na sexta, metade da planilha já pagava 5 e a outra metade continuava em 4. Nenhuma mensagem de erro, nenhuma linha faltando, e o total no pé da folha com cara de certo. Como a mesma planilha obedece pela metade?",
-  goal: "No fim você escreve uma fórmula, arrasta para as outras linhas, prende a célula que não pode andar, deixa cada regra num lugar só e lê uma mensagem de erro até achar a célula que a causou.",
+  goal: "No fim você escreve uma fórmula, arrasta para as outras linhas, prende a célula que não pode andar, deixa cada regra num lugar só e diz o que conferir primeiro em cada mensagem de erro.",
   chapters: [
     {
       id: "o-que-esta-escrito-na-celula",

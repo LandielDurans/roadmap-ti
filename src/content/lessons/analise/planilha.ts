@@ -14,7 +14,7 @@
 // digitada cai. Nome de função vale em português e em inglês, sem acento e em minúscula. O que não se
 // lê vira ErroDeEscrita, com a linha do editor e o motivo; erro de conta aparece na célula (#DIV/0!).
 //
-// Comparada em 2026-12-28 com o LibreOffice Calc 26.8 em português: 131 fórmulas e 9 arrastadas, com 5
+// Comparada em 2026-12-28 com o LibreOffice Calc 26.8 em português: 139 fórmulas e 9 arrastadas, com 5
 // diferenças que são do Calc contra o Excel (#N/DISP, Erro:502 e maiúscula que conta na igualdade).
 // A lista está em planilha.test.ts. Não lê: conta com faixa inteira (A2:A9*B2:B9), aba separada por
 // ponto (Regras.B2), nome de intervalo e função fora da lista em _ALIAS, que dá #NOME?.
@@ -129,6 +129,10 @@ _DICA = {
     ".": "use vírgula na casa decimal",
     '"': "as aspas abriram e não fecharam",
     "'": "texto vai entre aspas duplas",
+    "“": "use as aspas retas do teclado",
+    "”": "use as aspas retas do teclado",
+    "$": "o cifrão vem antes da letra ou do número que ele prende",
+    "#": "comentário fica numa linha só dele",
     "×": "a multiplicação é o asterisco",
     "÷": "a divisão é a barra",
 }
@@ -146,7 +150,7 @@ def _fichas(s):
         m = _TOK.match(s, i)
         if not m:
             c = s[i:].strip()[0]
-            raise ErroDeEscrita(f"não entendi {_c(c)} em {_c('=' + s)}: {_DICA.get(c, 'é um sinal que a planilha não conhece')}")
+            raise ErroDeEscrita(f"não entendi {_c(c)} em {_c('=' + s)}: {_DICA.get(chr(34) if s.count(chr(34)) % 2 else c, 'é um sinal que a planilha não conhece')}")
         k = m.lastgroup
         out.append((k, _ref(m[k]) if k in ("ref", "col") else m[k]))
         i = m.end()
@@ -274,8 +278,11 @@ def _igual(a, b):
     return a is not None and b is not None and _num(a) == _num(b)
 
 
+_AGREGA = ("SOMA", "MÉDIA", "MED", "MÍNIMO", "MÁXIMO", "MULT")
+
+
 def _chama(nome, a):
-    if nome in ("SOMA", "MÉDIA", "MED", "MÍNIMO", "MÁXIMO", "MULT"):
+    if nome in _AGREGA:
         if not a:
             raise IndexError
         v = _numeros(a)
@@ -592,7 +599,11 @@ class Planilha:
                     args.append(None)
                     pega()
                     continue
-                args.append(compara())
+                i, v = p[0], compara()
+                # Célula sozinha é referência, como a faixa: vazio e texto ficam de fora da conta.
+                if n in _AGREGA and p[0] == i + 1 and f[i][0] == "ref" and not isinstance(v, _Faixa):
+                    v = _Faixa([[v]])
+                args.append(v)
                 if ve() == ("op", ";"):
                     pega()
                     if ve() == ("op", ")"):
@@ -629,7 +640,7 @@ class Planilha:
                 v = compara()
                 pega(")")
                 return v
-            raise ErroDeEscrita(f"a fórmula {dita} parou no meio" if t is None else f"não esperava {_c(t)} neste ponto de {dita}")
+            raise ErroDeEscrita(f"a fórmula {dita} parou no meio" if t is None else f"não esperava {_c(t)} neste ponto de {dita}" + (f"; critério com sinal vai entre aspas, como {_c(chr(34) + '>7' + chr(34))}" if t in ("<", ">", "<=", ">=", "<>") else ""))
 
         v = compara()
         if p[0] < len(f):

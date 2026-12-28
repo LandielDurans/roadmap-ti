@@ -27,6 +27,10 @@ export const proofs: LessonProofs = {
     ],
     reject: [
       {
+        why: "trocou recusas e pedidos",
+        answer: formulas(`B4: ="Foram "&B2&" recusas em "&C2&" pedidos de "&A2&"."`),
+      },
+      {
         why: "digitou a frase",
         answer: formulas("B4: Foram 9 recusas em 60 pedidos de extensão."),
       },
@@ -51,6 +55,62 @@ export const proofs: LessonProofs = {
   "a-mensagem-do-mirante": {
     accept: [
       {
+        swap: [
+          [
+            "O Centro tem uma lixadeira parada: sugiro trazê-la na primeira semana de abril e contar de novo no fim do mês.",
+            "Sugiro pedir a lixadeira parada do Centro e rever em maio.",
+          ],
+        ],
+      },
+      {
+        swap: [
+          [
+            "O Centro tem uma lixadeira parada: sugiro trazê-la na primeira semana de abril e contar de novo no fim do mês.",
+            "Vamos trocar com o Centro e ver o número de abril.",
+          ],
+        ],
+      },
+      {
+        swap: [
+          [
+            "O Centro tem uma lixadeira parada: sugiro trazê-la na primeira semana de abril e contar de novo no fim do mês.",
+            "Que tal dividir a do Centro com o Mirante até maio e contar de novo?",
+          ],
+        ],
+      },
+      {
+        swap: [
+          [
+            "O Centro tem uma lixadeira parada: sugiro trazê-la na primeira semana de abril e contar de novo no fim do mês.",
+            "Peço que o Centro envie a dele; voltamos a contar no próximo mês.",
+          ],
+        ],
+      },
+      {
+        swap: [
+          [
+            "Quem nem chegou a pedir não aparece, então a falta real pode ser maior.",
+            "Esse número só conta quem pediu.",
+          ],
+        ],
+      },
+      {
+        swap: [
+          [
+            "Quem nem chegou a pedir não aparece, então a falta real pode ser maior.",
+            "Quem já sabia da falta e não fez pedido fica fora da conta.",
+          ],
+        ],
+      },
+      {
+        swap: [
+          [
+            "Quem nem chegou a pedir não aparece, então a falta real pode ser maior.",
+            "Falta contar quem foi embora sem perguntar.",
+          ],
+        ],
+      },
+      {
         answer:
           "Mirante: três em cada dez pedidos de lixadeira ficaram sem em março. Em fevereiro eram dois em cada dez. Quem desistiu antes de pedir não entra na conta. Dá para buscar a que está sem uso no Centro esta semana e olhar o caderno de novo em maio.",
       },
@@ -71,8 +131,49 @@ export const proofs: LessonProofs = {
         answer:
           "Ficaram sem 12 de 40 pedidos. É de março, e em fevereiro foram 7 de 35. Quem nem chegou a pedir não está anotado. O passo é trazer a lixadeira que está sem uso no Centro e contar de novo em abril.",
       },
+      {
+        swap: [
+          [
+            "Quem nem chegou a pedir não aparece, então a falta real pode ser maior.",
+            "Não sabemos quantos viram a prateleira vazia e foram embora.",
+          ],
+        ],
+      },
+      {
+        swap: [
+          [
+            "sugiro trazê-la na primeira semana de abril e contar de novo no fim do mês.",
+            "vamos levá-la ao Mirante e olhar de novo no fim do mês.",
+          ],
+        ],
+      },
     ],
     reject: [
+      {
+        why: "contou quem saiu, sem dizer o que não se sabe",
+        swap: [
+          [
+            "Quem nem chegou a pedir não aparece, então a falta real pode ser maior.",
+            "Os 12 foram embora sem lixadeira.",
+          ],
+        ],
+      },
+      {
+        why: "não disse o limite",
+        swap: [
+          ["ficaram sem", "não foram atendidos"],
+          ["Quem nem chegou a pedir não aparece, então a falta real pode ser maior. ", ""],
+        ],
+      },
+      {
+        why: "narrou, sem propor nada",
+        swap: [
+          [
+            "O Centro tem uma lixadeira parada: sugiro trazê-la na primeira semana de abril e contar de novo no fim do mês.",
+            "Os 12 não pegaram a ferramenta nem no dia 31.",
+          ],
+        ],
+      },
       {
         why: "colou as anotações",
         answer:

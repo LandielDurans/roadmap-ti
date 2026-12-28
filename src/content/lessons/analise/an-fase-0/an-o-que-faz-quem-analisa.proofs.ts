@@ -18,6 +18,7 @@ export const proofs: LessonProofs = {
   },
   "a-parte-da-ilha": {
     accept: [
+      { answer: formulas(`D3: =C3/B3`) },
       { answer: formulas("D2 até D3: =C2/B2") },
       { answer: formulas("d3 : = c3 / b3\nD2: =C2/B2") },
       { answer: formulas("D2: =C2/B2*100\nD3: =C3/B3*100") },

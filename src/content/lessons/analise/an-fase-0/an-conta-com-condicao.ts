@@ -106,7 +106,7 @@ export const lesson: Lesson = {
         },
         {
           k: "texto",
-          text: "Olhe onde está `C2:C7` em cada uma. Em `SOMASE`, o que se soma vem no fim. Em `SOMASES`, vem no começo, e depois os pares. É uma troca que ninguém adivinha. Fora de ordem, a conta pode dar erro ou um número sem sentido, conforme o programa. Um jeito de lembrar: a que aceita muitas condições não sabe onde a lista acaba, então pede o que somar antes de tudo.",
+          text: "Olhe onde está `C2:C7` em cada uma. Em `SOMASE`, o que se soma vem no fim. Em `SOMASES`, vem no começo, e depois os pares. É uma troca que ninguém adivinha. Fora de ordem, a conta pode dar erro ou um número sem sentido, conforme o programa. Um jeito de lembrar: a que aceita muitas condições não sabe onde a lista acaba, então pede o que somar antes de tudo. No Google Planilhas, `SOMASES` aparece na lista como `SUMIFS`, e a média com condições, que vem adiante, como `AVERAGEIFS`.",
         },
         {
           k: "exercicio",
@@ -235,6 +235,12 @@ ABAS = {"Planilha": tabela(["saiu em", "ferramenta"], [_d(2026, 2, 28), "escada"
                 hint: "As duas contas precisam olhar a coluna das datas.",
                 expr: `ver("E1 E2", {"A2": _d(2026, 3, 30)})`,
                 expect: "'E1 = 4; E2 = 3'",
+              },
+              {
+                name: "outra ferramenta em março entra só na primeira conta",
+                hint: "Aqui a saída de 1º de março é de uma furadeira, e a última escada saiu em 30 de março. `E2` precisa olhar a data e a ferramenta.",
+                expr: `ver("E1 E2", {"B3": "furadeira", "A7": _d(2026, 3, 30)})`,
+                expect: "'E1 = 4; E2 = 2'",
               },
             ],
             hints: [
@@ -399,6 +405,12 @@ def fora_da_conta(): return _simples(valor("D8") or "nada escrito").strip("“�
                 expect: "'D7 = 1, e depois do conserto D5 = 3; D7 = 0'",
               },
               {
+                name: "com outra lista, as seis contas se refazem",
+                hint: "Aqui há oito casas anotadas, todas com o nome certo, e uma célula vazia. Nenhum número pode estar digitado.",
+                expr: `ver("D2 D3 D4 D5 D6 D7", {"A2": None, "A3": "Centro", "A4": "Serra"})`,
+                expect: "'D2 = 3; D3 = 2; D4 = 1; D5 = 1; D6 = 1; D7 = 0'",
+              },
+              {
                 name: "o nome que nenhuma contagem pegou",
                 hint: "Leia a coluna A letra por letra. Um dos nomes não está na lista de casas.",
                 expr: "fora_da_conta()",
@@ -450,6 +462,12 @@ def fora_da_conta(): return _simples(valor("D8") or "nada escrito").strip("“�
         hint: "Conte as células vazias da coluna `dias`. Vazio e zero são coisas diferentes.",
         expr: `ver("G4") + ", e quem devolveu no mesmo dia não conta: " + ver("G4", {"B9": 0})`,
         expect: "'G4 = 2, e quem devolveu no mesmo dia não conta: G4 = 2'",
+      },
+      {
+        name: "mais um fora aumenta a contagem",
+        hint: "Aqui a célula de dias do S-8 fica vazia, e a multa por estrago continua lá. A conta precisa olhar a coluna `dias`.",
+        expr: `ver("G4", {"B9": None})`,
+        expect: "'G4 = 3'",
       },
       {
         name: "um empréstimo que cruza o limite entra nas duas contas",

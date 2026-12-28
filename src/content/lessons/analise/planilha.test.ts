@@ -148,6 +148,10 @@ const CALC: [string, string | number][] = [
   ['=CONT.SE(C2:C7;">C2")', 0],
   ["=CONT.VALORES(A2:A7)-CONT.NÚM(C2:C7)", 1],
   ["=MÉDIA(C2;C3)", 5],
+  ["=MÉDIA(C2;C5)", 3],
+  ["=MÍNIMO(C2;C5)", 3],
+  ["=SOMA(C2;D5)", 3],
+  ["=SOMA(C2;A2)", 3],
   ["=C2*100%/C3", 0.42857142857142855],
   ["=(C3-C2)/1%", 400],
   ["=20/250*100", 8],
@@ -184,7 +188,7 @@ for f, certo in ${py([...CALC, ...DIFERE])}:
 `,
     DADOS,
   );
-  expect(CALC.length + DIFERE.length).toBe(135);
+  expect(CALC.length + DIFERE.length).toBe(139);
   expect(lidas).toBe("");
 });
 
