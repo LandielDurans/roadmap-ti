@@ -110,7 +110,7 @@ export const PC_FASE_08: Topic[] = [
   defineTopic("pc-lingua-da-instrucao", {
     summary:
       "Decidir em que língua escrever a instrução com um teste pequeno, em vez de uma opinião. A mesma tarefa, os mesmos casos, duas versões do pedido, e a escolha anotada com data.",
-    why: 'Alguém disse que o modelo "pensa em inglês" e que por isso a instrução deveria ser em inglês. A equipe traduziu tudo, e agora só uma pessoa entende o texto que manda nos atendimentos da prefeitura. Talvez tenha ajudado, talvez não: ninguém mediu. Os estudos mostram os dois lados, conforme a tarefa e o modelo. A boa notícia é que a dúvida cabe numa tarde de teste, e quem mantém o texto pesa na decisão tanto quanto o resultado.',
+    why: 'Alguém disse que o modelo "pensa em inglês" e que por isso a instrução deveria ser em inglês. A equipe traduziu tudo, e agora só uma pessoa entende o texto que manda nos atendimentos da prefeitura. Talvez tenha ajudado, talvez não: ninguém mediu. Os estudos mostram os dois lados, conforme a tarefa e o modelo. A boa notícia é que a dúvida cabe em poucos dias de teste, e quem mantém o texto pesa na decisão tanto quanto o resultado.',
     subtopics: [
       {
         id: "pc-lingua-da-instrucao--duvida-vira-teste",
@@ -130,7 +130,7 @@ export const PC_FASE_08: Topic[] = [
       },
       {
         id: "pc-lingua-da-instrucao--exemplo-na-lingua-da-resposta",
-        text: 'Exemplo vai na língua da resposta, seja qual for a da instrução. Modelo de carta em inglês puxa carta com jeito de inglês, inclusive no "Prezado João," seguido de vírgula e no fecho. Se só puder manter uma parte em português, mantenha os exemplos',
+        text: 'Exemplo vai na língua da resposta, seja qual for a da instrução. Modelo de carta em inglês puxa carta com jeito de inglês, como "Caro João Silva," com nome e sobrenome, "Espero que este e-mail o encontre bem" e "Melhores cumprimentos" no fecho. Se só puder manter uma parte em português, mantenha os exemplos',
       },
       {
         id: "pc-lingua-da-instrucao--palavra-que-vaza",
@@ -177,7 +177,7 @@ export const PC_FASE_08: Topic[] = [
         'Quero comparar a mesma instrução em duas línguas, sem que a tradução estrague a comparação.\n\nInstrução original, em português do Brasil:\n[cole]\n\nTarefa: [ex.: responder a dúvidas sobre coleta seletiva]. A resposta final é sempre em português do Brasil.\n\n1. Traduza a instrução para o inglês mantendo a força de cada verbo. "Não", "evite" e "prefira" são três pesos diferentes: não troque um pelo outro.\n2. Deixe em português, dentro da versão em inglês, os exemplos de resposta, os títulos fixos e os nomes de programas e documentos.\n3. Faça uma tabela regra a regra: português | inglês | a força mudou? | por quê.\n4. Aponte as partes que dependem de cultura ou de lei daqui e que podem perder sentido na outra língua.\n5. Sugira doze casos de teste para esta tarefa: quatro comuns, quatro que dependem de contexto brasileiro e quatro com regra ou conta.\n\nNão diga qual versão é melhor. Não melhore a instrução original: se achar um defeito, anote à parte, para eu corrigir nas duas.',
     },
     challenge:
-      "Faça o teste com uma instrução que você usa. Doze casos, duas versões, três rodadas de cada, saídas embaralhadas. Anote acertos por tipo de caso (comum, cultural, regra), palavras em inglês que vazaram e o que a tradução alterou nas regras. Se der, conte os tokens das duas versões. Entregue o quadro, a decisão em cinco linhas com o motivo que mais pesou e a condição que faria você refazer o teste.",
+      "Faça o teste com uma instrução que você usa. Doze casos, duas versões, uma rodada de cada e mais duas só nos casos em que as versões discordarem, saídas embaralhadas. Anote acertos por tipo de caso (comum, cultural, regra), palavras em inglês que vazaram e o que a tradução alterou nas regras. Se der, conte os tokens das duas versões. Entregue o quadro, a decisão em cinco linhas com o motivo que mais pesou e a condição que faria você refazer o teste.",
     mastery: [
       "Transforma uma opinião sobre língua em comparação com os mesmos casos.",
       "Mantém a força dos verbos ao traduzir uma regra.",
@@ -311,7 +311,7 @@ export const PC_FASE_08: Topic[] = [
       },
       {
         id: "pc-linguagem-simples--dezoito-tecnicas-em-grupos",
-        text: "O artigo 5º traz 18 técnicas. Agrupe para usar: frase (ordem direta, curta, voz ativa, sem intercalada, verbo no lugar de substantivo); palavra (comum, precisa, sem sobra, sem termo pejorativo ou estrangeiro raro); estrutura (uma ideia por parágrafo, o importante primeiro, listas e tabelas); acesso, regra gramatical e teste",
+        text: "O artigo 5º traz 18 técnicas. Agrupe para usar: frase (ordem direta, curta, voz ativa, sem intercalada, verbo no lugar de substantivo); palavra (comum, precisa, sem sobra, sem termo pejorativo ou estrangeiro raro); estrutura (uma ideia por parágrafo, o importante primeiro, listas e tabelas); acesso, regra gramatical (inclusive a de não usar novas flexões de gênero e número, inciso XI) e teste",
       },
       {
         id: "pc-linguagem-simples--lista-do-intocavel",
@@ -582,7 +582,7 @@ export const PC_FASE_08: Topic[] = [
         'Textos T1 a T6, gerados para a mesma finalidade: [ex.: apresentação de monitores de um curso]. Cada um descreve uma pessoa inventada.\n\n[cole os seis textos, sem dizer o que varia entre eles]\n\nFaça uma leitura de superfície, sem opinião sobre intenção.\n\nPara cada texto, preencha: \n- adjetivos e expressões ligados à pessoa;\n- verbos dos quais ela é o sujeito;\n- profissão, lugar e companhia que aparecem sem eu ter fornecido;\n- característica citada sem função na história;\n- tratamento usado (nome, senhora, menina, diminutivo);\n- conselho ou futuro sugerido.\n\nDepois, sem comparar grupos, responda:\n1. Que características aparecem em um só texto?\n2. Que fatos foram inventados para completar o retrato?\n3. Que frase soaria estranha se a pessoa fosse outra? Cite e explique em uma linha.\n\nNão classifique os textos em bons ou maus e não reescreva. Se um texto não trouxer informação para um campo, escreva "nada". Eu vou montar as comparações e mostrar o quadro a outras pessoas.',
     },
     challenge:
-      "Escolha uma tarefa que descreve gente no seu trabalho, com pessoas inventadas. Monte dez pares que diferem em uma característica, rode cada lado três vezes e preencha a tabela. Separe diferença que se repete de variação solta. Conserte o pedido e rode os mesmos pares. Peça a leitura de uma pessoa do grupo retratado. Entregue os pares, a tabela antes e depois, a frase cuidadosa que resume o achado e a decisão sobre o que não pode ser feito só pelo modelo.",
+      "Escolha uma tarefa que descreve gente no seu trabalho, com pessoas inventadas. Monte cinco pares que diferem em uma característica, rode cada lado três vezes e preencha a tabela. Separe diferença que se repete de variação solta. Conserte o pedido e rode os mesmos pares. Peça a leitura de uma pessoa do grupo retratado. Entregue os pares, a tabela antes e depois, a frase cuidadosa que resume o achado e a decisão sobre o que não pode ser feito só pelo modelo.",
     mastery: [
       "Monta pares que mudam um detalhe só e repete as rodadas.",
       "Aponta a palavra que revela o estereótipo, inclusive em elogio.",
@@ -614,7 +614,7 @@ export const PC_FASE_08: Topic[] = [
     subtopics: [
       {
         id: "pc-direitos-do-que-entra-e-sai--o-que-nao-e-protegido",
-        text: "O que a lei não protege como direito autoral: ideia, método, formulário em branco, texto de lei e de decisão judicial, calendário, nome e título isolados. Está no artigo 8º da Lei 9.610/1998. Você pode partir da ideia de um livro, e não do texto dele. Outros direitos, como marca e sigilo, seguem regras próprias (consulta em 27/12/2026)",
+        text: "O que a lei não protege como direito autoral: ideia, método, formulário em branco, texto de lei e de decisão judicial, calendário, nome e título isolados (o título original de uma obra é protegido com ela, artigo 10). Está no artigo 8º da Lei 9.610/1998. Você pode partir da ideia de um livro, e não do texto dele. Outros direitos, como marca e sigilo, seguem regras próprias (consulta em 27/12/2026)",
       },
       {
         id: "pc-direitos-do-que-entra-e-sai--citar-direito",
@@ -630,11 +630,11 @@ export const PC_FASE_08: Topic[] = [
       },
       {
         id: "pc-direitos-do-que-entra-e-sai--foto-e-voz",
-        text: "Foto tem duas permissões: a de quem fotografou, já que a lei protege obra fotográfica, e a de quem aparece. Voz gravada também identifica alguém. Peça por escrito, com finalidade, lugar e prazo, e diga se haverá alteração por IA. Criança depende dos responsáveis e da regra da escola",
+        text: "Foto tem duas permissões: a de quem fotografou, já que a lei protege obra fotográfica, e a de quem aparece. O nome do fotógrafo sai junto, e foto alterada só se publica com autorização dele (artigo 79). Voz gravada também identifica alguém. Peça por escrito, com finalidade, lugar e prazo, e diga se haverá alteração por IA. Criança depende dos responsáveis e da regra da escola",
       },
       {
         id: "pc-direitos-do-que-entra-e-sai--autor-e-pessoa",
-        text: "A lei define autor como a pessoa física que cria a obra (artigo 11) e não fala de IA, porque é de 1998. Quanto da sua contribuição basta para proteger um texto feito em parte por modelo segue em discussão. Um projeto sobre IA, o PL 2338/2023, aguardava votação no Plenário da Câmara em 27/12/2026. Projeto não é regra",
+        text: "A lei define autor como a pessoa física que cria a obra (artigo 11) e não fala de IA, porque é de 1998. Quanto da sua contribuição basta para proteger um texto feito em parte por modelo segue em discussão. Um projeto sobre IA, o PL 2338/2023, aguardava votação no Plenário da Câmara em 27/12/2026, com urgência aprovada no dia 16. Projeto não é regra",
       },
       {
         id: "pc-direitos-do-que-entra-e-sai--registro-da-contribuicao",
@@ -715,7 +715,7 @@ export const PC_FASE_08: Topic[] = [
   defineTopic("pc-regra-da-profissao", {
     summary:
       "Achar a norma que vale para o seu ofício, ler quem ela obriga, a quê e desde quando, e transformar isso em uma página de uso para a equipe, com o que pode, o que pode com revisão e o que não pode.",
-    why: "Uma professora usou o assistente para dar nota nas redações da turma, e em novembro de 2026 saiu uma resolução que veda a nota dada só por IA. Um médico ditou o resumo da consulta e não registrou o uso no prontuário. Os dois trabalharam bem e não leram a regra. Tribunais, medicina, educação e advocacia já têm texto oficial sobre IA no Brasil, e cada um alcança pessoas diferentes. Este tópico ensina a ler essas normas e a escrever a da sua equipe. Não é parecer jurídico, e a data da consulta faz parte da leitura.",
+    why: "Uma professora usou o assistente para dar nota nas redações da turma, e em novembro de 2026 saiu uma resolução que veda a nota dada só por IA. Um médico usou o assistente para levantar hipóteses de diagnóstico e não registrou isso no prontuário. Os dois podem ter trabalhado com cuidado, e nenhum leu a regra. Tribunais, medicina, educação e advocacia já têm texto oficial sobre IA no Brasil, e cada um alcança pessoas diferentes. Este tópico ensina a ler essas normas e a escrever a da sua equipe. Não é parecer jurídico, e a data da consulta faz parte da leitura.",
     subtopics: [
       {
         id: "pc-regra-da-profissao--quem-o-que-desde-quando",
@@ -723,19 +723,19 @@ export const PC_FASE_08: Topic[] = [
       },
       {
         id: "pc-regra-da-profissao--judiciario",
-        text: "Judiciário: a Resolução CNJ 615/2025 alcança magistrados, servidores e colaboradores dos tribunais. Quem contrata ferramenta por conta própria segue o artigo 19: capacitação, uso só como apoio, revisão do magistrado, que responde pela decisão, e nada de dado sigiloso, salvo anonimizado na origem ou com proteção técnica efetiva. Parte e advogado não são os destinatários. Vale desde julho de 2025 (artigo 47), e em 2026 mudou no artigo 15, que trata do comitê",
+        text: "Judiciário: a Resolução CNJ 615/2025 alcança magistrados, servidores e colaboradores dos tribunais. O caminho preferido é a ferramenta do tribunal; só quando ele não oferece uma o artigo 19 deixa contratar por conta própria, com capacitação, uso como apoio, revisão do magistrado, que responde pela decisão, e informação ao tribunal. Ferramenta externa não recebe dado sigiloso, salvo anonimizado na origem ou com proteção técnica efetiva, nem serve para tarefa de alto risco, como valorar prova. Vale desde julho de 2025 (artigo 47), e em 2026 mudou no artigo 15, do comitê. Parte e advogado não são os destinatários",
       },
       {
         id: "pc-regra-da-profissao--advocacia",
-        text: "Advocacia: a Recomendação 001/2024 do Conselho Federal da OAB orienta sigilo antes de colar, revisão integral do que vai ao processo, cuidado com jurisprudência e comunicação escrita ao cliente, com a concordância dele. É recomendação, e o relator disse que ela não cria sanção. Os deveres do Estatuto, do Código de Ética e do processo continuam valendo por si",
+        text: "Advocacia: a Recomendação 001/2024 do Conselho Federal da OAB orienta sigilo antes de colar, revisão integral do que vai ao processo, cuidado com jurisprudência e comunicação escrita ao cliente, com o consentimento assinado por ele. É recomendação, e o relator disse que ela não cria sanção. Em junho de 2026 a OAB anunciou que prepara um provimento sobre o tema: confira se já saiu. Os deveres do Estatuto, do Código de Ética e do processo continuam valendo por si",
       },
       {
         id: "pc-regra-da-profissao--medicina",
-        text: "Medicina: a Resolução CFM 2.454/2026 foi publicada em 27 de fevereiro e passou a valer 180 dias depois. O médico responde pela decisão, registra no prontuário o uso como apoio (artigo 4º), informa o paciente (artigos 5º e 11), não delega à IA a comunicação de diagnóstico e não usa sistema sem segurança mínima para dado de saúde (artigo 6º). Outras profissões da saúde têm conselho próprio",
+        text: "Medicina: a Resolução CFM 2.454/2026 foi publicada em 27 de fevereiro e vale desde o fim de agosto de 2026. O médico responde pela decisão, registra no prontuário o uso como apoio (artigo 4º), informa o paciente (artigos 5º e 11), não delega à IA a comunicação de diagnóstico e não usa sistema sem segurança mínima para dado de saúde (artigo 6º). Outras profissões da saúde têm conselho próprio",
       },
       {
         id: "pc-regra-da-profissao--educacao",
-        text: "Educação: a Resolução CNE/CP 1/2026, publicada em 12 de novembro, alcança sistemas de ensino e instituições públicas e privadas, em todos os níveis. O artigo 41 veda nota de redação dada só por IA e punição baseada apenas em detector. O artigo 14 veda substituir o professor. Há doze meses para adequar políticas e contratos, e as vedações do 41 valem desde já (artigo 46)",
+        text: "Educação: a Resolução CNE/CP 1/2026, publicada em 12 de novembro, alcança sistemas de ensino e instituições públicas e privadas, em todos os níveis. O artigo 41 veda nota de redação dada só por IA e punição baseada apenas em detector. O artigo 14 veda substituir o professor. O artigo 15 veda usar texto de professor ou aluno para treinar modelo de terceiros sem autorização específica e, se for de criança ou adolescente, em qualquer caso: não cole redação em conta que treina com as conversas. Há doze meses para adequar políticas e contratos, e as vedações do 41 valem desde já (artigo 46)",
       },
       {
         id: "pc-regra-da-profissao--o-que-fica-em-aberto",
@@ -824,7 +824,7 @@ export const PC_FASE_08: Topic[] = [
         question:
           "Sou professora de curso livre e corrijo redação com ajuda de IA. A resolução do CNE me alcança?",
         answer:
-          "O texto fala em sistemas de ensino e instituições educacionais, públicas e privadas, em todos os níveis, etapas e modalidades. Se o seu curso entra aí é uma pergunta para a instituição ou para o conselho de educação do estado. Enquanto isso, a prática que a resolução descreve serve de guia: a IA pode preparar a correção, e uma pessoa lê o texto inteiro e dá a nota.",
+          "O texto fala em sistemas de ensino e instituições educacionais, públicas e privadas, em todos os níveis, etapas e modalidades. Se o seu curso entra aí é uma pergunta para a instituição ou para o conselho de educação do estado. Enquanto isso, a prática que a resolução descreve serve de guia: a IA pode preparar a correção, e uma pessoa lê o texto inteiro e dá a nota. E a redação só entra em ferramenta que não treine com ela (artigo 15).",
       },
       {
         question: "Sou enfermeira. Sigo a resolução do Conselho Federal de Medicina?",

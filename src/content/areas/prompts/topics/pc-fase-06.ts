@@ -37,7 +37,7 @@ export const PC_FASE_06: Topic[] = [
       },
       {
         id: "pc-instrucao-fixa--original-no-seu-arquivo",
-        text: "Guarde o original fora do produto, com data e autor. Em 2026, a OpenAI encerrou os GPTs personalizados (a data padrão foi 11 de dezembro) e o Google começou a trocar os Gems das contas pessoais por habilidades. Com o texto num arquivo, a mudança vira copiar e colar",
+        text: "Guarde o original fora do produto, com data e autor. Em 2026, a OpenAI encerrou os GPTs personalizados (a data padrão foi 11 de dezembro) e o Google tirou os Gems das contas pessoais de adultos em 17 de dezembro, trocados por habilidades; contas de trabalho e de escola mudam em 2027. Com o texto num arquivo, a mudança vira copiar e colar",
       },
     ],
     tools: [
@@ -526,7 +526,7 @@ export const PC_FASE_06: Topic[] = [
       },
       {
         id: "pc-assistente-com-escopo--base-curta-com-dono",
-        text: "Base curta com dono: até dez páginas, cada bloco com data, responsável e validade. A orientação da OpenAI para arquivos anexados serve para qualquer produto: regra e tom vão na instrução, e o arquivo guarda material de consulta. Regra escondida no meio de um PDF é regra que pode não ser lida",
+        text: "Base curta com dono: até dez páginas, cada bloco com data, responsável e validade. Vale para qualquer produto: regra e tom vão na instrução, e o arquivo guarda material de consulta. Regra escondida no meio de um PDF é regra que pode não ser lida",
       },
       {
         id: "pc-assistente-com-escopo--assunto-delicado",
