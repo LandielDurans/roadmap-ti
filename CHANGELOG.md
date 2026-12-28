@@ -3,7 +3,7 @@
 Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e versionamento
 [SemVer](https://semver.org/lang/pt-BR/).
 
-## [Não lançado]
+## [2.14.0] - 2026-12-28
 
 Mais 13 aulas completas, que levam o total a 216 tópicos e 1.914 exercícios.
 
