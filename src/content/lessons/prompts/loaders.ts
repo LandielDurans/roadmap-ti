@@ -12,4 +12,5 @@ export const TOPICS: readonly string[] = [
   "pc-o-que-o-modelo-recebe",
   "pc-pedido-completo",
   "pc-separar-o-que-veio-de-onde",
+  "pc-texto-conta-busca-ou-regra",
 ];
