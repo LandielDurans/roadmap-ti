@@ -255,7 +255,7 @@ export const GLOSSARY: GlossaryTerm[] = [
     id: "pc-decorar-os-casos",
     term: "Decorar os casos",
     definition:
-      "Quando o prompt melhora nos casos usados para ajustá-lo e piora nos outros. O sinal é trecho de caso dentro da instrução. Só os casos guardados mostram.",
+      "Quando o prompt melhora nos casos usados para ajustá-lo e não melhora nos outros. O sinal é trecho de caso dentro da instrução. Só os casos guardados mostram.",
     topicIds: ["pc-otimizador-com-juizo", "pc-casos-que-cobrem"],
     seeAlso: ["pc-otimizador", "pc-casos-guardados"],
   },

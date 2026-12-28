@@ -24,7 +24,7 @@ export const CHECKLIST: ChecklistItem[] = [
     id: "pc-cv-idiomas-e-assunto",
     group: "curriculo",
     text: "Idiomas com o nível que você sustenta numa conversa e os assuntos que você domina, como saúde, direito, educação ou varejo.",
-    why: "Vaga de avaliação e de conteúdo costuma filtrar por língua e por assunto antes de olhar técnica.",
+    why: "Vaga de avaliação e de conteúdo pode filtrar por língua e por assunto antes de olhar técnica.",
   },
   {
     id: "pc-cv-texto-que-voce-revisou",
@@ -50,7 +50,7 @@ export const CHECKLIST: ChecklistItem[] = [
     id: "pc-in-caso-em-destaque",
     group: "linkedin",
     text: "Um caso fixado em destaque, com link que abre no celular e sem pedir conta: o problema, a falha, a mudança e o limite.",
-    why: "Quem olha tem dois minutos. Conversa compartilhada de um produto pode exigir login ou sumir; página sua, não.",
+    why: "Quem olha pode ter só dois minutos. Conversa compartilhada de um produto pode exigir login ou sumir; página sua, não.",
   },
   {
     id: "pc-in-publicacao-com-metodo",
@@ -114,7 +114,7 @@ export const CHECKLIST: ChecklistItem[] = [
     id: "pc-ap-exercicio-ao-vivo",
     group: "candidatura",
     text: "Ensaiar o exercício ao vivo com um relógio: cinco minutos de perguntas, cinco para escrever, dez para testar e consertar uma coisa só.",
-    why: "A falha comum é escrever um prompt comprido e não rodar nenhuma vez antes de o tempo acabar.",
+    why: "O risco é escrever um prompt comprido e não rodar nenhuma vez antes de o tempo acabar.",
   },
   {
     id: "pc-ap-historia-de-erro",
