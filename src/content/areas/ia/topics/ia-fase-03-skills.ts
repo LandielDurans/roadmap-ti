@@ -13,7 +13,7 @@ export const IA_FASE_03_SKILLS: Topic[] = [
       },
       {
         id: "ia-skill-anatomia-cirurgica--nome-e-descricao",
-        text: "Nome e descrição: os dois campos obrigatórios do cabeçalho. `name` tem até 64 caracteres, só minúsculas, números e hífens, igual ao nome da pasta e sem `claude` nem `anthropic`, reservados no app e na API; diga o trabalho (`nota-de-versao`), não o gênero (`ajudante`, `utils`). `description` diz o que faz, quando usar e, se houver vizinha parecida, quando não usar",
+        text: "Nome e descrição: os dois campos obrigatórios na especificação, no app e na API (no Claude Code são opcionais, e só a descrição é recomendada). `name` tem até 64 caracteres, só minúsculas, números e hífens, igual ao nome da pasta e sem `claude` nem `anthropic`, reservados no app e na API; diga o trabalho (`nota-de-versao`), não o gênero (`ajudante`, `utils`). `description` diz o que faz, quando usar e, se houver vizinha parecida, quando não usar",
       },
       {
         id: "ia-skill-anatomia-cirurgica--entradas",
@@ -208,7 +208,7 @@ Pronto quando: a skill cabe numa tela, toda linha tem origem e cada item de "Pro
       },
       {
         id: "ia-skill-gatilho-e-descricao--quem-aciona",
-        text: "Quem aciona: ação com efeito externo (publicar, enviar, apagar) pede `disable-model-invocation: true`, que tira a descrição da lista e deixa a skill só para quando você digitar `/nome`. Confira o nome do campo na tabela oficial e teste a trava: `disable_model_invocation`, com sublinhado, é ignorado sem erro, passa no `claude plugin validate --strict`, e a skill continua acionando sozinha. O outro lado é `user-invocable: false`, para conhecimento de fundo que só o modelo consulta",
+        text: "Quem aciona: ação com efeito externo (publicar, enviar, apagar) pede `disable-model-invocation: true`, que tira a descrição da lista e deixa a skill só para quando você digitar `/nome`. Confira o nome do campo na tabela oficial e teste a trava: `disable_model_invocation`, com sublinhado, é ignorado sem erro, e a skill continua acionando sozinha. O outro lado é `user-invocable: false`, para conhecimento de fundo que só o modelo consulta",
       },
     ],
     tools: [
@@ -561,7 +561,7 @@ Pronto quando: os testes dos scripts passam e você colou a saída, o corpo fico
     ],
     ai: {
       strategy:
-        "Escreva os critérios antes de ver qualquer resultado e deixe o Claude cuidar da repetição: rodar, guardar, contar. Quem decide se o texto está bom é você, sem saber de que braço ele veio. Se usar um modelo como juiz, confira a mão uma amostra das notas dele antes de confiar no resto.",
+        "Escreva antes o resultado esperado e os critérios que já conhece; depois da primeira rodada, acrescente e corrija, e congele a lista antes de medir. Deixe o Claude cuidar da repetição: rodar, guardar, contar. Quem decide se o texto está bom é você, sem saber de que braço ele veio. Se usar um modelo como juiz, confira a mão uma amostra das notas dele antes de confiar no resto.",
       prompt: `Avalie comigo a skill [nome], com e sem ela, usando o roteiro abaixo como base.
 
 <preparo>
@@ -652,7 +652,7 @@ for caso in sorted({m["caso"] for m in medidas}):
 Pronto quando: a tabela sai de medidas.json, cada reprovação tem evidência e a última linha é uma decisão (manter, cortar o quê, ou apagar) com o motivo.`,
     },
     challenge:
-      "Crie um repositório de brinquedo com uns doze commits e duas tags: uma mudança incompatível descrita só no corpo, um commit revertido e três internos. Coloque nele a skill `nota-de-versao` do primeiro tópico, ou a sua, e escreva três casos. Rode o roteiro com três rodadas por braço, escreva os critérios antes de olhar as saídas e avalie às cegas o que for leitura. Depois corte metade do corpo e repita. Entregue `medidas.json` das duas versões, a tabela por caso e por braço, duas transcrições comentadas e a decisão final.",
+      "Crie um repositório de brinquedo com uns doze commits e duas tags: uma mudança incompatível descrita só no corpo, um commit revertido e três internos. Coloque nele a skill `nota-de-versao` do primeiro tópico, ou a sua, e escreva três casos. Rode o roteiro com três rodadas por braço, escreva antes os critérios que já conhece, corrija-os depois de uma rodada de ensaio, congele a lista antes de medir e avalie às cegas o que for leitura. Depois corte metade do corpo e repita. Entregue `medidas.json` das duas versões, a tabela por caso e por braço, duas transcrições comentadas e a decisão final.",
     mastery: [
       "Mede a linha de base antes de escrever a skill e desiste quando ela já passa.",
       "Monta dois braços que diferem só na skill e confirma que ela estava ligada em um e desligada no outro.",
@@ -802,7 +802,7 @@ Pronto quando: todos os arquivos do inventário aparecem como lidos, cada achado
       {
         question: "Coloquei `allowed-tools: Read` para a skill não editar nada. Funcionou?",
         answer:
-          "Não como você queria. O campo diz o que pode rodar sem pedir licença enquanto a skill está ativa; as demais ferramentas continuam disponíveis e seguem as permissões da sessão, que pode estar no modo automático. `disallowed-tools` vale só até o fim da resposta em que a skill entrou, e quem escreveu a skill pode tirá-lo. Regra `deny` vale na sessão inteira, mas um script ainda pode gravar. Para garantia, sandbox com escrita limitada.",
+          "Não como você queria. O campo diz o que pode rodar sem pedir licença, do momento em que a skill entra até a sua primeira mensagem depois daquela resposta; as demais ferramentas continuam disponíveis e seguem as permissões da sessão, que pode estar no modo automático. `disallowed-tools` vale só até o fim da resposta em que a skill entrou, e quem escreveu a skill pode tirá-lo. Regra `deny` vale na sessão inteira, mas um script ainda pode gravar. Para garantia, sandbox com escrita limitada.",
       },
       {
         question: "Temos quatro skills de relatório parecidas. Junto tudo em uma?",

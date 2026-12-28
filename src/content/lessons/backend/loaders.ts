@@ -7,6 +7,7 @@ export const LOADERS: LessonLoaders = {
   "be-fase-1": () => import("./be-fase-1"),
   "be-fase-2": () => import("./be-fase-2"),
   "be-fase-3": () => import("./be-fase-3"),
+  "be-fase-4": () => import("./be-fase-4"),
 };
 /** Tópicos que já têm aula. */
 export const TOPICS: readonly string[] = [
@@ -34,4 +35,11 @@ export const TOPICS: readonly string[] = [
   "be-nosql-e-cache-com-redis",
   "be-postgresql-na-pratica",
   "be-sql-e-modelagem",
+  "be-apis-rest-com-spring",
+  "be-graphql-grpc-e-websockets",
+  "be-spring-core-e-boot",
+  "be-spring-data",
+  "be-spring-security-oauth2-e-jwt",
+  "be-testes-de-integracao",
+  "be-validacao-erros-e-openapi",
 ];
