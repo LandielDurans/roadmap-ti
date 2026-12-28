@@ -43,7 +43,7 @@ export const AN_FASE_06: Topic[] = [
     tools: [
       "Editor de texto ou uma aba da planilha com um modelo de ficha",
       "O SQL do próprio site, para escrever a conta como consulta",
-      "Metabase, onde uma métrica salva guarda a fórmula que outras perguntas reutilizam",
+      "Metabase (programa de painéis, montado mais adiante nesta fase), onde uma métrica salva guarda a fórmula que outras perguntas reutilizam",
     ],
     resources: [
       {
@@ -197,7 +197,7 @@ export const AN_FASE_06: Topic[] = [
     subtopics: [
       {
         id: "an-meta-e-faixa-normal--todo-numero-balanca",
-        text: "Sem nada mudar, contagens e taxas sobem e descem de uma semana para a outra. Antes de comentar uma variação, ponha os últimos meses no gráfico e veja de quanto ela costuma ser. Comparar só com o ponto anterior faz metade das semanas parecer notícia",
+        text: "Sem nada mudar, contagens e taxas sobem e descem de uma semana para a outra. Antes de comentar uma variação, ponha os últimos meses no gráfico e veja de quanto ela costuma ser. Comparar só com o ponto anterior faz qualquer oscilação parecer notícia",
       },
       {
         id: "an-meta-e-faixa-normal--faixa-da-propria-historia",
@@ -324,7 +324,7 @@ export const AN_FASE_06: Topic[] = [
     tools: [
       "Lápis e papel para desenhar as tabelas e o lado um de cada ligação",
       "O SQL do próprio site, para conferir a contagem antes e depois de juntar",
-      "Metabase, onde um modelo salvo serve de ponto de partida para perguntas",
+      "Metabase (programa de painéis, montado mais adiante nesta fase), onde um modelo salvo serve de ponto de partida para perguntas",
     ],
     resources: [
       {
@@ -416,11 +416,11 @@ export const AN_FASE_06: Topic[] = [
       },
       {
         id: "an-painel-de-uma-reuniao--texto-quando-se-preocupar",
-        text: "Um cartão de texto curto diz como ler: o que o número conta, quando se preocupar (“fora da faixa, ou três semanas abaixo da meta”), o que fazer primeiro e quem é o dono. Sem isso, o painel depende de quem o montou estar na sala",
+        text: "Um cartão de texto curto diz como ler: o que o número conta, quando se preocupar (“fora da faixa, ou oito semanas seguidas abaixo da média”; se o ruim for subir, como no atraso, acima dela), o que fazer primeiro e quem é o dono. Sem isso, o painel depende de quem o montou estar na sala",
       },
       {
         id: "an-painel-de-uma-reuniao--montar",
-        text: 'No Metabase da própria máquina (`docker run -d -p 127.0.0.1:3000:3000 --name metabase metabase/metabase`, que só aceita visita do próprio computador), cada gráfico é uma pergunta salva e o painel as reúne; para ele ler um arquivo SQLite seu, acrescente ao comando `-v "$(pwd)/dados:/dados:ro"` e informe `/dados/rede.db` ao cadastrar a base. No Data Studio, pelo navegador, a fonte pode ser uma planilha do Google. Use dado inventado nos dois',
+        text: "Nunca usou Docker (programa que roda outro já empacotado)? Vá pelo Data Studio, no navegador, com uma planilha do Google de fonte, só com dado inventado, porque ela vai para a nuvem. Se já usa, rode o Metabase de dentro da pasta que tem `dados/`: `docker run -d -p 127.0.0.1:3000:3000 --name metabase -v \"$(pwd)/dados:/dados:ro\" -v metabase-dados:/metabase-data -e MB_DB_FILE=/metabase-data/metabase.db metabase/metabase`. Só o próprio computador acessa; a primeira subida leva minutos; os painéis ficam no volume `metabase-dados`; depois, `docker start metabase`. A base é `/dados/rede.db`: crie-a no DB Browser for SQLite importando `emprestimo.csv`, com a primeira linha como nome das colunas, o separador certo e datas em AAAA-MM-DD, e grave as alterações. Vazio de CSV pode entrar como texto vazio em vez de `NULL` e torcer médias; rode `UPDATE emprestimo SET voltou = NULL WHERE voltou = ''` e grave. Cada gráfico é uma pergunta salva, que o painel reúne",
       },
       {
         id: "an-painel-de-uma-reuniao--tres-em-silencio",
@@ -529,7 +529,7 @@ export const AN_FASE_06: Topic[] = [
       },
       {
         id: "an-painel-no-ar--plano-gratuito",
-        text: "Antes de prometer acesso, leia o que o plano gratuito deixa compartilhar. A licença gratuita do Power BI serve para uso próprio e não compartilha com outras pessoas; o Data Studio compartilha por convite ou link; o Metabase aberto na sua máquina, preso a `127.0.0.1`, só você acessa. Publicar numa rede pede cuidado de servidor",
+        text: "Antes de prometer acesso, leia o que o plano gratuito deixa compartilhar. A licença gratuita do Power BI serve para uso próprio e não compartilha com outras pessoas, e o Publicar na Web, que ela pode permitir se o administrador deixar, abre o relatório a qualquer pessoa; o Data Studio compartilha por convite ou link; o Metabase aberto na sua máquina, preso a `127.0.0.1`, só você acessa. Publicar numa rede pede cuidado de servidor",
       },
     ],
     tools: [
