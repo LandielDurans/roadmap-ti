@@ -3,6 +3,25 @@
 Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e versionamento
 [SemVer](https://semver.org/lang/pt-BR/).
 
+## [2.5.0] - 2026-12-27
+
+Mais 18 aulas completas, que levam o total a 109 tópicos e 981 exercícios.
+
+### Adicionado
+
+- Aulas completas em 18 tópicos: IA & Claude fase 0, Hardware fase 0 e Front-end fase 2. São 162 exercícios
+  novos corrigidos pelo site.
+
+### Alterado
+
+- Resposta em número aceita `uF` e `us` no lugar de `µF` e `µs`, a unidade por extenso (`15 segundos`) e o `R$`
+  antes do valor.
+- Em Python, conta com `0,5` avisa que o decimal se escreve com ponto.
+
+### Corrigido
+
+- O contraste medido nos exercícios de página conta a `opacity` do texto e do que está em volta.
+
 ## [2.4.0] - 2026-12-27
 
 Entra o sétimo roadmap, **Engenharia de IA**: tudo que fica em volta do modelo para um sistema aguentar gente de
