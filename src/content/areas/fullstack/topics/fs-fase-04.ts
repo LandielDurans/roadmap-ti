@@ -37,7 +37,7 @@ export const FS_FASE_04: Topic[] = [
       },
       {
         id: "fs-formulario-de-ponta-a-ponta--uma-viagem",
-        text: "O que volta numa viagem só: no Next.js, a resposta da ação traz o valor devolvido e também a página redesenhada quando você chama `updateTag`, `revalidatePath`, `refresh` ou `redirect`, ou mexe num cookie; sem nada disso, volta só o valor e a lista na tela continua a antiga",
+        text: "O que volta numa viagem só: no Next.js, a resposta da ação traz o valor devolvido e também a página redesenhada quando você chama `updateTag`, `revalidatePath`, `refresh`, `redirect` ou `revalidateTag` com `{ expire: 0 }`, ou mexe num cookie; sem nada disso, volta só o valor e a lista na tela continua a antiga",
       },
       {
         id: "fs-formulario-de-ponta-a-ponta--seguir-a-gravacao",
@@ -142,7 +142,7 @@ export const FS_FASE_04: Topic[] = [
       },
       {
         id: "fs-erro-no-campo-certo--devolver-o-digitado",
-        text: "Devolver o que foi digitado: no React 19, os campos sem controle são limpos quando a ação termina, inclusive se ela devolveu um erro; mande os valores de volta no estado e use-os em `defaultValue`, guardando o texto como a pessoa escreveu, e não a versão convertida",
+        text: "Devolver o que foi digitado: no React 19, os campos sem controle são limpos quando a ação termina, inclusive se ela devolveu um erro; mande os valores de volta no estado e use-os em `defaultValue` (na caixa de marcar, `defaultChecked`); na lista de escolha ele só define a opção inicial, então ponha também uma `key` que mude com o valor, como `key={valores.maquinaId}`, para o React montar o `select` de novo; e devolva o texto como a pessoa escreveu, e não a versão convertida",
       },
       {
         id: "fs-erro-no-campo-certo--regra-entre-campos",
@@ -670,7 +670,7 @@ export const FS_FASE_04: Topic[] = [
     subtopics: [
       {
         id: "fs-rascunho-e-etapas--etapa-com-endereco",
-        text: "Cada etapa tem endereço, como `/mudanca/{id}/dias`: o voltar do navegador funciona, o link retoma no ponto certo e uma etapa quebrada não derruba as outras; com tudo numa tela só, em estado do React, qualquer recarregamento volta ao começo",
+        text: "Cada etapa tem endereço, como `/mudanca/{id}/dias`: o voltar do navegador funciona, o link retoma no ponto certo e uma etapa quebrada não derruba as outras; como o endereço abre dado pessoal, o servidor confere em cada etapa de quem é o rascunho; com tudo numa tela só, em estado do React, qualquer recarregamento volta ao começo",
       },
       {
         id: "fs-rascunho-e-etapas--onde-guardar",
@@ -698,7 +698,7 @@ export const FS_FASE_04: Topic[] = [
       },
       {
         id: "fs-rascunho-e-etapas--prazo-e-dado-parado",
-        text: "Rascunho é dado pessoal parado: guarde só o que a etapa já pediu, diga na tela até quando fica, apague por prazo e apague também ao concluir, na mesma transação que cria o pedido; o envio repetido do mesmo rascunho deve devolver o pedido que já existe",
+        text: "Rascunho é dado pessoal parado: guarde só o que a etapa já pediu, diga na tela até quando fica, apague por prazo e apague também ao concluir: na mesma transação, `DELETE FROM rascunho WHERE id = $1 AND morador_id = $2 RETURNING respostas` vem primeiro, e o pedido nasce com `rascunho_id` único; quem chega depois não acha o rascunho, procura o pedido por `rascunho_id` e dono e devolve o que já existe",
       },
     ],
     tools: [
@@ -744,7 +744,7 @@ export const FS_FASE_04: Topic[] = [
         "Ajude-me a mapear um pedido em etapas antes de eu desenhar as telas.\n\nO pedido: [ex.: cadastro de mudança no prédio]\nPerguntas, na ordem de hoje: [liste]\nRespostas que mudam o caminho: [ex.: horário fixo ou avulso]\nO que é dado pessoal: [liste]\n\n1. Conteste cada pergunta: quem usa a resposta e o que acontece sem ela? Sugira cortes antes de sugerir etapas.\n2. Desenhe os caminhos em texto, como `apartamento > quem lava > (fixo > dias) ou (avulso) > revisão`. Diga quantos caminhos completos existem.\n3. Para cada bifurcação, descreva a pessoa que volta e troca de lado: quais respostas perdem sentido e o que a revisão deve mostrar.\n4. Liste os endereços que alguém pode abrir fora de ordem e para onde mandar em cada caso.\n5. Proponha o que guardar no servidor, por quanto tempo e o que não vale a pena guardar.\n\nNada de código nesta conversa. Se faltar informação para algum item, pergunte em vez de completar.",
     },
     challenge:
-      "Construa o cadastro de mudança do 52 com cinco etapas, uma bifurcação e revisão. Comece no computador e termine no celular ou em outro perfil do navegador. Demonstre: abrir a última etapa direto leva à primeira pendente; trocar de horário fixo para avulso não grava os dias escolhidos antes; enviar o mesmo rascunho duas vezes gera um cadastro; e o rascunho some ao concluir. Entregue o mapa dos caminhos, as quatro demonstrações e a frase da tela que diz até quando o rascunho fica guardado.",
+      "Construa o cadastro de mudança do 52 com cinco etapas, uma bifurcação e revisão. Comece no computador e termine no celular ou em outro perfil do navegador. Demonstre: abrir a última etapa direto leva à primeira pendente; trocar de horário fixo para avulso não grava os dias escolhidos antes; enviar o mesmo rascunho cinco vezes juntas gera um cadastro, e as cinco respostas trazem o mesmo número; e o rascunho some ao concluir. Entregue o mapa dos caminhos, as quatro demonstrações e a frase da tela que diz até quando o rascunho fica guardado.",
     mastery: [
       "Retoma o preenchimento em outro aparelho na etapa certa.",
       "Confere o conjunto no envio sem confiar que as etapas foram visitadas em ordem.",

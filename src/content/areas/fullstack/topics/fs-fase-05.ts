@@ -21,7 +21,7 @@ export const FS_FASE_05: Topic[] = [
       },
       {
         id: "fs-sessao-por-dentro--cookie-fechado",
-        text: "O cookie fechado: `HttpOnly` tira do alcance do JavaScript, `Secure` exige HTTPS, `SameSite=Lax` não viaja no envio disparado por outro site, e o prefixo `__Host-` faz o navegador recusar o cookie se faltar `Secure`, se houver `Domain` ou se o caminho não for `/`, o que barra um subdomínio que queira plantar o dele",
+        text: "O cookie fechado: `HttpOnly` tira do alcance do JavaScript, `Secure` exige HTTPS (em `localhost` o navegador abre exceção; em outro nome sem HTTPS, o cookie é recusado), `SameSite=Lax` não viaja no envio disparado por outro site, e o prefixo `__Host-` faz o navegador recusar o cookie se faltar `Secure`, se houver `Domain` ou se o caminho não for `/`, o que barra um subdomínio que queira plantar o dele",
       },
       {
         id: "fs-sessao-por-dentro--trocar-ao-entrar",
@@ -153,11 +153,15 @@ export const FS_FASE_05: Topic[] = [
       },
       {
         id: "fs-senha-e-recuperacao--link-de-uso-unico",
-        text: "O link leva um número sorteado, guardado só como resumo, com prazo curto; consumir é um `UPDATE ... SET usada_em = now() WHERE resumo = $1 AND usada_em IS NULL AND vence_em > now()`, para que dez cliques juntos valham um; e o endereço do site vem da configuração, nunca do cabeçalho `Host`, que quem pede escolhe",
+        text: "O link leva um número sorteado, guardado só como resumo, com prazo curto; consumir é um `UPDATE ... SET usada_em = now() WHERE resumo = $1 AND usada_em IS NULL AND vence_em > now()`, para que dez cliques juntos valham um; e o endereço do site vem da configuração, nunca do cabeçalho `Host`, que quem pede escolhe; a página que ele abre leva `Referrer-Policy: no-referrer`, e só o envio do formulário consome o link, nunca o `GET`",
       },
       {
         id: "fs-senha-e-recuperacao--o-que-cai-junto",
-        text: "Senha nova derruba o que veio antes, na mesma transação: todas as sessões, os aparelhos lembrados e os outros links pendentes, inclusive o de trocar de e-mail; se o endereço ainda não estava confirmado, apague também as outras formas de entrar, que podem ser de quem criou a conta; se já estava, mostre-as para a pessoa tirar a que não reconhece; mande um aviso ao e-mail e não entre com a pessoa automaticamente, como orienta a OWASP, para que ela prove que sabe a senha que acabou de criar",
+        text: "Senha nova derruba o que veio antes, na mesma transação: todas as sessões, os aparelhos lembrados e os outros links pendentes, inclusive o de trocar de e-mail; se o endereço ainda não estava confirmado, apague também as outras formas de entrar, que podem ser de quem criou a conta; se já estava, mostre-as para a pessoa tirar a que não reconhece; mande um aviso ao e-mail e não entre com a pessoa automaticamente, como orienta a OWASP, porque isso cria mais um caminho de abrir sessão para manter seguro",
+      },
+      {
+        id: "fs-senha-e-recuperacao--login-no-meio",
+        text: "Login no meio da troca: conferir a senha leva dezenas de milissegundos, e quem começou com a velha pode gravar a sessão depois que a troca já limpou todas; em vinte tentativas nossas, mais da metade deixou uma sessão aberta; grave-a com `INSERT INTO sessao ... SELECT ... FROM pessoa WHERE id = $1 AND senha = $2 FOR SHARE`, que espera a troca terminar e confere de novo o hash",
       },
       {
         id: "fs-senha-e-recuperacao--limite-de-tentativas",
@@ -268,7 +272,7 @@ export const FS_FASE_05: Topic[] = [
       },
       {
         id: "fs-entrar-com-conta-de-fora--retorno-exato",
-        text: "O endereço de retorno é comparado letra por letra pelo provedor, então cadastre um para cada ambiente; o destino final (“voltar para a reserva das 14h”) viaja preso ao `state` do seu lado, e passa pela mesma conferência de qualquer redirecionamento, para não levar a pessoa a outro site",
+        text: "O endereço de retorno é comparado letra por letra pelo provedor, então cadastre um para cada ambiente e para cada provedor, o que também impede um deles de se passar pelo outro na volta; o destino final (“voltar para a reserva das 14h”) viaja preso ao `state` do seu lado, e passa pela mesma conferência de qualquer redirecionamento, para não levar a pessoa a outro site",
       },
       {
         id: "fs-entrar-com-conta-de-fora--sub-e-a-identidade",
@@ -380,7 +384,7 @@ export const FS_FASE_05: Topic[] = [
       },
       {
         id: "fs-chave-de-acesso--registrar",
-        text: "Registrar com a pessoa já dentro da conta, com o endereço confirmado e com prova recente: `navigator.credentials.create()` recebe o desafio, um id de usuário sem dado pessoal e a lista de chaves que ela já tem, para o mesmo aparelho não se cadastrar duas vezes; grave o apelido que ela der, como “celular azul”",
+        text: "Registrar com a pessoa já dentro da conta, com o endereço confirmado e com prova recente: `navigator.credentials.create()` recebe o desafio, um id de usuário sem dado pessoal e a lista de chaves que ela já tem, para o mesmo aparelho não se cadastrar duas vezes; grave o apelido que ela der, como “celular azul”; quando a chave servir de prova recente, peça `userVerification: 'required'` e confira no servidor que o aparelho verificou a pessoa, por dedo, rosto ou código",
       },
       {
         id: "fs-chave-de-acesso--entrar",
@@ -601,7 +605,7 @@ export const FS_FASE_05: Topic[] = [
       },
       {
         id: "fs-varios-clientes-um-banco--segunda-trava",
-        text: "Segunda trava no PostgreSQL: `ENABLE ROW LEVEL SECURITY` com uma política que compara `predio_id` à variável `app.predio`; sem contexto, a consulta devolve zero linhas, e a consulta esquecida deixa de vazar para apenas voltar vazia, o que se percebe e se conserta",
+        text: "Segunda trava no PostgreSQL: `ENABLE ROW LEVEL SECURITY` com uma política que compara `predio_id` à variável `app.predio`, escrita como `nullif(current_setting('app.predio', true), '')::int`, porque ela volta vazia, e não nula, na conexão que já foi usada, e sem o `nullif` a consulta dá erro; sem contexto, a consulta devolve zero linhas, e a consulta esquecida deixa de vazar para apenas voltar vazia, o que se percebe e se conserta",
       },
       {
         id: "fs-varios-clientes-um-banco--furos-da-segunda-trava",
@@ -727,7 +731,7 @@ export const FS_FASE_05: Topic[] = [
       },
       {
         id: "fs-ataque-na-costura--retorno-que-leva-embora",
-        text: "Retorno que leva embora: em `?voltar=`, começar com `/` não prova nada, pois `//mal.exemplo` e `/\\mal.exemplo` vão para fora; resolva com `new URL(valor, ORIGEM)`, compare `origin` e devolva o `href` inteiro, porque devolver só o `pathname` reabre a porta: `/.//mal.exemplo` vira `//mal.exemplo`",
+        text: "Retorno que leva embora: em `?voltar=`, começar com `/` não prova nada, pois `//mal.exemplo` e `/\\mal.exemplo` vão para fora; resolva com `URL.parse(valor, ORIGEM)`, que devolve `null` no endereço quebrado, compare `origin` e também `protocol` com os da `ORIGEM` e devolva o `href` inteiro, porque devolver só o `pathname` reabre a porta: `/.//mal.exemplo` vira `//mal.exemplo`",
       },
       {
         id: "fs-ataque-na-costura--id-adivinhado",
@@ -823,7 +827,7 @@ export const FS_FASE_05: Topic[] = [
     subtopics: [
       {
         id: "fs-sair-exportar-e-excluir--lista-de-aparelhos",
-        text: "Lista de aparelhos a partir da tabela `sessao`: navegador e sistema em palavras simples, última atividade, cidade só se você tiver motivo para guardar, e “este aparelho” marcado; cada linha tem um código próprio para derrubar, porque o número da sessão não pode aparecer na tela",
+        text: "Lista de aparelhos a partir da tabela `sessao`: navegador e sistema em palavras simples, última atividade, cidade só se você tiver motivo para guardar, e “este aparelho” marcado; cada linha tem um código próprio para derrubar, aceito só junto da pessoa dona da sessão, porque o número da sessão não pode aparecer na tela",
       },
       {
         id: "fs-sair-exportar-e-excluir--sair-de-todos",
@@ -834,8 +838,12 @@ export const FS_FASE_05: Topic[] = [
         text: "Prova recente antes do que é grave (excluir, trocar e-mail, ligar provedor, exportar): pedir a senha ou a chave de novo e guardar na sessão a hora dessa prova, válida por poucos minutos; ir ao Google e voltar não é prova, nem quando a pessoa acabou de entrar por lá, porque ele devolve na hora quem já está conectado: só vale se o `sub` for o já ligado à conta e o `auth_time`, a hora do último login lá, for de minutos atrás; sem isso, peça a chave de acesso",
       },
       {
+        id: "fs-sair-exportar-e-excluir--trocar-de-email",
+        text: "Trocar de e-mail é trocar a chave da recuperação: o endereço novo só vale quando o link enviado a ele é aberto por quem está dentro da conta, o antigo recebe um aviso e os links de recuperação pendentes caem; sem isso, alguém põe o e-mail da Ana na conta dele, e o clique dela a confirma",
+      },
+      {
         id: "fs-sair-exportar-e-excluir--exportar-util",
-        text: "Exportação que serve para algo: JSON ou CSV com nomes de campo legíveis, datas com fuso e uma folha explicando cada arquivo; só os dados da pessoa, sem o nome de quem trocou horário com ela; a LGPD garante o acesso e prevê declaração completa em até 15 dias do pedido, e a Resolução CD/ANPD 2/2022 dobra prazos para agente de pequeno porte (consulta em dezembro de 2026)",
+        text: "Exportação que serve para algo: JSON ou CSV com nomes de campo legíveis, datas com fuso e uma folha explicando cada arquivo; só os dados da pessoa, sem o nome de quem trocou horário com ela; a LGPD garante o acesso e prevê declaração completa em até 15 dias do pedido, e a Resolução CD/ANPD 2/2022 dobra prazos para agente de pequeno porte que não faça tratamento de alto risco (consulta em dezembro de 2026)",
       },
       {
         id: "fs-sair-exportar-e-excluir--montada-fora-do-clique",
@@ -851,7 +859,7 @@ export const FS_FASE_05: Topic[] = [
       },
       {
         id: "fs-sair-exportar-e-excluir--copias-e-terceiros",
-        text: "O dado também está fora: cópia de segurança, provedor de e-mail, armazenamento de arquivo, registro de erro; apague onde dá para chamar, e para a cópia de segurança guarde a lista de ids excluídos, reaplicada a cada restauração, até a cópia vencer",
+        text: "O dado também está fora: cópia de segurança, provedor de e-mail, armazenamento de arquivo, registro de erro; apague onde dá para chamar, e para a cópia de segurança guarde a lista de ids excluídos fora do banco que ela protege, senão a restauração traz também a lista de ontem; reaplique-a a cada restauração, até a cópia vencer",
       },
       {
         id: "fs-sair-exportar-e-excluir--prazo-e-aviso",
