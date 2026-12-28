@@ -9,7 +9,7 @@ import {
 import { overallProgress } from "@/application/progress/selectors";
 import { areaHref } from "@/application/routing/hashRoute";
 import { DataPanel, ImportPreview } from "@/components/layout/DataPanel";
-import { Banner } from "@/components/ui/Controls";
+import { Banner, ExternalLink } from "@/components/ui/Controls";
 import { CopyButton } from "@/components/ui/CopyButton";
 import { ConfirmDialog } from "@/components/ui/Dialog";
 import { Icon } from "@/components/ui/icons";
@@ -20,6 +20,7 @@ import { isFramed } from "@/infrastructure/browser/environment";
 import type { ImportResult } from "@/infrastructure/transfer/importState";
 import { formatHours, ViewHeader } from "./shared";
 
+const REPOSITORY_URL = "https://github.com/LandielDurans/roadmap-ti";
 const CONSOLE_COMMAND = `copy(localStorage.getItem('${STORAGE_KEY_V1}'))`;
 
 /** Cópias brutas da V2 danificada, recuperáveis sem DevTools (auditoria #3). */
@@ -309,6 +310,29 @@ export function AboutView() {
             {site.topics.reduce((s, t) => s + t.subtopics.length, 0)} subtópicos,{" "}
             {site.projects.length} projetos, {site.questions.length} perguntas e{" "}
             {site.glossary.length} termos. Revisão {CONTENT_REVISION}.
+          </li>
+        </ul>
+      </section>
+
+      <section className="card grid gap-3" aria-labelledby="about-license">
+        <h2 id="about-license" className="text-2xl font-bold">
+          Licença e código-fonte
+        </h2>
+        <p className="text-text-muted">
+          Este site é software livre, sob a licença AGPL-3.0. Você pode ver, usar e modificar o
+          código, e enviar correções e sugestões.
+        </p>
+        <ul className="flex flex-wrap gap-x-6 gap-y-2">
+          <li>
+            <ExternalLink href={REPOSITORY_URL}>Código-fonte</ExternalLink>
+          </li>
+          <li>
+            <ExternalLink href={`${REPOSITORY_URL}/blob/main/LICENSE`}>Licença</ExternalLink>
+          </li>
+          <li>
+            <ExternalLink href={`${REPOSITORY_URL}/blob/main/CONTRIBUTING.md`}>
+              Como contribuir
+            </ExternalLink>
           </li>
         </ul>
       </section>
