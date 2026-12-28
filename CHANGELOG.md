@@ -3,6 +3,22 @@
 Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e versionamento
 [SemVer](https://semver.org/lang/pt-BR/).
 
+## [2.14.0] - 2026-12-28
+
+Mais 13 aulas completas, que levam o total a 216 tópicos e 1.914 exercícios.
+
+### Adicionado
+
+- Aulas completas em 13 tópicos: Back-end fase 4 (Spring Core e Boot, APIs REST, validação e erros, Spring Data,
+  segurança com OAuth2 e JWT, testes de integração, e GraphQL, gRPC e WebSockets) e as seis de skills em IA & Claude
+  (anatomia, gatilho e descrição, scripts e referências, testes e medida, biblioteca e segurança, e economia de
+  tokens). São 109 exercícios novos corrigidos pelo site.
+
+### Corrigido
+
+- IA & Claude: os tópicos de skills dizem quais campos são obrigatórios em cada lugar, até quando `allowed-tools` vale e
+  quando escrever os critérios de um teste.
+
 ## [2.13.0] - 2026-12-28
 
 O projeto ganha licença e um guia para quem quiser contribuir. Aulas, roadmaps e progresso salvo não mudam.
