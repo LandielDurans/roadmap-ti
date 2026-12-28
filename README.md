@@ -7,6 +7,8 @@ no navegador, sem conta e sem servidor.
 - **Hardware, Embarcados & Edge AI:** eletrônica, firmware, Embedded Linux e IA rodando no próprio
   dispositivo. Todo projeto tem um caminho por simulador, para quem ainda não tem placa.
 - **Back-end Java & IA:** Java, Spring, dados, sistemas distribuídos e IA em produção do lado do servidor.
+- **Full Stack:** da tela ao banco, com a mesma pessoa cuidando do caminho inteiro. Contrato, conta e permissão,
+  arquivos, testes, publicação e atendimento de um produto pequeno, em TypeScript, Next.js e PostgreSQL.
 - **Front-end com IA:** pensamento crítico e criativo, design, HTML, CSS, TypeScript, React e telas feitas
   com IA e para produtos com IA.
 - **IA na prática: Claude, RAG & GraphRAG**, em três camadas:
@@ -34,7 +36,7 @@ servida em qualquer subcaminho, inclusive dentro de um iframe com sandbox.
 ## O que tem dentro
 
 <!-- contagens:início (gerado por npm run readme:contagens) -->
-8 roadmaps publicados. Revisão do conteúdo: dezembro de 2026.
+9 roadmaps publicados. Revisão do conteúdo: dezembro de 2026.
 
 | Roadmap     | Fases | Trilhas | Tópicos | Subtópicos | Horas | Essenciais (h) | Projetos | Perguntas | Termos | Cursos | Aulas | Exercícios |
 | ----------- | ----: | ------: | ------: | ---------: | ----: | -------------: | -------: | --------: | -----: | -----: | ----: | ---------: |
@@ -45,8 +47,9 @@ servida em qualquer subcaminho, inclusive dentro de um iframe com sandbox.
 | Ciber       |    11 |      10 |      68 |        571 | 1.215 |            687 |       10 |        44 |    105 |     26 |    23 |        203 |
 | Linux       |    11 |      10 |      64 |        495 |   809 |            565 |        8 |        39 |    100 |     18 |    23 |        213 |
 | Eng. de IA  |    14 |      11 |      82 |        697 | 1.000 |            774 |       10 |        55 |    140 |     20 |    10 |         86 |
+| Full Stack  |    13 |      12 |      83 |        691 |   694 |            598 |       10 |        55 |    140 |     20 |    14 |        118 |
 | Prompts     |    13 |      12 |      82 |        693 |   486 |            361 |       12 |        54 |    140 |     23 |    13 |        115 |
-| **Total**   |    94 |      82 |     574 |      4.873 | 8.041 |          5.542 |       79 |       390 |  1.019 |    157 |   167 |      1.493 |
+| **Total**   |   107 |      94 |     657 |      5.564 | 8.735 |          6.140 |       89 |       445 |  1.159 |    177 |   181 |      1.611 |
 <!-- contagens:fim -->
 
 Cada tópico traz:
