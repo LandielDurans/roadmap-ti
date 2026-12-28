@@ -312,3 +312,11 @@ Regras:
   (consulta, arquitetura, migração, execução, auditoria e fechamento), a ampliação para cinco roadmaps
   (documentos 09 a 13, com os relatórios em `auditoria/`) e as aulas (14 a 17).
 - [`CHANGELOG.md`](CHANGELOG.md): o que mudou em cada versão.
+
+## Licença
+
+[GNU Affero General Public License v3.0](LICENSE) (AGPL-3.0). Você pode usar, estudar, modificar e distribuir o
+projeto. Quem distribuir uma versão modificada, ou deixar outras pessoas usarem essa versão pela internet, precisa
+oferecer a elas o código-fonte, sob a mesma licença.
+
+Quer ajudar? Veja [como contribuir](CONTRIBUTING.md).

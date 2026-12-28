@@ -3,6 +3,15 @@
 Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e versionamento
 [SemVer](https://semver.org/lang/pt-BR/).
 
+## [2.13.0] - 2026-12-28
+
+O projeto ganha licença e um guia para quem quiser contribuir. Aulas, roadmaps e progresso salvo não mudam.
+
+### Adicionado
+
+- Licença AGPL-3.0 (`LICENSE`) e guia de contribuição (`CONTRIBUTING.md`).
+- Tela Sobre: licença, código-fonte e como contribuir.
+
 ## [2.12.1] - 2026-12-28
 
 Manutenção do repositório: saem arquivos que são só da máquina de quem desenvolve. O site não muda.
