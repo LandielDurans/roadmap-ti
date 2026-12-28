@@ -100,6 +100,13 @@ def falhas_por_motivo(lote):
       },
     ],
   },
+  "onde-o-texto-entrou": {
+    accept: [{ answer: ["12"] }],
+    reject: [
+      { why: "marca onde o programa parou", answer: ["4"] },
+      { why: "marca quem chamou a função", answer: ["15"] },
+    ],
+  },
   "percentil-no-papel": {
     accept: [{ answer: "2610" }, { answer: "2610 ms" }],
     reject: [
@@ -161,6 +168,22 @@ def quadro(lote):
       {
         why: "arredonda a posição para baixo",
         swap: [["ceil(0.95 * len(em_ordem))", "int(0.95 * len(em_ordem))"]],
+      },
+      {
+        why: "arredonda para o inteiro mais próximo",
+        swap: [["ceil(0.95 * len(em_ordem))", "round(0.95 * len(em_ordem))"]],
+      },
+      {
+        why: "pega sempre a segunda maior",
+        swap: [
+          ["em_ordem[ceil(0.95 * len(em_ordem)) - 1]", "em_ordem[-2 if len(em_ordem) > 1 else 0]"],
+        ],
+      },
+      {
+        why: "mede só as chamadas que terminaram bem",
+        swap: [
+          ['if c.get("ms") is not None]', 'if c.get("ms") is not None and c["motivo"] == "fim"]'],
+        ],
       },
       {
         why: "quebra com lote vazio",
