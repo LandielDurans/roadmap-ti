@@ -381,7 +381,7 @@ Termine com a única mudança que eu deveria fazer antes da próxima rodada. Nã
       },
       {
         id: "pc-amostra-pequena--a-conta-na-planilha",
-        text: "Na planilha: `=2*DISTR.BINOM(1;6;0,5;1)`. O primeiro número é o lado menor, o segundo é o total de mudanças, `0,5` é a moeda e o último manda somar as caudas daquele lado. O dobro vale pelos dois lados. O nome da função é o mesmo no LibreOffice e no Google Planilhas; em empate a conta passa de 1, e você lê 100%",
+        text: "Na planilha: `=2*DISTR.BINOM(1;6;0,5;1)`. O primeiro número é o lado menor, o segundo é o total de mudanças, `0,5` é a moeda e o último, `1`, manda somar também os placares ainda mais desiguais daquele lado. O dobro vale pelos dois lados. O nome da função é o mesmo no LibreOffice e no Google Planilhas; em empate a conta passa de 1, e você lê 100%",
       },
       {
         id: "pc-amostra-pequena--placares-para-decorar",
@@ -613,13 +613,13 @@ Não reescreva o prompt e não acrescente regra nova.`,
         question:
           "Tirei metade das regras e o erro sumiu. Tirei a outra metade, devolvendo a primeira, e ele também sumiu. Fiz algo errado?",
         answer:
-          "Provavelmente não. Ou o erro depende de duas linhas que estavam em metades diferentes, ou ele é raro e não apareceu por acaso. Para separar as duas coisas, repita cada metade cinco vezes. Se continuar limpo, recoloque o prompt inteiro para confirmar que o erro volta e vá devolvendo as regras da segunda metade em grupos de duas, até ele reaparecer.",
+          "Provavelmente não. Ou o erro depende de duas linhas que estavam em metades diferentes, ou ele é raro e não apareceu por acaso. Para separar as duas coisas, repita cada metade de acordo com a frequência que você mediu: erro que sai uma vez em cinco ainda some em cinco rodadas uma vez a cada três; com catorze rodadas limpas, isso cai para menos de 5%. Se continuar limpo, recoloque o prompt inteiro para confirmar que o erro volta e vá devolvendo as regras da segunda metade em grupos de duas, até ele reaparecer.",
       },
       {
         question:
           "O modelo explicou que errou porque a regra 4 estava confusa. Posso ir direto nela?",
         answer:
-          "Trate como palpite de um colega. O modelo não tem registro do que o levou àquela resposta; ele lê a conversa e escreve uma razão que combina. Pode acertar. O teste é barato: tire a regra 4, rode cinco vezes e veja se o erro some. Se sumir, você tem uma causa. Se não, poupou a reescrita de uma linha inocente.",
+          "Trate como palpite de um colega. O modelo não tem registro do que o levou àquela resposta; ele lê a conversa e escreve uma razão que combina. Pode acertar. O teste é barato: tire a regra 4, rode cinco vezes, ou mais se o erro era raro, e veja se ele some. Se sumir, a suspeita ficou forte: devolva a regra e confirme que o erro volta. Se não, poupou a reescrita de uma linha inocente.",
       },
       {
         question: "Consertei o caso 12 e agora o 3 e o 8 falham. Vale a pena manter?",
