@@ -1129,6 +1129,8 @@ interface CopyOptions {
   dry?: boolean;
   changed?: boolean;
   skip?: (rel: string, dir: boolean) => boolean;
+  /** O que esta cópia criou: o destino pode estar dentro da origem, e copiá-lo de novo não teria fim. */
+  fresh?: Set<unknown>;
   saw: (rel: string, size: number, dir: boolean, link?: string) => void;
 }
 function copyTree(
@@ -1149,10 +1151,13 @@ function copyTree(
       return;
     }
     const isNew = !to.isDir(dst);
-    if (isNew && !o.dry) to.mkdir(dst, 0o755);
+    o.fresh ??= new Set();
+    const { fresh } = o;
+    if (isNew && !o.dry) fresh.add(to.mkdir(dst, 0o755));
     if (isNew || rel === "") o.saw(rel, 0, true);
     for (const f of from.readdir(src))
-      copyTree(c, from, `${src}/${f}`, to, `${dst}/${f}`, rel ? `${rel}/${f}` : f, o);
+      if (!fresh.has(from.look(`${src}/${f}`, false)))
+        copyTree(c, from, `${src}/${f}`, to, `${dst}/${f}`, rel ? `${rel}/${f}` : f, o);
     if (!o.dry && o.perms) to.chmod(dst, n.mode & 0o7777);
     return;
   }
@@ -1163,6 +1168,7 @@ function copyTree(
     if (o.dry) return;
     if (old) to.unlink(dst);
     to.symlink(n.data, dst);
+    o.fresh?.add(to.look(dst, false));
     return;
   }
   const data = from.read(src);
@@ -1179,6 +1185,7 @@ function copyTree(
   const swap = o.changed && old?.kind === "f";
   if (swap) to.unlink(dst);
   const made = to.write(dst, data, old ? undefined : n.mode & 0o777);
+  o.fresh?.add(made);
   if (swap) made.mode = old.mode;
   if (o.perms) made.mode = n.mode & 0o7777;
   if (o.owner && c.root) [made.uid, made.gid] = [n.uid, n.gid];
