@@ -16,7 +16,12 @@ def _linhas(pedido, **esperado):
     for campo, valor in esperado.items():
         achado = lido["campos"].get(campo)
         if achado is None:
-            return _Fala(f"falta a linha {_NOMES[campo]}, ou ela usa uma palavra fora da tabela")
+            nome = _NOMES[campo]
+            if any(l.lower().startswith(nome.lower() + ":") for l in lido["material"]):
+                return _Fala(f"a linha {nome} está dentro do material, onde não vale: leve para cima de <material>")
+            if any(l.lower().startswith(nome.lower() + ":") for l in lido["ignorou"]):
+                return _Fala(f"a linha {nome} existe, mas usa uma palavra fora da tabela")
+            return _Fala(f"não há linha {nome} entre as três aspas do começo e as do fim")
         if achado != valor:
             return _Fala(f"a linha {_NOMES[campo]} está dizendo: {achado}")
     return _Fala("certo")
@@ -216,7 +221,7 @@ export const lesson: Lesson = {
         },
         {
           k: "texto",
-          text: "Ele só lê linhas no formato `Nome: valor`, com as palavras desta tabela. Essa exigência é do Literal: um assistente de verdade lê frase comum, e você pode escrever como fala.",
+          text: "Ele só lê linhas no formato `Nome: valor`, com as palavras desta tabela. Essa exigência é do Literal: um assistente de verdade lê frase comum, e você pode escrever como fala. Outra diferença: o Literal nunca segue uma regra escrita dentro do material. Um modelo de verdade pode obedecer a uma ordem que veio no texto colado.",
         },
         {
           k: "tabela",
@@ -251,7 +256,7 @@ export const lesson: Lesson = {
         },
         {
           k: "texto",
-          text: "A data está certa e o português também. Mesmo assim o aviso foi parar na equipe do balcão, em cartaz, pedindo desculpas por nada. Abaixo do traço, o Literal presta contas: o que cumpriu e o que chutou. Um assistente de verdade não mostra essa segunda linha, e por isso o chute passa despercebido.",
+          text: "A data está certa e o português também. Mesmo assim o aviso foi parar na equipe do balcão, em cartaz, pedindo desculpas por nada. Abaixo do traço, o Literal presta contas: o que cumpriu e o que chutou. `Extras` são os itens de `Inclua` e `Não inclua`. Um assistente de verdade não mostra essa segunda linha, e por isso o chute passa despercebido.",
         },
         {
           k: "aviso",
@@ -308,11 +313,11 @@ export const lesson: Lesson = {
             ],
             hints: [
               "Uma decisão por linha, abaixo de `Tarefa: avisar`. A primeira fica `Leitor: responsáveis`.",
-              'Se aparecer erro de aspas, confira se as três aspas `"""` do fim continuam lá, sozinhas na linha logo abaixo de `</material>`.',
+              'Se aparecer erro, confira as três aspas `"""` nos dois lugares: logo depois de `PEDIDO =` e sozinhas na linha abaixo de `</material>`. As suas linhas ficam entre elas.',
               "As outras são `Uso: celular`, `Tom: próximo`, `Tamanho: até 40 palavras`, `Formato: texto corrido` e `Não inclua: emoji`.",
             ],
             explain:
-              "Seis linhas curtas tiraram seis escolhas da mão dele, e a resposta parou de mudar. Com um assistente de verdade ela ainda mudaria um pouco a cada vez, porque ele escolhe palavras. O que para de mudar é o que importa: quem lê, onde, e o que não pode aparecer.",
+              "Seis linhas curtas tiraram seis escolhas da mão dele, e a resposta parou de mudar. Com um assistente de verdade ela ainda mudaria um pouco a cada vez, porque ele escolhe palavras. O que costuma parar de mudar é o que importa: quem lê, onde, e o que não pode aparecer. Costuma, porque ele ainda pode escorregar numa regra clara: confira a resposta.",
           },
         },
       ],
@@ -618,12 +623,26 @@ export const lesson: Lesson = {
     starter: "Faz um aviso da reunião, igual ao da outra vez.",
     rules: [
       {
+        name: "pede alguma coisa",
+        must: [
+          "(?<!\\p{L})(escrev|redi[gj]|preciso|quer(o|ia)|gostaria|fa[çc]a|fazer|prepar|cri(e|ar)(?!\\p{L})|mont(e|ar)|elabor|ger(e|ar)(?!\\p{L})|produz|mand(e|ar)|devolv|entreg(ue|ar)|traga|me d[êe](?!\\p{L}))",
+        ],
+        fix: "Aqui há informações, e nenhuma ordem. O que é para fazer com elas?",
+      },
+      {
         name: "diz quem vai ler e onde",
         must: [
           "(?<!\\p{L})(pais|m[ãa]es|fam[íi]lias?|respons[áa]ve(l|is))(?!\\p{L})",
           "celular|mensagem|whats|(?<!\\p{L})zap|(?<!\\p{L})sms|grupo|telefone",
         ],
         fix: "Falta dizer quem lê o aviso ou por onde ele chega.",
+      },
+      {
+        name: "diz o que o leitor vai fazer com o aviso",
+        must: [
+          "decid(?!id)|(saber|ver|resolver|conferir) se|conseg|d[áa] (para|pra|tempo)|pod(e|em) (ir|vir|comparecer)|confirm|se v[ãa]o|se vai",
+        ],
+        fix: "Falta dizer para que serve: o que os pais vão resolver quando lerem?",
       },
       {
         name: "traz os fatos da reunião",
@@ -638,7 +657,7 @@ export const lesson: Lesson = {
       {
         name: "diz o que não pode aparecer",
         must: [
-          "(n[ãa]o|nem|nada|sem|evite|evitar|omita|fora|exceto|proibid\\p{L}*|deixe)[^\\n]{0,90}(mudan[çc]a|mudar|muda|hor[áa]rio|funcionamento)|(mudan[çc]a|mudar|muda|hor[áa]rio|funcionamento)[^\\n]{0,90}(n[ãa]o|nem|nada|evite|omita|fora|proibid\\p{L}*|de lado)",
+          "(n[ãa]o|nem|nada|sem|evite|evitar|omita|fora|exceto|proibid\\p{L}*|deixe)[^\\n]{0,90}(mudan[çc]a|mudar|muda|hor[áa]rio|funcionamento)|(mudan[çc]a|mudar|muda|hor[áa]rio|funcionamento)[^\\n]{0,90}(n[ãa]o|nem|nada|evite|omita|fora|proibid\\p{L}*|de lado)|(s[óo]|somente|apenas)[^\\n]{0,25}reuni[ãa]o|reuni[ãa]o[^\\n]{0,15}(nada mais|e s[óo])",
         ],
         fix: "Há um assunto que ainda não foi decidido. Escreva que ele fica de fora.",
       },

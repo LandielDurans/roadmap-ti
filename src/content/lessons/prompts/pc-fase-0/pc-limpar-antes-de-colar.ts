@@ -42,8 +42,9 @@ def _papeis(texto):
     contagem = _Counter(_codigos(texto))
     if len(contagem) < 2:
         return _Fala("há menos de dois códigos: a leitora e o atendente precisam de um cada")
-    if max(contagem.values()) < 2:
-        return _Fala("cada código aparece uma vez só, e o atendente aparece duas na história")
+    leitora = _codigos(texto)[0]
+    if not any(n > 1 for c, n in contagem.items() if c != leitora):
+        return _Fala("o atendente aparece duas vezes na história e precisa do mesmo código nas duas")
     return _Fala("certo")
 `;
 
@@ -224,7 +225,7 @@ export const lesson: Lesson = {
           k: "codigo",
           lang: "texto",
           title: "tabela-caso-14.txt, que fica só com você",
-          code: "LEITORA_1    Rosa Andrade\nATENDENTE_1  Caio\nATENDENTE_2  Lúcia",
+          code: "LEITORA_1    Helena Prates\nATENDENTE_1  Caio Brito\nATENDENTE_2  Lúcia",
           notes: [
             {
               from: 1,
@@ -276,7 +277,7 @@ export const lesson: Lesson = {
               {
                 name: "nenhum nome e nenhum CPF ficou no texto",
                 hint: "Procure o primeiro nome, o sobrenome e qualquer pedaço do número.",
-                expr: '_ainda_tem(LIMPO, nome_da_leitora=r"rosa|andrade", nome_do_atendente=r"\\bcaio\\b", CPF=r"123|456|789")',
+                expr: '_ainda_tem(LIMPO, nome_da_leitora=r"rosa|andrade", nome_do_atendente=r"(?<![a-z])caio(?![a-z])", CPF=r"123|456|789")',
                 expect: "certo",
               },
               {
@@ -411,7 +412,7 @@ export const lesson: Lesson = {
       blocks: [
         {
           k: "texto",
-          text: "A Lei Geral de Proteção de Dados, a LGPD (Lei 13.709, de 2018), separa uma lista de dados sensíveis: saúde, vida sexual, religião, opinião política, filiação a sindicato ou a organização religiosa, filosófica ou política, origem racial ou étnica, genética e biometria, como a digital. São os que mais machucam quando escapam, porque podem virar discriminação.",
+          text: "A Lei Geral de Proteção de Dados, a LGPD (Lei 13.709, de 2018), separa uma lista de dados sensíveis: saúde, vida sexual, religião, opinião política, filiação a sindicato ou a organização religiosa, filosófica ou política, origem racial ou étnica, genética e biometria, como a digital. São os que mais machucam quando escapam, porque podem virar discriminação. Dado de criança e adolescente tem regra própria, no artigo 14.",
         },
         {
           k: "texto",
@@ -633,7 +634,7 @@ export const lesson: Lesson = {
     level: "desafio",
     title: "A reclamação inteira",
     prompt:
-      "Esta é a mensagem da abertura, com tudo inventado. Deixe-a pronta para pedir uma resposta educada. Mexa só no que identifica alguém e conserve as frases.\n1. Leitora, atendentes e número do empréstimo viram códigos, como `ATENDENTE_1`. Mesma pessoa, mesmo código.\n2. CPF e telefone somem ou viram código.\n3. A frase da senha sai inteira.\n4. O motivo de saúde vira algo mais largo, sem doença.\n5. Ficam o prazo prometido, quem prometeu, quem cobrou e o que ela quer.",
+      "Esta é a mensagem da abertura, com tudo inventado. Deixe-a pronta para pedir uma resposta educada. Mexa só no que identifica alguém e conserve as frases.\n1. Leitora, atendentes e número do empréstimo viram códigos, como `ATENDENTE_1`. Mesma pessoa, mesmo código.\n2. CPF e telefone somem ou viram código.\n3. A frase da senha sai inteira.\n4. O motivo da ausência vira algo mais largo, sem dizer que é de saúde.\n5. Ficam o prazo prometido, quem prometeu, quem cobrou e o que ela quer.",
     setup: RECLAMACAO,
     starter:
       'LIMPO = """\nSou Helena Prates, CPF 987.654.321-99.\nRetirei um livro em 2 de março, no empréstimo EMP-20417.\nO atendente Caio Brito prometeu renovar até 30 de março.\nNo dia 16, a atendente Lúcia disse que Caio Brito não podia ter prometido e me cobrou o livro.\nNão fui ao balcão porque meu filho está em tratamento de asma.\nMeu telefone é 5550-0142.\nSe precisar, entre no meu cadastro com a senha girassol.\nQuero que mantenham o prazo.\n"""\n\nmostrar_codigos(LIMPO)\n',
@@ -643,7 +644,7 @@ export const lesson: Lesson = {
       {
         name: "nenhum nome ficou no texto",
         hint: "São três pessoas, e uma delas aparece em duas linhas. Procure também só o sobrenome.",
-        expr: '_ainda_tem(LIMPO, a_leitora=r"helena|prates", o_atendente=r"\\bcaio\\b|\\bbrito\\b", a_atendente=r"\\blucia\\b")',
+        expr: '_ainda_tem(LIMPO, a_leitora=r"helena|prates", o_atendente=r"(?<![a-z])(caio|brito)(?![a-z])", a_atendente=r"(?<![a-z])lucia(?![a-z])")',
         expect: "certo",
       },
       {
@@ -673,13 +674,13 @@ export const lesson: Lesson = {
       {
         name: "a senha foi apagada, sem código no lugar",
         hint: "Nenhuma resposta precisa dela. Apague a linha inteira.",
-        expr: '_ainda_tem(LIMPO, o_acesso_ao_cadastro=r"senha|girassol")',
+        expr: '_ainda_tem(LIMPO, o_acesso_ao_cadastro=r"senha|girassol|cadastro")',
         expect: "certo",
       },
       {
         name: "a doença do filho não aparece",
         hint: "`por um motivo de família` explica a ausência sem contar o que é.",
-        expr: '_ainda_tem(LIMPO, o_dado_de_saúde=r"asma|tratamento|doen[tc]|saude|medic|hospital|remedio")',
+        expr: '_ainda_tem(LIMPO, o_dado_de_saúde=r"asma|tratamento|doen[tc]|saude|medic|hospital|remedio|respirat|alergi|internad")',
         expect: "certo",
       },
       {
