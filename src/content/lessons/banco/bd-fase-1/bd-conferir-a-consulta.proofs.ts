@@ -109,6 +109,14 @@ export const proofs: LessonProofs = {
     accept: [
       {
         answer:
+          "A diferença é de 12 quilos, e já sabíamos dela. Um recibo chegou sem dizer de quem era o mel. Assim que descobrirmos, os 12 quilos entram.",
+      },
+      {
+        answer:
+          "São 12 quilos de um recibo sem o nome do apicultor. Basta alguém dizer de quem é para entrar.",
+      },
+      {
+        answer:
           "Os dois estão certos. Faltam 12 quilos no relatório porque um recibo não tem o nome do apicultor. Já sabíamos disso. Quando acharmos o dono, eu incluo e aviso.",
       },
       {
@@ -133,6 +141,16 @@ export const proofs: LessonProofs = {
       },
     ],
     reject: [
+      {
+        why: "não sabe explicar a diferença",
+        answer:
+          "A diferença é de 12 quilos. Ninguém sabe de onde ela veio. Assim que eu descobrir, corrijo o relatório.",
+      },
+      {
+        why: "diz que a causa não foi identificada",
+        answer:
+          "A diferença é de 12 quilos, e a causa ainda não foi identificada. Quando eu descobrir, aviso.",
+      },
       {
         why: "não diz por que ficou de fora",
         answer:

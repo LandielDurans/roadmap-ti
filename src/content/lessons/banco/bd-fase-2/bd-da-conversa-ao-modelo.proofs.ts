@@ -97,6 +97,14 @@ export const proofs: LessonProofs = {
     accept: [
       {
         answer:
+          "Uma entrega pode ir para mais de um tambor?\nAlguma entrega pode ficar de fora?\nCada tambor tem mel de uma pessoa só?",
+      },
+      {
+        answer:
+          "Quantos tambores cada entrega ocupa? Tem mel que fica sem tambor? De quantas entregas pode vir o mel de um tambor?",
+      },
+      {
+        answer:
           "Se o mel da Zefa não couber num tambor, vocês dividem em dois? Tem mel que é vendido direto, sem entrar em tambor? Vocês já misturaram o mel de duas pessoas no mesmo tambor?",
       },
       {
@@ -121,6 +129,11 @@ export const proofs: LessonProofs = {
       },
     ],
     reject: [
+      {
+        why: "não pergunta sobre a mistura",
+        answer:
+          "Uma entrega pode ir para mais de um tambor? Já teve entrega que não foi para tambor nenhum? Uma entrega vai sempre para um tambor só?",
+      },
       {
         why: "não pergunta pela mistura",
         answer:

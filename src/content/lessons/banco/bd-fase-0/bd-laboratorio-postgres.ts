@@ -696,6 +696,12 @@ DETAIL:  Key (apicultor_id)=(2) is not present in table "apicultor".
         rows: [["id", "id"]],
       },
       {
+        name: "o roteiro ficou confirmado",
+        hint: "Abriu com `BEGIN`? Falta encerrar com `COMMIT`. Sem ele, nada fica gravado.",
+        expr: "BEGIN; COMMIT; SELECT COUNT(*) FROM apiario",
+        rows: [[2]],
+      },
+      {
         name: "a tabela de anotações continua lá",
         hint: "Apague só as duas tabelas que o roteiro cria.",
         expr: "SELECT texto FROM anotacao",

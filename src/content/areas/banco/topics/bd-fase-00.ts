@@ -114,7 +114,7 @@ export const BD_FASE_00: Topic[] = [
       },
       {
         id: "bd-primeira-tabela--nomes",
-        text: "Nome que outra pessoa entende sem perguntar: `recebimento`, `quilos`, `recebido_em`. Use minúsculas, sem acento e sem espaço, com `_` entre palavras; assim não é preciso escrever o nome entre aspas. Escolha um padrão para a tabela (aqui, no singular) e mantenha. `dado1`, `info` e `obs2` são perguntas sem enunciado",
+        text: "Nome que outra pessoa entende sem perguntar: `recebimento`, `quilos`, `recebido_em`. Use minúsculas, sem acento e sem espaço, com `_` entre palavras; com espaço ou sinal, o nome só entra entre aspas, e com acento todo mundo tem de digitá-lo igual. Escolha um padrão para a tabela (aqui, no singular) e mantenha. `dado1`, `info` e `obs2` são perguntas sem enunciado",
       },
       {
         id: "bd-primeira-tabela--tipos",

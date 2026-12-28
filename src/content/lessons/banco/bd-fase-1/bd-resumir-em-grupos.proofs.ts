@@ -42,6 +42,14 @@ export const proofs: LessonProofs = {
     accept: [
       {
         answer:
+          "Cada linha é um apicultor. Entram na média as entregas que já foram pesadas. Zefa fez três entregas e uma ficou de fora.",
+      },
+      {
+        answer:
+          "Uma linha por apicultor. Entrega que ainda falta pesar não entra na média. Das 3 entregas de Zefa, 1 ficou de fora.",
+      },
+      {
+        answer:
           "Cada linha mostra um apicultor. Entregas sem peso não entram na média. Zefa fez 3 entregas e 1 ainda não foi pesada.",
       },
       {
@@ -66,6 +74,11 @@ export const proofs: LessonProofs = {
       },
     ],
     reject: [
+      {
+        why: "diz que a entrega sem peso entra como zero",
+        answer:
+          "Cada linha é um apicultor. A entrega que ainda não foi pesada entra na média como zero. Zefa tem 1 de 3 nessa situação.",
+      },
       {
         why: "só explica a função",
         answer: "A média foi calculada com avg(quilos), que soma e divide. A de Zefa deu 30,25.",

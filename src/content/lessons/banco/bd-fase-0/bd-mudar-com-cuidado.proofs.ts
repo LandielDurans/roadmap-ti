@@ -97,6 +97,14 @@ export const proofs: LessonProofs = {
     accept: [
       {
         answer:
+          "Às 14h20 rodei UPDATE entrega SET quilos = 0 WHERE florada = 'angico'; e o banco respondeu UPDATE 37. Eu queria mudar só a entrega 12. Por favor, não utilizem esses números até a conferência.",
+      },
+      {
+        answer:
+          "Às 14 horas e vinte rodei UPDATE entrega SET quilos = 0 WHERE florada = 'angico'; e mudaram 37 linhas, quando devia mudar só a 12. Interrompam os pagamentos e os lançamentos.",
+      },
+      {
+        answer:
           "Pessoal, às 14:20 eu errei. O comando foi: update entrega set quilos = 0 where florada = 'angico'. Era só a entrega doze, mas trinta e sete linhas mudaram. Aguardem antes de pagar ou lançar qualquer coisa de angico.",
       },
       {
@@ -117,6 +125,11 @@ export const proofs: LessonProofs = {
       },
     ],
     reject: [
+      {
+        why: "disse que não era para mudar, e não pediu para parar",
+        answer:
+          "Às 14h20 rodei UPDATE entrega SET quilos = 0 WHERE florada = 'angico'; e o banco respondeu UPDATE 37. Eu queria a entrega 12, não era para mudar as outras. Vou consertar agora.",
+      },
       {
         why: "esqueceu a hora",
         swap: [

@@ -325,7 +325,7 @@ ORDER BY florada;`,
               {
                 name: "Diz que só entram as entregas com peso",
                 must: [
-                  "(s[óo]|somente|apenas|exclusivamente)\\s[^.;]{0,50}(pes)|(sem peso|n[ãa]o\\s+(foi|foram|est[ãa]o?|t[êe]m|passou|passaram)[^.;]{0,20}(pes|balan)\\p{L}*|n[ãa]o pesad\\p{L}*)[^.;]{0,40}(n[ãa]o\\s+(entr|cont|s[ãa]o|faz)|fora|ignor|exclu)|(n[ãa]o\\s+(entr|consider|cont|inclu|us)|ignor|exclu|descart|deix)[^.;]{0,50}(sem peso|pesad)",
+                  "(s[óo]|somente|apenas|exclusivamente)\\s[^.;]{0,50}(pes)|(m[ée]dia|entra|conta|consider|usa|inclu)\\p{L}*[^.;]{0,50}\\s(j[áa]\\s+pesad|que\\s+(j[áa]\\s+)?((foram|est[ãa]o)\\s+pesad|t[êe]m\\s+peso|passaram\\s+pela\\s+balan)|com\\s+peso(?!s))|(sem peso|falt\\p{L}*\\s+pesar|(pendentes?\\s+de|aguardando|esperando)\\s+(a\\s+)?(peso|pesagem|balan[çc]a)|n[ãa]o\\s+(foi|foram|est[ãa]o?|t[êe]m|passou|passaram)[^.;]{0,20}(pes|balan)\\p{L}*|n[ãa]o pesad\\p{L}*)[^.;]{0,40}(n[ãa]o\\s+(entr|cont|s[ãa]o|faz)|fora|ignor|exclu)|(n[ãa]o\\s+(entr|consider|cont|inclu|us)|desconsider|ignor|exclu|descart|deix)[^.;]{0,50}(sem peso|pesad|falt\\p{L}*\\s+pesar)",
                 ],
                 fix: "Diga em palavras o que o `avg` faz: a entrega sem peso não entra na conta.",
               },

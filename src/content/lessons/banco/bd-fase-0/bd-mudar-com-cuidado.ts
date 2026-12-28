@@ -623,7 +623,7 @@ DELETE 2`,
               {
                 name: "Diz a hora do comando",
                 must: [
-                  "14\\s*(h|:|\\.|e|horas?(\\s+e)?)\\s*20|(0?2\\s*(h|:)\\s*20|duas e vinte) da tarde",
+                  "14\\s*(h(\\s+e)?|:|\\.|e|horas?(\\s+e)?)\\s*(20|vinte)|(0?2\\s*(h|:)\\s*20|duas e vinte) da tarde",
                 ],
                 fix: "Quem for recuperar o dado precisa saber o minuto: 14h20.",
               },
@@ -648,7 +648,7 @@ DELETE 2`,
               {
                 name: "Pede que ninguém mexa por enquanto",
                 must: [
-                  "ningu[ée]m|n[ãa]o\\s+(\\p{L}+\\s+){0,2}(mex|us|grav|pagu?|lan[çc]|embar[cq]u?|to[cq]u?|alter|rod|fa[çcz]|confi|consider|apagu?|mud)(a|am|e|em|ar|er)(?!\\p{L})|(?<!\\p{L})(par|evit|aguard|esper|suspend|segur|congel|bloque|bloquei|trav)(e|em|am|ar|er)(?!\\p{L})|mant(enha|er)|deix(e|em|ar)(?!\\p{L})",
+                  "ningu[ée]m|n[ãa]o\\s+(?!(era|devia|deveria|queria|podia|pretendia|precisava|quis|fui|foi)m?\\s)(\\p{L}+\\s+){0,2}(mex|us|utiliz|grav|pagu?|lan[çc]|embar[cq]u?|to[cq]u?|alter|atualiz|edit|emit|execut|insir|inser|registr|rod|fa[çcz]|confi|consider|apagu?|mud|continu)(a|am|e|em|ar|er|ir)(?!\\p{L})|(?<!\\p{L})(par|evit|aguard|esper|segur|congel|bloque|bloquei|trav|paus|cancel)(e|em|ar)(?!\\p{L})|(?<!\\p{L})(suspend|interromp)(a|am|er)(?!\\p{L})|(fique|fiquem|nada)\\s+(sem|de)\\s+(mexer|usar|gravar|alterar|pagar)|mant(enha|er)|deix(e|em|ar)(?!\\p{L})",
                 ],
                 fix: "Peça para pararem de gravar e de usar esses números até a conferência.",
               },

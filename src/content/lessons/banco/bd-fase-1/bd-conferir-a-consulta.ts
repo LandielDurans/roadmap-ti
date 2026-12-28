@@ -551,14 +551,14 @@ WHERE apicultor_id IS NULL;`,
               {
                 name: "Diz por que ficou de fora",
                 must: [
-                  "sem\\s+(o\\s+)?(dono|dona|nome|apicultor|identifica|anota|respons|assina)|an[ôo]nim|ningu[ée]m\\s+(sabe|anotou|escreveu|assinou|identificou)|(dono|dona|nome|quem|apicultor)[^.!?]{0,40}desconhec|desconhec[^.!?]{0,40}(dono|dona|nome|quem|apicultor)|n[ãa]o\\s+(tem|tinha|traz|trazia|diz|dizia|consta|constava|sab|foi|est[áa]|anot|informa|h[áa])[^.!?]{0,50}(dono|dona|nome|quem|apicultor|anotad|identificad)|(falta|faltou|esquec)[^.!?]{0,50}(dono|dona|nome|quem|apicultor)|em\\s+branco",
+                  "sem\\s+(o\\s+)?(dono|dona|nome|apicultor|identifica|anota|respons|assina)|sem\\s+(dizer|informar|indicar|mostrar|trazer|constar)[^.!?]{0,40}(dono|dona|nome|quem|apicultor)|an[ôo]nim|ningu[ée]m\\s+(sabe|lembra)[^.!?]{0,30}(dono|dona|nome|quem|apicultor)|ningu[ée]m\\s+(anotou|escreveu|assinou|identificou)|(dono|dona|nome|quem|apicultor)[^.!?]{0,40}desconhec|desconhec[^.!?]{0,40}(dono|dona|nome|quem|apicultor)|n[ãa]o\\s+(tem|tinha|traz|trazia|diz|dizia|consta|constava|sab|foi|est[áa]|anot|informa|h[áa])[^.!?]{0,50}(dono|dona|nome|quem|apicultor|anotad)|(recibo|entrega|carga|mel|tambor|pessoa|apicultor)[^.!?]{0,40}n[ãa]o\\s+((foi|foram|est[áa]|ficou|veio)\\s+)?identificad|(falta|faltou|esquec)[^.!?]{0,50}(dono|dona|nome|quem|apicultor)|em\\s+branco",
                 ],
                 fix: "Conte o motivo: um recibo chegou sem dizer de quem era o mel.",
               },
               {
                 name: "Diz o que falta para entrar",
                 must: [
-                  "(assim que|quando|depois que|logo que|t[ãa]o logo|se)\\s[^.!?]{0,60}(descobr|identific|encontr|ach|soub|confirm|diss|anot|aparec|lembr|localiz|reconhec)|(precis|falta|vamos|vou|é só|basta|pe[çc]o|pedi|preciso)[^.!?]{0,60}(descobr|identific|encontr|achar|saber|confirm|perguntar|localiz|procurar|verificar|reconhec|contar|conte|do nome)|(depois|antes)\\s+d[aeo][^.!?]{0,30}(identifica|descobr|confirma)",
+                  "(assim que|quando|depois que|logo que|t[ãa]o logo|se)\\s[^.!?]{0,60}(descobr|identific|encontr|ach|soub|confirm|diss|anot|aparec|lembr|localiz|reconhec)|(precis|falta|vamos|vou|é só|basta|pe[çc]o|pedi|preciso)[^.!?]{0,60}(descobr|identific|encontr|achar|saber|confirm|perguntar|localiz|procurar|verificar|reconhec|contar|conte|do nome|dizer\\s+(de\\s+)?quem)|(depois|antes)\\s+d[aeo][^.!?]{0,30}(identifica|descobr|confirma)",
                 ],
                 fix: "Diga o próximo passo: descobrir de quem é o recibo.",
               },

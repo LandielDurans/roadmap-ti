@@ -304,7 +304,7 @@ export const BD_FASE_03: Topic[] = [
       },
       {
         id: "bd-gravar-em-conjunto--recusar-sem-perder",
-        text: "Separe com consultas: `pg_input_is_valid(replace(quilos, ',', '.'), 'numeric(6,1)')` diz o que converte e cabe na coluna; só com `'numeric'`, um `1234567` passaria e derrubaria a carga inteira. Confira do mesmo jeito `numero` e `safra`, com `'int'`, e depois a faixa, porque `-3` e `NaN` também são números válidos. As boas seguem para a tabela final; as ruins ficam na passagem, com o motivo, para alguém corrigir. Também há `COPY … ON_ERROR ignore`, que pula linha com erro de conversão; sem um registro do que pulou, é fácil perder dado sem notar",
+        text: "Separe com consultas: `pg_input_is_valid(replace(quilos, ',', '.'), 'numeric(6,1)')` diz o que converte e cabe na coluna; só com `'numeric'`, um `1234567` passaria e derrubaria a carga inteira. Confira do mesmo jeito `numero` e `safra`, com `'int'`, e depois a faixa, porque `-3` e `NaN` também são números válidos. Campo vazio não dá nem sim nem não: liste as ruins com `IS NOT TRUE`. As boas seguem para a tabela final; as ruins ficam na passagem, com o motivo, para alguém corrigir. Também há `COPY … ON_ERROR ignore`, que pula linha com erro de conversão; sem um registro do que pulou, é fácil perder dado sem notar",
       },
       {
         id: "bd-gravar-em-conjunto--atualizar-de-outra-tabela",

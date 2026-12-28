@@ -79,6 +79,10 @@ export const proofs: LessonProofs = {
         why: "apaga o apiário antes da colmeia que aponta para ele",
         answer: `DROP TABLE IF EXISTS apiario; DROP TABLE IF EXISTS colmeia; ${TABELAS} ${DADOS}`,
       },
+      {
+        why: "abriu a transação e não confirmou",
+        answer: `BEGIN; DROP TABLE IF EXISTS colmeia; DROP TABLE IF EXISTS apiario; ${TABELAS} ${DADOS}`,
+      },
       { why: "esqueceu a referência", swap: [[" REFERENCES apiario(id)", ""]] },
       {
         why: "colmeia sem apiário é aceita",

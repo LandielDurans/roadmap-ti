@@ -554,21 +554,21 @@ DETAIL:  Key (apicultor_id)=(9) is not present in table "apicultor".`,
               {
                 name: "Pergunta se uma entrega pode ocupar mais de um tambor",
                 must: [
-                  "(mais de um|mais que um|mais|dois|2|v[áa]rios|outros?|segundo|diferentes)\\s+tambor[^.?\\n]*\\?|tambores\\s+(diferentes|separados)[^.?\\n]*\\?|maior\\s+(do\\s+)?que\\s+(o|um)\\s+tambor[^.?\\n]*\\?|tambor[^.?\\n]*\\sem\\s+(outro|dois|mais|v[áa]rios)[^.?\\n]*\\?|(divid|reparti|separa|espalh|sobra|cab|cou)[^.?\\n]*\\?",
+                  "entrega[^.?\\n]{0,40}quantos\\s+tambores[^.?\\n]*\\?|quantos\\s+tambores[^.?\\n]{0,40}entrega[^.?\\n]*\\?|(mais de um|mais que um|mais|dois ou tr[êe]s|dois ou mais|dois|2|v[áa]rios|outros?|segundo|diferentes)\\s+tambor[^.?\\n]*\\?|tambores\\s+(diferentes|separados)[^.?\\n]*\\?|maior\\s+(do\\s+)?que\\s+(o|um)\\s+tambor[^.?\\n]*\\?|tambor[^.?\\n]*\\sem\\s+(outro|dois|mais|v[áa]rios)[^.?\\n]*\\?|(divid|reparti|separa|espalh|sobra|cab|cou)[^.?\\n]*\\?",
                 ],
                 fix: "Pergunte o que acontece quando a entrega não cabe num tambor só.",
               },
               {
                 name: "Pergunta se uma entrega pode não ir para tambor nenhum",
                 must: [
-                  "(nenhum|sem\\s+(ir|entrar|passar|tambor|ser)|n[ãa]o\\s+(v[áa]|vai|ir|entr|pass|cheg|foi|for|é|seja|caib|us)|fora d[oe]|direto|devolv|recusad|em (balde|pote|garraf)|em outro lugar|espera|nunca\\s+(chega|vai|entra|passa)|de lado|volt(a|ou|ar)\\s)[^.?\\n]*\\?|tod[ao]\\s+(o\\s+|a\\s+)?(mel|entrega|carga)[^.?\\n]{0,30}\\s(vai|entra|passa|acaba)[^.?\\n]{0,30}tambor[^.?\\n]{0,60}\\?",
+                  "(nenhum|sem\\s+(ir|entrar|passar|tambor|ser)|n[ãa]o\\s+(v[áa]|vai|ir|entr|pass|cheg|foi|for|é|seja|caib|us)|de fora|fora d[oe]|direto|devolv|recusad|em (balde|pote|garraf)|em outro lugar|espera|nunca\\s+(chega|vai|entra|passa)|de lado|volt(a|ou|ar)\\s)[^.?\\n]*\\?|tod[ao]\\s+(o\\s+|a\\s+)?(mel|entrega|carga)[^.?\\n]{0,30}\\s(vai|entra|passa|acaba)[^.?\\n]{0,30}tambor[^.?\\n]{0,60}\\?",
                 ],
                 fix: "Pergunte se há mel que chega e não entra em tambor: devolvido, vendido direto, esperando.",
               },
               {
                 name: "Pergunta se um tambor junta mel de várias entregas",
                 must: [
-                  "tambor[^.?\\n]*(mais de uma|v[áa]ri[ao]s|duas|dois|outr[ao]s?|divers|mistur|junt|diferentes)[^.?\\n]*\\?|(mistur|junt)[^.?\\n]*(tambor|entrega|mel|carga)[^.?\\n]*\\?|(mais de uma|v[áa]ri[ao]s|duas|dois|outr[ao]s?|divers[ao]s)[^.?\\n]{0,60}mesmo\\s+tambor[^.?\\n]{0,60}\\?|tambor[^.?\\n]{0,60}quant[ao]s\\s+(pessoas|entregas|cargas|apicultores|donos)[^.?\\n]{0,60}\\?",
+                  "tambor[^.?\\n]*(mais de uma|v[áa]ri[ao]s|duas|dois|outr[ao]s?|divers|mistur|junt|diferentes?)[^.?\\n]*\\?|tambor[^.?\\n]{0,50}\\s(s[óo]|somente|apenas|uma [úu]nica|um [úu]nico)\\s[^.?\\n]{0,20}(pessoa|entrega|carga|apicultor|dono)[^.?\\n]{0,40}\\?|tambor[^.?\\n]{0,50}(pessoa|entrega|carga|apicultor|dono)\\s+(s[óo]|[úu]nic[ao]|apenas)(?!\\p{L})[^.?\\n]{0,40}\\?|de\\s+quant[ao]s\\s+(pessoas|entregas|cargas|apicultores|donos)[^.?\\n]{0,60}tambor[^.?\\n]{0,40}\\?|(mistur|junt)[^.?\\n]*(tambor|entrega|mel|carga)[^.?\\n]*\\?|(mais de uma|v[áa]ri[ao]s|duas|dois|outr[ao]s?|divers[ao]s)[^.?\\n]{0,60}mesmo\\s+tambor[^.?\\n]{0,60}\\?|tambor[^.?\\n]{0,60}quant[ao]s\\s+(pessoas|entregas|cargas|apicultores|donos)[^.?\\n]{0,60}\\?",
                 ],
                 fix: "Olhe pelo outro lado: de quantas entregas pode vir o mel de um tambor?",
               },
