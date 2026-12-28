@@ -37,4 +37,10 @@ export const BRIDGES: AreaBridge[] = [
     kind: "aprofunda",
     why: "O golpe também tenta enganar o assistente. Lá se aprende a reconhecer a ordem plantada num arquivo.",
   },
+  {
+    from: "cs-autenticacao-e-acesso-na-web",
+    to: "fs-provar-quem-nao-pode",
+    kind: "aprofunda",
+    why: "Você achou a falha uma vez. Lá ela vira teste que roda a cada mudança.",
+  },
 ];
