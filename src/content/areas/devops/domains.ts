@@ -47,4 +47,8 @@ export const DOMAINS: readonly string[] = [
   "forgejo.org", // Documentação oficial do Forgejo, forja livre.
   "testing.googleblog.com", // Blog de testes do Google, fonte primária sobre teste instável.
   "docs.zizmor.sh", // Documentação oficial do zizmor, analisador de pipeline.
+  "reproducible-builds.org", // Projeto que define a prática de construção repetível.
+  "docs.renovatebot.com", // Documentação oficial do Renovate.
+  "distribution.github.io", // Documentação oficial do CNCF Distribution, o registro.
+  "docs.podman.io", // Documentação oficial do Podman.
 ];
