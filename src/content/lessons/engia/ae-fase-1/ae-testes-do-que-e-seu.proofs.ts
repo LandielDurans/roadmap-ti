@@ -62,6 +62,14 @@ def conferir(mensagem, triagem):
           ],
         ],
       },
+      {
+        why: "ignora maiúscula e minúscula no trecho",
+        swap: [["trecho not in mensagem", "trecho.lower() not in mensagem.lower()"]],
+      },
+      {
+        why: "aceita as palavras fora da ordem em que foram escritas",
+        swap: [["trecho not in mensagem", "not all(p in mensagem for p in trecho.split())"]],
+      },
       { why: "aceita assunto fora da lista", swap: [["not in ASSUNTOS", "is None"]] },
       { why: "não procura o trecho na mensagem", swap: [[" or trecho not in mensagem", ""]] },
     ],
@@ -132,6 +140,25 @@ def interpretar(resposta, prazo_ms=5000):
       {
         why: "descarta a chamada que chegou no limite",
         swap: [['resposta["ms"] > prazo_ms', 'resposta["ms"] >= prazo_ms']],
+      },
+      {
+        why: "olha o prazo antes do motivo",
+        swap: [
+          [
+            '    motivo = resposta["motivo"]\n',
+            '    if resposta["ms"] > prazo_ms:\n        return "prazo", None\n    motivo = resposta["motivo"]\n',
+          ],
+        ],
+      },
+      {
+        why: "olha o texto antes do prazo",
+        swap: [
+          ['    if resposta["ms"] > prazo_ms:\n        return "prazo", None\n', ""],
+          [
+            '    assunto = dados.get("assunto")\n',
+            '    if resposta["ms"] > prazo_ms:\n        return "prazo", None\n    assunto = dados.get("assunto")\n',
+          ],
+        ],
       },
       { why: "fixa o prazo", swap: [['resposta["ms"] > prazo_ms', 'resposta["ms"] > 5000']] },
       {
@@ -206,7 +233,7 @@ CASOS += [(t, resposta(t), ("formato", None)) for t in ("3", "null", "[]", "{")]
         why: "entrega a tabela inicial",
         swap: [
           [
-            '    ("no limite do prazo", resposta(ms=5000), ("ok", "troca")),\n    ("um a mais que o prazo", resposta(ms=5001), ("prazo", None)),\n    ("corte com JSON inteiro", resposta(\'{"assunto": "troca"}\', motivo="corte"), ("corte", None)),\n    ("maiúscula e espaço", resposta(\'{"assunto": " Troca "}\'), ("ok", "troca")),\n    ("motivo novo", resposta(motivo="ferramenta"), ("desconhecido", None)),\n    ("lista no lugar do objeto", resposta(\'["troca"]\'), ("formato", None)),\n    ("recusa com texto bom", resposta(\'{"assunto": "troca"}\', motivo="recusa"), ("recusa", None)),\n',
+            '    ("no limite do prazo", resposta(ms=5000), ("ok", "troca")),\n    ("um a mais que o prazo", resposta(ms=5001), ("prazo", None)),\n    ("corte com JSON inteiro", resposta(\'{"assunto": "troca"}\', motivo="corte"), ("corte", None)),\n    ("maiúscula e espaço", resposta(\'{"assunto": " Troca "}\'), ("ok", "troca")),\n    ("motivo fora dos três", resposta(motivo="ferramenta"), ("desconhecido", None)),\n    ("lista no lugar do objeto", resposta(\'["troca"]\'), ("formato", None)),\n    ("recusa com texto bom", resposta(\'{"assunto": "troca"}\', motivo="recusa"), ("recusa", None)),\n',
             "",
           ],
         ],

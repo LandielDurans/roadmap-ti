@@ -42,7 +42,7 @@ v2 teve 3 falhas
         },
         {
           k: "texto",
-          text: "Para experimentar uma linha na sua máquina, abra o terminal e digite `python` (em alguns sistemas, `python3`). Aqui, os exercícios de código rodam na própria página. Dois sinais aparecem no próximo: `int(x)` transforma o texto em número inteiro, e `==` pergunta se dois valores são iguais e responde `True` ou `False`.",
+          text: "Para experimentar uma linha na sua máquina, abra o terminal na pasta do projeto e digite `uv run python`. Sem o `uv`, o comando é `python` ou `python3`. Cada linha que você escreve roda na hora, e `exit()` sai. Aqui, os exercícios de código rodam na própria página. Dois sinais aparecem no próximo: `int(x)` transforma o texto em número inteiro, e `==` pergunta se dois valores são iguais e responde `True` ou `False`.",
         },
         {
           k: "exercicio",
@@ -222,7 +222,7 @@ print(falhas)`,
         },
         {
           k: "texto",
-          text: "O recuo de quatro espaços é parte da linguagem. Ele diz o que está dentro do `for` e o que está dentro do `if`. Se a última linha fosse recuada para dentro do `for`, o programa mostraria quatro números em vez de um, sem erro nenhum. Quando o resultado parecer estranho, monte no papel uma tabela como a de cima: ela acha quase todo engano de repetição.",
+          text: "O recuo de quatro espaços é parte da linguagem. Ele diz o que está dentro do `for` e o que está dentro do `if`. Para o caso contrário existe o `else:`, no mesmo recuo do `if`: o que está dentro dele roda quando a resposta é `False`. Se a última linha fosse recuada para dentro do `for`, o programa mostraria quatro números em vez de um, sem erro nenhum. Quando o resultado parecer estranho, monte no papel uma tabela como a de cima: ela acha quase todo engano de repetição.",
         },
         {
           k: "exercicio",
@@ -486,7 +486,7 @@ print(falhas_por_motivo(lote))
         },
         {
           k: "texto",
-          text: 'Outra tarefa repetida é tirar uma lista de dentro da outra: só as demoras, só as falhas. Dá para fazer com `for` e `append`, que acrescenta um item no fim. A compreensão de lista escreve o mesmo em uma linha: `[c["ms"] for c in lote if c["motivo"] == "fim"]`. Leia pelo meio: para cada `c` do lote, se o motivo for `fim`, guarde `c["ms"]`. Quando precisar de dois `if` e uma conta, volte ao `for` comum, que se lê melhor.',
+          text: 'Outra tarefa repetida é tirar uma lista de dentro da outra: só as demoras, só as falhas. Dá para fazer com um `for` e `demoras.append(c["ms"])`, que acrescenta um item no fim da lista `demoras`. A compreensão de lista escreve o mesmo em uma linha: `[c["ms"] for c in lote if c["motivo"] == "fim"]`. Leia pelo meio: para cada `c` do lote, se o motivo for `fim`, guarde `c["ms"]`. Quando precisar de dois `if` e uma conta, volte ao `for` comum, que se lê melhor.',
         },
         {
           k: "exercicio",
@@ -568,6 +568,8 @@ KeyError: 'ms'`,
             "A última linha diz o tipo e o valor: `KeyError: 'ms'`. Alguém pediu a chave `ms` e ela não existia.",
             "Logo acima está onde aconteceu: linha 4, dentro de `conta_lentas`.",
             "Mais acima, o caminho até lá: quem chamou foi a linha 14.",
+            "Os sinais `~` e `^` sublinham o trecho que falhou. Em versões antigas do Python eles não aparecem.",
+            "Se as linhas do fim forem de um arquivo que não é seu, suba até a primeira que é e comece por ela.",
           ],
         },
         {
@@ -586,6 +588,11 @@ KeyError: 'ms'`,
               "Um número que chegou entre aspas",
             ],
             [
+              "`TypeError: unsupported operand type(s)…`",
+              "Conta com um valor que não serve, como `None`",
+              "Função sem `return`, ou campo que veio vazio",
+            ],
+            [
               "`IndexError: list index out of range`",
               "A posição não existe",
               "Lista vazia, ou contagem a partir de 1",
@@ -600,6 +607,40 @@ KeyError: 'ms'`,
         {
           k: "texto",
           text: 'Falta saber qual chamada trouxe o problema, e isso o traceback não conta. Ponha um `print(c)` antes do `if` e rode de novo: a última linha impressa é a culpada. Aqui, a segunda. Existem dois jeitos de pedir um campo. `c["ms"]` exige, e o programa para se ele faltar. `c.get("ms")` devolve `None` e segue. Use o primeiro quando a falta é um defeito que você quer ver; o segundo, quando a falta é esperada e o código sabe o que fazer com ela.',
+        },
+        {
+          k: "exercicio",
+          exercise: {
+            kind: "achar-linha",
+            id: "onde-o-texto-entrou",
+            title: "Onde o texto entrou",
+            level: "pratica",
+            prompt:
+              "Este programa parou na linha 4, com `TypeError: '>' not supported between instances of 'str' and 'int'`. O `if` da linha 4 está certo. Marque a linha em que o valor errado entrou no programa.",
+            lang: "python",
+            code: `def conta_lentas(lote, limite):
+    lentas = 0
+    for c in lote:
+        if c["ms"] > limite:
+            lentas += 1
+    return lentas
+
+
+lote = [
+    {"motivo": "fim", "ms": 812},
+    {"motivo": "corte", "ms": 2140},
+    {"motivo": "fim", "ms": "640"},
+    {"motivo": "recusa", "ms": 390},
+]
+print(conta_lentas(lote, 700))`,
+            lines: [12],
+            hints: [
+              "A mensagem dá o tipo de cada lado do `>`: à esquerda veio `str`, um texto.",
+              "Procure, entre as demoras do lote, a que está entre aspas.",
+            ],
+            explain:
+              "A linha 4 é onde o programa parou, e a 12 é onde o defeito entrou. O traceback só aponta a primeira; o tipo e o valor do erro levam à segunda. As duas primeiras chamadas passaram sem queixa, e por isso um lote pequeno de teste pode não mostrar nada. O conserto é converter com `int` quando o dado chega, sem mexer no `if`.",
+          },
         },
         {
           k: "exercicio",
@@ -641,8 +682,29 @@ KeyError: 'ms'`,
               "Procure a opção em que quem lê o relatório fica sabendo que faltou dado.",
             ],
             explain:
-              'Em código fica assim: `[c["ms"] for c in lote if c.get("ms") is not None]` separa as demoras que vieram, e `len(lote)` menos o tamanho dessa lista dá quantas faltaram. O teste é `is not None` de propósito: escrever só `if c.get("ms")` também jogaria fora uma demora 0, porque o Python trata zero como falso.',
+              "Dado que faltou não vira número: ele sai da conta e aparece numa contagem ao lado. O trecho logo abaixo faz as duas coisas.",
           },
+        },
+        {
+          k: "codigo",
+          lang: "python",
+          title: "Só as demoras que vieram",
+          code: `lote = [{"ms": 812}, {}, {"ms": None}, {"ms": 0}]
+demoras = [c["ms"] for c in lote if c.get("ms") is not None]
+print(demoras)
+print("faltaram", len(lote) - len(demoras), "de", len(lote))`,
+          notes: [
+            {
+              from: 1,
+              text: "`{}` é uma chamada sem campo nenhum. `None` é um campo que veio sem valor.",
+            },
+            {
+              from: 2,
+              text: '`is not None` pergunta se há valor. Só `if c.get("ms")` jogaria fora também a demora 0, porque o Python trata zero como falso.',
+            },
+          ],
+          output: `[812, 0]
+faltaram 2 de 4`,
         },
       ],
     },
@@ -691,13 +753,18 @@ print(sum(duas_lentas) / 20, p95(duas_lentas))`,
             },
             { from: 5, text: "`sorted` devolve outra lista, em ordem, e não mexe na original." },
             { from: 7, text: "A conta começa em 1 e a lista começa em 0. Daí o menos 1." },
+            {
+              from: 10,
+              text: "Lista vezes 19 repete os itens 19 vezes, e `+` emenda duas listas. São 20 demoras.",
+            },
+            { from: 12, text: "`sum` soma os itens da lista." },
           ],
           output: `3010.0 800
 5220.0 45000`,
         },
         {
           k: "texto",
-          text: "Com uma chamada travada, a média quase quadruplicou e o percentil nem se mexeu. Com duas em 20, o percentil acusou. Existem outras definições de percentil, que calculam um ponto entre dois valores. Esta devolve sempre uma demora que aconteceu, e dá para conferir no papel.",
+          text: "Com uma chamada travada, a média quase quadruplicou e o percentil nem se mexeu. Com duas em 20, o percentil acusou. Para a espera típica, use a demora do meio, a mediana: na mesma lista em ordem, a posição `ceil(0.5 * n)`. Ela dá 800 nos dois lotes. Uma conta como foi para a maioria, e o percentil 95, como foi para quem mais esperou. Existem outras definições de percentil, que calculam um ponto entre dois valores. Esta devolve sempre uma demora que aconteceu, e dá para conferir no papel.",
         },
         {
           k: "exercicio",
@@ -770,7 +837,7 @@ IndexError: list index out of range`,
     level: "desafio",
     runtime: "python",
     prompt:
-      'Responda à chefe. Escreva `quadro(lote)`, que devolve um dicionário com quatro entradas:\n- `"total"`: quantas chamadas há no lote;\n- `"falhas"`: um dicionário com a contagem por motivo, sem o `fim` e sem motivo que não apareceu;\n- `"sem_ms"`: quantas chamadas vieram sem demora, porque o campo falta ou vale `None`. Demora 0 foi medida e não entra aqui;\n- `"p95"`: o percentil 95 das demoras que vieram, na posição `ceil(0.95 * n)` da lista em ordem, contando a partir de 1. Se não veio nenhuma, `None`.\nToda chamada traz `motivo`. O lote pode vir vazio, e as demoras chegam fora de ordem. Crie as funções menores que quiser.',
+      'Responda à chefe. Escreva `quadro(lote)`, que devolve um dicionário com quatro entradas:\n- `"total"`: quantas chamadas há no lote;\n- `"falhas"`: um dicionário com a contagem por motivo, sem o `fim` e sem motivo que não apareceu;\n- `"sem_ms"`: quantas chamadas vieram sem demora, porque o campo falta ou vale `None`. Demora 0 foi medida e não entra aqui;\n- `"p95"`: o percentil 95 de todas as demoras que vieram, inclusive as das falhas, na posição `ceil(0.95 * n)` da lista em ordem, contando a partir de 1. Se não veio nenhuma, `None`.\nToda chamada traz `motivo`. O lote pode vir vazio, e as demoras chegam fora de ordem. Crie as funções menores que quiser.',
     starter: `from math import ceil
 
 
@@ -857,10 +924,10 @@ print("v2", quadro(v2))
         expect: "1900",
       },
       {
-        name: "p95 de 21 demoras arredonda a posição para cima",
-        hint: "0,95 vezes 21 dá 19,95. Use `ceil`, e não um número fixo.",
-        expr: `quadro([{"motivo": "fim", "ms": ms} for ms in range(2100, 0, -100)])["p95"]`,
-        expect: "2000",
+        name: "p95 de 52 demoras arredonda a posição para cima e conta as das falhas",
+        hint: "0,95 vezes 52 dá 49,4 e vira 50. Use `ceil`, que sobe sempre, sobre as demoras de todas as chamadas.",
+        expr: `quadro([{"motivo": "corte", "ms": ms} for ms in range(5200, 2600, -100)] + [{"motivo": "fim", "ms": ms} for ms in range(2600, 0, -100)])["p95"]`,
+        expect: "5000",
       },
       {
         name: "chamada sem o campo ms fica fora do p95 e aparece em sem_ms",
@@ -893,7 +960,7 @@ print("v2", quadro(v2))
       "Faça uma função `p95(demoras)` que primeiro devolve `None` para lista vazia e depois ordena e pega a posição menos 1.",
     ],
     explain:
-      "O quadro responde o que o painel não respondia. A `v2` responde rápido na maior parte do tempo, e por isso quem testou gostou. Mas foi de 3 para 5 falhas em 20, uma delas por `ferramenta`, um pedido estranho num sistema que não oferece ferramenta nenhuma. E o percentil 95 subiu de 1.980 para 5.120 milissegundos. Uma chamada nem trouxe a demora. Vinte chamadas são pouco para condenar uma versão; já bastam para olhar os dois cortes lentos hoje, em vez de esperar a reclamação.",
+      "O quadro responde o que o painel não respondia. A `v2` responde rápido na maior parte do tempo, e por isso quem testou gostou. Mas foi de 3 para 5 falhas em 20, uma delas por `ferramenta`, um pedido estranho num sistema que não oferece ferramenta nenhuma. E o percentil 95 subiu de 1.980 para 5.120 milissegundos. Uma chamada nem trouxe a demora; com 19 medidas, o percentil 95 é a maior de todas, então olhe também o segundo corte, de 4.870. Vinte chamadas são pouco para condenar uma versão; já bastam para olhar os dois cortes lentos hoje, em vez de esperar a reclamação.",
   },
   recap: [
     'Número entre aspas é texto: `"38" * 2` dá `3838` sem avisar. Converta com `int` na chegada.',
