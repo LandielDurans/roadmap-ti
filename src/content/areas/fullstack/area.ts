@@ -42,7 +42,7 @@ export const AREA: Area = {
       icon: "projects",
       title: "Viagens",
       intro:
-        "Do mural de recados aberto no celular de um vizinho a um produto usado por cinco pessoas durante um mês. Todos rodam na sua máquina, com programa gratuito e dado inventado, e todos terminam com prova: cinquenta reservas disparadas e uma aceita, uma queda de rede, uma cópia restaurada com cronômetro.",
+        "Do mural de recados aberto no celular de um vizinho a um produto usado por cinco pessoas durante um mês. Todos cabem na sua máquina, com programa gratuito; os dados são inventados, menos no último, que tem gente de verdade. E todos terminam com prova: cinquenta reservas disparadas e uma aceita, uma queda de rede, uma cópia restaurada com cronômetro.",
     },
     carreira: {
       label: "Carreira & Entrevistas",
