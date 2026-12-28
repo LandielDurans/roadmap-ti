@@ -917,19 +917,33 @@ function* connect(c: Cmd, t: Target, tool: string): Co<User | number> {
       continue;
     }
     if (!u || blocked || (t.user === "root" && root === "no")) continue;
-    const file = (conf.get("authorizedkeysfile")?.[0] ?? ".ssh/authorized_keys")
-      .split(/\s+/)[0]
-      ?.replace(/^%h\//, "") as string;
-    const path = file.startsWith("/") ? file.replace("%u", u.name) : `${u.home}/${file}`;
-    if (!fs.look(path)) continue;
-    const mine = fs
-      .read(path)
-      .split("\n")
-      .some((l) => {
-        const a = !l.trim().startsWith("#") && readPublic(l);
-        return a && fingerprint(a.blob) === fingerprint(k.key.blob);
+    const path = (
+      conf.get("authorizedkeysfile")?.[0] ?? ".ssh/authorized_keys .ssh/authorized_keys2"
+    )
+      .split(/\s+/)
+      .map((f) => f.replace(/^%h\//, "").replace("%u", u.name))
+      .map((f) => (f.startsWith("/") ? f : `${u.home}/${f}`))
+      .find((f) => {
+        const n = fs.look(f);
+        if (n?.kind !== "f") return false;
+        // O servidor abre o arquivo como a conta que entra, e não como root: as pastas do caminho contam.
+        const groups = c.k.accounts.groupsOf(u);
+        const who = { cwd: "/", uid: u.uid, gid: u.gid, groups, umask: 0o022 };
+        try {
+          c.k.fs.find(f, who);
+          c.k.fs.need(n, who, 4, f);
+        } catch {
+          return false;
+        }
+        return fs
+          .read(f)
+          .split("\n")
+          .some((l) => {
+            const a = !l.trim().startsWith("#") && readPublic(l);
+            return a && fingerprint(a.blob) === fingerprint(k.key.blob);
+          });
       });
-    if (!mine) continue;
+    if (path === undefined) continue;
     if (get("strictmodes", "yes") === "yes") {
       const bad = [path, dirname(path), u.home].find((x) => {
         const s = fs.look(x);
@@ -2387,11 +2401,11 @@ const python: CommandFn = function* (c: Cmd): Co {
       c.err("PermissionError: [Errno 13] Permission denied\n");
       return 1;
     }
-    if (c.k.sys.ports.some((p) => p.port === port && p.proto === "tcp")) {
+    const mine = { proto: "tcp", port, address: bind, process: "python3", pid: c.p.pid } as const;
+    if (!c.k.sys.bind(mine, c.p.service)) {
       c.err("OSError: [Errno 98] Address already in use\n");
       return 1;
     }
-    c.k.sys.ports.push({ proto: "tcp", port, address: bind, process: "python3", pid: c.p.pid });
     const url = bind.includes(":") ? `[${bind}]` : bind;
     c.say(`Serving HTTP on ${bind} port ${port} (http://${url}:${port}/) ...`);
     for (;;) yield { t: "sleep", until: c.now + 3600_000 };
@@ -2407,14 +2421,11 @@ const python: CommandFn = function* (c: Cmd): Co {
     }
     // Serviço escrito em Python: o programa não é executado, mas fica de pé e abre as portas dele.
     if (c.p.service) {
-      const { ports, plans } = c.k.sys;
-      for (const x of plans.get(c.p.service) ?? []) {
-        if (ports.some((p) => p.port === x.port && p.proto === x.proto)) {
+      for (const x of c.k.sys.plans.get(c.p.service) ?? [])
+        if (!c.k.sys.bind({ ...x, process: "python3", pid: c.p.pid }, c.p.service)) {
           c.err("OSError: [Errno 98] Address already in use\n");
           return 1;
         }
-        ports.push({ ...x, process: "python3", pid: c.p.pid });
-      }
       for (;;) yield { t: "sleep", until: c.now + 3600_000 };
     }
   }

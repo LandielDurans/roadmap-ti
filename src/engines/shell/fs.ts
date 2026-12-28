@@ -106,6 +106,8 @@ export class Fs {
   refresh: () => void = () => {};
   /** Parâmetro do kernel (`sysctl`); sem resposta, vale o de um kernel sem proteção. */
   setting: (name: string) => string | undefined = () => undefined;
+  /** Bytes de `/dev/urandom`. */
+  random: (n: number) => string = () => "";
   /** Arquivo alcançado só por um descritor aberto (`/dev/fd/63`). */
   opened: (key: string) => Inode | undefined = () => undefined;
 
@@ -165,6 +167,7 @@ export class Fs {
 
   size(n: Inode): number {
     if (n.size !== undefined) return n.size;
+    if (n.kind === "c") return 0;
     if (n.kind === "d") return n.dyn ? 0 : 4096;
     if (n.dyn) return 0;
     return byteLen(n.data);
@@ -323,6 +326,11 @@ export class Files {
   }
 
   content(n: Inode): string {
+    // Quem lê por aqui quer o arquivo inteiro: de um dispositivo sem fim vai um pedaço, e `/dev/null` é vazio.
+    if (n.kind === "c") {
+      if (n.data === "random") return this.fs.random(4096);
+      return n.data === "zero" || n.data === "full" ? "\0".repeat(4096) : "";
+    }
     if (n.dyn) return this.fs.dynamic(n.dyn, this.who());
     if (n.size !== undefined && n.data === "") return "\0".repeat(Math.min(n.size, 1 << 20));
     return n.data;

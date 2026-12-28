@@ -5,7 +5,7 @@ import { shortLine } from "../journal";
 import { type Co, type Proc, Quit, SIG, signalNumber } from "../kernel";
 import { cmdline } from "../proc";
 import type { LogEntry, UnitState } from "../system";
-import { nextCalendar, seconds, splitExec, statusText, type Unit } from "../systemd";
+import { nextCalendar, seconds, splitExec, statusShort, statusText, type Unit } from "../systemd";
 import { parseDate, strftime, validZone, ZONES } from "../time";
 import { compress } from "./archive";
 import { asRoot, zoneOf } from "./files";
@@ -175,7 +175,7 @@ function status(c: Cmd, raw: string, lines: number): { text: string; code: numbe
   const main = sd.all(u, "Service", "ExecStart")[0]?.replace(/^[-@+!:]+/, "") ?? "";
   const how = st.sig
     ? `code=killed, signal=${Object.entries(SIG).find(([, n]) => n === st.sig)?.[0] ?? st.sig}`
-    : `code=exited, status=${st.code === 0 ? "0/SUCCESS" : statusText(st.code ?? 0)}`;
+    : `code=exited, status=${statusShort(st.code ?? 0)}`;
   if (st.active === "failed")
     row("Active", `${paint(c, "1;31", "failed")} (Result: ${st.result ?? "exit-code"})${since}`);
   else if (st.active === "activating")
