@@ -27,6 +27,8 @@ interface Case {
   /** Objetivos (`check` de um exercício) que cumprem ou não depois dos passos. */
   yes?: string[];
   no?: string[];
+  /** Prazo próprio, em ms, para o caso que é demorado por natureza. */
+  timeout?: number;
 }
 
 function play(c: Case) {
@@ -60,7 +62,7 @@ function play(c: Case) {
 }
 const suite = (title: string, cases: Case[]) =>
   describe(title, () => {
-    it.each(cases)("$name", play);
+    for (const c of cases) it(c.name, () => play(c), c.timeout);
   });
 
 const AGENDA: ShellSetup = {
@@ -810,6 +812,8 @@ suite("diferenças achadas ao escrever as aulas de shell", [
   },
   {
     name: "`/dev/urandom` dá bytes para quem o lê pelo nome, e o `tr` não espera o fim dele",
+    // Doze leituras de uma cota inteira: uns 9 s sem disputa de processador.
+    timeout: 60_000,
     steps: [
       { run: "xxd -l 8 -p /dev/urandom", out: /^[0-9a-f]{16}$/ },
       { run: "tr -dc a-z < /dev/urandom | head -c 12 | wc -c", out: "12" },
