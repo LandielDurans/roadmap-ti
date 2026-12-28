@@ -21,7 +21,11 @@ export const AN_FASE_12: Topic[] = [
       },
       {
         id: "an-lei-na-analise--de-onde-vem-a-permissao",
-        text: "O tratamento precisa de uma das hipóteses do art. 7º (consentimento, execução de contrato, obrigação legal, legítimo interesse, entre outras), e dado sensível segue o art. 11. Quem escolhe e documenta é o controlador com o encarregado; quem analisa pergunta antes de usar",
+        text: "O tratamento precisa de uma das hipóteses do art. 7º (consentimento, execução de contrato, obrigação legal, legítimo interesse, entre outras), e dado sensível segue o art. 11. Quem escolhe e documenta é o controlador (a organização que decide sobre o uso), com o encarregado, a pessoa de contato sobre dados, se houver; quem analisa pergunta antes de usar",
+      },
+      {
+        id: "an-lei-na-analise--quem-fica-de-fora",
+        text: "A lei não se aplica ao tratamento feito por uma pessoa só para fins particulares e sem fim econômico (art. 4º, I). A planilha de sócios de uma associação não é isso",
       },
       {
         id: "an-lei-na-analise--estudo-por-orgao-de-pesquisa",
@@ -33,11 +37,11 @@ export const AN_FASE_12: Topic[] = [
       },
       {
         id: "an-lei-na-analise--pedido-da-pessoa",
-        text: "O sócio pode pedir confirmação, acesso, correção e eliminação (art. 18); o acesso em declaração completa tem até 15 dias (art. 19, II). Uma lista das cópias e onde estão é o que permite alcançá-las",
+        text: "O sócio pode pedir confirmação, acesso e correção, e a eliminação do que foi tratado com consentimento dele ou é desnecessário, excessivo ou irregular (art. 18). A declaração completa de acesso sai em até 15 dias contados do pedido (art. 19, II), ou o dobro para agente de pequeno porte sem tratamento de alto risco (Resolução CD/ANPD 2/2022); correção e eliminação não têm esse prazo. Uma lista das cópias é o que permite alcançá-las",
       },
       {
         id: "an-lei-na-analise--dado-de-crianca",
-        text: "O art. 14 pede o melhor interesse da criança e do adolescente e, no § 1º, fala em consentimento específico de um dos pais ou responsável para dado de criança. A aplicação tem detalhes: não inclua menores numa análise sem falar com quem responde pelos dados",
+        text: "O art. 14 pede o melhor interesse da criança e do adolescente. O § 1º fala em consentimento de um dos pais ou responsável para dado de criança, e a ANPD entende que as outras hipóteses dos arts. 7º e 11 também servem, desde que o melhor interesse prevaleça no caso concreto (Enunciado 1/2023). Quem analisa não escolhe sozinho: não inclua menores sem falar com quem responde pelos dados",
       },
     ],
     tools: ["Planilha com uma aba de inventário das cópias", "Texto da lei no portal da Câmara"],
@@ -64,6 +68,22 @@ export const AN_FASE_12: Topic[] = [
         url: "https://www.gov.br/anpd/pt-br/acesso-a-informacao/perguntas-frequentes",
         free: true,
         lang: "pt-BR",
+      },
+      {
+        kind: "norma",
+        title: "Resolução CD/ANPD 2/2022: agentes de pequeno porte",
+        url: "https://www.gov.br/anpd/pt-br/acesso-a-informacao/institucional/atos-normativos/regulamentacoes_anpd/resolucao-cd-anpd-no-2-de-27-de-janeiro-de-2022",
+        free: true,
+        lang: "pt-BR",
+        note: "Consultada em 28/12/2026: arts. 2º, 3º, 11 e 14; alterada pela Resolução 15/2024.",
+      },
+      {
+        kind: "norma",
+        title: "Enunciado CD/ANPD 1/2023: dados de crianças e adolescentes",
+        url: "https://www.in.gov.br/web/dou/-/enunciado-cd/anpd-n-1-de-22-de-maio-de-2023-485306934",
+        free: true,
+        lang: "pt-BR",
+        note: "Consultado em 28/12/2026. Publicado no Diário Oficial em 24/05/2023.",
       },
     ],
     ai: {
@@ -106,11 +126,15 @@ export const AN_FASE_12: Topic[] = [
       },
       {
         id: "an-grupo-pequeno--esconder-o-pequeno",
-        text: "Não mostre o número abaixo do corte: escreva `menos de 5` ou um símbolo explicado na legenda (a orientação britânica para planilhas de estatística usa `[c]`, de confidencial). Deixar em branco confunde com zero",
+        text: "Não mostre o número abaixo do corte: escreva `menos de 5` ou um símbolo explicado na legenda (a orientação britânica para planilhas de estatística usa `[c]`, de confidencial). Deixar em branco confunde com zero. Se esconder mais de uma célula sob o mesmo total, use `[c]` em todas: dois `menos de 5` que somam 8 só podem ser 4 e 4",
       },
       {
         id: "an-grupo-pequeno--diferenca-com-o-total",
-        text: "Se só uma célula da linha foi escondida, o total a devolve: total 43, visível 40, escondido 3. Esconda uma segunda célula ou o total (supressão complementar) e refaça a conta como quem tenta descobrir",
+        text: "Se só uma célula da linha foi escondida, o total a devolve: total 43, visível 40, escondido 3. Esconder uma segunda célula (supressão complementar) só resolve se o total de cada coluna também não devolver nada, e numa tabela com total nas duas direções isso falha fácil",
+      },
+      {
+        id: "an-grupo-pequeno--tabela-atacada",
+        text: "Ataque numa tabela inventada de sócios com multa, nas faixas até 29, 30 a 59 e 60 ou mais: Centro 12, 9 e 3 (total 24); Barra 15, 11 e 8 (34); Ilha 10, 2 e 9 (21); totais das colunas 37, 22 e 20. Escondendo só o 3 e o 2, o total da linha devolve: 24 − 21 = 3 e 21 − 19 = 2. Escondendo também o 9 do Centro e o 10 da Ilha, cada um é o único escondido numa coluna: 37 − 27 = 10 e 20 − 17 = 3, e o resto sai pelas linhas",
       },
       {
         id: "an-grupo-pequeno--tres-colunas-comuns",
@@ -121,12 +145,16 @@ export const AN_FASE_12: Topic[] = [
         text: "Juntar faixas (60 ou mais no lugar de 70 ou mais), casas ou meses aumenta o grupo e costuma informar mais que uma tabela cheia de células escondidas",
       },
       {
+        id: "an-grupo-pequeno--junta-e-ataque",
+        text: "A saída na mesma tabela: só até 29 e 30 ou mais. Centro 12 e 12, Barra 15 e 19, Ilha 10 e 11; não há célula abaixo de 5 nem escondida para descobrir. Isso protege uma publicação. Se a tabela de faixas finas já saiu, ou sair depois, com o 9 do Centro visível, 12 − 9 = 3 devolve o grupo de 60 ou mais",
+      },
+      {
         id: "an-grupo-pequeno--arredondar",
         text: "Arredondar para múltiplos de 5 ou publicar taxa sem contagem dificulta a subtração, mas não resolve sozinho: 100% de um grupo de 3 ainda diz que os três estão lá",
       },
       {
         id: "an-grupo-pequeno--duas-publicacoes",
-        text: "Relatório de março com 12 multas na Ilha e outro, igual, sem os maiores de 70 com 11: a diferença conta que houve uma multa de alguém idoso. Guarde o que já foi publicado e compare antes de soltar o novo",
+        text: "Antes de soltar uma tabela, confira contra o que já saiu. A versão fina e a junta se subtraem. A mesma tabela acumulada em dois meses seguidos também: se os de 30 ou mais da Ilha eram 11 em março e são 12 em abril, a diferença é uma pessoa. Publique um corte só e guarde o que já foi publicado",
       },
       {
         id: "an-grupo-pequeno--decidir-e-escrever",
@@ -166,10 +194,10 @@ export const AN_FASE_12: Topic[] = [
         "Esta é uma tabela inventada que pretendo publicar, com a regra de esconder contagens abaixo de 5:\n[cole a tabela]\nJá publiquei antes: [descreva outra tabela, se houver].\n\nTente descobrir cada célula escondida por subtração, por totais de linha e coluna, por porcentagens e comparando com a publicação anterior. Mostre a conta de cada descoberta. Depois proponha a menor mudança que impede todas e diga o que a tabela deixa de informar. Não afirme que ficou anônima.",
     },
     challenge:
-      "Monte uma tabela inventada de multas por casa e faixa de idade com pelo menos três células pequenas. Esconda só as pequenas e descubra cada uma pela diferença. Corrija com supressão complementar ou junção de faixas, ataque de novo, e peça a outra pessoa que tente. Entregue a tabela publicada, a regra escrita e o ataque.",
+      "Monte uma tabela inventada de multas por casa e faixa de idade com pelo menos três células pequenas. Esconda só as pequenas e descubra cada uma pela diferença. Corrija juntando faixas ou casas até não sobrar célula abaixo do corte, ataque de novo (inclusive contra a primeira versão, como se ela já tivesse saído) e peça a outra pessoa que tente. Entregue a tabela publicada, a regra escrita e o ataque.",
     mastery: [
       "Encontra por subtração uma célula escondida numa tabela alheia.",
-      "Aplica supressão complementar ou junção e confere que não sobra ataque.",
+      "Junta faixas até não sobrar célula pequena e confere que a subtração, por linha e por coluna, não devolve nada.",
       "Compara a publicação nova com as anteriores.",
       "Diz que o corte é escolha da casa e onde ele está escrito.",
     ],
@@ -178,7 +206,7 @@ export const AN_FASE_12: Topic[] = [
         question:
           "Numa casa: 8 sócios jovens, 2 idosos, total 10. A célula dos idosos foi trocada por “menos de 5”. Está protegido?",
         answer:
-          "Não: 10 menos 8 dá 2. Esconda também a célula dos jovens ou o total, ou junte as faixas. Depois confira se o total dessa casa não aparece em outra tabela da mesma publicação.",
+          "Não: 10 menos 8 dá 2. Junte as faixas e publique só o total, 10. Esconder o total só serve se ele não aparecer em nenhum outro lugar, nesta publicação ou numa anterior.",
       },
       {
         question: "Com corte de 5, uma taxa de 100% em um grupo de 6 pode ser publicada?",
@@ -233,7 +261,7 @@ export const AN_FASE_12: Topic[] = [
     resources: [
       {
         kind: "documentacao",
-        title: "GOV.UK: estrutura de ética de dados",
+        title: "GOV.UK: estrutura de ética de dados e IA",
         url: "https://www.gov.uk/government/publications/data-ethics-framework",
         free: true,
         lang: "en",
@@ -338,10 +366,11 @@ export const AN_FASE_12: Topic[] = [
       },
       {
         kind: "documentacao",
-        title: "NIST: AI Risk Management Framework",
+        title: "NIST: AI Risk Management Framework 1.0",
         url: "https://www.nist.gov/itl/ai-risk-management-framework",
         free: true,
         lang: "en",
+        note: "A versão publicada é a 1.0. Em 28/12/2026 a página avisa de um rascunho 2.0, com outro nome, de 09/12/2026, em consulta até 08/02/2027.",
       },
       {
         kind: "norma",
@@ -371,7 +400,7 @@ export const AN_FASE_12: Topic[] = [
         question:
           "Você trocou os nomes por letras, mas deixou rua, data de nascimento e multas reais. Pode colar no assistente?",
         answer:
-          "Não. As pessoas continuam identificáveis pela combinação, e o comportamento delas é o dado sensível para a rede. Para ajudar na consulta bastam a estrutura e linhas inventadas do zero.",
+          "Não. As pessoas continuam identificáveis pela combinação, e o comportamento delas é justamente o que a rede precisa proteger. Para ajudar na consulta bastam a estrutura e linhas inventadas do zero.",
       },
       {
         question: "A resposta veio com um resultado numérico e sem consulta. O que fazer?",
@@ -404,7 +433,7 @@ export const AN_FASE_12: Topic[] = [
       },
       {
         id: "an-conferir-a-ia--denominador-errado",
-        text: "Veja quem está embaixo da divisão. Inventado, 30 empréstimos: 20 devolvidos (5 atrasados) e 10 fora (2 já vencidos). Atrasados sobre todos dá 7 de 30; sobre os que já venceram, 7 de 22. Só uma responde à pergunta",
+        text: "Veja quem está embaixo da divisão. Inventado, 30 empréstimos: 20 devolvidos (5 com atraso) e 10 fora (2 já vencidos). Sobre todos dá 7 de 30, e mistura quem ainda está no prazo; sobre os que já têm desfecho (devolvidos ou vencidos), 7 de 22; só entre os devolvidos, 5 de 20, que é a regra da taxa nesta rede, com os 2 vencidos ainda fora ditos à parte. Diga qual pergunta cada conta responde",
       },
       {
         id: "an-conferir-a-ia--texto-seguro-numero-errado",
@@ -438,10 +467,11 @@ export const AN_FASE_12: Topic[] = [
       },
       {
         kind: "documentacao",
-        title: "NIST: AI Risk Management Framework",
+        title: "NIST: AI Risk Management Framework 1.0",
         url: "https://www.nist.gov/itl/ai-risk-management-framework",
         free: true,
         lang: "en",
+        note: "A versão publicada é a 1.0. Em 28/12/2026 a página avisa de um rascunho 2.0, com outro nome, de 09/12/2026, em consulta até 08/02/2027.",
       },
     ],
     ai: {
@@ -484,15 +514,23 @@ export const AN_FASE_12: Topic[] = [
       },
       {
         id: "an-analise-que-outro-refaz--historico-com-git",
-        text: 'Git guarda versões com mensagem: `git init`, `git add arquivo`, `git commit -m "tira cancelados da taxa"`, `git diff` para comparar e `git log` para achar quando mudou. Planilha binária não mostra a diferença linha a linha; consulta e código mostram',
+        text: 'Git guarda versões com mensagem. Uma vez por máquina, diga quem você é: `git config --global user.name` e `git config --global user.email`, cada um seguido do seu valor entre aspas. O e-mail fica gravado em cada versão; em repositório público, use o endereço noreply que o GitHub oferece. Depois: `git init`, `git add arquivo` e `git commit -m "tira cancelados da taxa"`',
+      },
+      {
+        id: "an-analise-que-outro-refaz--comparar-e-voltar",
+        text: "Antes do `git add`, `git diff` mostra o que mudou; depois dele, `git diff --staged`. `git log` mostra quando. Para jogar fora a mudança e voltar à última versão guardada: `git restore --source=HEAD --staged --worktree arquivo`. O que ainda não foi guardado se perde, e um arquivo que nunca teve versão é apagado. Só `git restore arquivo` devolve o que está no `git add`, que pode não ser a última versão. Planilha binária não mostra a diferença linha a linha; consulta e código mostram",
       },
       {
         id: "an-analise-que-outro-refaz--o-que-nao-vai",
-        text: "Dado de pessoa, senha e chave ficam fora do repositório, listados no `.gitignore` antes do primeiro `commit`. Apagar depois não basta: o arquivo continua no histórico",
+        text: "Dado de pessoa, senha e chave ficam fora do repositório, listados no `.gitignore` antes do primeiro `git add`: arquivo já adicionado entra mesmo listado. Leia o `git status` antes de cada `commit`. Apagar depois não basta: o arquivo continua no histórico",
       },
       {
         id: "an-analise-que-outro-refaz--registro-de-decisao",
         text: "Para cada escolha que muda o número, uma nota curta: contexto, o que se decidiu, a alternativa descartada, o motivo e a data. “Cancelado não conta como pedido recusado” evita a mesma discussão todo mês",
+      },
+      {
+        id: "an-analise-que-outro-refaz--registro-preenchido",
+        text: "Um registro preenchido (inventado). Data: 1º de abril de 2026. Contexto: a taxa de recusa mudava conforme os cancelados entravam ou não. Decisão: pedido cancelado pelo sócio sai antes da conta. Alternativa descartada: deixá-lo entre os pedidos. Motivo: ninguém chegou a atender nem a recusar. Efeito: com 4 recusas em 20 pedidos, 2 deles cancelados, a taxa passa de 20% para 22%. Rever se a casa passar a cancelar em vez de recusar",
       },
       {
         id: "an-analise-que-outro-refaz--revisao-por-colega",
