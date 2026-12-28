@@ -10,7 +10,7 @@ services:
     build:
       context: .
       dockerfile: Dockerfile
-    image: roadmap-ti-2026:2.4.0
+    image: roadmap-ti-2026:2.5.0
     container_name: roadmap-ti-2026
     ports:
       - "${ROADMAP_BIND:-0.0.0.0}:${ROADMAP_PORT:-8095}:8080"

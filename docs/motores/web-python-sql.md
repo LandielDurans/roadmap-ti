@@ -535,7 +535,7 @@ Cada teste abre **uma página nova**, com 1280 por 800 px, e executa `check` dep
 | `$(sel)`, `$$(sel)` | Primeiro elemento; lista com todos |
 | `css(el, prop, pseudo?)` | Valor calculado, em texto: `css("h1", "color")` é `rgb(…)` |
 | `box(el)` | Posição e tamanho: `left`, `right`, `top`, `bottom`, `width`, `height` |
-| `contrast(el)` | Contraste do texto com o fundo. Mínimo AA: 4.5, ou 3 em texto grande |
+| `contrast(el)` | Contraste do texto com o fundo, já com a `opacity` dele e dos pais. Mínimo AA: 4.5, ou 3 em texto grande |
 | `await click(el)` | Clique completo, com foco |
 | `await type(el, texto)` | Troca o conteúdo do campo, tecla por tecla |
 | `await key(el, tecla)` | Tecla com o efeito esperado: `Enter`, espaço, `Tab`, `Escape` |
