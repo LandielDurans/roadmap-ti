@@ -18,6 +18,7 @@ export const TOPICS: readonly string[] = [
   "pc-leitor-e-uso",
   "pc-limites-e-excecoes",
   "pc-papel-sem-magia",
+  "pc-perguntar-antes-de-fazer",
   "pc-regra-com-motivo",
   "pc-regras-que-brigam",
 ];
