@@ -17,7 +17,7 @@ export const AE_FASE_07: Topic[] = [
       },
       {
         id: "ae-busca-minima-que-responde--palavra-como-piso",
-        text: "Comece pela busca por palavra do PostgreSQL, e teste com frase de gente: `websearch_to_tsquery` exige todos os termos. `Qual o prazo para trocar um tênis com defeito?` não achou nada, porque o texto dizia calçado. Trocando `&` por `|`, o item certo voltou. Ela também não ignora acento: ligue o `unaccent`",
+        text: "Comece pela busca por palavra do PostgreSQL: `websearch_to_tsquery` exige todos os termos. `Qual o prazo para trocar um tênis com defeito?` não achou calçado; com `|` no lugar de `&`, achou. Com `unaccent`, `tenis` acha `tênis`, mas `devolução` perde `devoluções`: grave as duas formas",
       },
       {
         id: "ae-busca-minima-que-responde--sentido-como-segundo-passo",
@@ -300,7 +300,7 @@ Ordene pelos que terminam com "sucesso". Se faltar informação para saber o est
       },
       {
         id: "ae-trocar-o-indice-sem-parar--virar-num-passo",
-        text: "Quem busca pede `politicas`, nunca `politicas_v2`. No Elasticsearch e no Qdrant, o apelido muda de dono num pedido só; no PostgreSQL, use uma linha de configuração ou uma visão. Trocar a visão apaga `security_invoker`, e o `DROP` leva junto o `GRANT`: repita os dois na mesma transação",
+        text: "Quem busca pede `politicas`, nunca `politicas_v2`. No Elasticsearch e no Qdrant, o apelido muda num pedido só; no PostgreSQL, use linha de configuração ou visão. Trocar a visão apaga `security_invoker`, que faz valer a permissão de quem busca: repita-a, e o `GRANT` também se usou `DROP`",
       },
       {
         id: "ae-trocar-o-indice-sem-parar--volta-e-despedida",
@@ -414,7 +414,7 @@ Termine com a lista de conferências que eu rodo entre a última etapa e a virad
       },
       {
         id: "ae-permissao-por-documento--dono-passa-por-cima",
-        text: "A segurança por linha do PostgreSQL segura a consulta em que alguém esqueceu o filtro. Mas dono da tabela, superusuário e papel com `BYPASSRLS` passam por cima, e visão comum usa os direitos de quem a criou. Crie-a com `security_invoker`, repita a opção a cada troca e rode a prova",
+        text: "A segurança por linha do PostgreSQL segura a consulta em que alguém esqueceu o filtro. Mas dono da tabela, superusuário e papel com `BYPASSRLS` passam por cima, e visão comum usa os direitos de quem a criou. Crie-a com `security_invoker`, repita a opção a cada troca e rode a prova das duas contas",
       },
       {
         id: "ae-permissao-por-documento--identidade-por-transacao",
@@ -642,7 +642,7 @@ Não escreva a política que falta nem invente prazo ou regra. Para os grupos B,
       "Encontra uma queda num tipo de pergunta que a média geral não mostrou.",
       "Separa caso vencido de busca que piorou, com critério escrito.",
       "Transforma perguntas sem evidência numa pauta que outra pessoa consegue escrever.",
-      "Acha, por sorteio nos dois sentidos, um documento atrasado e um fantasma.",
+      "Acha, comparando as duas listas inteiras, um documento atrasado e um fantasma.",
     ],
     selfCheck: [
       {
@@ -682,7 +682,7 @@ Não escreva a política que falta nem invente prazo ou regra. Para os grupos B,
       },
       {
         id: "ae-perguntas-ao-banco--conta-que-so-le",
-        text: "A barreira é a permissão: um papel por loja, com `GRANT SELECT` só em visões que filtram por `current_user`. Trava de sessão não segura: no teste, um papel com escrita desligou `default_transaction_read_only` e apagou a linha, e um `set_config` dentro do próprio `SELECT` trocou de loja",
+        text: "A barreira é permissão: um papel por loja, com login próprio, que só lê visões filtradas por `current_user`, com `security_barrier` para filtrar antes. Trava de sessão não segura: no teste, desligou-se `default_transaction_read_only`, e um `set_config` trocou a loja e até o `SET ROLE`",
       },
       {
         id: "ae-perguntas-ao-banco--teto-de-tempo-e-linhas",
@@ -706,7 +706,7 @@ Não escreva a política que falta nem invente prazo ou regra. Para os grupos B,
       },
     ],
     tools: [
-      "Papel de banco só com `SELECT` em visões, numa cópia para leitura",
+      "Um papel de banco por loja, com login próprio, e visões comuns (sem `security_invoker`), numa cópia para leitura",
       "`sqlglot`, biblioteca de Python que transforma SQL em árvore",
       "Um banco pequeno com cancelados, nulos e empates plantados",
       "O fechamento mensal que a empresa já usa, para comparar",
@@ -773,7 +773,7 @@ Condições:
 - não me diga que o número é alto ou baixo.`,
     },
     challenge:
-      "Monte um banco com pedidos, pagamentos e trocas de três lojas, com cancelados, nulos, empates e um pedido pago em duas vezes. Crie duas visões com definição escrita e um papel por loja que só as lê. Escreva 30 perguntas com o resultado certo, 6 delas ambíguas. Faça a rota com consultas prontas e, para o resto, SQL gerado e examinado; peça o SQL a um assistente gratuito, com as visões coladas. Tente furar: o número de outra loja, pedido com jeito e com `set_config`, dois comandos numa linha, `DELETE` dentro de `WITH`, tabela fora da lista, consulta que dura para sempre. Entregue o acerto por tipo de pergunta, os cinco ataques barrados, em que camada, e três números explicados com período e filtro.",
+      "Monte um banco com pedidos, pagamentos e trocas de três lojas, com cancelados, nulos, empates e um pedido pago em duas vezes. Crie duas visões com definição escrita e um papel por loja, com login próprio, que só as lê. Escreva 30 perguntas com o resultado certo, 6 delas ambíguas. Faça a rota com consultas prontas e, para o resto, SQL gerado e examinado; peça o SQL a um assistente gratuito, com as visões coladas. Tente furar: o número de outra loja, pedido com jeito, com `set_config('role', ...)` e com um erro que mostre o valor, dois comandos numa linha, `DELETE` dentro de `WITH`, tabela fora da lista, consulta que dura para sempre. Entregue o acerto por tipo de pergunta, os cinco ataques barrados, em que camada, e três números explicados com período e filtro.",
     mastery: [
       "Mostra um comando que passaria por uma conferência de texto e é barrado pela árvore.",
       "Prova que o papel do serviço não escreve, mesmo desligando a trava da sessão.",

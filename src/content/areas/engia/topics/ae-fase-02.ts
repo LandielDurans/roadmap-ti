@@ -219,7 +219,7 @@ Faça assim:
 Não crie regra que serve a um caso só: isso é decorar. Se duas regras brigam, mostre o conflito em vez de esconder na ordem. Não me diga que um modelo seria melhor; é isso que vou medir.`,
     },
     challenge:
-      "Junte 80 mensagens com a resposta certa e separe 40 que você só vai abrir no fim. Com as outras 40, construa quatro concorrentes: a resposta mais comum, uma regra de até doze condições, um modelo pequeno (sem API, um assistente gratuito com as mensagens coladas; deixe o custo em branco) e uma pessoa. Rode os quatro nas 40 guardadas. Entregue uma tabela com acerto, tempo por mensagem, custo relativo e o que cada um faz bem, a lista de casos em que a regra ganhou do modelo e uma recomendação de três linhas: publicar a regra, publicar o modelo ou combinar os dois.",
+      "Junte 80 mensagens com a resposta certa e separe 40 que você só vai abrir no fim. Com as outras 40, construa quatro concorrentes: a resposta mais comum, uma regra de até doze condições, um modelo pequeno (sem API, um assistente gratuito com as mensagens coladas, sem dado pessoal; deixe o custo em branco) e uma pessoa. Rode os quatro nas 40 guardadas. Entregue uma tabela com acerto, tempo por mensagem, custo relativo e o que cada um faz bem, a lista de casos em que a regra ganhou do modelo e uma recomendação de três linhas: publicar a regra, publicar o modelo ou combinar os dois.",
     mastery: [
       "Calcula o acerto de quem responde sempre a mesma coisa num conjunto qualquer.",
       "Escreve uma regra com explicação e mostra a frase que a engana.",

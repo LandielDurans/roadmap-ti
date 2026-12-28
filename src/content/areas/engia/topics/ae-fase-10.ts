@@ -422,7 +422,7 @@ Terceira parte: proponha a menor mudança para cada pergunta sem resposta, come�
       },
       {
         id: "ae-privacidade-no-desenho--revisao-de-decisao",
-        text: "Decisão tomada só pela máquina e que afeta a pessoa dá direito a pedir revisão e a conhecer os critérios (art. 20). A lei não diz que quem revisa é gente: esse trecho foi vetado. Levar o caso a alguém com poder de mudar, com prazo e com entrada, versão e motivo guardados, é escolha sua",
+        text: "Decisão só da máquina que afeta a pessoa dá direito a pedir revisão e a conhecer os critérios (art. 20): guarde entrada, versão e motivo, ou não terá o que responder. A lei não diz que quem revisa é gente: esse trecho foi vetado. Levar o caso a alguém com poder de mudar é escolha sua",
       },
       {
         id: "ae-privacidade-no-desenho--tres-funcoes",
@@ -680,11 +680,11 @@ Por fim: três frases ambíguas que eu deveria levar ao jurídico, cada uma com 
       },
       {
         id: "ae-norma-virando-tarefa--aviso-e-marca",
-        text: "O art. 50 do AI Act divide deveres. Quem fornece avisa que é uma máquina, se não for óbvio, e põe no conteúdo uma marca que outro programa reconheça. Quem usa avisa sobre deepfake e texto de interesse público. O aviso é texto de tela; a marca pode não resistir a uma cópia",
+        text: "O art. 50 do AI Act divide deveres. Quem fornece avisa que é uma máquina, se não for óbvio, e põe no conteúdo uma marca que outro programa reconheça. Quem usa avisa sobre deepfake e sobre texto de interesse público que ninguém revisou. O aviso é texto de tela; a marca pode não resistir a uma cópia",
       },
       {
         id: "ae-norma-virando-tarefa--datas-com-consulta",
-        text: "Data de lei se anota com a da consulta. Em 26/12/2026: proibições desde 2/2/2025, modelos de uso geral desde 2/8/2025, aplicação geral desde 2/8/2026, Anexo III em 2/12/2027 e Anexo I em 2/8/2028. As duas últimas foram adiadas; quem decorou as antigas planejou errado",
+        text: "Data de lei se anota com a da consulta. Em 26/12/2026: proibições desde 2/2/2025, com mais uma em 2/12/2026; modelos de uso geral desde 2/8/2025; regra geral desde 2/8/2026; alto risco do Anexo III em 2/12/2027 e dos produtos do Anexo I em 2/8/2028. Os dois últimos prazos foram adiados",
       },
       {
         id: "ae-norma-virando-tarefa--projeto-nao-e-lei",

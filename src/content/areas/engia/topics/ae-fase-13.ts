@@ -131,7 +131,7 @@ Não opine sobre a lei. Se uma pergunta depende dela, marque LEVAR AO JURÍDICO.
 
   defineTopic("ae-desenho-de-sistema-no-quadro", {
     summary:
-      "Desenhar um sistema com modelo em meia hora e em voz alta: as perguntas que mudam o desenho, a conta de cinco minutos, o caminho principal, a segunda opção descartada e onde ele mente, vaza ou para.",
+      "Desenhar um sistema com modelo em 45 minutos e em voz alta: as perguntas que mudam o desenho, a conta de cinco minutos, o caminho principal, a segunda opção descartada e onde ele mente, vaza ou para.",
     why: "No quadro, é tentador começar pela caixa do modelo e passar o resto do tempo pendurando ferramentas em volta. Só que o modelo é a parte fácil de desenhar. O que mostra experiência é perguntar o que acontece quando ele erra, fazer a conta que elimina uma opção e escolher o desenho menor com motivo. Isso vale para entrevista e vale mais ainda para a reunião de segunda-feira, em que ninguém tem tempo de ler dez páginas. É treinável: quatro casos feitos em voz alta ensinam a ordem, e o resto é troca de números.",
     subtopics: [
       {
@@ -208,7 +208,7 @@ Não opine sobre a lei. Se uma pergunta depende dela, marque LEVAR AO JURÍDICO.
     ai: {
       strategy:
         "Desenhe sozinho e em voz alta, depois transcreva e entregue à IA como revisora. Se ela desenhar primeiro, você decora uma arquitetura e trava quando mudarem a premissa. Peça que ela mude um número no meio do caminho e observe se o seu desenho muda junto; é aí que a experiência aparece.",
-      prompt: `Conduza um exercício de desenho de sistema comigo. Tempo total de 30 minutos; avise aos 10, 20 e 28.
+      prompt: `Conduza um exercício de desenho de sistema comigo. Tempo total de 45 minutos; avise aos 15, 30 e 42.
 
 Tema: escolha um dos quatro sem me dizer o critério: atendimento, busca interna com permissão, extração de milhões de documentos ou agente que executa ação. Dê só duas frases de contexto, propositalmente incompletas.
 
@@ -216,7 +216,7 @@ Como se portar:
 - Responda às minhas perguntas com números plausíveis. Se eu não perguntar algo importante, não avise; anote.
 - Quando eu disser uma caixa, pergunte o que passa na seta.
 - Se eu citar um produto, peça o motivo e o que eu usaria se ele não existisse.
-- Aos 15 minutos, mude uma premissa: volume dez vezes maior, dado que não pode sair do país ou erro que passa a custar caro. Veja se eu refaço a conta.
+- Aos 20 minutos, mude uma premissa: volume dez vezes maior, dado que não pode sair do país ou erro que passa a custar caro. Veja se eu refaço a conta.
 - Não ofereça solução.
 
 Correção, com nota de 0 a 2 em cada item e a frase minha que justifica:

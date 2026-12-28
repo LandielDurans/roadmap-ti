@@ -380,7 +380,7 @@ Não proponha mudança na instrução do modelo enquanto a etapa "montar a entra
     subtopics: [
       {
         id: "ae-oficina-com-modelo-simulado--ambiente-do-projeto",
-        text: "Instale o `uv` e o Git pela página oficial de cada um e abra o terminal do editor; o `uv` baixa o Python se a máquina não tiver. `uv init triagem` cria a pasta do projeto, com um ambiente só dela, sem mexer nas bibliotecas do computador",
+        text: "Instale o `uv` e o Git pela página oficial de cada um e abra o terminal do editor; o `uv` baixa o Python se a máquina não tiver. `uv init triagem` cria a pasta do projeto, e o primeiro `uv run` dentro dela cria um ambiente só seu, sem mexer nas bibliotecas do computador",
       },
       {
         id: "ae-oficina-com-modelo-simulado--dependencia-travada",
