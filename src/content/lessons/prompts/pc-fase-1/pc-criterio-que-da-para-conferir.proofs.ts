@@ -9,10 +9,19 @@ export const proofs: LessonProofs = {
           'CRITERIOS = {\n    "concisa": "no máximo 40 palavras",\n    "clara": "Frases de até 20 palavras.",\n    "completa": "Contém: ramal",\n    "firme": "tem: até",\n    "simples": "NÃO TEM: extraviado",\n    "acolhedora": "tem: isso acontece",\n}\n\ntestar(CRITERIOS)\n',
       },
       { swap: [["não tem: exemplar; extraviado", "não contém: exemplar, extraviado"]] },
+      { swap: [["até 25 palavras", "não pode ter mais de 25 palavras"]] },
     ],
     reject: [
       { why: "deixou um adjetivo no lugar do critério", swap: [["até 25 palavras", "bem curta"]] },
       { why: "limite largo: a comprida passa", swap: [["até 25 palavras", "até 60 palavras"]] },
+      {
+        why: "pediu um piso, e as aprovadas são mais curtas que ele",
+        swap: [["até 25 palavras", "pelo menos 25 palavras"]],
+      },
+      {
+        why: "número exato, que nenhuma aprovada tem",
+        swap: [["até 25 palavras", "exatamente 25 palavras"]],
+      },
       {
         why: "limite apertado: barra as aprovadas",
         swap: [["até 25 palavras", "até 15 palavras"]],
