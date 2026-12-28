@@ -37,6 +37,19 @@ export const proofs: LessonProofs = {
           [">Dia</label>", ">Que dia?</label>"],
         ],
       },
+      // Primeira opção que só orienta, travada, e um botão de limpar.
+      {
+        swap: [
+          [
+            `    <option value="1">`,
+            `    <option value="" disabled selected>Escolha</option>\n    <option value="1">`,
+          ],
+          [
+            "<button>Reservar</button>",
+            `<button>Reservar</button>\n  <input type="reset" value="Limpar">`,
+          ],
+        ],
+      },
     ],
     reject: [
       { why: "o apartamento sem `name`", swap: [[` name="apto"`, ""]] },
@@ -113,6 +126,8 @@ form > * + * { margin-top: 1rem; }
 `,
         },
       },
+      // Folga por dentro do bloco: o teto escrito continua sendo 40rem.
+      { swap: [["  margin: 0 auto;\n", "  margin: 0 auto;\n  padding: 0 1rem;\n"]] },
     ],
     reject: [
       { why: "largura fixa: não cabe no celular", swap: [["max-width: 40rem", "width: 40rem"]] },
@@ -165,6 +180,13 @@ form > * + * { margin-top: 1rem; }
     <tr><td>10:00</td><td>1</td><td>40</td></tr>`,
           ],
           ["<button>Reservar</button>", `<button type="submit">Guardar</button>`],
+        ],
+      },
+      // As palavras da folha dentro das células.
+      {
+        swap: [
+          [`<td>12</td><td>1</td>`, `<td>Apto 12</td><td>Máquina 1</td>`],
+          [`<td>31</td>`, `<td>apartamento 31</td>`],
         ],
       },
     ],

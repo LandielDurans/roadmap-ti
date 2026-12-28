@@ -154,7 +154,7 @@ const PAGINA = `<main>
 
 /** Todo campo do formulário tem um rótulo com texto, ligado por `for` ou em volta. */
 const ROTULOS = (minimo: number) =>
-  `const c = $$('form input, form select, form textarea').filter((e) => e.type !== 'submit' && e.type !== 'hidden'); return c.length >= ${minimo} && c.every((e) => [...e.labels].some((l) => box(l).height > 0 && [...l.childNodes].some((n) => n !== e && n.nodeName !== 'SELECT' && n.textContent.trim() !== '')))`;
+  `const c = $$('form input, form select, form textarea').filter((e) => !['submit', 'reset', 'button', 'hidden'].includes(e.type)); return c.length >= ${minimo} && c.every((e) => [...e.labels].some((l) => box(l).height > 0 && [...l.childNodes].some((n) => n !== e && n.nodeName !== 'SELECT' && n.textContent.trim() !== '')))`;
 
 export const lesson: Lesson = {
   topicId: "fs-pagina-que-recolhe-dados",
@@ -361,7 +361,7 @@ export const lesson: Lesson = {
                 name: "o envio leva `apto`, `dia` e `maquina`, com estes nomes",
                 hint: "Confira o `name` de cada campo e se os três estão entre `<form>` e `</form>`. Cada `<option>` leva o seu `value`.",
                 check:
-                  "const f = $('form'); if (!f) return false; await type('[name=apto]', '12'); await type('[name=dia]', '2027-03-20'); const d = new FormData(f); const m = $('[name=maquina]'); return d.get('apto') === '12' && d.get('dia') === '2027-03-20' && m.matches('form select') && ['1', '2'].every((v) => [...m.options].some((o) => o.value === v)) && ['', '1', '2'].includes(d.get('maquina'))",
+                  "const f = $('form'); if (!f) return false; await type('[name=apto]', '12'); await type('[name=dia]', '2027-03-20'); const d = new FormData(f); const m = $('[name=maquina]'); return d.get('apto') === '12' && d.get('dia') === '2027-03-20' && m.matches('form select') && ['1', '2'].every((v) => [...m.options].some((o) => o.value === v)) && [null, '', '1', '2'].includes(d.get('maquina'))",
               },
               {
                 name: "cada campo tem um rótulo ligado",
@@ -404,7 +404,7 @@ export const lesson: Lesson = {
       blocks: [
         {
           k: "texto",
-          text: "Dá para ver os pares sem ter servidor. Abra a página no navegador, preencha, aperte F12 e vá à aba Console, a janela em que se digita uma linha de JavaScript por vez. Cole esta e aperte Enter. `FormData` é a mesma coleção de pares que o envio usaria.",
+          text: "Dá para ver os pares sem ter servidor. Abra a página no navegador, preencha, aperte F12 e vá à aba Console, a janela em que se digita uma linha de JavaScript por vez. Digite esta e aperte Enter. Se preferir colar, o navegador pode barrar na primeira vez e pedir que você digite `allow pasting`: é um freio contra quem convence os outros a colar código sem ler. `FormData` é a mesma coleção de pares que o envio usaria.",
         },
         {
           k: "codigo",
@@ -633,7 +633,7 @@ export const lesson: Lesson = {
                 name: "na tela larga, o bloco para em 40rem e fica no centro",
                 hint: "Troque `width` por `max-width` e deixe a margem dos lados em `auto`.",
                 check:
-                  "const c = box('main'); return c.width <= 640.5 && c.width > 400 && Math.abs(c.left - (document.documentElement.clientWidth - c.right)) < 2",
+                  "const c = box('main'); const dentro = c.width - parseFloat(css('main', 'padding-left')) - parseFloat(css('main', 'padding-right')); return dentro <= 640.5 && c.width > 400 && Math.abs(c.left - (document.documentElement.clientWidth - c.right)) < 2",
               },
               {
                 name: "em 360 pixels, nada passa para o lado",
@@ -696,7 +696,7 @@ export const lesson: Lesson = {
         name: "a tabela tem títulos e uma linha para cada reserva",
         hint: "`<tr>` para cada linha. Na primeira, três `<th>`; nas outras, um `<td>` para cada informação.",
         check:
-          "const linhas = $$('table tr').filter((l) => l.querySelector('td')).map((l) => [...l.cells].map((c) => textOf(c))); const tem = (a, m, h) => linhas.some((l) => l.length === 3 && l.some((t) => t === a) && l.some((t) => new RegExp('^(m[áa]quina )?' + m + '$', 'i').test(t)) && l.some((t) => new RegExp('^0?' + h + '(:00| ?h)$', 'i').test(t))); return linhas.length === 3 && [...$('table').rows[0].cells].filter((c) => c.matches('th')).length === 3 && tem('12', '1', '8') && tem('31', '2', '8') && tem('40', '1', '10')",
+          "const linhas = $$('table tr').filter((l) => l.querySelector('td')).map((l) => [...l.cells].map((c) => textOf(c))); const tem = (a, m, h) => linhas.some((l) => l.length === 3 && l.some((t) => new RegExp('^(ap(to|artamento)?[.]? )?' + a + '$', 'i').test(t)) && l.some((t) => new RegExp('^(m[áa]quina )?' + m + '$', 'i').test(t)) && l.some((t) => new RegExp('^0?' + h + '(:00| ?h)$', 'i').test(t))); return linhas.length === 3 && [...$('table').rows[0].cells].filter((c) => c.matches('th')).length === 3 && tem('12', '1', '8') && tem('31', '2', '8') && tem('40', '1', '10')",
       },
       {
         name: "o envio leva os seis pares, e só eles",

@@ -34,6 +34,18 @@ async function enviar(ev) {
 f.addEventListener("submit", enviar);`,
         },
       },
+      {
+        // `post` em minúsculas, que o navegador aceita, e um aviso de andamento.
+        answer: {
+          js: `document.querySelector("#nova").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  document.querySelector("#aviso").textContent = "Enviando...";
+  const dados = Object.fromEntries(new FormData(e.target));
+  await fetch("/reservas", { method: "post", body: JSON.stringify(dados) });
+  document.querySelector("#aviso").textContent = "Reserva feita";
+});`,
+        },
+      },
     ],
     reject: [
       { why: "não segura o envio de fábrica", swap: [[SEGURA, ""]] },
@@ -147,8 +159,17 @@ buscar();`,
         answer:
           "Sistema em que os moradores reservam a lavadora. Feito com Node v26.\n1) baixe o projeto 2) rode npm ci 3) rode npm run iniciar 4) entre em 127.0.0.1:3000 pelo navegador",
       },
+      {
+        answer:
+          "Os moradores marcam aqui a hora da máquina.\nUse a versão 26 do Node\nnpm ci\nnpm start\nhttp://127.0.0.1:3000/",
+      },
     ],
     reject: [
+      {
+        why: "a porta 3000 perto de `node` não é a versão",
+        answer:
+          "Programa para reservar horário na lavanderia do prédio.\n- instalar: npm ci\n- ligar: node servidor.js, depois http://localhost:3000",
+      },
       {
         why: "não diz a versão nem o endereço",
         answer:
@@ -225,6 +246,8 @@ lista();`,
           ],
         ],
       },
+      // O navegador aceita o método em minúsculas.
+      { swap: [[`method: "POST"`, `method: "post"`]] },
     ],
     reject: [
       {

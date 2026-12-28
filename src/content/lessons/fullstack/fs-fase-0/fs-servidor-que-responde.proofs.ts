@@ -34,7 +34,7 @@ function atender(pedido) {
       return { status: 200, corpo: reservas };
     case "POST": {
       const c = pedido.corpo;
-      if (!c || !c.apto || c.apto.trim() === "" || typeof c.inicio !== "number") {
+      if (!c || typeof c.apto !== "string" || c.apto.trim() === "" || typeof c.inicio !== "number") {
         return { status: 422, corpo: { erro: "dados incompletos" } };
       }
       const nova = { apto: c.apto, inicio: c.inicio, id: proximo };
@@ -87,6 +87,24 @@ function atender(pedido) {
         ],
       },
       { why: "aceita apartamento em branco", swap: [[' || corpo.apto.trim() === ""', ""]] },
+      {
+        why: "aceita apartamento em número",
+        swap: [
+          [
+            'typeof corpo?.apto !== "string" || corpo.apto.trim() === ""',
+            'String(corpo?.apto ?? "").trim() === ""',
+          ],
+        ],
+      },
+      {
+        why: "guarda tudo o que veio, até o `id`",
+        swap: [
+          [
+            "id: reservas.length + 1, apto: corpo.apto, inicio: corpo.inicio",
+            "id: reservas.length + 1, ...corpo",
+          ],
+        ],
+      },
       { why: "recusa sem dizer o motivo", swap: [['{ erro: "método não aceito" }', "{}"]] },
     ],
   },
@@ -135,6 +153,12 @@ async function criarReserva(texto) {
   }
 }`,
       },
+      // A palavra `dados` numa frase comum não é o detalhe do erro.
+      {
+        swap: [
+          ["não foi possível gravar agora", "o banco de dados não respondeu, tente mais tarde"],
+        ],
+      },
     ],
     reject: [
       {
@@ -174,6 +198,7 @@ async function criarReserva(texto) {
           ['  if (texto.length > 1000) return recusa(413, "o pedido é grande demais");\n', ""],
         ],
       },
+      { why: "recusa mil letras exatas", swap: [["texto.length > 1000", "texto.length >= 1000"]] },
       { why: "aceita 25 horas", swap: [[" || inicio > 23", ""]] },
       { why: "aceita começar às 24", swap: [["inicio > 23", "inicio > 24"]] },
       { why: "recusa as 23 horas", swap: [["inicio > 23", "inicio >= 23"]] },
