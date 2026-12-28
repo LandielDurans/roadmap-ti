@@ -41,7 +41,7 @@ f.addEventListener("submit", enviar);`,
         why: "segura tarde, depois do `await`",
         swap: [
           [SEGURA, ""],
-          [AVISO, `${AVISO}${SEGURA}`],
+          [AVISO, AVISO + SEGURA],
         ],
       },
       { why: "avisa antes da resposta", swap: [["await fetch", "fetch"]] },
@@ -81,7 +81,7 @@ f.addEventListener("submit", enviar);`,
   "mostre-o-que-esta-gravado": {
     accept: [
       {
-        // Laço com \`append\`, depois de esvaziar, e outra forma de escrever.
+        // Laço com append, depois de esvaziar, e outra forma de escrever.
         answer: {
           js: `async function mostrar() {
   const r = await fetch("/reservas");
