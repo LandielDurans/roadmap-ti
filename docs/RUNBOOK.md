@@ -332,6 +332,7 @@ Mude só o texto, nunca o id. Depois rode `npm run check` e, se trocou link, `np
 - 2026-12-18: criação inicial (rascunho) pelo Agente 6 (dev-runbook), com saídas reais de `npm ci`, `npm run check` (176 unitários, 158/158 no verify-export, 19 e2e), `npm run preview`, `npm run dev` e build sem rede.
 - 2026-12-18: Publicação A passa a usar `dist-claude/` (`package:claude` + `verify:claude`; o host recusa segmentos com `_`), com o slug da página existente. Registradas a cadeia nova (182 unitários, verify:claude 140/140, 21 e2e) e a armadilha do Biome com Markdown.
 - 2026-12-18: humano decide não publicar nada como página no Claude (§3.4 descontinuada; a página foi removida). Novo §3.6: container Docker (nginx sem root, porta 8095, acesso por localhost e rede local), com saídas reais de build, `curl` e smoke test no navegador.
+- 2026-12-28: versão 2.6.1, correções de Prompts (branch `feature/area-prompts`): a segunda fase fica com as 7 aulas.
 - 2026-12-27: versão 2.6.0, roadmap Prompts (branch `feature/area-prompts`): oitava área, com 8 aulas, e as datas dela em §8. As saídas do `check` em §3.2 ainda são as da 2.5.0.
 - 2026-12-27: versão 2.5.0, 18 aulas de IA & Claude, Hardware e Front-end (branch `feature/aulas-rodada-2`). Saídas do `check` em §3.2 refeitas, já com sete áreas.
 - 2026-12-27: versão 2.4.0, roadmap Engenharia de IA (branch `feature/area-engia`): sétima área, com 10 aulas, e as datas dela em §8. As saídas do `check` em §3.2 ainda são as da 2.3.0.
