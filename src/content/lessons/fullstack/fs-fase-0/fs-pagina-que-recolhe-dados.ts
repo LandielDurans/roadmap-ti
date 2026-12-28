@@ -55,7 +55,7 @@ td {
 
 const AVISO_HTML = `<main>
   <h1>Lavanderia do prédio</h1>
-  <p>Cada reserva vale por uma hora. Tire a roupa da máquina no fim do seu horário: quem vem depois também tem pressa, e roupa molhada esquecida vira conversa de elevador.</p>
+  <p>Cada reserva tem hora de começar e de acabar. Tire a roupa da máquina no fim do seu horário: quem vem depois também tem pressa, e roupa molhada esquecida vira conversa de elevador.</p>
   <form>
     <label for="apto">Apartamento</label>
     <input id="apto" name="apto">
@@ -134,6 +134,9 @@ const PAGINA = `<main>
 
     <label for="inicio">Início</label>
     <input id="inicio" name="inicio" type="time" required>
+
+    <label for="fim">Fim</label>
+    <input id="fim" name="fim" type="time" required>
 
     <label for="maquina">Máquina</label>
     <select id="maquina" name="maquina">
@@ -684,7 +687,7 @@ export const lesson: Lesson = {
     level: "desafio",
     title: "A página da lavanderia",
     prompt:
-      "Esta é a folha da porta, passada para a tela sem pensar. Transforme o HTML na página que o servidor do prédio vai entregar.\n- As três reservas viram uma tabela: uma linha de títulos e uma linha para cada reserva, com apartamento, máquina e início em colunas separadas.\n- Abaixo, um formulário envia para `/reservas` com o método que serve para gravar.\n- Os pares se chamam `apto`, `dia`, `inicio`, `maquina` e `obs`, e nenhum outro viaja.\n- O dia usa calendário, o início usa campo de hora e a máquina é uma lista com os valores `1` e `2`.\n- Apartamento, dia e início são obrigatórios. A observação não é.\n- Todo campo tem rótulo ligado, e um botão envia.",
+      "Esta é a folha da porta, passada para a tela sem pensar. Transforme o HTML na página que o servidor do prédio vai entregar.\n- As três reservas viram uma tabela: uma linha de títulos e uma linha para cada reserva, com apartamento, máquina e início em colunas separadas.\n- Abaixo, um formulário envia para `/reservas` com o método que serve para gravar.\n- Os pares se chamam `apto`, `dia`, `inicio`, `fim`, `maquina` e `obs`, e nenhum outro viaja.\n- O dia usa calendário, o início e o fim usam campo de hora, e a máquina é uma lista com os valores `1` e `2`.\n- Apartamento, dia, início e fim são obrigatórios. A observação não é.\n- Todo campo tem rótulo ligado, e um botão envia.",
     editable: ["html"],
     starter: { html: FOLHA, css: CSS_LIDO, js: "" },
     solution: { html: PAGINA, css: CSS_LIDO, js: "" },
@@ -696,16 +699,16 @@ export const lesson: Lesson = {
           "const linhas = $$('table tr').filter((l) => l.querySelector('td')).map((l) => [...l.cells].map((c) => textOf(c))); const tem = (a, m, h) => linhas.some((l) => l.length === 3 && l.some((t) => t === a) && l.some((t) => new RegExp('^(m[áa]quina )?' + m + '$', 'i').test(t)) && l.some((t) => new RegExp('^0?' + h + '(:00| ?h)$', 'i').test(t))); return linhas.length === 3 && [...$('table').rows[0].cells].filter((c) => c.matches('th')).length === 3 && tem('12', '1', '8') && tem('31', '2', '8') && tem('40', '1', '10')",
       },
       {
-        name: "o envio leva os cinco pares, e só eles",
+        name: "o envio leva os seis pares, e só eles",
         hint: "Rode a previsão de cabeça: que campos têm `name`, estão dentro do `<form>` e não estão travados?",
         check:
-          "const f = $('form'); if (!f) return false; await type('[name=apto]', '31'); await type('[name=dia]', '2027-03-21'); await type('[name=inicio]', '14:00'); await type('[name=maquina]', '2'); await type('[name=obs]', 'edredom'); const d = [...new FormData(f)].map(([n, v]) => n + '=' + v).sort().join('&'); return d === 'apto=31&dia=2027-03-21&inicio=14:00&maquina=2&obs=edredom'",
+          "const f = $('form'); if (!f) return false; await type('[name=apto]', '31'); await type('[name=dia]', '2027-03-21'); await type('[name=inicio]', '14:00'); await type('[name=fim]', '16:00'); await type('[name=maquina]', '2'); await type('[name=obs]', 'edredom'); const d = [...new FormData(f)].map(([n, v]) => n + '=' + v).sort().join('&'); return d === 'apto=31&dia=2027-03-21&fim=16:00&inicio=14:00&maquina=2&obs=edredom'",
       },
       {
-        name: "dia, início e máquina usam o campo certo",
-        hint: "São dois valores de `type` e um `<select>` com duas opções.",
+        name: "dia, início, fim e máquina usam o campo certo",
+        hint: "São dois valores de `type`, um deles usado duas vezes, e um `<select>` com duas opções.",
         check:
-          "const m = $('[name=maquina]'); return $('[name=dia]').type === 'date' && $('[name=inicio]').type === 'time' && m.matches('select') && ['1', '2'].every((v) => [...m.options].some((o) => o.value === v))",
+          "const m = $('[name=maquina]'); return $('[name=dia]').type === 'date' && $('[name=inicio]').type === 'time' && $('[name=fim]').type === 'time' && m.matches('select') && ['1', '2'].every((v) => [...m.options].some((o) => o.value === v))",
       },
       {
         name: "o formulário envia para `/reservas`, gravando",
@@ -714,20 +717,20 @@ export const lesson: Lesson = {
           "const f = $('form'); return f.method === 'post' && (f.getAttribute('action') ?? '').trim() === '/reservas'",
       },
       {
-        name: "três campos são obrigatórios, e a observação não",
-        hint: "`required` no apartamento, no dia e no início.",
+        name: "quatro campos são obrigatórios, e a observação não",
+        hint: "`required` no apartamento, no dia, no início e no fim.",
         check:
-          "const f = $('form'); const cheio = { apto: '12', dia: '2027-03-20', inicio: '08:00' }; for (const n in cheio) await type('[name=' + n + ']', cheio[n]); await type('[name=maquina]', '1'); if (!f.checkValidity()) return false; for (const n in cheio) { await type('[name=' + n + ']', ''); if (f.checkValidity()) return false; await type('[name=' + n + ']', cheio[n]); } return f.checkValidity()",
+          "const f = $('form'); const cheio = { apto: '12', dia: '2027-03-20', inicio: '08:00', fim: '10:00' }; for (const n in cheio) await type('[name=' + n + ']', cheio[n]); await type('[name=maquina]', '1'); if (!f.checkValidity()) return false; for (const n in cheio) { await type('[name=' + n + ']', ''); if (f.checkValidity()) return false; await type('[name=' + n + ']', cheio[n]); } return f.checkValidity()",
       },
       {
         name: "todo campo tem rótulo ligado, e há um botão que envia",
-        hint: "Conte: cinco campos, cinco rótulos. O `for` de cada um repete o `id` do campo dele.",
-        check: `if (!$$('form button, form input[type=submit]').some((b) => b.type === 'submit')) return false; ${ROTULOS(5)}`,
+        hint: "Conte: seis campos, seis rótulos. O `for` de cada um repete o `id` do campo dele.",
+        check: `if (!$$('form button, form input[type=submit]').some((b) => b.type === 'submit')) return false; ${ROTULOS(6)}`,
       },
     ],
     hints: [
       "Faça a tabela primeiro e confira na prévia. Depois copie o formulário do terceiro capítulo e acrescente o que falta.",
-      '`<form action="/reservas" method="post">`. O início é `<input id="inicio" name="inicio" type="time" required>`.',
+      '`<form action="/reservas" method="post">`. O início é `<input id="inicio" name="inicio" type="time" required>`, e o fim é igual, com o nome dele.',
       "A observação leva `name`, `id` e rótulo, e não leva `required`. Se um teste diz que sobra um par, procure um campo a mais com `name`.",
     ],
     explain:

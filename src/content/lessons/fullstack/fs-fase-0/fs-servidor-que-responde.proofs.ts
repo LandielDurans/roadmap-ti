@@ -2,7 +2,7 @@ import type { LessonProofs } from "../../proofs";
 
 const LISTA = `const reservas = [{ id: 1, apto: "12", inicio: 8 }];
 `;
-const CONFERE_INICIO = `  if (!Number.isInteger(inicio) || inicio < 0 || inicio > 24) {`;
+const CONFERE_INICIO = `  if (!Number.isInteger(inicio) || inicio < 0 || inicio > 23) {`;
 
 export const proofs: LessonProofs = {
   "decida-pelo-pedido": {
@@ -107,7 +107,7 @@ async function criarReserva(texto) {
   if (!lido.ok) return { status: 400, corpo: { erro: "ilegível" } };
   const c = lido.valor;
   if (c === null || typeof c !== "object" || Array.isArray(c)) return { status: 422, corpo: { erro: "não é uma reserva" } };
-  if (typeof c.inicio !== "number" || c.inicio % 1 !== 0 || c.inicio < 0 || c.inicio > 24) return { status: 422, corpo: { erro: "hora" } };
+  if (typeof c.inicio !== "number" || c.inicio % 1 !== 0 || c.inicio < 0 || c.inicio > 23) return { status: 422, corpo: { erro: "hora" } };
   if (typeof c.apto !== "string" || !c.apto.trim()) return { status: 422, corpo: { erro: "apto" } };
   try {
     return { status: 201, corpo: await gravar({ apto: c.apto, inicio: c.inicio }) };
@@ -124,7 +124,7 @@ async function criarReserva(texto) {
     if (texto.length > 1000) return { status: 413, corpo: { erro: "muito longo" } };
     const corpo = JSON.parse(texto);
     lendo = false;
-    if (typeof corpo?.apto !== "string" || corpo.apto.trim() === "" || !Number.isInteger(corpo.inicio) || corpo.inicio < 0 || corpo.inicio > 24) {
+    if (typeof corpo?.apto !== "string" || corpo.apto.trim() === "" || !Number.isInteger(corpo.inicio) || corpo.inicio < 0 || corpo.inicio > 23) {
       return { status: 422, corpo: { erro: "dados inválidos" } };
     }
     const nova = await gravar(corpo);
@@ -151,7 +151,7 @@ async function criarReserva(texto) {
         swap: [
           [
             CONFERE_INICIO,
-            "  if (!inicio || !Number.isInteger(inicio) || inicio < 0 || inicio > 24) {",
+            "  if (!inicio || !Number.isInteger(inicio) || inicio < 0 || inicio > 23) {",
           ],
         ],
       },
@@ -160,7 +160,7 @@ async function criarReserva(texto) {
         swap: [
           [
             CONFERE_INICIO,
-            "  if (inicio === undefined || inicio < 0 || inicio > 24 || inicio % 1 !== 0) {",
+            "  if (inicio === undefined || inicio < 0 || inicio > 23 || inicio % 1 !== 0) {",
           ],
         ],
       },
@@ -174,7 +174,9 @@ async function criarReserva(texto) {
           ['  if (texto.length > 1000) return recusa(413, "o pedido é grande demais");\n', ""],
         ],
       },
-      { why: "aceita 25 horas", swap: [[" || inicio > 24", ""]] },
+      { why: "aceita 25 horas", swap: [[" || inicio > 23", ""]] },
+      { why: "aceita começar às 24", swap: [["inicio > 23", "inicio > 24"]] },
+      { why: "recusa as 23 horas", swap: [["inicio > 23", "inicio >= 23"]] },
       { why: "JSON quebrado vira 500", swap: [["recusa(400,", "recusa(500,"]] },
       {
         why: "uma rede só, e tudo é culpa do pedido",
@@ -182,7 +184,7 @@ async function criarReserva(texto) {
   if (texto.length > 1000) return { status: 413, corpo: { erro: "grande" } };
   try {
     const { apto, inicio } = JSON.parse(texto);
-    if (typeof apto !== "string" || !apto.trim() || !Number.isInteger(inicio) || inicio < 0 || inicio > 24) return { status: 422, corpo: { erro: "dados" } };
+    if (typeof apto !== "string" || !apto.trim() || !Number.isInteger(inicio) || inicio < 0 || inicio > 23) return { status: 422, corpo: { erro: "dados" } };
     return { status: 201, corpo: await gravar({ apto, inicio }) };
   } catch {
     return { status: 400, corpo: { erro: "pedido ruim" } };

@@ -6,23 +6,24 @@ const TABELA = `CREATE TABLE reserva (
   maquina INTEGER NOT NULL,
   dia TEXT NOT NULL,
   inicio INTEGER NOT NULL,
+  fim INTEGER NOT NULL,
   cancelada INTEGER NOT NULL DEFAULT 0
 );
 `;
-const SEMANA = `${TABELA}INSERT INTO reserva (apto, maquina, dia, inicio, cancelada) VALUES
-  ('12', 1, '2027-03-20', 14, 0),
-  ('31', 2, '2027-03-20', 8, 0),
-  ('22', 1, '2027-03-20', 10, 1),
-  ('05', 1, '2027-03-21', 9, 0),
-  ('40', 2, '2027-03-20', 14, 0);`;
-const QUEBROU = `${TABELA}INSERT INTO reserva (apto, maquina, dia, inicio, cancelada) VALUES
-  ('12', 2, '2027-03-20', 14, 0),
-  ('31', 1, '2027-03-20', 14, 0),
-  ('22', 2, '2027-03-20', 8, 0),
-  ('05', 2, '2027-03-21', 9, 0),
-  ('07', 3, '2027-03-20', 10, 1),
-  ('12', 1, '2027-03-27', 8, 0),
-  ('18', 3, '2027-03-20', 8, 0);`;
+const SEMANA = `${TABELA}INSERT INTO reserva (apto, maquina, dia, inicio, fim, cancelada) VALUES
+  ('12', 1, '2027-03-20', 14, 15, 0),
+  ('31', 2, '2027-03-20', 8, 9, 0),
+  ('22', 1, '2027-03-20', 10, 11, 1),
+  ('05', 1, '2027-03-21', 9, 10, 0),
+  ('40', 2, '2027-03-20', 14, 15, 0);`;
+const QUEBROU = `${TABELA}INSERT INTO reserva (apto, maquina, dia, inicio, fim, cancelada) VALUES
+  ('12', 2, '2027-03-20', 14, 15, 0),
+  ('31', 1, '2027-03-20', 14, 15, 0),
+  ('22', 2, '2027-03-20', 8, 9, 0),
+  ('05', 2, '2027-03-21', 9, 10, 0),
+  ('07', 3, '2027-03-20', 10, 11, 1),
+  ('12', 1, '2027-03-27', 8, 9, 0),
+  ('18', 3, '2027-03-20', 8, 9, 0);`;
 const LISTA_DO_DIA = `SELECT inicio, maquina, apto FROM reserva
 WHERE dia = '2027-03-20' AND cancelada = 0
 ORDER BY inicio, maquina;
@@ -47,7 +48,7 @@ export const lesson: Lesson = {
           k: "codigo",
           lang: "sql",
           title: "Criar a tabela uma vez, inserir muitas",
-          code: "CREATE TABLE IF NOT EXISTS reserva (\n  id INTEGER PRIMARY KEY,\n  apto TEXT NOT NULL,\n  maquina INTEGER NOT NULL,\n  dia TEXT NOT NULL,\n  inicio INTEGER NOT NULL,\n  cancelada INTEGER NOT NULL DEFAULT 0\n);\n\nINSERT INTO reserva (apto, maquina, dia, inicio)\nVALUES ('12', 1, '2027-03-20', 14);",
+          code: "CREATE TABLE IF NOT EXISTS reserva (\n  id INTEGER PRIMARY KEY,\n  apto TEXT NOT NULL,\n  maquina INTEGER NOT NULL,\n  dia TEXT NOT NULL,\n  inicio INTEGER NOT NULL,\n  fim INTEGER NOT NULL,\n  cancelada INTEGER NOT NULL DEFAULT 0\n);\n\nINSERT INTO reserva (apto, maquina, dia, inicio, fim)\nVALUES ('12', 1, '2027-03-20', 14, 15);",
           notes: [
             {
               from: 1,
@@ -62,12 +63,12 @@ export const lesson: Lesson = {
               text: "`TEXT` é texto e `INTEGER` é número inteiro. `NOT NULL` proíbe deixar vazio.",
             },
             {
-              from: 7,
+              from: 8,
               text: "`DEFAULT 0`: quem não disser nada fica com 0, que aqui significa que a reserva vale.",
             },
             {
-              from: 10,
-              to: 11,
+              from: 11,
+              to: 12,
               text: "Os nomes e os valores andam em pares, na mesma ordem: o primeiro valor vai para o primeiro nome.",
             },
           ],
@@ -93,27 +94,27 @@ export const lesson: Lesson = {
             level: "aquecimento",
             title: "Passe o caderno a limpo",
             prompt:
-              "A tabela `reserva` já existe. No caderno há duas anotações para o dia 20 de março de 2027:\n- apartamento 31, máquina 2, às 8 horas;\n- apartamento 05, máquina 1, às 9 horas.\n\nGrave as duas. Deixe o `id` e a marca de cancelada por conta da tabela.",
+              "A tabela `reserva` já existe. No caderno há duas anotações para o dia 20 de março de 2027:\n- apartamento 31, máquina 2, das 8 às 9 horas;\n- apartamento 05, máquina 1, das 9 às 11 horas.\n\nGrave as duas. Deixe o `id` e a marca de cancelada por conta da tabela.",
             setup: TABELA,
             starter:
-              "INSERT INTO reserva (apto, maquina, dia, inicio)\nVALUES ('31', 2, '2027-03-20', 8);\n",
+              "INSERT INTO reserva (apto, maquina, dia, inicio, fim)\nVALUES ('31', 2, '2027-03-20', 8, 9);\n",
             solution:
-              "INSERT INTO reserva (apto, maquina, dia, inicio)\nVALUES ('31', 2, '2027-03-20', 8);\n\nINSERT INTO reserva (apto, maquina, dia, inicio)\nVALUES ('05', 1, '2027-03-20', 9);\n",
+              "INSERT INTO reserva (apto, maquina, dia, inicio, fim)\nVALUES ('31', 2, '2027-03-20', 8, 9);\n\nINSERT INTO reserva (apto, maquina, dia, inicio, fim)\nVALUES ('05', 1, '2027-03-20', 9, 11);\n",
             tests: [
               {
                 name: "as duas reservas estão na tabela, cada valor na sua coluna",
                 hint: "O dia tem o formato ano, mês e dia, com traços. O apartamento é texto: `'05'` guarda o zero, e `05` sem aspas não.",
-                expr: "SELECT apto, maquina, dia, inicio, cancelada FROM reserva",
+                expr: "SELECT apto, maquina, dia, inicio, fim, cancelada FROM reserva",
                 rows: [
-                  ["31", 2, "2027-03-20", 8, 0],
-                  ["05", 1, "2027-03-20", 9, 0],
+                  ["31", 2, "2027-03-20", 8, 9, 0],
+                  ["05", 1, "2027-03-20", 9, 11, 0],
                 ],
               },
               {
                 name: "funciona também quando o caderno já tem linhas",
                 hint: "Se você escreveu o `id`, ele pode já ter dono. Tire-o da lista de nomes.",
                 stdin:
-                  "INSERT INTO reserva (apto, maquina, dia, inicio) VALUES ('12', 1, '2027-03-20', 14), ('40', 2, '2027-03-20', 14)",
+                  "INSERT INTO reserva (apto, maquina, dia, inicio, fim) VALUES ('12', 1, '2027-03-20', 14, 15), ('40', 2, '2027-03-20', 14, 15)",
                 expr: "SELECT count(*), count(DISTINCT id) FROM reserva",
                 rows: [[4, 4]],
               },
@@ -194,7 +195,7 @@ export const lesson: Lesson = {
                 name: "reservas novas entram no lugar certo",
                 hint: "`ORDER BY` com duas colunas, separadas por vírgula.",
                 stdin:
-                  "INSERT INTO reserva (apto, maquina, dia, inicio, cancelada) VALUES ('18', 2, '2027-03-20', 9, 0), ('07', 1, '2027-03-20', 9, 0), ('22', 1, '2027-03-22', 7, 0), ('31', 1, '2027-03-20', 20, 1)",
+                  "INSERT INTO reserva (apto, maquina, dia, inicio, fim, cancelada) VALUES ('18', 2, '2027-03-20', 9, 10, 0), ('07', 1, '2027-03-20', 9, 10, 0), ('22', 1, '2027-03-22', 7, 8, 0), ('31', 1, '2027-03-20', 20, 21, 1)",
                 rows: [
                   [8, 2, "31"],
                   [9, 1, "07"],
@@ -243,13 +244,13 @@ export const lesson: Lesson = {
         {
           k: "tabela",
           caption: "A tabela agora. Célia, do 12, avisa: não vai poder lavar no dia 20",
-          head: ["id", "apto", "maquina", "dia", "inicio", "cancelada"],
+          head: ["id", "apto", "maquina", "dia", "inicio", "fim", "cancelada"],
           rows: [
-            ["1", "12", "1", "2027-03-20", "14", "0"],
-            ["2", "31", "2", "2027-03-20", "8", "0"],
-            ["3", "12", "1", "2027-03-27", "8", "0"],
-            ["4", "05", "1", "2027-03-20", "9", "0"],
-            ["5", "12", "2", "2027-04-03", "8", "1"],
+            ["1", "12", "1", "2027-03-20", "14", "15", "0"],
+            ["2", "31", "2", "2027-03-20", "8", "9", "0"],
+            ["3", "12", "1", "2027-03-27", "8", "9", "0"],
+            ["4", "05", "1", "2027-03-20", "9", "11", "0"],
+            ["5", "12", "2", "2027-04-03", "8", "9", "1"],
           ],
         },
         {
@@ -319,7 +320,7 @@ export const lesson: Lesson = {
             verdict: "evite",
             code: {
               lang: "js",
-              code: "banco.exec(\n  \"INSERT INTO reserva (apto, maquina, dia, inicio) VALUES ('\" +\n    apto +\n    \"', 1, '2027-03-20', 8)\",\n);",
+              code: "banco.exec(\n  \"INSERT INTO reserva (apto, maquina, dia, inicio, fim) VALUES ('\" +\n    apto +\n    \"', 1, '2027-03-20', 8, 9)\",\n);",
             },
             text: 'Com `O\'Neill`, o apóstrofo fecha as aspas antes da hora: `near "Neill": syntax error`.',
           },
@@ -328,14 +329,14 @@ export const lesson: Lesson = {
             verdict: "prefira",
             code: {
               lang: "js",
-              code: "banco\n  .prepare(\n    \"INSERT INTO reserva (apto, maquina, dia, inicio) VALUES (?, 1, '2027-03-20', 8)\",\n  )\n  .run(apto);",
+              code: "banco\n  .prepare(\n    \"INSERT INTO reserva (apto, maquina, dia, inicio, fim) VALUES (?, 1, '2027-03-20', 8, 9)\",\n  )\n  .run(apto);",
             },
             text: "O comando vai pronto, com um `?`. O valor vai à parte e entra como valor, seja o que for.",
           },
         },
         {
           k: "texto",
-          text: "O apóstrofo por acidente só quebra. De propósito, faz pior. Se alguém digitar `x', 1, '2027-03-20', 9); DELETE FROM reserva; --`, o texto colado fecha o seu comando, abre outro e esconde o resto, porque `--` começa um comentário em SQL. O banco recebe um pedido bem escrito para apagar tudo, e obedece. O nome disso é injeção de SQL.",
+          text: "O apóstrofo por acidente só quebra. De propósito, faz pior. Se alguém digitar `x', 1, '2027-03-20', 9, 10); DELETE FROM reserva; --`, o texto colado fecha o seu comando, abre outro e esconde o resto, porque `--` começa um comentário em SQL. O banco recebe um pedido bem escrito para apagar tudo, e obedece. O nome disso é injeção de SQL.",
         },
         {
           k: "texto",
@@ -380,7 +381,7 @@ export const lesson: Lesson = {
           k: "codigo",
           lang: "js",
           title: "banco.js",
-          code: 'import { Database } from "node:sqlite";\n\nconst banco = new Database("lavanderia.db");\nbanco.exec("CREATE TABLE IF NOT EXISTS reserva (...)");\n\nconst inserir = banco.prepare(\n  "INSERT INTO reserva (apto, maquina, dia, inicio) VALUES (?, ?, ?, ?)",\n);\nconst cancelar = banco.prepare("UPDATE reserva SET cancelada = 1 WHERE id = ?");\n\nexport function criarReserva({ apto, maquina, dia, inicio }) {\n  const { lastInsertRowid } = inserir.run(apto, maquina, dia, inicio);\n  return { id: lastInsertRowid, apto, maquina, dia, inicio };\n}\n\nexport function cancelarReserva(id) {\n  return cancelar.run(id).changes === 1;\n}',
+          code: 'import { Database } from "node:sqlite";\n\nconst banco = new Database("lavanderia.db");\nbanco.exec("CREATE TABLE IF NOT EXISTS reserva (...)");\n\nconst inserir = banco.prepare(\n  "INSERT INTO reserva (apto, maquina, dia, inicio, fim) VALUES (?, ?, ?, ?, ?)",\n);\nconst cancelar = banco.prepare("UPDATE reserva SET cancelada = 1 WHERE id = ?");\n\nexport function criarReserva({ apto, maquina, dia, inicio, fim }) {\n  const { lastInsertRowid } = inserir.run(apto, maquina, dia, inicio, fim);\n  return { id: lastInsertRowid, apto, maquina, dia, inicio, fim };\n}\n\nexport function cancelarReserva(id) {\n  return cancelar.run(id).changes === 1;\n}',
           notes: [
             {
               from: 1,
@@ -435,7 +436,7 @@ export const lesson: Lesson = {
             prompt:
               "Faltam duas funções. A primeira devolve a lista das reservas válidas de um dia, em ordem. A segunda devolve uma linha só, pelo número. A tabela logo acima ajuda a escolher os verbos.",
             template:
-              'const listar = banco.{{1}}(\n  "SELECT id, inicio, maquina, apto FROM reserva WHERE dia = {{2}} AND cancelada = 0 {{3}} inicio, maquina",\n);\nexport function listarDia(dia) {\n  return listar.{{4}}(dia);\n}\n\nconst buscar = banco.prepare("SELECT * FROM reserva WHERE id = ?");\nexport function buscarReserva(id) {\n  return buscar.{{5}}(id);\n}',
+              'const listar = banco.{{1}}(\n  "SELECT id, inicio, fim, maquina, apto FROM reserva WHERE dia = {{2}} AND cancelada = 0 {{3}} inicio, maquina",\n);\nexport function listarDia(dia) {\n  return listar.{{4}}(dia);\n}\n\nconst buscar = banco.prepare("SELECT * FROM reserva WHERE id = ?");\nexport function buscarReserva(id) {\n  return buscar.{{5}}(id);\n}',
             blanks: [
               { accept: ["prepare"] },
               { accept: ["?", "?1"] },
@@ -448,7 +449,7 @@ export const lesson: Lesson = {
               "A terceira lacuna tem duas palavras e pede a ordem.",
             ],
             explain:
-              "Se o `id` não existir, `get` devolve `undefined`, e `all` devolveria uma lista vazia. São dois jeitos de dizer que não achou, e quem chama precisa conferir o certo. O servidor transforma o `undefined` em 404.",
+              "Se o `id` não existir, `get` devolve `undefined`, e `all` devolveria uma lista vazia. São dois jeitos de dizer que não achou, e quem chama precisa conferir o certo. O servidor transforma o `undefined` em 404. Repare que a lista traz também o `fim`: sem ele, a sua regra `cruza` não teria com o que comparar.",
           },
         },
         {
@@ -559,14 +560,14 @@ export const lesson: Lesson = {
     level: "desafio",
     title: "A máquina 2 quebrou",
     prompt:
-      "Sábado, 20 de março de 2027. A máquina 2 parou, e volta a funcionar no domingo. O síndico manda três pedidos. Escreva os comandos, nesta ordem:\n1. Cancele as reservas da máquina 2 nesse dia. Elas continuam na tabela, só com a marca `cancelada = 1`.\n2. Grave a reserva da Nair, do 40: máquina 1, no mesmo dia, às 16 horas.\n3. Liste as reservas válidas do dia para a folha da porta, com `inicio`, `maquina` e `apto`, por hora e, no empate, por máquina.\n\nNada mais pode mudar: nem os outros dias, nem as outras máquinas.",
+      "Sábado, 20 de março de 2027. A máquina 2 parou, e volta a funcionar no domingo. O síndico manda três pedidos. Escreva os comandos, nesta ordem:\n1. Cancele as reservas da máquina 2 nesse dia. Elas continuam na tabela, só com a marca `cancelada = 1`.\n2. Grave a reserva da Nair, do 40: máquina 1, no mesmo dia, das 16 às 17 horas.\n3. Liste as reservas válidas do dia para a folha da porta, com `inicio`, `maquina` e `apto`, por hora e, no empate, por máquina.\n\nNada mais pode mudar: nem os outros dias, nem as outras máquinas.",
     setup: QUEBROU,
     starter: `UPDATE reserva SET cancelada = 1 WHERE maquina = 2;\n\n${LISTA_DO_DIA}`,
     solution: `UPDATE reserva SET cancelada = 1
 WHERE maquina = 2 AND dia = '2027-03-20';
 
-INSERT INTO reserva (apto, maquina, dia, inicio)
-VALUES ('40', 1, '2027-03-20', 16);
+INSERT INTO reserva (apto, maquina, dia, inicio, fim)
+VALUES ('40', 1, '2027-03-20', 16, 17);
 
 ${LISTA_DO_DIA}`,
     tests: [
@@ -587,9 +588,9 @@ ${LISTA_DO_DIA}`,
         rows: [[7]],
       },
       {
-        name: "Nair está na máquina 1, às 16, uma vez só",
-        expr: "SELECT maquina, dia, inicio, cancelada FROM reserva WHERE apto = '40'",
-        rows: [[1, "2027-03-20", 16, 0]],
+        name: "Nair está na máquina 1, das 16 às 17, uma vez só",
+        expr: "SELECT maquina, dia, inicio, fim, cancelada FROM reserva WHERE apto = '40'",
+        rows: [[1, "2027-03-20", 16, 17, 0]],
       },
       {
         name: "a folha da porta, em ordem",
@@ -605,7 +606,7 @@ ${LISTA_DO_DIA}`,
         name: "a folha continua certa num sábado mais cheio",
         hint: "Se funcionou com os dados que você vê e não com outros, o filtro escolheu pelos `id` ou pelos apartamentos, e não pelo pedido do síndico.",
         stdin:
-          "INSERT INTO reserva (apto, maquina, dia, inicio, cancelada) VALUES ('33', 2, '2027-03-20', 20, 0), ('09', 3, '2027-03-20', 16, 0), ('28', 3, '2027-03-20', 14, 0), ('15', 1, '2027-03-20', 9, 1)",
+          "INSERT INTO reserva (apto, maquina, dia, inicio, fim, cancelada) VALUES ('33', 2, '2027-03-20', 20, 21, 0), ('09', 3, '2027-03-20', 16, 17, 0), ('28', 3, '2027-03-20', 14, 15, 0), ('15', 1, '2027-03-20', 9, 10, 1)",
         rows: [
           [8, 3, "18"],
           [14, 1, "31"],
@@ -619,7 +620,7 @@ ${LISTA_DO_DIA}`,
     hints: [
       "O primeiro comando já está quase certo. Rode `SELECT * FROM reserva WHERE maquina = 2;` e veja que linha não deveria estar ali.",
       "`WHERE maquina = 2 AND dia = '2027-03-20'`.",
-      "Entre o `UPDATE` e o `SELECT`, falta `INSERT INTO reserva (apto, maquina, dia, inicio) VALUES ('40', 1, '2027-03-20', 16);`.",
+      "Entre o `UPDATE` e o `SELECT`, falta `INSERT INTO reserva (apto, maquina, dia, inicio, fim) VALUES ('40', 1, '2027-03-20', 16, 17);`.",
     ],
     explain:
       "O pedido do síndico falava de uma máquina e de um dia, e o filtro repete as duas coisas. Faltar uma cancelaria o domingo do 05, que descobriria na porta. Como as linhas canceladas continuam lá, a portaria sabe a quem telefonar, e basta um `UPDATE` ao contrário se a máquina voltar mais cedo.",
