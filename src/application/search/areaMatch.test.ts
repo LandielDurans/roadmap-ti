@@ -2,7 +2,9 @@ import { describe, expect, it } from "vitest";
 import { CONTENT } from "@/content";
 import { areasByName, areasBySubject } from "./areaMatch";
 
-const AREAS = CONTENT.areas;
+/** Lista fixa: roadmap novo não muda o que estas buscas acham. */
+const SIX = ["hardware", "backend", "frontend", "ia", "ciber", "linux"];
+const AREAS = CONTENT.areas.filter((a) => SIX.includes(a.area.id));
 const byName = (q: string) => areasByName(AREAS, q).map((a) => a.area.id);
 const bySubject = (q: string) => areasBySubject(AREAS, q).map((a) => a.area.id);
 
