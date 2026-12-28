@@ -4,7 +4,7 @@ situacao: rascunho
 
 # Retomada: aulas que faltam, trilha e 14 roadmaps novos
 
-A rodada 1 fechou em 2026-12-26 e saiu na 2.2.0: 81 aulas, 733 exercícios e a trilha interativa. A rodada 2 saiu na 2.5.0, com mais 18 aulas (IA & Claude fase 0, Hardware fase 0 e Front-end fase 2): 99 aulas nos seis roadmaps de então. A rodada 3 sai na 2.6.0, com mais 15 (Back-end fase 2 e Hardware fase 1). O trabalho segue em duas frentes que não se misturam: as aulas dos seis roadmaps atuais e a base com os 14 roadmaps novos.
+A rodada 1 fechou em 2026-12-26 e saiu na 2.2.0: 81 aulas, 733 exercícios e a trilha interativa. A rodada 2 saiu na 2.5.0, com mais 18 aulas (IA & Claude fase 0, Hardware fase 0 e Front-end fase 2): 99 aulas nos seis roadmaps de então. A rodada 3 sai na 2.7.0, com mais 15 (Back-end fase 2 e Hardware fase 1). O trabalho segue em duas frentes que não se misturam: as aulas dos seis roadmaps atuais e a base com os 14 roadmaps novos.
 
 | Branch | Estado | Próximo passo |
 |---|---|---|
