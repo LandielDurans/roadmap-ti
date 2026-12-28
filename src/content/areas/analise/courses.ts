@@ -6,7 +6,6 @@ export const COURSE_DOMAINS: readonly string[] = [
   "ev.org.br", // Escola Virtual da Fundação Bradesco: cursos gratuitos em português.
   "tableau.com", // Página oficial das certificações do Tableau.
   "wesmckinney.com", // Livro aberto de Python para análise, na página do autor do pandas.
-  "freecodecamp.org", // freeCodeCamp: currículo aberto com certificado gratuito.
 ];
 
 // Páginas abertas em 28/12/2026. Custo, prazo, língua e prova mudam: confira na matrícula.
@@ -136,22 +135,6 @@ export const COURSES: Course[] = [
     caveat:
       "Não é um curso de análise de dados; entregar os problemas pede conta no edX e o certificado verificado é à parte.",
     topicIds: ["an-python-para-quem-vem-da-planilha"],
-  },
-  {
-    id: "an-curso-freecodecamp-python",
-    kind: "curso",
-    title: "Data Analysis with Python",
-    provider: "freeCodeCamp",
-    url: "https://www.freecodecamp.org/learn/data-analysis-with-python/",
-    lang: "en",
-    cost: "gratuito",
-    level: "intermediario",
-    focus:
-      "Exercícios e projetos no navegador com numpy, pandas e gráficos, com certificado ao fim.",
-    bestFor: "Quem já escreve funções em Python e quer praticar em projetos pequenos.",
-    caveat:
-      "O material pode ter sido escrito para versão antiga do pandas: confira o comportamento na sua.",
-    topicIds: ["an-tabela-em-pandas", "an-agrupar-e-juntar-em-pandas"],
   },
   {
     id: "an-curso-dc-python",
