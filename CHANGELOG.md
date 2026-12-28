@@ -3,6 +3,26 @@
 Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e versionamento
 [SemVer](https://semver.org/lang/pt-BR/).
 
+## [2.6.0] - 2026-12-27
+
+Entra o oitavo roadmap, **Prompts e engenharia de contexto**: escrever o pedido, escolher o que vai junto e conferir
+o que voltou. Serve para qualquer profissão; só uma das treze fases tem código. Os outros sete e o progresso salvo
+não mudam.
+
+### Adicionado
+
+- Roadmap **Prompts**, na família de IA: 13 fases, 82 tópicos, 693 subtópicos, 12 projetos, 54 perguntas de
+  entrevista, 140 termos, 23 cursos conferidos na página oficial e 8 cargos. O mapa é um álbum de selos, com uma
+  pomba-correio como personagem.
+- Aulas completas da primeira fase e as duas primeiras da segunda: 8 aulas e 72 exercícios corrigidos no site.
+- Literal, o leitor simulado das aulas: cumpre as regras escritas no pedido, sorteia o que faltou e mostra o que
+  sorteou. A tela diz que ele é simulado, e nada sai do navegador.
+- Pontes entre Prompts e IA, Engenharia de IA, Front-end e Cibersegurança, nos dois sentidos.
+
+### Alterado
+
+- Em Engenharia de IA, o exemplo de PostgreSQL local não leva mais senha no comando.
+
 ## [2.5.0] - 2026-12-27
 
 Mais 18 aulas completas, que levam o total a 109 tópicos e 981 exercícios.
