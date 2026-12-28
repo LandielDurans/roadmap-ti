@@ -28,4 +28,8 @@ export const DOMAINS: readonly string[] = [
   "shellcheck.net", // Site oficial do ShellCheck.
   "google.github.io", // Guias de estilo e de revisão publicados pelo Google.
   "docs.pagerduty.com", // PagerDuty: guias abertos de incidente, plantão e análise; empresa, usar só os guias.
+  "yaml.org", // Especificação do YAML.
+  "jqlang.org", // Documentação oficial do jq.
+  "kislyuk.github.io", // Documentação oficial do yq empacotado pelo Ubuntu.
+  "docs.ansible.com", // Documentação oficial do Ansible.
 ];
