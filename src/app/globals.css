@@ -490,6 +490,7 @@
   }
   .segmented-equal {
     display: grid;
+    grid-template-columns: repeat(var(--options), minmax(0, 1fr));
   }
   .segmented-equal > button svg {
     flex: none;
