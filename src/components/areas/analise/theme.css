@@ -215,3 +215,8 @@
     border-bottom: 2px dashed rgba(242, 220, 179, 0.34);
   }
 }
+
+/* A grade da planilha sai no console em colunas: em tela estreita rola para o lado, sem quebrar a linha. */
+:root[data-area="analise"] .ide .ide-console {
+  white-space: pre;
+}
