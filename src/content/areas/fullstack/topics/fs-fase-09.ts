@@ -353,7 +353,7 @@ export const FS_FASE_09: Topic[] = [
       },
       {
         id: "fs-da-mudanca-ao-ar--ordem-por-custo",
-        text: "Ordene do barato para o caro, para o erro bobo aparecer em segundos: tipos e lint, regras puras, ações com banco, construção da imagem, fluxos no navegador contra essa imagem. Rode em paralelo o que não depende do anterior e cancele a conferência antiga quando chega um commit novo no mesmo pull request. A publicação que já começou não se cancela: roda uma por vez, em grupo próprio, porque cortá-la entre a migração e a troca de versão deixa o ar pela metade. Antes de trocar a versão, ela confere se o seu commit ainda é o último do ramo, porque o GitHub não garante a ordem da fila e uma execução atrasada poria a velha no ar",
+        text: "Ordene do barato para o caro, para o erro bobo aparecer em segundos: tipos e lint, regras puras, ações com banco, construção da imagem, fluxos no navegador contra essa imagem. Rode em paralelo o que não depende do anterior e cancele a conferência antiga quando chega um commit novo no mesmo pull request. A publicação que já começou não se cancela: roda uma por vez, em grupo próprio de execução (`concurrency`, no GitHub Actions), porque cortá-la entre a migração e a troca de versão deixa o ar pela metade. Antes de trocar a versão, ela confere se o seu commit ainda é o último do ramo, porque o GitHub não garante a ordem da fila e uma execução atrasada poria a velha no ar",
       },
       {
         id: "fs-da-mudanca-ao-ar--banco-na-esteira",
@@ -453,7 +453,7 @@ export const FS_FASE_09: Topic[] = [
       {
         question: "A esteira leva 25 minutos. Por onde começar a cortar?",
         answer:
-          "Pela lista de tempos. Costuma haver instalação repetida em cada tarefa, imagem construída duas vezes e fluxos de navegador provando regra que a ação com banco já prova. Aproveite o cache, construa uma vez e rode em paralelo. Só depois pense em máquina maior. E veja se o que demora ainda descobre defeitos.",
+          "Pela lista de tempos. Costuma haver instalação repetida em cada tarefa, imagem construída duas vezes na mesma execução e fluxos de navegador provando regra que a ação com banco já prova. Aproveite o cache, construa uma vez por execução e rode em paralelo. Só depois pense em máquina maior. E veja se o que demora ainda descobre defeitos.",
       },
     ],
   }),
@@ -469,7 +469,7 @@ export const FS_FASE_09: Topic[] = [
       },
       {
         id: "fs-publicar-com-gente-dentro--expandir",
-        text: "Primeira publicação, expandir: acrescente a coluna nova sem exigir nada dela e, junto, um gatilho, a função que o banco roda a cada gravação, para manter as duas iguais: quem preenche só uma recebe a outra preenchida. Sem ele, a versão velha, ainda de pé no próximo passo, corrige um preço, e a nova continua lendo o antigo. Coluna obrigatória sem valor padrão é recusada numa tabela com linhas (`23502`); com padrão constante, o PostgreSQL guarda o valor no catálogo e não reescreve a tabela. Nada é renomeado e nada é apagado",
+        text: "Primeira publicação, expandir: acrescente a coluna nova sem exigir nada dela e, junto, um gatilho, a função que o banco roda a cada gravação, para manter as duas iguais: quem grava só uma recebe a outra preenchida, e quem corrige uma corrige também a outra (compare `NEW` com `OLD` para saber qual mudou; completar só a que está vazia não basta). Sem ele, a versão velha, ainda de pé no próximo passo, corrige um preço, e a nova continua lendo o antigo. Coluna obrigatória sem valor padrão é recusada numa tabela com linhas (`23502`); com padrão constante, o PostgreSQL guarda o valor no catálogo e não reescreve a tabela. Nada é renomeado e nada é apagado",
       },
       {
         id: "fs-publicar-com-gente-dentro--migrar-os-dados",

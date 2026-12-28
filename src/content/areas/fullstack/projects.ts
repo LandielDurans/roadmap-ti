@@ -228,7 +228,7 @@ export const PROJECTS: Project[] = [
       "Uma função só responde se a pessoa pode; o botão, a ação e o teste usam a mesma.",
       "Convite e recuperação guardam o resumo do número, com prazo e uso único.",
       "Conta sem e-mail confirmado não liga provedor, não registra chave de acesso e não aceita convite; confirmar pede uma senha nova e derruba a do cadastro e as sessões.",
-      "Excluir a conta pede prova recente: a senha de novo ou, para quem entra por provedor, o mesmo `sub` já ligado e um `auth_time` de minutos atrás.",
+      "Excluir a conta pede prova recente: a senha de novo ou, para quem entra por provedor, o mesmo `sub` já ligado e um `auth_time` de minutos atrás; sem isso, a chave de acesso ou um provedor simulado.",
       "Recusa para o que a pessoa não tem como saber que existe é 404; para o que ela já vê, 403.",
     ],
     deliverables: [
