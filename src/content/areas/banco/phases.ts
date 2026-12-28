@@ -1,0 +1,237 @@
+import type { Phase } from "@/domain/content";
+
+export const PHASES: Phase[] = [
+  {
+    id: "bd-fase-0",
+    order: 0,
+    code: "CANTEIRO 0",
+    title: "Guardar uma vez, achar sempre",
+    short: "Guardar e achar",
+    description:
+      "Tabela, pergunta, mudança com ensaio e um PostgreSQL de estudo que se refaz com um comando. Não pede nada antes e vale sozinha: quem parar aqui já troca a planilha disputada por um banco.",
+    outcomes: [
+      "Você explica, com um dado repetido na mão, o que uma planilha disputada perde e um banco segura.",
+      "Você cria uma tabela que recusa linha sem nome e número repetido.",
+      "Você pergunta com filtro, ordem e corte sem esquecer quem está com o campo vazio.",
+      "Você muda dado de verdade com ensaio, contagem e volta.",
+      "Você refaz o banco inteiro com um comando, em máquina limpa ou não.",
+    ],
+    milestoneProjectIds: ["bd-p01-do-caderno-ao-banco"],
+  },
+  {
+    id: "bd-fase-1",
+    order: 1,
+    code: "CANTEIRO 1",
+    title: "Perguntar a várias tabelas e confiar na resposta",
+    short: "Juntar e resumir",
+    description:
+      "Junção com contagem prevista, resumo com grão declarado, comparação de conjuntos, dado que engana e a conta refeita por outro caminho.",
+    outcomes: [
+      "Você diz quantas linhas uma junção vai devolver antes de rodar.",
+      "Você escreve em uma frase o que é cada linha do seu resumo.",
+      "Você compara duas contagens e lista o que sumiu, apareceu e mudou.",
+      "Você acha o número que chegou como texto e não inventa zero no lugar.",
+      "Você entrega o relatório junto com a consulta que o acusaria.",
+    ],
+    milestoneProjectIds: ["bd-p02-fechamento-da-safra"],
+  },
+  {
+    id: "bd-fase-2",
+    order: 2,
+    code: "CANTEIRO 2",
+    title: "Modelar: decidir o que é um fato e onde ele mora",
+    short: "Modelar",
+    description:
+      "Da conversa às tabelas, com chave, dependência, tipo, regra, prazo e revisão. O banco recusa o errado, venha do programa ou de um conserto à mão.",
+    outcomes: [
+      "Você transforma uma conversa em tabelas e volta com três perguntas que ninguém tinha feito.",
+      "Você acha o fato repetido, separa e prova que nada se perdeu.",
+      "Você entrega um esquema que recusa trinta linhas erradas sem código nenhum.",
+      "Você responde quanto valia em qualquer data do passado.",
+      "Você defende o desenho diante da alternativa que descartou.",
+    ],
+    milestoneProjectIds: ["bd-p03-modelo-em-revisao"],
+  },
+  {
+    id: "bd-fase-3",
+    order: 3,
+    code: "CANTEIRO 3",
+    title: "SQL que resolve dentro do banco",
+    short: "SQL a fundo",
+    description:
+      "Janela, sequência, recursão, gravação em conjunto, JSON, busca por palavra e código dentro do banco, cada um com o limite de uso.",
+    outcomes: [
+      "Você calcula média móvel e as três primeiras de cada grupo sem puxar tudo para o programa.",
+      "Você encontra o período em que faltou leitura, e não só as leituras que existem.",
+      "Você acha a origem de uma mistura, com proporção, sem cair em círculo.",
+      "Você carrega um arquivo com repetido e linha ruim, e roda de novo sem estragar.",
+      "Você diz quando um gatilho ajuda e quando ele esconde.",
+    ],
+    milestoneProjectIds: ["bd-p04-rastro-do-pote"],
+  },
+  {
+    id: "bd-fase-4",
+    order: 4,
+    code: "CANTEIRO 4",
+    title: "Por dentro: página, memória, registro e versão",
+    short: "Por dentro do banco",
+    description:
+      "O que acontece entre o seu comando e o disco. É a fase que explica todas as seguintes: lentidão, trava, cópia e réplica.",
+    outcomes: [
+      "Você estima o tamanho de uma tabela e confere na página.",
+      "Você derruba o servidor no meio e explica por que o confirmado voltou.",
+      "Você aponta qual versão da linha cada transação enxerga.",
+      "Você mede o inchaço, acha quem segura a faxina e devolve o espaço.",
+    ],
+    milestoneProjectIds: ["bd-p05-autopsia-de-uma-tabela"],
+  },
+  {
+    id: "bd-fase-5",
+    order: 5,
+    code: "CANTEIRO 5",
+    title: "Desempenho com prova: índice, plano e estatística",
+    short: "Índices e planos",
+    description:
+      "Do índice por dentro à consulta lenta encontrada, provada e consertada, com o custo de cada índice na conta e a repetição só como último passo.",
+    outcomes: [
+      "Você desenha o índice pela consulta e mostra as páginas lidas antes e depois.",
+      "Você aponta o passo culpado em um plano que nunca viu.",
+      "Você explica por que o banco previu 92 linhas e vieram mil.",
+      "Você acha a consulta que mais pesa no banco, e não a que mais reclamam.",
+      "Você apaga índice com prova de que ninguém usa.",
+    ],
+    milestoneProjectIds: ["bd-p06-dez-consultas-lentas"],
+  },
+  {
+    id: "bd-fase-6",
+    order: 6,
+    code: "CANTEIRO 6",
+    title: "Muita gente ao mesmo tempo",
+    short: "Gente ao mesmo tempo",
+    description:
+      "Transação, isolamento, trava, impasse e disputa, tudo provocado com duas sessões abertas e guardado em roteiro que se repete.",
+    outcomes: [
+      "Você reproduz a atualização perdida e mostra três jeitos de impedir.",
+      "Você escolhe o nível de isolamento pelo defeito que ele evita.",
+      "Você acha a sessão que segura a fila inteira e decide o que fazer com ela.",
+      "Você prova com cinquenta compradores que o último tambor sai uma vez só.",
+    ],
+    milestoneProjectIds: ["bd-p07-o-ultimo-tambor"],
+  },
+  {
+    id: "bd-fase-7",
+    order: 7,
+    code: "CANTEIRO 7",
+    title: "Administrar: configurar, vigiar e atravessar o dia ruim",
+    short: "Administrar",
+    description:
+      "Parâmetro com medida, conexão com conta, doze perguntas de vigilância, manutenção com motivo e quatro desastres ensaiados.",
+    outcomes: [
+      "Você muda um parâmetro, mede e consegue voltar.",
+      "Você calcula quantas conexões o banco aguenta e põe o resto na fila certa.",
+      "Você diz a data em que o disco acaba.",
+      "Você atravessa um disco cheio sem apagar o que não devia.",
+    ],
+    milestoneProjectIds: ["bd-p08-painel-de-doze-perguntas"],
+  },
+  {
+    id: "bd-fase-8",
+    order: 8,
+    code: "CANTEIRO 8",
+    title: "Copiar e, principalmente, voltar",
+    short: "Copiar e recuperar",
+    description:
+      "Da promessa combinada com quem usa até a volta cronometrada a um minuto antes do estrago, repetida toda semana.",
+    outcomes: [
+      "Você combina por escrito quanto se pode perder e em quanto tempo se volta.",
+      "Você tira uma tabela só de dentro de uma cópia.",
+      "Você volta o banco ao minuto anterior ao erro, em outro lugar, sem perder o que veio depois.",
+      "Você mostra o relatório do último ensaio, com data e tempo.",
+      "Você percebe a página estragada antes que ela chegue a todas as cópias.",
+    ],
+    milestoneProjectIds: ["bd-p09-apagaram-a-safra"],
+  },
+  {
+    id: "bd-fase-9",
+    order: 9,
+    code: "CANTEIRO 9",
+    title: "Mais de um servidor",
+    short: "Replicar e dividir",
+    description:
+      "Réplica, atraso, troca de líder, replicação lógica, partição e o que muda quando os dados não cabem num lugar só.",
+    outcomes: [
+      "Você monta uma réplica e diz o que se perde se o líder cair agora.",
+      "Você impede que alguém leia o saldo de antes da própria gravação.",
+      "Você troca o líder com carga, conta o perdido e impede dois líderes.",
+      "Você apaga um mês de leituras sem faxina e sem parar.",
+      "Você lê a promessa de um banco distribuído e diz o que ela não cobre.",
+    ],
+    milestoneProjectIds: ["bd-p10-o-lider-caiu"],
+  },
+  {
+    id: "bd-fase-10",
+    order: 10,
+    code: "CANTEIRO 10",
+    title: "Mudar com o sistema no ar",
+    short: "Mudar sem parar",
+    description:
+      "Alterar tabela, corrigir milhões de linhas, subir de versão e trocar de banco, com ensaio, etapa e volta.",
+    outcomes: [
+      "Você diz, antes de rodar, se uma mudança reescreve, confere ou só anota.",
+      "Você corrige dez milhões de linhas em pedaços e retoma depois de uma queda.",
+      "Você sobe de versão com tempo ensaiado e ponto sem volta combinado.",
+      "Você migra de outro banco e prova que nada mudou no caminho.",
+    ],
+    milestoneProjectIds: ["bd-p11-mudanca-de-casa"],
+  },
+  {
+    id: "bd-fase-11",
+    order: 11,
+    code: "CANTEIRO 11",
+    title: "Proteger o dado de quem pede, de quem erra e de quem ataca",
+    short: "Proteger",
+    description:
+      "Permissão mínima, regra por linha, entrada, cifra, trilha, dado pessoal e um ataque ao próprio laboratório.",
+    outcomes: [
+      "Você entrega a matriz de permissões e a prova do que cada papel não consegue.",
+      "Você mostra a visão que fura a política por linha e a conserta.",
+      "Você responde quem mudou, quando e o que havia antes.",
+      "Você entrega uma base de teste sem ninguém reconhecível dentro.",
+      "Você acha a função que empresta poder demais.",
+    ],
+    milestoneProjectIds: ["bd-p11-mudanca-de-casa"],
+  },
+  {
+    id: "bd-fase-12",
+    order: 12,
+    code: "CANTEIRO 12",
+    title: "Outros modelos, com motivo",
+    short: "Outros modelos",
+    description:
+      "Documento, chave e valor, coluna larga, grafo, série, mapa, vetor e banco em arquivo, cada um contra o mesmo caso e com o custo de manter mais um.",
+    outcomes: [
+      "Você decide por pergunta, volume e quem vai cuidar, e não pelo nome do produto.",
+      "Você remodela o mesmo caso em documento e diz o que ficou pior.",
+      "Você responde o que um banco em memória perde quando cai.",
+      "Você mostra quando a recursão em SQL basta e quando o grafo ganha.",
+    ],
+    milestoneProjectIds: ["bd-p12-um-banco-para-mostrar"],
+  },
+  {
+    id: "bd-fase-13",
+    order: 13,
+    code: "CANTEIRO 13",
+    title: "Escolher, mostrar e trabalhar com isso",
+    short: "Escolher e mostrar",
+    description:
+      "Outros relacionais, banco gerenciado, assistente de IA com rédea, portfólio que sobe com um comando e entrevista.",
+    outcomes: [
+      "Você lê um banco de outro fabricante sabendo onde vai tropeçar.",
+      "Você diz o que o serviço gerenciado não faz por você.",
+      "Você usa um assistente sem dar a ele poder de estragar.",
+      "Você mostra modelo, medida, volta e decisão em um repositório.",
+      "Você conduz uma conversa de vaga a partir do que construiu.",
+    ],
+    milestoneProjectIds: ["bd-p12-um-banco-para-mostrar"],
+  },
+];

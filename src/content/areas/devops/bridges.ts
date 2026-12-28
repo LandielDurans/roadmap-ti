@@ -343,4 +343,22 @@ export const BRIDGES: AreaBridge[] = [
     kind: "aprofunda",
     why: "O pacote é o mesmo em todo ambiente. Lá a dificuldade é a aba do navegador aberta desde ontem.",
   },
+  {
+    from: "dv-banco-na-publicacao",
+    to: "bd-alterar-sem-parar",
+    kind: "aprofunda",
+    why: "Você decidiu quando migrar. Aqui se sabe quanto cada comando trava.",
+  },
+  {
+    from: "dv-dado-no-cluster",
+    to: "bd-troca-de-lider",
+    kind: "aprofunda",
+    why: "O operador trocou de líder sozinho. Aqui se vê como ele decidiu.",
+  },
+  {
+    from: "dv-perder-tudo-e-voltar",
+    to: "bd-ensaio-de-restauracao",
+    kind: "aprofunda",
+    why: "O ambiente voltou. Aqui se prova que o dado voltou certo.",
+  },
 ];

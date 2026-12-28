@@ -247,4 +247,22 @@ export const BRIDGES: AreaBridge[] = [
     kind: "aprofunda",
     why: "A meta de qualidade está escrita. Aqui duas equipes combinam o que para quando ela estoura.",
   },
+  {
+    from: "ae-sql-para-investigar-chamadas",
+    to: "bd-janelas-vizinhas",
+    kind: "aprofunda",
+    why: "Você agrupa chamadas. Aqui cada linha se compara com a anterior.",
+  },
+  {
+    from: "ae-conversas-no-banco",
+    to: "bd-particionar",
+    kind: "aprofunda",
+    why: "As mensagens não param de chegar. Aqui um mês inteiro vai embora sem faxina.",
+  },
+  {
+    from: "ae-perguntas-ao-banco",
+    to: "bd-papeis-e-permissoes",
+    kind: "aprofunda",
+    why: "O papel de leitura segura o assistente. Aqui se monta a matriz inteira e se prova cada negativa.",
+  },
 ];
