@@ -225,7 +225,7 @@ No fim, aponte a única frase das descrições que mais atrapalhou as escolhas. 
       prompt: `Leia esta ordem de serviço como o agente que vai executá-la. Você não tem acesso a nada agora: é um ensaio, em texto.
 
 <ordem>
-[cole o briefing inteiro]
+[cole o briefing inteiro, sem dado pessoal]
 </ordem>
 
 Responda em cinco partes curtas:
