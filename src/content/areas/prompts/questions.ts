@@ -491,7 +491,7 @@ export const QUESTIONS: InterviewQuestion[] = [
       "A equipe montou um assistente num produto que anunciou o fim desse recurso. O que você faz agora, e o que faria diferente desde o começo?",
     answer: [
       "Agora: copio a instrução inteira para um arquivo, com data e autor, baixo a base de documentos e guardo os casos de teste. Leio o aviso oficial para saber a data que vale para o meu tipo de conta. Depois monto no lugar novo e rodo os mesmos casos antes de avisar as pessoas, porque o mesmo texto pode se comportar de outro jeito.",
-      "Desde o começo, o original deveria morar fora do produto. Isso já aconteceu mais de uma vez: em 2026 a OpenAI encerrou os GPTs personalizados e o Google começou a trocar os Gems das contas pessoais por outro recurso. Quem tinha o texto num arquivo copiou e colou; quem não tinha foi reconstruir de memória.",
+      "Desde o começo, o original deveria morar fora do produto. Isso já aconteceu mais de uma vez: em 2026 a OpenAI encerrou os GPTs personalizados e o Google tirou os Gems das contas pessoais de adultos, trocados por outro recurso. Quem tinha o texto num arquivo copiou e colou; quem não tinha foi reconstruir de memória.",
       "O que não viaja também precisa estar anotado: recurso que só existia ali, limite de arquivos, memória ligada. A armadilha é achar que a troca acabou quando o texto foi colado. Ela acaba quando os casos passam e os usuários sabem onde entrar.",
     ],
     followUps: [
