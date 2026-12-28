@@ -96,6 +96,10 @@ const SYNTAX: readonly Rule[] = [
   ],
 ];
 
+/** `x = 0,5` vira tupla sem reclamar, e o erro só aparece na conta. */
+const COMMA =
+  "Se era um número decimal, escreva com ponto: `0.5`, e não `0,5`. A vírgula cria uma tupla.";
+
 const TYPE_NAME: Readonly<Record<string, string>> = {
   int: "número inteiro",
   float: "número decimal",
@@ -134,11 +138,12 @@ const RUNTIME: Readonly<Record<string, readonly Rule[]>> = {
     [
       /^unsupported operand type\(s\) for (.+): '(.+)' and '(.+)'$/,
       ([, op, a, b]) =>
-        `O operador \`${op}\` não funciona entre ${kind(a)} e ${kind(b)}. Converta um dos dois.`,
+        `O operador \`${op}\` não funciona entre ${kind(a)} e ${kind(b)}. ${a === "tuple" || b === "tuple" ? COMMA : "Converta um dos dois."}`,
     ],
     [
       /^'(.+)' not supported between instances of '(.+)' and '(.+)'$/,
-      ([, op, a, b]) => `Não dá para comparar ${kind(a)} com ${kind(b)} usando \`${op}\`.`,
+      ([, op, a, b]) =>
+        `Não dá para comparar ${kind(a)} com ${kind(b)} usando \`${op}\`.${a === "tuple" || b === "tuple" ? ` ${COMMA}` : ""}`,
     ],
     [
       /^'(.+)' object is not callable$/,
