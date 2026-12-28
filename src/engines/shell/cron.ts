@@ -163,8 +163,6 @@ export function parseCrontab(
 export class Cron {
   private files: Files;
   private cache = new Map<string, { text: string; jobs: Job[] }>();
-  /** Último minuto atendido: o relógio pode andar dentro de outra espera, que já passou por aqui. */
-  private done = 0;
   constructor(private k: Kernel) {
     this.files = new Files(k.fs, () => ({ cwd: "/", uid: 0, gid: 0, groups: [], umask: 0o022 }));
   }
@@ -200,12 +198,14 @@ export class Cron {
     if (!running) return;
     const MIN = 60_000;
     // O relógio voltou: alguém acertou a data.
-    if (to < this.done) this.done = 0;
-    let t = Math.floor(Math.max(from, this.done) / MIN) * MIN + MIN;
+    const { lastRun } = this.k.sys;
+    if (to < (lastRun.get("cron") ?? 0)) lastRun.delete("cron");
+    let t = Math.floor(Math.max(from, lastRun.get("cron") ?? 0) / MIN) * MIN + MIN;
     if (to - t > 1440 * MIN) t = Math.floor(to / MIN) * MIN - 1440 * MIN;
     const off = this.k.sys.tzOffset() * MIN;
     for (; t <= to; t += MIN) {
-      this.done = t;
+      // O relógio pode andar dentro de outra espera, que já atendeu este minuto.
+      lastRun.set("cron", t);
       const d = new Date(t + off);
       for (const j of this.jobs()) if (j.when(d)) this.launch(j);
     }

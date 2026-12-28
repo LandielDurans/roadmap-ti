@@ -81,9 +81,18 @@ function connect(k: Kernel, b: Builder): Systemd {
   k.nextStop = () => sd.nextRestart();
   const cron = new Cron(k);
   syslogTo(k, () => k.sys.units.get("rsyslog.service")?.active === "active");
+  let firing = false;
   k.onTime = (from, to) => {
-    sd.tick(from, to);
-    cron.tick(from, to, k.sys.units.get("cron.service")?.active === "active");
+    const outer = !firing;
+    firing = true;
+    try {
+      sd.tick(from, to);
+    } finally {
+      if (outer) firing = false;
+    }
+    // Dentro de um disparo o cron espera: quem está por fora atende o intervalo todo, uma vez só.
+    if (outer)
+      cron.tick(from, Math.max(to, k.now), k.sys.units.get("cron.service")?.active === "active");
   };
   const net = b.files.look("/proc/self/net") ?? b.files.look("/proc/1/net");
   wire(k, net?.ino ?? 0);
