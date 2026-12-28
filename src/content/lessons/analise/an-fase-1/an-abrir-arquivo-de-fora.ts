@@ -386,6 +386,10 @@ export const lesson: Lesson = {
           text: "O problema é a aspa que abre e não fecha. Tudo o que vem depois, com separadores e quebras, entra no mesmo campo, até o fim do arquivo ou até a próxima aspa. Na planilha você vê um texto enorme numa célula e um arquivo mais curto do que devia. O outro sintoma é o escorregão: um separador sem aspas empurra os campos uma casa para a direita, só naquela linha.",
         },
         {
+          k: "texto",
+          text: 'Ferramenta tem um caso só dela: a medida em polegadas, que usa o mesmo sinal. Dentro de um campo protegido, a aspa que faz parte do texto vem dobrada: `"broca de 1/4""; de aço"` aparece na planilha como `broca de 1/4"; de aço`. Se quem exportou não dobrou, é ali que o campo se perde.',
+        },
+        {
           k: "exercicio",
           exercise: {
             kind: "achar-linha",
