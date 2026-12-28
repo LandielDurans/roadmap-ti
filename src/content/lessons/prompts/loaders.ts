@@ -16,4 +16,9 @@ export const TOPICS: readonly string[] = [
   "pc-texto-conta-busca-ou-regra",
   "pc-criterio-que-da-para-conferir",
   "pc-leitor-e-uso",
+  "pc-limites-e-excecoes",
+  "pc-papel-sem-magia",
+  "pc-perguntar-antes-de-fazer",
+  "pc-regra-com-motivo",
+  "pc-regras-que-brigam",
 ];
