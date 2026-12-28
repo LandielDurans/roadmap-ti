@@ -150,7 +150,7 @@ export const DV_FASE_05: Topic[] = [
       },
       {
         id: "dv-segredo-cifrado--barrar-antes-do-envio",
-        text: "Barre antes do envio: o gancho `gitleaks git --pre-commit --staged` acha chave de formato conhecido, e a proteção de envio do GitHub faz o mesmo do outro lado. Nenhum dos dois reconhece com segurança uma senha comum. Complete com uma conferência que tenta abrir cada arquivo de `segredos/` e recusa o que não abrir",
+        text: "Barre antes do envio: o gancho `gitleaks git --pre-commit --staged` acha chave de formato conhecido, e a proteção de envio do GitHub faz o mesmo do outro lado. Nenhum dos dois reconhece com segurança uma senha comum. Complete com uma conferência que não pede chave: em `segredos/`, toda linha com valor, antes e depois do bloco `sops`, precisa trazer `ENC[` (só valor vazio fica às claras). Abrir com `sops decrypt`, só no trabalho do pipeline que tem a chave daquele ambiente: na máquina de quem não lê produção, isso recusaria o arquivo certo",
       },
       {
         id: "dv-segredo-cifrado--prove-o-portao",
@@ -219,7 +219,7 @@ export const DV_FASE_05: Topic[] = [
       {
         question: "`sops filestatus` diz que o arquivo está cifrado. Posso aceitar a mudança?",
         answer:
-          "Não só por isso. Ele olha se há o bloco de controle do SOPS, e não cada valor. No ensaio, um arquivo com uma linha em claro acrescentada à mão ainda respondeu `encrypted: true`. A conferência que pega é abrir o arquivo: `sops decrypt` recusou, porque o valor não estava no formato cifrado e a soma de controle não fecharia.",
+          "Não só por isso. Ele olha se há o bloco de controle do SOPS, e não cada valor. No ensaio, um arquivo com uma linha em claro acrescentada à mão ainda respondeu `encrypted: true`. Sem chave, pega quem procura valor sem `ENC[`. Com ela, `sops decrypt` também recusou, porque o valor não estava no formato cifrado e a soma de controle não fecharia.",
       },
       {
         question: "O repositório é privado. Por que cifrar?",
@@ -252,7 +252,7 @@ export const DV_FASE_05: Topic[] = [
       },
       {
         id: "dv-cofre-de-segredos--senha-que-nasce-na-hora",
-        text: "Senha de banco criada na hora: o cofre cria um usuário no PostgreSQL com prazo e o remove no fim. O serviço renova até o prazo máximo, depois pede outro. Troque a senha do administrador que o cofre usa com `bao write -f database/rotate-root/...`, para nem quem configurou continuar com ela",
+        text: "Senha de banco criada na hora: o cofre cria um usuário no PostgreSQL com prazo e o remove no fim. O serviço renova até o prazo máximo, depois pede outro. Dê ao cofre um usuário só dele no banco, com `CREATEROLE` e o papel de leitura concedido `WITH ADMIN OPTION`, e troque a senha desse usuário com `bao write -f database/rotate-root/...`: ninguém mais a vê, nem quem configurou. Com o administrador geral ali, você se tranca para fora",
       },
       {
         id: "dv-cofre-de-segredos--a-conexao-que-ficou-aberta",
@@ -264,7 +264,7 @@ export const DV_FASE_05: Topic[] = [
       },
       {
         id: "dv-cofre-de-segredos--registro-de-quem-leu",
-        text: "O registro guarda quem, qual caminho, quando e de onde, com o valor trocado por um resumo. Ligue dois destinos: se nenhum consegue gravar, o OpenBao deixa de atender, de propósito. Mande uma cópia para fora da máquina, e alerte para leitura fora do comum, como um caminho que ninguém lê",
+        text: "O registro guarda quem, qual caminho, quando e de onde, com o valor trocado por um resumo. Ligue dois destinos, com blocos `audit` no arquivo de configuração (o comando `bao audit enable` vem recusado de fábrica): se nenhum consegue gravar, o OpenBao deixa de atender, de propósito. Mande uma cópia para fora da máquina, e alerte para leitura fora do comum, como um caminho que ninguém lê",
       },
       {
         id: "dv-cofre-de-segredos--fechado-depois-do-reinicio",
@@ -272,13 +272,13 @@ export const DV_FASE_05: Topic[] = [
       },
       {
         id: "dv-cofre-de-segredos--cofre-fora-do-ar-e-copia",
-        text: "Cofre fora do ar: quem já tem credencial segue até o prazo vencer, e quem sobe agora não sobe. Escolha o prazo maior que o tempo que você leva para reabrir. Copie com `bao operator raft snapshot save` e ensaie a volta: a cópia só abre com as partes da chave do cofre original",
+        text: "Cofre fora do ar: quem já tem credencial segue até o prazo vencer, e quem sobe agora não sobe. Escolha o prazo maior que o tempo que você leva para reabrir. Copie com `bao operator raft snapshot save` e ensaie a volta: numa instância nova ela pede `-force`, e só abre com as partes da chave do cofre original",
       },
     ],
     tools: [
       "OpenBao, com armazenamento próprio (raft)",
       "PostgreSQL em contêiner, para a senha com prazo",
-      "`bao policy`, `bao lease` e `bao audit`",
+      "`bao policy`, `bao lease` e o bloco `audit` da configuração",
       "External Secrets, quando os serviços vivem no cluster",
     ],
     resources: [
@@ -387,7 +387,7 @@ export const DV_FASE_05: Topic[] = [
       },
       {
         id: "dv-trocar-segredo-no-ar--vazou-revogue-primeiro",
-        text: "Vazou: vale como usada. Se já há a segunda, entregue e revogue em minutos; se não há, revogue e aceite a parada, conforme o que a chave abre. Depois meça pelo registro o que foi feito com ela. Apagar do histórico do Git vem por último, porque não tira a cópia de ninguém",
+        text: "Vazou: vale como usada. Se já há a segunda, entregue e revogue em minutos; se não há, revogue e aceite a parada, conforme o que a chave abre. Depois meça pelo registro o que foi feito com ela",
       },
       {
         id: "dv-trocar-segredo-no-ar--o-que-aquela-chave-abria",
@@ -437,7 +437,7 @@ export const DV_FASE_05: Topic[] = [
         "Monte o roteiro para trocar um segredo sem parar os serviços. Depois monte o roteiro de emergência para o mesmo segredo.\n\nO segredo (sem o valor): [o que é, o que ele abre]\nQuem usa: [serviço, como lê: relê sozinho, relê com sinal, só na partida]\nTarefas com horário que usam: [nome e frequência]\nDá para ter dois válidos ao mesmo tempo? [sim, não, não sei]\nComo vejo quem usou: [registro, painel, nada]\n\nTroca calma: tabela com passo, comando ou ação, como sei que deu certo, como volto. O passo de revogar só aparece depois de uma prova de que ninguém mais usa; diga qual prova e por quanto tempo observar.\nEmergência: mesma tabela, com relógio. Diga o que para se eu revogar já, o que encerrar além da senha (sessão, token derivado) e o que procurar que possa ter sido criado com ela.\n\nNo fim, escreva cinco perguntas que eu ainda não respondi e que mudariam a ordem. Não suponha que limpar o histórico do Git resolve.",
     },
     challenge:
-      "Ponha dois programas consultando o PostgreSQL de estudo sem parar: um relê o arquivo de credencial a cada conexão, o outro só na partida. Primeiro troque a senha no lugar e conte as falhas de cada um. Depois monte os dois acessos com o papel dono, siga a ordem e conte de novo: a meta é zero. Por último, simule o vazamento com cronômetro: do aviso até o acesso velho não entrar e a sessão aberta dele cair. Entregue as contagens, a ficha do segredo e o tempo da emergência. A senha é inventada e o banco só escuta em `127.0.0.1`.",
+      "O PostgreSQL de estudo aceita qualquer senha. Antes de tudo, no contêiner, troque `trust` por `scram-sha-256` nas linhas `host` do `pg_hba.conf` (`show hba_file` diz onde ele está), recarregue com `select pg_reload_conf()` e confira, entrando com `-h 127.0.0.1`, que a senha errada é recusada; sem o `-h`, a linha `local` ainda deixa entrar. Ponha dois programas consultando o banco sem parar: um relê o arquivo de credencial a cada conexão, o outro só na partida. Primeiro troque a senha no lugar e conte as falhas de cada um. Depois monte os dois acessos com o papel dono, siga a ordem e conte de novo: a meta é zero. Por último, simule o vazamento com cronômetro: do aviso até o acesso velho não entrar e a sessão aberta dele cair. Entregue as contagens, a ficha do segredo e o tempo da emergência. A senha é inventada e o banco só escuta em `127.0.0.1`.",
     mastery: [
       "Troca um segredo com dois programas no ar e mostra a contagem de falhas.",
       "Prova, pelo lado do banco, que ninguém usa o acesso velho antes de revogar.",
@@ -564,8 +564,7 @@ export const DV_FASE_05: Topic[] = [
     ],
     selfCheck: [
       {
-        question:
-          "A varredura apontou 230 avisos e só dezesseis têm conserto. O pipeline deve barrar?",
+        question: "A varredura apontou 228 avisos e só dez têm conserto. O pipeline deve barrar?",
         answer:
           "Barre pelo que se pode resolver: grave, com versão corrigida, de preferência no que está exposto. Barrar por aviso sem conserto para a entrega sem dar saída, e a equipe aprende a pular o portão. Os outros ficam registrados, com revisão marcada, e uma base menor diminui a lista de vez.",
       },

@@ -138,7 +138,7 @@ export const DV_FASE_09: Topic[] = [
       },
       {
         id: "dv-coletor-no-meio--limpar-no-caminho",
-        text: "Apagar `cpf` pelo nome tirou o campo `cpf` e deixou passar três: o campo `CPF`, um `cpf` dentro de outro objeto e o número no meio do texto. Com `redaction` e uma expressão, o texto e o `CPF` foram mascarados; o de dentro do objeto continuou legível. Melhor que proibir é listar o que pode passar",
+        text: "Apagar `cpf` pelo nome tirou o campo `cpf` e deixou passar três: o campo `CPF`, um `cpf` dentro de outro objeto e o número no meio do texto. Com `redaction` e uma expressão, o texto e o `CPF` foram mascarados; o de dentro do objeto continuou legível. Melhor que proibir é listar os campos que podem passar (`allowed_keys`), com `service.name` entre eles, senão a linha perde o dono: todo o resto sumiu. Segue aberto o texto da mensagem, em que um nome próprio passa por qualquer expressão; por isso ela é fixa e o que varia vai em campo",
       },
       {
         id: "dv-coletor-no-meio--agente-ou-central",
@@ -244,7 +244,7 @@ export const DV_FASE_09: Topic[] = [
       },
       {
         id: "dv-metricas-de-muitos--percentil-nao-se-soma",
-        text: "Percentil não se soma nem se tira média. Uma cópia com mil pedidos e p95 de 70 ms, outra com cem e p95 de 2 s: a média diz 1.035 ms, e o certo, com todos juntos, é 2 s. Some as faixas entre as cópias e calcule depois, com `histogram_quantile`",
+        text: "Percentil não se soma nem se tira média. Uma cópia atendeu mil pedidos, todos perto de 70 ms, e outra, cem, todos perto de 2 s: a média dos dois p95 diz 1.035 ms, e o certo, com todos juntos, é 2 s. Se só dez dos cem fossem lentos, o certo cairia para 70 ms, com os mesmos dois p95. Some as faixas entre as cópias e calcule depois, com `histogram_quantile`",
       },
       {
         id: "dv-metricas-de-muitos--faixa-larga-engana",
@@ -354,7 +354,7 @@ export const DV_FASE_09: Topic[] = [
       },
       {
         id: "dv-registros-num-lugar--prazo-por-tipo",
-        text: "O Loki não apaga nada por padrão: `retention_enabled` vem desligado, e o disco enche. Ligue no `compactor` e dê prazo por tipo: depuração por dias, compra por semanas, auditoria pelo que a lei pedir, em lugar próprio. Prazo que ninguém testou é só intenção; confira se a linha velha sumiu",
+        text: "O Loki não apaga nada por padrão: `retention_enabled` vem desligado, e o disco enche. Ligue no `compactor` e dê prazo por tipo: depuração por dias, compra por semanas, auditoria pelo que a lei pedir, em lugar próprio. O mínimo por tipo é de 24 horas, e o pedaço vencido ainda espera o `retention_delete_delay`, de duas horas por padrão. Prazo que ninguém testou é só intenção: confira no disco, porque a consulta pode mostrar a linha por mais um tempo",
       },
       {
         id: "dv-registros-num-lugar--volume-e-dono",
@@ -366,7 +366,7 @@ export const DV_FASE_09: Topic[] = [
       },
       {
         id: "dv-registros-num-lugar--mascarar-e-quem-le",
-        text: "Mascare antes de guardar, e pense em quem lê. Com o Grafana aberto sem senha, no papel de só ver, consultei qualquer registro pela API, sem painel nenhum. Quem alcança a fonte lê tudo o que ela tem: separe fontes por equipe e trate o acesso como acesso a dado",
+        text: "Mascare antes de guardar, e pense em quem lê. Com o Grafana aberto sem senha, no papel de só ver, consultei qualquer registro pela API, sem painel nenhum. Quem alcança a fonte lê tudo o que ela tem, e a edição gratuita do Grafana não tem permissão por fonte: qualquer conta da organização consulta todas. Para separar equipes, use organizações ou instalações diferentes, e feche também a porta do Loki, que não pede senha",
       },
       {
         id: "dv-registros-num-lugar--coletor-atual",
@@ -416,7 +416,7 @@ export const DV_FASE_09: Topic[] = [
         "Compare os registros dos meus serviços e proponha o menor acordo comum.\n\nDez linhas de cada serviço, com valores trocados por fictícios:\n[cole, separadas por serviço]\nPerguntas que o plantão faz: [liste até seis]\nRótulos usados hoje: [liste]\nLinhas por dia e prazo, por serviço: [preencha]\n\nEntregue nesta ordem:\n1. Uma matriz campo × serviço: mesmo nome, outro nome, ausente. Inclua hora e fuso.\n2. Perguntas que estas linhas não respondem e o campo que falta em cada serviço.\n3. Rótulos que devem deixar de ser rótulo, com a conta de fluxos.\n4. Linhas que eu poderia parar de escrever, com o que se perderia.\n5. Uma consulta LogQL por pergunta, e um jeito de conferir o total sem o Loki.\n\nMarque com “PARE” qualquer valor que pareça dado de pessoa ou credencial, sem repetir o valor na resposta. Se duas opções de campo forem equivalentes, escolha a que muda menos serviços.",
     },
     challenge:
-      "Faça os quatro serviços escreverem os mesmos campos e mande tudo para o Loki pelo coletor. Rode uma falha às cegas: peça a alguém que mude uma configuração num horário secreto e ache, só pelos registros, o primeiro minuto e o serviço. Confira a contagem com `jq`. Depois ligue o prazo com um tempo curto e prove que a linha velha sumiu, meça o volume por serviço antes e depois de cortar o que não serve, e tente ler registros com uma conta que só deveria ver painéis. Entregue o acordo, três consultas salvas, o volume antes e depois e o resultado do teste de leitura.",
+      "Faça os quatro serviços escreverem os mesmos campos e mande tudo para o Loki pelo coletor. Rode uma falha às cegas: peça a alguém que mude uma configuração num horário secreto e ache, só pelos registros, o primeiro minuto e o serviço. Confira a contagem com `jq`. Depois ligue um prazo geral curto (`retention_period` de cinco minutos), com `retention_delete_delay`, `compaction_interval` e `chunk_idle_period` de um minuto, espere uns vinte e prove, na pasta `chunks`, que o pedaço velho foi apagado. Meça o volume por serviço antes e depois de cortar o que não serve, e tente ler registros com uma conta que só deveria ver painéis. Entregue o acordo, três consultas salvas, o volume antes e depois e o resultado do teste de leitura.",
     mastery: [
       "Conta falhas pela mensagem fixa, sem recortar texto.",
       "Justifica cada rótulo pela quantidade de valores que ele tem.",
@@ -582,7 +582,7 @@ export const DV_FASE_09: Topic[] = [
       },
       {
         id: "dv-painel-e-sonda--sonda-que-desconfia",
-        text: "A sonda pede de fora e confere: código, texto esperado, tempo e certificado. No ensaio, uma página “erro interno” com `200` passou na conferência simples e foi reprovada quando exigi o texto `ok` (`fail_if_body_not_matches_regexp`). `/saude` verde só prova que o processo responde",
+        text: "A sonda pede de fora e confere: código, texto esperado, tempo e certificado. No ensaio, uma página “erro interno” com `200` passou na conferência simples e foi reprovada quando exigi `^ok\\s*$` (`fail_if_body_not_matches_regexp`); sem o `^` e o `$`, “token expirado” também passaria. `/saude` verde só prova que o processo responde",
       },
       {
         id: "dv-painel-e-sonda--caminho-inteiro",

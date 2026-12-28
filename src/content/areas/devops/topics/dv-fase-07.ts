@@ -354,11 +354,11 @@ export const DV_FASE_07: Topic[] = [
       },
       {
         id: "dv-entrada-do-trafego--quem-pode-pendurar",
-        text: "Com `allowedRoutes` em `All`, criei em outro espaço uma rota para o mesmo nome e um caminho mais longo: ela levou os pedidos. Troque por `Selector`, com um rótulo no espaço de nomes, e fixe `hostname` na porta. A rota estranha passou a mostrar `NotAllowedByListeners`",
+        text: "Com `allowedRoutes` em `All`, criei em outro espaço uma rota para o mesmo nome e um caminho mais longo: ela levou os pedidos. Troque por `Selector` com `kubernetes.io/metadata.name`, rótulo que o cluster põe em cada espaço de nomes e ninguém troca, e fixe `hostname` na porta. A rota estranha passou a mostrar `NotAllowedByListeners`",
       },
       {
         id: "dv-entrada-do-trafego--o-que-fica-aberto",
-        text: "O que fica aberto: quem pode pôr aquele rótulo num espaço de nomes entra de novo, e duas equipes sob o mesmo rótulo ainda disputam caminhos. Restrinja a edição de espaços de nomes e dê uma porta com nome próprio a cada equipe que não divide endereço. Para apontar a serviço de outro espaço, o dono dele precisa conceder um ReferenceGrant",
+        text: "O que fica aberto: com um rótulo inventado, quem edita espaço de nomes entra de novo; e duas equipes no mesmo espaço ainda disputam caminhos. Dê uma porta com nome próprio a cada equipe que não divide endereço. Para apontar a serviço de outro espaço, o dono dele precisa conceder um ReferenceGrant",
       },
       {
         id: "dv-entrada-do-trafego--certificado-que-se-renova",

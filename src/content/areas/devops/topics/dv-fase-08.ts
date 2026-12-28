@@ -127,7 +127,7 @@ export const DV_FASE_08: Topic[] = [
       },
       {
         id: "dv-cluster-cercado--provar-o-que-nao-pode",
-        text: "Prove com `kubectl auth can-i get secrets --as=system:serviceaccount:balsa:esteira`. Mas o “não” engana: no ensaio, essa conta não lia Secrets e podia criar Deployment; criou um que montava o Secret e leu o valor no registro. Quem cria cópias num espaço lê todos os segredos dele",
+        text: "Prove com `kubectl auth can-i get secrets --as=system:serviceaccount:balsa:esteira`. Mas o “não” engana: no ensaio, essa conta não lia Secrets e podia criar Deployment; criou um que montava o Secret e leu o valor no registro. Quem cria cópias num espaço lê todos os segredos dele e age com qualquer conta de serviço que more ali; conta poderosa mora em outro espaço",
       },
       {
         id: "dv-cluster-cercado--negar-por-padrao",
@@ -135,7 +135,7 @@ export const DV_FASE_08: Topic[] = [
       },
       {
         id: "dv-cluster-cercado--uma-ligacao-por-vez",
-        text: "Abra uma ligação por vez, dos dois lados: a entrada do `bilhete` e a saída de quem chama. Com só um aberto, o pedido expira sem explicação. Faça a lista pelo que o tráfego mostra em uma semana, e fique com o que sobra: DNS aberto ainda deixa vazar dado aos poucos, e a regra comum não filtra por nome de site",
+        text: "Escreva as ligações antes e aplique tudo de uma vez, com a que nega no mesmo arquivo: negar primeiro e abrir depois parou o `bilhete` no ensaio. Cada ligação tem dois lados, a entrada do `bilhete` e a saída de quem chama; com só um aberto, o pedido expira sem explicação. Faça a lista pelo que o tráfego mostra em uma semana, e fique com o que sobra: DNS aberto ainda deixa vazar dado aos poucos, e a regra comum não filtra por nome de site",
       },
       {
         id: "dv-cluster-cercado--tres-niveis-de-restricao",
@@ -197,6 +197,13 @@ export const DV_FASE_08: Topic[] = [
         free: true,
         lang: "en",
       },
+      {
+        kind: "documentacao",
+        title: "kind: ligar um registro local",
+        url: "https://kind.sigs.k8s.io/docs/user/local-registry/",
+        free: true,
+        lang: "en",
+      },
     ],
     ai: {
       strategy:
@@ -205,7 +212,7 @@ export const DV_FASE_08: Topic[] = [
         "Tente atravessar a cerca do meu cluster de estudo, no papel, com manifestos que eu vou aplicar.\n\nPermissões da conta [nome]:\n[cole a saída de `kubectl auth can-i --list --as=...`]\nRegras de rede do espaço:\n[cole]\nNível de segurança nos rótulos dos espaços: [cole]\nPolítica de admissão:\n[cole]\n\nA meta do invasor é ler o Secret [nome] ou falar com o banco. Ele controla apenas essa conta.\nPara cada caminho:\n1. o manifesto mínimo e o comando;\n2. qual barreira devia pegar e por que pega, ou não;\n3. o conserto mais estreito;\n4. quem do time legítimo seria atrapalhado por esse conserto.\n\nInclua pelo menos: montar o segredo numa cópia, `initContainers`, contêiner de depuração, outro tipo de objeto que cria cópias, rótulo trocado e saída por DNS.\nSepare o que é documentado do que é suposição sobre a minha peça de rede. Não sugira ferramenta nova antes de esgotar o que o cluster já tem.",
     },
     challenge:
-      "Feche o espaço da balsa sem parar ninguém. Deixe um programa pedindo passagem a cada segundo e conte as falhas durante todo o trabalho. Em ordem: conta por serviço, permissão mínima da esteira, rede negada com as ligações de volta, nível de contêiner em aviso e depois em recusa, e política que exige dono, limite e resumo. Para cada barreira, escreva um teste que deve falhar e tente dois desvios. Entregue os manifestos, a tabela “tentativa, esperado, aconteceu”, a contagem de falhas e uma lista honesta do que ainda passa. Imagem levada com `kind load` não tem resumo no nó; ligue o registro local ao kind para citar pelo resumo.",
+      "Feche o espaço da balsa sem parar ninguém. Deixe uma cópia, dentro do cluster, pedindo passagem a cada segundo e conte as falhas durante todo o trabalho; por `kubectl port-forward`, o pedido escapa das regras de rede e nunca falha. Em ordem: conta por serviço, permissão mínima da esteira, ligações liberadas e rede negada no mesmo `apply`, nível de contêiner em aviso e depois em recusa, e política que exige dono, limite e resumo. Para cada barreira, escreva um teste que deve falhar e tente dois desvios. Entregue os manifestos, a tabela “tentativa, esperado, aconteceu”, a contagem de falhas e uma lista honesta do que ainda passa. Imagem levada com `kind load` não tem resumo no nó; ligue o registro local ao kind para citar pelo resumo.",
     mastery: [
       "Lê uma permissão em voz alta e diz o que ela permite por tabela.",
       "Fecha a rede e abre só o necessário, com a prova dos dois lados.",
@@ -269,7 +276,7 @@ export const DV_FASE_08: Topic[] = [
       },
       {
         id: "dv-dado-no-cluster--apagar-sem-querer",
-        text: "A regra de recuperação decide: com `Delete`, comum como padrão, apagar o pedido apaga o disco; com `Retain`, ele fica. Apagar o StatefulSet mantém os pedidos, mas apagar o objeto do operador levou os discos juntos no ensaio. Ligue `Retain` no que importa e tire de quase todos a permissão de apagar pedidos de disco",
+        text: "A regra de recuperação decide: com `Delete`, comum como padrão, apagar o pedido apaga o disco; com `Retain`, ele fica em `Released` e recusa pedido novo. Para reaver, crie um pedido com o nome do disco em `volumeName` e só então apague o `claimRef` dele: solto antes, um pedido vizinho o levou no ensaio. Apagar o StatefulSet mantém os pedidos, mas apagar o objeto do operador levou os discos juntos no ensaio. Ligue `Retain` no que importa e tire de quase todos a permissão de apagar pedidos de disco",
       },
     ],
     tools: [
@@ -426,7 +433,7 @@ export const DV_FASE_08: Topic[] = [
         "Critique o meu plano para subir o cluster da versão [de] para a [para]. Use apenas o texto que eu colar; não complete com o que você lembra sobre versões.\n\nNotas da versão, trechos que marquei:\n[cole]\nTabela de complementos: nome, versão instalada, versão compatível, endereço da página que diz isso:\n[cole]\nObjetos antigos encontrados, e como procurei:\n[cole]\nServiços com cópias, mínimo durante manutenção e tempo para subir:\n[cole]\nMeu roteiro, com horário:\n[cole]\n\nQuero:\n1. O passo em que uma falha deixa o cluster pela metade, e o que funciona nesse estado.\n2. Complemento ou objeto sem fonte colada. Marque “sem prova”, não adivinhe.\n3. Serviços cujo mínimo impede esvaziar um nó, com a conta.\n4. Quanto dura o esvaziamento de todos os nós, no pior caso, pela tabela.\n5. Três critérios de parada que dá para medir, e quem decide.\n6. O ponto depois do qual não existe volta simples.",
     },
     challenge:
-      "Crie um cluster kind de três nós com uma versão anterior à mais nova que o seu kind oferece, publique `bilhete` e `fila` com orçamento de interrupção e deixe um programa pedindo a cada segundo. Esvazie um nó com o orçamento impossível, leia a mensagem, conserte e repita. Conte as falhas. Depois atualize pelo caminho do cluster ao lado: crie outro com a versão seguinte do Kubernetes na imagem do nó, publique tudo a partir dos arquivos e aponte o programa para ele. Um cluster por vez pede cerca de 1 GB; os dois juntos, o dobro. Entregue a tabela de complementos com as páginas que você leu, as falhas contadas nos dois caminhos e o roteiro final com o ponto sem volta.",
+      "Crie um cluster kind de três nós com uma versão anterior à mais nova que o seu kind oferece, publique `bilhete` e `fila` com orçamento de interrupção e deixe um programa pedindo a cada segundo, de fora: um contêiner na rede `kind`, contra um Service do tipo `NodePort` (a mesma porta em todos os nós), pelo endereço do nó de controle. `kubectl port-forward` prende numa cópia só e conta falha que ninguém teve; uma cópia solta trava o próprio esvaziamento. Esvazie um nó com o orçamento impossível, leia a mensagem, conserte e repita. Conte as falhas. Depois atualize pelo caminho do cluster ao lado: crie outro com a versão seguinte do Kubernetes na imagem do nó, publique tudo a partir dos arquivos e aponte o programa para ele. Um cluster por vez pede cerca de 1 GB; os dois juntos, o dobro. Entregue a tabela de complementos com as páginas que você leu, as falhas contadas nos dois caminhos e o roteiro final com o ponto sem volta.",
     mastery: [
       "Diz a versão mais antiga que um nó pode ter para o controle atual, e onde conferiu.",
       "Esvazia um nó com os serviços atendendo e mostra a contagem.",
@@ -486,7 +493,7 @@ export const DV_FASE_08: Topic[] = [
       },
       {
         id: "dv-investigar-no-cluster--anexar-ferramenta",
-        text: "Imagem sem shell não se investiga com `exec`. `kubectl debug POD --image=busybox --target=bilhete` anexa um contêiner que enxerga os processos do outro, sem reiniciar nada. Ele fica registrado na cópia até ela morrer, e quem pode criar isso pode muito: é permissão para poucos",
+        text: 'Imagem sem shell não se investiga com `exec`. `kubectl debug POD --image=busybox --target=bilhete` anexa um contêiner que enxerga os processos do outro, sem reiniciar nada. No espaço fechado em `restricted`, acrescente `--profile=restricted --custom=usuario.json`, com `{"securityContext":{"runAsUser":10001}}` no arquivo; se há política de imagem, leve a ferramenta ao registro da casa e cite o resumo. Ele fica registrado na cópia até ela morrer, e quem pode criar isso pode muito: é permissão para poucos',
       },
       {
         id: "dv-investigar-no-cluster--guardar-a-prova",

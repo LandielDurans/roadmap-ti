@@ -151,7 +151,7 @@ export const DV_FASE_06: Topic[] = [
       },
       {
         id: "dv-estado-e-trava--o-que-a-cifra-nao-cobre",
-        text: "Quem tem a chave abre tudo: `tofu state pull` e `tofu show -json` devolvem o conteúdo em claro. O arquivo JSON que o pipeline gera para as regras é o vazamento mais fácil de esquecer; não o guarde como resultado da rodada. As versões antigas do estado também seguem sem cifra onde estiverem",
+        text: "Quem tem a chave abre tudo: `tofu state pull` e `tofu show -json` devolvem o conteúdo em claro. O arquivo JSON que o pipeline gera para as regras é o vazamento mais fácil de esquecer; não o guarde como resultado da rodada. As versões antigas também seguem sem cifra: levar o estado para outro lugar deixou um `terraform.tfstate.backup` em claro na pasta, e o `grep` não acha a senha num plano guardado antes, que é compactado. Procure e apague os dois",
       },
       {
         id: "dv-estado-e-trava--dividir-por-alcance",
@@ -212,7 +212,7 @@ export const DV_FASE_06: Topic[] = [
         "Preciso decidir onde guardar e como dividir o estado do OpenTofu. Não vou colar o estado, só a descrição.\n\nRecursos por tipo e quantidade: [liste]\nQuais guardam dado: [liste]\nQuem aplica hoje e de onde: [pessoas, pipeline]\nFrequência de mudança de cada grupo: [diária, mensal, rara]\nOnde o estado está agora: [pasta, Git, lugar comum]\n\nEntregue:\n1. Uma divisão em no máximo quatro estados, com o pior estrago possível de um `destroy` errado em cada um.\n2. O que um estado precisa saber do outro e como passar isso sem dar leitura do estado inteiro.\n3. Quem lê e quem escreve cada um, e com que identidade.\n4. O passo a passo para cifrar um estado que hoje está em texto puro, com a volta caso a chave não abra, e o que fazer com as cópias antigas.\n5. O que eu digito quando a trava ficar presa, incluindo a conversa que vem antes do comando.\n\nSe eu estiver em situação de vazamento (estado no Git, por exemplo), comece por aí.",
     },
     challenge:
-      "Aplique um projeto pequeno com uma senha inventada e ache-a no estado e no plano guardado. Leve o estado para um PostgreSQL local, abra o projeto em duas pastas e aplique nas duas ao mesmo tempo: guarde a mensagem da trava e repita com espera. Ligue a cifra, prove com `grep` que o valor sumiu do arquivo e mostre dois comandos que ainda o revelam. Por fim, guarde uma cópia, mude algo e tente devolver a versão antiga. Entregue as mensagens, o desenho da divisão para os quatro serviços e a lista de quem poderia ler o estado em cada etapa.",
+      "Aplique um projeto pequeno com uma senha inventada e ache-a no estado e no plano guardado. Leve o estado para um PostgreSQL local, abra o projeto em duas pastas e aplique nas duas ao mesmo tempo: guarde a mensagem da trava e repita com espera. Ligue a cifra, prove que o valor sumiu da pasta do projeto e do banco (`pg_dump` o escreve como texto) e mostre dois comandos que ainda o revelam. Por fim, guarde uma cópia, mude algo e tente devolver a versão antiga. Entregue as mensagens, o desenho da divisão para os quatro serviços e a lista de quem poderia ler o estado em cada etapa.",
     mastery: [
       "Mostra no próprio estado um valor que não deveria estar em texto puro.",
       "Explica a mensagem da trava e o que faz antes de soltá-la.",
@@ -565,11 +565,11 @@ export const DV_FASE_06: Topic[] = [
     subtopics: [
       {
         id: "dv-infra-no-pipeline--forma-regra-plano",
-        text: "Do barato para o caro: `tofu fmt -check`, `tofu validate`, regras sobre o plano, teste do módulo. Os dois primeiros respondem em segundos e não pedem credencial; a partir do plano, já pedem. Só vale ler o plano de uma mudança que já tem forma certa",
+        text: "Do barato para o caro: `tofu fmt -check`, `tofu validate`, regras sobre o plano, teste do módulo. Os dois primeiros respondem em segundos e não pedem credencial, desde que a preparação seja `tofu init -backend=false`; a partir do plano, já pedem. Só vale ler o plano de uma mudança que já tem forma certa",
       },
       {
         id: "dv-infra-no-pipeline--o-plano-executa-codigo",
-        text: "Gerar o plano executa código. Uma fonte de dados `external` roda qualquer programa durante o `tofu plan`; no ensaio, ela leu uma variável do ambiente da rodada. Provedor e módulo novos também rodam. Mudança vinda de fora não recebe credencial nenhuma: para ela, só forma e validação",
+        text: "Gerar o plano executa código. Uma fonte de dados `external` roda qualquer programa durante o `tofu plan`; no ensaio, ela leu uma variável do ambiente da rodada. Provedor novo roda até no `tofu validate`. Mudança vinda de fora não recebe credencial nenhuma: para ela, só forma e validação",
       },
       {
         id: "dv-infra-no-pipeline--plano-na-revisao",
@@ -597,7 +597,7 @@ export const DV_FASE_06: Topic[] = [
       },
       {
         id: "dv-infra-no-pipeline--destruir-por-outro-caminho",
-        text: "Destruir pede outro caminho: um fluxo à parte, com o nome do ambiente digitado, segunda pessoa e cópia do dado conferida antes. A regra do caminho comum recusa qualquer `delete`, inclusive o que vem escondido numa recriação",
+        text: "Destruir pede outro caminho: um fluxo à parte, com o nome do ambiente digitado, segunda pessoa e cópia do dado conferida antes. A regra do caminho comum recusa qualquer `delete`, inclusive o que vem escondido numa recriação, e também `forget`, que solta o recurso sem apagar",
       },
     ],
     tools: [
