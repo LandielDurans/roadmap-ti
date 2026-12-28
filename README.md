@@ -24,6 +24,8 @@ no navegador, sem conta e sem servidor.
 - **Linux:** do primeiro comando à administração de servidores, com terminal simulado dentro do site.
 - **DevOps:** levar uma mudança até quem usa e trazê-la de volta quando dá errado. Começa publicando à mão e chega a
   pipeline, imagem, segredo, cluster, métricas, entrega gradual e plantão, tudo no próprio computador.
+- **Banco de dados:** da primeira tabela a cuidar de um PostgreSQL em uso. SQL, modelagem, o banco por dentro, índice,
+  trava, cópia que volta, réplica, mudança sem parar, segurança e quando escolher outro modelo de dado.
 
 Cada roadmap tem abas, cores, ilustração e mapa próprios.
 
@@ -38,21 +40,22 @@ servida em qualquer subcaminho, inclusive dentro de um iframe com sandbox.
 ## O que tem dentro
 
 <!-- contagens:início (gerado por npm run readme:contagens) -->
-10 roadmaps publicados. Revisão do conteúdo: dezembro de 2026.
+11 roadmaps publicados. Revisão do conteúdo: dezembro de 2026.
 
-| Roadmap     | Fases | Trilhas | Tópicos | Subtópicos | Horas | Essenciais (h) | Projetos | Perguntas | Termos | Cursos | Aulas | Exercícios |
-| ----------- | ----: | ------: | ------: | ---------: | ----: | -------------: | -------: | --------: | -----: | -----: | ----: | ---------: |
-| Hardware    |    11 |       8 |      77 |        699 | 1.484 |            904 |       12 |        60 |    198 |      0 |    35 |        320 |
-| Back-end    |    10 |      10 |      60 |        490 | 1.229 |          1.005 |        8 |        40 |     95 |     14 |    31 |        283 |
-| Front-end   |    10 |       9 |      54 |        509 |   652 |            532 |        8 |        42 |     95 |     21 |    27 |        236 |
-| IA & Claude |    14 |      12 |      87 |        719 | 1.166 |            714 |       11 |        56 |    146 |     35 |    34 |        289 |
-| Ciber       |    11 |      10 |      68 |        571 | 1.215 |            687 |       10 |        44 |    105 |     26 |    23 |        203 |
-| Linux       |    11 |      10 |      64 |        495 |   809 |            565 |        8 |        39 |    100 |     18 |    29 |        264 |
-| Eng. de IA  |    14 |      11 |      82 |        697 | 1.000 |            774 |       10 |        55 |    140 |     20 |    10 |         86 |
-| Full Stack  |    13 |      12 |      83 |        691 |   694 |            598 |       10 |        55 |    140 |     20 |    14 |        118 |
-| DevOps      |    14 |      12 |      83 |        740 |   774 |            642 |       12 |        50 |    106 |     16 |    14 |        127 |
-| Prompts     |    13 |      12 |      82 |        693 |   486 |            361 |       12 |        54 |    140 |     23 |    13 |        115 |
-| **Total**   |   121 |     106 |     740 |      6.304 | 9.509 |          6.782 |      101 |       495 |  1.265 |    193 |   230 |      2.041 |
+| Roadmap        | Fases | Trilhas | Tópicos | Subtópicos |  Horas | Essenciais (h) | Projetos | Perguntas | Termos | Cursos | Aulas | Exercícios |
+| -------------- | ----: | ------: | ------: | ---------: | -----: | -------------: | -------: | --------: | -----: | -----: | ----: | ---------: |
+| Hardware       |    11 |       8 |      77 |        699 |  1.484 |            904 |       12 |        60 |    198 |      0 |    35 |        320 |
+| Back-end       |    10 |      10 |      60 |        490 |  1.229 |          1.005 |        8 |        40 |     95 |     14 |    31 |        283 |
+| Front-end      |    10 |       9 |      54 |        509 |    652 |            532 |        8 |        42 |     95 |     21 |    27 |        236 |
+| IA & Claude    |    14 |      12 |      87 |        719 |  1.166 |            714 |       11 |        56 |    146 |     35 |    34 |        289 |
+| Ciber          |    11 |      10 |      68 |        571 |  1.215 |            687 |       10 |        44 |    105 |     26 |    23 |        203 |
+| Linux          |    11 |      10 |      64 |        495 |    809 |            565 |        8 |        39 |    100 |     18 |    29 |        264 |
+| Eng. de IA     |    14 |      11 |      82 |        697 |  1.000 |            774 |       10 |        55 |    140 |     20 |    10 |         86 |
+| Full Stack     |    13 |      12 |      83 |        691 |    694 |            598 |       10 |        55 |    140 |     20 |    14 |        118 |
+| DevOps         |    14 |      12 |      83 |        740 |    774 |            642 |       12 |        50 |    106 |     16 |    14 |        127 |
+| Banco de dados |    14 |      12 |      84 |        728 |    810 |            550 |       12 |        54 |    119 |     14 |    14 |        123 |
+| Prompts        |    13 |      12 |      82 |        693 |    486 |            361 |       12 |        54 |    140 |     23 |    13 |        115 |
+| **Total**      |   135 |     118 |     824 |      7.032 | 10.319 |          7.332 |      113 |       549 |  1.384 |    207 |   244 |      2.164 |
 <!-- contagens:fim -->
 
 Cada tópico traz:
