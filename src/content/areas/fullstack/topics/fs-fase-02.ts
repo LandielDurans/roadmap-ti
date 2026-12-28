@@ -42,8 +42,8 @@ export const FS_FASE_02: Topic[] = [
     ],
     tools: [
       "Papel, ou uma ferramenta de desenho, para as telas e as setas",
-      "PostgreSQL, instalado ou em contêiner de estudo",
-      "`psql`, o terminal do PostgreSQL",
+      "PostgreSQL 18 ou mais novo: instalado, ou em contêiner (um programa isolado do resto da máquina, com o Docker): `docker run --name lavanderia-banco -e POSTGRES_HOST_AUTH_METHOD=trust -p 127.0.0.1:5432:5432 -d postgres:19`, só para estudo, porque entra sem senha",
+      "`psql`, o terminal do PostgreSQL; no contêiner, `docker exec -it lavanderia-banco psql -U postgres`",
     ],
     resources: [
       {
@@ -117,7 +117,7 @@ export const FS_FASE_02: Topic[] = [
       },
       {
         id: "fs-regra-que-o-banco-segura--unico-de-verdade",
-        text: "Único do jeito que a pessoa entende: `UNIQUE (email)` aceita `Ana@…` e `ana@…` como dois. `CREATE UNIQUE INDEX ON morador (lower(email))` trata como o mesmo. O nome da máquina se repete entre prédios, então ali a unicidade é do par: `UNIQUE (predio_id, nome)`",
+        text: "Único do jeito que a pessoa entende: `UNIQUE (email)` aceita `Ana@…` e `ana@…` como dois. `CREATE UNIQUE INDEX morador_email_unico ON morador (lower(email))` trata como o mesmo. O nome da máquina se repete entre prédios, então ali a unicidade é do par: `UNIQUE (predio_id, nome)`",
       },
       {
         id: "fs-regra-que-o-banco-segura--unico-entre-ativos",
@@ -133,7 +133,7 @@ export const FS_FASE_02: Topic[] = [
       },
       {
         id: "fs-regra-que-o-banco-segura--without-overlaps",
-        text: "A partir do PostgreSQL 18 existe a forma curta: `UNIQUE (maquina_id, periodo WITHOUT OVERLAPS)`. Ela não aceita `WHERE`, então só serve quando toda linha da tabela conta. Com canceladas guardadas juntas, continue no `EXCLUDE`. Período vazio não cruza com nada: barre-o com `CHECK (NOT isempty(periodo))`",
+        text: "A partir do PostgreSQL 18 existe a forma curta: `UNIQUE (maquina_id, periodo WITHOUT OVERLAPS)`. Ela não aceita `WHERE`, então só serve quando toda linha da tabela conta. Com canceladas guardadas juntas, continue no `EXCLUDE`. Período vazio não cruza com nada, e o `EXCLUDE` o aceita (o `WITHOUT OVERLAPS` recusa sozinho): barre-o com `CHECK (NOT isempty(periodo))`",
       },
       {
         id: "fs-regra-que-o-banco-segura--traduzir-a-recusa",

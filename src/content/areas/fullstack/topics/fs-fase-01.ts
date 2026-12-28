@@ -134,11 +134,11 @@ export const FS_FASE_01: Topic[] = [
       },
       {
         id: "fs-tipos-nos-dois-lados--tsc-como-passo",
-        text: "Quem confere é `npx tsc --noEmit`, um passo à parte, no `package.json` e antes de publicar. Ligue `strict`, e também `erasableSyntaxOnly` e `verbatimModuleSyntax`, que avisam no editor o que o Node recusaria na execução, como importar um tipo sem escrever `import type`",
+        text: 'Quem confere é `npx tsc --noEmit`, depois de `npm install -D typescript @types/node` e de um `tsconfig.json` com `"types": ["node"]` e `"allowImportingTsExtensions": true`, que aceita o `.ts` no `import`. É um passo à parte, no `package.json` e antes de publicar. Ligue `strict`, e também `erasableSyntaxOnly` e `verbatimModuleSyntax`, que avisam no editor o que o Node recusaria na execução, como importar um tipo sem escrever `import type`',
       },
       {
         id: "fs-tipos-nos-dois-lados--tipo-dividido",
-        text: "Com tela e servidor no mesmo repositório, o contrato mora num arquivo só, como `contrato/reserva.ts`, e os dois lados fazem `import type`. Mudar um campo ali acende os erros das duas pontas juntas. O arquivo dividido não pode puxar o banco nem nada que só exista no servidor",
+        text: "Com tela e servidor no mesmo repositório, o contrato mora num arquivo só, como `contrato/reserva.ts`, e os dois lados fazem `import type`. Mudar um campo ali acende os erros das duas pontas juntas. O arquivo dividido não pode puxar o banco nem nada que só exista no servidor. O navegador não lê `.ts`: ao servir `tela.ts`, o seu servidor passa o arquivo por `stripTypeScriptTypes`, de `node:module`, e responde como `text/javascript`",
       },
       {
         id: "fs-tipos-nos-dois-lados--tres-tipos",
@@ -369,7 +369,7 @@ export const FS_FASE_01: Topic[] = [
     ],
     tools: [
       "Zod, versão 4",
-      "Alternativas com a mesma interface: Valibot e ArkType",
+      "Alternativas que também seguem o Standard Schema: Valibot e ArkType, com outra escrita",
       "JSON Schema, para descrever o formato fora do TypeScript",
     ],
     resources: [
@@ -477,7 +477,7 @@ export const FS_FASE_01: Topic[] = [
       },
     ],
     tools: [
-      "Zod, com `z.flattenError` e `issues`",
+      "Zod, com `issues` e o `path` de cada um (`z.flattenError` só guarda o primeiro nível)",
       "Registro do servidor, com o número do pedido",
       "Um arquivo de catálogo no contrato dividido",
     ],

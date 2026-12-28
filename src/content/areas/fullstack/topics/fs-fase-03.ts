@@ -45,7 +45,7 @@ export const FS_FASE_03: Topic[] = [
       },
     ],
     tools: [
-      "React, com TypeScript",
+      'React, com TypeScript: `npx create-next-app@latest` cria o projeto; até o próximo tópico explicar, ponha `"use client"` na primeira linha da página',
       "React Developer Tools, a extensão do navegador que mostra propriedades e estado",
       "O plugin de lint `eslint-plugin-react-hooks`, que acusa uso errado de hooks",
     ],
@@ -110,7 +110,7 @@ export const FS_FASE_03: Topic[] = [
       {
         question: "Quando ligar o campo ao estado, e quando deixar com o navegador?",
         answer:
-          "Se a tela só precisa do valor no envio, deixe com o navegador e leia com `FormData`: menos código e o formulário funciona mesmo antes de o JavaScript carregar. Ligue ao estado quando cada letra muda algo visível, como filtrar a lista ou mostrar quantos caracteres faltam. Misturar no mesmo formulário é normal, campo por campo.",
+          "Se a tela só precisa do valor no envio, deixe com o navegador e leia com `FormData`: menos código e, se o formulário tiver um destino no servidor, ele funciona mesmo antes de o JavaScript carregar. Ligue ao estado quando cada letra muda algo visível, como filtrar a lista ou mostrar quantos caracteres faltam. Misturar no mesmo formulário é normal, campo por campo.",
       },
     ],
   }),
@@ -238,7 +238,7 @@ export const FS_FASE_03: Topic[] = [
       },
       {
         id: "fs-escolher-a-costura--rota-http",
-        text: "Rota HTTP: `app/reservas/route.ts` com `export async function POST(pedido: Request)`. Endereço, método e código são seus, e qualquer programa consegue chamar: aplicativo, painel do elevador, outro sistema. É também o que um serviço de fora exige para avisar você de algo. Dá mais trabalho e cobra o contrato da fase 1",
+        text: "Rota HTTP: `app/api/reservas/route.ts` com `export async function POST(pedido: Request)`. Endereço, método e código são seus, e qualquer programa consegue chamar: aplicativo, painel do elevador, outro sistema. É também o que um serviço de fora exige para avisar você de algo. Dá mais trabalho e cobra o contrato da fase 1",
       },
       {
         id: "fs-escolher-a-costura--chamada-tipada",
@@ -357,7 +357,7 @@ export const FS_FASE_03: Topic[] = [
       },
       {
         id: "fs-lista-no-endereco--pagina-ou-marca",
-        text: "Página por número usa `OFFSET`: permite pular para a 7, mas o banco percorre tudo o que descarta, e um aviso novo empurra a lista e repete um item. Página por marca leva a última linha vista, `(criado_em, id) < ($1, $2)`: custo constante e sem repetição, só que anda apenas para o lado. Num teste local com 200 mil avisos, a página distante levou 19 ms de um jeito e 0,12 ms do outro",
+        text: "Página por número usa `OFFSET`: permite pular para a 7, mas o banco percorre tudo o que descarta, e um aviso novo empurra a lista e repete um item. Página por marca leva a última linha vista, `(criado_em, id) < ($1, $2)`: custo constante e sem repetição, só que anda apenas para o lado. Leve a hora como o banco a escreveu, com `criado_em::text`: o `Date` do JavaScript corta os microssegundos, e a diferença faz avisos sumirem entre duas páginas. Num teste local com 200 mil avisos, a página distante levou 19 ms de um jeito e 0,12 ms do outro",
       },
       {
         id: "fs-lista-no-endereco--total-caro",
@@ -365,7 +365,7 @@ export const FS_FASE_03: Topic[] = [
       },
       {
         id: "fs-lista-no-endereco--busca-sem-acento",
-        text: "Quem digita `maquina` espera achar “Máquina”. No PostgreSQL, compare os dois lados sem acento, com a extensão `unaccent`, e use `ILIKE '%termo%'`. Escape `%` e `_` do que a pessoa digitou, senão “50%” acha tudo que tem 50. Trecho no meio da palavra pede índice próprio, `gin` com `gin_trgm_ops`, que com uma ou duas letras não ajuda",
+        text: "Quem digita `maquina` espera achar “Máquina”. No PostgreSQL, compare os dois lados sem acento, com a extensão `unaccent`, e use `ILIKE '%termo%'`. Escape `%` e `_` do que a pessoa digitou, senão “50%” acha tudo que tem 50. Trecho no meio da palavra pede índice próprio, `gin` com `gin_trgm_ops`, que com uma ou duas letras não ajuda. O índice não aceita `unaccent` direto: crie `sem_acento(t text)`, uma função `IMMUTABLE` que chama `public.unaccent('public.unaccent', t)`, e use-a no índice e na consulta",
       },
       {
         id: "fs-lista-no-endereco--indice-da-lista",
@@ -461,7 +461,7 @@ export const FS_FASE_03: Topic[] = [
       },
       {
         id: "fs-espera-vazio-e-recusa--nao-existe-e-nao-e-seu",
-        text: "“Não existe” e “não é seu” com a mesma cara: se `/reservas/512` dá 403 e a 513 dá 404, alguém descobre quais existem. Para recurso de outra pessoa, responda 404 nos dois casos, com o mesmo texto e tempo parecido. Guarde o 403 para o que a pessoa já sabe que existe, como o painel do síndico",
+        text: "“Não existe” e “não é seu” com a mesma cara: se `/reservas/512` dá 403 e a 513 dá 404, alguém descobre quais existem. Para registro que a pessoa não tem como saber que existe, responda 404 nos dois casos, com o mesmo texto e tempo parecido. Guarde o 403 para o que ela já vê, como o painel do síndico ou a reserva do vizinho na grade",
       },
       {
         id: "fs-espera-vazio-e-recusa--mostrar-aos-poucos",
@@ -516,11 +516,11 @@ export const FS_FASE_03: Topic[] = [
         "Você é uma moradora que só acredita no que a tela diz. Vou descrever o que o servidor respondeu e o que o meu código mostra; você conta o que concluiu e o que fez em seguida.\n\nPartes da tela: [ex.: grade do dia, minhas reservas, avisos do prédio]\nCódigo de cada leitura e de cada área: [cole]\n\nPara cada parte, passe por estas situações: demorou oito segundos; lista vazia de quem acabou de chegar; lista vazia por causa do filtro; sessão vencida; item de outro apartamento; excesso de pedidos; banco fora do ar.\n\nFormato da resposta: situação | o que o servidor mandou | o que apareceu | o que eu concluí | o que eu fiz.\n\nMarque com ENGANO as linhas em que a conclusão não bate com a verdade. Só para essas, diga se o conserto é no servidor, porque ele não contou, ou na tela, porque ela não perguntou.\n\nDepois me dê a receita para eu provocar cada ENGANO no meu computador. Não proponha texto novo nem desenho: aqui interessa que informação faltou no caminho.",
     },
     challenge:
-      "Escolha a tela “minhas reservas” e escreva a grade: três partes da tela por cinco finais. Implemente todos, com a espera por partes, os dois vazios, a mesma resposta para reserva inexistente e reserva alheia e a falha isolada de uma área. Entregue a grade preenchida, uma imagem de cada final, a saída do `curl -i` para um id que não existe com e sem o envio aos poucos, e um teste que desliga o banco e garante que a tela nunca diz “você não tem reservas”.",
+      "Escolha a tela “minhas reservas” e escreva a grade: três partes da tela por cinco finais. Implemente todos, com a espera por partes, os dois vazios, a mesma resposta para reserva inexistente e reserva de outro prédio e a falha isolada de uma área. Entregue a grade preenchida, uma imagem de cada final, a saída do `curl -i` para um id que não existe com e sem o envio aos poucos, e um teste que desliga o banco e garante que a tela nunca diz “você não tem reservas”.",
     mastery: [
       "Lista os cinco finais de uma leitura e a ação da pessoa em cada um.",
       "Diferencia no servidor vazio, proibido e falha, sem `catch` que mente.",
-      "Responde igual para o que não existe e para o que é de outra pessoa.",
+      "Responde igual para o que não existe e para o que a pessoa não tem como saber que existe.",
       "Provoca cada estado de propósito e mostra que foi visto funcionando.",
     ],
     selfCheck: [
@@ -538,7 +538,7 @@ export const FS_FASE_03: Topic[] = [
       },
       {
         question:
-          "Responder 404 para a reserva de outra pessoa não confunde quem tem direito e errou de conta?",
+          "Responder 404 para a reserva de outro prédio não confunde quem tem direito e errou de conta?",
         answer:
           "Confunde um pouco, e dá para compensar na frase: “Não encontramos essa reserva na sua conta. Confira se você entrou com o usuário certo.” Ela vale para os dois casos e não confirma que a reserva existe. O detalhe, com o número do pedido e o motivo real, fica no registro, para o suporte responder a quem reclamar.",
       },
