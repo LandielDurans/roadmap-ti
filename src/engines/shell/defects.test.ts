@@ -3,6 +3,7 @@
 // Para acrescentar o próximo: copie um caso, dê o nome do que a pessoa vê e escreva os comandos na
 // ordem em que ela digitaria. O texto esperado vem da ferramenta real, nunca do simulador. O que dá
 // para comparar com o bash e o GNU desta máquina mora em `scripts/shell-cases.json`, e não aqui.
+import { runInNewContext } from "node:vm";
 import { describe, expect, it } from "vitest";
 import type { ShellSetup } from "@/domain/lesson";
 import { createMachine } from "./index";
@@ -27,7 +28,7 @@ interface Case {
   /** Objetivos (`check` de um exercício) que cumprem ou não depois dos passos. */
   yes?: string[];
   no?: string[];
-  /** Prazo próprio, em ms, para o caso que é demorado por natureza. */
+  /** Prazo próprio, em ms, para o caso demorado por natureza ou que já travou: interrompe a máquina. */
   timeout?: number;
 }
 
@@ -62,7 +63,16 @@ function play(c: Case) {
 }
 const suite = (title: string, cases: Case[]) =>
   describe(title, () => {
-    for (const c of cases) it(c.name, () => play(c), c.timeout);
+    for (const c of cases)
+      it(
+        c.name,
+        // A máquina não devolve o controle ao vitest, e só o prazo do `vm` a interrompe.
+        () =>
+          c.timeout
+            ? runInNewContext("f()", { f: () => play(c) }, { timeout: c.timeout })
+            : play(c),
+        c.timeout,
+      );
   });
 
 const AGENDA: ShellSetup = {
@@ -1226,6 +1236,61 @@ suite("serviços do systemd", [
       timer("a", "*:*:50"),
       "echo '* * * * * echo x >> /tmp/c' | crontab -; sudo systemctl start a.timer; sleep 180",
       { run: "wc -l < /tmp/c", out: "3" },
+    ],
+  },
+]);
+
+suite("discos e cópias", [
+  {
+    name: "`rsync` para dentro da própria origem termina",
+    timeout: 10_000,
+    steps: [
+      "mkdir -p a/b; echo x > a/b/f",
+      { run: "rsync -a --delete a/ a/copia", out: "", err: "", code: 0 },
+      { run: "cat a/copia/b/f", out: "x" },
+    ],
+  },
+  {
+    name: "`rsync` para um nível mais fundo da própria origem termina",
+    timeout: 10_000,
+    steps: [
+      "mkdir -p a/b; echo x > a/b/f",
+      { run: "rsync -a --delete a/ a/b/copia", out: "", err: "", code: 0 },
+      { run: "cat a/b/copia/b/f", out: "x" },
+    ],
+  },
+  {
+    name: "`rsync` sem barra para dentro da própria origem termina",
+    timeout: 10_000,
+    steps: [
+      "mkdir -p a/b; echo x > a/b/f",
+      { run: "rsync -a a a/copia", out: "", err: "", code: 0 },
+      { run: "cat a/copia/a/b/f", out: "x" },
+    ],
+  },
+  {
+    name: "`scp -r` para dentro da própria origem termina",
+    timeout: 10_000,
+    steps: ["mkdir -p a/b; echo x > a/b/f", "scp -r a a/b", { run: "cat a/b/a/b/f", out: "x" }],
+  },
+  {
+    name: "`sfdisk -d` em GPT escreve o tipo por extenso, e a volta devolve cada um",
+    steps: [
+      "printf 'label: gpt\\nsize=100M, type=U\\nsize=100M, type=R\\nsize=100M, type=L\\n' | sudo sfdisk /dev/sdb",
+      {
+        run: "sudo sfdisk -d /dev/sdb | tee t.txt | grep sdb1",
+        out: /type=C12A7328-F81F-11D2-BA4B-00A0C93EC93B$/,
+      },
+      "sudo wipefs -a /dev/sdb; sudo sfdisk /dev/sdb < t.txt",
+      {
+        run: "sudo fdisk -l /dev/sdb | grep -oE '(EFI|Linux) [A-Za-z]+$'",
+        out: "EFI System\nLinux RAID\nLinux filesystem",
+      },
+      {
+        run: "sudo wipefs -a /dev/sdb > /dev/null; sudo sfdisk -d /dev/sda | sudo sfdisk /dev/sdb | grep -c undefined",
+        out: "0",
+        code: 1,
+      },
     ],
   },
 ]);
