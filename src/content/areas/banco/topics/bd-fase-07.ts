@@ -135,7 +135,7 @@ export const BD_FASE_07: Topic[] = [
       },
       {
         id: "bd-conexao-e-agrupador--preparados",
-        text: "Comando preparado pelo protocolo, o que as bibliotecas costumam usar, funciona em modo transação desde o PgBouncer 1.24, controlado por `max_prepared_statements` (diferente de zero por padrão nas versões atuais). `PREPARE` escrito em SQL continua não servindo. Confirme a versão instalada antes de decidir",
+        text: "Comando preparado pelo protocolo, o que as bibliotecas costumam usar, funciona em modo transação desde o PgBouncer 1.21, controlado por `max_prepared_statements`, ligado por padrão desde o 1.24. `PREPARE` escrito em SQL continua não servindo. Confirme a versão instalada antes de decidir",
       },
       {
         id: "bd-conexao-e-agrupador--duas-filas",
