@@ -27,6 +27,8 @@ interface Case {
   /** Objetivos (`check` de um exercício) que cumprem ou não depois dos passos. */
   yes?: string[];
   no?: string[];
+  /** Prazo próprio, em ms, para o caso que é demorado por natureza. */
+  timeout?: number;
 }
 
 function play(c: Case) {
@@ -60,7 +62,7 @@ function play(c: Case) {
 }
 const suite = (title: string, cases: Case[]) =>
   describe(title, () => {
-    it.each(cases)("$name", play);
+    for (const c of cases) it(c.name, () => play(c), c.timeout);
   });
 
 const AGENDA: ShellSetup = {
@@ -659,6 +661,571 @@ suite("perfil do shell", [
         err: "./sem.sh: line 2: contar: command not found",
         code: 127,
       },
+    ],
+  },
+]);
+
+// Cada caso saiu da ferramenta real: a saída esperada é a dela.
+suite("diferenças achadas ao escrever as aulas de shell", [
+  {
+    name: "`timeout` espera o programa que trata o sinal, e `-k` põe prazo na espera",
+    steps: [
+      {
+        run: `timeout 1 bash -c 'trap "sleep 1; echo limpei; exit 3" TERM; while :; do sleep 0.2; done' 2>/dev/null`,
+        out: "limpei",
+        code: 124,
+      },
+      { run: `timeout -k 1 1 bash -c 'trap "" TERM; sleep 3; sleep 3'`, code: 137 },
+      { run: "timeout -p 1 sleep 5", code: 143 },
+      { run: "timeout 1 sleep 5", code: 124 },
+      { run: "timeout 5 bash -c 'exit 6'", code: 6 },
+    ],
+  },
+  {
+    name: "`sed '$a\\'` só completa a quebra do fim do arquivo",
+    steps: [
+      { run: "printf 'a\\nb' > f; sed -i '$a\\' f; wc -l < f", out: "2" },
+      { run: "sed -i '$a\\' f; wc -l < f", out: "2" },
+      { run: "sed '$a' f", code: 1 },
+    ],
+  },
+  {
+    name: "`/dev/null` lido como arquivo é vazio",
+    steps: [
+      { run: "install /dev/null vazio; stat -c %s vazio", out: "0" },
+      { run: "echo z > z; diff /dev/null z", out: "0a1\n> z", code: 1 },
+      { run: "grep -c x /dev/null", out: "0", code: 1 },
+    ],
+  },
+  {
+    name: "`exec` com redirecionamento que falha deixa o `||` do script valer",
+    steps: [
+      { run: "bash -c 'exec 3< /nao/existe || exit 2' 2>/dev/null", code: 2 },
+      { run: "sh -c 'exec 3< /nao/existe || exit 5' 2>/dev/null", code: 2 },
+    ],
+  },
+  {
+    name: "`exec {nome}> arquivo` escolhe o descritor, e `{nome}>&-` fecha",
+    steps: [
+      { run: "exec {canal}> saida; echo oi >&$canal; echo $canal; cat saida", out: "10\noi" },
+      { run: "exec {canal}>&-; echo oi >&10", code: 1 },
+      { run: "bash -c 'exec {t}> trava; flock -n $t && echo travei'", out: "travei" },
+      { run: "echo {a} {b,c}", out: "{a} b c" },
+    ],
+  },
+  {
+    name: "`wait $!` devolve o código de quem rodou no `<(…)`",
+    steps: [
+      {
+        run: "while read -r x; do echo $x; done < <(echo oi; exit 4); wait $!",
+        out: "oi",
+        code: 4,
+      },
+    ],
+  },
+  {
+    name: "`sha256sum -c` lê o formato do `--tag`",
+    steps: [
+      { run: "echo z > z; sha256sum --tag z > soma; sha256sum -c soma", out: "z: OK", code: 0 },
+    ],
+  },
+  {
+    name: "`file` reconhece Latin-1, e `mkdir -p` recusa nome vazio",
+    steps: [
+      {
+        run: "printf 'caf\\xe9\\n' > l; file -i l; file l",
+        out: "l: text/plain; charset=iso-8859-1\nl: ISO-8859 text",
+      },
+      {
+        run: "printf '\\x01\\xe9\\x02' > b; file -i b",
+        out: "b: application/octet-stream; charset=binary",
+      },
+      { run: "mkdir -p '' 2>/dev/null", code: 1 },
+    ],
+  },
+  {
+    name: "`find` recusa `-prune` com `-delete` e não apaga nada",
+    steps: [
+      { run: "mkdir q; touch q/f f", code: 0 },
+      { run: "find . -name q -prune -o -name f -delete 2>/dev/null", code: 1 },
+      { run: "ls -1 f q/f", out: "f\nq/f" },
+      { run: "find . -name f -delete; ls q", out: "", code: 0 },
+    ],
+  },
+  {
+    name: "ufw aceita `proto` depois da lista de portas e separa as regras de saída",
+    steps: [
+      { run: "sudo ufw allow from 10.0.0.0/24 to any port 22,8400 proto tcp >/dev/null", code: 0 },
+      { run: "sudo ufw deny out 25/tcp >/dev/null; sudo ufw allow 80/tcp >/dev/null", code: 0 },
+      { run: "sudo ufw allow 22,80 2>/dev/null", code: 1 },
+      { run: "sudo ufw --force enable >/dev/null", code: 0 },
+      {
+        run: "sudo ufw status | tail -n +5 | sed 's/ *$//; s/  */ /g'",
+        out: "22,8400/tcp ALLOW 10.0.0.0/24\n80/tcp ALLOW Anywhere\n80/tcp (v6) ALLOW Anywhere (v6)\n\n25/tcp DENY OUT Anywhere\n25/tcp (v6) DENY OUT Anywhere (v6)",
+      },
+    ],
+  },
+  {
+    name: "chave que a conta não consegue ler não abre o SSH",
+    steps: [
+      { run: "ssh-keygen -q -t ed25519 -N '' -f ~/.ssh/id_ed25519", code: 0 },
+      {
+        run: "cp ~/.ssh/id_ed25519.pub ~/.ssh/authorized_keys2; chmod 600 ~/.ssh/authorized_keys2",
+      },
+      {
+        run: "ssh -o StrictHostKeyChecking=no -o BatchMode=yes localhost echo entrei 2>/dev/null",
+        out: "entrei",
+      },
+      {
+        run: "chmod 000 ~/.ssh/authorized_keys2; ssh -o BatchMode=yes localhost echo entrei 2>/dev/null",
+        out: "",
+        code: 255,
+      },
+    ],
+  },
+  {
+    name: "a conta sem permissão na pasta das chaves não entra por elas",
+    steps: [
+      { run: "ssh-keygen -q -t ed25519 -N '' -f ~/.ssh/id_ed25519", code: 0 },
+      { run: "sudo useradd -m -s /bin/bash bia; sudo mkdir -m 700 /home/bia/.ssh", code: 0 },
+      {
+        run: "sudo cp ~/.ssh/id_ed25519.pub /home/bia/.ssh/authorized_keys; sudo chmod 644 /home/bia/.ssh/authorized_keys",
+      },
+      {
+        run: "ssh -o StrictHostKeyChecking=no -o BatchMode=yes bia@localhost echo entrei 2>/dev/null",
+        out: "",
+        code: 255,
+      },
+      {
+        run: "sudo chown -R bia: /home/bia/.ssh; ssh -o BatchMode=yes bia@localhost echo entrei 2>/dev/null",
+        out: "entrei",
+      },
+    ],
+  },
+  {
+    name: "`ufw status` ligado e sem regra não mostra tabela, e o endereço vira o da rede",
+    steps: [
+      { run: "sudo ufw --force enable >/dev/null; sudo ufw status", out: "Status: active" },
+      { run: "sudo ufw allow from 192.168.56.65/26 to any port 22 >/dev/null", code: 0 },
+      { run: "sudo ufw status | grep -o '192.*/26'", out: "192.168.56.64/26" },
+    ],
+  },
+  {
+    name: "`/dev/urandom` dá bytes para quem o lê pelo nome, e o `tr` não espera o fim dele",
+    // Doze leituras de uma cota inteira: uns 9 s sem disputa de processador.
+    timeout: 60_000,
+    steps: [
+      { run: "xxd -l 8 -p /dev/urandom", out: /^[0-9a-f]{16}$/ },
+      { run: "tr -dc a-z < /dev/urandom | head -c 12 | wc -c", out: "12" },
+      { run: "cat /dev/urandom | tr -dc a-z | fold -w 16 | head -n 1 | wc -c", out: "17" },
+      // Cada comando tem a sua cota: doze senhas pequenas não somam uma leitura sem fim.
+      {
+        run: "for i in $(seq 12); do tr -dc 0-9 < /dev/urandom | head -c 6; echo; done | wc -l",
+        out: "12",
+      },
+    ],
+  },
+]);
+
+// Regras lidas em `src/core/service.c` do systemd 255, o do Ubuntu 24.04. O manual diz que o
+// `ExecStop=` roda até quando o processo morreu com um sinal, e o código não faz isso.
+const service = (name: string, body: string) =>
+  `printf '%s\\n' '[Service]' ${body
+    .split("\n")
+    .map((l) => `"${l.replace(/[$"]/g, "\\$&")}"`)
+    .join(
+      " ",
+    )} | sudo tee /etc/systemd/system/${name}.service >/dev/null; sudo systemctl daemon-reload`;
+const script = (name: string, body: string): Step => ({
+  run: `sudo tee /opt/${name} >/dev/null <<'FIM'\n#!/bin/bash\n${body}\nFIM\nsudo chmod +x /opt/${name}`,
+  code: 0,
+});
+const log = (name: string, out: Text): Step => ({
+  run: `journalctl -u ${name} -o cat --no-pager`,
+  out,
+});
+const state = (name: string, out: string): Step => ({
+  run: `systemctl show -p Result -p ActiveState --value ${name} | xargs`,
+  out,
+});
+const timer = (name: string, when: string) =>
+  `printf '[Timer]\\nOnCalendar=${when}\\n' | sudo tee /etc/systemd/system/${name}.timer >/dev/null; sudo systemctl daemon-reload`;
+const PID = "$(systemctl show -p MainPID --value fila)";
+const ENDS =
+  "ExecStart=/opt/p.sh\nExecStop=/bin/echo parando\nExecStopPost=/bin/bash -c 'echo depois $SERVICE_RESULT $EXIT_CODE $EXIT_STATUS'";
+
+suite("serviços do systemd", [
+  {
+    name: "quem sai com 0 passa pelo `ExecStop=` e pelo `ExecStopPost=`",
+    steps: [
+      script("p.sh", "sleep 1"),
+      service("fila", ENDS),
+      "sudo systemctl start fila; sleep 3",
+      log("fila", /parando\ndepois success exited 0\nfila.service: Deactivated successfully\.$/),
+      state("fila", "success inactive"),
+    ],
+  },
+  {
+    name: "quem cai com erro não passa pelo `ExecStop=`",
+    steps: [
+      script("p.sh", "sleep 1; exit 1"),
+      service("fila", ENDS),
+      "sudo systemctl start fila; sleep 3",
+      log("fila", /status=1\/FAILURE\ndepois exit-code exited 1\n/),
+      { run: "journalctl -u fila | grep -c parando", out: "0", code: 1 },
+      state("fila", "exit-code failed"),
+    ],
+  },
+  {
+    name: "`kill -9` não passa pelo `ExecStop=`, e `kill` passa",
+    steps: [
+      script("p.sh", "exec sleep 1000"),
+      service("fila", ENDS),
+      `sudo systemctl start fila; sleep 1; sudo kill -9 ${PID}; sleep 1`,
+      log("fila", /status=9\/KILL\ndepois signal killed KILL\n/),
+      { run: "journalctl -u fila | grep -c parando", out: "0", code: 1 },
+      `sudo systemctl start fila; sleep 1; sudo kill ${PID}; sleep 1`,
+      log("fila", /parando\ndepois success killed TERM\n/),
+      state("fila", "success inactive"),
+    ],
+  },
+  {
+    name: "a parada espera o `trap`, e `KillSignal=` escolhe o sinal",
+    steps: [
+      script("p.sh", "trap 'sleep 2; echo salvei; exit 0' INT\nwhile :; do sleep 1; done"),
+      service("a", "ExecStart=/opt/p.sh\nKillSignal=SIGINT"),
+      "sudo systemctl start a; sleep 1; sudo systemctl stop a",
+      log("a", /Stopping .*\nsalvei\na.service: Deactivated successfully\.\nStopped /),
+    ],
+  },
+  {
+    name: "programa pronto que recebe o `KillSignal=` dele para sem falha",
+    steps: [
+      "sudo apt-get install -y nginx >/dev/null; sudo mkdir -p /etc/systemd/system/nginx.service.d",
+      "printf '[Service]\\nKillSignal=SIGQUIT\\n' | sudo tee /etc/systemd/system/nginx.service.d/k.conf >/dev/null",
+      "sudo systemctl daemon-reload; sudo systemctl restart nginx; sudo systemctl stop nginx",
+      state("nginx", "success inactive"),
+    ],
+  },
+  {
+    name: "`TimeoutStopSec=` acaba e o serviço surdo é morto, com falha",
+    steps: [
+      script("p.sh", "trap '' TERM\nwhile :; do sleep 1; done"),
+      service("a", "ExecStart=/opt/p.sh\nTimeoutStopSec=3"),
+      "sudo systemctl start a; sleep 1; sudo systemctl stop a",
+      log("a", /State 'stop-sigterm' timed out\. Killing\.\n.*SIGKILL\.\n.*status=9\/KILL\n/),
+      state("a", "timeout failed"),
+    ],
+  },
+  {
+    name: "o prazo vale também para o `ExecStop=` e para o `ExecStartPost=` que não terminam",
+    steps: [
+      service("a", "ExecStart=/bin/sleep 1000\nExecStop=/bin/sleep 500\nTimeoutStopSec=3"),
+      "sudo systemctl start a; sudo systemctl stop a",
+      log("a", /Stopping timed out\. Terminating\./),
+      state("a", "timeout failed"),
+      service("b", "ExecStart=/bin/sleep 1000\nExecStartPost=/bin/sleep 500\nTimeoutStartSec=3"),
+      { run: "sudo systemctl start b", err: /because a timeout was exceeded/, code: 1 },
+      log("b", /start-post operation timed out\. Terminating\./),
+      state("b", "timeout failed"),
+    ],
+  },
+  {
+    name: "`KillMode=process` deixa o filho vivo",
+    steps: [
+      script("p.sh", "sleep 777 &\nexec sleep 1000"),
+      service("a", "ExecStart=/opt/p.sh\nKillMode=process"),
+      {
+        run: "sudo systemctl start a; sleep 1; sudo systemctl stop a; pgrep -fc 'sleep 777'",
+        out: "1",
+      },
+      "sudo pkill -f 'sleep 777'",
+      service("a", "ExecStart=/opt/p.sh"),
+      {
+        run: "sudo systemctl start a; sleep 1; sudo systemctl stop a; pgrep -fc 'sleep 777'",
+        out: "0",
+        code: 1,
+      },
+    ],
+  },
+  {
+    name: "`ExecStartPost=` roda com o programa de pé e derruba a partida se falha",
+    steps: [
+      service(
+        "a",
+        "ExecStart=/bin/sleep 1000\nExecStartPost=/bin/bash -c 'kill -0 $MAINPID && echo de pé'",
+      ),
+      { run: "sudo systemctl start a", code: 0 },
+      log("a", /de pé\nStarted /),
+      service("b", "ExecStart=/bin/sleep 1000\nExecStartPost=/bin/false"),
+      { run: "sudo systemctl start b", err: /control process exited with error code/, code: 1 },
+      state("b", "exit-code failed"),
+    ],
+  },
+  {
+    name: "`SuccessExitStatus=` aceita número, nome e sinal",
+    steps: [
+      script("p.sh", "exit $1"),
+      service("a", "ExecStart=/opt/p.sh 42\nSuccessExitStatus=42"),
+      service("b", "ExecStart=/opt/p.sh 75\nSuccessExitStatus=TEMPFAIL"),
+      service("c", "ExecStart=/opt/p.sh 43\nSuccessExitStatus=42"),
+      "sudo systemctl start a b c; sleep 1",
+      state("a", "success inactive"),
+      state("b", "success inactive"),
+      state("c", "exit-code failed"),
+      {
+        run: "systemctl status a --no-pager | grep PID | grep -o 'code=.*'",
+        out: "code=exited, status=42)",
+      },
+      service("fila", "ExecStart=/bin/sleep 1000\nSuccessExitStatus=SIGUSR1"),
+      `sudo systemctl start fila; sudo kill -USR1 ${PID}; sleep 1`,
+      state("fila", "success inactive"),
+    ],
+  },
+  {
+    name: "`After=` e `Before=` mandam na ordem de partida",
+    steps: [
+      ...["a", "b", "c"].map((n) => service(n, `ExecStart=/bin/sleep 1000`)),
+      "printf '[Unit]\\nWants=b.service c.service\\nAfter=b.service c.service\\n' | sudo tee -a /etc/systemd/system/a.service >/dev/null",
+      "printf '[Unit]\\nBefore=b.service\\n' | sudo tee -a /etc/systemd/system/c.service >/dev/null",
+      "sudo systemctl daemon-reload; sudo systemctl start a",
+      {
+        run: "journalctl -o cat --no-pager | grep -o 'Started [abc].service' | xargs",
+        out: "Started c.service Started b.service Started a.service",
+      },
+    ],
+  },
+  {
+    name: "os comandos da parada enxergam `$STATE_DIRECTORY`",
+    steps: [
+      script("s.sh", 'echo fila > "$STATE_DIRECTORY/fila"'),
+      service("a", "User=ana\nStateDirectory=x\nExecStart=/bin/sleep 1000\nExecStop=/opt/s.sh"),
+      {
+        run: "sudo systemctl start a; sudo systemctl stop a; sudo cat /var/lib/x/fila",
+        out: "fila",
+      },
+    ],
+  },
+  {
+    name: "`systemctl stop` à espera do reinício só desiste dele",
+    steps: [
+      service(
+        "a",
+        "ExecStart=/bin/false\nExecStop=/bin/echo parando\nExecStopPost=/bin/echo depois\nRestart=always\nRestartSec=60",
+      ),
+      "sudo systemctl start a; sleep 1; sudo systemctl stop a",
+      "for i in 1 2 3; do sleep 30; done",
+      { run: "journalctl -u a -o cat | grep -E '^(parando|depois)'", out: "depois" },
+      { run: "systemctl is-active a", out: "inactive", code: 3 },
+    ],
+  },
+  {
+    name: "`Restart=always` desiste depois de cinco partidas em dez segundos",
+    steps: [
+      service("a", "ExecStart=/bin/false\nRestart=always"),
+      "sudo systemctl start a; sleep 2",
+      log("a", /restart counter is at 5\.\na.service: Start request repeated too quickly\./),
+      // `service_enter_dead` só troca o motivo de quem vinha bem.
+      state("a", "exit-code failed"),
+    ],
+  },
+  {
+    name: "seis partidas seguidas de um serviço que sai bem batem no limite",
+    steps: [
+      service("a", "ExecStart=/bin/true"),
+      "for i in 1 2 3 4 5; do sudo systemctl start a; done",
+      { run: "sudo systemctl start a", out: "", code: 1 },
+      log("a", /Failed with result 'start-limit-hit'\./),
+      state("a", "start-limit-hit failed"),
+    ],
+  },
+  {
+    name: "o programa pode terminar antes do `ExecStartPost=`",
+    steps: [
+      service(
+        "a",
+        "ExecStart=/bin/echo oi\nExecStartPost=/bin/echo pronto\nExecStop=/bin/echo fim",
+      ),
+      { run: "sudo systemctl start a", out: "", code: 0 },
+      log("a", /pronto\n(.*\n)*fim\n(.*\n)*Started a.service/),
+      { run: "journalctl -u a -o cat | grep -c 'Failed to start'", out: "0", code: 1 },
+      state("a", "success inactive"),
+      service("b", "ExecStart=/bin/echo oi\nExecStartPost=/bin/echo pronto\nRemainAfterExit=yes"),
+      { run: "sudo systemctl start b; systemctl show -p SubState --value b", out: "exited" },
+      { run: "systemctl is-active b", out: "active", code: 0 },
+      service("c", "ExecStart=/bin/false\nExecStartPost=/bin/sleep 1\nExecStop=/bin/echo fim"),
+      { run: "sudo systemctl start c", out: "", code: 1 },
+      { run: "journalctl -u c -o cat | grep -cE '^fim|Started'", out: "0", code: 1 },
+      state("c", "exit-code failed"),
+    ],
+  },
+  {
+    name: "`oneshot` com `ExecStop=` que falha não conta como terminado",
+    steps: [
+      service("a", "Type=oneshot\nExecStart=/bin/echo oi\nExecStop=/bin/false"),
+      { run: "sudo systemctl start a", out: "", code: 1 },
+      { run: "journalctl -u a -o cat | grep -c Finished", out: "0", code: 1 },
+      state("a", "exit-code failed"),
+    ],
+  },
+  {
+    name: "`Restart=on-success` só reinicia quem saiu bem",
+    steps: [
+      script("p.sh", "sleep 1; exit $1"),
+      service("a", "ExecStart=/opt/p.sh 0\nRestart=on-success\nRestartSec=5"),
+      service("b", "ExecStart=/opt/p.sh 1\nRestart=on-success\nRestartSec=5"),
+      "sudo systemctl start a b; sleep 2",
+      { run: "systemctl is-active a b", out: "activating\nfailed", code: 3 },
+    ],
+  },
+  {
+    name: "`RemainAfterExit=yes` guarda o `ExecStop=` para o `systemctl stop`",
+    steps: [
+      service("a", "ExecStart=/bin/echo subi\nExecStop=/bin/echo parando\nRemainAfterExit=yes"),
+      {
+        run: "sudo systemctl start a; sleep 1; systemctl show -p SubState --value a",
+        out: "exited",
+      },
+      { run: "journalctl -u a | grep -c parando", out: "0", code: 1 },
+      { run: "sudo systemctl stop a; journalctl -u a | grep -c parando", out: "1" },
+    ],
+  },
+  {
+    name: "`Type=forking` segue com o filho que ficou",
+    steps: [
+      script("p.sh", "sleep 1000 &\nexit 0"),
+      service("fila", "Type=forking\nExecStart=/opt/p.sh"),
+      { run: `sudo systemctl start fila; sleep 1; ps -o args= -p ${PID}`, out: "sleep 1000" },
+      { run: "sudo systemctl stop fila; pgrep -c sleep", out: "0", code: 1 },
+    ],
+  },
+  {
+    name: "`SupplementaryGroups=` vale, e grupo que não existe impede a partida",
+    steps: [
+      "sudo groupadd dados; sudo mkdir -m 770 /srv/d; sudo chgrp dados /srv/d",
+      service("a", "User=ana\nSupplementaryGroups=dados\nExecStart=/usr/bin/touch /srv/d/ok"),
+      service("b", "User=ana\nSupplementaryGroups=nada\nExecStart=/usr/bin/touch /srv/d/b"),
+      { run: "sudo systemctl start a b; sleep 1; sudo ls /srv/d", out: "ok" },
+      log("b", /status=216\/GROUP/),
+    ],
+  },
+  {
+    name: "a porta declarada na aula é do programa do serviço, com `exec` ou sem",
+    setup: {
+      files: {
+        "/opt/com.sh": { content: "#!/bin/bash\nexec python3 -m http.server 8080\n", mode: "755" },
+        "/opt/sem.sh": { content: "#!/bin/bash\npython3 -m http.server 8081\n", mode: "755" },
+        "/etc/systemd/system/com.service": "[Service]\nExecStart=/opt/com.sh\n",
+        "/etc/systemd/system/sem.service": "[Service]\nExecStart=/opt/sem.sh\n",
+      },
+      services: [
+        { name: "com", active: true, enabled: false },
+        { name: "sem", active: true, enabled: false },
+      ],
+      ports: [
+        { proto: "tcp", port: 8080, process: "com" },
+        { proto: "tcp", port: 8081, process: "sem" },
+      ],
+    },
+    steps: [
+      { run: "sleep 1; systemctl is-active com sem", out: "active\nactive" },
+      {
+        run: "sudo ss -ltnp | grep -oE '808..*' | grep -oE '^808.|\"[a-z0-9]+\"' | xargs",
+        out: "8080 python3 8081 python3",
+      },
+      { run: "sudo systemctl stop com sem; ss -ltn | grep -c :808", out: "0", code: 1 },
+    ],
+  },
+  {
+    name: "o timer dispara em cada hora marcada dentro de um `sleep` longo",
+    steps: [
+      service("t", "Type=oneshot\nExecStart=/bin/date +%%M"),
+      "printf '[Timer]\\nOnCalendar=minutely\\n' | sudo tee /etc/systemd/system/t.timer >/dev/null",
+      "sudo systemctl daemon-reload; sudo systemctl start t.timer; sleep 180",
+      { run: "journalctl -u t -o cat | grep -E '^[0-9]{2}$' | sort -u | wc -l", out: "3" },
+    ],
+  },
+  {
+    name: "dois timers na mesma hora disparam os dois",
+    steps: [
+      service("a", "Type=oneshot\nExecStart=/bin/echo foi"),
+      service("b", "Type=oneshot\nExecStart=/bin/echo foi"),
+      timer("a", "*:*:0/20"),
+      timer("b", "*:*:0/20"),
+      "sudo systemctl start a.timer b.timer; sleep 120",
+      { run: "journalctl -u a -o cat | grep -c '^foi'", out: "6" },
+      { run: "journalctl -u b -o cat | grep -c '^foi'", out: "6" },
+    ],
+  },
+  {
+    name: "o timer espera o serviço demorado terminar, e aí dispara o que ficou atrasado",
+    steps: [
+      service("a", "Type=oneshot\nExecStart=/bin/bash -c 'echo ini; sleep 90; echo fim'"),
+      timer("a", "minutely"),
+      "sudo systemctl start a.timer; date +%s > /tmp/de; sleep 240; date +%s > /tmp/ate",
+      // A tarefa roda inteira dentro do disparo: o relógio passa do `sleep` em até uma execução.
+      { run: "echo $(( $(cat /tmp/ate) - $(cat /tmp/de) <= 240 + 90 ))", out: "1" },
+      { run: "journalctl -u a -o cat | grep -E '^(ini|fim)' | xargs", out: /^(ini fim ){2}ini/ },
+    ],
+  },
+  {
+    name: "o `cron` atende os minutos de antes do disparo de um timer demorado",
+    steps: [
+      service("a", "Type=oneshot\nExecStart=/bin/sleep 90"),
+      timer("a", "14:35:10"),
+      "echo '* * * * * echo x >> /tmp/c' | crontab -; sudo systemctl start a.timer; sleep 240",
+      { run: "wc -l < /tmp/c", out: "4" },
+    ],
+  },
+  {
+    name: "com o relógio atrasado, `cron` e timer seguem disparando",
+    steps: [
+      service("a", "Type=oneshot\nExecStart=/bin/echo foi"),
+      timer("a", "minutely"),
+      "echo '* * * * * echo x >> /tmp/c' | crontab -; sudo systemctl start a.timer; sleep 240",
+      "sudo date -s '3 minutes ago' >/dev/null; sleep 240",
+      { run: "wc -l < /tmp/c", out: "8" },
+      "sudo date -s '1 hour ago' >/dev/null; sleep 120",
+      { run: "journalctl -u a -o cat | grep -c '^foi'", out: "10" },
+    ],
+  },
+  {
+    name: "tarefa que atrasa o relógio não se chama sem fim",
+    steps: [
+      service("a", "Type=oneshot\nExecStart=/bin/bash -c 'echo foi; date -s \"3 minutes ago\"'"),
+      timer("a", "minutely"),
+      "echo '*/2 * * * * date -s \"3 minutes ago\"' | sudo crontab -",
+      "sudo systemctl start a.timer; sleep 240",
+      { run: "[ $(journalctl -u a -o cat | grep -c '^foi') -lt 20 ]", code: 0 },
+    ],
+  },
+  {
+    name: "`Type=forking`: o filho que cai durante o `ExecStartPost=` derruba o serviço",
+    steps: [
+      script("p.sh", "(sleep 1; exit 3) &\nexit 0"),
+      service("a", "Type=forking\nExecStart=/opt/p.sh\nExecStartPost=/bin/sleep 3"),
+      { run: "sudo systemctl start a", out: "", code: 1 },
+      state("a", "exit-code failed"),
+    ],
+  },
+  {
+    name: "pedir a partida de quem já está subindo não o roda outra vez",
+    steps: [
+      service(
+        "a",
+        "Type=oneshot\nExecStart=/bin/bash -c 'echo ini; systemctl start --no-block a; echo fim'",
+      ),
+      { run: "sudo systemctl start a", out: "", code: 0 },
+      { run: "journalctl -u a -o cat | grep -E '^(ini|fim)' | xargs", out: "ini fim" },
+    ],
+  },
+  {
+    name: "o `cron` não repete o minuto que passou durante um serviço",
+    steps: [
+      service("a", "Type=oneshot\nExecStart=/bin/sleep 20"),
+      timer("a", "*:*:50"),
+      "echo '* * * * * echo x >> /tmp/c' | crontab -; sudo systemctl start a.timer; sleep 180",
+      { run: "wc -l < /tmp/c", out: "3" },
     ],
   },
 ]);
