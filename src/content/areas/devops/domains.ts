@@ -32,4 +32,13 @@ export const DOMAINS: readonly string[] = [
   "jqlang.org", // Documentação oficial do jq.
   "kislyuk.github.io", // Documentação oficial do yq empacotado pelo Ubuntu.
   "docs.ansible.com", // Documentação oficial do Ansible.
+  "tag-app-delivery.cncf.io", // CNCF: textos do grupo de entrega de aplicações sobre plataforma.
+  "cncf.io", // CNCF: fundação que mantém Kubernetes, Prometheus e outros; certificações.
+  "backstage.io", // Documentação oficial do Backstage, projeto da CNCF.
+  "finops.org", // FinOps Foundation: estrutura aberta de gestão de custo e formato FOCUS.
+  "opencost.io", // Documentação oficial do OpenCost, projeto da CNCF.
+  "genai.owasp.org", // OWASP: riscos de aplicações com modelo de linguagem.
+  "adr.github.io", // Registros de decisão de arquitetura: referência do formato.
+  "c4model.com", // Site oficial do modelo C4, do autor.
+  "opensource.guide", // Guia aberto do GitHub, com versão em português.
 ];
