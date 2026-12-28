@@ -5,7 +5,9 @@
 }
 .map[data-scene="devops"] .map-layer {
   --layer: #eaf6f8;
-  text-shadow: var(--map-halo);
+  padding: 1px 8px;
+  border-radius: 6px;
+  background: rgba(8, 32, 42, 0.6);
 }
 /* O nome é uma placa: o canal passa por trás. */
 .map[data-scene="devops"] .map-station .station-label {
@@ -42,6 +44,10 @@
 }
 [data-scene="devops"][data-mode="compacto"] .dv-barge {
   scale: 0.62;
+}
+[data-scene="devops"][data-mode="coluna"] .dv-barge {
+  rotate: 90deg;
+  scale: 0.8;
 }
 [data-scene="devops"] .map-hint .dv-barge {
   width: 9px;
@@ -281,9 +287,7 @@
     text-underline-offset: 4px;
   }
   :root[data-area="devops"] .side-tab[aria-current="page"] {
-    background:
-      linear-gradient(0deg, rgba(13, 135, 242, 0.46) 0 42%, transparent 42%),
-      rgba(13, 135, 242, 0.14);
+    background: linear-gradient(0deg, #0d87f2 0 4px, transparent 4px), rgba(13, 135, 242, 0.14);
     box-shadow: inset 4px 0 0 #d6f25c;
     color: var(--color-text);
   }
@@ -311,16 +315,6 @@
     border-radius: 12px;
     background: linear-gradient(0deg, #0b63b5 0 46%, #7cc0ff 46% 51%, #103040 51%);
     color: #fff;
-  }
-  :root[data-area="devops"] .view-eyebrow::before {
-    content: "";
-    display: inline-block;
-    width: 24px;
-    height: 10px;
-    margin-right: 10px;
-    background:
-      linear-gradient(#d6f25c 0 0) 0 100% / 100% 2px no-repeat,
-      repeating-linear-gradient(90deg, #d6f25c 0 2px, transparent 2px 5.5px);
   }
   :root[data-area="devops"] .card {
     border-bottom-color: rgba(59, 160, 255, 0.6);

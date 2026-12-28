@@ -10,7 +10,6 @@ const SEAM = "#9dba2c";
 const WOOD = "#e0bd86";
 const STEEL = "#d5e6ec";
 
-/** Cabeça de frente: larga e chata, orelha pequena e nariz largo. */
 function Head({ happy = false }: { happy?: boolean }) {
   return (
     <g>
@@ -64,18 +63,11 @@ const pole = (h: number, s: 1 | -1 = 1) => (
 );
 
 const paw = (x: number, y: number, r = 3.6) => <circle cx={x} cy={y} r={r} fill={DARK} />;
-const foot = (x: number, y: number, a: number) => (
-  <path
-    transform={`translate(${x} ${y}) rotate(${a})`}
-    d="M-3 4 C-5 0 -5.4 -4 -3.6 -5 Q-2 -5.4 -1.6 -3.6 Q0 -7.6 1.6 -3.6 Q2 -5.4 3.6 -5 C5.4 -4 5 0 3 4 Z"
-    fill={DARK}
-  />
-);
 const limb = (d: string, w = 6) => (
   <path d={d} fill="none" stroke={FUR} strokeWidth={w} strokeLinecap="round" />
 );
 
-/** Lontra eclusseira, de colete e croque. Andando, nada de costas; comemorando, rodopia na água. */
+/** Andando, nada de costas; comemorando, rodopia na água. */
 export const COMPANION: CompanionDraw = ({ mood }) => {
   if (mood === "comemora")
     return (
@@ -117,11 +109,11 @@ export const COMPANION: CompanionDraw = ({ mood }) => {
           <path d="M50 48 C56 50 62 46 62 39 C62 35 58 36 57 39 C56 42 52 43 48 43 Z" fill={DARK} />
           <g className="c-leg-b">
             {limb("M44 44 Q50 40 49 34", 5.4)}
-            {foot(48.6, 31, -8)}
+            {paw(48.6, 31, 4.4)}
           </g>
           <g className="c-leg-a">
             {limb("M40 42 Q42 36 40 31", 5.4)}
-            {foot(39.6, 28, -16)}
+            {paw(39.6, 28, 4.4)}
           </g>
           <path d="M22 34 C32 32 48 36 52 45 C50 53 30 55 20 50 Z" fill={FUR} />
           <path d="M22 36 C27 33 33 33 37.6 35 L38 53 C31 54 26 53 21 50 Z" fill={VEST} />

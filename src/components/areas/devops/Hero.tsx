@@ -1,4 +1,4 @@
-// Ilustração da área DevOps: eclusa em planta girada, com as alturas retas. Descrição no <desc>.
+// Eclusa em planta girada, com as alturas retas.
 import type { ReactNode } from "react";
 import { range, round1 } from "@/components/lesson/draw";
 import { COMPANION } from "./Companion";
@@ -20,7 +20,7 @@ import {
 } from "./cargas";
 
 type P3 = readonly [u: number, v: number, z?: number];
-/** Do chão para a tela: `u` segue o canal, da água baixa ao lago; `v` atravessa; `z` é a altura. */
+/** Do chão para a tela: `u` segue o canal, `v` atravessa e `z` é a altura. */
 const at = ([u, v, z = 0]: P3): [number, number] => [
   round1(290 + u * 0.95 + v * 0.55),
   round1(248 - u * 0.55 + v * 0.95 - z),
@@ -84,15 +84,6 @@ function House({
           [u + w * 0.58, v + d, 0],
         )}
         fill={BARK}
-      />
-      <path
-        d={poly(
-          [u, m - 5, h * 0.4],
-          [u, m - 5, h * 0.86],
-          [u, m + 5, h * 0.86],
-          [u, m + 5, h * 0.4],
-        )}
-        fill="#3f7fb5"
       />
     </>
   );
@@ -380,14 +371,11 @@ export function Hero({ className = "" }: { className?: string }) {
         {range(4).map((l) =>
           range(6).map((c) => (
             <g key={`${l}-${c}`} transform={move([36 + c * 15, 93 + l * 17])}>
-              <ellipse cx="2" cy="2.4" rx="6.4" ry="4.4" fill={INK} opacity="0.3" />
               <circle r="5.4" fill={l % 2 ? "#8fcf6a" : "#4fa35c"} />
               <circle cx="-1.4" cy="-1.6" r="2.4" fill={l === 2 ? BRICK : "#c9ea9a"} />
             </g>
           )),
         )}
-        <Tree p={[-150, 100]} r={17} warm />
-        <Tree p={[-112, 118]} r={14} />
         <Tree p={[-2, 176]} r={20} />
         <Tree p={[46, 186]} r={15} warm />
         <Tree p={[150, 118]} r={18} />

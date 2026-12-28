@@ -165,12 +165,6 @@ export const CARGAS: readonly ReactNode[] = [
     <Pier d="M-31 22 H31 L27 32 H-27 Z" />
     <path d="M-23 -10 H23 V26 H-23 Z" fill={STONE} />
     <path d="M13 -10 H23 V26 H13 Z" fill={STONE2} data-x="" />
-    <path
-      d="M-23 -2 H-17 M-23 14 H-16 M-20 6 H-14 M17 2 H23 M15 18 H23"
-      stroke={STONE3}
-      strokeWidth="1.8"
-      data-x=""
-    />
     <path d="M-31 -8 L-17 -31 H17 L31 -8 Z" fill="#3f7fb5" />
     <path
       d="M-31 -8 H31 L28.4 -12.4 H-28.4 Z M-24 -19.6 H24 M-20 -26 H20"

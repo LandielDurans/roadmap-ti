@@ -2,14 +2,14 @@ import type { CSSProperties, ReactNode } from "react";
 import { type LessonDraw, range, round1 } from "@/components/lesson/draw";
 import { pick } from "@/components/lesson/seed";
 
-/** Forma pintada na cor da peça. O tom (`data-tone`) está no `theme.css`. */
+/** Os tons estão no `theme.css`. */
 const T = ({ t, d }: { t: string; d: string }) => <path data-tone={t} d={d} />;
 const rect = (x: number, y: number, w: number, h: number) =>
   `M${round1(x)} ${round1(y)} h${round1(w)} v${round1(h)} h${round1(-w)} Z`;
 const disc = (x: number, y: number, r: number) =>
   `M${round1(x - r)} ${round1(y)} a${r} ${r} 0 1 0 ${r * 2} 0 a${r} ${r} 0 1 0 ${-r * 2} 0 Z`;
 
-// Câmara vista de frente: a boca vai de 96 a 544, e o fundo de 214 a 426.
+// Câmara de frente: lados da boca e do fundo.
 const [L, R, BL, BR] = [96, 544, 214, 426];
 /** Beira, piso da frente, e o alto e o pé do fundo. */
 const [TOP, FLOOR, BT, BF] = [176, 452, 142, 330];
@@ -19,7 +19,7 @@ const KEEL = 408;
 const level = (n: number) => ({ "--f": `calc(var(--lit) / ${Math.min(n, 8)})` }) as CSSProperties;
 
 /** Juntas da parede da esquerda, em perspectiva. */
-const wall = (rows: number, cols: number, brick: boolean) => {
+const wall = (rows: number, cols: number) => {
   const x = (t: number) => L + (BL - L) * t;
   const y = (t: number, v: number) => {
     const [a, b] = [TOP + (BT - TOP) * t, FLOOR + (BF - FLOOR) * t];
@@ -31,13 +31,13 @@ const wall = (rows: number, cols: number, brick: boolean) => {
   });
   const tall = range(rows).flatMap((i) =>
     range(cols).map((c) => {
-      const t = Math.min(0.96, (c + (brick && i % 2 ? 0.5 : 0.98)) / cols);
+      const t = Math.min(0.96, (c + (i % 2 ? 0.5 : 0.98)) / cols);
       return `M${round1(x(t) - 1.4)} ${round1(y(t, i / rows))} h2.8 V${round1(y(t, (i + 1) / rows))} h-2.8 Z`;
     }),
   );
   return [...flat, ...tall].join(" ");
 };
-const WALLS = [wall(6, 3, true), wall(4, 2, true), wall(8, 2, false)];
+const WALLS = [wall(6, 3), wall(4, 2), wall(8, 2)];
 
 /** Carga da barcaça, sobre o convés em y = 0, de -58 a 58. */
 const LOADS: readonly ReactNode[] = [
@@ -101,7 +101,6 @@ const Both = ({ children }: { children: ReactNode }) => (
   </>
 );
 
-/** Uma câmara que enche: a água sobe um degrau a cada etapa e, no fim, a comporta de cima abre. */
 export const lessonArt: LessonDraw = (n, r) => {
   const joints = pick(r, WALLS);
   const load = pick(r, LOADS);

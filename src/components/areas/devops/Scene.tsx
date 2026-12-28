@@ -45,7 +45,7 @@ const ROW = { largo: 292, coluna: 142, compacto: 104 } as const;
 const SIZE = { largo: 140, coluna: 88, compacto: 66 } as const;
 const WIDE = { largo: 40, coluna: 25, compacto: 20 } as const;
 
-/** Curva macia por todos os pontos, dentro de `min` a `max`. */
+/** Curva macia por todos os pontos. */
 function ride(pts: readonly Pt[], min = -40, max = 9999): Path {
   const at = (i: number) => pts[Math.max(0, Math.min(pts.length - 1, i))] as Pt;
   const pull = (i: number, s: number) => ({
@@ -184,7 +184,6 @@ function Inside({ at, i, k, state }: { at: Pt; i: number; k: number; state: Topi
   );
 }
 
-/** Par de folhas: fechadas, encostam em bico; abertas, somem na parede. */
 function Gate({
   at,
   to,
@@ -326,7 +325,6 @@ function Bit({ kind, seed }: { kind: Kind; seed: number }): ReactNode {
   );
 }
 
-/** Talhões tortos, alguns arados. */
 function Fields({ geo }: { geo: Geometry }) {
   const { width, height, mode } = geo;
   const step = mode === "largo" ? 176 : 104;
@@ -378,7 +376,7 @@ function Canal({ d, w, flow }: { d: string; w: number; flow: Flow }) {
   );
 }
 
-/** Rio que cruza o mapa por baixo do canal, no trecho da ponte. */
+/** Rio que passa por baixo da ponte. */
 function riverOf(geo: Geometry): { d: string; pts: Pt[]; at: Pt } | null {
   const bridge = geo.links[BRIDGE];
   const row = geo.rows[geo.rowOf[BRIDGE] ?? 0];
@@ -422,7 +420,7 @@ function lakeOf(geo: Geometry): { d: string; wet: (p: Pt) => boolean; boats: Pt[
   const p = points.at(-1) ?? { x: 0, y: 0 };
   const flip = rows.at(-1)?.dir === -1;
   const x = (v: number) => (flip ? w - v : v);
-  const u = size / (mode === "largo" ? 140 : 180);
+  const u = size / (mode === "largo" ? 140 : 230);
   const room = w - x(p.x) - size * 0.74;
   // A praia passa por fora do nome da última fase.
   const far = mode === "largo" ? Math.min(1.02, (w - x(p.x) - 118) / room) : 1.02;
@@ -598,7 +596,7 @@ export const scene: Scene = {
       mode === "coluna"
         ? { x: index % 2 ? 52 : 6, y: 0 }
         : mode === "largo"
-          ? { x: sway(index, 1) * 30, y: 48 + sway(index, 4) * 16 }
+          ? { x: sway(index, 1) * 30, y: 52 + sway(index, 4) * 10 }
           : { x: sway(index, 1) * 3, y: 6 + sway(index, 4) * 6 },
     link,
   },
