@@ -131,7 +131,7 @@ export const DV_FASE_08: Topic[] = [
       },
       {
         id: "dv-cluster-cercado--negar-por-padrao",
-        text: "Rede fechada por padrão: uma regra com `podSelector: {}` nega entrada e saída do espaço inteiro. A primeira coisa que quebra é o DNS; libere a porta 53 em UDP e TCP para as cópias do DNS. Regra de rede só funciona se a peça de rede do cluster a aplica, então teste em vez de confiar",
+        text: "Rede fechada por padrão: uma regra com `podSelector: {}` e `policyTypes: [Ingress, Egress]` nega entrada e saída do espaço inteiro. Sem `policyTypes`, ela fecha só a entrada, e a saída segue livre sem avisar. O DNS é o primeiro a quebrar: libere a porta 53, em UDP e TCP, só para as cópias dele. A peça de rede do cluster pode ignorar a regra, então teste os dois sentidos",
       },
       {
         id: "dv-cluster-cercado--uma-ligacao-por-vez",
@@ -139,7 +139,7 @@ export const DV_FASE_08: Topic[] = [
       },
       {
         id: "dv-cluster-cercado--tres-niveis-de-restricao",
-        text: "Três níveis para contêiner: `privileged`, `baseline` e `restricted`. O rótulo no espaço de nomes escolhe, e `warn` mostra quem quebraria antes de `enforce`. A recusa atinge a cópia, não o Deployment: ele aparece criado, com zero cópias, e o motivo está nos eventos",
+        text: "Três níveis para contêiner: `privileged`, `baseline` e `restricted`. O rótulo no espaço de nomes escolhe, e `warn` mostra quem quebraria antes de `enforce`. `baseline` já barra a cópia que usa a rede do nó (`hostNetwork`) e escaparia da regra de rede. A recusa atinge a cópia, não o Deployment: ele aparece criado, com zero cópias, e o motivo está nos eventos",
       },
       {
         id: "dv-cluster-cercado--recusar-na-entrada",
@@ -147,7 +147,7 @@ export const DV_FASE_08: Topic[] = [
       },
       {
         id: "dv-cluster-cercado--aviso-antes-e-a-porta-esquecida",
-        text: "Ligue em `Warn` e `Audit`, conserte, depois `Deny`. Então tente furar: a política do ensaio olhava Deployments, e entraram uma cópia solta, um Job e uma imagem qualquer em `initContainers`. Cubra a cópia, que é por onde tudo passa. O que já existia não é expulso",
+        text: "Ligue em `Warn` e `Audit`, conserte, depois `Deny`, e tente furar. Regra só para Deployments deixa entrar cópia solta, Job e `initContainers`. Olhando `pods` só na criação, `kubectl debug` e `kubectl set image` puseram um programa de fora dentro do `bilhete`. Cubra `pods` e `pods/ephemeralcontainers`, na criação e na troca de imagem (vigiar toda alteração prende Job antigo), e o volume do tipo `image`. Ainda passam: o que já existia, versão antiga da casa, comando trocado e memória aumentada depois, que a cota segura",
       },
       {
         id: "dv-cluster-cercado--excecao-e-quem-mudou",
@@ -200,7 +200,7 @@ export const DV_FASE_08: Topic[] = [
     ],
     ai: {
       strategy:
-        "Para cada barreira, peça à IA três formas de atravessá-la com a permissão que a pessoa já tem, e rode as três. Resposta que diz “está seguro” não serve; a que traz um manifesto para você aplicar, serve. Confira sempre a política contra Pod, Job e `initContainers`, onde o esquecimento mora.",
+        "Para cada barreira, peça à IA três formas de atravessá-la com a permissão que a pessoa já tem, e rode as três. Resposta que diz “está seguro” não serve; a que traz um manifesto para você aplicar, serve. Confira sempre a política contra Pod, Job, `initContainers`, `kubectl debug` e troca de imagem, onde o esquecimento mora.",
       prompt:
         "Tente atravessar a cerca do meu cluster de estudo, no papel, com manifestos que eu vou aplicar.\n\nPermissões da conta [nome]:\n[cole a saída de `kubectl auth can-i --list --as=...`]\nRegras de rede do espaço:\n[cole]\nNível de segurança nos rótulos dos espaços: [cole]\nPolítica de admissão:\n[cole]\n\nA meta do invasor é ler o Secret [nome] ou falar com o banco. Ele controla apenas essa conta.\nPara cada caminho:\n1. o manifesto mínimo e o comando;\n2. qual barreira devia pegar e por que pega, ou não;\n3. o conserto mais estreito;\n4. quem do time legítimo seria atrapalhado por esse conserto.\n\nInclua pelo menos: montar o segredo numa cópia, `initContainers`, contêiner de depuração, outro tipo de objeto que cria cópias, rótulo trocado e saída por DNS.\nSepare o que é documentado do que é suposição sobre a minha peça de rede. Não sugira ferramenta nova antes de esgotar o que o cluster já tem.",
     },
@@ -221,7 +221,7 @@ export const DV_FASE_08: Topic[] = [
       {
         question: "Apliquei a regra que nega tudo e nada mudou. Por quê?",
         answer:
-          "Provavelmente a peça de rede do cluster não aplica NetworkPolicy: a API aceita o objeto do mesmo jeito. Teste com um pedido entre duas cópias, antes e depois. Outra causa é o espaço de nomes errado, porque a regra só vale onde foi criada. Uma regra nunca testada não conta como barreira.",
+          "Provavelmente a peça de rede do cluster não aplica NetworkPolicy: a API aceita o objeto do mesmo jeito. Teste com um pedido entre duas cópias, antes e depois. Se só a saída continua aberta, falta `Egress` em `policyTypes`. Outra causa é o espaço de nomes errado, porque a regra só vale onde foi criada. Uma regra nunca testada não conta como barreira.",
       },
       {
         question: "A política exige imagem assinada. Isso impede imagem com falha conhecida?",
