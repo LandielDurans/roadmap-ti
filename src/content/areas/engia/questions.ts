@@ -309,7 +309,7 @@ export const QUESTIONS: InterviewQuestion[] = [
     question:
       "A análise de um anexo leva dois minutos. Desenhe isso com uma tabela de banco no papel de fila e diga o que acontece se o trabalhador cair no meio.",
     answer: [
-      "A rota grava o trabalho e responde 202 com um endereço para acompanhar. Os trabalhadores pegam um item cada com `FOR UPDATE SKIP LOCKED`, marcam a posse com hora para vencer e renovam enquanto trabalham. O cliente consulta o estado; não fica com a conexão presa.",
+      "A rota grava o trabalho e responde 202 com um endereço para acompanhar. Os trabalhadores pegam um item cada com `FOR UPDATE SKIP LOCKED` e marcam a posse no mesmo comando, com hora para vencer; renovam enquanto trabalham. O cliente consulta o estado; não fica com a conexão presa.",
       "Se o trabalhador cai, a posse vence e uma varredura devolve o item. Isso quer dizer que a tarefa pode rodar duas vezes, então o resultado tem o id do trabalho como chave única e eu verifico se já existe antes de fazer a chamada paga. Depois de três falhas, o item vai para uma caixa separada, com o erro e um dono.",
       "O detalhe perigoso é a posse mais curta que a tarefa: dois trabalhadores fazem a mesma coisa, os dois pagando. Vigio a idade do item mais velho, e não o tamanho da fila. Troco por um serviço de fila quando vários sistemas precisam do mesmo evento ou quando a fila começa a disputar o banco com o resto.",
     ],
@@ -539,7 +539,7 @@ export const QUESTIONS: InterviewQuestion[] = [
       "O time quer que o modelo escreva SQL para responder a perguntas da diretoria. Que condições você põe antes de aceitar?",
     answer: [
       "Primeiro pergunto se precisa. Uma dúzia de consultas prontas, em que o modelo só escolhe qual e preenche datas, costuma cobrir o que se pergunta toda semana e não inventa junção. SQL livre fica para o resto.",
-      "Para esse resto, a barreira é permissão: um papel por loja, que só lê visões filtradas por ele, numa cópia de leitura, com teto de tempo e de linhas. As visões dão nome ao negócio, como venda confirmada sem cancelados. Loja guardada na sessão não segura, porque um `set_config` dentro do `SELECT` troca de loja. Também examino a árvore inteira do comando: `WITH x AS (DELETE ...) SELECT` começa certo e grava.",
+      "Para esse resto, a barreira é permissão: um papel por loja, com login próprio, que só lê visões filtradas por ele, com `security_barrier`, numa cópia de leitura, com teto de tempo e de linhas. As visões dão nome ao negócio, como venda confirmada sem cancelados. Loja guardada na sessão não segura, porque um `set_config` dentro do `SELECT` troca de loja, e até do papel dado por `SET ROLE`. Também examino a árvore inteira do comando: `WITH x AS (DELETE ...) SELECT` começa certo e grava.",
       "O risco maior não é apagar tabela, é o número errado e convincente. Por isso a resposta leva período, filtro e definição junto, a consulta fica visível e eu avalio comparando as linhas devolvidas num banco com cancelado, nulo e empate de propósito. Quando a pergunta tem dois sentidos, o sistema pergunta.",
     ],
     followUps: [

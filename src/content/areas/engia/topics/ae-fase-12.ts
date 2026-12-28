@@ -413,7 +413,7 @@ Não diga qual é melhor. Se uma diferença aparece em menos de três mensagens,
       },
       {
         id: "ae-incidente-com-modelo--tres-dias-uteis",
-        text: "Dado pessoal exposto com risco ou dano relevante: a Resolução 15/2024 da ANPD dá três dias úteis, contados de quando o controlador soube que havia dado pessoal no meio, para avisar a autoridade e as pessoas. Empresa de pequeno porte tem o dobro. O jurídico entra na primeira hora",
+        text: "Dado pessoal exposto com risco ou dano relevante: a Resolução 15/2024 da ANPD dá três dias úteis, desde que o controlador soube do dado pessoal no meio, para avisar a autoridade e as pessoas. Empresa de pequeno porte tem o dobro, salvo em tratamento de alto risco. Jurídico na primeira hora",
       },
       {
         id: "ae-incidente-com-modelo--linha-do-tempo",
@@ -500,7 +500,7 @@ Se eu tentar resolver com uma alavanca que não listei, diga que ela não existe
       {
         question: "O sistema mostrou a conversa de um cliente a outro. O prazo da ANPD começou?",
         answer:
-          "Trate como se sim e chame o jurídico agora. Há dado pessoal exposto; a dúvida é se existe risco ou dano relevante, e quem decide precisa de fatos: quantas pessoas, que dado, por quanto tempo, se alguém abriu. Os três dias úteis correm de quando o controlador soube que o incidente atingiu dado pessoal, e dobram para empresa de pequeno porte, salvo prazo próprio em outra lei; dá para mandar o comunicado preliminar enquanto se apura e completar em até 20 dias úteis. Se vocês operam para outra empresa, avisem-na sem demora, porque é ela quem comunica.",
+          "Trate como se sim e chame o jurídico agora. Há dado pessoal exposto; a dúvida é se existe risco ou dano relevante, e quem decide precisa de fatos: quantas pessoas, que dado, por quanto tempo, se alguém abriu. Os três dias úteis, salvo prazo próprio em outra lei, correm de quando o controlador soube que o incidente atingiu dado pessoal. Dobram para empresa de pequeno porte, menos a que faz tratamento de alto risco. Dá para mandar o comunicado preliminar enquanto se apura e completar em até 20 dias úteis depois dele. Se vocês operam para outra empresa, avisem-na sem demora, porque é ela quem comunica.",
       },
       {
         question: "O relatório conclui que alguém publicou sem rodar a bancada. Qual é a ação?",

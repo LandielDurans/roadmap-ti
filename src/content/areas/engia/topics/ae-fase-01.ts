@@ -157,7 +157,7 @@ Não use biblioteca, classe nem recurso que não apareça no meu código. Se um 
       },
       {
         id: "ae-python-arquivos-e-formatos--csv-sem-surpresa",
-        text: 'No CSV, a planilha salva como texto com um separador, tudo volta como texto, e vazio e nulo ficam iguais. Abra com `newline=""`, confira o separador (planilha em português costuma usar `;`) e converta `1.234,56` com uma regra sua, nunca por tentativa',
+        text: 'CSV é uma planilha em texto, com um separador entre as colunas. Nele tudo volta como texto, e vazio e nulo ficam iguais. Abra com `newline=""`, confira o separador (planilha em português costuma usar `;`) e converta `1.234,56` com uma regra sua, nunca por tentativa',
       },
       {
         id: "ae-python-arquivos-e-formatos--conta-que-fecha",
