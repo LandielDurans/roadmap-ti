@@ -85,4 +85,28 @@ export const BRIDGES: AreaBridge[] = [
     kind: "aprofunda",
     why: "O índice aproximado tem parentes. Aqui estão os que servem a texto, intervalo e tabela enorme.",
   },
+  {
+    from: "ia-claude-documentos-dados-e-imagens",
+    to: "an-conferir-a-ia",
+    kind: "aprofunda",
+    why: "O assistente calculou. Lá você monta a conta que o desmentiria.",
+  },
+  {
+    from: "ia-python-para-ia",
+    to: "an-tabela-em-pandas",
+    kind: "aprofunda",
+    why: "O Python é o mesmo. Lá ele trabalha com tabelas inteiras.",
+  },
+  {
+    from: "ia-ml-classico",
+    to: "an-amostra-e-ausentes",
+    kind: "aprofunda",
+    why: "Antes do modelo, perguntar quem nunca entrou no dado.",
+  },
+  {
+    from: "ia-privacidade-etica-e-lgpd",
+    to: "an-grupo-pequeno",
+    kind: "aprofunda",
+    why: "Tirar o nome não basta. Lá você tenta achar alguém num resumo que parecia seguro.",
+  },
 ];

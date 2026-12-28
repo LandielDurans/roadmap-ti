@@ -1,2 +1,39 @@
-/** Vaga reservada. */
-export const THEME = null;
+import type { AreaTheme } from "@/components/area/visual";
+
+export const THEME: AreaTheme = {
+  "--color-bg": "#21121d",
+  "--color-bg-2": "#291724",
+  "--color-surface": "#321d2c",
+  "--color-surface-2": "#3a2333",
+  "--color-surface-3": "#432a3c",
+  "--color-line": "rgba(242, 220, 179, 0.15)",
+  "--color-line-strong": "rgba(242, 220, 179, 0.28)",
+  "--color-text": "#f8eef4",
+  "--color-text-muted": "#d9c2d0",
+  "--color-text-subtle": "#b79bae",
+  "--color-primary": "#87f53d",
+  "--color-primary-strong": "#3f7d12",
+  "--color-primary-text": "#b4ff7d",
+  "--primary-hover": "#33680d",
+  "--radius-sm": "4px",
+  "--radius-md": "8px",
+  "--radius-lg": "12px",
+  "--radius-xl": "16px",
+  "--radius-2xl": "22px",
+  "--radius-pill": "999px",
+  "--focus-ring": "#f2dcb3",
+  "--selection": "rgba(135, 245, 61, 0.3)",
+  "--code-bg": "rgba(242, 220, 179, 0.1)",
+  "--code-line": "rgba(242, 220, 179, 0.2)",
+  "--code-text": "#fbe8c8",
+  "--nav-bg": "rgba(41, 23, 36, 0.96)",
+  "--nav-active": "rgba(242, 220, 179, 0.13)",
+  "--ring-1": "#87f53d",
+  "--ring-2": "#f2dcb3",
+  "--ring-3": "#ff9b6a",
+  "--gradient-brand": "linear-gradient(100deg, #f2dcb3 0%, #ffb48e 52%, #f3a0c4 100%)",
+  "--gradient-iridescent": "linear-gradient(90deg, #87f53d, #f2dcb3, #ff9b6a)",
+  "--glow-mesh":
+    "radial-gradient(70% 90% at 0% 0%, rgba(255, 180, 120, 0.16), transparent 70%), linear-gradient(0deg, rgba(150, 74, 122, 0.2), transparent 55%)",
+  "--card-glow": "linear-gradient(180deg, rgba(242, 220, 179, 0.06), transparent 40%)",
+};

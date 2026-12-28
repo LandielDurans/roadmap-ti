@@ -265,4 +265,28 @@ export const BRIDGES: AreaBridge[] = [
     kind: "aprofunda",
     why: "O papel de leitura segura o assistente. Aqui se monta a matriz inteira e se prova cada negativa.",
   },
+  {
+    from: "ae-python-primeiros-registros",
+    to: "an-agrupar-e-juntar-em-pandas",
+    kind: "aprofunda",
+    why: "Você já conta falhas num laço. Lá a mesma conta se faz sobre a tabela.",
+  },
+  {
+    from: "ae-sql-para-investigar-chamadas",
+    to: "an-comparar-periodos",
+    kind: "aprofunda",
+    why: "A comparação entre semanas tem armadilhas próprias, e elas estão lá.",
+  },
+  {
+    from: "ae-comparar-versoes",
+    to: "an-diferenca-ou-sorte",
+    kind: "aprofunda",
+    why: "A mesma pergunta com grupos de pessoas diferentes, em vez de pares.",
+  },
+  {
+    from: "ae-perguntas-ao-banco",
+    to: "an-ficha-do-indicador",
+    kind: "prepara",
+    why: "O sistema só responde certo se alguém escreveu o que o número quer dizer.",
+  },
 ];
