@@ -76,7 +76,7 @@ export const PC_FASE_07: Topic[] = [
         "Imagens anexadas: INTEIRA (a cena toda) e RECORTE (a parte que me interessa: [descreva]).\nSituação: [ex.: conferência de estoque depois de uma entrega]. Preciso saber: [uma pergunta].\n\nTrabalhe em três tempos.\n\nTempo 1, olhar: diga o que dá para ver com segurança, o que está tapado, cortado, desfocado ou no escuro, e se as duas imagens são mesmo da mesma cena.\n\nTempo 2, responder: responda só à minha pergunta. Se envolver quantidade, divida a imagem em faixas da esquerda para a direita e dê o número de cada faixa antes do total. Se envolver leitura, copie os caracteres como aparecem e marque com ? os que ficaram em dúvida.\n\nTempo 3, me ajudar a duvidar: indique a faixa ou o trecho em que você tem mais chance de ter errado e o que eu deveria olhar com os meus olhos.\n\nNão identifique pessoas nem adivinhe idade, origem ou estado de saúde. Se a pergunta não puder ser respondida por esta imagem, diga que foto resolveria.",
     },
     challenge:
-      "Escolha seis imagens suas: uma cena simples, uma prateleira cheia, uma foto torta, um rótulo com letra miúda, um gráfico e um print. Escreva a resposta certa de cada uma antes. Pergunte com a imagem como está e depois com recorte, giro e região indicada. Entregue o quadro com acerto e erro nas duas versões, o tipo de pergunta que mais falhou, o cuidado que mais ajudou e uma regra sua sobre quando voltar a olhar o original.",
+      "Escolha seis imagens suas: uma cena simples, uma prateleira cheia, uma foto torta, um rótulo com letra miúda, um gráfico e um print. Escreva a resposta certa de cada uma antes. Pergunte com a imagem como está e depois com recorte, giro e região indicada. Entregue o quadro com acerto e erro nas duas versões, o tipo de pergunta que mais falhou, o cuidado que mais ajudou e uma regra sua sobre quando voltar a olhar o original. O plano gratuito limita envios: em dezembro de 2026, o ChatGPT aceitava três arquivos por dia, e o Gemini, até dez na mesma mensagem. Junte as imagens num PDF, uma por página, ou divida em dias.",
     mastery: [
       "Prevê, antes de perguntar, se a resposta vai precisar de conferência.",
       "Prepara a imagem com recorte, giro e luz, sem cortar o que dá sentido.",
@@ -171,10 +171,10 @@ export const PC_FASE_07: Topic[] = [
       strategy:
         "Teste com dez fichas de mentira, preenchidas por três pessoas com letras diferentes, antes de tocar nas verdadeiras. Você sabe o que está escrito, então mede. Use esses dez casos para ajustar os campos e as marcas de dúvida, e repita os mesmos dez sempre que trocar de ferramenta.",
       prompt:
-        'Vou enviar fotos de fichas fictícias, uma por mensagem. Monte uma linha de planilha para cada uma, separada por ponto e vírgula, nesta ordem:\n\narquivo ; [campo 1] ; [campo 2] ; [campo 3] ; valor dos itens ; total impresso ; conferir ; observação\n\nConvenções:\n- datas em dd/mm/aaaa; se o ano estiver com dois dígitos, copie como está e avise em observação;\n- dinheiro com vírgula nos centavos e sem símbolo;\n- quadrinho marcado: sim; quadrinho vazio: não marcado; rasura ou marca nos dois: AMBÍGUO;\n- letra incerta: escreva as leituras possíveis entre colchetes, como [Neide|Neida];\n- trecho impossível: ILEGÍVEL. Campo em branco no papel: VAZIO.\n\nEm "conferir", ponha a lista dos campos que uma pessoa deve olhar, do mais grave ao menos grave.\nEm "observação", registre anotações na margem, carimbo, folha cortada e diferença entre soma e total. Não corrija nada: a planilha deve repetir o papel, até quando ele estiver errado.\nSe a foto não for desta ficha, escreva OUTRO DOCUMENTO e não preencha.',
+        'Vou enviar fotos de fichas fictícias, uma por página ou por mensagem. Monte uma linha de planilha para cada uma, separada por ponto e vírgula, nesta ordem:\n\narquivo ; [campo 1] ; [campo 2] ; [campo 3] ; valor dos itens ; total impresso ; conferir ; observação\n\nConvenções:\n- datas em dd/mm/aaaa; se o ano estiver com dois dígitos, copie como está e avise em observação;\n- dinheiro com vírgula nos centavos e sem símbolo;\n- quadrinho marcado: sim; quadrinho vazio: não marcado; rasura ou marca nos dois: AMBÍGUO;\n- letra incerta: escreva as leituras possíveis entre colchetes, como [Neide|Neida];\n- trecho impossível: ILEGÍVEL. Campo em branco no papel: VAZIO.\n\nEm "conferir", ponha a lista dos campos que uma pessoa deve olhar, do mais grave ao menos grave.\nEm "observação", registre anotações na margem, carimbo, folha cortada e diferença entre soma e total. Não corrija nada: a planilha deve repetir o papel, até quando ele estiver errado.\nSe a foto não for desta ficha, escreva OUTRO DOCUMENTO e não preencha.',
     },
     challenge:
-      "Prepare vinte fichas inventadas e peça a três pessoas que as preencham à mão, com pelo menos quatro rasuras e dois campos em branco. Fotografe, extraia com o método e compare com o gabarito. Conte erros por campo e veja quantos estavam marcados como dúvida. Entregue a planilha, as regras de cada coluna, a contagem de erros avisados e não avisados, o tempo de revisão e a decisão sobre que campos continuam com digitação humana.",
+      "Prepare dez fichas inventadas e peça a três pessoas que as preencham à mão, com pelo menos quatro rasuras e dois campos em branco. Fotografe, extraia com o método e compare com o gabarito. Conte erros por campo e veja quantos estavam marcados como dúvida. Entregue a planilha, as regras de cada coluna, a contagem de erros avisados e não avisados, o tempo de revisão e a decisão sobre que campos continuam com digitação humana. Em dezembro de 2026, o ChatGPT gratuito aceitava três arquivos por dia: junte as fotos num PDF, uma por página, ou divida em dias.",
     mastery: [
       "Define campo, formato e regra para vazio antes de extrair.",
       "Consegue que a dúvida apareça, em vez de virar palpite.",
@@ -279,7 +279,7 @@ export const PC_FASE_07: Topic[] = [
         'Preciso de texto para quem vai ouvir esta imagem por leitor de tela.\n\nOnde ela aparece: [ex.: capa do boletim da associação de moradores]\nO parágrafo que vem antes: [cole]\nO que o leitor precisa tirar dela: [uma frase]\nO que eu sei e a imagem não mostra: [quem é, onde, quando, com permissão]\n\nPrimeiro, decida com uma palavra: INFORMA, REPETE ou ENFEITA. Se repete ou enfeita, explique em uma linha e pare, porque não vou descrevê-la.\n\nSe informa, entregue:\n- uma frase de até 20 palavras, começando pelo que mais importa;\n- uma segunda opção que destaque outro aspecto, e o que se perde ao escolher uma ou outra;\n- o texto escrito dentro da imagem, copiado;\n- se houver dado ou mapa, uma descrição longa com a mensagem e uma tabela, com (aprox.) em todo valor lido no olho.\n\nNo fim, faça a lista "não sei": tudo o que você teria de supor sobre as pessoas ou o lugar. Não escreva suposição na descrição e não use "imagem de" nem elogio.',
     },
     challenge:
-      "Reúna dez imagens de um material real, como o jornal da escola ou o relatório anual de uma associação: fotos com gente, um gráfico, um mapa, um cartaz e duas decorativas. Decida a função de cada uma, gere rascunhos e corrija. Leia as descrições para uma pessoa que não viu o material e, se puder, para alguém que usa leitor de tela, pagando ou agradecendo como se faz com qualquer consultor. Entregue a tabela com rascunho, versão final, motivo da mudança e o que o ouvinte entendeu.",
+      "Reúna dez imagens de um material real, como o jornal da escola ou o relatório anual de uma associação: fotos com gente, um gráfico, um mapa, um cartaz e duas decorativas. Decida a função de cada uma, gere rascunhos e corrija. Leia as descrições para uma pessoa que não viu o material e, se puder, para alguém que usa leitor de tela, pagando ou agradecendo como se faz com qualquer consultor. Entregue a tabela com rascunho, versão final, motivo da mudança e o que o ouvinte entendeu. Se o plano gratuito limitar os envios, junte as imagens num PDF, uma por página.",
     mastery: [
       "Escreve a função da imagem antes de pedir a descrição.",
       "Decide quais imagens não devem ser descritas e defende a escolha.",
@@ -348,7 +348,7 @@ export const PC_FASE_07: Topic[] = [
     ],
     tools: [
       "Gravador do celular ou da própria chamada",
-      "Transcrição com marcação de tempo",
+      "Transcrição com marcação de tempo: no aplicativo do Gemini, sem plano pago, áudio de até 10 minutos (dezembro de 2026)",
       "Modelo de ata com decisão, responsável, prazo e minuto",
     ],
     resources: [
@@ -389,7 +389,7 @@ export const PC_FASE_07: Topic[] = [
         'Transcrição de uma reunião de [grupo], [duração], com marcação de tempo. Os rótulos de voz podem estar errados.\nPresentes: [nome e função de cada um]\nSiglas e termos da casa: [lista]\nAssuntos previstos: [lista]\n\n<transcricao>\n[cole; troque nomes de pessoas atendidas por código]\n</transcricao>\n\nAinda não escreva a ata. Faça o levantamento:\n\nA. DECISÕES DITAS: [minuto] | frase exata | quem parece ter dito | alguém concordou em voz alta?\nB. TAREFAS ASSUMIDAS: [minuto] | frase exata | quem | prazo dito, ou SEM PRAZO\nC. QUASE DECISÕES: sugestão, promessa vaga, "depois a gente vê"\nD. OUÇA DE NOVO: trechos com número, valor, data, nome próprio, negação ou vozes juntas em que a transcrição pode ter falhado\nE. FALTA A TELA: momentos em que alguém se refere a algo mostrado ou escrito no chat\nF. PREVISTO E NÃO TRATADO: assunto da pauta que não apareceu\n\nSe uma tarefa não tem dono na fala, escreva SEM DONO. Não conclua que é de quem falou por último. Vou ouvir A, B e D, devolver a lista corrigida e só então pedir a redação.',
     },
     challenge:
-      "Grave, com aviso e concordância, uma reunião curta de grupo, como a de condomínio, de pais ou de estudo, com pelo menos três vozes. Transcreva, faça o levantamento e confira no áudio cada decisão e cada tarefa. Escreva a ata, envie aos presentes e registre as correções. Entregue a ata, o quadro do que a transcrição errou por tipo (nome, número, negação, autoria), quanto da gravação você precisou ouvir e a data em que o áudio foi apagado.",
+      "Grave, com aviso e concordância, uma reunião curta de grupo, como a de condomínio, de pais ou de estudo, com pelo menos três vozes. Use até dez minutos de gravação. Sem ferramenta que aceite áudio, transcreva cinco minutos à mão, com o minuto ao lado: a conferência é a mesma. Transcreva, faça o levantamento e confira no áudio cada decisão e cada tarefa. Escreva a ata, envie aos presentes e registre as correções. Entregue a ata, o quadro do que a transcrição errou por tipo (nome, número, negação, autoria), quanto da gravação você precisou ouvir e a data em que o áudio foi apagado.",
     mastery: [
       "Obtém concordância antes de gravar e registra finalidade, acesso e descarte.",
       "Separa decisão, tarefa e conversa, cada uma com o minuto.",
@@ -641,7 +641,7 @@ export const PC_FASE_07: Topic[] = [
       },
       {
         id: "pc-procedencia-e-aviso--regra-europeia",
-        text: "Na União Europeia, o artigo 50 do regulamento de IA vale desde 2 de agosto de 2026. Pede aviso em imagem, áudio ou vídeo que imite o real e engane, e em texto que informa o público sobre assunto de interesse público, salvo revisão humana com responsável editorial. Fica de fora quem usa em atividade pessoal, sem caráter profissional, e isso não é lei brasileira. Quem publica para a Europa pergunta ao jurídico",
+        text: "Na União Europeia, o artigo 50 do regulamento de IA vale desde 2 de agosto de 2026. Pede aviso em imagem, áudio ou vídeo que imite o real e engane, e em texto que informa o público sobre assunto de interesse público, salvo revisão humana com responsável editorial; em obra claramente artística, satírica ou de ficção, o aviso pode ser mais discreto. Fica de fora quem usa em atividade pessoal, sem caráter profissional, e isso não é lei brasileira. Quem publica para a Europa pergunta ao jurídico",
       },
       {
         id: "pc-procedencia-e-aviso--pasta-da-prova",
@@ -681,7 +681,7 @@ export const PC_FASE_07: Topic[] = [
         url: "https://eur-lex.europa.eu/legal-content/PT/TXT/HTML/?uri=OJ:L_202401689",
         free: true,
         lang: "pt-BR",
-        note: "Texto publicado em 2024; confira a versão consolidada.",
+        note: "Texto de 2024, alterado em julho de 2026; confira a versão consolidada.",
       },
       {
         kind: "especificacao",

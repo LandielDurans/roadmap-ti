@@ -33,7 +33,7 @@ export const PC_FASE_04: Topic[] = [
       },
       {
         id: "pc-orcamento-da-janela--quando-estoura",
-        text: "O que acontece ao passar do limite varia. Pela interface de programação, o pedido é recusado com erro. No chat, o começo pode ser cortado ou resumido; a OpenAI escreve que o ChatGPT encurta conversas longas e que a pessoa pode não saber quais partes ficaram de fora",
+        text: "O que acontece ao passar do limite varia. Pela interface de programação, o pedido é recusado com erro. No chat, o começo pode ser cortado ou resumido; a OpenAI escreve que o ChatGPT encurta conversas longas e que a pessoa pode não saber quais partes ficaram de fora. No plano gratuito, a conversa também pode parar com o aviso de janela cheia: abra outra",
       },
       {
         id: "pc-orcamento-da-janela--tres-limites",
@@ -47,7 +47,7 @@ export const PC_FASE_04: Topic[] = [
     tools: [
       "Tokenizer Playground no Hugging Face, com texto que possa ser público",
       "Planilha com as colunas peça, tokens, medição, prioridade e corte",
-      "Página oficial de modelos do seu fornecedor, para o tamanho da janela, com a data anotada",
+      "Página de planos do produto que você usa, para o tamanho da janela no seu plano, com a data anotada: no chat ela pode ser bem menor que a da página de modelos",
     ],
     resources: [
       {
@@ -77,6 +77,14 @@ export const PC_FASE_04: Topic[] = [
         url: "https://aistudio.google.com/docs/tokens",
         free: true,
         lang: "en",
+      },
+      {
+        kind: "documentacao",
+        title: "OpenAI: especificação de comportamento do modelo (29/10/2026)",
+        url: "https://model-spec.openai.com/2026-10-29.html",
+        free: true,
+        lang: "en",
+        note: "Procure o trecho que diz que o ChatGPT encurta conversas longas.",
       },
       {
         kind: "especificacao",
@@ -144,7 +152,7 @@ export const PC_FASE_04: Topic[] = [
       },
       {
         id: "pc-achar-o-que-esta-no-meio--quando-a-palavra-nao-ajuda",
-        text: "Em 2025, outro grupo perguntou sem repetir as palavras do texto. Com 32 mil tokens, 11 de 13 modelos ficaram abaixo da metade do que faziam com texto curto. O melhor caso citado, o GPT-4o, caiu de 99,3% para 69,7%. São modelos daquela época; o alerta que fica é a pergunta com outras palavras",
+        text: "Em 2025, outro grupo perguntou sem repetir as palavras do texto. Com 32 mil tokens, 11 de 13 modelos ficaram abaixo da metade do que faziam com texto curto. O melhor dos 13, o GPT-4o, caiu de 99,3% para 69,7%. São modelos daquela época; o alerta que fica é a pergunta com outras palavras",
       },
       {
         id: "pc-achar-o-que-esta-no-meio--quadro-de-acertos",
@@ -201,7 +209,7 @@ export const PC_FASE_04: Topic[] = [
         "Vou testar se um assistente encontra informação no meio de um documento longo. Crie o material do teste; não responda às perguntas.\n\nO documento trata de: [assunto em duas linhas, sem dado pessoal]\nEle tem cerca de [n] páginas e o tom é [formal, técnico, simples].\n\nEntregue três fatos, do mesmo tamanho e do mesmo grau de estranheza. Para cada um:\nFATO: uma frase que caberia num parágrafo desse documento, falsa, sem consequência se alguém acreditar e que ninguém adivinharia. Nada de preço, prazo, saúde, segurança ou nome de pessoa.\nPERGUNTA A: usa as mesmas palavras centrais do fato.\nPERGUNTA B: pede a mesma informação sem repetir nenhum substantivo nem verbo do fato. Escreva como alguém que não leu o texto perguntaria.\nRESPOSTA CERTA: no máximo cinco palavras.\nQUASE CERTA: um exemplo de resposta que parece boa e deve contar como erro.\n\nConfira antes de entregar: alguma pergunta B entrega a resposta? Algum fato poderia ser verdade por acaso? Se sim, troque.",
     },
     challenge:
-      "Pegue um documento público com mais de 60 páginas, como um manual ou um plano municipal. Crie as três cópias com o rodízio, faça as 18 perguntas em conversas novas e preencha o quadro de posição por jeito de perguntar. Escolha a pior célula, mude só o pedido e repita. Entregue o quadro antes e depois, com nome do modelo e data, as respostas erradas copiadas por inteiro e três linhas dizendo como você vai trabalhar com esse documento daqui para a frente.",
+      "Pegue um documento público que caiba com folga na janela do seu plano e cole o texto, em vez de anexar. Em dezembro de 2026, o ChatGPT gratuito aceitava cerca de 12 páginas e o Gemini gratuito tinha 32 mil tokens; meça no contador. Se o documento for longo, use um capítulo. Crie as três cópias com o rodízio, faça as 18 perguntas em conversas novas e preencha o quadro de posição por jeito de perguntar. Se a cota acabar, continue no dia seguinte, com o mesmo modelo. Escolha a pior célula, mude só o pedido e repita. Entregue o quadro antes e depois, com nome do modelo e data, as respostas erradas copiadas por inteiro e três linhas dizendo como você vai trabalhar com esse documento daqui para a frente.",
     mastery: [
       "Escreve um fato de teste que não dá para adivinhar e que não faz mal se vazar.",
       "Formula a mesma pergunta com e sem as palavras do documento e explica o que cada versão mede.",

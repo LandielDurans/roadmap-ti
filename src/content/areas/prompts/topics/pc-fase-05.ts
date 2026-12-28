@@ -503,7 +503,7 @@ export const PC_FASE_05: Topic[] = [
     subtopics: [
       {
         id: "pc-trecho-buscado-no-pedido--inteiro-ou-trecho",
-        text: "Documento inteiro ou só o trecho? Se o documento é um e cabe com folga, mande inteiro, porque o contexto vem junto. A Anthropic sugere pôr a base toda no pedido quando ela tem menos de 200 mil tokens, algo como 500 páginas. Trecho é para acervo maior, conta apertada ou resposta que precisa ser conferida rápido",
+        text: "Documento inteiro ou só o trecho? Se o documento é um e cabe com folga, mande inteiro, porque o contexto vem junto. A Anthropic sugere pôr a base toda no pedido quando ela tem menos de 200 mil tokens, algo como 500 páginas; é conta para quem monta sistema, e no plano gratuito a janela é bem menor. Trecho é para acervo maior, conta apertada ou resposta que precisa ser conferida rápido",
       },
       {
         id: "pc-trecho-buscado-no-pedido--poucos-e-identificados",
