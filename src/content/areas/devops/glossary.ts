@@ -634,7 +634,7 @@ export const GLOSSARY: GlossaryTerm[] = [
     term: "Publicação gradual",
     expansion: "rolling update",
     definition:
-      "Troca das cópias aos poucos, com a velha saindo só quando a nova está pronta. As duas versões convivem por alguns minutos, sobre o mesmo banco.",
+      "Troca das cópias aos poucos, uma ou algumas por vez, sem parar o serviço. As duas versões convivem por alguns minutos, sobre o mesmo banco.",
     topicIds: ["dv-trocar-sem-perder-pedido"],
     seeAlso: ["dv-g-canario", "dv-g-sonda-de-prontidao", "dv-g-sigterm"],
   },

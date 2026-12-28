@@ -416,7 +416,7 @@ export const PROJECTS: Project[] = [
       "O cluster puxa do repositório; ninguém publica com `kubectl`.",
       "A regra do canário tem condição de sucesso, de falha e o que fazer quando não há dado.",
       "A mudança de coluna anda em etapas: acrescentar, escrever nas duas, preencher em lotes, trocar a leitura e só então tirar.",
-      "A volta é um `git revert` da última promoção.",
+      "A volta é um `git revert` só do serviço, sem a migração.",
     ],
     deliverables: [
       {
