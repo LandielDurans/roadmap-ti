@@ -2,6 +2,7 @@
   "name": "roadmap-ti-2026",
   "version": "2.12.1",
   "private": true,
+  "license": "AGPL-3.0-only",
   "description": "Roadmaps de tecnologia interativos, em português (Next.js, export estático relativo).",
   "engines": {
     "node": ">=20.9.0"
