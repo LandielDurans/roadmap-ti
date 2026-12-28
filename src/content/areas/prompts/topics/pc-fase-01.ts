@@ -173,7 +173,7 @@ Limites: use só o que escrevi sobre essa pessoa, sem supor idade, escolaridade 
         note: "Leia só a primeira parte, com os pares de critério ruim e bom. O resto é avaliação automática.",
       },
       {
-        kind: "documentacao",
+        kind: "especificacao",
         title: "Instruction-Following Evaluation for Large Language Models (artigo original)",
         url: "https://arxiv.org/abs/2311.07911",
         free: true,
@@ -393,7 +393,7 @@ Não escreva regra nova nem responda às mensagens. Quero só ver onde a tabela 
     ],
     resources: [
       {
-        kind: "documentacao",
+        kind: "especificacao",
         title: "Prompting Science Report 3: gorjeta e ameaça (artigo original)",
         url: "https://arxiv.org/abs/2508.00614",
         free: true,
@@ -401,7 +401,7 @@ Não escreva regra nova nem responda às mensagens. Quero só ver onde a tabela 
         note: "Resumo e conclusão bastam. O limite: provas acadêmicas de múltipla escolha, com modelos de 2024 e 2025.",
       },
       {
-        kind: "documentacao",
+        kind: "especificacao",
         title: "Prompting Science Report 1: depende do caso (artigo original)",
         url: "https://arxiv.org/abs/2503.04818",
         free: true,
@@ -514,7 +514,7 @@ Não use maiúsculas para dar ênfase, nem elogio, nem promessa de recompensa no
     ],
     resources: [
       {
-        kind: "documentacao",
+        kind: "especificacao",
         title: "How Many Instructions Can LLMs Follow at Once? (artigo original)",
         url: "https://arxiv.org/abs/2507.11538",
         free: true,
@@ -633,7 +633,7 @@ Se não encontrar conflito, diga isso. Não force um para mostrar serviço.`,
     ],
     resources: [
       {
-        kind: "documentacao",
+        kind: "especificacao",
         title: "Personas in System Prompts Do Not Improve Performances (artigo original)",
         url: "https://arxiv.org/abs/2311.10054",
         free: true,
@@ -641,7 +641,7 @@ Se não encontrar conflito, diga isso. Não force um para mostrar serviço.`,
         note: "Resumo e figura 4. O limite: perguntas de fato com uma resposta certa e modelos abertos de até 2024.",
       },
       {
-        kind: "documentacao",
+        kind: "especificacao",
         title: "Prompting Science Report 4: fingir ser especialista (artigo original)",
         url: "https://arxiv.org/abs/2512.05858",
         free: true,
@@ -755,10 +755,10 @@ Se a parte 1 ficar vazia, diga que o papel pode sair.`,
         url: "https://model-spec.openai.com/2026-10-29.html",
         free: true,
         lang: "en",
-        note: "Procure a parte sobre incerteza, suposições e perguntas de esclarecimento: os exemplos mostram quando perguntar e quando supor.",
+        note: "Procure a parte sobre incerteza, suposições e perguntas de esclarecimento: os exemplos mostram quando perguntar e quando supor. A página avisa quando existe versão mais nova.",
       },
       {
-        kind: "documentacao",
+        kind: "especificacao",
         title: "LLMs Get Lost In Multi-Turn Conversation (artigo original)",
         url: "https://arxiv.org/abs/2505.06120",
         free: true,
