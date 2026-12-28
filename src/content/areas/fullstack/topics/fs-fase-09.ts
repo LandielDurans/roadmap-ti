@@ -595,11 +595,11 @@ export const FS_FASE_09: Topic[] = [
       },
       {
         id: "fs-copia-que-volta--restaurar-todo-mes",
-        text: "Todo mês, restaure num banco novo com `pg_restore --exit-on-error` e confira: contagem por tabela, reserva mais recente, soma das fichas e a aplicação abrindo ligada a ele. Marque o tempo com relógio. A pergunta que revela mais é a da reserva mais recente, porque é ela que mostra há quantos dias a cópia parou",
+        text: "Todo mês, restaure num banco novo com `pg_restore --exit-on-error` e confira: contagem por tabela, reserva mais recente, soma das fichas e a aplicação abrindo ligada a ele. Treine também o passo que vem antes de abrir para gente: reaplicar a lista de contas excluídas, guardada fora do banco, porque a cópia traz essas pessoas de volta. Marque o tempo com relógio. A pergunta que revela mais é a da reserva mais recente, porque é ela que mostra há quantos dias a cópia parou",
       },
       {
         id: "fs-copia-que-volta--linha-errada",
-        text: "Apagou a linha errada: não restaure por cima. Suba a cópia num banco ao lado, copie de volta só as linhas perdidas e deixe quieto o que o prédio gravou depois. Antes disso, pare a tarefa que ainda está apagando, e anote a hora, que é o dado de que a cópia contínua precisa",
+        text: "Apagou a linha errada: não restaure por cima. Suba a cópia num banco ao lado, copie de volta só as linhas perdidas, sem as de quem pediu exclusão (confira na lista guardada fora do banco), e deixe quieto o que o prédio gravou depois. Antes disso, pare a tarefa que ainda está apagando, e anote a hora, que é o dado de que a cópia contínua precisa",
       },
       {
         id: "fs-copia-que-volta--voltar-o-codigo",

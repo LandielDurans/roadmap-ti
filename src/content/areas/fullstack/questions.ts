@@ -611,7 +611,7 @@ export const QUESTIONS: InterviewQuestion[] = [
       "A moradora anexa a foto do defeito, e o arquivo sobe do navegador direto para o armazenamento. O que o seu servidor ainda precisa fazer antes e depois?",
     answer: [
       "Antes: conferir sessão, vínculo e direito sobre aquele chamado, sortear a chave do arquivo, gravar a ficha como `aguardando` e assinar com prazo curto, tamanho e tipo. Quem assina sem conferir publicou um depósito aberto. E vale olhar o que entrou na assinatura: num teste nosso, o SDK deixou o tipo de fora por padrão.",
-      "Depois: o “terminei” da tela é só um aviso, então pergunto ao armazenamento se o arquivo existe e com que tamanho. Um trabalhador copia primeiro para uma chave que nenhuma autorização de envio alcança e abre essa cópia: confere o formato numa lista curta, refaz a imagem e grava o resultado. Só o que ficou `pronto` aparece para os outros, por endereço de leitura que vence em minutos.",
+      "Depois: o “terminei” da tela é só um aviso, então pergunto ao armazenamento se o arquivo existe e com que tamanho. Um trabalhador copia primeiro, uma vez só por ficha, para uma chave que nenhuma autorização de envio alcança e abre essa cópia: confere o formato numa lista curta, refaz a imagem e grava o resultado. Só o que ficou `pronto` aparece para os outros, por endereço de leitura que vence em minutos.",
       "A ordem importa: a autorização de envio vale até vencer, quantas vezes quiserem. Conferir no lugar de chegada e mover depois deixa um instante para uma segunda subida, e o arquivo aprovado vira outro. Refazer a imagem também descarta a localização que o celular gravou nela.",
     ],
     followUps: [
