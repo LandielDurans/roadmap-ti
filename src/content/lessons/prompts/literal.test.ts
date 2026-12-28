@@ -1,6 +1,6 @@
 // @vitest-environment node
 // O Literal é a base das aulas da área: se uma destas promessas mudar, os exercícios mudam junto.
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { loadRunner } from "@/application/practice/runner";
 import { LITERAL } from "./literal";
 
@@ -43,6 +43,9 @@ async function run(code: string): Promise<string> {
 }
 /** Python que só escreve algo quando a promessa falha. */
 const holds = async (code: string) => expect(await run(code)).toBe("");
+
+// São centenas de respostas por teste em Python: com a máquina cheia, passa dos 15 s do padrão.
+vi.setConfig({ testTimeout: 90_000 });
 
 describe("Literal", () => {
   it("a resposta de hoje é a de amanhã, em qualquer máquina", async () => {
@@ -139,7 +142,8 @@ if "14/3" not in curto["texto"] or "Cada criança traz um livro para trocar." no
     await holds(`
 casos = {
     "TOM: Informal": ("tom", "próximo"), "tom: próximo, mas não formal": ("tom", "próximo"),
-    "- Leitor: pais de alunos": ("leitor", "responsáveis"), "1. Leitor: crianças de 8 anos": ("leitor", "criança"),
+    "- Leitor: pais de alunos": ("leitor", "responsáveis"),
+    "Leitor: mãe ou pai": ("leitor", "responsáveis"), "Leitor: a mãe da turma": ("leitor", "responsáveis"), "1. Leitor: crianças de 8 anos": ("leitor", "criança"),
     "**Formato:** texto corrido, sem lista": ("formato", "texto corrido"), "Formato: lista com frases curtas": ("formato", "lista"),
     "Tamanho: entre 30 e 40 palavras": ("tamanho", 40), "Limite: 1.200 palavras": ("tamanho", 1200),
     "Uso: aviso na porta": ("uso", "cartaz"), "Uso: email": ("uso", "e-mail"), "Tarefa: escrever um aviso": ("tarefa", "avisar"),
