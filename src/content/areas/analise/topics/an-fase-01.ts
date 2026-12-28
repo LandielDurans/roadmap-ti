@@ -21,7 +21,7 @@ export const AN_FASE_01: Topic[] = [
       },
       {
         id: "an-tabela-dinamica--gente-distinta",
-        text: "Contar pessoas não é contar linhas. Se Ana pega três ferramentas no Centro, a contagem comum do campo sócio dá 3; a pergunta “quantos sócios usaram a casa?” pede 1. Nem toda ferramenta oferece a contagem sem repetição no resumo: no Google Planilhas há `COUNTUNIQUE` entre as formas de resumir; onde não houver, faça antes uma lista sem repetidos, com `ÚNICO` ou pelo filtro, e conte essa lista. Confira com um nome que você sabe que aparece várias vezes",
+        text: "Contar pessoas não é contar linhas. Se Ana pega três ferramentas no Centro, a contagem comum do campo sócio dá 3; a pergunta “quantos sócios usaram a casa?” pede 1. Nem toda ferramenta oferece a contagem sem repetição no resumo: no Google Planilhas há `COUNTUNIQUE` entre as formas de resumir; onde não houver, liste sem repetir as colunas casa e sócio juntas (`ÚNICO`; no Google, `UNIQUE`) e conte essa lista por casa. Para o total da rede, repita só com a coluna do sócio: somar as casas conta Ana duas vezes. Confira com um nome que você sabe que aparece várias vezes",
       },
       {
         id: "an-tabela-dinamica--total-que-nao-soma",
@@ -33,7 +33,7 @@ export const AN_FASE_01: Topic[] = [
       },
       {
         id: "an-tabela-dinamica--abrir-a-celula",
-        text: "Toda célula do resumo tem linhas por baixo. Clicando duas vezes numa delas, o Google Planilhas e o Excel criam uma aba com as linhas que formaram o número. É a conferência mais rápida que existe: abra o maior valor, o menor e um que surpreenda, e veja se há teste, repetido ou casa escrita de outro jeito. Um número que ninguém consegue abrir em casos não deve sair da mesa",
+        text: "Toda célula do resumo tem linhas por baixo. Clicando duas vezes numa delas, o Google Planilhas e o Excel criam uma aba com as linhas que formaram o número. É uma conferência rápida: abra o maior valor, o menor e um que surpreenda, e veja se há teste, repetido ou casa escrita de outro jeito. Um número que ninguém consegue abrir em casos não deve sair da mesa",
       },
       {
         id: "an-tabela-dinamica--atualizar",
@@ -194,7 +194,7 @@ export const AN_FASE_01: Topic[] = [
       },
       {
         id: "an-abrir-arquivo-de-fora--separador",
-        text: "Separador. No Brasil, muitos sistemas exportam com ponto e vírgula, porque a vírgula é decimal; outros usam vírgula e põem os números entre aspas. Se tudo cai numa coluna só, o separador escolhido está errado; se o valor `12,50` vira duas colunas, a vírgula foi tratada como separador. No Google Planilhas escolha em Arquivo, Importar; no LibreOffice, a janela de importação de texto aparece ao abrir",
+        text: "Separador. No Brasil, muitos sistemas exportam com ponto e vírgula, porque a vírgula é decimal; outros usam vírgula e põem os números entre aspas. Se tudo cai numa coluna só, o separador escolhido está errado; se o valor `12,50` vira duas colunas, a vírgula foi tratada como separador. No Google Planilhas escolha em Arquivo, Importar; no LibreOffice, a janela de importação de texto aparece ao abrir. A importação do Google só deixa escolher o separador e se converte ou não os valores. Para codificação, ordem da data e tipo de cada coluna, importe no LibreOffice e, se quiser, suba o resultado",
       },
       {
         id: "an-abrir-arquivo-de-fora--acentos",
@@ -223,7 +223,7 @@ export const AN_FASE_01: Topic[] = [
     ],
     tools: [
       "Editor de texto simples, para olhar o arquivo cru",
-      "Google Planilhas ou LibreOffice Calc, pela tela de importação",
+      "LibreOffice Calc, pela tela de importação; o Google Planilhas serve quando o arquivo já vem em UTF-8 e no formato daqui",
     ],
     resources: [
       {
@@ -288,7 +288,7 @@ export const AN_FASE_01: Topic[] = [
       },
       {
         id: "an-planilha-que-outro-abre--numero-escondido",
-        text: "Número escondido dentro de fórmula é a regra que ninguém acha. `=SE(B2>7;(B2-7)*1,5;0)` tem um prazo e uma multa dentro dele; quando a direção mudar o valor, alguma cópia vai ficar com o antigo. Procure com a busca, marcando a opção de procurar em fórmulas, por `*1` ou pelo próprio número. Cada número de regra vai para uma célula rotulada, referida com `$`. Também vale para listas de casas e de situações",
+        text: "Número escondido dentro de fórmula é a regra que ninguém acha. `=SE(B2>7;(B2-7)*1,5;0)` tem um prazo e uma multa dentro dele; quando a direção mudar o valor, alguma cópia vai ficar com o antigo. Procure com a busca, marcando a opção de procurar em fórmulas, por `*1` (no Excel, `~*1`, porque lá o `*` sozinho vale qualquer texto) ou pelo próprio número. Cada número de regra vai para uma célula rotulada, referida com `$`. Também vale para listas de casas e de situações",
       },
       {
         id: "an-planilha-que-outro-abre--lista-que-so-aceita",
@@ -382,7 +382,7 @@ export const AN_FASE_01: Topic[] = [
     subtopics: [
       {
         id: "an-achar-o-erro-na-planilha--soma-que-parou",
-        text: "Total que parou antes da última linha. Alguém acrescentou uma casa abaixo do intervalo e o `=SOMA(B2:B5)` continuou em B5. Clique no total e veja se o retângulo colorido cobre tudo. Compare com uma contagem: `CONT.NÚM` do intervalo da soma contra o número de linhas que deveriam ter valor. Ao montar, insira linhas por dentro do intervalo, ou use uma coluna inteira quando ela só tiver dados daquele tipo",
+        text: "Total que parou antes da última linha. Alguém acrescentou um dia abaixo do intervalo e o `=SOMA(D2:D31)` continuou em D31. Clique no total e veja se o retângulo colorido cobre tudo. Compare com uma contagem: `CONT.NÚM` do intervalo da soma contra o número de linhas que deveriam ter valor. Ao montar, insira linhas por dentro do intervalo, ou use uma coluna inteira quando ela só tiver dados daquele tipo",
       },
       {
         id: "an-achar-o-erro-na-planilha--valor-digitado",
@@ -390,11 +390,11 @@ export const AN_FASE_01: Topic[] = [
       },
       {
         id: "an-achar-o-erro-na-planilha--celula-solta",
-        text: "Referência que devia estar presa. Uma coluna de participação dividindo por `B7` na primeira linha, `B8` na segunda, `B9` na terceira: as demais dividem por célula vazia ou por outra coisa. Clique na segunda e na última célula de cada coluna calculada e leia os endereços. Sinal comum: a soma das porcentagens não dá 100. Outro: `#DIV/0!` apenas nas últimas linhas, que alguém depois escondeu com `SEERRO`",
+        text: "Referência que devia estar presa. Uma coluna de participação dividindo por `F40` na primeira linha, `F41` na segunda, `F42` na terceira: as demais dividem por célula vazia ou por outra coisa. Clique na segunda e na última célula de cada coluna calculada e leia os endereços. Sinal comum: a soma das porcentagens não dá 100. Outro: `#DIV/0!` apenas nas últimas linhas, que alguém depois escondeu com `SEERRO`",
       },
       {
         id: "an-achar-o-erro-na-planilha--texto-fora-da-soma",
-        text: "Número guardado como texto fica fora da soma sem aviso. Alinhamento à esquerda, apóstrofo na barra de fórmulas e `CONT.VALORES` maior que `CONT.NÚM` na mesma faixa são os sinais. Uma casa importada de outro arquivo é o caso típico. Converta a célula (`=VALOR(A2)` numa coluna auxiliar, ou reimportando com o tipo certo) e confira a soma antes e depois: a diferença é o valor que estava sumido",
+        text: "Número guardado como texto fica fora da soma sem aviso. Alinhamento à esquerda, apóstrofo na barra de fórmulas e `CONT.VALORES` maior que `CONT.NÚM` na mesma faixa são os sinais. Um valor colado de uma mensagem é um caso típico. Converta a célula (`=VALOR(A2)` numa coluna auxiliar, ou reimportando com o tipo certo) e confira a soma antes e depois: a diferença é o valor que estava sumido",
       },
       {
         id: "an-achar-o-erro-na-planilha--oculta-e-filtro",
