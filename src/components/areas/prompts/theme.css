@@ -1,1 +1,341 @@
-/* Vaga reservada. */
+/* Prompts: posto de correio de bairro. O azul-gelo é o papel e quase se confunde com o texto: o que é
+   link, item da vez ou etapa atual leva também uma marca em lacre (sublinhado, borda ou pingo). */
+
+/* Texto sobre o azul-gelo cheio, e a cor do lacre. */
+[data-area="prompts"] {
+  --on-primary: #141b26;
+  --lacre: #ff9b8a;
+}
+.map[data-scene="prompts"] {
+  --map-halo: 0 0 4px #1a2a40, 0 0 9px #1a2a40;
+  --map-accent: #ff9b8a;
+}
+.map[data-scene="prompts"] .map-layer {
+  --layer: #dbe7f5;
+}
+/* Selo que falta: o mesmo desenho, vazado, sem as miudezas. */
+[data-scene="prompts"] .pc-ghost * {
+  fill: #17253a;
+  fill-opacity: 1;
+  stroke: #9dbbe0;
+  stroke-opacity: 1;
+  stroke-width: 1.7;
+}
+[data-scene="prompts"] .pc-ghost g {
+  stroke: none;
+}
+[data-scene="prompts"] .pc-ghost [fill="none"] {
+  fill: none;
+}
+[data-scene="prompts"] .pc-ghost [data-x] {
+  display: none;
+}
+/* A carta que segue pelo barbante. */
+[data-scene="prompts"] .pc-letter {
+  position: absolute;
+  width: 24px;
+  height: 16px;
+  margin: -8px -12px;
+  border-radius: 2px;
+  background:
+    radial-gradient(circle at 50% 56%, #e0523d 0 2.8px, transparent 3.4px),
+    linear-gradient(33deg, transparent 48%, #8fa6c4 48% 54%, transparent 54%) 100% 0 / 50% 62%
+    no-repeat,
+    linear-gradient(-33deg, transparent 48%, #8fa6c4 48% 54%, transparent 54%) 0 0 / 50% 62%
+    no-repeat,
+    #f6f9fd;
+  box-shadow: 0 2px 5px rgba(8, 14, 24, 0.55);
+}
+
+/* Carta da aula: cada tom clareia até a cor cheia com `--k`. `--d` é o peso do tom, para as peças
+   continuarem separadas quando a tela pinta tudo de uma cor só. */
+[data-scene="prompts"] .piece [data-tone] {
+  fill: color-mix(in oklab, var(--c) calc(var(--k) * var(--d, 1)), var(--under));
+}
+/* O forro da aba aberta fica atrás da folha, fora das peças: acende junto com o envelope. */
+[data-scene="prompts"] .pc-flap {
+  --c: #e0523d;
+  --part: 24%;
+  fill: color-mix(in oklab, var(--c) var(--part), var(--under));
+}
+.lesson-art[data-scene="prompts"].is-close .pc-flap {
+  --part: 8%;
+}
+.gate .lesson-art[data-scene="prompts"] .pc-flap {
+  --c: #fff;
+}
+.lesson-art[data-scene="prompts"]:not(.is-close):has(.piece[data-lit] .pc-front) .pc-flap {
+  --part: 84%;
+}
+[data-scene="prompts"] [data-tone="papel"] {
+  --c: #f6f9fd;
+}
+[data-scene="prompts"] [data-tone="sombra"] {
+  --c: #b9cbe2;
+  --d: 0.86;
+}
+[data-scene="prompts"] [data-tone="dobra"] {
+  --c: #d3e1f2;
+  --d: 0.92;
+}
+[data-scene="prompts"] [data-tone="vinco"] {
+  --c: #8fa6c4;
+  --d: 0.74;
+}
+[data-scene="prompts"] [data-tone="tinta"] {
+  --c: #35527a;
+  --d: 0.42;
+}
+[data-scene="prompts"] [data-tone="tinta2"] {
+  --c: #46678f;
+  --d: 0.56;
+}
+[data-scene="prompts"] [data-tone="env"] {
+  --c: #a9c9ee;
+  --d: 0.92;
+}
+[data-scene="prompts"] [data-tone="env2"] {
+  --c: #8db4de;
+  --d: 0.84;
+}
+[data-scene="prompts"] [data-tone="env3"] {
+  --c: #6d97c8;
+  --d: 0.7;
+}
+[data-scene="prompts"] [data-tone="cor"] {
+  --c: #f28a75;
+  --d: 0.86;
+}
+[data-scene="prompts"] [data-tone="cor2"] {
+  --c: #3f6ea8;
+  --d: 0.7;
+}
+[data-scene="prompts"] [data-tone="cor3"] {
+  --c: #4da58c;
+  --d: 0.76;
+}
+[data-scene="prompts"] [data-tone="cor4"] {
+  --c: #f2c063;
+  --d: 0.9;
+}
+[data-scene="prompts"] [data-tone="claro"] {
+  --c: #f6f9fd;
+}
+[data-scene="prompts"] [data-tone="cera"] {
+  --c: #e0523d;
+  --d: 0.96;
+}
+[data-scene="prompts"] [data-tone="cera2"] {
+  --c: #a83526;
+  --d: 0.8;
+}
+[data-scene="prompts"] [data-tone="cera3"] {
+  --c: #ffc3b8;
+}
+[data-scene="prompts"] [data-tone="fita"] {
+  --c: #ff9b8a;
+  --d: 0.72;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .pc-needle {
+    transform-origin: 67px -29px;
+    animation: pc-weigh 5.6s ease-in-out infinite;
+  }
+  .pc-blank {
+    animation: c-breathe 2.8s ease-in-out infinite;
+  }
+  .companion .pc-head {
+    transform-origin: 42px 27px;
+    animation: pc-read 6.4s ease-in-out infinite;
+  }
+  .companion[data-mood="andando"] .pc-head {
+    animation: pc-peck 0.7s ease-in-out infinite;
+  }
+  .companion .pc-bag {
+    transform-origin: 41px 36px;
+  }
+  .companion[data-mood="andando"] .pc-bag {
+    animation: pc-swing 0.7s ease-in-out infinite;
+  }
+  .companion .pc-wing {
+    transform-origin: 29px 40px;
+    animation: pc-flap 1.4s ease-in-out infinite;
+  }
+  @keyframes pc-weigh {
+    0%,
+    100% {
+      transform: rotate(0);
+    }
+    30% {
+      transform: rotate(-7deg);
+    }
+    55% {
+      transform: rotate(4deg);
+    }
+  }
+  @keyframes pc-read {
+    0%,
+    38%,
+    100% {
+      transform: rotate(0);
+    }
+    52%,
+    74% {
+      transform: rotate(-9deg);
+    }
+  }
+  /* Pombo anda com a cabeça na frente do corpo. */
+  @keyframes pc-peck {
+    50% {
+      transform: translateX(3px);
+    }
+  }
+  @keyframes pc-swing {
+    0%,
+    100% {
+      transform: rotate(9deg);
+    }
+    50% {
+      transform: rotate(-9deg);
+    }
+  }
+  @keyframes pc-flap {
+    50% {
+      transform: rotate(-14deg);
+    }
+  }
+}
+
+@layer components {
+  :root[data-area="prompts"]
+    :is(.btn-primary, .skip-link, .segmented > button[aria-checked="true"]),
+  :root[data-area="prompts"] .check-row:has(input:checked) .check-box {
+    background: var(--color-primary);
+    color: var(--on-primary);
+  }
+  :root[data-area="prompts"] .check-row:has(input:checked) .check-box {
+    border-color: var(--color-primary);
+  }
+  :root[data-area="prompts"] .btn-primary:hover {
+    background: #fff;
+  }
+  /* Botão principal: um selo, com a borda picotada. Com foco, some o recorte e o contorno aparece. */
+  :root[data-area="prompts"] .btn-cta {
+    clip-path: none;
+    min-height: 50px;
+    border: 0;
+    border-radius: 3px;
+    padding: 13px 28px;
+  }
+  :root[data-area="prompts"] .btn-cta:not(:focus-visible) {
+    mask:
+      radial-gradient(circle, transparent 2.6px, #000 3.1px) -4.5px -4.5px / 9px 9px round,
+      linear-gradient(#000 0 0) center / calc(100% - 9px) calc(100% - 9px) no-repeat;
+  }
+
+  /* Link dentro do texto: sublinhado em lacre, porque a cor sozinha não o separa. */
+  :root[data-area="prompts"] main a:is(:not([class]), .inline-flex):not(.btn, .no-underline) {
+    text-decoration: underline;
+    text-decoration-color: var(--lacre);
+    text-decoration-thickness: 2px;
+    text-underline-offset: 4px;
+  }
+  :root[data-area="prompts"] .opening em {
+    background: linear-gradient(var(--lacre), var(--lacre)) 0 100% / 100% 2px no-repeat;
+  }
+
+  /* Aba atual: uma etiqueta clara, fechada com um pingo de lacre. */
+  :root[data-area="prompts"] .side-tab[aria-current="page"] {
+    background: rgba(219, 231, 245, 0.15);
+    box-shadow: inset 0 0 0 1px rgba(219, 231, 245, 0.42);
+    color: var(--color-text);
+  }
+  :root[data-area="prompts"] .side-tab[aria-current="page"]::after {
+    content: "";
+    position: absolute;
+    top: 50%;
+    right: 12px;
+    width: 14px;
+    height: 14px;
+    margin-top: -7px;
+    border-radius: 50% 46% 54% 48%;
+    background: radial-gradient(circle, #a83526 0 3px, #e0523d 3.6px);
+    box-shadow: 0 0 0 2px var(--lacre);
+  }
+  @media (max-width: 1279px) {
+    :root[data-area="prompts"] .side-tab[aria-current="page"]::after {
+      top: 12px;
+      right: 8px;
+      width: 9px;
+      height: 9px;
+    }
+  }
+  :root[data-area="prompts"] .bottom-nav [aria-current="page"] {
+    border-radius: 4px;
+    box-shadow: inset 0 3px 0 var(--lacre);
+    color: var(--color-text);
+  }
+  :root[data-area="prompts"] .tab[aria-selected="true"] {
+    box-shadow:
+      inset 0 0 0 1px var(--color-primary),
+      0 3px 0 -1px var(--lacre);
+  }
+  /* Etapa da vez, no trilho da aula e na lista do mapa. */
+  :root[data-area="prompts"] [aria-current] > .stop-mark .stop-dot {
+    border-color: var(--lacre);
+    box-shadow: 0 0 0 3px rgba(255, 155, 138, 0.28);
+  }
+  :root[data-area="prompts"] .stop[data-next] {
+    box-shadow: inset 3px 0 0 var(--lacre);
+  }
+  :root[data-area="prompts"] .stop[data-next] .stop-ring {
+    stroke: var(--lacre);
+  }
+
+  /* Borda de envelope aéreo no alto da abertura. */
+  :root[data-area="prompts"] .hero::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    right: 0;
+    left: 0;
+    height: 9px;
+    background: repeating-linear-gradient(
+      -52deg,
+      #e0523d 0 16px,
+      #f2f6fb 16px 28px,
+      #46678f 28px 44px,
+      #f2f6fb 44px 56px
+    );
+    pointer-events: none;
+  }
+  /* O ícone da tela impresso num selo. */
+  :root[data-area="prompts"] .view-icon {
+    border: 0;
+    border-radius: 0;
+    background: var(--color-primary);
+    color: var(--on-primary);
+    mask:
+      radial-gradient(circle, transparent 2.3px, #000 2.8px) -4px -4px / 8px 8px round,
+      linear-gradient(#000 0 0) center / calc(100% - 8px) calc(100% - 8px) no-repeat;
+  }
+  :root[data-area="prompts"] .view-eyebrow::before {
+    content: "";
+    display: inline-block;
+    width: 26px;
+    height: 7px;
+    margin-right: 10px;
+    background: repeating-linear-gradient(
+      -52deg,
+      #e0523d 0 6px,
+      transparent 6px 9px,
+      #8db4de 9px 15px,
+      transparent 15px 18px
+    );
+  }
+  /* Picote no alto de cada cartão, como a folha que se destaca do bloco. */
+  :root[data-area="prompts"] .card {
+    border-top: 2px dashed rgba(219, 231, 245, 0.34);
+  }
+}
