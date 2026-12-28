@@ -376,7 +376,7 @@ export const GLOSSARY: GlossaryTerm[] = [
     id: "pc-expressao-regular",
     term: "Expressão regular",
     definition:
-      "Padrão que descreve um formato de texto, como `[0-9]{2}/[0-9]{2}/[0-9]{4}` para uma data. Comece pequena e teste com o que deve e com o que não deve casar.",
+      "Descrição de um formato de texto, como `[0-9]{4}-[0-9]{6}` para um protocolo. Formato certo não é valor certo: o dia 31 de fevereiro também passa. Teste com o que deve e com o que não deve casar.",
     topicIds: ["pc-conferir-com-regras"],
     seeAlso: ["pc-regra-de-conferencia"],
   },
@@ -657,7 +657,7 @@ export const GLOSSARY: GlossaryTerm[] = [
     id: "pc-molde-com-campos",
     term: "Molde com campos",
     definition:
-      "Prompt em que só alguns pedaços mudam, marcados como `{leitor}` ou `{material}`, preenchidos à mão ou por um programa. Campo obrigatório vazio deve parar o trabalho, porque o modelo não reclama do buraco.",
+      "Prompt em que só alguns pedaços mudam, marcados como `$cliente` ou `$prazo`, preenchidos à mão ou por um programa. Campo obrigatório vazio deve parar o trabalho, porque o modelo não reclama do buraco.",
     topicIds: ["pc-prompt-como-molde", "pc-biblioteca-que-se-usa"],
     seeAlso: ["pc-prompt", "pc-utf-8", "pc-impressao-digital"],
   },
@@ -697,7 +697,7 @@ export const GLOSSARY: GlossaryTerm[] = [
     id: "pc-normalizar-texto",
     term: "Normalizar o texto",
     definition:
-      "Igualar espaços, aspas curvas, forma do acento e hífen de fim de linha antes de comparar dois trechos. Sem isso, uma citação verdadeira parece inventada; com ajuste demais, um “não” que sumiu passa.",
+      "Igualar espaços, aspas curvas, forma do acento e hífen de fim de linha antes de comparar dois trechos. Sem isso, uma citação verdadeira parece inventada. Aceitar trecho só parecido é outra coisa: um “não” que sumiu mal mexe na semelhança.",
     topicIds: ["pc-citacao-conferida-por-codigo"],
     seeAlso: ["pc-trecho-literal", "pc-utf-8"],
   },
@@ -858,7 +858,7 @@ export const GLOSSARY: GlossaryTerm[] = [
     id: "pc-provedor-de-eco",
     term: "Provedor de eco",
     definition:
-      "Opção do Promptfoo que devolve o próprio prompt como resposta. Serve para testar a montagem e as regras sem chave, sem custo e sem modelo.",
+      "Opção do Promptfoo que devolve o próprio texto que recebeu. Com respostas já gravadas, testa as conferências sem chave, sem custo e sem modelo. Não diz nada sobre uma mudança no prompt.",
     topicIds: ["pc-ferramenta-de-teste"],
     seeAlso: ["pc-promptfoo", "pc-regra-de-conferencia"],
   },

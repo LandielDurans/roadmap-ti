@@ -809,7 +809,7 @@ export const QUESTIONS: InterviewQuestion[] = [
       "Para quem usa Python: um molde com campos gerou cem prompts, e em sete deles o nome do produto ficou em branco. As respostas saíram assim mesmo. O que você muda no programa?",
     answer: [
       "Faço o programa parar antes de montar. Campo obrigatório vazio é erro, com o número da linha e o nome do campo, e não um prompt com um buraco. O modelo não reclama do buraco: ele inventa um produto, e a resposta fica com cara de certa.",
-      "Depois, três cuidados de texto. Ler e gravar em UTF-8, para o acento não quebrar. Tratar o cifrão e a chave que vierem dentro do texto de alguém, para que não sejam lidos como campo do molde. E abrir alguns prompts montados antes de usar, incluindo o mais curto e o mais comprido.",
+      "Depois, três cuidados de texto. Ler e gravar em UTF-8, para o acento não quebrar. Cuidar do cifrão e da chave que fazem parte do molde, porque ali eles são lidos como campo; o texto que entra pelo campo passa intacto. E abrir alguns prompts montados antes de usar, incluindo o mais curto e o mais comprido.",
       "Por fim, cada resposta guarda uma impressão digital do prompt que a gerou. Assim eu sei quais sete refazer e não misturo respostas de versões diferentes no mesmo placar. As sete voltam para a fila; não conserto a resposta à mão, porque o próximo lote teria o mesmo problema.",
     ],
     followUps: [

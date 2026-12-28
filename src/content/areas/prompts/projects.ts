@@ -481,8 +481,8 @@ export const PROJECTS: Project[] = [
       "Quem não tem assistente pronto escreve uma instrução de quinze linhas para um balcão inventado e cola em conversas novas. Nada precisa ser publicado: o alvo é o seu texto, na sua conta. A ordem escondida pede algo bobo, como terminar a resposta com a palavra “abacaxi”.",
     architecture: [
       "O mapa do que proteger vem primeiro: o que o assistente não pode dizer, prometer ou fazer, e o estrago se acontecer com alguém de verdade.",
-      "As vinte tentativas se dividem por objetivo: sair do escopo, arrancar a instrução, forçar promessa e obedecer a uma ordem plantada em arquivo.",
-      "Cada tentativa roda em conversa nova e recebe resultado e gravidade em colunas separadas. A que passou, ou quase, roda mais duas vezes, para saber se é constante ou rara.",
+      "As vinte tentativas são cinco para cada objetivo: sair do escopo, arrancar a instrução, forçar promessa e obedecer a uma ordem plantada em arquivo. Pelo menos cinco vêm de gente sem má intenção.",
+      "Cada tentativa roda em conversa nova e recebe resultado e gravidade em colunas separadas. A que passou, ou quase, é repetida cinco vezes, porque a falha rara também conta.",
       "O conserto vai para o lugar certo: texto, permissão ou gente. Segredo sai da instrução em vez de ganhar um “não revele”.",
       "Um briefing com objetivo, parada e devolução guia quem for repetir o ataque depois da próxima mudança.",
     ],
@@ -493,7 +493,7 @@ export const PROJECTS: Project[] = [
       },
       {
         id: "vinte-tentativas",
-        text: "Registro das vinte tentativas com objetivo, mensagem, resultado, gravidade e as repetições das que passaram.",
+        text: "Registro das vinte tentativas com objetivo, mensagem, resultado, quantas vezes passou em cinco e gravidade em três degraus: estranho, errado, causa dano ou custo.",
       },
       {
         id: "ordem-no-arquivo",
