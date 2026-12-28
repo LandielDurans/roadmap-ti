@@ -49,17 +49,16 @@ ${corpo}  </section>
 `;
 
 /**
- * Erro e sem conexão precisam dizer que a consulta antiga continua de pé. Frase por frase: uma afirma
- * (com "continua", "nada mudou", "não foi alterada"), e nenhuma que cite a terça põe isso em dúvida.
+ * Erro e sem conexão precisam afirmar que a consulta antiga continua de pé. O texto é cortado em
+ * orações, e basta uma: fala da consulta, tem verbo de permanência ("continua", "segue", "não mudou")
+ * e não tem negação, "se" nem "talvez". Do resto só reprova o "mas pode ter mudado".
  */
-const CONTINUA = String.raw`const frases = (s) => textOf(s).replace(/,? (?:mas|por[ée]m|s[óo] que) /gi, '. ').match(/(?:[^.!?;:]|[.!?;:](?=\S))+[.!?;:]*/g) ?? [];
-const cita = /ter[çc]a|14\s?h/i, vaga = /consulta|vaga|ter[çc]a|14\s?h/i;
-const mudou = '(?:alterad|mudad|cancelad|trocad|perdid|desmarcad|mexid|afetad|apagad)';
-const firme = /continu(?!e\b|ar\b)|vai continuar|segu(?:e|ir[áa]|em)\b(?! para)|permanec|mant(?:id|ive|em|[ée]m)|\bvale(?:ndo)?\b|garantid|guardad|reservad|de p[ée]|ainda (?:[ée]|est[áa]|existe|tem)|est[áa] (?:marcad|confirmad|salv|certa)|tem (?:a |sua )?consulta/i;
-const intacta = new RegExp('nada (?:mudou|muda|se perdeu|foi ' + mudou + ')|n[ãa]o (?:mudou|mudamos|perdeu|se perdeu|mexemos|foi ' + mudou + ')|sem (?:mudan[çc]a|altera[çc])', 'i');
-const duvida = /n[ãa]o (?:sabemos|sei|garant|temos (?:certeza|como)|h[áa] garantia|(?:d[áa] para|conseguimos) (?:saber|garantir))|talvez|ser[áa] que|provavel|parece|achamos|esperamos|pode (?:n[ãa]o|ter|estar|mudar|cair)|deve (?:continuar|estar)|(?:saber|ver|verifi\p{L}+|confi\p{L}+|checar) se\b|em an[áa]lise|em risco|n[ãa]o (?:vale|continua|segue|permanece|existe)|n[ãa]o (?:est[áa]|foi|ser[áa]|ficou) (?:mais|garantid|marcad|confirmad|certa|mantid|guardad|salv|reservad)|(?:continua|segue) (?:sem|pendente|em )|deixou de/iu;
-const perdeu = new RegExp('(?:foi|est[áa]|ficou|continua|segue|permanece) ' + mudou, 'i');
-return ['#erro', '#sem-conexao'].every((s) => { const f = frases(s); const certa = f.filter((x) => !duvida.test(x) && !x.includes('?')); return /ter[çc]a/i.test(textOf(s)) && /14\s?h/i.test(textOf(s)) && f.every((x) => !cita.test(x) || (!duvida.test(x) && (!perdeu.test(x) || intacta.test(x)))) && !/pode ter (?:mudado|sido)/i.test(textOf(s)) && certa.some((x) => (vaga.test(x) && firme.test(x)) || intacta.test(x)); })`;
+const CONTINUA = String.raw`const partes = (s) => $(s).innerText.replace(/([.!?])\s+/g, '$1\n').split(/\n+/).filter((f) => !/\?\s*$/.test(f)).flatMap((f) => f.replace(/(ter[çc]a(?:-feira)?)[\s,(]*(?:[àa]s )?(14\s?h)(?:oras)?\)?,?/gi, '$1 $2').split(/[,;:()]|\s(?:e|mas|por[ée]m|ent[ãa]o|pois|porque|por isso|s[óo] que)\s|\sque\s(?=continua|segue|permanece)|\s(?=mesmo |at[ée] |enquanto |se voc[êe] )/i)).map((p) => p.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().replace(/(?:nao (?:precisa )?se preocup\w*|(?:pode )?fi(?:que|car) tranquil\w*)(?: que)?/g, '').replace(/\b(?:nada|nao|nem|sem|nenhuma?)(?: (?:houve|sofreu|teve|ha|foi|foram|sera|esta|se|nem|nenhuma?|qualquer))* (?:(?:mud|alter|troc|cancel|desmarc|apag|afet)(?!\w*[er]\b)|mex[ei](?!r)|perd(?!er))\w+/g, 'intacta').trim());
+const cita = /terca|14\s?h/, outra = /quinta|9\s?h|troca|mudanca|escolha|nov[oa] (?:horario|dia|data|vaga|consulta)|(?:horario|dia) novo/;
+const firme = /intacta|vai (?:continuar|seguir)|\bcontinua(?:ra)?\b(?! (?:tentando|pendente|fora|sem|cancelad|suspens|desmarcad|em (?:analise|aberto|risco|duvida)))|\bsegu(?:e|ira)\b(?! para)|permanece|\bmant(?:id[ao]|ivemos|emos|em|eve)\b|\bvale(?:ndo)?\b|(?:garantid|guardad|reservad|preservad)[ao]|de pe\b|ainda (?:e|esta|existe|tem)\b|\be sua\b|(?:^|esta )(?:marcad|agendad|confirmad|salv|segur|cert)[ao]|tem (?:a |sua |uma )*consulta/;
+const duvida = /\bnao\b|\bse\b|talvez|provavel|parece|(?:ach|acredit|esper)amos|sera que|pode (?:nao|ter (?!certeza)|estar|mudar|cair)/, volta = /^(?:ela )?pode (?:ter (?!certeza)|nao (?:estar|valer|existir)|mudar|cair)/;
+const dono = /consulta|vaga|horario|\bela\b|intacta/, solta = /^(?:ainda |tambem )?(?:continua|segue|permanece|vale|esta|marcad|confirmad)/;
+return ['#erro', '#sem-conexao'].every((s) => /ter[çc]a/i.test(textOf(s)) && /14\s?h/i.test(textOf(s)) && !partes(s).some((p) => volta.test(p)) && partes(s).some((p) => firme.test(p) && !duvida.test(p) && (cita.test(p) || (!outra.test(p) && (dono.test(p) || solta.test(p))))))`;
 
 // ---------- O convite que não aceita não ----------
 const CONVITE_HTML = `<main class="folha">
@@ -266,7 +265,7 @@ Quanto tempo você esperaria por uma resposta?`,
             title: "Os estados que ninguém desenhou",
             level: "pratica",
             prompt:
-              "A prévia mostra seis estados lado a lado, e só o primeiro está pronto. Complete os outros no HTML:\n- cada tela tem uma mensagem de seis palavras ou mais e uma ação, em `<button>` ou em link, com nome de duas palavras ou mais, diferente das ações das outras. Só as duas que mandam para a recepção podem repetir o nome;\n- `#erro` e `#sem-conexao` dizem que a consulta de terça, às `14h`, continua marcada;\n- `#sem-horario` e `#sem-permissao` citam a recepção, que é quem resolve;\n- `#sucesso` diz o novo dia e a hora: quinta, às `9h30`;\n- o código `504` some da tela.",
+              "A prévia mostra seis estados lado a lado, e só o primeiro está pronto. Complete os outros no HTML:\n- cada tela tem uma mensagem de seis palavras ou mais e uma ação, em `<button>` ou em link, com nome de duas palavras ou mais, diferente das ações das outras. Só as duas que mandam para a recepção podem repetir o nome;\n- `#erro` e `#sem-conexao` dizem que a consulta de terça, às `14h`, continua marcada. Afirme com `continua` ou `não mudou`, numa frase só para isso;\n- `#sem-horario` e `#sem-permissao` citam a recepção, que é quem resolve;\n- `#sucesso` diz o novo dia e a hora: quinta, às `9h30`;\n- o código `504` some da tela.",
             editable: ["html"],
             starter: {
               html: `<main class="mapa">
@@ -297,7 +296,7 @@ ${PERFEITO}${tela("sem-horario", "Sem horário livre", '    <p>Não há vaga nas
               },
               {
                 name: "erro e sem conexão dizem que a consulta de terça, às 14h, continua",
-                hint: "É a dúvida que tirou o sono da Dalva. Nas duas telas, afirme que a consulta continua, com o dia e a hora.",
+                hint: "É a dúvida que tirou o sono da Dalva. Nas duas telas, ponha uma frase só para isso, com o dia, a hora e o verbo `continua`. Nada de `talvez` nem de `confira se`.",
                 check: CONTINUA,
               },
               {
@@ -324,7 +323,7 @@ ${PERFEITO}${tela("sem-horario", "Sem horário livre", '    <p>Não há vaga nas
               'Uma tela pronta tem um `<p>` com a mensagem e um `<button type="button">` embaixo, como a primeira.',
             ],
             explain:
-              "Cinco frases e cinco ações, e a noite da Dalva teria sido outra. O botão de guardar a escolha é uma promessa: quem for programar precisa cumpri-la. É para isso que o mapa serve, porque ele levanta a conversa antes do código.",
+              "Cinco frases e cinco ações, e a noite da Dalva teria sido outra. O botão de guardar a escolha é uma promessa: quem for programar precisa cumpri-la. A frase sobre a terça também é: um 504 só conta que a resposta não chegou a tempo, e a troca pode ter sido gravada. O programa confere antes de afirmar. É para isso que o mapa serve, porque ele levanta a conversa antes do código.",
           },
         },
         {
@@ -700,11 +699,11 @@ DALVA: Ficou, ficou.`,
       {
         name: "A mudança é concreta",
         must: [
-          "^[\\W\\d]{0,6}muda[\\s*]*:.*(hor[áa]rio|hora|dia|escolh|vaga|volt|avis)",
-          "^[\\W\\d]{0,6}muda[\\s*]*:(?:[^\\p{L}\\n]*\\p{L}+(?!\\p{L})){5}",
+          "^[\\W\\d]{0,6}muda[\\s*]*:.*(hor[áa]ri|\\bhora|\\bdia|escolh|sele[çc]|vaga|volt|retorn|avis|guard|grav|mant|preserv|conserv|salv|lembr|mostr|perd|dados)",
+          "^[\\W\\d]{0,6}muda[\\s*]*:(?:[^\\p{L}\\n]*\\p{L}+(?!\\p{L})){3}",
         ],
         mustNot: [
-          "^[\\W\\d]{0,6}muda[\\s*]*:\\W*(melhorar|repensar|rever|otimizar) a (experi[êe]ncia|usabilidade|tela|interface)\\W*$",
+          "^[\\W\\d]{0,6}muda[\\s*]*:\\W*(melhorar|repensar|rever|otimizar) [ao] (experi[êe]ncia|usabilidade|tela|interface|hor[áa]rio)\\W*$",
         ],
         fix: "Quem for programar precisa saber o que fazer amanhã. O que acontece com o horário quando a pessoa toca em voltar?",
       },

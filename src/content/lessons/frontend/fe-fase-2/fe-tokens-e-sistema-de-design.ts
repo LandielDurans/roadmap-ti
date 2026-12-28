@@ -156,11 +156,12 @@ const SO_TOKENS =
   "const soTokens = () => regras.filter((r) => r.style && inteiro(r).includes('data-theme')).every((r) => [...r.style].every((p) => p.startsWith('--') || p === 'color-scheme') && $$(inteiro(r)).every((e) => e.matches('html, body, [data-theme]')));";
 /**
  * Cor escrita à mão fora de `:root` e dos blocos de tema: hexadecimal, função de cor ou nome que o
- * navegador reconheça, até como reserva de um `var()`. Mistura feita a partir de um token pode.
+ * navegador reconheça, até como reserva de um `var()`. Mistura feita a partir de um token pode, e
+ * também as cores de sistema, que são da pessoa (`ButtonText`, em `forced-colors`).
  */
 const COR_SOLTA = String.raw`
 const raizPura = (r) => inteiro(r) !== '' && inteiro(r).split(',').every((s) => /^(?::is\()*(?:html|:root)?(?::root)?\)*(?:(?::not\()?\[data-theme[^\]]*\]\)*)*$/.test(s.trim()));
-const semCor = /^(?:currentcolor|transparent|inherit|initial|unset|revert)$/i;
+const semCor = /^(?:currentcolor|transparent|inherit|initial|unset|revert|canvas(?:text)?|(?:link|visited|active)text|button(?:face|text|border)|field(?:text)?|(?:highlight|selecteditem|mark|accentcolor)(?:text)?|graytext)$/i;
 const solta = (r) => r.style.cssText.replace(/url\([^)]*\)|"[^"]*"|'[^']*'/g, '').split(';').some((d) => {
   const nome = d.slice(0, d.indexOf(':')).trim();
   if (!nome || /^(?:transition|animation|will-change|font|content|grid|cursor|view|container|counter|appearance)/.test(nome)) return false;
@@ -787,7 +788,7 @@ Componente novo sem ficha. Procure em /catalogo antes.`,
     title: "A balança sem cor solta",
     level: "desafio",
     prompt:
-      'A tela da balança tem treze cores escritas à mão. Refaça o CSS em duas camadas, sem mudar o HTML:\n- em `:root`, crie os primitivos com os nomes que quiser e oito semânticos que apontam para eles com `var()`: `--cor-fundo`, `--cor-superficie`, `--cor-texto`, `--cor-texto-apoio`, `--cor-borda`, `--cor-acao`, `--cor-sobre-acao` e `--cor-sucesso`;\n- `.pesar` e `.ligacao` seguem a ação, `.aceita` segue o sucesso, e `.apoio` e `.nota` seguem o texto de apoio;\n- a ação deixa de ser verde: use o azul novo, `#1d5b8f`; o sucesso continua com cor própria;\n- `:root[data-theme="escuro"]` troca os semânticos, com fundo escuro, e nenhum componente cita o tema;\n- fora dos blocos `:root` não sobra cor escrita à mão;\n- nos dois temas, todo texto tem contraste de 4,5 ou mais.',
+      'A tela da balança tem treze cores escritas à mão. Refaça o CSS em duas camadas, sem mudar o HTML:\n- em `:root`, crie os primitivos com os nomes que quiser e oito semânticos que apontam para eles com `var()`: `--cor-fundo`, `--cor-superficie`, `--cor-texto`, `--cor-texto-apoio`, `--cor-borda`, `--cor-acao`, `--cor-sobre-acao` e `--cor-sucesso`;\n- `.pesar` e `.ligacao` seguem a ação, `.aceita` segue o sucesso, e `.apoio` e `.nota` seguem o texto de apoio;\n- a ação deixa de ser verde: use o azul novo, `#1d5b8f`; o sucesso continua com cor própria;\n- `:root[data-theme="escuro"]` só dá outro valor aos semânticos, e é por eles que o fundo escurece; nenhum componente cita o tema;\n- fora dos blocos `:root` não sobra cor escrita à mão;\n- nos dois temas, todo texto tem contraste de 4,5 ou mais.',
     editable: ["css"],
     starter: {
       html: BALANCA_HTML,
@@ -875,8 +876,8 @@ ${balanca({
           "return css('.pesar', 'background-color') === 'rgb(29, 91, 143)' && css('.ligacao', 'color') === 'rgb(29, 91, 143)' && css('.aceita', 'color') !== 'rgb(29, 91, 143)' && css('.aceita', 'color') !== css('.material', 'color')",
       },
       {
-        name: "o tema escuro troca tokens, e nenhum componente cita o tema",
-        hint: 'Um bloco `:root[data-theme="escuro"]` com os semânticos. Nada de `[data-theme] .cartao`.',
+        name: "o tema escuro só troca tokens, e nenhum componente cita o tema",
+        hint: 'Um bloco `:root[data-theme="escuro"]` só com linhas `--cor-…`: `background` e `color` ficam no `body`. Nada de `[data-theme] .cartao`.',
         check: `${REGRAS} ${SO_TOKENS} const lum = (cor) => { const c = document.createElement('canvas').getContext('2d'); c.fillStyle = cor; c.fillRect(0, 0, 1, 1); const [r, g, b] = [...c.getImageData(0, 0, 1, 1).data].slice(0, 3).map((v) => (v / 255) ** 2.2); return 0.2126 * r + 0.7152 * g + 0.0722 * b; }; const claro = lum(css('body', 'background-color')); await click('#tema'); await settle(); const escuro = lum(css('body', 'background-color')); return claro > 0.5 && escuro < 0.1 && soTokens()`,
       },
       {

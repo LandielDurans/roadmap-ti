@@ -1,4 +1,4 @@
-import type { LessonProofs } from "../../proofs";
+import type { LessonProofs, ProofAnswer } from "../../proofs";
 
 const achado = (linhas: Partial<Record<"fez" | "disse" | "sev" | "muda" | "nao", string>>) =>
   [
@@ -9,6 +9,22 @@ const achado = (linhas: Partial<Record<"fez" | "disse" | "sev" | "muda" | "nao",
     linhas.muda ?? "Muda: voltar guarda o horário escolhido.",
     linhas.nao ?? "Não sabemos: se quem usa leitor de tela percebe que o horário mudou.",
   ].join("\n");
+
+/** A tela de erro, ou a de sem conexão, com outra mensagem. */
+const noErro = (texto: string): ProofAnswer => ({
+  swap: [["O nosso sistema não respondeu. A consulta de terça, às 14h, continua marcada.", texto]],
+});
+const semRede = (texto: string): ProofAnswer => ({
+  swap: [
+    [
+      "Você está sem internet. A consulta de terça, às 14h, continua marcada, e nada foi trocado.",
+      texto,
+    ],
+  ],
+});
+/** Cada chave é o motivo da recusa, e cada valor é a mensagem recusada. */
+const recusas = (casos: Record<string, string>) =>
+  Object.entries(casos).map(([why, texto]) => ({ why, ...noErro(texto) }));
 
 export const proofs: LessonProofs = {
   "o-roteiro-da-entrevista": {
@@ -86,6 +102,22 @@ export const proofs: LessonProofs = {
           ["Ver documentos aceitos", "Falar com a recepção"],
         ],
       },
+      // A dúvida pode ser sobre a troca, a internet ou depois: só a oração da terça conta.
+      ...[
+        "A troca não foi salva, e a consulta de terça, às 14h, continua marcada.",
+        "A quinta não foi marcada, então sua consulta de terça, às 14h, continua valendo.",
+        "O sistema falhou. Sua consulta de terça, às 14h, continua sem alteração.",
+        "Sua consulta de terça, às 14h, continua marcada, e você pode mudar mais tarde.",
+        "O sistema falhou. Sua consulta de terça, às 14h, está agendada.",
+        "O sistema falhou. Sua consulta de terça, às 14h, não sofreu alteração.",
+        "O sistema falhou. Não houve mudança na sua consulta de terça, às 14h.",
+        "Não foi possível trocar a consulta de terça, às 14h. Ela continua marcada.",
+        "Não se preocupe: seu horário de terça, às 14h, está garantido.",
+      ].map(noErro),
+      ...[
+        "Você não está mais conectado, e sua consulta de terça, às 14h, continua marcada.",
+        "Parece que a internet caiu. Se ela voltar, tente outra vez. A consulta de terça, às 14h, não mudou.",
+      ].map(semRede),
     ],
     reject: [
       {
@@ -173,6 +205,20 @@ export const proofs: LessonProofs = {
         why: "o código continua na tela",
         swap: [["O nosso sistema não respondeu.", "Erro 504: o sistema não respondeu."]],
       },
+      ...recusas({
+        "o erro manda a pessoa conferir se a consulta continua":
+          "O sistema falhou. Confira na recepção se a consulta de terça, às 14h, continua marcada.",
+        "quem está garantida é a vaga de quinta":
+          "Sua vaga de quinta está reservada. A consulta de terça, às 14h, será trocada depois.",
+        "o erro só acha que a consulta continua":
+          "O sistema falhou. Achamos que a consulta de terça, às 14h, continua marcada.",
+        "o erro responde com uma pergunta":
+          "O sistema falhou. A consulta de terça, às 14h, continua marcada?",
+        "o que continua é a tentativa de trocar":
+          "O sistema continua tentando trocar a consulta de terça, às 14h.",
+        "o erro afirma e volta atrás":
+          "A consulta de terça, às 14h, continua marcada, mas pode ter mudado.",
+      }),
     ],
   },
   "a-moderadora-falou-demais": {
@@ -282,6 +328,12 @@ export const proofs: LessonProofs = {
       { answer: achado({ muda: "Muda: não limpar o horário quando a pessoa volta." }) },
       { answer: achado({ muda: "Muda: o horário fica marcado mesmo se ela voltar uma etapa." }) },
       { answer: achado({ muda: "Muda: ao voltar, a escolha reaparece do jeito que estava." }) },
+      // Mudança curta também é mudança.
+      ...[
+        "Muda: voltar guarda o horário.",
+        "Muda: guardar a escolha.",
+        "Muda: a tela mantém os dados preenchidos ao retornar.",
+      ].map((muda) => ({ answer: achado({ muda }) })),
     ],
     reject: [
       {
@@ -313,6 +365,14 @@ export const proofs: LessonProofs = {
         answer: achado({
           fez: "Fez: Dalva e mais 3, ou seja, 4 de 5, voltaram e perderam o horário.",
         }),
+      },
+      {
+        why: "a mudança cita o horário e não diz o que fazer",
+        answer: achado({ muda: "Muda: rever o horário" }),
+      },
+      {
+        why: "a mudança só promete melhorar a tela",
+        answer: achado({ muda: "Muda: melhorar a experiência da tela" }),
       },
     ],
   },

@@ -1,7 +1,17 @@
-import type { LessonProofs } from "../../proofs";
+import type { LessonProofs, ProofAnswer } from "../../proofs";
 
 const TEXTO =
   "A <strong>casa amarela</strong> ficou fechada três verões. Ninguém sabia de quem era, e por isso cada vizinho inventou um dono: um capitão, uma viúva, <em>um dentista que não gostava de música</em>.";
+
+/** A coluna de números com outros valores. */
+const coluna = (...itens: readonly string[]): ProofAnswer => ({
+  swap: [
+    [
+      "    <li>1.111</li>\n    <li>8.888</li>\n    <li>407</li>\n    <li>23</li>\n",
+      itens.map((x) => `    <li>${x}</li>\n`).join(""),
+    ],
+  ],
+});
 
 export const proofs: LessonProofs = {
   "folha-de-prova": {
@@ -28,6 +38,10 @@ export const proofs: LessonProofs = {
           ],
         ],
       },
+      // O par de mesma largura pode vir com moeda, centavos ou unidade.
+      coluna("R$ 1.111", "R$ 8.888", "R$ 407", "R$ 23"),
+      coluna("R$ 1.111,00", "R$ 8.888,00", "R$ 407,00", "R$ 23,00"),
+      coluna("1.111 kg", "8.888 kg", "407 kg", "23 kg"),
     ],
     reject: [
       {
@@ -57,6 +71,11 @@ export const proofs: LessonProofs = {
       { why: "a coluna tem três números", swap: [["    <li>23</li>\n", ""]] },
       { why: "um item da coluna não tem número", swap: [["<li>23</li>", "<li>abc</li>"]] },
       { why: "falta o par de mesma largura", swap: [["<li>8.888</li>", "<li>888</li>"]] },
+      {
+        why: "o par tem um algarismo a mais e já não é o pedido",
+        ...coluna("11.111", "18.888", "407", "23"),
+      },
+      { why: "o par perdeu o ponto de milhar", ...coluna("1111", "8888", "407", "23") },
     ],
   },
   "os-degraus-da-escala": {

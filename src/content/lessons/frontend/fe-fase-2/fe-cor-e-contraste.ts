@@ -536,7 +536,7 @@ a {
                 name: "cada dia diz com palavras se a saída abre ou fecha",
                 hint: "O texto vai no HTML, dentro de cada `.estado`. Com mais de 1,5 m, a saída fecha.",
                 check:
-                  "const p = (s) => $$(s).map((e) => textOf(e).toLowerCase().replace(/[.!]/g, '')); const c = p('.calmo .estado'), a = p('.alto .estado'); const fecha = /fech|proib|interdit|suspens|bloque|n[ãa]o (?:est[áa] )?(?:ab[er]|liber)/, abre = /abert|abre|liber/; return c.length === 3 && a.length === 2 && new Set(c).size === 1 && new Set(a).size === 1 && abre.test(c[0]) && !fecha.test(c[0]) && fecha.test(a[0])",
+                  "const nao = /(?:n[ãa]o|nunca|sem)(?: est[áa])? /.source; const p = (s) => $$(s).map((e) => textOf(e).toLowerCase().replace(/[.!]/g, '').replace(new RegExp(nao + '(?:abert|abre|liber|permit|pode)', 'g'), 'fechada ').replace(new RegExp(nao + '(?:fech|proib|interdit|bloque)', 'g'), 'aberta ')); const c = p('.calmo .estado'), a = p('.alto .estado'); const fecha = /fech|proib|interdit|suspens|cancel|bloque|sem sa[íi]da/, abre = /abert|\\babre|liber|permit|pode sair/; return c.length === 3 && a.length === 2 && new Set(c).size === 1 && new Set(a).size === 1 && abre.test(c[0]) && !fecha.test(c[0]) && fecha.test(a[0]) && !abre.test(a[0])",
               },
               {
                 name: "as barras contrastam pelo menos 3 com o fundo",

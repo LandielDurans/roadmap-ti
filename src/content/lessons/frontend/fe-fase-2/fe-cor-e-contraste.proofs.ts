@@ -162,6 +162,9 @@ export const proofs: LessonProofs = {
           ],
         ],
       },
+      // A negação que confirma a palavra também vale.
+      { answer: { html: ONDAS("Aberta (não fecha)", "Não está aberta") } },
+      { answer: { html: ONDAS("Pode sair", "Não pode sair") } },
     ],
     reject: [
       {
@@ -239,6 +242,15 @@ export const proofs: LessonProofs = {
         why: "as barras sumiram",
         swap: [["  height: 1.5rem;\n", "  height: 0;\n"]],
       },
+      {
+        why: "o dia alto diz que a saída nunca fecha",
+        answer: { html: ONDAS("Aberta", "Nunca fecha") },
+      },
+      {
+        why: "o dia alto diz as duas coisas",
+        answer: { html: ONDAS("Aberta", "Aberta, mas fecha às 9h") },
+      },
+      { why: "o dia calmo diz que não abre", answer: { html: ONDAS("Nunca abre", "Fechada") } },
     ],
   },
   "quem-escolhe-o-tema": {

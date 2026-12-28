@@ -629,9 +629,9 @@ h2 {
               },
               {
                 name: "na próxima saída, só a hora é diferente",
-                hint: "Os lugares e o fundo dessa linha são os mesmos das outras. Uma quebra basta.",
+                hint: "Os lugares, o fundo e o contorno dessa linha são os mesmos das outras. Uma quebra basta.",
                 check:
-                  "const props = ['font-size', 'font-weight', 'font-style', 'color', 'background-color', 'background-image', 'text-decoration-line']; const fundo = ['background-color', 'background-image', 'box-shadow']; const outra = $('.saida:not(.proxima)'); return props.every((p) => css('.proxima .lugares', p) === css(outra.querySelector('.lugares'), p)) && fundo.every((p) => css('.proxima', p) === css(outra, p))",
+                  "const props = ['font-size', 'font-weight', 'font-style', 'color', 'background-color', 'background-image', 'text-decoration-line', 'text-transform', 'border-top-style', 'outline-style']; const fundo = ['background-color', 'background-image', 'box-shadow', 'outline-style', 'border-left-style']; const outra = $('.saida:not(.proxima)'); return props.every((p) => css('.proxima .lugares', p) === css(outra.querySelector('.lugares'), p)) && fundo.every((p) => css('.proxima', p) === css(outra, p))",
               },
               {
                 name: "os textos começam em no máximo duas posições",
