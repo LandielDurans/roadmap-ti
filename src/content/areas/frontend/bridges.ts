@@ -37,4 +37,40 @@ export const BRIDGES: AreaBridge[] = [
     kind: "aprofunda",
     why: "O arquivo chega pela tela. Lá está o que o modelo costuma ler errado nele, e como conferir.",
   },
+  {
+    from: "fe-nextjs",
+    to: "fs-escolher-a-costura",
+    kind: "aprofunda",
+    why: "Você conhece as peças do framework. Lá se decide qual delas liga a tela ao servidor em cada caso.",
+  },
+  {
+    from: "fe-dados-e-mutacoes",
+    to: "fs-invalidar-ao-gravar",
+    kind: "aprofunda",
+    why: "A tela já se renova. Lá o assunto é tudo que uma gravação torna velho, do banco à aba do vizinho.",
+  },
+  {
+    from: "fe-formularios",
+    to: "fs-formulario-de-ponta-a-ponta",
+    kind: "aprofunda",
+    why: "O formulário está bem desenhado. Falta levá-lo até a linha gravada, com transação e recusa do banco.",
+  },
+  {
+    from: "fe-testes-de-interface",
+    to: "fs-testar-a-acao-com-banco",
+    kind: "aprofunda",
+    why: "Os testes param na tela. Lá eles atravessam a ação e conferem a tabela.",
+  },
+  {
+    from: "fe-publicar-e-medir",
+    to: "fs-publicar-com-gente-dentro",
+    kind: "aprofunda",
+    why: "Publicar tela é trocar arquivo. Com banco junto, a versão velha e a nova convivem.",
+  },
+  {
+    from: "fe-typescript",
+    to: "fs-esquema-na-porta",
+    kind: "aprofunda",
+    why: "O tipo some quando o programa roda. Lá um esquema confere o dado de verdade e devolve o tipo.",
+  },
 ];
