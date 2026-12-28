@@ -441,7 +441,7 @@ export const FS_FASE_01: Topic[] = [
   defineTopic("fs-erro-que-a-tela-entende", {
     summary:
       "Dar a toda recusa o mesmo formato, para que a tela saiba qual campo marcar, que frase mostrar e que número passar ao suporte, sem expor o que aconteceu por dentro.",
-    why: "“Erro interno”, “Algo deu errado”, `duplicate key value violates unique constraint`. Três frases que um morador pode acabar lendo, e nenhuma diz o que fazer. Do outro lado, quem programa a tela compara textos para descobrir o motivo, e tudo quebra quando alguém corrige uma vírgula. Um formato único, com um código que não muda e uma frase que ajuda, resolve os dois lados e ainda dá ao síndico um número para citar quando reclamar.",
+    why: "“Erro interno”, “Algo deu errado”, `duplicate key value violates…`. Três frases que um morador pode acabar lendo, e nenhuma diz o que fazer. Do outro lado, quem programa a tela compara textos para descobrir o motivo, e tudo quebra quando alguém corrige uma vírgula. Um formato único, com um código que não muda e uma frase que ajuda, resolve os dois lados e ainda dá ao síndico um número para citar quando reclamar.",
     subtopics: [
       {
         id: "fs-erro-que-a-tela-entende--um-formato",
