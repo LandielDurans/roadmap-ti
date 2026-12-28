@@ -254,6 +254,12 @@ console.log(oQueMudou(antes, { nome: "Secadora", centavos: 450, observacao: "" }
                 expect: '"{\\"centavos\\":0}"',
               },
               {
+                name: "o preço que já era zero: igual não vai, e limpo vai como nulo",
+                hint: "Zero e texto vazio se confundem com `==` e com `||`. Use `===` e `??`.",
+                expr: 'JSON.stringify([oQueMudou({ id: 2, centavos: 0 }, { centavos: 0 }), oQueMudou({ id: 2, centavos: 0 }, { centavos: "" })])',
+                expect: '"[{},{\\"centavos\\":null}]"',
+              },
+              {
                 name: "as duas fichas recebidas continuam iguais",
                 expr: '(() => { const a = { id: 2, nome: "S", observacao: "x" }; const b = { nome: "T", observacao: "" }; oQueMudou(a, b); return JSON.stringify([a, b]); })()',
                 expect:
@@ -546,7 +552,7 @@ console.log(paraCentavos("4,35"));
             level: "pratica",
             title: "Nome e forma de cada dado",
             prompt:
-              "O contrato da lavanderia vai ganhar cinco campos. Ligue cada informação ao jeito de escrevê-la que não deixa dúvida.",
+              "O contrato da lavanderia vai ganhar campos novos. Ligue cada informação ao jeito de escrevê-la que não deixa dúvida.",
             pairs: [
               { left: "Quanto demora uma lavagem", right: '`"minutos": 45`' },
               { left: "Quanto custa a hora", right: '`"centavos": 450`' },

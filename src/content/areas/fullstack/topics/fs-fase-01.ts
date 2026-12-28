@@ -348,7 +348,7 @@ export const FS_FASE_01: Topic[] = [
       },
       {
         id: "fs-esquema-na-porta--todos-os-erros",
-        text: "Devolva todos os erros juntos, cada um com o caminho do campo, como `quem.apto` ou `horarios.1.fim`. Parar no primeiro obriga a pessoa a enviar o formulário cinco vezes. Uma exceção para saber: no Zod, a regra que compara dois campos (`refine`) só roda depois que os campos passaram sozinhos",
+        text: "Devolva todos os erros juntos, cada um com o caminho do campo, como `quem.apto` ou `horarios.1.fim`. Parar no primeiro obriga a pessoa a enviar o formulário cinco vezes. Uma exceção para saber: no Zod, a regra que compara dois campos (`refine`) não roda se algum campo faltou ou veio no tipo errado",
       },
       {
         id: "fs-esquema-na-porta--limpar",
@@ -558,7 +558,7 @@ export const FS_FASE_01: Topic[] = [
       },
       {
         id: "fs-contrato-escrito--gerar-tipos",
-        text: "Gere os tipos: `npx openapi-typescript openapi.json -o contrato.d.ts`. A versão 7 espera o TypeScript 5; num projeto com o 7, ela quebrou no nosso teste, e funcionou ao pedir a versão antiga só para o gerador: `npx -p typescript@5 -p openapi-typescript@7 openapi-typescript …`",
+        text: "Gere os tipos: `npx openapi-typescript openapi.json -o contrato.d.ts`. A versão 7 espera o TypeScript 5; num projeto com o 7, ela quebrou no nosso teste, e funcionou ao pedir a versão antiga só para o gerador: `npx -p typescript@5 -p openapi-typescript@7 openapi-typescript …`. Campo com valor padrão sai obrigatório até no pedido; `--default-non-nullable=false` o devolve a opcional",
       },
       {
         id: "fs-contrato-escrito--cliente-gerado",
@@ -697,7 +697,7 @@ export const FS_FASE_01: Topic[] = [
     resources: [
       {
         kind: "documentacao",
-        title: "Martin Fowler: Parallel Change",
+        title: "Danilo Sato: Parallel Change (no site de Martin Fowler)",
         url: "https://martinfowler.com/bliki/ParallelChange.html",
         free: true,
         lang: "en",

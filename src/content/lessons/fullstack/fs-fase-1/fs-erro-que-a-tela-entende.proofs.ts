@@ -114,11 +114,26 @@ export const proofs: LessonProofs = {
       { answer: "Máquina 2 fora de serviço. As demais estão livres para reserva." },
       { answer: "A 2 está em manutenção e volta amanhã; enquanto isso, a 1 e a 3 atendem." },
       { answer: "A máquina 2 parou de funcionar e o reparo sai amanhã. Que tal reservar a 3?" },
+      { answer: "A máquina 2 quebrou hoje cedo. Escolha a primeira ou a terceira." },
+      { answer: "A máquina 2 está avariada. Escolha qualquer máquina livre." },
+      { answer: "A máquina 2 não liga desde cedo. Por enquanto, use a 1 ou a 3." },
     ],
     reject: [
       {
         why: "não diz o que fazer",
         answer: "A máquina 2 está quebrada, sentimos muito pelo transtorno.",
+      },
+      {
+        why: "conta a causa com `uma`, e não aponta saída",
+        answer: "A máquina 2 está parada por causa de uma peça quebrada. Sentimos muito.",
+      },
+      {
+        why: "`depois` conta quando quebrou, e não o que fazer",
+        answer: "A máquina 2 quebrou hoje cedo, logo depois da lavagem da Célia.",
+      },
+      {
+        why: "`outro` fala de um morador, e não de uma saída",
+        answer: "A máquina 2 quebrou por causa de outro morador. Lamentamos.",
       },
       {
         why: "não diz o que houve",

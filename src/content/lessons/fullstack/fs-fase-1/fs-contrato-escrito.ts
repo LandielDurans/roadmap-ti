@@ -247,6 +247,12 @@ console.log(montarUrl("/reservas", [dia], { dia: "2027-03-20" }));
                 expect: '["/reservas","/reservas"]',
               },
               {
+                name: "zero é um valor, no filtro e no caminho",
+                hint: "Pergunte se o valor é `undefined`. Num `if`, o zero conta como falso.",
+                expr: '[montarUrl("/reservas", [{ name: "inicio", in: "query" }], { inicio: 0 }), montarUrl("/andares/{andar}", [{ name: "andar", in: "path" }], { andar: 0 })]',
+                expect: '["/reservas?inicio=0","/andares/0"]',
+              },
+              {
                 name: "sem o valor do caminho, avisa qual falta em vez de montar",
                 hint: '`throw new Error("faltou " + p.name)`, antes da troca.',
                 expr: '(() => { try { return montarUrl("/reservas/{chave}", [{ name: "chave", in: "path" }], {}); } catch (e) { return e.message.includes("chave"); } })()',
@@ -403,7 +409,7 @@ console.log(montarUrl("/reservas", [dia], { dia: "2027-03-20" }));
         },
         {
           k: "texto",
-          text: "O arquivo só tem tipos, que somem na execução. Quem faz o pedido é um pacote pequeno, o `openapi-fetch`. Ele devolve um objeto com `data`, se deu certo, ou `error`, se foi recusado, e o editor sabe o formato de cada um: em `error.codigo` ele completa sozinho.",
+          text: "O arquivo só tem tipos, que somem na execução. Quem faz o pedido é um pacote pequeno, o `openapi-fetch`. Por enquanto, use-o em programas que rodam no Node: para a página, ele espera a mesma ferramenta da fase 3 que o `zod`. Ele devolve um objeto com `data`, se deu certo, ou `error`, se foi recusado, e o editor sabe o formato de cada um: em `error.codigo` ele completa sozinho.",
         },
         {
           k: "codigo",

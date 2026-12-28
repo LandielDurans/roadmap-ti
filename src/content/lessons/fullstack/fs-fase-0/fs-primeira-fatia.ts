@@ -15,7 +15,7 @@ const SERVIDOR = `<!-- Um servidor de mentira, para treinar sem rede. No seu pro
 
     window.servidor = { tabela, pedidos, foraDoAr: false };
     window.fetch = async (endereco, opcoes = {}) => {
-      const metodo = opcoes.method ?? "GET";
+      const metodo = (opcoes.method ?? "GET").toUpperCase();
       pedidos.push(metodo);
       await demora(5);
       if (window.servidor.foraDoAr) throw new TypeError("Failed to fetch");
@@ -231,7 +231,7 @@ export const lesson: Lesson = {
         },
         {
           k: "texto",
-          text: "Não esqueça o porteiro. O seu servidor só entrega o que você escreveu na lista dele, e `/tela.js` ainda não está lá. Acrescente esse caminho ao lado do `/`, com `Content-Type: text/javascript; charset=utf-8`. Se a página abrir e nada reagir, aperte F12: um 404 na aba Rede diz que o arquivo não chegou, e uma linha vermelha no Console diz que ele chegou e quebrou.",
+          text: "Não esqueça o porteiro. O seu servidor só entrega o que você escreveu na lista dele, e `/tela.js` ainda não está lá. Acrescente esse caminho ao lado do `/`, com `Content-Type: text/javascript; charset=utf-8`. Se a página sair sem as cores, falta também o `/estilo.css`, com `text/css; charset=utf-8`. Se a página abrir e nada reagir, aperte F12: um 404 na aba Rede diz que o arquivo não chegou, e uma linha vermelha no Console diz que ele chegou e quebrou.",
         },
         {
           k: "exercicio",
@@ -276,7 +276,7 @@ export const lesson: Lesson = {
                 name: "o aviso só aparece depois da resposta",
                 hint: "Há um `await` na frente do `fetch`?",
                 check:
-                  "await type('[name=apto]', '31'); await type('[name=inicio]', '10:00'); await type('[name=fim]', '11:00'); let cedo = false; const o = new MutationObserver(() => { if (servidor.tabela.length < 2 && textOf('#aviso') !== '') cedo = true; }); o.observe($('#aviso'), { childList: true, characterData: true, subtree: true }); await click('#nova button'); await wait(90); return !cedo && /reserva feita/i.test(textOf('#aviso'))",
+                  "await type('[name=apto]', '31'); await type('[name=inicio]', '10:00'); await type('[name=fim]', '11:00'); let cedo = false; const o = new MutationObserver(() => { if (servidor.tabela.length < 2 && /reserva feita/i.test(textOf('#aviso'))) cedo = true; }); o.observe($('#aviso'), { childList: true, characterData: true, subtree: true }); await click('#nova button'); await wait(90); return !cedo && /reserva feita/i.test(textOf('#aviso'))",
               },
             ],
             hints: [
@@ -657,7 +657,9 @@ export const lesson: Lesson = {
               },
               {
                 name: "diz a versão do Node",
-                must: ["node(\\.?js)?[^\\n]{0,40}\\d{2}|\\d{2}[^\\n]{0,20}node"],
+                must: [
+                  "node(\\.?js)?([^\\n]{0,39}\\D)?\\d{2}(?!\\d)|(^|\\D)\\d{2}(?!\\d)[^\\n]{0,20}node",
+                ],
                 fix: "Escreva o número da versão perto da palavra Node, como Node 26.",
               },
               {
@@ -694,11 +696,27 @@ export const lesson: Lesson = {
         },
         {
           k: "texto",
-          text: "Agora junte tudo. No desafio, a página inteira conversa com o servidor de mentira, que sabe recusar e sabe cair. Quando passar, leve o mesmo `tela.js` para o seu projeto, com dois acertos.",
+          text: "Agora junte tudo. No desafio, a página inteira conversa com o servidor de mentira, que sabe recusar e sabe cair. Quando passar, leve o mesmo `tela.js` para o seu projeto. O seu servidor pede uma coisa a mais do que o de mentira: o dia.",
         },
         {
           k: "texto",
           text: 'Na sua página, ponha `id="nova"` no formulário e acrescente um parágrafo com `id="aviso"` e uma `<ul id="lista">`. O dia e a máquina vão junto sozinhos, porque o `FormData` recolhe todo campo com `name`. E a sua tabela guarda muitos dias: peça a lista de um só, como em `/reservas?dia=2027-03-20`, e leia esse dia no servidor com `new URL(pedido.url, "http://localhost").searchParams.get("dia")`. É ele que vai para `listarDia`.',
+        },
+        {
+          k: "codigo",
+          lang: "js",
+          title: "O que muda no tela.js do seu projeto",
+          code: 'let dia = "2027-03-20";\n\nasync function carregar() {\n  const resposta = await fetch("/reservas?dia=" + dia);\n  // o resto da função fica igual\n}\n\n// no envio, logo antes de form.reset():\ndia = dados.dia;',
+          notes: [
+            {
+              from: 1,
+              text: "O dia que a lista mostra quando a página abre. Sem ele, o banco procura por nada e devolve uma lista vazia, sem erro nenhum.",
+            },
+            {
+              from: 9,
+              text: "Mostra o dia da reserva que acabou de entrar. A ordem importa: o `form.reset()` esvazia também o campo do dia, e lê-lo depois traria um texto em branco.",
+            },
+          ],
         },
       ],
     },

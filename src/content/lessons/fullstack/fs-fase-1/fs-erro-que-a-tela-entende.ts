@@ -265,7 +265,7 @@ export const lesson: Lesson = {
         },
         {
           k: "texto",
-          text: "O status e a frase não vão no `throw`. Vão num catálogo: um arquivo no contrato, com cada código, o seu status e a sua frase, que as duas pontas importam. O servidor só lança o que está ali. A tela tem a lista completa do que pode receber. E, para mudar uma frase, você mexe numa linha. Um código que não esteja no catálogo é tratado como defeito: alguém inventou um nome e esqueceu o resto, e é melhor você descobrir pelo registro do que o morador ler uma recusa pela metade.",
+          text: "O status e a frase não vão no `throw`. Vão num catálogo: um arquivo no contrato, com cada código, o seu status e a sua frase, que as duas pontas importam. Desta vez a tela traz um valor, e não um tipo que se apaga, então o arquivo entra na lista do que o seu servidor entrega, como o `/tela.ts`. O servidor só lança o que está ali. A tela tem a lista completa do que pode receber. E, para mudar uma frase, você mexe numa linha. Um código que não esteja no catálogo é tratado como defeito: alguém inventou um nome e esqueceu o resto, e é melhor você descobrir pelo registro do que o morador ler uma recusa pela metade.",
         },
         {
           k: "exercicio",
@@ -540,14 +540,14 @@ console.log(registro);
                 name: "diz o que houve com a máquina",
                 must: [
                   "m[áa]quina|lavadora|\\b2\\b",
-                  "quebr|parad|parou|consert|manuten|funcion|fora de (uso|servi[çc]o|opera)|dispon|defeito|estrag|pif|enguiç|reparo|arrum|desligad|problema|interditad|sem uso|bloquead",
+                  "quebr|parad|parou|consert|manuten|funcion|fora de (uso|servi[çc]o|opera)|dispon|defeito|estrag|pif|enguiç|reparo|arrum|deslig|problema|interditad|sem uso|bloquead|avari|n[ãa]o (est[áa] )?(liga|lava|roda)",
                 ],
                 fix: "Falta contar o que houve: a máquina está quebrada, parada ou em conserto.",
               },
               {
                 name: "aponta uma saída",
                 must: [
-                  "\\b1\\b|\\b3\\b|\\buma\\b|tr[êe]s|outr[ao]s?|demais|amanh[ãa]|depois|mais tarde|restante",
+                  "\\b1\\b|\\b3\\b|\\b(um|uma|primeira) (e|ou) |tr[êe]s\\b|terceira|\\boutras?\\b|demais|amanh[ãa]|mais tarde|restante|livres?\\b|escolh|\\buse\\b|reserve\\b|tente\\b|volte\\b|troque\\b|selecion|prefir|marque\\b",
                 ],
                 fix: "Falta o que fazer agora, como escolher a máquina 1 ou a 3, ou voltar depois do conserto.",
               },

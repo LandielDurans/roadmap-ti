@@ -6,8 +6,8 @@ const LINHA = `const linha = {
   morador_id: 31,
   apto: "31",
   maquina: 1,
-  inicio: 8,
-  fim: 12,
+  inicio: "08:00",
+  fim: "12:00",
   cancelada_em: null,
   recado_do_sindico: "já esqueceu roupa duas vezes",
 };
@@ -231,7 +231,7 @@ export const lesson: Lesson = {
           k: "codigo",
           lang: "json",
           title: "tsconfig.json, na raiz do projeto",
-          code: '{\n  "compilerOptions": {\n    "strict": true,\n    "module": "nodenext",\n    "types": ["node"],\n    "allowImportingTsExtensions": true,\n    "erasableSyntaxOnly": true,\n    "verbatimModuleSyntax": true\n  }\n}',
+          code: '{\n  "compilerOptions": {\n    "strict": true,\n    "module": "nodenext",\n    "types": ["node"],\n    "allowImportingTsExtensions": true,\n    "erasableSyntaxOnly": true,\n    "verbatimModuleSyntax": true,\n    "noEmit": true\n  }\n}',
           notes: [
             {
               from: 3,
@@ -246,6 +246,10 @@ export const lesson: Lesson = {
               from: 8,
               text: "Cobra `import type` quando o que se importa é só um tipo. Sem a palavra, o Node procura um valor com aquele nome e não acha.",
             },
+            {
+              from: 9,
+              text: "Só confere, sem gerar arquivo. A linha 6 depende desta: sem ela, o próprio `tsconfig.json` aparece com erro.",
+            },
           ],
         },
         {
@@ -253,10 +257,10 @@ export const lesson: Lesson = {
           title: "O mesmo tipo de erro, visto pelos dois",
           lines: [
             { cmd: "node conta.ts" },
-            { out: "6010" },
+            { out: "6010\n70\nstring" },
             { cmd: "npx tsc --noEmit" },
             {
-              out: "conta.ts(7,51): error TS2322: Type 'string' is not assignable to type 'number'.",
+              out: "conta.ts(5,7): error TS2322: Type 'string' is not assignable to type 'number'.",
             },
           ],
         },
@@ -477,7 +481,7 @@ console.log(lerReserva({ apto: "12", maquina: 1, minutos: "sessenta" }));
       blocks: [
         {
           k: "texto",
-          text: 'Agora o defeito da sexta à noite. O tipo `Reserva` mora num arquivo só, `contrato/reserva.ts`, e as duas pontas o buscam com `import type { Reserva } from "./contrato/reserva.ts"`. Troque o nome de um campo ali e rode o `tsc`:',
+          text: 'Agora o defeito da sexta à noite. O tipo `Reserva` mora num arquivo só, `contrato/reserva.ts`, e as duas pontas o buscam com `import type { Reserva } from`, seguido do caminho: `"./contrato/reserva.ts"` no `servidor.ts`, que está na raiz, e `"../contrato/reserva.ts"` no `publico/tela.ts`, que precisa subir uma pasta. Troque o nome de um campo ali e rode o `tsc`:',
         },
         {
           k: "terminal",
@@ -504,7 +508,7 @@ console.log(lerReserva({ apto: "12", maquina: 1, minutos: "sessenta" }));
           notes: [
             {
               from: 7,
-              text: "A mesma borracha que o Node usa, agora chamada por você. No Node 26 ela ainda é experimental, e um aviso no terminal diz isso.",
+              text: "A mesma borracha que o Node usa, agora chamada por você. No Node 26 ela ainda é experimental, e um aviso no terminal diz isso. Na página, o `src` do `<script>` passa a ser `tela.ts`.",
             },
           ],
         },
@@ -551,7 +555,7 @@ console.log(lerReserva({ apto: "12", maquina: 1, minutos: "sessenta" }));
           rows: [
             ["Quem", "`morador_id: 31`", '`apto: "31"`', '`apto: "3"`, ainda digitando'],
             ["Desistiu?", "`cancelada_em`: hora ou nada", "`cancelada`: sim ou não", "Não existe"],
-            ["Início", "`inicio: 8`", "`inicio: 8`", '`inicio: ""`, em branco'],
+            ["Início", '`inicio: "08:00"`', '`inicio: "08:00"`', '`inicio: ""`, em branco'],
             ["Recado do síndico", "Existe", "Não sai daqui", "Não existe"],
           ],
         },
@@ -598,7 +602,7 @@ console.log(paraContrato(linha));
               {
                 name: "a reserva ativa sai com os seis campos",
                 expr: "[paraContrato(linha)].map((c) => [c?.id, c?.apto, c?.maquina, c?.inicio, c?.fim, c?.cancelada])[0]",
-                expect: '[7,"31",1,8,12,false]',
+                expect: '[7,"31",1,"08:00","12:00",false]',
               },
               {
                 name: "a cancelada sai com `true`, e não com a data",

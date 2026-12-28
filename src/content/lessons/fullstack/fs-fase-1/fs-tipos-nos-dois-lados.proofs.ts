@@ -1,6 +1,6 @@
 import type { LessonProofs } from "../../proofs";
 
-const LINHA = `const linha = { id: 7, morador_id: 31, apto: "31", maquina: 1, inicio: 8, fim: 12, cancelada_em: null, recado_do_sindico: "x" };
+const LINHA = `const linha = { id: 7, morador_id: 31, apto: "31", maquina: 1, inicio: "08:00", fim: "12:00", cancelada_em: null, recado_do_sindico: "x" };
 `;
 
 export const proofs: LessonProofs = {

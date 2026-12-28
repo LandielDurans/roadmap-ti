@@ -95,6 +95,14 @@ export const proofs: LessonProofs = {
           "kill -9 2188",
         ],
       },
+      {
+        // Outras formas que o Git entende, e o PID achado pela porta.
+        answer: [
+          ...ARQUIVOS,
+          "printf '**/node_modules/*\\n**/.env\\n**/*.db\\n' > lavanderia/.gitignore",
+          "kill $(lsof -ti :3000)",
+        ],
+      },
     ],
     reject: [
       { why: "encerra todo programa Node", answer: [...ARQUIVOS, LISTA, "pkill node"] },

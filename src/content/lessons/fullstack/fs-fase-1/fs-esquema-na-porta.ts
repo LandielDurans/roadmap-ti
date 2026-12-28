@@ -86,7 +86,7 @@ export const lesson: Lesson = {
         },
         {
           k: "texto",
-          text: "Mude o mínimo para 45 e a conferência muda na tela e no servidor, porque os dois importam este arquivo. Acrescente um campo, e o tipo ganha o campo junto. E o esquema não tem segredo: é uma função que recebe um valor e responde se serve. Nesta aula você escreve uma, para saber o que a biblioteca faz por você.",
+          text: "Mude o mínimo para 45, e a conferência muda em todo programa que importa este arquivo. O servidor já pode importar. A tela espera a fase 3, porque o navegador não acha o `zod` só pelo nome: falta a ferramenta que junta as bibliotecas ao código da página. Acrescente um campo, e o tipo ganha o campo junto. E o esquema não tem segredo: é uma função que recebe um valor e responde se serve. Nesta aula você escreve uma, para saber o que a biblioteca faz por você.",
         },
       ],
     },
@@ -263,7 +263,7 @@ console.log(lerConfiguracao({ PORTA: "tres mil" }));
         },
         {
           k: "texto",
-          text: "Uma exceção pega de surpresa. A regra que compara dois campos, como o fim depois do começo, se escreve no Zod com `refine`, e só roda quando os campos já passaram sozinhos. Faz sentido, porque não há como comparar um fim que não chegou. Mas a pessoa pode ver um erro novo no segundo envio, e isso não é defeito seu.",
+          text: "Uma exceção pega de surpresa. A regra que compara dois campos, como o fim depois do começo, se escreve no Zod com `refine`, e não roda quando um dos campos faltou ou veio no tipo errado. Faz sentido, porque não há como comparar um fim que não chegou. Mas a pessoa pode ver um erro novo no segundo envio, e isso não é defeito seu.",
         },
         {
           k: "codigo",
@@ -277,7 +277,7 @@ console.log(lerConfiguracao({ PORTA: "tres mil" }));
             },
             {
               from: 6,
-              text: "Recebe a ficha já conferida e responde sim ou não.",
+              text: "Recebe a ficha e responde sim ou não. Ela roda também se um texto chegou com o formato errado: aí a conta não fecha, e o `fim` ganha um aviso a mais.",
             },
             {
               from: 7,

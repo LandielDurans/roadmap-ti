@@ -318,7 +318,7 @@ export const lesson: Lesson = {
             level: "pratica",
             title: "Pode reservar?",
             prompt:
-              'Escreva a regra do prédio. `podeReservar(reservas, nova)` devolve um de três textos:\n- `"horário inválido"`, se o fim não vem depois do começo;\n- `"ocupada"`, se alguma reserva da mesma máquina, que não esteja cancelada, se choca com a nova;\n- `"ok"`, nos outros casos.\n\n`cruza` já está pronta. Nenhuma das listas deve ser alterada.',
+              'Escreva a regra do prédio. `podeReservar(reservas, nova)` devolve um de três textos:\n- `"horário inválido"`, se o fim não vem depois do começo;\n- `"ocupada"`, se alguma reserva da mesma máquina, que não esteja cancelada, se choca com a nova;\n- `"ok"`, nos outros casos.\n\n`cruza` já está pronta. A lista recebida não pode mudar.',
             starter: `${CRUZA}\nfunction podeReservar(reservas, nova) {\n  return "ok";\n}\n\nconst reservas = [{ apto: "31", maquina: 1, inicio: 8, fim: 12, cancelada: false }];\nconsole.log(podeReservar(reservas, { apto: "05", maquina: 1, inicio: 9, fim: 10 }));\n`,
             solution: `${CRUZA}\nfunction podeReservar(reservas, nova) {\n  if (nova.fim <= nova.inicio) return "horário inválido";\n  for (const r of reservas) {\n    if (r.maquina !== nova.maquina) continue;\n    if (r.cancelada) continue;\n    if (cruza(r, nova)) return "ocupada";\n  }\n  return "ok";\n}\n\nconst reservas = [{ apto: "31", maquina: 1, inicio: 8, fim: 12, cancelada: false }];\nconsole.log(podeReservar(reservas, { apto: "05", maquina: 1, inicio: 9, fim: 10 }));\n`,
             tests: [
@@ -362,6 +362,12 @@ export const lesson: Lesson = {
                 hint: "Resolva este caso antes do laço, com um `if`.",
                 expr: '[[9, 9], [10, 9]].map(([inicio, fim]) => podeReservar([{ apto: "31", maquina: 1, inicio: 8, fim: 12, cancelada: false }], { apto: "05", maquina: 1, inicio, fim }))',
                 expect: '["horário inválido","horário inválido"]',
+              },
+              {
+                name: "a lista recebida continua inteira",
+                hint: "Olhe as reservas sem tirar nenhuma: `pop`, `shift` e `splice` mexem na lista de quem chamou.",
+                expr: '(() => { const l = [{ apto: "12", maquina: 1, inicio: 6, fim: 8, cancelada: false }, { apto: "31", maquina: 1, inicio: 12, fim: 13, cancelada: false }]; const antes = JSON.stringify(l); podeReservar(l, { apto: "05", maquina: 1, inicio: 9, fim: 10 }); return JSON.stringify(l) === antes; })()',
+                expect: "true",
               },
             ],
             hints: [
@@ -608,7 +614,7 @@ export const lesson: Lesson = {
             { out: "" },
             { out: "TypeError: Cannot read properties of undefined (reading 'fim')" },
             { out: "    at cruza (regra.js:2:23)" },
-            { out: "    at provas.js:7:13" },
+            { out: "    at provas.js:9:16" },
             { out: "    at #evaluateSync (node:internal/modules/esm/module_job:702:24)" },
           ],
         },
@@ -620,8 +626,8 @@ export const lesson: Lesson = {
             level: "pratica",
             title: "Quem chamou errado?",
             prompt:
-              "Releia a queda acima. A função `cruza` está certa, já provada com seis casos: alguém a chamou com uma reserva só, e `b` ficou `undefined`. Em que linha de `provas.js` está a chamada para consertar?",
-            answer: 7,
+              "Releia a queda acima. A função `cruza` está certa, já provada com seis casos. Alguém mexeu em `provas.js` e passou a chamá-la com uma reserva só: `b` ficou `undefined`. Em que linha de `provas.js` está a chamada para consertar?",
+            answer: 9,
             tolerance: 0,
             unit: "linha de provas.js",
             hints: [
@@ -629,7 +635,7 @@ export const lesson: Lesson = {
               "Depois do nome do arquivo vêm dois números: a linha e a coluna.",
             ],
             explain:
-              "A queda foi na linha 2 de `regra.js`, e o conserto é na linha 7 de `provas.js`. `reading 'fim'` conta que alguém tentou ler `fim` de algo que não existe, e o código mostra que esse algo é `b`. Com o tipo, o campo e a linha de quem chamou, você acha a causa sem mudar nada às cegas.",
+              "A queda foi na linha 2 de `regra.js`, e o conserto é na linha 9 de `provas.js`. `reading 'fim'` conta que alguém tentou ler `fim` de algo que não existe, e o código mostra que esse algo é `b`. Com o tipo, o campo e a linha de quem chamou, você acha a causa sem mudar nada às cegas.",
           },
         },
         {
