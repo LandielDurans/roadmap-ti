@@ -13,7 +13,7 @@ export const AN_FASE_13: Topic[] = [
       },
       {
         id: "an-portfolio-de-analise--dado-aberto-com-licenca",
-        text: "Cada caso diz a origem, a data do download e a licença, lida na página do conjunto e não só no rodapé do site. ODbL pede citação e que uma base derivada que você publicar siga a mesma licença",
+        text: "Cada caso diz a origem, a data do download e a licença, lida na página do conjunto e não só no rodapé do site. A ODbL pede aviso com a origem até no gráfico, e que a base derivada fique sob a mesma licença. Isso vale também quando você só publica o gráfico feito dela: ofereça a base limpa ou o arquivo com as mudanças",
       },
       {
         id: "an-portfolio-de-analise--sem-dado-de-pessoa",
@@ -30,6 +30,10 @@ export const AN_FASE_13: Topic[] = [
       {
         id: "an-portfolio-de-analise--pagina-que-abre-no-celular",
         text: "Publique uma página por caso (GitHub Pages ou um documento com link público), com o gráfico legível na tela pequena, texto alternativo e o repositório ligado. Abra no seu celular antes de divulgar",
+      },
+      {
+        id: "an-portfolio-de-analise--ir-ao-ar",
+        text: "Para ir ao ar pelo GitHub Pages: num repositório público, ponha um `index.md` ou `index.html` na raiz do ramo; abra Settings, depois Pages; em Source, escolha Deploy from a branch, o ramo e a pasta, e salve. A publicação pode levar até 10 minutos, e tudo o que for publicado fica visível a qualquer pessoa. Sem Git, serve um documento com link público só de leitura: teste o link numa janela anônima antes de enviar",
       },
       {
         id: "an-portfolio-de-analise--conjunto-batido",
@@ -64,10 +68,10 @@ export const AN_FASE_13: Topic[] = [
       {
         kind: "norma",
         title: "Open Data Commons: licença ODbL",
-        url: "https://opendatacommons.org/licenses/odbl/",
+        url: "https://opendatacommons.org/licenses/odbl/1-0/",
         free: true,
         lang: "en",
-        note: "O resumo não substitui o texto completo da licença.",
+        note: "Leia as cláusulas 4.3, 4.4 e 4.6: aviso, mesma licença e acesso à base derivada.",
       },
       {
         kind: "documentacao",
@@ -96,7 +100,7 @@ export const AN_FASE_13: Topic[] = [
       {
         question: "Você limpou uma base sob ODbL e quer pôr o CSV limpo no repositório. Pode?",
         answer:
-          "Pode, atendendo à licença: cite a origem, diga que a base está sob ODbL e ofereça a sua versão derivada sob a mesma licença. Se a base tiver dado de pessoa, a licença não resolve a privacidade, e o melhor é não publicar.",
+          "Pode, atendendo à licença: cite a origem (também junto do gráfico), diga que a base está sob ODbL e ofereça a sua versão derivada sob a mesma licença. Se a base tiver dado de pessoa, a licença não resolve a privacidade, e o melhor é não publicar.",
       },
       {
         question: "Seu melhor caso veio do trabalho anterior. Como mostrá-lo?",
@@ -109,11 +113,11 @@ export const AN_FASE_13: Topic[] = [
   defineTopic("an-teste-tecnico-e-caso", {
     summary:
       "Resolver um teste ou um caso de entrevista pensando em voz alta, começando pela pergunta, conferindo o resultado e entregando no prazo com o que ficou de fora dito.",
-    why: "Quem digita calado e entrega uma consulta que ninguém entende perde para quem pergunta o que falta, testa num caso pequeno e diz onde não teve certeza. A resposta certa contada mal parece sorte, e o teste para casa sem limite de horas vira trabalho gratuito de vários dias.",
+    why: "Uma consulta entregue em silêncio, que ninguém entende, não mostra como você pensa; perguntar o que falta, testar num caso pequeno e dizer onde não teve certeza mostra. A resposta certa contada mal parece sorte, e o teste para casa sem limite de horas vira trabalho gratuito de vários dias.",
     subtopics: [
       {
         id: "an-teste-tecnico-e-caso--ler-duas-vezes",
-        text: "Na primeira leitura, entenda o assunto; na segunda, sublinhe a unidade (pessoa ou linha), o período, o filtro, o desempate e o formato pedido. A maior parte do erro nasce aí",
+        text: "Na primeira leitura, entenda o assunto; na segunda, sublinhe a unidade (pessoa ou linha), o período, o filtro, o desempate e o formato pedido. É fácil errar aí",
       },
       {
         id: "an-teste-tecnico-e-caso--perguntar-o-que-falta",
