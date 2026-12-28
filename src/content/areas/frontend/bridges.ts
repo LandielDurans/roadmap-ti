@@ -79,4 +79,28 @@ export const BRIDGES: AreaBridge[] = [
     kind: "aprofunda",
     why: "Publicar a tela leva minutos. Aqui aparece o caminho quando há serviço, banco e fila atrás dela.",
   },
+  {
+    from: "fe-visualizacao-de-dados",
+    to: "an-eixo-e-escala",
+    kind: "aprofunda",
+    why: "Você desenha o gráfico. Lá se mede quanto ele exagera.",
+  },
+  {
+    from: "fe-visualizacao-de-dados",
+    to: "an-forma-que-responde",
+    kind: "prepara",
+    why: "Antes do componente, descartar as formas que respondem pior.",
+  },
+  {
+    from: "fe-publicar-e-medir",
+    to: "an-tamanho-e-prazo",
+    kind: "aprofunda",
+    why: "O experimento está no ar. Lá se calcula se há gente bastante para ele responder.",
+  },
+  {
+    from: "fe-ux-e-fluxos",
+    to: "an-funil",
+    kind: "aprofunda",
+    why: "Você redesenhou o fluxo. Lá se vê em que passo as pessoas param.",
+  },
 ];

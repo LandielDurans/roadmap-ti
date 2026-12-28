@@ -85,4 +85,10 @@ export const BRIDGES: AreaBridge[] = [
     kind: "aprofunda",
     why: "A regra está escrita. Aqui ela vira coluna, prazo e comando.",
   },
+  {
+    from: "cs-logs-e-siem",
+    to: "an-valor-estranho",
+    kind: "aprofunda",
+    why: "O raro pode ser erro ou notícia. Lá se decide sem apagar.",
+  },
 ];

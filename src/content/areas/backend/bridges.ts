@@ -163,4 +163,10 @@ export const BRIDGES: AreaBridge[] = [
     kind: "aprofunda",
     why: "A busca responde. Aqui se cuida do índice, do tamanho e da troca de versão.",
   },
+  {
+    from: "be-sql-e-modelagem",
+    to: "an-fracao-em-sql",
+    kind: "aprofunda",
+    why: "Você sabe agrupar. Lá a dificuldade é decidir quem entra na conta.",
+  },
 ];

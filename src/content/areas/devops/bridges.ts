@@ -361,4 +361,16 @@ export const BRIDGES: AreaBridge[] = [
     kind: "aprofunda",
     why: "O ambiente voltou. Aqui se prova que o dado voltou certo.",
   },
+  {
+    from: "dv-pergunta-antes-do-painel",
+    to: "an-painel-de-uma-reuniao",
+    kind: "aprofunda",
+    why: "A pergunta vem antes também quando o painel é de negócio.",
+  },
+  {
+    from: "dv-medir-a-entrega",
+    to: "an-ficha-do-indicador",
+    kind: "aprofunda",
+    why: "A métrica da equipe também precisa de ficha, dono e o que ela não mede.",
+  },
 ];

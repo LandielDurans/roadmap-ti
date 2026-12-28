@@ -385,4 +385,10 @@ export const BRIDGES: AreaBridge[] = [
     kind: "aprofunda",
     why: "A cópia de ontem volta. Aqui se volta ao minuto anterior.",
   },
+  {
+    from: "fs-medir-uso-com-respeito",
+    to: "an-retencao-por-turma",
+    kind: "aprofunda",
+    why: "O evento já chega ao servidor. Lá ele diz quem volta a usar.",
+  },
 ];

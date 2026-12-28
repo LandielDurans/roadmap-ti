@@ -43,4 +43,10 @@ export const BRIDGES: AreaBridge[] = [
     kind: "aprofunda",
     why: "O arquivo guarda leituras. Aqui se aprende até onde ele aguenta.",
   },
+  {
+    from: "estatistica-e-probabilidade-aplicadas",
+    to: "an-espalhamento",
+    kind: "aprofunda",
+    why: "A mesma medida de variação, agora para prometer prazo a pessoas.",
+  },
 ];
