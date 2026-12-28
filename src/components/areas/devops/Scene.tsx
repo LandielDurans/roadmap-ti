@@ -1,7 +1,5 @@
-// DevOps: um canal com eclusas visto de cima, de manhã. A água dá a volta por horta, vila, pedreira e
-// mata até o lago alto, e a ordem vem dela. Cada fase é uma bacia de formato próprio. Vazia: fundo de
-// pedra à vista, comportas fechadas e só a marca do que vai entrar. Enchendo: água pela metade e a carga
-// torta. Aberta: água no nível, comportas recolhidas e gente na margem.
+// DevOps: canal com eclusas visto de cima. Cada fase é uma bacia. Vazia: fundo de pedra, comportas
+// fechadas e a marca da carga. Enchendo: água pela metade. Aberta: água cheia e gente na margem.
 import type { ReactNode } from "react";
 import { range, round1 } from "@/components/lesson/draw";
 import {
@@ -43,13 +41,11 @@ function Station({ index, state, here }: StationProps) {
   return <g transform={state === "done" ? undefined : "rotate(9) translate(0 2)"}>{load}</g>;
 }
 
-// ---------- Medidas ----------
-
 const ROW = { largo: 292, coluna: 142, compacto: 104 } as const;
 const SIZE = { largo: 140, coluna: 88, compacto: 66 } as const;
 const WIDE = { largo: 40, coluna: 25, compacto: 20 } as const;
 
-/** Curva macia que passa por todos os pontos, sem sair da faixa de `min` a `max`. */
+/** Curva macia por todos os pontos, dentro de `min` a `max`. */
 function ride(pts: readonly Pt[], min = -40, max = 9999): Path {
   const at = (i: number) => pts[Math.max(0, Math.min(pts.length - 1, i))] as Pt;
   const pull = (i: number, s: number) => ({
@@ -62,7 +58,7 @@ function ride(pts: readonly Pt[], min = -40, max = 9999): Path {
   };
 }
 
-/** Três jeitos de ir à bacia seguinte: bojo na mesma linha, volta na beira do mapa e, no celular, descida. */
+/** Bojo na mesma linha, volta na beira do mapa ou, no celular, descida. */
 function link(a: Pt, b: Pt, ctx: LinkContext): Path {
   const { width, size, mode } = ctx.geometry;
   const y = (t: number) => a.y + (b.y - a.y) * t;
@@ -102,7 +98,6 @@ function link(a: Pt, b: Pt, ctx: LinkContext): Path {
   );
 }
 
-/** Traço de um caminho: tudo que é água, beira e junta sai daqui. */
 const Line = ({
   d,
   c,
@@ -126,21 +121,17 @@ const Line = ({
   />
 );
 
-// ---------- Bacias ----------
-
-/** Cinco contornos, em -56..56 por -48..48. */
+/** Contornos, em -56..56 por -48..48. */
 const BASINS = [
   "M-56 0 C-56 -30 -30 -47 2 -47 C34 -47 56 -28 56 0 C56 28 32 47 0 47 C-32 47 -56 30 -56 0 Z",
   "M-56 -14 L-34 -47 H36 L56 -16 V18 L38 47 H-34 L-56 18 Z",
   "M-56 -4 C-58 -36 -28 -50 -4 -44 C18 -38 26 -52 42 -40 C58 -28 57 -6 56 6 C54 32 34 48 12 46 C-8 44 -16 50 -34 43 C-52 36 -55 16 -56 -4 Z",
   "M-56 -26 Q-56 -47 -34 -47 H34 Q56 -47 56 -26 V26 Q56 47 34 47 H-34 Q-56 47 -56 26 Z",
-  "M-56 2 C-56 -18 -44 -26 -34 -38 C-24 -50 4 -50 22 -46 C44 -42 58 -24 56 -2 C55 14 58 26 44 38 C30 50 -8 48 -28 46 C-48 43 -56 22 -56 2 Z",
 ] as const;
 const shapeOf = (i: number) => (i * 3 + 1) % BASINS.length;
 
 const PAVING =
   "M-56 -24 H56 M-56 -4 H56 M-56 16 H56 M-56 36 H56 M-38 -44 V-24 M0 -44 V-24 M36 -44 V-24 M-20 -24 V-4 M18 -24 V-4 M-40 -4 V16 M40 -4 V16 M-18 16 V36 M20 16 V36";
-/** Linha da água que ainda sobe, e as marolas. */
 const SLOPE = "M-70 18 Q-52 2 -34 10 T4 2 T38 -8 T72 -16";
 const WAVES = "M-40 32 q6 -5 12 0 t12 0 M22 34 q6 -5 12 0 t12 0";
 const WAVES_UP = "M-46 -24 q6 -5 12 0 t12 0 M24 -34 q5 -4 10 0 t10 0";
@@ -193,7 +184,7 @@ function Inside({ at, i, k, state }: { at: Pt; i: number; k: number; state: Topi
   );
 }
 
-/** Par de folhas na boca da bacia. Fechadas, encostam em bico; abertas, somem na parede do canal. */
+/** Par de folhas: fechadas, encostam em bico; abertas, somem na parede. */
 function Gate({
   at,
   to,
@@ -237,9 +228,7 @@ function Gate({
   );
 }
 
-// ---------- Terreno ----------
-
-/** Horta, vila, pedreira, mata e beira do lago: o chão muda com a camada. */
+/** Chão de cada camada: horta, vila, pedreira, mata e beira do lago. */
 const LANDS = [
   ["#2f6b50", "#3a7a54", "#4a7f4c", "#356f5b"],
   ["#35694f", "#437552", "#3a6a5a", "#4b7a50"],
@@ -257,7 +246,7 @@ interface Spot extends Pt {
   kind: Kind;
   seed: number;
 }
-/** O que nasce em cada chão, além de árvore: quanto e o quê. E a parte do chão que fica coberta. */
+/** Em cada chão: parte que não é árvore, o que é, e quanto fica coberto. */
 const GROWS: readonly (readonly [number, Kind, number])[] = [
   [0.34, "junco", 0.62],
   [0.62, "casa", 0.72],
@@ -305,36 +294,23 @@ function spots(geo: Geometry, water: readonly Pt[]): Spot[] {
   });
 }
 
-const ROOFS = [
-  ["#d9785a", "#b4563c"],
-  ["#c9d6d2", "#93a8a4"],
-  ["#6f9fc4", "#4b7ba2"],
-] as const;
+const ROOFS = ["#d9785a", "#c9d6d2", "#6f9fc4"] as const;
 
-/** Visto de cima: copa, telhado de duas águas, bloco de pedra e moita de junco. */
 function Bit({ kind, seed }: { kind: Kind; seed: number }): ReactNode {
   if (kind === "arvore") return <Crown warm={noise(seed + 6) > 0.5} />;
-  if (kind === "casa") {
-    const [a, b] = ROOFS[Math.floor(noise(seed + 7) * ROOFS.length)] as readonly [string, string];
+  if (kind === "casa")
     return (
       <g transform={`rotate(${Math.round(noise(seed + 5) * 50 - 25)})`}>
-        <path d="M-14 -9 H16 V16 H-10 Z" transform="translate(3 4)" fill={INK} opacity="0.3" />
-        <path d="M-15 -11 H15 V0 H-15 Z" fill={a} />
-        <path d="M-15 0 H15 V11 H-15 Z" fill={b} />
-        <path d="M-15 11 H15 V15 H-15 Z" fill={STONE} />
-        <path d="M5 -8 h5 v6 h-5 Z" fill={STONE} />
+        <path d="M-11 -6 H19 V20 H-8 Z" fill={INK} opacity="0.3" />
+        <path d="M-15 -11 H15 V11 H-15 Z" fill={ROOFS[Math.floor(noise(seed + 7) * 3)]} />
+        <path d="M-15 0 H15 V11 H-15 Z" fill={INK} opacity="0.24" />
+        <path d="M-15 11 H15 V15 H-15 Z M5 -8 h5 v6 h-5 Z" fill={STONE} />
       </g>
     );
-  }
   if (kind === "pedra")
     return (
       <>
-        <path
-          d="M-12 -4 L-2 -11 L11 -6 L13 5 L3 12 L-11 8 Z"
-          transform="translate(3 4)"
-          fill={INK}
-          opacity="0.3"
-        />
+        <path d="M-9 0 L14 -2 L16 9 L6 16 L-8 12 Z" fill={INK} opacity="0.3" />
         <path d="M-12 -4 L-2 -11 L11 -6 L13 5 L3 12 L-11 8 Z" fill="#93a49c" />
         <path d="M-12 -4 L-2 -11 L11 -6 L1 1 Z" fill="#c4d0c9" />
       </>
@@ -350,7 +326,7 @@ function Bit({ kind, seed }: { kind: Kind; seed: number }): ReactNode {
   );
 }
 
-/** Colcha de retalhos: talhões tortos, alguns arados. */
+/** Talhões tortos, alguns arados. */
 function Fields({ geo }: { geo: Geometry }) {
   const { width, height, mode } = geo;
   const step = mode === "largo" ? 176 : 104;
@@ -376,8 +352,6 @@ function Fields({ geo }: { geo: Geometry }) {
     </>
   );
 }
-
-// ---------- Água ----------
 
 type Flow = "seco" | "fio" | "cheio";
 
@@ -432,54 +406,53 @@ function riverOf(geo: Geometry): { d: string; pts: Pt[]; at: Pt } | null {
   return { d: toD(path), pts: samplePath(path, 30), at };
 }
 
-/** Ponte-canal: a sombra no rio e os arcos do lado de cá. */
-function Arches({ at, w }: { at: Pt; w: number }) {
-  const [half, k] = [w * 1.25, w / 40];
-  const y = at.y + w * 0.5;
-  const slab = (h: number) =>
-    `M${round1(at.x - half)} ${round1(y)} h${round1(half * 2)} v${round1(h * k)} h${round1(-half * 2)} Z`;
-  const r = half * 0.24;
-  const holes = range(3).map((i) => {
-    const x = at.x - half * 0.94 + i * half * 0.66;
-    return `M${round1(x)} ${round1(y + 26 * k)} V${round1(y + 21 * k)} a${round1(r)} ${round1(Math.min(r, 14 * k))} 0 0 1 ${round1(r * 2)} 0 V${round1(y + 26 * k)} Z`;
-  });
-  return (
-    <>
-      <path d={slab(34)} fill={INK} opacity="0.32" />
-      <path fillRule="evenodd" fill={STONE2} d={`${slab(25)} ${holes.join(" ")}`} />
-    </>
-  );
-}
+const Arches = ({ at, w }: { at: Pt; w: number }) => (
+  <g transform={`translate(${round1(at.x)} ${round1(at.y + w / 2)}) scale(${w / 40})`}>
+    <path d="M-50 0 H50 V34 H-50 Z" fill={INK} opacity="0.32" />
+    <path
+      d="M-50 0 H50 V25 H-45 V20 a12 11 0 0 1 24 0 V25 H-12 V20 a12 11 0 0 1 24 0 V25 H21 V20 a12 11 0 0 1 24 0 V25 H50 V0 Z M-50 0 V25 H-45 V8 Z"
+      fill={STONE2}
+    />
+  </g>
+);
 
-/** Lago alto, depois da última bacia: a margem, em pontos, e a folga até ela. */
-function lakeOf(geo: Geometry): { d: string; wet: (x: number, y: number) => boolean; boats: Pt[] } {
-  const { width: w, height: h, mode, size } = geo;
-  const p = geo.points.at(-1) ?? { x: 0, y: 0 };
+/** Lago alto, no fim. `wet`: o ponto está nele ou na areia. */
+function lakeOf(geo: Geometry): { d: string; wet: (p: Pt) => boolean; boats: Pt[] } {
+  const { width: w, height: h, mode, size, points, rows } = geo;
+  const p = points.at(-1) ?? { x: 0, y: 0 };
+  const flip = rows.at(-1)?.dir === -1;
+  const x = (v: number) => (flip ? w - v : v);
   const u = size / 140;
-  if (mode === "coluna") {
-    const y = p.y + size * 0.74;
-    const at = (x: number, dy: number) => `${round1(w * x)} ${round1(y + dy)}`;
-    return {
-      d: `M-10 ${h + 10} V${round1(y + 16)} C${at(0.2, -12)} ${at(0.4, 22)} ${at(0.6, 6)} S${at(0.9, -14)} ${w + 10} ${round1(y + 4)} V${h + 10} Z`,
-      wet: (_, v) => v > y - 24,
-      boats: [{ x: w * 0.68, y: y + 32 }],
-    };
-  }
-  const s = geo.rows.at(-1)?.dir ?? 1;
-  const x = (v: number) => round1(s === 1 ? w - v : v);
-  const deep = Math.max(size * 0.3, (s === 1 ? w - p.x : p.x) - size * 0.74);
-  const at = (part: number, dy: number) => `${x(deep * part)} ${round1(p.y + dy * u)}`;
+  const room = w - x(p.x) - size * 0.74;
+  const shore: Pt[] =
+    mode === "coluna"
+      ? [0, 0.3, 0.6, 0.9, 1.1].map((t, i) => ({
+          x: w * t,
+          y: p.y + size * (0.84 - (i % 2) * 0.12),
+        }))
+      : [
+          [-0.1, -186],
+          [0.5, -160],
+          [0.84, -60],
+          [1.02, 30],
+          [1.24, 96],
+          [2, h - p.y],
+        ].map(([t = 0, dy = 0]) => ({ x: x(w - room * t), y: p.y + dy * (dy > 100 ? 1 : u) }));
+  const corner = mode === "coluna" ? `V${h + 9} H-9` : `V${h + 9} H${x(w + 9)} V${p.y - 186 * u}`;
+  const near = samplePath(ride(shore), 8);
   return {
-    d: `M${x(-10)} ${round1(p.y - 190 * u)} C${at(0.5, -186)} ${at(0.8, -110)} ${at(0.86, -50)} C${at(0.9, 10)} ${at(1.16, 40)} ${at(1.2, 84)} C${at(1.24, 130)} ${x(deep * 1.9)} ${h - 30 * u} ${x(deep * 2.1)} ${h + 10} H${x(-10)} Z`,
-    wet: (a, b) => {
-      const v = (s === 1 ? w - a : a) / deep;
-      const t = (b - p.y) / u;
-      return t > -215 && v < (t > 60 ? 1.2 + (t - 60) / 90 : 1.12) + 30 / deep;
-    },
-    boats: [
-      { x: x(deep * 0.42), y: p.y - 92 * u },
-      { x: x(deep * 0.74), y: p.y + 96 * u },
-    ],
+    d: `${toD(ride(shore))} ${corner} Z`,
+    wet: (q) =>
+      near.some((e) =>
+        mode === "coluna" ? q.y > e.y - 24 : Math.abs(e.y - q.y) < 24 && x(q.x) > x(e.x) - 34,
+      ),
+    boats:
+      mode === "coluna"
+        ? [{ x: w * 0.68, y: p.y + size * 1.1 }]
+        : [
+            { x: x(w - room * 0.42), y: p.y - 92 * u },
+            { x: x(w - room * 0.74), y: p.y + 96 * u },
+          ],
   };
 }
 
@@ -493,7 +466,6 @@ function Backdrop(p: SceneProps) {
   const lake = lakeOf(geo);
   const down = mode === "coluna";
   const side = geo.rows.at(-1)?.dir ?? 1;
-  // Pontas: a água baixa, de onde se vem, e a saída para o lago.
   const mouth: Pt = down ? { x: first.x, y: -20 } : { x: -20, y: first.y + 18 };
   const exit: Pt = down
     ? { x: last.x, y: last.y + size * 1.1 }
@@ -567,7 +539,7 @@ function Backdrop(p: SceneProps) {
         </g>
       ))}
       {spots(geo, wet)
-        .filter((s) => !lake.wet(s.x, s.y))
+        .filter((s) => !lake.wet(s))
         .map((s) => (
           <g
             key={s.seed}

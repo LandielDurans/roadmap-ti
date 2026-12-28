@@ -1,5 +1,4 @@
-// O que ocupa cada uma das catorze eclusas, visto de cima e um pouco de lado. Cabe em -34..34. O que
-// tem `data-x` é miudeza: some quando a câmara está vazia e só a marca do desenho aparece no fundo.
+// O que ocupa cada eclusa, em -34..34. `data-x` é miudeza: some na marca da câmara vazia.
 import type { ReactNode } from "react";
 import { range, round1 } from "@/components/lesson/draw";
 
@@ -27,7 +26,6 @@ const Shade = ({ d }: { d: string }) => (
 );
 const HULL = "M-29 -9.6 C-10 -15 14 -13 32 0 C14 13 -10 15 -29 9.6 Q-31.4 0 -29 -9.6 Z";
 
-/** Casco visto de cima: borda clara, fundo escuro. */
 function Boat({ rim, floor, d = HULL }: { rim: string; floor: string; d?: string }) {
   return (
     <>
@@ -37,7 +35,6 @@ function Boat({ rim, floor, d = HULL }: { rim: string; floor: string; d?: string
     </>
   );
 }
-/** Quem rema, visto de cima: ombros e chapéu. */
 const Rower = ({ x, c }: { x: number; c: string }) => (
   <g transform={`translate(${x} 0)`} data-x="">
     <ellipse rx="3.4" ry="6" fill={c} />
@@ -67,11 +64,6 @@ export const CARGAS: readonly ReactNode[] = [
     <path d="M14 -9 V9 M-20 -9.6 V9.6" stroke={WOOD} strokeWidth="4.4" data-x="" />
     <rect x="-13" y="-8.4" width="19" height="17" rx="1.4" fill={CLOTH} />
     <path
-      d="M-13 4.6 H6 V7.2 a1.4 1.4 0 0 1 -1.4 1.4 H-11.6 a1.4 1.4 0 0 1 -1.4 -1.4 Z"
-      fill={FOLD}
-      data-x=""
-    />
-    <path
       d="M-3.5 -8.4 V8.6 M-13 0 H6 M-3.5 0 C-9 -6 -9.6 0 -3.5 0 C2.6 -6 3 0 -3.5 0"
       fill="none"
       stroke={RUST}
@@ -97,7 +89,6 @@ export const CARGAS: readonly ReactNode[] = [
         <circle r="4" fill={INK} strokeWidth="2.4" />
       </g>
     </g>
-    <path d="M-31 23 q4 -5 8 -1 q5 -5 9 0 q5 -4 9 1 Z" fill={FOAM} data-x="" />
     <path d="M18 22 V-7 a6.4 6.4 0 0 1 12.8 0 V22 Z" fill={BRICK} />
     <path d="M25.4 22 V-13 a6.4 6.4 0 0 1 5.4 6 V22 Z" fill={RUST} data-x="" />
     <path
@@ -108,7 +99,6 @@ export const CARGAS: readonly ReactNode[] = [
       strokeLinejoin="round"
     />
     <path d="M30 0 H36 V8" fill="none" stroke={RUST} strokeWidth="4.4" strokeLinejoin="round" />
-    <path d="M36 11 q3 4.6 0 6.6 q-3 -2 0 -6.6 Z" fill={FOAM} data-x="" />
   </g>,
   <g key="canoas" transform="rotate(-18)">
     {[
@@ -165,7 +155,6 @@ export const CARGAS: readonly ReactNode[] = [
     <Boat rim={STONE} floor={INK} d="M-35 -17 H18 C30 -17 37 -8 37 0 C37 8 30 17 18 17 H-35 Z" />
     <path d="M-28 -12 H17 V12 H-28 Z" fill={BRICK} />
     <path d="M-28 4 H17 V12 H-28 Z" fill={RUST} data-x="" />
-    <path d="M-28 -12 H17 L13 -8 H-24 Z" fill="#f29a7c" data-x="" />
     <path d="M-16 -12 V12 M5 -12 V12" stroke={CLOTH} strokeWidth="2.4" data-x="" />
     <path d="M-28 -1 H17" stroke={CLOTH} strokeWidth="2.4" data-x="" />
     <circle cx="-5.5" cy="-1" r="5.8" fill={LIME} data-x="" />
@@ -282,13 +271,6 @@ export const CARGAS: readonly ReactNode[] = [
     <path d="M-26 -2 C-23 5 -19 8 -14 8 H8 C16 8 23 4 27 -2 Z" fill={RUST} data-x="" />
     <path d="M-30 -11.6 H32 V-7.4 H-30 Z" fill={STONE} />
     <path d="M-4 -4 H9 V5 H-4 Z" fill={WOOD} data-x="" />
-    <path
-      d="M-2 -2 h0.1 M7 -2 h0.1 M-2 3 h0.1 M7 3 h0.1"
-      stroke={INK}
-      strokeWidth="2"
-      strokeLinecap="round"
-      data-x=""
-    />
     <path d="M-34 23 H34 V31 H-34 Z" fill={LIME} />
     <path
       d={range(9)
@@ -380,12 +362,6 @@ export const CARGAS: readonly ReactNode[] = [
     <Shade d="M-37 -12 Q0 -34 37 -12 V8 Q0 -12 -37 8 Z" />
     <path d="M-37 -13 Q0 -35 37 -13 V22 Q0 4 -37 22 Z" fill={STONE2} />
     <path d="M-37 -13 Q0 -35 37 -13 V-5 Q0 -27 -37 -5 Z" fill={STONE} />
-    <path
-      d="M-30 6 L-24 3.6 M-30 14 L-20 10 M24 3.6 L30 6 M20 10 L30 14 M-22 -4 V3 M22 -4 V3"
-      stroke={STONE3}
-      strokeWidth="1.8"
-      data-x=""
-    />
     <path d="M-12 -23.4 Q0 -25 12 -23.4 L15 14 Q0 10 -15 14 Z" fill={WATER} />
     <path
       d="M-7 -20 L-8.6 12 M0 -21 V11 M7 -20 L8.6 12"
@@ -444,13 +420,6 @@ export const CARGAS: readonly ReactNode[] = [
       stroke={LIME}
       strokeWidth="4"
     />
-    <path
-      d="M-23 -9 Q-14 4 -23 12 M23 -9 Q14 4 23 12"
-      fill="none"
-      stroke={CLOTH}
-      strokeWidth="1.6"
-      data-x=""
-    />
     {[-29, 29].map((x) => (
       <g key={x}>
         <circle cx={x} cy="26" r="4" fill={INK} />
@@ -486,7 +455,6 @@ export function Folk({ x, y, c }: { x: number; y: number; c: string }) {
   );
 }
 
-/** Copa de árvore vista de cima, com raio de uns 14. */
 export function Crown({ warm }: { warm?: boolean }) {
   return (
     <>
@@ -503,7 +471,6 @@ export function Crown({ warm }: { warm?: boolean }) {
   );
 }
 
-/** Veleiro do lago. */
 export const Sail = () => (
   <>
     <path d="M-15 9 H16 L10 17 H-10 Z" fill={BARK} />

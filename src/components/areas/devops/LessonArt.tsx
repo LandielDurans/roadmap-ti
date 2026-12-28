@@ -13,14 +13,12 @@ const disc = (x: number, y: number, r: number) =>
 const [L, R, BL, BR] = [96, 544, 214, 426];
 /** Beira, piso da frente, e o alto e o pé do fundo. */
 const [TOP, FLOOR, BT, BF] = [176, 452, 142, 330];
-/** Altura da água cheia, na boca da câmara. */
 const RISE = 176;
-/** Casco assentado no piso, no meio da câmara. */
 const KEEL = 408;
-/** Até onde a água subiu, de 0 a 1: etapas acesas (`--lit`, contadas no `theme.css`) sobre o total. */
+/** Até onde a água subiu, de 0 a 1. `--lit` conta as etapas acesas no `theme.css`. */
 const level = (n: number) => ({ "--f": `calc(var(--lit) / ${Math.min(n, 8)})` }) as CSSProperties;
 
-/** Juntas da parede da esquerda, em perspectiva; a da direita é o espelho. Três jeitos de assentar pedra. */
+/** Juntas da parede da esquerda, em perspectiva. */
 const wall = (rows: number, cols: number, brick: boolean) => {
   const x = (t: number) => L + (BL - L) * t;
   const y = (t: number, v: number) => {
@@ -69,33 +67,9 @@ const LOADS: readonly ReactNode[] = [
         .join(" ")}
     />
   </g>,
-  <g key="mudas">
-    <T
-      t="carga"
-      d="M-50 0 L-54 -20 H-20 L-24 0 Z M-13 0 L-17 -20 H17 L13 0 Z M24 0 L20 -20 H54 L50 0 Z"
-    />
-    <T
-      t="mata"
-      d={[-37, 0, 37]
-        .map(
-          (x, i) =>
-            `M${x} ${-66 - (i % 2) * 8} C${x + 18} -54 ${x + 20} -34 ${x + 6} -20 H${x - 6} C${x - 20} -34 ${x - 18} -54 ${x} ${-66 - (i % 2) * 8} Z`,
-        )
-        .join(" ")}
-    />
-    <T
-      t="mata2"
-      d={[-37, 0, 37]
-        .map(
-          (x) =>
-            `M${x + 4} -58 C${x + 18} -48 ${x + 18} -34 ${x + 6} -20 H${x} C${x + 8} -34 ${x + 8} -46 ${x + 4} -58 Z`,
-        )
-        .join(" ")}
-    />
-  </g>,
 ];
 
-/** O que se vê do outro lado da comporta, na linha d'água do lago (y = 0), de -110 a 110. */
+/** O que se vê além da comporta, com a água em y = 0. */
 const VIEWS: readonly ReactNode[] = [
   <g key="serra">
     <T t="longe" d="M-116 0 L-84 -40 L-60 -20 L-22 -62 L14 -24 L44 -48 L84 -14 L116 -30 V0 Z" />
@@ -117,17 +91,9 @@ const VIEWS: readonly ReactNode[] = [
       d="M-90 -22 L-67 -38 L-44 -22 Z M-46 -34 L-31 -58 L-16 -34 Z M38 -24 L63 -42 L88 -24 Z"
     />
   </g>,
-  <g key="ilha">
-    <T t="longe" d="M-96 0 C-80 -24 -30 -26 -8 0 Z M40 0 C54 -14 84 -14 98 0 Z" />
-    <T t="madeira" d="M-54 -16 C-54 -36 -50 -46 -42 -56 L-37 -54 C-44 -42 -47 -32 -47 -16 Z" />
-    <T
-      t="mata"
-      d="M-40 -56 C-58 -70 -72 -62 -76 -48 C-64 -56 -52 -56 -40 -54 Z M-40 -56 C-34 -76 -18 -78 -8 -68 C-20 -68 -32 -62 -38 -53 Z M-40 -55 C-24 -60 -14 -50 -12 -38 C-20 -48 -30 -50 -40 -52 Z M-40 -56 C-52 -40 -52 -36 -54 -28 C-60 -40 -54 -52 -40 -56 Z"
-    />
-  </g>,
 ];
 
-/** Desenha dos dois lados: a metade da direita é o espelho da esquerda. */
+/** A metade da direita é o espelho da esquerda. */
 const Both = ({ children }: { children: ReactNode }) => (
   <>
     {children}
@@ -141,7 +107,6 @@ export const lessonArt: LessonDraw = (n, r) => {
   const load = pick(r, LOADS);
   const view = pick(r, VIEWS);
 
-  /** Folha da comporta do fundo, do batente ao meio. */
   const leaf = (
     <>
       <T t="madeira" d={rect(BL, BT, 106, BF - BT)} />
@@ -259,7 +224,7 @@ export const lessonArt: LessonDraw = (n, r) => {
     </g>,
   ];
 
-  // Aula com mais de oito etapas: as que sobram são balizas que descem pela beira, dos dois lados.
+  // Mais de oito etapas: as que sobram são balizas na beira.
   const extra = Math.max(0, n - 8);
   const buoys = range(extra).map((i) => {
     const t = (Math.floor(i / 2) + 0.5) / Math.max(1, Math.ceil(extra / 2));
@@ -274,7 +239,7 @@ export const lessonArt: LessonDraw = (n, r) => {
       </g>,
     ];
   });
-  // Com menos capítulos, peças vizinhas entram juntas; a câmara pronta é a mesma.
+  // Menos de oito: peças vizinhas entram juntas.
   const count = Math.min(n, 8);
   const groups = range(count).map((i) => parts.filter((_, k) => Math.floor((k * count) / 8) === i));
   return {

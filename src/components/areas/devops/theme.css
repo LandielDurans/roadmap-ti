@@ -1,4 +1,4 @@
-/* DevOps: canal com eclusas. Azul é a água e o que se clica; limão é o colete, o foco e a vez de agora. */
+/* DevOps: azul é a água e o que se clica; limão é o foco e a vez de agora. */
 .map[data-scene="devops"] {
   --map-halo: 0 0 4px #0f2b36, 0 0 9px #0f2b36;
   --map-accent: #d6f25c;
@@ -7,7 +7,7 @@
   --layer: #eaf6f8;
   text-shadow: var(--map-halo);
 }
-/* O nome é uma placa na margem: a água e o casario passam por trás sem atrapalhar a leitura. */
+/* O nome é uma placa: o canal passa por trás. */
 .map[data-scene="devops"] .map-station .station-label {
   background: rgba(8, 32, 42, 0.84);
 }
@@ -277,7 +277,6 @@
     text-decoration-thickness: 2px;
     text-underline-offset: 4px;
   }
-  /* Aba atual: água na altura do texto e a marca da régua na ponta. */
   :root[data-area="devops"] .side-tab[aria-current="page"] {
     background:
       linear-gradient(0deg, rgba(13, 135, 242, 0.46) 0 42%, transparent 42%),
@@ -304,7 +303,6 @@
     opacity: 0.8;
     pointer-events: none;
   }
-  /* O ícone da tela dentro da câmara, com água pela metade. */
   :root[data-area="devops"] .view-icon {
     border: 2px solid #dbe4de;
     border-radius: 12px;
@@ -321,7 +319,6 @@
       linear-gradient(#d6f25c 0 0) 0 100% / 100% 2px no-repeat,
       repeating-linear-gradient(90deg, #d6f25c 0 2px, transparent 2px 5.5px);
   }
-  /* Linha-d'água no pé do cartão. */
   :root[data-area="devops"] .card {
     border-bottom-color: rgba(59, 160, 255, 0.6);
   }

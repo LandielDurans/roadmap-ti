@@ -10,7 +10,7 @@ const SEAM = "#9dba2c";
 const WOOD = "#e0bd86";
 const STEEL = "#d5e6ec";
 
-/** Cabeça de lontra, de frente: larga e chata, orelha pequena, focinho claro e nariz largo. Centro em 0 0. */
+/** Cabeça de frente: larga e chata, orelha pequena e nariz largo. */
 function Head({ happy = false }: { happy?: boolean }) {
   return (
     <g>
@@ -51,7 +51,7 @@ function Head({ happy = false }: { happy?: boolean }) {
   );
 }
 
-/** Croque: vara com ponta de ferro e gancho, do cabo, em 0 0, à ponta. `s` é o lado do gancho. */
+/** Croque. `s` é o lado do gancho. */
 const pole = (h: number, s: 1 | -1 = 1) => (
   <g fill="none" strokeLinecap="round">
     <path d={`M0 0 V${-h}`} stroke={WOOD} strokeWidth="3" />
@@ -64,7 +64,6 @@ const pole = (h: number, s: 1 | -1 = 1) => (
 );
 
 const paw = (x: number, y: number, r = 3.6) => <circle cx={x} cy={y} r={r} fill={DARK} />;
-/** Pata de trás, espalmada, com a membrana entre os dedos. */
 const foot = (x: number, y: number, a: number) => (
   <path
     transform={`translate(${x} ${y}) rotate(${a})`}
@@ -152,10 +151,6 @@ export const COMPANION: CompanionDraw = ({ mood }) => {
       <path
         d="M23.6 29.6 C21.6 37 20.6 43 20.8 49 L30 50 L29.4 31 Z M42.4 29.6 C44.4 37 45.4 43 45.2 49 L36 50 L36.6 31 Z"
         fill={VEST}
-      />
-      <path
-        d="M21.4 41 L29.8 42 V45.6 L20.9 44.6 Z M44.6 41 L36.2 42 V45.6 L45.1 44.6 Z"
-        fill={SEAM}
       />
       <path
         d="M17 60.6 Q18 55.4 25 55.4 Q31 55.4 31 60.6 Z M35 60.6 Q35 55.4 41 55.4 Q48 55.4 49 60.6 Z"
