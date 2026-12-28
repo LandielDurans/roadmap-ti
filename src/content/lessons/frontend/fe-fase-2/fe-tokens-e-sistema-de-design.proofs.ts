@@ -255,6 +255,15 @@ export const proofs: LessonProofs = {
           ],
         ],
       },
+      // Em `forced-colors`, as cores de sistema são as que a pessoa escolheu.
+      {
+        swap: [
+          [
+            ".nota {\n",
+            "@media (forced-colors: active) {\n  .pesar {\n    border-color: ButtonText;\n    color: ButtonText;\n  }\n}\n.nota {\n",
+          ],
+        ],
+      },
     ],
     reject: [
       {
@@ -359,6 +368,15 @@ export const proofs: LessonProofs = {
       {
         why: "no claro o apoio não tem contraste",
         swap: [["  --musgo-70: #55635b;\n", "  --musgo-70: #8a978f;\n"]],
+      },
+      {
+        why: "o bloco do tema escuro pinta o fundo, em vez de só trocar tokens",
+        swap: [
+          [
+            ':root[data-theme="escuro"] {\n',
+            ':root[data-theme="escuro"] {\n  background: var(--cor-fundo);\n  color: var(--cor-texto);\n',
+          ],
+        ],
       },
     ],
   },

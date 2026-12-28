@@ -1,5 +1,20 @@
 import type { Lesson } from "@/domain/lesson";
 
+/**
+ * O texto do botão abre mão da reserva? Vale um verbo de largar sem negação antes ("cancelar",
+ * "ceder"), ou uma recusa sem esse verbo ("não quero", "não manter"). Verbo fora da lista não vale.
+ */
+const DESISTE = String.raw`const largar = '(?:cancel|desist|desmarc|exclu|encerr|liber|larg|solt|devolv|entreg|perd|remov|apag|anul|elimin|descart|dispens|abandon|ren[úu]nci|transfer|repass|desfa[zç]|delet|ced(?:er|o) |pass(?:ar|o) |tir(?:ar|o) |dar (?:a |minha )|fic(?:ar|o) sem|sai(?:r|o) da |deix(?:ar|o) (?!.*como est)|abr\\p{L}* m[ãa]o)'; const desiste = (t) => new RegExp('(?:^|\\P{L})' + largar, 'iu').test(t) ? !new RegExp('(?:n[ãa]o|nunca|sem) (?:\\p{L}+ ){0,2}' + largar, 'iu').test(t) : /n[ãa]o (?:quero|vou|preciso|mant|fic|continu|us)/i.test(t);`;
+/**
+ * A frase aponta o botão pela cor ou pelo lugar? Só conta a cor ou o lugar colado ao botão, ao nome
+ * dele ou a um verbo de apertar. Ponto de referência no endereço não conta.
+ */
+const APONTA = String.raw`const nomes = $$('button').map((b) => nameOf(b).trim().replace(/[^\p{L}\d\s]/gu, '.')).filter(Boolean).join('|'); const bot = 'bot(?:ão|ao|ões|oes)';
+const onde = '(?:verd|vermelh|azu[li]|amarel|laranja|rox[oi]|cinz|pret[oi]|branc|ros[ai]|escur|colorid|direit|esquerd|abaixo|acima|embaixo|debaixo|(?:em|de) baixo|(?:em|de) cima|(?:ao|do) lado|canto|topo|rodap|(?:fim|final|começo) d)';
+const passo = '(?:\\s(?!(?:para|antes|se|e(?!\\s' + onde + '))\\s)\\p{L}+)'; const aperta = '(?:apert|toc|toque|cli[cq]|pression|selecion)\\p{L}*'; const liga = '(?:\\s(?:[oaàe]|[nd][oa]|ao|em|até|aí|ali|lá|aqui|logo|bem|mais))';
+const re = new RegExp([bot + passo + '{0,4}\\s' + onde, '(?:' + nomes + '),?' + passo + '{0,2}\\s' + onde, onde + '\\p{L}*' + passo + '{0,4}\\s' + bot, '(?:primeir|segund|terceir|últim)[oa] bot', '(?:' + aperta + '|us[ae]r?)' + liga + '{0,4}\\s' + onde, onde + '\\p{L}*(?:\\s(?:direit|esquerd)[oa])?,?(?: e)? ' + aperta + '(?:\\.?$|\\spara\\s)'].join('|'), 'iu');
+return textOf('#ficha') !== '' && !$('main').innerText.split(/[.!?;:]\s+|\n+/).some((f) => re.test(f))`;
+
 const BASE = `body {
   margin: 0;
   padding: 1.5rem 1rem;
@@ -271,13 +286,12 @@ SITE: Cancele até sexta às 20h, e ela vai para a próxima pessoa.`,
                 name: "os três links fazem sentido sozinhos",
                 hint: "Leia só os links, em voz alta, um depois do outro. Dá para saber aonde cada um leva?",
                 check:
-                  "const n = $$('a[href]').map((a) => nameOf(a).toLowerCase().trim()); const vazias = new Set('ver veja mais saiba leia ir abrir acessar este esta isto isso neste nesta link página site detalhe detalhes informação informações sobre para por continuar agora tudo o a os as de do da dos das e em no na um uma'.split(' ')); return n.length === 3 && new Set(n).size === 3 && n.every((t) => { const p = t.match(/\\p{L}+/gu) ?? []; return p.length >= 3 && !/\\baqui\\b|clique/.test(t) && p.some((x) => !vazias.has(x)); })",
+                  "const n = $$('a[href]').map((a) => nameOf(a).toLowerCase().trim()); const vazias = new Set('ver veja mais saiba saber quero leia ir abrir acessar acesse confira conheça este esta isto isso neste nesta link página site detalhe detalhes informação informações importante importantes sobre para por continuar agora tudo o a os as de do da dos das e em no na um uma'.split(' ')); return n.length === 3 && new Set(n).size === 3 && n.every((t) => { const p = t.match(/\\p{L}+/gu) ?? []; return p.length >= 3 && !/\\baqui\\b|clique/.test(t) && p.some((x) => !vazias.has(x)); })",
               },
               {
                 name: "nenhuma instrução aponta o botão pela cor ou pelo lugar",
                 hint: "Apague a frase inteira. O botão já diz o que faz.",
-                check:
-                  "const acao = 'bot(?:ão|ao|ões|oes)|\\\\b(?:aperte|toque|clique|pressione)\\\\b'; const onde = 'verde|vermelh|azul|amarel|laranja|roxo|cinza|colorid|direita|esquerda|lado direito|lado esquerdo|abaixo|acima|embaixo|em baixo|debaixo|em cima|ao lado|\\\\bcanto\\\\b|\\\\btopo\\\\b|rodap|(?:fim|final|começo|parte de (?:cima|baixo)) d[ae]s?t?a? ?(?:página|tela)|(?:primeir|segund|terceir|últim)o bot'; const re = new RegExp('(?:' + acao + ').{0,40}(?:' + onde + ')|(?:' + onde + ').{0,30}(?:' + acao + ')', 'i'); return textOf('#ficha') !== '' && !$('main').innerText.split(/[.!?;:]\\s+|\\n+/).some((f) => re.test(f))",
+                check: APONTA,
               },
             ],
             hints: [
@@ -494,15 +508,13 @@ Escolha uma data de hoje em diante. A que está no campo já passou.`,
               },
               {
                 name: "o botão que desiste diz o que faz",
-                hint: "Que verbo diz que ela abre mão? Ponha a palavra reserva junto dele.",
-                check:
-                  "await click('#abrir'); const t = nameOf($('dialog button[value=sim]')); const fica = /\\b(?:mant|continu|guard|segur|conserv|fic(?:ar?|o)\\b(?! sem))|como est[áa]|n[ãa]o (?:vou |quero )?(?:cancel|desist|exclu|perd|larg|tir)/i; const desiste = /cancel|desist|exclu|encerr|liber|larg|devolv|perd|remov|apag|anul|ficar sem|abr\\p{L}* m[ãa]o|n[ãa]o (?:quero|preciso|vou)/iu; const outro = /\\b(?:reservar|confirmar|ver|voltar|conferir|fazer|fechar|abrir|mudar|alterar|trocar|editar|renovar|usar|salvar|aproveitar|pegar|buscar|levar|retirar)\\b/i; return /reserva/i.test(t) && (t.match(/\\p{L}+/gu) ?? []).length >= 2 && !fica.test(t) && (desiste.test(t) || (/\\p{L}[aei]r\\b/iu.test(t) && !outro.test(t)))",
+                hint: "Que verbo diz que ela abre mão? `Cancelar`, `desistir` e `liberar` servem. Ponha a palavra reserva junto dele.",
+                check: `${DESISTE} await click('#abrir'); const t = nameOf($('dialog button[value=sim]')); return /reserva/i.test(t) && (t.match(/\\p{L}+/gu) ?? []).length >= 2 && desiste(t)`,
               },
               {
                 name: "o outro botão não cancela nem desiste",
                 hint: "O que ela faz ao fechar a janela? Mantém, continua, fica.",
-                check:
-                  "await click('#abrir'); const t = nameOf($('dialog button[value=nao]')); return (t.match(/\\p{L}+/gu) ?? []).length >= 2 && !/cancel/i.test(t) && (!/desist|exclu|encerr|liber|larg|abr\\p{L}* m[ãa]o/iu.test(t) || /n[ãa]o|\\bsem\\b/i.test(t)) && t !== nameOf($('dialog button[value=sim]'))",
+                check: `${DESISTE} await click('#abrir'); const t = nameOf($('dialog button[value=nao]')); return (t.match(/\\p{L}+/gu) ?? []).length >= 2 && !/cancel/i.test(t) && !desiste(t)`,
               },
               {
                 name: "ao abrir, o foco está no botão que não perde nada",
