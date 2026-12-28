@@ -10,6 +10,9 @@ const FORM = `<form>
 const APTO = `    <label for="apto">Apartamento</label>
     <input id="apto" name="apto" required>
 `;
+const FIM = `    <label for="fim">Fim</label>
+    <input id="fim" name="fim" type="time" required>
+`;
 const TABELA = `  <table>
     <tr><th>Apto</th><th>Máquina</th><th>Início</th></tr>
     <tr><td>12</td><td>1</td><td>08:00</td></tr>
@@ -196,8 +199,17 @@ form > * + * { margin-top: 1rem; }
           ],
         ],
       },
-      { why: "a hora como texto", swap: [[` type="time"`, ""]] },
-      { why: "o início pode ficar vazio", swap: [[`type="time" required`, `type="time"`]] },
+      { why: "a hora como texto", swap: [[`name="inicio" type="time"`, `name="inicio"`]] },
+      { why: "falta a hora em que acaba", swap: [[FIM, ""]] },
+      { why: "o fim como texto", swap: [[`name="fim" type="time"`, `name="fim"`]] },
+      {
+        why: "o início pode ficar vazio",
+        swap: [[`name="inicio" type="time" required`, `name="inicio" type="time"`]],
+      },
+      {
+        why: "o fim pode ficar vazio",
+        swap: [[`name="fim" type="time" required`, `name="fim" type="time"`]],
+      },
       { why: "a observação virou obrigatória", swap: [[`name="obs"`, `name="obs" required`]] },
       {
         why: "um rótulo ligado ao campo errado",

@@ -15,7 +15,7 @@ export const proofs: LessonProofs = {
         answer: {
           js: `document.getElementById("nova").onsubmit = function (e) {
   e.preventDefault();
-  const corpo = { apto: this.elements.apto.value, inicio: this.elements.inicio.value };
+  const corpo = { apto: this.elements.apto.value, inicio: this.elements.inicio.value, fim: this.elements.fim.value };
   fetch("/reservas", { method: "POST", body: JSON.stringify(corpo) }).then(() => {
     document.getElementById("aviso").innerText = "Reserva feita!";
   });
@@ -28,7 +28,7 @@ export const proofs: LessonProofs = {
 async function enviar(ev) {
   ev.preventDefault();
   const fd = new FormData(ev.target);
-  const r = await fetch("/reservas", { method: "POST", body: JSON.stringify({ apto: fd.get("apto"), inicio: fd.get("inicio") }) });
+  const r = await fetch("/reservas", { method: "POST", body: JSON.stringify({ apto: fd.get("apto"), inicio: fd.get("inicio"), fim: fd.get("fim") }) });
   if (r.ok) document.querySelector("#aviso").append("Reserva feita");
 }
 f.addEventListener("submit", enviar);`,
@@ -46,6 +46,12 @@ f.addEventListener("submit", enviar);`,
       },
       { why: "avisa antes da resposta", swap: [["await fetch", "fetch"]] },
       { why: "manda o objeto sem virar JSON", swap: [["JSON.stringify(dados)", "dados"]] },
+      {
+        why: "esquece a hora em que acaba",
+        swap: [
+          ["JSON.stringify(dados)", "JSON.stringify({ apto: dados.apto, inicio: dados.inicio })"],
+        ],
+      },
       { why: "não diz o método", swap: [[`    method: "POST",\n`, ""]] },
       {
         why: "ouve o clique do botão, e não o envio",
