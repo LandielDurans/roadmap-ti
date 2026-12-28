@@ -17,7 +17,7 @@ export const AN_FASE_07: Topic[] = [
       },
       {
         id: "an-python-para-quem-vem-da-planilha--data-de-verdade",
-        text: "O módulo `datetime` faz as contas de data: `date(2026, 3, 20) - date(2026, 3, 10)` dá um intervalo, e `.days` vale 10. Para ler `02/03/2026` como 2 de março, diga o formato: `datetime.strptime(texto, '%d/%m/%Y').date()`. O equivalente na planilha é a célula já reconhecida como data",
+        text: "Com `from datetime import date, datetime` no alto do programa, o módulo faz as contas de data: `date(2026, 3, 20) - date(2026, 3, 10)` dá um intervalo, e `.days` vale 10. Para ler `02/03/2026` como 2 de março, diga o formato: `datetime.strptime(texto, '%d/%m/%Y').date()`. O equivalente na planilha é a célula já reconhecida como data",
       },
       {
         id: "an-python-para-quem-vem-da-planilha--lista-como-coluna",
@@ -37,7 +37,7 @@ export const AN_FASE_07: Topic[] = [
       },
       {
         id: "an-python-para-quem-vem-da-planilha--ler-um-csv",
-        text: "`with open('emprestimo.csv', encoding='utf-8', newline='') as f:` abre o arquivo, e `csv.DictReader(f, delimiter=';')` entrega cada linha como dicionário, sempre com texto. Célula vazia chega como `''`, e não como zero. Se o acento sair quebrado ou der `UnicodeDecodeError`, a codificação dita não é a do arquivo; o outro palpite comum é `cp1252`",
+        text: "Com `import csv` no alto do programa, `with open('emprestimo.csv', encoding='utf-8-sig', newline='') as f:` abre o arquivo (o `-sig` descarta a marca invisível que o Excel põe no começo, e não atrapalha quando ela não existe), e `csv.DictReader(f, delimiter=';')` entrega cada linha como dicionário, sempre com texto. Célula vazia chega como `''`, e não como zero. Se o acento sair quebrado ou der `UnicodeDecodeError`, a codificação dita não é a do arquivo; o outro palpite comum é `cp1252`",
       },
       {
         id: "an-python-para-quem-vem-da-planilha--ler-o-erro",
@@ -118,7 +118,7 @@ export const AN_FASE_07: Topic[] = [
       },
       {
         id: "an-caderno-que-roda-de-novo--pasta-com-ambiente",
-        text: "Dê uma pasta ao trabalho e um ambiente virtual a ela: `python -m venv .venv`, ativar com `source .venv/bin/activate` (Linux e macOS) ou `.venv\\Scripts\\Activate.ps1` (PowerShell, que pode pedir ajuste da política de execução) e instalar com `python -m pip install jupyterlab pandas matplotlib`. Abra com `jupyter lab`",
+        text: "Dê uma pasta ao trabalho e um ambiente virtual a ela: `python3 -m venv .venv` no Linux e no macOS (no Debian e no Ubuntu, instale antes `python3-venv`) ou `python -m venv .venv` no Windows, ativar com `source .venv/bin/activate` (Linux e macOS) ou `.venv\\Scripts\\Activate.ps1` (PowerShell, que pode pedir ajuste da política de execução) e instalar, já com o ambiente ativo, em que `python` vale nos três, com `python -m pip install jupyterlab pandas matplotlib duckdb`. Abra com `jupyter lab`; a primeira célula do caderno traz os pacotes: `import pandas as pd`, `import matplotlib.pyplot as plt`, `import duckdb`",
       },
       {
         id: "an-caderno-que-roda-de-novo--versoes-anotadas",
@@ -126,7 +126,7 @@ export const AN_FASE_07: Topic[] = [
       },
       {
         id: "an-caderno-que-roda-de-novo--semente-e-caminho",
-        text: "Sorteio sem semente dá outro resultado a cada execução: fixe `random.seed(7)` ou `df.sample(5, random_state=7)` e diga o número. Caminho como `C:/Users/...` ou `/home/...` só existe na sua máquina: guarde o dado numa subpasta e leia `dados/emprestimo.csv`, relativo à pasta do caderno",
+        text: "Sorteio sem semente dá outro resultado a cada execução: fixe `random.seed(7)` (com `import random`) ou `df.sample(5, random_state=7)` e diga o número. Caminho como `C:/Users/...` ou `/home/...` só existe na sua máquina: guarde o dado numa subpasta e leia `dados/emprestimo.csv`, relativo à pasta do caderno",
       },
       {
         id: "an-caderno-que-roda-de-novo--saida-com-dado-pessoal",
@@ -209,7 +209,7 @@ export const AN_FASE_07: Topic[] = [
       },
       {
         id: "an-tabela-em-pandas--codigo-e-data",
-        text: "Código é texto: `dtype={'codigo': 'str'}` preserva `007`; sem isso ele vira o número 7. Data pede formato: `parse_dates=['saiu', 'voltou'], date_format='%d/%m/%Y'`. Sem formato, `pd.to_datetime('02/03/2026')` devolve 3 de fevereiro, calado. Com `errors='coerce'`, data impossível vira `NaT`: conte quantas",
+        text: "Código é texto: `dtype={'codigo': 'str'}` preserva `007`; sem isso ele vira o número 7. Data pede formato: `parse_dates=['saiu', 'prazo', 'voltou'], date_format='%d/%m/%Y'`, e `df.dtypes` tem de mostrar `datetime64` nas três. Uma só data impossível deixa a coluna inteira como texto, sem erro, e `voltou > prazo` pode então ler esse texto com o mês antes do dia. Para achá-la, leia como texto, converta com `pd.to_datetime(..., format='%d/%m/%Y', errors='coerce')`, que a troca por `NaT`, e compare os preenchidos antes e depois: não calcule enquanto diferirem. Sem formato, `pd.to_datetime('02/03/2026')` devolve 3 de fevereiro, calado",
       },
       {
         id: "an-tabela-em-pandas--olhar-antes",
@@ -221,7 +221,7 @@ export const AN_FASE_07: Topic[] = [
       },
       {
         id: "an-tabela-em-pandas--coluna-nova",
-        text: "A conta vale para a coluna toda: `df['dias_atraso'] = (df['voltou'] - df['prazo']).dt.days.clip(lower=0)`, sem repetição escrita. Quem não voltou fica `NaN`, e não zero. Já `df['voltou'] > df['prazo']` dá `False` para quem não voltou: calcule a taxa só com `voltou` preenchido, senão os que estão fora entram como pontuais",
+        text: "A conta vale para a coluna toda: `df['dias_atraso'] = (df['voltou'] - df['prazo']).dt.days.clip(lower=0)`, sem repetição escrita. Quem não voltou fica `NaN`, e não zero. Já `df['voltou'] > df['prazo']` dá `False` para quem não voltou e onde `prazo` está vazio: calcule a taxa só com as duas datas preenchidas, senão essas linhas entram como pontuais",
       },
       {
         id: "an-tabela-em-pandas--recorte-nao-altera",
@@ -292,7 +292,7 @@ export const AN_FASE_07: Topic[] = [
       {
         question: "A taxa de atraso do caderno saiu menor que a da planilha. Um motivo provável?",
         answer:
-          "A comparação `voltou > prazo` devolve `False` para quem ainda não voltou, porque `NaT` não é maior que nada. Se a média é feita sobre todas as linhas, os empréstimos em aberto entram no denominador como se fossem pontuais. Filtre `voltou.notna()` antes e informe separadamente quantos continuam fora.",
+          "A comparação `voltou > prazo` devolve `False` para quem ainda não voltou, porque `NaT` não é maior que nada. Se a média é feita sobre todas as linhas, os empréstimos em aberto entram no denominador como se fossem pontuais. Filtre `voltou.notna()` antes e informe separadamente quantos continuam fora. Se a diferença não sumir, confira em `df.dtypes` se `prazo` foi lido como data.",
       },
       {
         question: "Por que o código `007` precisa ser lido como texto?",
@@ -328,7 +328,7 @@ export const AN_FASE_07: Topic[] = [
       },
       {
         id: "an-agrupar-e-juntar-em-pandas--prever-linhas",
-        text: "Antes de rodar, escreva o número esperado. Junção `left` com chave única à direita devolve exatamente as linhas da esquerda; `inner` devolve as que acharam par. No exemplo, 6 pedidos e um sem cadastro: 6 no `left` e 5 no `inner`. Com um sócio duplicado no cadastro, o `left` vira 8: compare `len` antes e depois",
+        text: "Antes de rodar, escreva o número esperado. Junção `left` com chave única à direita devolve exatamente as linhas da esquerda; `inner` devolve as que acharam par. No exemplo, 6 pedidos e um sem cadastro: 6 no `left` e 5 no `inner`. Com o cadastro de um sócio que fez dois pedidos duplicado, o `left` vira 8: compare `len` antes e depois",
       },
       {
         id: "an-agrupar-e-juntar-em-pandas--virar-e-desvirar",
@@ -427,7 +427,7 @@ export const AN_FASE_07: Topic[] = [
       },
       {
         id: "an-datas-e-periodos-em-pandas--media-movel",
-        text: "`serie.rolling(7).mean()` conta sete linhas, e não sete dias: com dias faltando, a janela se estica no calendário. Complete os dias antes, ou use `rolling('7D')`, que olha o tempo e nas primeiras datas usa o que houver. Com `rolling(7)`, as seis primeiras posições ficam vazias; com `center=True`, o vazio se divide entre as duas pontas",
+        text: "`serie.rolling(7).mean()` conta sete linhas, e não sete dias: com dias faltando, a janela se estica no calendário. Complete os dias antes, ou use `rolling('7D')`, que olha o tempo e nas primeiras datas usa o que houver. Com `rolling(7)`, as seis primeiras posições ficam vazias; com `center=True`, o vazio se divide entre as duas pontas. Num calendário completado com vazios, a janela que pega um buraco também fica vazia; `rolling(7, min_periods=5)` aceita cinco dias preenchidos, e o gráfico diz o mínimo usado",
       },
       {
         id: "an-datas-e-periodos-em-pandas--ano-anterior",
@@ -435,7 +435,7 @@ export const AN_FASE_07: Topic[] = [
       },
       {
         id: "an-datas-e-periodos-em-pandas--fuso",
-        text: "Sistema que grava em UTC registra 01h30 de 1º de março para algo que, em Brasília, foi às 22h30 de 28 de fevereiro. Converta antes de extrair dia ou mês: `serie.dt.tz_convert('America/Sao_Paulo')`. Data e hora sem fuso pedem `tz_localize`, que declara onde foram anotadas e não muda o relógio",
+        text: "Sistema que grava em UTC registra 01h30 de 1º de março para algo que, em Brasília, foi às 22h30 de 28 de fevereiro. Converta antes de extrair dia ou mês: `serie.dt.tz_convert('America/Sao_Paulo')`. Data e hora sem fuso pedem `serie.dt.tz_localize('America/Sao_Paulo')`, que declara onde foram anotadas e não muda o relógio",
       },
       {
         id: "an-datas-e-periodos-em-pandas--virada-de-ano",
@@ -512,7 +512,7 @@ export const AN_FASE_07: Topic[] = [
       },
       {
         id: "an-grafico-por-codigo--titulo-unidade-fonte",
-        text: "`ax.set_title('Centro concentra as recusas de março', loc='left')`, `ax.set_xlabel('pedidos recusados')` e `fig.supxlabel('Dado inventado. Março de 2026.', fontsize=8, x=0.01, ha='left')` deixam a conclusão, a unidade e a origem dentro da imagem. `ax.bar_label(barras, padding=3)` escreve o valor em cada barra",
+        text: "`ax.set_title('Centro concentra as recusas do ano', loc='left')`, `ax.set_xlabel('pedidos recusados')` e `fig.supxlabel('Dado inventado. Ano de 2025.', fontsize=8, x=0.01, ha='left')` deixam a conclusão, a unidade e a origem dentro da imagem. `ax.bar_label(barras, padding=3)` escreve o valor em cada barra",
       },
       {
         id: "an-grafico-por-codigo--destaque-e-limpeza",
@@ -532,7 +532,7 @@ export const AN_FASE_07: Topic[] = [
       },
       {
         id: "an-grafico-por-codigo--dado-ao-lado",
-        text: "Grave a tabela desenhada com o mesmo nome da figura: `tabela.to_csv(Path(arquivo).with_suffix('.csv'), index=False)`. Quem contesta uma barra abre o número; quem precisa de texto alternativo e de tabela acessível já os tem. Se o dado for por pessoa, grave só o resumo",
+        text: "Grave a tabela desenhada com o mesmo nome da figura: `tabela.to_csv(Path(arquivo).with_suffix('.csv'), index=False)`, com `from pathlib import Path`. Quem contesta uma barra abre o número; quem precisa de texto alternativo e de tabela acessível já os tem. Se o dado for por pessoa, grave só o resumo",
       },
     ],
     tools: [
@@ -597,15 +597,15 @@ export const AN_FASE_07: Topic[] = [
     subtopics: [
       {
         id: "an-relatorio-que-se-refaz--pastas",
-        text: "Três lugares: `entrada/` (arquivos recebidos, que o programa nunca altera), `saida/AAAA-MM/` (o que ele gera) e o código. Nada digitado à mão na saída. Ache as pastas a partir do próprio arquivo, com `RAIZ = Path(__file__).resolve().parent`, para o comando funcionar chamado de qualquer lugar",
+        text: "Três lugares: `entrada/` (arquivos recebidos, que o programa nunca altera), `saida/AAAA-MM/` (o que ele gera) e o código. Nada digitado à mão na saída. Ache as pastas a partir do próprio arquivo, com `from pathlib import Path` e `RAIZ = Path(__file__).resolve().parent`, para o comando funcionar chamado de qualquer lugar",
       },
       {
         id: "an-relatorio-que-se-refaz--mes-como-parametro",
-        text: "`ap.add_argument('--mes', required=True)`, do módulo `argparse`, faz o comando ser `python relatorio.py --mes 2026-03`; sem o mês ele mostra o uso e para. Converta com `pd.Period(mes, freq='M')` e filtre pela data certa (a da devolução, no caso do atraso). Não use a data de hoje para decidir o mês",
+        text: "Com `import argparse` e `ap = argparse.ArgumentParser()`, a linha `ap.add_argument('--mes', required=True)` faz o comando ser `python relatorio.py --mes 2026-03`; sem o mês ele mostra o uso e para. Converta com `pd.Period(mes, freq='M')` e filtre pela data certa (a da devolução, no caso do atraso). Não use a data de hoje para decidir o mês",
       },
       {
         id: "an-relatorio-que-se-refaz--conferencia-que-para",
-        text: "Antes de calcular, verifique: colunas presentes, `id` sem repetição, data de volta não anterior à saída, mês com linhas. Falhou, chame `sys.exit('relatório não gerado: ...')`, que encerra com código diferente de zero. Confira antes de criar qualquer arquivo de saída, para não deixar um relatório pela metade",
+        text: "Antes de calcular, leia como texto (`dtype='str'`), converta `saiu`, `prazo` e `voltou` com `errors='coerce'` e verifique: colunas presentes, `id` sem repetição, as três datas como `datetime64`, nas três tantos preenchidos depois de converter quanto no texto, nenhum `prazo` vazio, volta não anterior à saída e mês com alguma saída ou devolução. `voltou` todo vazio é válido: ninguém devolveu, e a taxa sai como “sem devolução”. Falhou, com `import sys`, chame `sys.exit('relatório não gerado: ...')`, que encerra com código diferente de zero. Confira antes de criar qualquer arquivo de saída, para não deixar um relatório pela metade",
       },
       {
         id: "an-relatorio-que-se-refaz--mensagem",
@@ -617,7 +617,7 @@ export const AN_FASE_07: Topic[] = [
       },
       {
         id: "an-relatorio-que-se-refaz--rodar-duas-vezes",
-        text: "Rode duas vezes e compare os arquivos: devem ser idênticos. Diferença vem de sorteio sem semente, ordem não definida, data de geração escrita dentro do relatório ou acréscimo em arquivo existente. Grave sobrescrevendo, ordene antes de escrever e, se precisar registrar quando rodou, ponha num arquivo à parte",
+        text: "Rode duas vezes e compare os arquivos: devem ser idênticos. Diferença vem de sorteio sem semente, ordem não definida, data de geração escrita dentro do relatório ou acréscimo em arquivo existente. Grave sobrescrevendo, ordene antes de escrever e, se precisar registrar quando rodou, ponha num arquivo à parte. Figura em PNG se repete; em SVG, o Matplotlib grava a data e identificadores sorteados: use `plt.rcParams['svg.hashsalt'] = 'casa'` e `fig.savefig(arquivo, metadata={'Date': None})`",
       },
       {
         id: "an-relatorio-que-se-refaz--meses-antigos",
@@ -669,7 +669,7 @@ export const AN_FASE_07: Topic[] = [
         "Quero um relatório mensal refeito por um comando, em Python com pandas 3.\n\nArquivos de entrada, colunas e três linhas inventadas: [cole]\nO que o relatório mostra: [números e figura]\nRegras que o dado precisa cumprir: [lista]\n\nProponha a estrutura de pastas, o parâmetro do mês e as conferências que impedem a saída, com a mensagem de cada uma. Para cada conferência, diga o defeito que eu devo plantar para testá-la. Não corrija dado sozinho dentro do programa.",
     },
     challenge:
-      "Escreva o relatório mensal de atrasos da rede inventada com o mês como parâmetro. Rode duas vezes e compare a saída byte a byte; depois plante um `id` repetido, uma volta antes da saída e uma coluna renomeada. Entregue o programa, a pasta de entrada, as saídas de dois meses e a mensagem de cada defeito, com a prova de que nada foi gravado.",
+      "Escreva o relatório mensal de atrasos da rede inventada com o mês como parâmetro. Rode duas vezes e compare a saída byte a byte; depois plante um `id` repetido, uma volta antes da saída, uma data impossível, um `prazo` vazio e uma coluna renomeada. Entregue o programa, a pasta de entrada, as saídas de dois meses e a mensagem de cada defeito, com a prova de que nada foi gravado.",
     mastery: [
       "Gera o relatório de qualquer mês com um comando e sem edição manual.",
       "Demonstra cada conferência com um defeito plantado.",
@@ -697,7 +697,7 @@ export const AN_FASE_07: Topic[] = [
     subtopics: [
       {
         id: "an-arquivo-grande-demais--quanto-cabe",
-        text: "O tamanho no disco não é o tamanho na memória: texto pode ocupar várias vezes mais. Numa medida feita aqui, um CSV inventado de 270 MB com 3 milhões de linhas levou o processo do pandas (instalado sem o `pyarrow`) a um pico perto de 600 MB. `df.memory_usage(deep=True)` estima por coluna; o monitor do sistema mostra o total",
+        text: "O tamanho no disco não é o tamanho na memória: texto pode ocupar várias vezes mais. Numa medida feita aqui, um CSV inventado de 270 MB com 3 milhões de linhas levou o processo do pandas (instalado sem o `pyarrow`) a um pico perto de 600 MB. `df.memory_usage(deep=True)` estima por coluna e pode passar do total real quando há texto repetido; o monitor do sistema mostra o que o processo ocupa",
       },
       {
         id: "an-arquivo-grande-demais--so-as-colunas",
@@ -705,11 +705,11 @@ export const AN_FASE_07: Topic[] = [
       },
       {
         id: "an-arquivo-grande-demais--sql-no-arquivo",
-        text: "Com o pacote `duckdb`, pergunte sem carregar antes: `duckdb.sql(\"SELECT casa, COUNT(*) FROM 'grande.csv' GROUP BY casa\").df()`. Ele deduz separador e tipos, que você confere com `DESCRIBE SELECT * FROM 'grande.csv'`. Aqui a contagem levou menos de um segundo, usando vários núcleos da máquina",
+        text: "Com o pacote `duckdb`, pergunte sem carregar antes: `duckdb.sql(\"SELECT casa, COUNT(*) FROM 'grande.csv' GROUP BY casa\").df()`. Ele deduz separador e tipos, que você confere com `DESCRIBE SELECT * FROM 'grande.csv'`. Aqui a contagem levou menos de um segundo, usando vários núcleos, com pico perto de 400 MB: mais que o pandas com duas colunas",
       },
       {
         id: "an-arquivo-grande-demais--formato-em-coluna",
-        text: "Parquet guarda por coluna, comprimido e com os tipos. `COPY (SELECT * FROM 'grande.csv') TO 'grande.parquet' (FORMAT parquet)` converteu os 270 MB em cerca de 29 MB, e a mesma contagem passou a levar menos de um quarto de segundo. Guarde o CSV original: o Parquet é uma cópia de trabalho",
+        text: "Parquet guarda por coluna, comprimido e com os tipos. `COPY (SELECT * FROM 'grande.csv') TO 'grande.parquet' (FORMAT parquet)` converteu os 270 MB em cerca de 29 MB, e a mesma contagem passou a levar menos de um quarto de segundo. Guarde o CSV original: o Parquet é uma cópia de trabalho. Aqui a conversão passou de 800 MB, mais que abrir tudo no pandas; com `duckdb.sql(\"SET threads=1\")` antes, ficou perto de 300 MB e levou mais tempo. O ajuste vale para a sessão: volte com `duckdb.sql(\"RESET threads\")`",
       },
       {
         id: "an-arquivo-grande-demais--juntar-com-pandas",
@@ -721,7 +721,7 @@ export const AN_FASE_07: Topic[] = [
       },
       {
         id: "an-arquivo-grande-demais--medir-antes",
-        text: "Cronometre com `time.perf_counter()` e anote memória, máquina e versão. Compare a mesma pergunta nas duas formas e confira que o resultado é idêntico. Os tempos daqui valem para uma máquina de oito núcleos e não se transferem: meça na sua, mais de uma vez, porque a segunda leitura pode vir do cache",
+        text: "Cronometre com `time.perf_counter()` (com `import time`) e anote memória, máquina e versão. Compare a mesma pergunta nas duas formas e confira que o resultado é idêntico. Os tempos daqui valem para uma máquina de oito núcleos e não se transferem: meça na sua, mais de uma vez, porque a segunda leitura pode vir do cache",
       },
       {
         id: "an-arquivo-grande-demais--quando-chamar",
