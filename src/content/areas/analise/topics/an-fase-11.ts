@@ -203,6 +203,14 @@ export const AN_FASE_11: Topic[] = [
         text: "Primeira frase: o que se recomenda e o número principal. “Levar uma betoneira da Serra para a Barra: foram 3 recusas em março contra nenhuma na Serra.” Nada de começar por metodologia",
       },
       {
+        id: "an-relatorio-de-uma-pagina--pagina-pronta",
+        text: "A página do caso inventado começa assim: “Recomendação: levar uma betoneira da Serra para a Barra por dois meses. Em março a Barra recusou 3 pedidos de betoneira; a Serra, nenhum.” Abaixo, o gráfico: barras de recusas por casa em março, Centro 0, Barra 3, Mirante 0, Ilha 0 e Serra 0, com o título “Só a Barra recusou betoneira em março”",
+      },
+      {
+        id: "an-relatorio-de-uma-pagina--pagina-pronta-resto",
+        text: "O resto da mesma página. “Como foi feito: pedidos de betoneira de 1 a 31 de março com situação recusado, sem os cancelados; conferido pela gerente da Barra. Limite: um mês não mostra se é hábito, e não ter recusa não prova que sobre máquina na Serra. Próximo passo: combinar com a Serra, acompanhar as recusas e rever em 1º de junho; com menos de 2 por mês em abril e maio, não comprar.” Rodapé: data do relatório (1º de abril), dado até 31 de março, versão 1 e quem procurar",
+      },
+      {
         id: "an-relatorio-de-uma-pagina--um-grafico",
         text: "Um gráfico que sustenta a frase, com título que já diz a conclusão, eixo com unidade e período. Se precisa de dois, talvez sejam duas mensagens",
       },
@@ -235,11 +243,11 @@ export const AN_FASE_11: Topic[] = [
     resources: [
       {
         kind: "documentacao",
-        title: "Analysis Function: escrever sobre estatísticas",
-        url: "https://analysisfunction.civilservice.gov.uk/policy-store/writing-about-statistics-2/",
+        title: "Analysis Function: escrever sobre dados",
+        url: "https://analysisfunction.civilservice.gov.uk/policy-store/writing-about-data/",
         free: true,
         lang: "en",
-        note: "Mensagens principais à frente, escritas para quem lê só o começo.",
+        note: "Manda pôr o mais importante primeiro, em pirâmide invertida.",
       },
       {
         kind: "documentacao",
@@ -254,6 +262,7 @@ export const AN_FASE_11: Topic[] = [
         url: "https://analysisfunction.civilservice.gov.uk/policy-store/communicating-quality-uncertainty-and-change/",
         free: true,
         lang: "en",
+        note: "A própria página avisa que está em revisão (consultada em 28/12/2026).",
       },
     ],
     ai: {
@@ -280,7 +289,7 @@ export const AN_FASE_11: Topic[] = [
       {
         question: "O gráfico tem legenda, seis cores e o título “Pedidos por casa”. Como melhorar?",
         answer:
-          "O título passa a dizer a conclusão (“Só a Barra recusou betoneira em março”), as cinco casas sem destaque ficam em cinza, a Barra em uma cor, e os valores vão nas barras. A legenda some porque o rótulo está no próprio eixo.",
+          "O título passa a dizer a conclusão (“Só a Barra recusou betoneira em março”), as outras quatro casas ficam em cinza, a Barra em uma cor, e os valores vão nas barras. A legenda some porque o rótulo está no próprio eixo.",
       },
     ],
   }),
@@ -426,7 +435,7 @@ export const AN_FASE_11: Topic[] = [
     resources: [
       {
         kind: "documentacao",
-        title: "GOV.UK: estrutura de ética de dados",
+        title: "GOV.UK: estrutura de ética de dados e IA",
         url: "https://www.gov.uk/government/publications/data-ethics-framework",
         free: true,
         lang: "en",
@@ -437,6 +446,7 @@ export const AN_FASE_11: Topic[] = [
         url: "https://analysisfunction.civilservice.gov.uk/policy-store/communicating-quality-uncertainty-and-change/",
         free: true,
         lang: "en",
+        note: "A própria página avisa que está em revisão (consultada em 28/12/2026).",
       },
       {
         kind: "documentacao",
