@@ -249,9 +249,10 @@ for linha, sim, nao in [
 
   it("responder sem data no material não inventa um dia", async () => {
     await holds(`
-pedido = BALCAO + "\\n<material>\\nA carteirinha é gratuita e sai na hora.\\n</material>"
+campos = BALCAO.split("\\nSe faltar dado")[0]
+pedido = campos + "\\n<material>\\nA carteirinha é gratuita e sai na hora.\\n</material>"
 for semente in range(30):
-    r = responder(pedido, POR_ID["c03"], semente)
+    r = responder(pedido, semente=semente)
     if r["inventou"] or r["chutou"]:
         print(semente, r)`);
   });
