@@ -9,7 +9,10 @@ export const proofs: LessonProofs = {
     ],
   },
   "a-triagem-em-campos": {
-    accept: [{ answer: ["frozen", "None | float", "default_factory", "list"] }],
+    accept: [
+      { answer: ["frozen", "None | float", "default_factory", "list"] },
+      { answer: ["frozen", "float | None", "default_factory", "lambda: []"] },
+    ],
     reject: [
       {
         why: "passa uma lista pronta",
@@ -111,6 +114,19 @@ export const proofs: LessonProofs = {
         swap: [['        saida = inteiro(linha, "saida", saida)', "        pass"]],
       },
       {
+        why: "deixa passar saída decimal",
+        swap: [
+          [
+            'inteiro(linha, "saida", saida)',
+            'inteiro(linha, "saida", int(saida) if type(saida) is float else saida)',
+          ],
+        ],
+      },
+      {
+        why: "deixa passar saída com texto vazio",
+        swap: [["if saida is not None:", "if saida:"]],
+      },
+      {
         why: "transforma saída zero em ausente",
         swap: [["return Chamada(motivo, ms, saida)", "return Chamada(motivo, ms, saida or None)"]],
       },
@@ -157,6 +173,14 @@ export const proofs: LessonProofs = {
       {
         why: "pega os primeiros, sem sortear",
         swap: [["sorteio.sample(ids, min(quantas, len(ids)))", "ids[:quantas]"]],
+      },
+      {
+        why: "sorteia só o começo e leva um pedaço seguido",
+        answer: `def amostra(ids, quantas, sorteio, hoje):
+    quantas = min(quantas, len(ids))
+    inicio = sorteio.randrange(len(ids) - quantas + 1)
+    return {"data": hoje.isoformat(), "ids": ids[inicio : inicio + quantas]}
+`,
       },
       { why: "usa o sorteio do módulo", swap: [["sorteio.sample", "random.sample"]] },
       { why: "pergunta a data ao mundo", swap: [["hoje.isoformat()", "date.today().isoformat()"]] },

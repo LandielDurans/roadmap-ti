@@ -103,6 +103,20 @@ def ler_jsonl(caminho):
           ["                em_branco += 1\n                continue", "                pass"],
         ],
       },
+      {
+        why: "perde a última linha quando falta o fim de linha",
+        swap: [
+          ["enumerate(arquivo, start=1)", 'enumerate(arquivo.read().split("\\n")[:-1], start=1)'],
+        ],
+      },
+      {
+        why: "apaga calado o byte que não entende",
+        swap: [['encoding="utf-8"', 'encoding="utf-8", errors="ignore"']],
+      },
+      {
+        why: "troca por outro sinal o byte que não entende",
+        swap: [['encoding="utf-8"', 'encoding="utf-8", errors="replace"']],
+      },
       { why: "deixa o motivo vazio", swap: [['"motivo": str(erro)', '"motivo": ""']] },
     ],
   },
@@ -136,7 +150,7 @@ from os import replace
 
 def gravar_jsonl(caminho, registros):
     texto = "".join(json.dumps(r, ensure_ascii=False) + "\\n" for r in registros)
-    novo = "novo-" + caminho
+    novo = caminho + ".novo"
     with open(novo, "w", encoding="utf-8") as saida:
         saida.write(texto)
     replace(novo, caminho)
@@ -177,6 +191,10 @@ def gravar_jsonl(caminho, registros):
         why: "põe o temporário em outra pasta",
         swap: [['f"{caminho}.tmp"', '"/tmp/gravar.tmp"']],
       },
+      {
+        why: "põe o temporário sempre na pasta em que o programa rodou",
+        swap: [['f"{caminho}.tmp"', '"temporario.jsonl"']],
+      },
       { why: "grava o acento como código", swap: [["registro, ensure_ascii=False", "registro"]] },
       { why: "gruda os registros", swap: [[' + "\\n"', ""]] },
       { why: "acumula no temporário que sobrou", swap: [['temporario, "w"', 'temporario, "a"']] },
@@ -208,6 +226,17 @@ def numero_br(texto):
       },
     ],
     reject: [
+      {
+        why: "tenta um jeito e, se falhar, o outro",
+        answer: `def numero_br(texto):
+    if texto.strip() == "":
+        return None
+    try:
+        return float(texto)
+    except ValueError:
+        return float(texto.replace(".", "").replace(",", "."))
+`,
+      },
       {
         why: "adivinha o padrão americano",
         swap: [
