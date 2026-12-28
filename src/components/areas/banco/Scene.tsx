@@ -316,9 +316,9 @@ function spots(geo: Geometry, trail: readonly Pt[], green: readonly Pt[], cuts: 
     );
     const lush = near(green, big ? 74 : 40);
     const roll = noise(seed + 4);
-    if (named || edge || y < (rows[0]?.top ?? 0) + 20 || (!lush && roll > 0.38)) return [];
+    if (named || edge || y < (rows[0]?.top ?? 0) + 20 || (!lush && roll > 0.22)) return [];
     if (near(points, size * 0.62) || near(trail, step * 0.44)) return [];
-    const kind: Kind = lush ? (roll < 0.36 ? "flor" : "tufo") : roll < 0.2 ? "pedra" : "palha";
+    const kind: Kind = lush ? (roll < 0.36 ? "flor" : "tufo") : roll < 0.1 ? "pedra" : "palha";
     return [{ x, y, kind, seed, k: (big ? 1.1 : 0.7) * (0.8 + noise(seed + 3) * 0.4) }];
   });
 }
@@ -583,15 +583,15 @@ export const scene: Scene = {
   layout: {
     row: ROW,
     size: SIZE,
-    top: { largo: 86, coluna: 62, compacto: 44 },
+    top: { largo: 86, coluna: 62, compacto: 50 },
     bottom: { largo: 70, coluna: 50, compacto: 24 },
-    groupGap: { largo: 58, coluna: 50, compacto: 24 },
+    groupGap: { largo: 58, coluna: 50, compacto: 32 },
     shift: ({ index, mode }) =>
       mode === "coluna"
         ? { x: index % 2 ? 50 : 4, y: sway(index, 4) * 4 }
         : mode === "largo"
           ? { x: sway(index, 1) * 26, y: 30 + sway(index, 4) * 24 }
-          : { x: sway(index, 1) * 3, y: 9 + sway(index, 4) * 4 },
+          : { x: sway(index, 1) * 3, y: 12 + sway(index, 4) * 4 },
     link,
   },
   Backdrop,
@@ -605,7 +605,7 @@ export const scene: Scene = {
     if (geo.mode === "coluna") return { x: Math.max(p.x + 104, 196), y: p.y + 58, size: 50 };
     // Atrás dela, por onde veio; sem espaço na beira, do outro lado.
     const small = geo.mode === "compacto";
-    const [far, room] = small ? [40, 18] : [116, 44];
+    const [far, room] = small ? [47, 18] : [128, 44];
     const back = p.x - dir * far;
     const x = back < room || back > geo.width - room ? p.x + dir * far : back;
     return small ? { x, y: p.y + 44, size: 33 } : { x, y: p.y - 16, size: 82 };
