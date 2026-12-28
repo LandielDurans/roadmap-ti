@@ -37,7 +37,7 @@ export const DV_FASE_00: Topic[] = [
       },
       {
         id: "dv-caminho-da-mudanca--achar-onde-parou",
-        text: "Para achar uma mudança perdida, ande de trás para a frente: o serviço responde a versão esperada? O arquivo do servidor aponta para ela? O pacote dessa versão existe? Ele foi feito com a alteração dentro? A alteração foi aprovada? A primeira resposta “sim” mostra a última parada vencida, e o defeito está logo depois dela",
+        text: "Para achar uma mudança perdida, ande de trás para a frente: o serviço responde a versão esperada? O arquivo do servidor aponta para ela? O pacote dessa versão existe, e foi feito com a alteração dentro? A alteração foi aprovada? A primeira resposta “sim” mostra a última parada vencida, e o defeito está logo depois dela",
       },
     ],
     tools: [
@@ -649,7 +649,7 @@ export const DV_FASE_00: Topic[] = [
       },
       {
         id: "dv-script-de-publicacao--conferir-depois",
-        text: "Pergunte ao serviço por até dez segundos, uma vez por segundo, em vez de um `sleep` fixo: rápido quando ele sobe logo, paciente quando demora. Exija as duas respostas: `/saude` igual a `ok` e `/versao` igual à que você pediu. Só `/saude` deixaria passar um pacote 1.7.0 com os arquivos da 1.5.0 dentro. Use `curl -fs -m 2`, com prazo, para uma resposta presa não segurar tudo",
+        text: "Pergunte ao serviço até dez vezes, com um segundo entre elas, em vez de um `sleep` fixo: rápido quando ele sobe logo, paciente quando demora. Exija as duas respostas: `/saude` igual a `ok` e `/versao` igual à que você pediu. Só `/saude` deixaria passar um pacote 1.7.0 com os arquivos da 1.5.0 dentro. Use `curl -fs -m 2`, com prazo, para uma resposta presa não segurar tudo: com o serviço travado, a espera vai a uns trinta segundos",
       },
       {
         id: "dv-script-de-publicacao--voltar-e-avisar",
