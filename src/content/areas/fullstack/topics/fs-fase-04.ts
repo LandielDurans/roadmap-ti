@@ -21,7 +21,7 @@ export const FS_FASE_04: Topic[] = [
       },
       {
         id: "fs-formulario-de-ponta-a-ponta--campo-escondido",
-        text: 'Campo escondido também é digitável: `<input type="hidden" name="maquina">` e o argumento preso com `bind` chegam pela mão de quem enviou; aceite o id da máquina como pergunta e releia no banco o prédio, a situação e o dono, em vez de receber isso pronto da tela',
+        text: 'Campo escondido também é digitável: `<input type="hidden" name="maquinaId">` e o argumento preso com `bind` chegam pela mão de quem enviou; aceite o id da máquina como pergunta e releia no banco o prédio, a situação e o dono, em vez de receber isso pronto da tela',
       },
       {
         id: "fs-formulario-de-ponta-a-ponta--duas-tabelas",
@@ -110,7 +110,7 @@ export const FS_FASE_04: Topic[] = [
           "No Next.js, `redirect()` interrompe a função lançando um erro especial. O `catch` da sua ação pegou esse erro como se fosse falha e devolveu a mensagem genérica, com o registro já confirmado no banco. A pessoa tenta de novo e cria outro. Guarde o resultado numa variável, saia do bloco e redirecione depois.",
       },
       {
-        question: "Por que não basta esconder o campo `maquina` e conferir que ele é um número?",
+        question: "Por que não basta esconder o campo `maquinaId` e conferir que ele é um número?",
         answer:
           "Porque o esquema confere a forma, não o direito. Qualquer pessoa troca o valor no DevTools ou monta o envio à mão, e 14 continua sendo um número válido, só que da máquina de outro prédio. O servidor busca a máquina 14, descobre a que prédio pertence e compara com o de quem pediu. O que veio da tela serve para achar o registro; o resto sai do banco.",
       },
@@ -138,7 +138,7 @@ export const FS_FASE_04: Topic[] = [
       },
       {
         id: "fs-erro-no-campo-certo--formato-da-volta",
-        text: "Uma resposta só para toda recusa: `{ campos: { fim: [...] }, geral: [...], valores: {...} }`; no Zod 4, `z.flattenError(erro)` já separa `fieldErrors` de `formErrors`, e a recusa do banco entra na mesma gaveta",
+        text: "Uma resposta só para toda recusa: `{ campos: { fim: [...] }, geral: [...], valores: {...} }`; no Zod 4, `z.flattenError(erro)` já separa `fieldErrors` de `formErrors`, e a recusa do banco entra na mesma gaveta. É o formato da fase 1 visto pelo formulário: `codigo` e `pedido` continuam, `campos` passa a aceitar mais de uma frase, e entram `geral` e `valores`",
       },
       {
         id: "fs-erro-no-campo-certo--devolver-o-digitado",
@@ -230,7 +230,7 @@ export const FS_FASE_04: Topic[] = [
       },
       {
         question:
-          "Você converteu `maquina` para número e devolveu o valor convertido depois do erro. Onde isso incomoda?",
+          "Você converteu `maquinaId` para número e devolveu o valor convertido depois do erro. Onde isso incomoda?",
         answer:
           "Em quem deixou em branco ou digitou “2a”. O branco volta como 0, um valor que a pessoa não escreveu, e o “2a” pode voltar como nada. Guarde a entrada crua para repor nos campos e use a convertida só depois que o esquema aprovou. A tela precisa mostrar o erro da pessoa, não o do conversor.",
       },
