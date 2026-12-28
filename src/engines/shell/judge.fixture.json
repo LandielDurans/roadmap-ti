@@ -3560,5 +3560,173 @@
         "code": 0
       }
     ]
+  },
+  {
+    "name": "o que as aulas de shell acharam",
+    "files": {},
+    "cases": [
+      {
+        "line": "printf 'a\\nb' > f; sed -i '$a\\' f; wc -l < f",
+        "out": "2\n",
+        "err": "",
+        "code": 0
+      },
+      {
+        "line": "install /dev/null vazio; stat -c %s vazio",
+        "out": "0\n",
+        "err": "",
+        "code": 0
+      },
+      {
+        "line": "echo z > z; diff /dev/null z",
+        "out": "0a1\n> z\n",
+        "err": "",
+        "code": 1
+      },
+      {
+        "line": "timeout 1 bash -c 'trap \"sleep 1; echo limpei; exit 3\" TERM; while :; do sleep 0.2; done' 2>/dev/null; echo \"cod $?\"",
+        "out": "limpei\ncod 124\n",
+        "err": "",
+        "code": 0
+      },
+      {
+        "line": "{ timeout -k 1 1 bash -c 'trap \"\" TERM; sleep 3; sleep 3'; } 2>/dev/null; echo \"cod $?\"",
+        "out": "cod 137\n",
+        "err": "",
+        "code": 0
+      },
+      {
+        "line": "timeout -p 1 sleep 5; echo \"cod $?\"",
+        "out": "cod 143\n",
+        "err": "",
+        "code": 0
+      },
+      {
+        "line": "bash -c 'exec 3< /nao/existe || exit 2' 2>/dev/null; echo \"cod $?\"",
+        "out": "cod 2\n",
+        "err": "",
+        "code": 0
+      },
+      {
+        "line": "while read -r x; do echo \"$x\"; done < <(echo oi; exit 4); wait $!; echo \"cod $?\"",
+        "out": "oi\ncod 4\n",
+        "err": "",
+        "code": 0
+      },
+      {
+        "line": "exec {canal}> saida; echo oi >&$canal; exec {canal}>&-; cat saida",
+        "out": "oi\n",
+        "err": "",
+        "code": 0
+      },
+      {
+        "line": "echo {a} {b,c}",
+        "out": "{a} b c\n",
+        "err": "",
+        "code": 0
+      },
+      {
+        "line": "sha256sum --tag z > soma; sha256sum -c soma",
+        "out": "z: OK\n",
+        "err": "",
+        "code": 0
+      },
+      {
+        "line": "mkdir -p '' 2>/dev/null; echo \"cod $?\"",
+        "out": "cod 1\n",
+        "err": "",
+        "code": 0
+      },
+      {
+        "line": "printf 'caf\\xe9\\n' > lat; file -i lat",
+        "out": "lat: text/plain; charset=iso-8859-1\n",
+        "err": "",
+        "code": 0
+      },
+      {
+        "line": "printf 'x\\n' | sed '/x/a foo\\nbar\\tq\\\\z'",
+        "out": "x\nfoo\nbar\tq\\z\n",
+        "err": "",
+        "code": 0
+      },
+      {
+        "line": "printf 'x\\n' | sed 'c\\nnovo'; printf 'x\\n' | sed 'i\\  um\\ndois'",
+        "out": "nnovo\n  um\ndois\nx\n",
+        "err": "",
+        "code": 0
+      },
+      {
+        "line": "bash -ec 'exec {a}>x; exec {a}>&-; exec {a}>&-; echo segue'; echo \"cod $?\"",
+        "out": "segue\ncod 0\n",
+        "err": "",
+        "code": 0
+      },
+      {
+        "line": "b=; exec {b}>&-; echo \"cod $?\"",
+        "out": "cod 1\n",
+        "err": "bash: b: ambiguous redirect\n",
+        "code": 0
+      },
+      {
+        "line": "echo {a}&>f; cat f; echo 2&>f; cat f",
+        "out": "{a}\n2\n",
+        "err": "",
+        "code": 0
+      },
+      {
+        "line": "echo oi > >(cat; exit 3); wait $!; echo \"cod $?\"",
+        "out": "oi\ncod 3\n",
+        "err": "",
+        "code": 0
+      },
+      {
+        "line": "timeout -s 0 1 sleep 1.2; echo \"cod $?\"",
+        "out": "cod 124\n",
+        "err": "",
+        "code": 0
+      },
+      {
+        "line": "timeout 1 nao-existe; echo \"cod $?\"",
+        "out": "cod 127\n",
+        "err": "timeout: failed to run command ‘nao-existe’: No such file or directory\n",
+        "code": 0
+      },
+      {
+        "line": "timeout 1 bash -c 'bash -c \"trap \\\"echo neto\\\" TERM; sleep 3 & wait; echo fim\"; true'; echo \"cod $?\"; sleep 0.2",
+        "out": "neto\nfim\ncod 124\n",
+        "err": "",
+        "code": 0
+      },
+      {
+        "line": "[ -s /dev/null ]; echo $?; stat -c %s /dev/null; wc -c < /dev/null",
+        "out": "1\n0\n0\n",
+        "err": "",
+        "code": 0
+      },
+      {
+        "line": "tr -dc a-z < /dev/urandom | head -c 12 | wc -c; head -c 5 /dev/urandom | wc -c; xxd -l 4 -p /dev/urandom | wc -c",
+        "out": "12\n5\n9\n",
+        "err": "",
+        "code": 0
+      },
+      {
+        "line": "printf 'abc' | tr -d b; printf 'aabb\\n' | tr -s ab xy; printf 'ação\\n' | tr a-z A-Z",
+        "out": "acxy\nAçãO\n",
+        "err": "",
+        "code": 0
+      },
+      {
+        "line": "date -d @0 -u -Is; date -d @0 -u -Im; date -d @0 -u -Ih; date -d @0 -u -I",
+        "out": "1970-01-01T00:00:00+00:00\n1970-01-01T00:00+00:00\n1970-01-01T00+00:00\n1970-01-01\n",
+        "err": "",
+        "code": 0
+      },
+      {
+        "line": "printf 'a \\223oi\\224\\n' > w; file w; file -bi w",
+        "out": "w: Non-ISO extended-ASCII text\ntext/plain; charset=unknown-8bit\n",
+        "err": "",
+        "code": 0
+      }
+    ]
   }
 ]

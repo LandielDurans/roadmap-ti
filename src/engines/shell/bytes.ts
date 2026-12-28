@@ -29,7 +29,8 @@ export function toBytes(s: string): Uint8Array {
   const out: number[] = [];
   for (let i = 0; i < s.length; i++) {
     const c = s.charCodeAt(i);
-    if (c >= 0xdc80 && c <= 0xdcff) out.push(c - 0xdc00);
+    if (c < 0x80) out.push(c);
+    else if (c >= 0xdc80 && c <= 0xdcff) out.push(c - 0xdc00);
     else if (c >= 0xd800 && c < 0xdc00) {
       out.push(...encoder.encode(s.slice(i, i + 2)));
       i++;

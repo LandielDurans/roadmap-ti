@@ -1047,7 +1047,16 @@ export class Shell {
   }
   /** `<(…)` e `>(…)`: um descritor aberto, que o programa acha em /dev/fd. */
   *processSub(dir: "<" | ">", body: List): Co<string> {
-    const text = dir === "<" ? yield* this.capture(body) : "";
+    let text = "";
+    if (dir === "<") {
+      const { status } = this;
+      const pid = this.k.nextPid;
+      text = yield* this.capture(body);
+      // `$!` e `wait $!` enxergam quem rodou dentro do `<(…)`; `$?` não muda.
+      this.lastBg = pid;
+      this.doneCodes.set(pid, this.status);
+      this.status = status;
+    }
     let fd = 63;
     while (this.proc.fds.has(fd)) fd--;
     const node = this.k.fs.make("f", 0o600, this.proc.uid, this.proc.gid, text);
@@ -1065,6 +1074,8 @@ export class Shell {
       this.k.put(s.proc, 0, { r: true, w: false, text: node.data });
       s.proc.task = s.main(() => s.list(body));
       yield* this.waitChild(s.proc);
+      this.lastBg = s.proc.pid;
+      this.doneCodes.set(s.proc.pid, s.proc.code);
     }
     this.status = status;
     this.cleanup(from);
@@ -1542,7 +1553,8 @@ export class Shell {
         this.status = 0;
       } catch (e) {
         this.status = this.redirError(this.proc, e);
-        if (!this.interactive) throw new ExitShell(1);
+        // O bash segue adiante, e o `|| exit 2` do script vale. O dash para aqui.
+        if (this.dash) throw new ExitShell(2);
       }
       return;
     }
@@ -1728,7 +1740,20 @@ export class Shell {
     const { k } = this;
     for (const r of redirs) {
       const input = r.op.startsWith("<") && r.op !== "<>";
-      const fd = r.fd ?? (input || r.op === "<>" ? 0 : 1);
+      let fd = r.fd ?? (input || r.op === "<>" ? 0 : 1);
+      if (r.into !== undefined) {
+        // `{canal}>&-` fecha o descritor que a variável guarda.
+        const kept = Number(this.lookup(r.into) ?? "");
+        if (/^[<>]&$/.test(r.op) && r.target.raw === "-") {
+          if (!/^\d+$/.test(this.lookup(r.into) ?? ""))
+            throw new ShellError(`${r.into}: ambiguous redirect`);
+          // Fechar o que já está fechado não é erro.
+          if (p.fds.has(kept)) k.close(p, kept);
+          continue;
+        }
+        for (fd = 10; p.fds.has(fd); ) fd++;
+        this.vars.set(r.into, String(fd));
+      }
       if (r.op === "<<" || r.op === "<<-") {
         k.put(p, fd, { r: true, w: false, text: yield* one(this, r.body) });
         continue;
@@ -1753,7 +1778,7 @@ export class Shell {
           if (m[2]) k.close(p, Number(m[1]));
           continue;
         }
-        if (r.op === "<&" || r.fd !== undefined)
+        if (r.op === "<&" || r.fd !== undefined || r.into !== undefined)
           throw new ShellError(`${target}: ambiguous redirect`);
       }
       const both = r.op.startsWith("&") || r.op === ">&";

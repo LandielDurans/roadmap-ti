@@ -36,7 +36,8 @@ export interface Assign {
 }
 export interface Redir {
   fd?: number;
-  /** `{nome}>arquivo` não é simulado. */
+  /** `{nome}>arquivo`: o bash escolhe um descritor livre e guarda o número na variável. */
+  into?: string;
   op: string;
   target: Word;
   /** Corpo do heredoc, já lido. */
@@ -118,7 +119,7 @@ const RESERVED = new Set(["then", "do", "done", "fi", "elif", "else", "esac", "}
 /** Palavras reservadas do bash que, no `sh` do Debian e do Ubuntu (dash), são comandos comuns. */
 const BASH_ONLY = new Set(["[[", "function", "select", "coproc", "time"]);
 const DECL = new Set(["declare", "typeset", "local", "export", "readonly"]);
-const REDIR = /(\d*)(<<<|<<-|<<|<&|<>|<|>>|>&|>\||>|&>>|&>)/y;
+const REDIR = /(\d*|\{[A-Za-z_]\w*\})(<<<|<<-|<<|<&|<>|<|>>|>&|>\||>|&>>|&>)/y;
 const UNARY = /^-[abcdefghknoprstuvwxzGLNORS]$/;
 const BINARY = new Set([
   "=",
@@ -662,7 +663,9 @@ export class Parser {
     const m = REDIR.exec(this.src);
     if (!m) return undefined;
     const op = m[2] as string;
-    if (this.dash && op.startsWith("&")) return undefined;
+    // Em `echo 2&>f`, o que vem colado antes do `&>` é texto.
+    if (m[1] && op.startsWith("&")) return undefined;
+    if (this.dash && (op.startsWith("&") || m[1]?.startsWith("{"))) return undefined;
     if (this.dash && op === "<<<")
       throw new SyntaxFail("syntax error near unexpected token `<'", this.line, "redirection");
     // `<(` e `>(` são substituição de processo.
@@ -674,7 +677,8 @@ export class Parser {
     const target = this.word();
     if (!target) this.unexpected();
     const r: Redir = { op, target };
-    if (m[1]) r.fd = Number(m[1]);
+    if (m[1]?.startsWith("{")) r.into = m[1].slice(1, -1);
+    else if (m[1]) r.fd = Number(m[1]);
     if (op === "<<" || op === "<<-") {
       const raw = this.src.slice(start, this.pos);
       const quoted = /["'\\]/.test(raw);
