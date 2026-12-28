@@ -134,7 +134,7 @@ export const FS_FASE_08: Topic[] = [
       },
       {
         id: "fs-testar-a-acao-com-banco--isolar-com-limpeza",
-        text: "Quando a ação abre a própria transação, limpe em vez de desfazer: um prédio novo por teste já separa os dados sem apagar nada, e `TRUNCATE ... CASCADE` antes do teste (não depois) garante o começo limpo mesmo se o anterior morreu no meio",
+        text: "Quando a ação abre a própria transação, limpe em vez de desfazer: um prédio novo por teste já separa os dados sem apagar nada, e `TRUNCATE ... CASCADE` antes do teste (não depois) garante o começo limpo mesmo se o anterior morreu no meio. Antes do `TRUNCATE`, a mesma trava do `banco:refazer` e mais uma: o endereço é local e o nome do banco, perguntado na própria conexão com `SELECT current_database()`, começa com `teste_`; senão o programa para, porque uma variável trocada esvaziaria o banco de estudo ou o de verdade",
       },
       {
         id: "fs-testar-a-acao-com-banco--fabrica-com-o-que-importa",

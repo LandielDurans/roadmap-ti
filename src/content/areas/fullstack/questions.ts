@@ -739,7 +739,7 @@ export const QUESTIONS: InterviewQuestion[] = [
       "A chave do provedor de e-mail foi parar num commit que já subiu para o repositório. Qual é a sua primeira ação?",
     answer: [
       "Trocar a chave no provedor. Apagar o commit não recolhe a cópia que alguém ou algum robô já baixou, então limpar o histórico vem depois. Em seguida, olho no registro do provedor o que foi usado desde a data do vazamento e aviso quem for atingido.",
-      "Para não repetir: `.env*` no `.gitignore` antes do primeiro commit, um `.env.example` só com nomes, verificador de segredos na esteira e valor diferente em cada ambiente. Se a chave do estudo for a do ar, um teste com a lista errada escreve para moradores de verdade.",
+      "Para não repetir: `.env*` no `.gitignore` antes do primeiro commit, com a exceção `!.env.example` para o arquivo só de nomes, `**/.env*` no `.dockerignore`, verificador de segredos na esteira e valor diferente em cada ambiente. Se a chave do estudo for a do ar, um teste com a lista errada escreve para moradores de verdade.",
       "Outros caminhos de fuga merecem a mesma atenção: registro que imprime o pedido inteiro, `ARG` de construção que fica gravado na imagem, captura de tela no chamado e a variável com `NEXT_PUBLIC_`, que vai dentro do JavaScript entregue a qualquer visitante.",
     ],
     followUps: [

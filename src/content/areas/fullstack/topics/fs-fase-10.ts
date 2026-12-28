@@ -21,7 +21,7 @@ export const FS_FASE_10: Topic[] = [
       },
       {
         id: "fs-um-numero-do-clique-ao-sql--numero-no-banco",
-        text: "Dentro da transação, `SELECT set_config('application_name', $1, true)` põe o número no próprio PostgreSQL; com `%a` em `log_line_prefix`, a consulta lenta e o erro do banco saem com o mesmo número que a tela mostrou. O `true` faz valer só até o fim da transação, e a conexão volta limpa ao grupo",
+        text: "Dentro da transação, `SELECT set_config('application_name', $1, true)` põe o número no próprio PostgreSQL; com `%a` em `log_line_prefix`, a consulta lenta e o erro do banco saem com o mesmo número que a tela mostrou. O `true` faz valer só até o fim da transação, e a conexão volta limpa ao grupo. Antes de ligar, ponha `log_parameter_max_length = 0` e `log_error_verbosity = terse`: no padrão, a consulta lenta sai com os valores enviados, e o e-mail repetido aparece inteiro no erro",
       },
       {
         id: "fs-um-numero-do-clique-ao-sql--numero-na-fila",
@@ -42,7 +42,7 @@ export const FS_FASE_10: Topic[] = [
     ],
     tools: [
       "`AsyncLocalStorage`, do módulo `node:async_hooks`",
-      "`log_line_prefix` e `log_min_duration_statement`, no PostgreSQL",
+      "`log_line_prefix`, `log_min_duration_statement`, `log_parameter_max_length` e `log_error_verbosity`, no PostgreSQL",
       "`docker compose logs` com um filtro pelo número",
       "OpenTelemetry, para o primeiro rastro",
     ],
@@ -152,7 +152,7 @@ export const FS_FASE_10: Topic[] = [
       },
       {
         id: "fs-erro-antes-da-reclamacao--silencio-e-dado-pessoal",
-        text: "Silêncio também é sinal: a tarefa das seis avisa que terminou, e a falta do aviso até as seis e quinze dispara o alarme; zero erro num sábado cheio pode ser o coletor parado. E limpe o que o erro carrega: endereço com ficha, corpo do formulário e e-mail saem antes do envio, na sua máquina, e não no painel do fornecedor",
+        text: "Silêncio também é sinal: a tarefa das seis avisa que terminou, e a falta do aviso até as seis e quinze dispara o alarme; zero erro num sábado cheio pode ser o coletor parado. E limpe o que o erro carrega: endereço com ficha, corpo do formulário, e-mail e cabeçalhos saem antes do envio, na sua máquina, e não no painel do fornecedor. O `onRequestError` recebe o pedido com o `cookie` da sessão e o endereço completo, e o erro do banco traz o e-mail repetido em `detail`: monte o evento com os campos que você escolheu, como `routePath` e `code`, nunca com o pedido ou o erro inteiros",
       },
     ],
     tools: [
@@ -349,7 +349,7 @@ export const FS_FASE_10: Topic[] = [
       },
       {
         id: "fs-abuso-e-limite--contar-pelo-que",
-        text: "Escolha por quem contar: conta, organização, endereço de rede ou destinatário. O prédio inteiro sai pela mesma rede, então limite apertado por endereço pune os vizinhos. Some dois: por conta, baixo; por endereço, alto. No convite, conte também por destinatário, para ninguém receber dez",
+        text: "Escolha por quem contar: conta, organização, endereço de rede ou destinatário. O prédio inteiro sai pela mesma rede, então limite apertado por endereço pune os vizinhos. Some dois: por conta, baixo; por endereço, alto (em IPv6, conte pelo bloco `/64`, porque um aparelho pode trocar de endereço dentro dele). No convite, conte também por destinatário, para ninguém receber dez",
       },
       {
         id: "fs-abuso-e-limite--endereco-que-mente",
@@ -357,7 +357,7 @@ export const FS_FASE_10: Topic[] = [
       },
       {
         id: "fs-abuso-e-limite--contar-sem-corrida",
-        text: "Contar no próprio PostgreSQL basta para começar: uma linha por pessoa e janela, com `INSERT ... ON CONFLICT DO UPDATE SET n = n + 1 RETURNING n`; em cinquenta pedidos juntos com teto de dez, passaram dez. Ler, comparar e depois somar deixaria passar mais. O que é volume bruto fica na borda, no proxy, antes de acordar o banco",
+        text: "Contar no próprio PostgreSQL basta para começar: uma linha por pessoa e janela, com `INSERT INTO limite ... ON CONFLICT (quem, janela) DO UPDATE SET n = limite.n + 1 RETURNING n` (sem o nome da tabela, o banco recusa com `42702`); em cinquenta pedidos juntos com teto de dez, passaram dez. Ler, comparar e depois somar deixaria passar mais. Confirme a contagem antes de abrir a transação da ação: dentro dela, a tentativa que falha desfaz também a conta, e no nosso teste as cinquenta senhas erradas foram conferidas. O que é volume bruto fica na borda, no proxy, antes de acordar o banco",
       },
       {
         id: "fs-abuso-e-limite--resposta-que-explica",
@@ -473,7 +473,7 @@ export const FS_FASE_10: Topic[] = [
       },
       {
         id: "fs-area-de-atendimento--corrigir-pela-regra",
-        text: "A ação corretiva chama a mesma regra do produto, com as mesmas restrições, e acrescenta três coisas: motivo escrito, prévia do que vai mudar (“2 reservas passam da conta antiga da Ana para a nova”) e conferência da quantidade. Se a prévia dizia duas e o comando alcançou três, desfaça a transação inteira",
+        text: "A ação corretiva chama a mesma regra do produto, com as mesmas restrições, e acrescenta quatro coisas: prova de que as duas contas são da mesma pessoa, porque quem escreve pode não ser a dona; motivo escrito; prévia do que vai mudar (“2 reservas passam da conta antiga da Ana para a nova”); e conferência da quantidade. A prova é cada conta confirmar com a sessão aberta, numa tela que mostra o que vai mudar; sem acesso à antiga, o síndico confirma pessoalmente, e o e-mail antigo recebe um aviso. Se a prévia dizia duas e o comando alcançou três, desfaça a transação inteira",
       },
       {
         id: "fs-area-de-atendimento--registro-que-nao-se-apaga",
@@ -536,7 +536,7 @@ export const FS_FASE_10: Topic[] = [
         'Vou descrever três consertos que já fiz direto no banco. Quero virar cada um numa ação de atendimento segura, e só esses três.\n\nConserto 1: [o que a pessoa pediu | comando que rodei, com ids inventados | o que quase deu errado]\nConserto 2: [...]\nConserto 3: [...]\nRegras do produto que valem para todos: [cole]\nQuem atende: [ex.: eu e uma síndica]\n\nPara cada conserto, escreva a ficha da ação:\n- nome com verbo e objeto, do jeito que quem atende falaria;\n- o que a pessoa que atende informa, e o que a tela já sabe;\n- a prévia, em uma frase com contagem;\n- as recusas: em que situação a ação não deve existir;\n- o que fica gravado no registro de correções;\n- o que a pessoa atendida vê depois.\n\nAgora troque de lado. Você é alguém com acesso de atendimento e má intenção: diga o que conseguiria descobrir ou alterar com essas três ações e a busca, em ordem de estrago, e qual detalhe da ficha te impediria.\n\nNão crie tela genérica de editar tabela, não crie quarta ação e não sugira "acesso total temporário".',
     },
     challenge:
-      "Faça a área com uma busca, uma ficha em linha do tempo e uma ação corretiva: transferir reservas entre duas contas da mesma pessoa, com prévia, motivo e registro na mesma transação. Prove quatro coisas: a ação desfaz tudo se alcançar mais linhas que a prévia; a visualização “como a pessoa” recebe recusa do banco ao tentar gravar; um síndico comum recebe 404 na área interna; e o registro de correção não pode ser alterado pelo usuário da aplicação. Atenda um caso inventado do começo ao fim, com relógio, e entregue a linha do tempo da correção.",
+      "Faça a área com uma busca, uma ficha em linha do tempo e uma ação corretiva: transferir reservas entre duas contas da mesma pessoa, com prova de posse das duas, prévia, motivo e registro na mesma transação. Prove cinco coisas: sem a confirmação dos dois lados, a ação recusa; ela desfaz tudo se alcançar mais linhas que a prévia; a visualização “como a pessoa” recebe recusa do banco ao tentar gravar; um síndico comum recebe 404 na área interna; e o registro de correção não pode ser alterado pelo usuário da aplicação. Atenda um caso inventado do começo ao fim, com relógio, e entregue a linha do tempo da correção.",
     mastery: [
       "Resolve um pedido repetido sem abrir o banco de produção.",
       "Mostra quem corrigiu, por quê e o valor de antes.",
@@ -552,7 +552,7 @@ export const FS_FASE_10: Topic[] = [
       {
         question: "A visualização usa a sessão da moradora copiada. Onde está o perigo?",
         answer:
-          "Em tudo o que você fizer ali ficar no nome dela, inclusive um toque sem querer em cancelar. O registro dirá que ela cancelou. Use a sua sessão, peça ao servidor os dados dela para leitura e abra a transação somente para ler. Se o banco recusar a gravação, nenhum botão esquecido na tela consegue agir.",
+          "Em tudo o que você fizer ali ficar no nome dela, inclusive um toque sem querer em cancelar. O registro dirá que ela cancelou. Use a sua sessão, peça ao servidor os dados dela para leitura e abra a transação somente para ler. Se o banco recusar a gravação, nenhum botão esquecido muda uma linha. E-mail e chamada a outro serviço o banco não segura: desligue-os na visualização.",
       },
       {
         question:
@@ -582,7 +582,7 @@ export const FS_FASE_10: Topic[] = [
       },
       {
         id: "fs-medir-uso-com-respeito--sem-perfil",
-        text: "Meça sem perfil: conte acontecimentos, e não a pessoa. Não mande nome, e-mail, id nem texto digitado; troque por faixas (“bloco grande”, “primeira semana de uso”) e não mostre grupo com menos de cinco, porque num prédio pequeno “uma pessoa do bloco B às 5h” tem nome",
+        text: "Meça sem perfil: conte acontecimentos, e não a pessoa. Não mande nome, e-mail, id nem texto digitado; troque por faixas (“bloco grande”, “primeira semana de uso”) e não mostre grupo com menos de cinco pessoas diferentes, porque num prédio pequeno “uma pessoa do bloco B às 5h” tem nome. Conte com `count(DISTINCT pessoa_id)` na tabela do produto, já que nove usos podem ser de uma pessoa só; evento sem id não permite essa conta, então dele mostre só o total. Se um grupo só ficou escondido, esconda outro ou o total, senão a diferença o revela",
       },
       {
         id: "fs-medir-uso-com-respeito--base-legal",
@@ -642,7 +642,7 @@ export const FS_FASE_10: Topic[] = [
       strategy:
         "Dê ao assistente a pergunta e o esquema das tabelas, nunca as linhas, e peça a consulta agregada; confira o resultado contando à mão um dia. Ele também é bom em achar o defeito da pergunta: quem ficou fora da conta, o que mais mudou naquela semana. Para a parte jurídica, use-o para entender um artigo que você já abriu, e não para receber autorização.",
       prompt:
-        "Quero responder a uma pergunta sobre o uso do meu produto gastando o mínimo de dado das pessoas.\n\nPergunta: [ex.: a fila de espera ajuda alguém a conseguir horário?]\nDecisão que depende dela: [se der X faço A; se der Y faço B]\nTabelas e colunas que já existem (só a estrutura): [cole]\nQuantas pessoas usam: [ex.: 60 apartamentos]\n\nFaça assim:\n1. Critique a pergunta. Existe resultado que não mudaria a minha decisão? Se existir, reescreva a pergunta comigo antes de seguir.\n2. Escreva a consulta agregada que responde com o que já está gravado, sem trazer nome nem id no resultado e escondendo grupos com menos de cinco.\n3. Diga o que a consulta não consegue ver. Só para isso, proponha no máximo dois eventos, com campos, dono e data de saída.\n4. Liste três explicações para o número que não têm a ver com a funcionalidade, como feriado ou máquina quebrada, e como eu verificaria cada uma.\n5. Escreva cinco perguntas abertas para eu fazer a quem usou, sem sugerir a resposta.\n\nSe o grupo é pequeno demais para concluir, diga isso em vez de calcular porcentagem.",
+        "Quero responder a uma pergunta sobre o uso do meu produto gastando o mínimo de dado das pessoas.\n\nPergunta: [ex.: a fila de espera ajuda alguém a conseguir horário?]\nDecisão que depende dela: [se der X faço A; se der Y faço B]\nTabelas e colunas que já existem (só a estrutura): [cole]\nQuantas pessoas usam: [ex.: 60 apartamentos]\n\nFaça assim:\n1. Critique a pergunta. Existe resultado que não mudaria a minha decisão? Se existir, reescreva a pergunta comigo antes de seguir.\n2. Escreva a consulta agregada que responde com o que já está gravado, sem trazer nome nem id no resultado e escondendo grupos com menos de cinco pessoas diferentes, contadas por pessoa e não por linha.\n3. Diga o que a consulta não consegue ver. Só para isso, proponha no máximo dois eventos, com campos, dono e data de saída.\n4. Liste três explicações para o número que não têm a ver com a funcionalidade, como feriado ou máquina quebrada, e como eu verificaria cada uma.\n5. Escreva cinco perguntas abertas para eu fazer a quem usou, sem sugerir a resposta.\n\nSe o grupo é pequeno demais para concluir, diga isso em vez de calcular porcentagem.",
     },
     challenge:
       "Escolha uma funcionalidade sua e escreva a pergunta, a decisão e a data de olhar. Responda primeiro só com consultas agregadas no banco, escondendo grupos com menos de cinco pessoas. Se faltar algo, acrescente no máximo dois eventos com ficha e data de saída. Em paralelo, observe três pessoas usando, com autorização delas. Entregue uma página: a pergunta, o número com o tamanho do grupo, o que as pessoas disseram, a decisão tomada e o que foi apagado no fim. Se o número e a conversa discordarem, explique em qual você acreditou.",

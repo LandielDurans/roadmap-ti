@@ -384,7 +384,7 @@ export const GLOSSARY: GlossaryTerm[] = [
     id: "fs-ensaio-de-restauracao",
     term: "Ensaio de restauração",
     definition:
-      "Voltar a cópia num banco novo, com relógio, e conferir contagens, a reserva mais recente e a aplicação aberta. É o que transforma um arquivo guardado em cópia de segurança.",
+      "Voltar a cópia num banco novo, com relógio, e conferir contagens, a reserva mais recente e a página aberta, com o trabalhador parado para não reenviar mensagem antiga. É o que transforma um arquivo guardado em cópia de segurança.",
     topicIds: ["fs-copia-que-volta"],
     seeAlso: ["fs-copia-continua"],
   },

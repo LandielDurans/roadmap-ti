@@ -434,7 +434,7 @@ export const PROJECTS: Project[] = [
       "GlitchTip local ou uma tabela `erro` sua",
     ],
     withoutHardware:
-      "O “ar” pode ser a sua própria máquina: o Compose sobe tudo, e o Caddy atende num nome `.localhost` com HTTPS local. Publicar num servidor ou numa plataforma é opcional. Se escolher um plano gratuito, leia o que ele cobra e apaga, e ligue o teto de gasto.",
+      "O “ar” pode ser a sua própria máquina: o Compose sobe tudo, e o Caddy atende num nome `.localhost` com HTTPS local; o navegador só confia depois que você instala a raiz que o Caddy gera. Publicar num servidor ou numa plataforma é opcional. Se escolher um plano gratuito, leia o que ele cobra e apaga, e ligue o teto de gasto.",
     architecture: [
       "A imagem é construída uma vez, marcada com o commit, e a mesma serve à página e ao trabalhador.",
       "A migração é um passo que roda e termina antes de o código novo receber gente.",
@@ -456,7 +456,7 @@ export const PROJECTS: Project[] = [
       },
       {
         id: "copia-restaurada",
-        text: "Restauração num banco vazio, com o tempo, a contagem por tabela, a reserva mais recente e a aplicação aberta sobre ela.",
+        text: "Restauração num banco vazio, com o tempo, a contagem por tabela, a reserva mais recente e a página aberta sobre ela, com o trabalhador parado para nenhum lembrete antigo sair.",
       },
       {
         id: "erro-pelo-bilhete",
@@ -492,7 +492,7 @@ export const PROJECTS: Project[] = [
       "Diário semanal: uso, erros, mudanças, horas gastas e o que foi recusado",
     ],
     withoutHardware:
-      "Plano gratuito ou um computador seu ligado durante o mês bastam para cinco pessoas; leia as condições na data em que começar. Sem jeito de publicar, rode na rede de casa ou de um grupo que se encontra, e registre essa limitação.",
+      "Plano gratuito ou um computador seu ligado durante o mês bastam para cinco pessoas; leia as condições na data em que começar. Sem jeito de publicar, rode na rede de casa ou de um grupo que se encontra, também com HTTPS, senão a senha passa aberta e o cookie de sessão é recusado: o Caddy com `tls internal` e a raiz dele instalada em cada aparelho (se o endereço for o IP da máquina, acrescente `default_sni` com esse IP). Avise as pessoas e tire a raiz dos aparelhos no fim, porque quem pegar a chave dela consegue se passar por outros sites. Registre essa limitação.",
     architecture: [
       "Uma aplicação só, com pasta por funcionalidade, um trabalhador e um PostgreSQL.",
       "Guarda-se o mínimo sobre cada pessoa, e exportar e excluir funcionam desde o primeiro dia de uso.",

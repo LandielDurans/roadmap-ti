@@ -241,7 +241,7 @@ export const FS_FASE_11: Topic[] = [
       },
       {
         id: "fs-ligar-para-poucos--circulos",
-        text: "Vá por círculos: você, um prédio amigo que sabe que é novidade, todos. Uma tabela `chave(nome, predio_id, ligada)` com uma linha geral resolve; escreva antes qual sinal autoriza o próximo círculo, por exemplo dois dias sem erro novo e dez entradas na fila",
+        text: "Vá por círculos: você, um prédio amigo que sabe que é novidade, todos. Uma tabela `chave(nome, predio_id, ligada)` com uma linha geral, de `predio_id` nulo, resolve, com `UNIQUE NULLS NOT DISTINCT (nome, predio_id)`, senão cabem duas linhas gerais que se contradizem; escreva antes qual sinal autoriza o próximo círculo, por exemplo dois dias sem erro novo e dez entradas na fila",
       },
       {
         id: "fs-ligar-para-poucos--mesmo-lado",
@@ -471,7 +471,7 @@ export const FS_FASE_11: Topic[] = [
       },
       {
         id: "fs-segundo-cliente--avisar-quem-integra",
-        text: "Para não ser perguntado a cada minuto, avise: um `POST` com id, hora e assinatura do corpo, seguindo a convenção Standard Webhooks, e novas tentativas por dias se o outro lado não responder 2xx. Para aposentar uma rota, mande `Deprecation` e `Sunset` nas respostas, um e-mail aos donos das chaves e olhe quem ainda usa",
+        text: "Para não ser perguntado a cada minuto, avise: um `POST` com id, hora e assinatura do corpo, seguindo a convenção Standard Webhooks, e novas tentativas por dias se o outro lado não responder 2xx. Quem escreve o endereço é o parceiro, e ele pode apontar para dentro da sua rede: aceite só `https` com nome, não siga redirecionamento e recuse IP interno, em IPv4 e IPv6, na hora de conectar, com a opção `lookup` de `https.request` e `agent: false`, para nenhuma conexão reaproveitada pular a conferência. Conferir o nome antes não basta, porque ele pode mudar de IP no meio. Para aposentar uma rota, mande `Deprecation` e `Sunset` nas respostas, um e-mail aos donos das chaves e olhe quem ainda usa",
       },
     ],
     tools: [
@@ -524,7 +524,7 @@ export const FS_FASE_11: Topic[] = [
         "Você trabalha na empresa que instala telas em lavanderias. Só conhece a minha API pelo texto abaixo, e não pode supor nada que não esteja nele.\n\nDocumentação:\n[cole]\n\nSua tarefa: mostrar na tela da entrada quais máquinas estão livres, atualizando sozinha, durante um ano, sem ninguém por perto.\n\nEscreva o cliente em até quarenta linhas, em [linguagem]. Cada vez que precisar adivinhar, pare e registre: [PALPITE n: o que supus e por quê].\n\nDepois me conte, ainda como a empresa:\n- o que sua tela mostra quando a chave vence, quando recebe 429, quando a rede cai e quando aparece um campo que você não conhece;\n- quantos pedidos por hora ela faz, com a conta;\n- o que na minha API te obrigaria a mudar o programa nos próximos doze meses;\n- que dado eu te entrego e você não precisava receber.\n\nEntão volte a ser revisor e transforme os palpites em correções do meu texto, uma frase cada, prontas para colar.\nNão use conhecimento de outras APIs para preencher buracos. O buraco é o que eu quero ver.",
     },
     challenge:
-      "Abra uma leitura do seu produto para um cliente de fora. Escreva-o noutra pasta, usando só a documentação, e peça que outra pessoa faça o primeiro pedido com o relógio ligado. A chave precisa ter escopo, prazo e resumo no banco. Prove seis respostas: sem chave, revogada, vencida, escopo errado, outro prédio e excesso. Mande um aviso assinado quando uma máquina ficar livre e mostre o cliente recusando um corpo alterado e um repetido. Entregue as seis respostas, os minutos até o primeiro pedido certo e o plano, com datas, para aposentar uma rota.",
+      "Abra uma leitura do seu produto para um cliente de fora. Escreva-o noutra pasta, usando só a documentação, e peça que outra pessoa faça o primeiro pedido com o relógio ligado. A chave precisa ter escopo, prazo e resumo no banco. Prove seis respostas: sem chave, revogada, vencida, escopo errado, outro prédio e excesso. Mande um aviso assinado quando uma máquina ficar livre e mostre o cliente recusando um corpo alterado e um repetido, e o seu servidor recusando avisar um endereço que aponta para a rede interna ou redireciona para ela (no estudo, libere por configuração só o endereço exato do seu cliente, com a porta). Entregue as seis respostas, os minutos até o primeiro pedido certo e o plano, com datas, para aposentar uma rota.",
     mastery: [
       "Atende um cliente novo sem copiar regra nenhuma.",
       "Cria, limita e revoga uma chave sem conhecer o valor guardado.",

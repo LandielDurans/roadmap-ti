@@ -13,7 +13,7 @@ export const FS_FASE_09: Topic[] = [
       },
       {
         id: "fs-configuracao-e-segredo--conferir-na-partida",
-        text: "Um arquivo só lê `process.env`, passa por um esquema e exporta um objeto com tipo; se faltar algo, o programa não sobe e diz os nomes que faltam, nunca os valores. No Next.js, chamar isso no `register()` de `instrumentation.ts` faz a falha aparecer na publicação, e não às seis da manhã",
+        text: "Um arquivo só lê `process.env`, passa por um esquema e exporta um objeto com tipo; se faltar algo, o programa não sobe e diz os nomes que faltam, nunca os valores. No Next.js, o `register()` de `instrumentation.ts` importa esse arquivo quando `process.env.NEXT_RUNTIME` vale `nodejs`, pega o erro, escreve os nomes e chama `process.exit(1)`, e a falha aparece na publicação, e não às seis da manhã; só lançar o erro deixa o processo de pé, dizendo “Ready” e respondendo 500 a todos (visto na versão 16.5). Se uma página importa o arquivo, a construção também o confere: dê a ela valores inventados, nunca os do ar",
       },
       {
         id: "fs-configuracao-e-segredo--texto-que-engana",
@@ -25,7 +25,7 @@ export const FS_FASE_09: Topic[] = [
       },
       {
         id: "fs-configuracao-e-segredo--onde-o-segredo-vaza",
-        text: "Segredo escapa por caminhos sem graça: `.env` que entrou no Git, registro que imprime o pedido inteiro, captura de tela no chamado, `ARG` de construção que fica gravado na imagem, mensagem de erro com o endereço do banco. Ponha `.env*` no `.gitignore` e no `.dockerignore`, com um `.env.example` só de nomes",
+        text: "Segredo escapa por caminhos sem graça: `.env` que entrou no Git, registro que imprime o pedido inteiro, captura de tela no chamado, `ARG` de construção que fica gravado na imagem, mensagem de erro com o endereço do banco. No `.gitignore`, ponha `.env*` e, na linha de baixo, a exceção `!.env.example`, o arquivo só de nomes; no `.dockerignore`, `**/.env*`, que sem o `**/` só olha a raiz",
       },
       {
         id: "fs-configuracao-e-segredo--um-valor-por-ambiente",
@@ -142,7 +142,7 @@ export const FS_FASE_09: Topic[] = [
       },
       {
         id: "fs-empacotar-o-conjunto--desligar-sem-cortar",
-        text: "Parar é um pedido: o Docker manda o sinal `SIGTERM`, espera 10 segundos por padrão e então mata. O `next start` termina os pedidos em andamento; o trabalhador precisa que você escute o sinal, pare de pegar tarefa e acabe a atual. Aumente `stop_grace_period` se a tarefa mais longa não cabe",
+        text: "Parar é um pedido: o Docker manda o sinal `SIGTERM`, espera 10 segundos por padrão e então mata. O `next start` termina os pedidos em andamento, se for ele o processo principal: com `npm start`, o npm sai ao receber o sinal e corta tudo, e com o `CMD` escrito como texto o sinal não passa do interpretador de comandos. Escreva o `CMD` como lista e chame direto `node node_modules/next/dist/bin/next start`, e o trabalhador também sem `npm`. O trabalhador ainda precisa que você escute o sinal, pare de pegar tarefa e acabe a atual. Aumente `stop_grace_period` se a tarefa mais longa não cabe",
       },
       {
         id: "fs-empacotar-o-conjunto--a-mesma-imagem",
@@ -314,7 +314,7 @@ export const FS_FASE_09: Topic[] = [
         "Preciso escolher onde hospedar um produto pequeno. Você não vai recomendar uma empresa: vai me ajudar a fazer as perguntas certas.\n\nPeças: [página em Next.js; trabalhador de lembretes; PostgreSQL com btree_gist; fotos; avisos em mão única]\nUso esperado: [ex.: 60 apartamentos, pico às 19h]\nQuem mantém: [ex.: uma pessoa, 2 horas por semana]\nO que não pode acontecer: [ex.: cobrança surpresa; ficar uma noite fora]\n\nPasso 1. Para cada peça: precisa ficar de pé? guarda estado? quantas conexões abre? O que acontece se a moradia dela adormecer por uma hora?\nPasso 2. Compare três arranjos (plataforma pronta, um servidor com Compose, função com banco gerenciado). Diga qual peça sofre em cada um e o trabalho mensal que sobra para quem mantém.\nPasso 3. Faça a conta de conexões de cada arranjo no pico, mostrando a multiplicação.\nPasso 4. Escreva as dez perguntas que devo levar à página oficial do fornecedor, na ordem em que uma resposta ruim elimina a opção.\n\nNão cite preço, limite nem nome de plano: você não tem como saber o de hoje. Onde precisar, escreva CONFERIR.",
     },
     challenge:
-      "Escreva a planilha de peças do seu produto e coloque-o no ar em um arranjo gratuito, ou num servidor de treino dentro da sua máquina: uma máquina virtual, o Compose e o Caddy com um nome em `.localhost`, que recebe certificado da autoridade local dele. Meça o tempo de uma tela com seis consultas com o banco ao lado e com 40 milissegundos de atraso por consulta, simulados no código. Entregue a planilha, a conta de conexões no pico, as seis respostas do plano gratuito com data e endereço da página, e uma frase sobre o que faria você mudar de moradia.",
+      "Escreva a planilha de peças do seu produto e coloque-o no ar em um arranjo gratuito, ou num servidor de treino dentro da sua máquina: uma máquina virtual, o Compose e o Caddy com um nome em `.localhost`, que recebe certificado da autoridade local dele. Abra de dentro da máquina virtual, porque fora dela `.localhost` é o seu próprio computador, e instale a raiz do Caddy no navegador, ou ele avisa que não confia. Meça o tempo de uma tela com seis consultas com o banco ao lado e com 40 milissegundos de atraso por consulta, simulados no código. Entregue a planilha, a conta de conexões no pico, as seis respostas do plano gratuito com data e endereço da página, e uma frase sobre o que faria você mudar de moradia.",
     mastery: [
       "Diz quais peças do produto precisam ficar de pé e por quê.",
       "Calcula as conexões no pico e compara com o limite do banco.",
@@ -349,11 +349,11 @@ export const FS_FASE_09: Topic[] = [
     subtopics: [
       {
         id: "fs-da-mudanca-ao-ar--um-caminho-so",
-        text: "Todo código chega ao ar pela mesma porta: ramo, pull request, conferência, união, publicação. Trabalhar sozinho não dispensa isso, só troca quem revisa: releia a própria mudança na tela do pull request, onde ela parece escrita por outra pessoa, e proteja o ramo principal até de você",
+        text: "Todo código chega ao ar pela mesma porta: ramo, pull request, conferência, união, publicação. Trabalhar sozinho não dispensa isso, só troca quem revisa: releia a própria mudança na tela do pull request, onde ela parece escrita por outra pessoa, e proteja o ramo principal até de você, marcando que a regra vale também para administrador, porque o padrão o deixa passar (no plano gratuito, só em repositório público)",
       },
       {
         id: "fs-da-mudanca-ao-ar--ordem-por-custo",
-        text: "Ordene do barato para o caro, para o erro bobo aparecer em segundos: tipos e lint, regras puras, ações com banco, construção da imagem, fluxos no navegador contra essa imagem. Rode em paralelo o que não depende do anterior e cancele a execução antiga quando chega um commit novo no mesmo ramo",
+        text: "Ordene do barato para o caro, para o erro bobo aparecer em segundos: tipos e lint, regras puras, ações com banco, construção da imagem, fluxos no navegador contra essa imagem. Rode em paralelo o que não depende do anterior e cancele a conferência antiga quando chega um commit novo no mesmo pull request. A publicação que já começou não se cancela: roda uma por vez, em grupo próprio, porque cortá-la entre a migração e a troca de versão deixa o ar pela metade. Antes de trocar a versão, ela confere se o seu commit ainda é o último do ramo, porque o GitHub não garante a ordem da fila e uma execução atrasada poria a velha no ar",
       },
       {
         id: "fs-da-mudanca-ao-ar--banco-na-esteira",
@@ -365,11 +365,11 @@ export const FS_FASE_09: Topic[] = [
       },
       {
         id: "fs-da-mudanca-ao-ar--publicar-o-testado",
-        text: "Construa a imagem uma vez, no pull request ou na união, guarde com o número do commit e publique por esse número; a marca `latest` muda de dono e não conta o que está no ar. O próprio produto mostra a versão no endereço de saúde, e a esteira confere se ela mudou depois de publicar",
+        text: "Construa na união a imagem que vai ao ar, uma vez, passe os fluxos do navegador nela, guarde com o número do commit e publique por esse número; a do pull request serve só para conferir, porque ali a variável `GITHUB_SHA` traz o número de uma união provisória, e não o do commit que entra; a marca `latest` muda de dono e não conta o que está no ar. O próprio produto mostra a versão no endereço de saúde, e a esteira confere se ela mudou depois de publicar",
       },
       {
         id: "fs-da-mudanca-ao-ar--robo-com-pouco-poder",
-        text: "O robô começa só com leitura (`permissions: contents: read`), e cada tarefa pede o que falta. Segredo de publicação fica no ambiente de produção, longe da tarefa que roda código de pull request. Trave as ações de terceiros: o GitHub recomenda o arquivo de trava do fluxo e, sem ele, o hash completo do commit, porque uma marca como `v4` pode ser movida",
+        text: "O robô começa só com leitura (`permissions: contents: read`), e cada tarefa pede o que falta. Segredo de publicação fica num ambiente de produção que só aceita o ramo principal, escolhido pelo nome, longe da tarefa que roda código de pull request; sem essa restrição, qualquer ramo declara o ambiente e lê o segredo, e a opção “só ramos protegidos” libera todos enquanto nenhum estiver protegido. No GitHub gratuito, segredo de ambiente só existe em repositório público (consulta em 28/12/2026). Trave as ações de terceiros: o GitHub recomenda o arquivo de trava do fluxo e, sem ele, o hash completo do commit, porque uma marca como `v4` pode ser movida",
       },
       {
         id: "fs-da-mudanca-ao-ar--quem-aperta",
@@ -448,7 +448,7 @@ export const FS_FASE_09: Topic[] = [
       {
         question: "Por que não guardar a chave de publicação como segredo comum do repositório?",
         answer:
-          "Porque ele fica ao alcance de qualquer fluxo do repositório, inclusive o de um ramo que alguém acabou de alterar. Ligue o segredo a um ambiente de produção, que só a tarefa de publicação usa e que pode exigir aprovação. Pull request vindo de cópia de fora não recebe segredos por padrão; não desmonte essa proteção com um gatilho privilegiado.",
+          "Porque ele fica ao alcance de qualquer fluxo do repositório, inclusive o de um ramo que alguém acabou de alterar. Ligue o segredo a um ambiente de produção restrito ao ramo principal, que só a tarefa de publicação usa e que pode exigir aprovação; sem a restrição, o ramo alterado declara o mesmo ambiente e lê tudo. Pull request vindo de cópia de fora não recebe segredos por padrão; não desmonte essa proteção com um gatilho privilegiado.",
       },
       {
         question: "A esteira leva 25 minutos. Por onde começar a cortar?",
@@ -599,11 +599,11 @@ export const FS_FASE_09: Topic[] = [
       },
       {
         id: "fs-copia-que-volta--fora-do-mesmo-lugar",
-        text: "Cópia no mesmo disco cai junto com o disco; na mesma conta, some com a conta. Mande para outro fornecedor ou para um disco que fica desligado, cifrada, com uma credencial que grava e não apaga. Guarde diárias, semanais e mensais, e lembre que quem pediu exclusão continua ali até a cópia vencer",
+        text: "Cópia no mesmo disco cai junto com o disco; na mesma conta, some com a conta. Mande para outro fornecedor ou para um disco que fica desligado, cifrada, com uma credencial que grava e não apaga, e guarde a chave de decifrar fora do servidor, porque sem ela a cópia não abre. Guarde diárias, semanais e mensais, e lembre que quem pediu exclusão continua ali até a cópia vencer",
       },
       {
         id: "fs-copia-que-volta--restaurar-todo-mes",
-        text: "Todo mês, restaure num banco novo com `pg_restore --exit-on-error` e confira: contagem por tabela, reserva mais recente, soma das fichas e a aplicação abrindo ligada a ele. Treine também o passo que vem antes de abrir para gente: reaplicar a lista de contas excluídas, guardada fora do banco, porque a cópia traz essas pessoas de volta. Marque o tempo com relógio. A pergunta que revela mais é a da reserva mais recente, porque é ela que mostra há quantos dias a cópia parou",
+        text: "Todo mês, restaure num banco novo com `pg_restore --exit-on-error` e confira: contagem por tabela, reserva mais recente, soma das fichas e a página abrindo ligada a ele, com o trabalhador parado e o e-mail apontado para a caixa de mentira: a cópia traz as tarefas pendentes daquele dia, e ele escreveria de novo para moradores de verdade. Treine também o passo que vem antes de abrir para gente: reaplicar a lista de contas excluídas, guardada fora do banco, porque a cópia traz essas pessoas de volta, e rever as tarefas pendentes antes de ligar o trabalhador. Marque o tempo com relógio. A pergunta que revela mais é a da reserva mais recente, porque é ela que mostra há quantos dias a cópia parou",
       },
       {
         id: "fs-copia-que-volta--linha-errada",
@@ -616,7 +616,7 @@ export const FS_FASE_09: Topic[] = [
     ],
     tools: [
       "`pg_dump` e `pg_restore`, da mesma versão principal do servidor ou mais novos",
-      "`pg_dumpall --globals-only`, para usuários e permissões",
+      "`pg_dumpall --globals-only`, para usuários e permissões (leva o resumo das senhas: guarde cifrado, como segredo)",
       "Armazenamento em outra conta, com versões dos objetos ligadas",
       "Folha de ensaio: data, tamanho, tempo, contagens e quem fez",
     ],
