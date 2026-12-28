@@ -637,11 +637,11 @@ export const DV_FASE_00: Topic[] = [
       },
       {
         id: "dv-script-de-publicacao--uma-por-vez",
-        text: "Duas pessoas publicando juntas trocam o ponteiro uma da outra. `exec 9< /srv/bilhete/versoes` abre a pasta e `flock -n 9 || exit 1` pega a trava dela; quem chegar depois sai com aviso. A trava some quando o script termina, mesmo que ele caia. Não trave o arquivo de configuração: `sed -i` o substitui por outro, e a segunda pessoa travaria o novo sem esperar a primeira",
+        text: 'Duas pessoas publicando juntas trocam o ponteiro uma da outra. `exec 9< /srv/bilhete/versoes` abre a pasta e `flock -n 9 || { echo "já há uma publicação em andamento" >&2; exit 1; }` pega a trava dela; quem chegar depois sai com aviso. A trava some quando o script termina, mesmo que ele caia. Não trave o arquivo de configuração: `sed -i` o substitui por outro, e a segunda pessoa travaria o novo sem esperar a primeira',
       },
       {
         id: "dv-script-de-publicacao--conferir-antes",
-        text: 'Tudo o que puder dar errado sem afetar o cliente vem antes da troca: o pacote existe? a soma confere? `grep -F "  $pacote" SOMAS | sha256sum --check --status` confere só o que será instalado e falha se ele não estiver na lista. Compare também o ponteiro com o que `/versao` responde: se discordam, uma publicação caiu no meio. Saia com 3, mostre os dois números e peça que alguém confira à mão. Depois, extraia com o `tar` da folha numa pasta nova, limpando sobra de tentativa anterior, e trate a falha dele com `|| { echo "não consegui abrir o pacote" >&2; exit 1; }`: sozinho, ele sai com 2, que aqui quer dizer chamada errada. Versão igual à que está no ar não é reinstalada: apagar a pasta dela derrubaria o serviço',
+        text: 'Tudo o que puder dar errado sem afetar o cliente vem antes da troca: o pacote existe? a soma confere? `grep -F "  $pacote" SOMAS | sha256sum --check --status` confere só o que será instalado e falha se ele não estiver na lista. Compare também o ponteiro com o que `/versao` responde, com `|| true` depois do `curl`, dentro dos parênteses: sem isso, um serviço parado encerra o script calado. Se discordam, uma publicação caiu no meio ou o serviço está fora do ar. Saia com 3, mostre os dois números e peça que alguém confira à mão. Depois, extraia com o `tar` da folha numa pasta nova, limpando sobra de tentativa anterior, e trate a falha dele com `|| { echo "não consegui abrir o pacote" >&2; exit 1; }`: sozinho, ele sai com 2, que aqui quer dizer chamada errada. Versão igual à que está no ar não é reinstalada: apagar a pasta dela derrubaria o serviço',
       },
       {
         id: "dv-script-de-publicacao--trocar",

@@ -490,7 +490,7 @@ export const DV_FASE_01: Topic[] = [
       },
       {
         id: "dv-rodar-duas-vezes--uma-linha-so",
-        text: "Arquivo dividido com outras equipes não se reescreve inteiro. Em `/etc/balsa/embarque.conf`, há três casos: a linha certa existe, e nada muda; existe com outro valor, e `sudo sed -i 's/^LIMITE=.*/LIMITE=60/'` troca só ela; não existe, e ela entra no fim com `sudo tee -a`. O `^` importa: sem ele, `SEM_LIMITE=` também seria trocado. Dois acidentes fogem disso. Se a última linha não termina com quebra, o `tee -a` cola a sua nela: rode antes `sudo sed -i '$a\\' arquivo`, que só acrescenta a quebra que falta. E, com duas linhas `LIMITE=`, costuma valer a última: conte com `grep -c '^LIMITE='` e, se passar de uma, apague todas e escreva uma",
+        text: "Arquivo dividido com outras equipes não se reescreve inteiro. Em `/etc/balsa/embarque.conf`, há três casos: a linha certa existe, e nada muda; existe com outro valor, e `sudo sed -i 's/^LIMITE=.*/LIMITE=60/'` troca só ela; não existe, e ela entra no fim com `sudo tee -a`. O `^` importa: sem ele, `SEM_LIMITE=` também seria trocado. Dois acidentes fogem disso. Se a última linha não termina com quebra, o `tee -a` cola a sua nela: rode antes `sudo sed -i '$a\\' arquivo`, que só acrescenta a quebra que falta. E, com duas linhas `LIMITE=`, costuma valer a última: conte dentro do `if`, com `[ \"$(grep -c '^LIMITE=' arquivo)\" -gt 1 ]`, porque sem nenhuma linha o `grep` sai com 1 e o `set -e` encerraria o script. Se passar de uma, apague todas e escreva uma",
       },
       {
         id: "dv-rodar-duas-vezes--segunda-rodada-vazia",

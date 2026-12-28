@@ -9,7 +9,7 @@ export const DV_FASE_04: Topic[] = [
     subtopics: [
       {
         id: "dv-um-pacote-para-todos--tres-construcoes",
-        text: "Prove antes de acreditar. Clone o repositório em três pastas novas (`git clone ~/balsa c1`, e assim por diante), com um segundo entre uma e outra, feche o pacote do `bilhete` em cada uma e compare o `sha256sum`: saem três números, porque o pacote guarda a hora em que cada arquivo nasceu na pasta. Repetir o `tar` na mesma pasta dá sempre o mesmo, e engana. Em geral a diferença é inofensiva; o problema é que, olhando de fora, ela é igual à diferença perigosa. Quem promove sem reconstruir não precisa distinguir as duas",
+        text: "Prove antes de acreditar. Clone o repositório em três pastas novas (`git clone ~/balsa c1`, depois `c2` e `c3`), com um segundo entre uma e outra, feche o pacote do `bilhete` em cada uma e compare o `sha256sum`: saem três números, porque o pacote guarda a hora em que cada arquivo nasceu na pasta. Repetir o `tar` na mesma pasta dá sempre o mesmo, e engana. Quem promove sem reconstruir não precisa descobrir se a diferença é inofensiva",
       },
       {
         id: "dv-um-pacote-para-todos--identidade-e-resumo",
@@ -331,7 +331,7 @@ export const DV_FASE_04: Topic[] = [
       },
       {
         id: "dv-construir-igual--imagem-repetivel",
-        text: "Em imagem, passe `SOURCE_DATE_EPOCH` como argumento e peça ao construtor `rewrite-timestamp=true` na saída. Acrescente `--provenance=false`: o construtor anexa uma ficha com a hora da construção, e ela sozinha muda o resumo do conjunto. Nos testes deste tópico (Docker 29), três construções comuns deram três resumos; com as três opções, duas seguidas deram o mesmo. Se ainda diferir, abra as duas e compare camada a camada: costuma ser arquivo de cache, registro de instalação ou número sorteado",
+        text: "Em imagem, passe `SOURCE_DATE_EPOCH` como argumento e peça ao construtor `rewrite-timestamp=true` na saída. Acrescente `--provenance=false`: o construtor anexa uma ficha com a hora da construção, e ela sozinha muda o resumo do conjunto. No Docker 29, com as três opções, duas construções seguidas deram o mesmo resumo. Se ainda diferir, abra as duas e compare camada a camada: costuma ser arquivo de cache, registro de instalação ou número sorteado",
       },
       {
         id: "dv-construir-igual--robo-e-teste",
@@ -426,7 +426,7 @@ export const DV_FASE_04: Topic[] = [
       },
       {
         id: "dv-registro-de-imagens--dois-processadores",
-        text: "Notebook com processador ARM e servidor x86 não rodam o mesmo programa: o erro é `exec format error`. Uma etiqueta pode apontar para um índice com uma imagem de cada, e o Docker escolhe a certa: `docker buildx build --platform linux/amd64,linux/arm64 --push`. Em Go, compile para o outro sem imitá-lo, com `--platform=$BUILDPLATFORM` na etapa de construção; onde se imita o processador, demora mais. Se o Docker responder `Multi-platform build is not supported`, a sua instalação guarda imagens do modo antigo: crie um construtor com `docker buildx create --name dois --driver-opt network=host` e acrescente `--builder dois` ao comando",
+        text: "Notebook com processador ARM e servidor x86 não rodam o mesmo programa: o erro é `exec format error`. Uma etiqueta pode apontar para um índice com uma imagem de cada, e o Docker escolhe a certa: `docker buildx build --platform linux/amd64,linux/arm64 --push`. Se o Docker responder `Multi-platform build is not supported`, a sua instalação guarda imagens do modo antigo: crie um construtor com `docker buildx create --name dois --driver-opt network=host` e acrescente `--builder dois` ao comando",
       },
       {
         id: "dv-registro-de-imagens--promover-sem-reconstruir",
