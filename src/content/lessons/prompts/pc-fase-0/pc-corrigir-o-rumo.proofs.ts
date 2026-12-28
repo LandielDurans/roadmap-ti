@@ -11,8 +11,31 @@ export const proofs: LessonProofs = {
         answer:
           'CORRECAO = {"lugar": "onde fala da entrega na sexta", "defeito": "é uma promessa falsa", "destino": "avisaremos a data por e-mail", "fica": "as frases 1, 3, 4 e 5"}\ncorrigir(CORRECAO)\n',
       },
+      // O número da frase vale mais que o assunto citado ao lado dele.
+      {
+        swap: [
+          ["na segunda frase", "frase 2 (sobre a chegada do armário)"],
+          ["ela promete a entrega na sexta, e ninguém sabe o dia", "não temos como cumprir"],
+          ["mantenha o resto palavra por palavra", "todas menos a frase 2"],
+        ],
+      },
+      {
+        swap: [
+          ["na segunda frase", "frase dois"],
+          ["por e-mail", "por e mail"],
+          ["mantenha o resto palavra por palavra", "só troque essa frase"],
+        ],
+      },
     ],
     reject: [
+      {
+        why: "liberou o resto do texto",
+        swap: [["mantenha o resto palavra por palavra", "pode mudar o resto à vontade"]],
+      },
+      {
+        why: "pediu para mexer nas outras",
+        swap: [["mantenha o resto palavra por palavra", "deixe as outras mais simpáticas"]],
+      },
       { why: "sem lugar, ele mexe na última", swap: [["na segunda frase", ""]] },
       { why: "lugar errado", swap: [["na segunda frase", "na terceira frase"]] },
       {
@@ -52,6 +75,11 @@ export const proofs: LessonProofs = {
         answer:
           'PEDIDO = """\n<material>\nA biblioteca abre às 9h a partir de 6/4.\nContinuamos fechando às 18h.\n</material>\nTarefa: avisar\nLeitor: público\nTom: próximo\nUso: celular\nFormato: texto corrido\nTamanho: 30 palavras\nNão inclua: telefone, emoji\n"""\n\nmostrar(PEDIDO)\n',
       },
+      // Os mesmos fatos, com o dia e a hora escritos de outro jeito.
+      {
+        answer:
+          'PEDIDO = """\nTarefa: avisar\nLeitor: público\nTom: próximo\nUso: celular\nFormato: texto corrido\nTamanho: 30 palavras\nNão inclua: telefone\n<material>\nA partir de 6 de abril, a biblioteca abre às 9:00.\nO horário de fechar continua às 18h.\n</material>\n"""\n\nmostrar(PEDIDO)\n',
+      },
     ],
     reject: [
       {
@@ -84,10 +112,18 @@ export const proofs: LessonProofs = {
       },
       {
         answer:
+          "A 3 está errada: a multa foi inventada. Ponha ali que a data de entrega do livro continua a mesma. Mexa apenas nela e não refaça o texto.",
+      },
+      {
+        answer:
           "Corrija só a linha 3.\nProblema: ela promete perdão de multa, e a biblioteca nunca cobrou multa.\nTroque por: a data de devolução permanece igual.\nMe devolva apenas a linha corrigida.",
       },
     ],
     reject: [
+      {
+        why: "troca a frase sem dizer o que há de errado nela",
+        answer: "Troque a frase 3, da multa, por: a data de devolução não muda. Mantenha o resto.",
+      },
       { why: "só reclama", answer: "Não gostei da multa. Refaça melhor." },
       {
         why: "não diz em que frase mexer",
