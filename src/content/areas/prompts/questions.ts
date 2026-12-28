@@ -1040,7 +1040,7 @@ export const QUESTIONS: InterviewQuestion[] = [
     answer: [
       "Uso os primeiros minutos para perguntar: quem reclama, por qual canal, o que a empresa pode oferecer, o que não pode prometer, e se há uma resposta que eles consideram boa. Se não quiserem responder, digo em voz alta o que vou supor e sigo.",
       "Escrevo curto: leitor e objetivo, três regras com motivo, duas ou três exceções com o caminho para uma pessoa, o molde da resposta. Guardo metade do tempo para testar. Começo com duas mensagens inventadas na hora, uma comum e uma difícil, que pressiona por reembolso; se sobrar tempo, uma sem informação e uma fora do assunto.",
-      "Quando uma falhar, mostro como acho a causa e mudo uma coisa só. Termino dizendo o que não deu para provar: quatro casos não dizem se é bom, e o próximo passo seria uns vinte casos, com uma ficha de nota. A armadilha é gastar os vinte minutos num prompt comprido e bonito e não rodar nenhuma vez.",
+      "Quando uma falhar, mostro como acho a causa e mudo uma coisa só. Termino dizendo o que não deu para provar: tão poucos casos não dizem se é bom, e o próximo passo seria uns vinte casos, com uma ficha de nota. A armadilha é gastar os vinte minutos num prompt comprido e bonito e não rodar nenhuma vez.",
     ],
     followUps: [
       "O que você faria com mais uma semana?",
