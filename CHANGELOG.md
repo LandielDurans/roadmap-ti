@@ -3,9 +3,9 @@
 Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e versionamento
 [SemVer](https://semver.org/lang/pt-BR/).
 
-## [2.4.0] - 2026-12-27
+## [2.5.0] - 2026-12-27
 
-Mais 18 aulas completas, que levam o total a 99 tópicos e 895 exercícios.
+Mais 18 aulas completas, que levam o total a 109 tópicos e 981 exercícios.
 
 ### Adicionado
 
@@ -21,6 +21,27 @@ Mais 18 aulas completas, que levam o total a 99 tópicos e 895 exercícios.
 ### Corrigido
 
 - O contraste medido nos exercícios de página conta a `opacity` do texto e do que está em volta.
+
+## [2.4.0] - 2026-12-27
+
+Entra o sétimo roadmap, **Engenharia de IA**: tudo que fica em volta do modelo para um sistema aguentar gente de
+verdade usando. Os outros seis e o progresso salvo não mudam.
+
+### Adicionado
+
+- Roadmap **Engenharia de IA**, na família de IA: 14 fases, 82 tópicos, 697 subtópicos, 10 projetos, 55 perguntas
+  de entrevista, 140 termos, 20 cursos conferidos na página oficial e 8 cargos. Tem ilustração, mapa e
+  personagem próprios, inspirados na coxia de um teatro.
+- Aulas completas das duas primeiras fases: 10 aulas e 86 exercícios corrigidos no site, do primeiro programa em
+  Python à consulta SQL que investiga chamadas.
+- Modelo simulado para os exercícios: responde sempre igual para a mesma semente, corta, recusa, demora e devolve
+  texto torto quando se pede. A tela diz que ele é simulado, e nada sai do navegador.
+- Pontes que saem do roadmap novo para tópicos dos outros.
+
+### Corrigido
+
+- Em celular estreito, "Em andamento" encostava na borda do seletor de status do tópico.
+- Erro dentro de um grupo de tarefas em Python mostra a causa e a linha dela, e não a frase genérica do grupo.
 
 ## [2.3.0] - 2026-12-27
 
