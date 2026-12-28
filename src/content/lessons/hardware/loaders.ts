@@ -38,5 +38,12 @@ export const TOPICS: readonly string[] = [
   "cpp-embarcado-e-rust",
   "risc-v-e-outras-arquiteturas",
   "toolchain-build-e-linker",
+  "arquitetura-de-firmware",
+  "baixo-consumo-de-energia",
+  "barramentos-industriais-e-automotivos",
+  "memoria-flash-e-armazenamento",
+  "microcontroladores-na-pratica",
   "protocolos-de-comunicacao-embarcada",
+  "sensores-e-atuadores",
+  "usb-essencial",
 ];
