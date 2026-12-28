@@ -538,7 +538,7 @@ export const AN_FASE_10: Topic[] = [
         url: "https://ocw.mit.edu/courses/14-310x-data-analysis-for-social-scientists-spring-2023/",
         free: true,
         lang: "en",
-        note: "Aulas sobre causalidade e desenhos sem sorteio.",
+        note: "A descrição do curso lista estatística, regressão e desenho de experimentos; os exemplos usam R.",
       },
     ],
     ai: {
