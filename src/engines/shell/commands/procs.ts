@@ -1068,10 +1068,10 @@ const SERVICE: Record<number, string> = {
   8080: "http-alt",
 };
 const lsof: CommandFn = (c: Cmd) => {
-  // `-i :22`: o endereço pode vir separado, e só aí é o endereço.
-  const at = c.args.indexOf("-i");
+  // `-i :22` e `-ti :22`: o endereço pode vir separado, e só aí é o endereço.
+  const at = c.args.findIndex((x) => /^-[antPl]*i$/.test(x));
   if (at >= 0 && /^(4|6)?(tcp|udp)?(@[^:]+)?(:[\w,-]+)?$/i.test(c.args[at + 1] ?? "-"))
-    c.args.splice(at, 2, `-i${c.args[at + 1]}`);
+    c.args.splice(at, 2, `${c.args[at]}${c.args[at + 1]}`);
   const o = c.opts("ani::u:p:c:tPs::Ld:D:lbwFR", {});
   const plus = o.rest.findIndex((x) => /^\+[dD]$/.test(x));
   let under: string | undefined;
