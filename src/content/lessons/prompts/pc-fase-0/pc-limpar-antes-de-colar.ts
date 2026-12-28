@@ -40,6 +40,9 @@ const RECADO = `${TARJA}
 
 def _papeis(texto):
     contagem = _Counter(_codigos(texto))
+    colado = _re.search(r"\\b[A-ZÀ-Ú]{3,}[0-9]{1,3}\\b", texto)
+    if len(contagem) < 2 and colado:
+        return _Fala(f"em {colado.group()} falta o _ entre a palavra e o número")
     if len(contagem) < 2:
         return _Fala("há menos de dois códigos: a leitora e o atendente precisam de um cada")
     leitora = _codigos(texto)[0]
@@ -270,14 +273,14 @@ export const lesson: Lesson = {
               "Limpe o recado que está entre as três aspas. Mexa só no texto: o resto do programa já está pronto.\n- Troque o nome da leitora e o do atendente por códigos em letra maiúscula, com `_` e um número, como `LEITORA_1`.\n- O atendente aparece duas vezes e leva o mesmo código nas duas.\n- Apague o CPF ou troque por um código.\n- Mantenha a história: ele disse que dava para renovar por telefone e depois disse que não.",
             setup: RECADO,
             starter:
-              'LIMPO = """\nMeu nome é Rosa Andrade, CPF 123.456.789-00.\nO atendente Caio disse que eu podia renovar por telefone.\nLiguei hoje, e o mesmo Caio disse que não podia.\n"""\n\nmostrar_codigos(LIMPO)\n',
+              'LIMPO = """\nMeu nome é Marta Andrade, CPF 123.456.789-00.\nO atendente Caio disse que eu podia renovar por telefone.\nLiguei hoje, e o mesmo Caio disse que não podia.\n"""\n\nmostrar_codigos(LIMPO)\n',
             solution:
               'LIMPO = """\nMeu nome é LEITORA_1.\nO atendente ATENDENTE_1 disse que eu podia renovar por telefone.\nLiguei hoje, e o mesmo ATENDENTE_1 disse que não podia.\n"""\n\nmostrar_codigos(LIMPO)\n',
             tests: [
               {
                 name: "nenhum nome e nenhum CPF ficou no texto",
                 hint: "Procure o primeiro nome, o sobrenome e qualquer pedaço do número.",
-                expr: '_ainda_tem(LIMPO, nome_da_leitora=r"rosa|andrade", nome_do_atendente=r"(?<![a-z])caio(?![a-z])", CPF=r"123|456|789")',
+                expr: '_ainda_tem(LIMPO, nome_da_leitora=r"marta|andrade", nome_do_atendente=r"(?<![a-z])caio(?![a-z])", CPF=r"123|456|789")',
                 expect: "certo",
               },
               {
@@ -387,7 +390,7 @@ export const lesson: Lesson = {
               {
                 name: "ainda dá para saber o mês",
                 hint: "`primeiro semestre` protege bem e estraga a tarefa: a regra é uma até março e outra desde abril.",
-                expr: '_Fala("certo" if "maio" in PISTA["quando"] else "o mês sumiu, e a resposta depende dele")',
+                expr: '_Fala("certo" if "maio" in PISTA.get("quando", "") else "o mês sumiu, e a resposta depende dele")',
                 expect: "certo",
               },
             ],
