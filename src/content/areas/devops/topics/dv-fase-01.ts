@@ -37,7 +37,7 @@ export const DV_FASE_01: Topic[] = [
       },
       {
         id: "dv-yaml-e-json--ler-com-jq-e-yq",
-        text: "`jq` lê JSON pelo terminal: `jq -r .versao arquivo.json` mostra um campo e `jq -e` sai com 1 quando ele não existe. `yq` faz o mesmo com YAML, e `yq . arquivo.yaml` imprime o que o leitor entendeu: é o teste mais rápido contra tipo errado. Há dois programas com esse nome e opções diferentes; o do Ubuntu, instalado com `sudo apt install jq yq`, usa a linguagem do `jq`",
+        text: "`jq` lê JSON pelo terminal: `jq -r .versao arquivo.json` mostra um campo e `jq -e` sai com 1 quando ele não existe. `yq` faz o mesmo com YAML, e `yq . arquivo.yaml` imprime o que ele entendeu, o que já mostra `1.10` virando 1.1. Mas ele segue a regra nova: `no` sai como texto, e um programa com PyYAML leria falso. Na dúvida, confira com o leitor que vai usar o arquivo. Há dois programas com esse nome e opções diferentes; o do Ubuntu, instalado com `sudo apt install jq yq`, usa a linguagem do `jq`",
       },
       {
         id: "dv-yaml-e-json--esquema",
@@ -94,7 +94,7 @@ export const DV_FASE_01: Topic[] = [
         'Confira se este YAML quer dizer o que eu acho que ele quer dizer.\n\nPrograma que vai ler: [nome e versão; se não souber, diga "não sei"]\nO que eu pretendo, em frases: [ex.: "a porta é 8080, o aviso está desligado, o limite de memória vale só para o bilhete"]\n\nArquivo (sem senha nem chave):\n```yaml\n[cole]\n```\n\nEntregue:\n1. A árvore do arquivo, uma linha por valor: caminho completo | valor lido | tipo (texto, número, verdadeiro ou falso, nulo, lista).\n2. As linhas em que a árvore não corresponde a uma das minhas frases, citando a frase.\n3. Os valores cujo tipo depende de o leitor seguir a YAML 1.1 ou a 1.2.\n4. Nomes repetidos no mesmo nível e o que acontece com eles.\n5. A menor correção, mostrando só as linhas alteradas.\n\nNão ponha aspas em tudo. Não reorganize o arquivo. No fim, escreva o comando `yq` que eu rodo para confirmar os três valores mais arriscados.',
     },
     challenge:
-      "Escreva `bilhete.yaml` com `servico`, `porta`, `versao: 1.10`, `aviso: no`, `abertura: 12:30`, um grupo `limites` com `memoria` e `pedidos`, e uma lista `rotas` com dois itens de `caminho` e `prazo`. Passe por `yq .` e anote cada valor que saiu diferente do que você quis. Corrija só o necessário. Depois escreva `esquema.json` que exija `servico`, `limites`, `porta` inteira e `versao` com três números, e recuse campo desconhecido. Prove que ele barra quatro arquivos ruins, um defeito por arquivo: porta entre aspas, versão sem aspas, `prota` e `limites` ausente. Entregue os arquivos, a saída de cada conferência e uma frase dizendo quantos dos quatro o `yq` recusou sozinho.",
+      "Escreva `bilhete.yaml` com `servico`, `porta`, `versao: 1.10`, `aviso: no`, `abertura: 12:30`, um grupo `limites` com `memoria` e `pedidos`, e uma lista `rotas` com dois itens de `caminho` e `prazo`. Passe por `yq .` e anote cada valor que saiu diferente do que você quis e quais mudariam em outro leitor. Corrija só o necessário. Depois escreva `esquema.json` que exija `servico`, `limites`, `porta` inteira e `versao` com três números, e recuse campo desconhecido. Prove que ele barra quatro arquivos ruins, um defeito por arquivo: porta entre aspas, versão sem aspas, `prota` e `limites` ausente. Entregue os arquivos, a saída de cada conferência e uma frase dizendo quantos dos quatro o `yq` recusou sozinho.",
     mastery: [
       "Prevê o tipo de cada valor de um YAML antes de rodar o leitor.",
       "Acha o campo que foi parar no nível errado, embora o arquivo seja válido.",
@@ -373,11 +373,11 @@ export const DV_FASE_01: Topic[] = [
       },
       {
         id: "dv-conversar-com-api--pedido-em-python",
-        text: "Sem instalar nada: `urllib.request.Request(url, headers=...)` monta o pedido, `urllib.request.urlopen(pedido, timeout=5)` faz e `json.load(resposta)` transforma em lista e dicionário. Resposta de erro vira a exceção `HTTPError`, com `erro.code` e `erro.headers`. Falha antes de haver resposta, como nome errado ou conexão recusada, vira `URLError`",
+        text: "Sem instalar nada: `urllib.request.Request(url)` monta o pedido, `urllib.request.urlopen(pedido, timeout=5)` faz e `json.load(resposta)` transforma em lista e dicionário. Ponha o token com `pedido.add_unredirected_header('Authorization', 'Bearer ' + token)`: passado em `headers=`, ele iria junto quando o servidor manda você para outro endereço. Resposta de erro vira a exceção `HTTPError`, com `erro.code` e `erro.headers`. Trate-a primeiro e depois `OSError`, que cobre nome errado e conexão recusada (`URLError`), prazo vencido (`TimeoutError`) e conexão fechada no meio. Resposta cortada é outra: `http.client.IncompleteRead`",
       },
       {
         id: "dv-conversar-com-api--todas-as-paginas",
-        text: "Lista longa vem em páginas, e a resposta diz como pedir a próxima: um número, um endereço no cabeçalho `Link` ou um marcador chamado cursor. Repita até a API dizer que acabou, e não até vir uma página vazia: com filtro, uma página pode vir sem itens e ainda haver outra depois. Se o mesmo cursor voltar, pare com erro, porque o laço não teria fim",
+        text: "Lista longa vem em páginas, e a resposta diz como pedir a próxima: um número, um endereço no cabeçalho `Link` ou um marcador chamado cursor. Repita até a API dizer que acabou, e não até vir uma página vazia: com filtro, uma página pode vir sem itens e ainda haver outra depois. Se o mesmo cursor voltar, pare com erro, porque o laço não teria fim. Se a próxima vem como endereço, só mande o token quando `urlsplit(endereco)[:2]` (de `urllib.parse`; traz o protocolo e o servidor) for igual ao do primeiro pedido",
       },
       {
         id: "dv-conversar-com-api--prazo",
@@ -389,7 +389,7 @@ export const DV_FASE_01: Topic[] = [
       },
       {
         id: "dv-conversar-com-api--retry-after",
-        text: "Com 429 ou 503, o servidor pode mandar `Retry-After`: espere aquele tempo. O valor vem em segundos ou como data completa, então trate os dois ou, na data, use uma espera padrão. Sem o cabeçalho, dobre a espera a cada falha: 2, 4, 8 segundos. Algumas APIs avisam antes quanto ainda resta do limite; ler esse número evita bater nele",
+        text: "Com 429 ou 503, o servidor pode mandar `Retry-After`: espere aquele tempo. O valor vem em segundos ou como data completa, então trate os dois ou, na data, use uma espera padrão. Sem o cabeçalho, dobre a espera a cada falha: 2, 4, 8 segundos. Ponha um teto: se ele pedir mais do que você aceita esperar, desista com erro. Algumas APIs avisam antes quanto ainda resta do limite; ler esse número evita bater nele",
       },
       {
         id: "dv-conversar-com-api--desistir",
@@ -490,7 +490,7 @@ export const DV_FASE_01: Topic[] = [
       },
       {
         id: "dv-rodar-duas-vezes--uma-linha-so",
-        text: "Arquivo dividido com outras equipes não se reescreve inteiro. Em `/etc/balsa/embarque.conf`, há três casos: a linha certa existe, e nada muda; existe com outro valor, e `sudo sed -i 's/^LIMITE=.*/LIMITE=60/'` troca só ela; não existe, e ela entra no fim com `sudo tee -a`. O `^` importa: sem ele, `SEM_LIMITE=` também seria trocado",
+        text: "Arquivo dividido com outras equipes não se reescreve inteiro. Em `/etc/balsa/embarque.conf`, há três casos: a linha certa existe, e nada muda; existe com outro valor, e `sudo sed -i 's/^LIMITE=.*/LIMITE=60/'` troca só ela; não existe, e ela entra no fim com `sudo tee -a`. O `^` importa: sem ele, `SEM_LIMITE=` também seria trocado. Dois acidentes fogem disso. Se a última linha não termina com quebra, o `tee -a` cola a sua nela: rode antes `sudo sed -i '$a\\' arquivo`, que só acrescenta a quebra que falta. E, com duas linhas `LIMITE=`, costuma valer a última: conte com `grep -c '^LIMITE='` e, se passar de uma, apague todas e escreva uma",
       },
       {
         id: "dv-rodar-duas-vezes--segunda-rodada-vazia",
@@ -502,7 +502,7 @@ export const DV_FASE_01: Topic[] = [
       },
       {
         id: "dv-rodar-duas-vezes--o-que-nao-repete",
-        text: "Enviar o aviso de atraso ou cobrar uma passagem não tem estado para conferir: repetir é mandar outra vez. Marque o que já foi, com um nome único: `mkdir enviados/atraso-0603` funciona para um só e falha para o segundo, mesmo que os dois cheguem juntos. Marcar antes de enviar pode deixar alguém sem aviso; marcar depois pode mandar dois. Escolha qual erro prefere e escreva o motivo",
+        text: "Enviar o aviso de atraso ou cobrar uma passagem não tem estado para conferir: repetir é mandar outra vez. Marque o que já foi, com um nome único: `mkdir enviados/atraso-0603` funciona para um só e falha para o segundo, mesmo que os dois cheguem juntos. Confira que falhou porque a marca existe (`[ -d enviados/atraso-0603 ]`), e não por falta da pasta ou de disco. Marcar antes de enviar pode deixar alguém sem aviso; marcar depois pode mandar dois. Escolha qual erro prefere e escreva o motivo",
       },
       {
         id: "dv-rodar-duas-vezes--a-ideia-das-proximas-fases",
@@ -587,7 +587,7 @@ export const DV_FASE_01: Topic[] = [
     subtopics: [
       {
         id: "dv-ferramenta-da-equipe--argumento-e-ajuda",
-        text: "`argparse`, da biblioteca do Python, lê os argumentos e escreve a ajuda sozinho. `faxina.py 3 --ensaio` quer dizer “mantenha três, só mostre”. Com `type=int`, `faxina.py tres` é recusado antes de qualquer ação, com o modo de usar e saída 2. Escreva a ajuda para quem nunca viu o programa: o que ele apaga, de onde, e um exemplo que dá para copiar",
+        text: "`argparse`, da biblioteca do Python, lê os argumentos e escreve a ajuda sozinho. `faxina.py 3 --ensaio` quer dizer “mantenha três, só mostre”. Com `type=int`, `faxina.py tres` é recusado antes de qualquer ação, com o modo de usar e saída 2; recuse você também número menor que 1. Escreva a ajuda para quem nunca viu o programa: o que ele apaga, de onde, e um exemplo que dá para copiar",
       },
       {
         id: "dv-ferramenta-da-equipe--ensaio",
@@ -603,7 +603,7 @@ export const DV_FASE_01: Topic[] = [
       },
       {
         id: "dv-ferramenta-da-equipe--nunca-a-do-ar",
-        text: "A versão no ar nunca sai, mesmo que seja a mais antiga, caso comum depois de uma volta. Pergunte ao serviço, em `/versao`, e não à pasta. E o detalhe que salva: se ele não responder, a ferramenta para com 1 e não apaga nada. Não saber qual está no ar não é o mesmo que saber que nenhuma está",
+        text: "A versão no ar nunca sai, mesmo que seja a mais antiga, caso comum depois de uma volta. Pergunte ao serviço, em `/versao`, e não à pasta. E o detalhe que salva: se ele não responder, a ferramenta para com 1 e não apaga nada. Não saber qual está no ar não é o mesmo que saber que nenhuma está. Rode-a com a trava da publicação, para não apagar uma versão que está entrando, e instalada onde só o administrador grava, como o `publicar.sh`: `sudo flock -n /srv/bilhete/versoes python3 /opt/balsa/faxina.py 3`",
       },
       {
         id: "dv-ferramenta-da-equipe--saida-para-gente-e-programa",

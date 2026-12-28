@@ -12,6 +12,10 @@ export const DV_FASE_02: Topic[] = [
         text: "Tronco é o ramo `main`, onde o trabalho de todos se encontra. “Publicável” é uma promessa que se testa: qualquer pessoa pode pegar a última versão dele agora, publicar, e o cliente não perde nada que funcionava. Não quer dizer que tudo está completo; quer dizer que nada está quebrado. Se alguém precisa perguntar “posso publicar?”, a promessa já não vale",
       },
       {
+        id: "dv-tronco-publicavel--servidor-de-codigo",
+        text: "Servidor de código, como GitHub, GitLab ou Forgejo, guarda a cópia comum do repositório. Crie lá um repositório vazio, sem README, senão o primeiro envio é recusado. Ligue a sua pasta com `git remote add origin ENDEREÇO` e envie com `git push -u origin main`; um ramo vai do mesmo jeito, com o nome dele. Onde o terminal pede senha, o GitHub espera um token criado na sua conta, e não a senha dela. Quem chega faz `git clone ENDEREÇO`. `origin/main` é o `main` de lá, como estava na sua última busca, feita com `git fetch`",
+      },
+      {
         id: "dv-tronco-publicavel--ramo-curto",
         text: "Ramo que vive horas ou um par de dias difere pouco do tronco, e juntar é rápido. O DORA descreve times que juntam ao menos uma vez por dia, com três ramos ativos ou menos. Trate isso como direção, não como regra: o sinal ruim é o ramo que ninguém consegue explicar em uma frase. Todo dia de manhã, traga o `main` para o seu ramo com `git fetch` e `git merge origin/main`",
       },
@@ -46,6 +50,13 @@ export const DV_FASE_02: Topic[] = [
       "Arquivo de configuração para a chave que esconde o incompleto",
     ],
     resources: [
+      {
+        kind: "documentacao",
+        title: "GitHub: enviar para lá um repositório que já existe na sua máquina",
+        url: "https://docs.github.com/pt/migrations/importing-source-code/using-the-command-line-to-import-source-code/adding-locally-hosted-code-to-github",
+        free: true,
+        lang: "pt-BR",
+      },
       {
         kind: "documentacao",
         title: "GitHub: sobre ramos protegidos",
@@ -453,7 +464,7 @@ export const DV_FASE_02: Topic[] = [
       },
       {
         id: "dv-um-ou-varios-repositorios--o-que-foi-afetado",
-        text: "Para não testar tudo a cada mudança, descubra as pastas alteradas: `git diff --name-only origin/main...HEAD | cut -d/ -f1-2 | sort -u`. Os três pontos comparam com o momento em que o ramo nasceu; com dois, entrariam mudanças alheias que chegaram depois. Mudou a pasta comum ou o próprio pipeline? Então rode todos. Errar para mais custa minutos; para menos, deixa passar defeito",
+        text: "Para não testar tudo a cada mudança, descubra as pastas alteradas: `git diff --name-only origin/main...HEAD | cut -d/ -f1-2 | sort -u`. Sem servidor, compare com o ramo local: `main...HEAD`. Os três pontos comparam com o momento em que o ramo nasceu; com dois, entrariam mudanças alheias que chegaram depois. Mudou a pasta comum ou o próprio pipeline? Então rode todos. Errar para mais custa minutos; para menos, deixa passar defeito",
       },
       {
         id: "dv-um-ou-varios-repositorios--acesso-e-segredo",

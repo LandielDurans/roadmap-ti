@@ -17,7 +17,7 @@ export const DV_FASE_04: Topic[] = [
       },
       {
         id: "dv-um-pacote-para-todos--promover-e-ponteiro",
-        text: "Promover não copia nem reconstrói: é escrever, na lista do ambiente, qual resumo deve estar lá. Um arquivo por ambiente resolve: `ambientes/homologacao/bilhete.txt` com uma linha. Vai de `teste` a `homologacao`, e daí a `producao`, sempre com o mesmo resumo. Voltar é pôr o anterior de novo. Se o pipeline de produção contém um passo de construção, algo está errado",
+        text: "Promover não copia nem reconstrói: é escrever, na lista do ambiente, qual resumo deve estar lá. Um arquivo por ambiente resolve: `ambientes/homologacao/bilhete.txt` com uma linha. Vai de `teste` a `homologacao`, e daí a `producao`, sempre com o mesmo resumo. Voltar é desfazer o commit da última promoção com `git revert`: o resumo anterior volta sem passar de novo pela homologação, porque já esteve no ar. Se o pipeline de produção contém um passo de construção, algo está errado",
       },
       {
         id: "dv-um-pacote-para-todos--do-pacote-ou-do-ambiente",
@@ -25,7 +25,7 @@ export const DV_FASE_04: Topic[] = [
       },
       {
         id: "dv-um-pacote-para-todos--rastro",
-        text: "Cada promoção deixa uma linha: quem, quando, de onde para onde, qual resumo e com que prova (testes, aprovação, tempo em homologação). Se a promoção é um commit no arquivo do ambiente, o Git já guarda quase tudo isso. A pergunta que o rastro precisa responder sem reunião: o que estava em produção às 15h de sexta, e quem decidiu?",
+        text: "Cada promoção deixa uma linha: quem, quando, de onde para onde, qual resumo e com que prova (testes, aprovação, tempo em homologação). Se a promoção é um commit no arquivo do ambiente, o Git já guarda quase tudo isso: `git log -1 --before='2026-06-05 15:00' -- ambientes/producao/bilhete.txt` acha a promoção que valia naquela hora. A pergunta que o rastro precisa responder sem reunião: o que estava em produção às 15h de sexta, e quem decidiu?",
       },
       {
         id: "dv-um-pacote-para-todos--pacote-tem-prazo",
@@ -214,7 +214,7 @@ export const DV_FASE_04: Topic[] = [
     subtopics: [
       {
         id: "dv-imagem-enxuta--ler-camadas",
-        text: "`docker history IMAGEM` mostra uma linha por instrução, com o tamanho de cada uma. Leia de baixo para cima: a base, o que ela traz, o que você pôs. Antes de cortar, responda de onde vem o peso. Nos testes deste tópico, trocar `python:3.14` por `python:3.14-slim` e tirar as ferramentas de teste levou o `bilhete` de 1,66 GB para 193 MB, e o grosso veio da base",
+        text: "`docker history IMAGEM` mostra uma linha por instrução, com o tamanho de cada uma. Leia de baixo para cima: a base, o que ela traz, o que você pôs. Antes de cortar, responda de onde vem o peso. Nos testes deste tópico (Docker 29, coluna DISK USAGE), trocar `python:3.14` por `python:3.14-slim` e tirar as ferramentas de teste levou o `bilhete` de 1,66 GB para 193 MB, e o grosso veio da base. O seu número será outro: compare antes e depois na mesma máquina",
       },
       {
         id: "dv-imagem-enxuta--ordem-que-aproveita",
@@ -327,11 +327,11 @@ export const DV_FASE_04: Topic[] = [
       },
       {
         id: "dv-construir-igual--data-dentro-do-pacote",
-        text: "Mesmo com tudo travado, dois `tar` do mesmo conteúdo dão resumos diferentes, porque guardam a hora dos arquivos, o dono e a ordem de leitura do disco. Controle os três: `tar --sort=name --mtime=@1700000000 --owner=0 --group=0 --numeric-owner` e, na compressão, `gzip -n`. Use a hora do commit, `git log -1 --format=%ct`, para a data ter sentido",
+        text: "Mesmo com tudo travado, dois `tar` do mesmo commit, em clones diferentes, dão resumos diferentes, porque guardam a hora dos arquivos, o dono, a permissão e a ordem de leitura do disco. Controle os quatro: `tar --sort=name --mtime=@1700000000 --owner=0 --group=0 --numeric-owner --mode='u+rwX,go+rX,go-w'` e, na compressão, `gzip -n`. Use a hora do commit, `git log -1 --format=%ct`, para a data ter sentido",
       },
       {
         id: "dv-construir-igual--imagem-repetivel",
-        text: "Em imagem, passe `SOURCE_DATE_EPOCH` como argumento e peça ao construtor `rewrite-timestamp=true` na saída. Nos testes deste tópico, três construções comuns deram três resumos; com as duas opções, duas seguidas deram o mesmo. Se ainda diferir, abra as duas e compare camada a camada: costuma ser arquivo de cache, registro de instalação ou número sorteado",
+        text: "Em imagem, passe `SOURCE_DATE_EPOCH` como argumento e peça ao construtor `rewrite-timestamp=true` na saída. Acrescente `--provenance=false`: o construtor anexa uma ficha com a hora da construção, e ela sozinha muda o resumo do conjunto. Nos testes deste tópico (Docker 29), três construções comuns deram três resumos; com as três opções, duas seguidas deram o mesmo. Se ainda diferir, abra as duas e compare camada a camada: costuma ser arquivo de cache, registro de instalação ou número sorteado",
       },
       {
         id: "dv-construir-igual--robo-e-teste",
@@ -426,7 +426,7 @@ export const DV_FASE_04: Topic[] = [
       },
       {
         id: "dv-registro-de-imagens--dois-processadores",
-        text: "Notebook com processador ARM e servidor x86 não rodam o mesmo programa: o erro é `exec format error`. Uma etiqueta pode apontar para um índice com uma imagem de cada, e o Docker escolhe a certa: `docker buildx build --platform linux/amd64,linux/arm64 --push`. Em Go, compile para o outro sem imitá-lo, com `--platform=$BUILDPLATFORM` na etapa de construção; onde se imita o processador, demora mais",
+        text: "Notebook com processador ARM e servidor x86 não rodam o mesmo programa: o erro é `exec format error`. Uma etiqueta pode apontar para um índice com uma imagem de cada, e o Docker escolhe a certa: `docker buildx build --platform linux/amd64,linux/arm64 --push`. Em Go, compile para o outro sem imitá-lo, com `--platform=$BUILDPLATFORM` na etapa de construção; onde se imita o processador, demora mais. Se o Docker responder `Multi-platform build is not supported`, a sua instalação guarda imagens do modo antigo: crie um construtor com `docker buildx create --name dois --driver-opt network=host` e acrescente `--builder dois` ao comando",
       },
       {
         id: "dv-registro-de-imagens--promover-sem-reconstruir",
@@ -520,7 +520,7 @@ export const DV_FASE_04: Topic[] = [
       },
       {
         id: "dv-conjunto-na-sua-maquina--pronto-e-nao-ligado",
-        text: "`depends_on` sozinho espera o contêiner ligar, e o PostgreSQL ligado ainda leva alguns segundos até aceitar conexão. Declare um `healthcheck` no banco (`pg_isready -h 127.0.0.1`) e use `condition: service_healthy`. Mesmo assim, o serviço precisa saber tentar de novo: em produção o banco cai com ele no ar, e não haverá ordem de partida para ajudar",
+        text: "`depends_on` sozinho espera o contêiner ligar, não ficar pronto: declare um `healthcheck`, um teste que o Docker repete, e use `condition: service_healthy`. Isso só ajuda na partida. Com tudo no ar, rode `docker compose stop banco`, tente comprar, rode `docker compose start banco` e tente de novo, sem reiniciar o `bilhete`. Faça igual com a `fila`. Em produção eles caem fora de ordem, e cada serviço precisa voltar a tentar sozinho",
       },
       {
         id: "dv-conjunto-na-sua-maquina--dado-inventado",
@@ -540,7 +540,7 @@ export const DV_FASE_04: Topic[] = [
       },
       {
         id: "dv-conjunto-na-sua-maquina--memoria-e-pipeline",
-        text: "Meça com `docker stats --no-stream`: os seis em repouso, nos testes deste tópico, somaram menos de 100 MB; um serviço em Java ou um banco com carga muda a conta. Ponha `mem_limit` nos seus. O mesmo arquivo serve ao pipeline: sobe com `--wait`, roda o teste de uma compra inteira, guarda `docker compose logs` se falhar e derruba tudo no fim, sempre",
+        text: "Meça com `docker stats --no-stream`: os seis em repouso, nos testes deste tópico (Docker 29), somaram menos de 100 MB; um serviço em Java ou um banco com carga muda a conta. Ponha `mem_limit` nos seus. O mesmo arquivo serve ao pipeline: sobe com `--wait`, roda o teste de uma compra inteira, guarda `docker compose logs` se falhar e derruba tudo no fim, sempre",
       },
     ],
     tools: [

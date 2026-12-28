@@ -118,7 +118,7 @@ export const DV_FASE_00: Topic[] = [
     subtopics: [
       {
         id: "dv-terminal-para-operar--uma-maquina-para-errar",
-        text: "Monte uma máquina Linux para errar à vontade. No Windows, abra o PowerShell como administrador, rode `wsl --install`, reinicie e abra o Ubuntu: isso é o WSL, um Linux dentro do Windows. No macOS, instale o Multipass e rode `multipass launch --name balsa` e `multipass shell balsa`. Em Linux, use o próprio ou uma máquina virtual. Daqui em diante, todo comando é digitado nesse Ubuntu",
+        text: "Monte uma máquina Linux para errar à vontade. No Windows, abra o PowerShell como administrador, rode `wsl --install`, reinicie e abra o Ubuntu, que pede um nome de usuário e uma senha novos, só desse Linux: anote os dois. Isso é o WSL, um Linux dentro do Windows. No macOS, instale o Multipass e rode `multipass launch --name balsa` e `multipass shell balsa`. Em Linux, use o próprio ou uma máquina virtual. Daqui em diante, todo comando é digitado nesse Ubuntu",
       },
       {
         id: "dv-terminal-para-operar--onde-estou",
@@ -158,7 +158,7 @@ export const DV_FASE_00: Topic[] = [
       },
       {
         id: "dv-terminal-para-operar--permissao-e-sudo",
-        text: "`ls -l` mostra o dono e três trios de letras: o que o dono, o grupo e os demais podem ler (`r`), gravar (`w`) e executar (`x`). “Permission denied” quer dizer que falta uma dessas. `chmod u+x roteiro.sh` deixa você executar um arquivo seu. `sudo comando` roda como administrador: use para o passo que precisa, e não para fazer calar um erro que você não entendeu",
+        text: "`ls -l` mostra o dono e três trios de letras: o que o dono, o grupo e os demais podem ler (`r`), gravar (`w`) e executar (`x`). “Permission denied” quer dizer que falta uma dessas. `chmod u+x roteiro.sh` deixa você executar um arquivo seu. Para rodar um arquivo da pasta em que você está, escreva `./roteiro.sh`: sem o `./`, o terminal procura só entre os comandos instalados e responde “command not found”. `sudo comando` roda como administrador; se ele pedir a sua senha, a tela mostra asteriscos ou nada enquanto você digita. Use para o passo que precisa, e não para fazer calar um erro que você não entendeu",
       },
       {
         id: "dv-terminal-para-operar--outra-maquina",
@@ -274,7 +274,7 @@ export const DV_FASE_00: Topic[] = [
       },
       {
         id: "dv-programa-no-ar--agora-e-depois-do-reinicio",
-        text: "São dois pedidos distintos. `sudo systemctl start bilhete` sobe agora; `sudo systemctl enable bilhete` marca para subir quando a máquina ligar; `enable --now` faz os dois. Esquecer o segundo só aparece semanas depois, no primeiro reinício. Confira com `systemctl is-active bilhete` e `systemctl is-enabled bilhete`, e depois reinicie a máquina de estudo de verdade (no WSL, `wsl --shutdown` pelo PowerShell)",
+        text: "São dois pedidos distintos. `sudo systemctl start bilhete` sobe agora; `sudo systemctl enable bilhete` marca para subir quando a máquina ligar; `enable --now` faz os dois. `sudo systemctl stop bilhete` para, e `sudo systemctl restart bilhete` para e sobe de novo; `start` num serviço que já está no ar não faz nada. Muitas partidas em poucos segundos são recusadas com `start of the service was attempted too often`: espere dez segundos. Esquecer o `enable` só aparece semanas depois, no primeiro reinício. Confira com `systemctl is-active bilhete` e `systemctl is-enabled bilhete`, e depois reinicie a máquina de estudo de verdade (no WSL, `wsl --shutdown` pelo PowerShell; ali o serviço só fica de pé enquanto houver uma janela do Ubuntu aberta)",
       },
       {
         id: "dv-programa-no-ar--start-que-nao-prova",
@@ -282,7 +282,7 @@ export const DV_FASE_00: Topic[] = [
       },
       {
         id: "dv-programa-no-ar--registro-de-baixo-para-cima",
-        text: "`sudo journalctl -u bilhete -n 30` traz as últimas trinta linhas do registro desse serviço. Leia de baixo para cima até a primeira que diz a causa: `status=1/FAILURE` é só a consequência, e a explicação costuma estar logo acima, como `Address already in use`. `status=203/EXEC` pede outra leitura: o roteiro não foi achado ou está sem permissão de executar",
+        text: "`sudo journalctl -u bilhete -n 30` traz as últimas trinta linhas do registro desse serviço; tecla `q` para sair. Leia de baixo para cima até a primeira que diz a causa: `status=1/FAILURE` é só a consequência, e a explicação costuma estar logo acima, como `Address already in use`. `status=203/EXEC` pede outra leitura: o roteiro não foi achado ou está sem permissão de executar",
       },
       {
         id: "dv-programa-no-ar--porta-e-endereco",
@@ -349,7 +349,7 @@ export const DV_FASE_00: Topic[] = [
         "Um serviço meu não sobe e quero achar a causa sem sair trocando coisas.\n\nMinha hipótese: [uma frase]\n\nCartão do serviço:\n```\n[cole o arquivo .service]\n```\n`systemctl status`:\n```\n[cole]\n```\nÚltimas 30 linhas do registro:\n```\n[cole, sem dado pessoal nem senha]\n```\nQuem escuta nas portas (`sudo ss -ltnp`):\n```\n[cole]\n```\n\nO que eu quero:\n1. A primeira linha do registro que aponta causa, copiada como está, e por que as linhas abaixo dela são consequência.\n2. Se a minha hipótese se sustenta, com a linha que prova ou derruba.\n3. Um único comando de leitura para confirmar, antes de qualquer mudança.\n4. O menor conserto. Estão proibidos: mudar a porta, usar `User=root`, `chmod 777` e desligar a reinicialização automática.\n5. Como provar que ficou bom agora e que continuará bom depois de reiniciar a máquina.\n\nSe faltar informação, peça uma saída específica em vez de supor.",
     },
     challenge:
-      "Com os arquivos deste tópico, ponha o `bilhete` 1.4.0 no ar na sua máquina de estudo e deixe-o pronto para voltar sozinho. Depois quebre de três jeitos, um por vez, e conserte lendo o registro: tire a permissão de execução do roteiro de partida; escreva uma versão que não existe em `bilhete.conf`; ocupe a porta antes, com `python3 -m http.server 8080 --bind 127.0.0.1` em outra janela, e reinicie o serviço. Para cada quebra anote o que `systemctl start` devolveu, o que `status` mostrou e a linha do registro que apontou a causa. Termine reiniciando a máquina e entregue a saída de `is-active`, `is-enabled` e de `curl` em `/saude` e `/versao`.",
+      "Com os arquivos deste tópico, ponha o `bilhete` 1.4.0 no ar na sua máquina de estudo e deixe-o pronto para voltar sozinho. Depois quebre de três jeitos, um por vez, e conserte lendo o registro (pare o serviço com `sudo systemctl stop bilhete` antes de cada quebra e suba depois dela): tire a permissão de execução do roteiro de partida; escreva uma versão que não existe em `bilhete.conf`; ocupe a porta antes, com `python3 -m http.server 8080 --bind 127.0.0.1` em outra janela, com o serviço parado, e só então suba. Para cada quebra anote o que `systemctl start` devolveu, o que `status` mostrou e a linha do registro que apontou a causa. Termine reiniciando a máquina e entregue a saída de `is-active`, `is-enabled` e de `curl` em `/saude` e `/versao`.",
     mastery: [
       "Põe um programa no ar como serviço, com conta própria, e prova que ele volta depois do reinício.",
       "Descobre que processo ocupa uma porta e de quem ele é antes de encerrá-lo.",
@@ -406,7 +406,7 @@ export const DV_FASE_00: Topic[] = [
       },
       {
         id: "dv-historico-da-mudanca--reverter-publicado",
-        text: "Para desfazer o que outras pessoas já receberam, `git revert APELIDO` cria uma mudança nova que é o contrário daquela. As boas que vieram depois ficam, e o histórico conta que houve erro e conserto. Se uma mudança posterior mexeu na mesma linha ou na vizinha, ele para com um conflito e escreve no arquivo os dois lados, entre `<<<<<<<` e `>>>>>>>`: apague as marcas, deixe o conteúdo certo, rode `git add` e `git revert --continue`, ou desista com `git revert --abort`",
+        text: "Para desfazer o que outras pessoas já receberam, `git revert APELIDO` cria uma mudança nova que é o contrário daquela. As boas que vieram depois ficam, e o histórico conta que houve erro e conserto. Se uma mudança posterior mexeu na mesma linha ou na vizinha, ele para com um conflito e escreve no arquivo os dois lados, separados por `=======`, entre `<<<<<<<` e `>>>>>>>`. O certo pode ser uma linha de cada lado: apague as três marcas, deixe o conteúdo que deve valer, rode `git add` e `git revert --continue`, ou desista com `git revert --abort`. O Git abre o `nano` com a mensagem pronta: Ctrl+X aceita",
       },
       {
         id: "dv-historico-da-mudanca--desfazer-so-aqui",
@@ -512,7 +512,7 @@ export const DV_FASE_00: Topic[] = [
       },
       {
         id: "dv-publicar-a-mao--uma-pasta-por-versao",
-        text: "Instale ao lado, nunca por cima: `sudo mkdir /srv/bilhete/versoes/1.5.0` e `sudo tar -xzf bilhete-1.5.0.tar.gz --no-same-owner --no-same-permissions -C /srv/bilhete/versoes/1.5.0`. Sem `-p`, o `mkdir` reclama se a pasta já existir, e é isso que se quer. `--no-same-owner` deixa os arquivos com o administrador, e não com quem montou o pacote; `--no-same-permissions` tira a marca que faria um programa do pacote rodar como administrador. Até aqui nada mudou para o cliente: dá para parar e pensar",
+        text: "Instale ao lado, nunca por cima: `sudo mkdir /srv/bilhete/versoes/1.5.0` e, de dentro de `~/pacotes`, `sudo tar -xzf bilhete-1.5.0.tar.gz --no-same-owner --no-same-permissions -C /srv/bilhete/versoes/1.5.0`. Sem `-p`, o `mkdir` reclama se a pasta já existir, e é isso que se quer. `--no-same-owner` deixa os arquivos com o administrador, e não com quem montou o pacote; `--no-same-permissions` tira a marca que faria um programa do pacote rodar como administrador. Até aqui nada mudou para o cliente: dá para parar e pensar",
       },
       {
         id: "dv-publicar-a-mao--configuracao-fora",
@@ -641,7 +641,7 @@ export const DV_FASE_00: Topic[] = [
       },
       {
         id: "dv-script-de-publicacao--conferir-antes",
-        text: 'Tudo o que puder dar errado sem afetar o cliente vem antes da troca: o pacote existe? a soma confere? `grep -F "  $pacote" SOMAS | sha256sum --check --status` confere só o que será instalado e falha se ele não estiver na lista. Depois, extraia numa pasta nova, limpando sobra de tentativa anterior. Versão igual à que está no ar não é reinstalada: apagar a pasta dela derrubaria o serviço',
+        text: 'Tudo o que puder dar errado sem afetar o cliente vem antes da troca: o pacote existe? a soma confere? `grep -F "  $pacote" SOMAS | sha256sum --check --status` confere só o que será instalado e falha se ele não estiver na lista. Compare também o ponteiro com o que `/versao` responde: se discordam, uma publicação caiu no meio. Saia com 3, mostre os dois números e peça que alguém confira à mão. Depois, extraia com o `tar` da folha numa pasta nova, limpando sobra de tentativa anterior, e trate a falha dele com `|| { echo "não consegui abrir o pacote" >&2; exit 1; }`: sozinho, ele sai com 2, que aqui quer dizer chamada errada. Versão igual à que está no ar não é reinstalada: apagar a pasta dela derrubaria o serviço',
       },
       {
         id: "dv-script-de-publicacao--trocar",
@@ -706,7 +706,7 @@ export const DV_FASE_00: Topic[] = [
       strategy:
         "Escreva a primeira versão a partir da sua folha e use o assistente como quem tenta quebrar. Peça casos em que o script termina dizendo que deu certo com o serviço fora do ar. Rode cada caso na máquina de estudo: explicação convincente sobre `set -e` ainda pode estar errada.",
       prompt:
-        "Tente quebrar o meu script de publicação. Não o reescreva.\n\nO que ele promete:\n- sai com 0 só se a versão pedida estiver respondendo;\n- sai com 1 se não publicou e a versão antiga continua no ar;\n- sai com 2 se foi chamado do jeito errado;\n- sai com 3 se nem a antiga responde.\n\nScript:\n```bash\n[cole o publicar.sh, sem senha nem endereço real]\n```\n\nProcure situações em que a promessa é quebrada. Para cada uma, escreva:\n1. o passo a passo para eu provocar na minha máquina, com comandos;\n2. a linha exata onde o script se engana e por quê;\n3. o código de saída que ele daria e o que deveria dar;\n4. o menor conserto, em até três linhas.\n\nOlhe pelo menos: falha dentro de função chamada em `if` ou com `||`; variável vazia num caminho que será apagado; processo antigo que continua respondendo na porta; interrupção entre trocar o ponteiro e conferir; duas execuções ao mesmo tempo.\n\nSe não tiver certeza do comportamento do bash em algum ponto, diga isso e me dê um teste de duas linhas para descobrir.",
+        "Tente quebrar o meu script de publicação. Não o reescreva.\n\nO que ele promete:\n- sai com 0 só se a versão pedida estiver respondendo;\n- sai com 1 se não publicou e a versão antiga continua no ar;\n- sai com 2 se foi chamado do jeito errado;\n- sai com 3 se nem a antiga responde, ou se o ponteiro e o serviço já discordavam.\n\nScript:\n```bash\n[cole o publicar.sh, sem senha nem endereço real]\n```\n\nProcure situações em que a promessa é quebrada. Para cada uma, escreva:\n1. o passo a passo para eu provocar na minha máquina, com comandos;\n2. a linha exata onde o script se engana e por quê;\n3. o código de saída que ele daria e o que deveria dar;\n4. o menor conserto, em até três linhas.\n\nOlhe pelo menos: falha dentro de função chamada em `if` ou com `||`; variável vazia num caminho que será apagado; processo antigo que continua respondendo na porta; interrupção entre trocar o ponteiro e conferir; duas execuções ao mesmo tempo.\n\nSe não tiver certeza do comportamento do bash em algum ponto, diga isso e me dê um teste de duas linhas para descobrir.",
     },
     challenge:
       "Transforme a folha do tópico anterior em `~/balsa/publicar.sh`, com as recusas, a trava, a conferência antes e depois, e a volta automática, e instale-o em `/opt/balsa`. Use os pacotes que você já tem (1.4.0, 1.5.0 e a 1.6.0 doente). Peça a alguém, ou a um assistente, um pacote de número que você não conheça: o script não pode ter versão escrita dentro. Rode os oito testes do último ponto e monte uma tabela com comando, código de saída, valor de `VERSAO=` e resposta de `/versao` depois de cada um. Faça um commit a cada defeito corrigido, com o motivo na mensagem. Entregue o script sem aviso do ShellCheck, a tabela e o `git log --oneline`.",
