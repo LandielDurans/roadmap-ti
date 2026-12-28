@@ -146,7 +146,7 @@ Quando eu mandar a versão corrigida, repita apenas a parte 2. Acabou quando ela
       },
       {
         id: "pc-o-que-o-modelo-recebe--data-de-hoje",
-        text: "O modelo não tem relógio. Ele aprendeu com textos até certa data e só sabe que dia é hoje se alguém escrever. O produto às vezes escreve, às vezes não. Em prazo, idade e vencimento, ponha a data no pedido: `hoje é 14 de março; conte a partir daqui`",
+        text: "O modelo não tem relógio nem calendário. A data do dia só chega se o produto a incluir junto com a sua mensagem, e nem todo produto inclui. Em prazo, idade e vencimento, ponha a data no pedido: `hoje é 14 de março; conte a partir daqui`",
       },
       {
         id: "pc-o-que-o-modelo-recebe--pergunta-de-prova",
@@ -533,7 +533,7 @@ No fim, liste as cinco linhas que eu deveria conferir primeiro, da que causa mai
     ],
     resources: [
       {
-        kind: "documentacao",
+        kind: "especificacao",
         title: "LLMs Get Lost In Multi-Turn Conversation (artigo original)",
         url: "https://arxiv.org/abs/2505.06120",
         free: true,
