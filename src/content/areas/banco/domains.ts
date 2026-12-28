@@ -4,10 +4,10 @@ export const DOMAINS: readonly string[] = [
   "aws.amazon.com", // Fornecedor de nuvem: documentação oficial.
   "cisecurity.org", // CIS Benchmarks e CIS Controls.
   "cloud.google.com", // Fornecedor de nuvem: documentação oficial.
-  "docs.oracle.com", // Documentação oficial do Java SE (API e guias).
+  "docs.oracle.com", // Documentação oficial do Oracle Database.
   "github.com", // Repositórios oficiais dos projetos citados.
-  "martinfowler.com", // Artigos de referência de Martin Fowler (padrões, refatoração).
-  "microsoft.com", // Página oficial das diretrizes de interação entre pessoas e IA (HAX). Se preferir estreitar: www.microsoft.com.
+  "martinfowler.com", // Site do autor: textos de referência sobre evolução de banco e persistência.
+  "microsoft.com", // Documentação e páginas oficiais do SQL Server.
   "mongodb.com", // Documentação oficial do MongoDB.
   "neo4j.com", // Documentação oficial do Neo4j e do Cypher.
   "redis.io", // Documentação oficial do Redis.
