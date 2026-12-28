@@ -25,7 +25,7 @@ export const FS_FASE_07: Topic[] = [
       },
       {
         id: "fs-arquivo-que-sobe--vale-ate-vencer",
-        text: "O endereço vale até vencer, e quantas vezes quiserem: a segunda subida substitui a primeira, inclusive depois de você ter conferido o conteúdo; por isso o que foi aprovado sai de `chegada/` para outra chave, que nenhuma autorização de envio alcança",
+        text: "O endereço vale até vencer, e quantas vezes quiserem: a segunda subida substitui a primeira, inclusive no meio da conferência; por isso copie primeiro, uma vez só por ficha, para uma chave que nenhuma autorização de envio alcança, como `conferindo/{id}`, e confira e publique essa cópia; conferindo em `chegada/` e mudando depois, no nosso teste, o arquivo aprovado virou outro",
       },
       {
         id: "fs-arquivo-que-sobe--progresso",
@@ -33,7 +33,7 @@ export const FS_FASE_07: Topic[] = [
       },
       {
         id: "fs-arquivo-que-sobe--confirmar-e-limpar",
-        text: "Confirmar e limpar: o “terminei” da tela é só um aviso, então o servidor pergunta ao armazenamento se o arquivo existe e com que tamanho; ficha `aguardando` há mais de um dia e arquivo sem ficha são órfãos, e uma tarefa diária apaga os dois",
+        text: "Confirmar e limpar: o “terminei” da tela é só um aviso e pode chegar repetido, então só o primeiro faz a cópia, e o servidor pergunta ao armazenamento se ela existe e com que tamanho; ficha `aguardando` há mais de um dia e arquivo sem ficha são órfãos, e uma tarefa diária apaga os dois",
       },
       {
         id: "fs-arquivo-que-sobe--na-sua-maquina",
@@ -74,14 +74,14 @@ export const FS_FASE_07: Topic[] = [
       strategy:
         "Trate a autorização como contrato: mostre ao assistente o endereço gerado, sem a assinatura e sem a chave de acesso, e peça que ele diga o que o portador consegue fazer. Exemplo pronto de envio assinado costuma deixar tipo e tamanho de fora. Toda afirmação sobre o que está preso precisa virar um envio de teste recusado.",
       prompt:
-        "Leia esta autorização de envio como um advogado do portador: o que ela permite que eu não quis permitir?\n\nParâmetros do endereço, com assinatura e credencial apagadas:\n[método, chave, X-Amz-Expires, X-Amz-SignedHeaders]\nCódigo que a gera:\n[cole sem segredos]\nO que eu pretendia permitir: [ex.: uma foto JPEG de até 10 MB, uma vez, por esta moradora]\n\n1. Faça duas listas: PRESO NA ASSINATURA e SÓ NA MINHA CABEÇA.\n2. Para cada item da segunda lista, descreva o envio que o explora e escreva o teste em Node com `fetch`, usando apenas o meu armazenamento local em [endereço].\n3. Diga o que acontece se o mesmo endereço for usado de novo depois que eu conferi o arquivo.\n4. Aponte o que falta antes de assinar: sessão, vínculo, limite por pessoa, ficha no banco.\n5. Descreva a limpeza dos órfãos, separando ficha sem arquivo de arquivo sem ficha.\n\nNão sugira aumentar o prazo para resolver envio lento. Se este for o problema, proponha outra saída e o custo dela.",
+        "Leia esta autorização de envio como um advogado do portador: o que ela permite que eu não quis permitir?\n\nParâmetros do endereço, com assinatura e credencial apagadas:\n[método, chave, X-Amz-Expires, X-Amz-SignedHeaders]\nCódigo que a gera:\n[cole sem segredos]\nO que eu pretendia permitir: [ex.: uma foto JPEG de até 10 MB, uma vez, por esta moradora]\n\n1. Faça duas listas: PRESO NA ASSINATURA e SÓ NA MINHA CABEÇA.\n2. Para cada item da segunda lista, descreva o envio que o explora e escreva o teste em Node com `fetch`, usando apenas o meu armazenamento local em [endereço].\n3. Diga o que acontece se o mesmo endereço for usado de novo enquanto eu confiro o arquivo, e depois. E se o “terminei” chegar duas vezes?\n4. Aponte o que falta antes de assinar: sessão, vínculo, limite por pessoa, ficha no banco.\n5. Descreva a limpeza dos órfãos, separando ficha sem arquivo de arquivo sem ficha.\n\nNão sugira aumentar o prazo para resolver envio lento. Se este for o problema, proponha outra saída e o custo dela.",
     },
     challenge:
-      "Faça o envio da foto do chamado direto ao armazenamento local, com ficha no banco, progresso e cancelar. Ataque a própria autorização com seis envios: tipo trocado, tamanho maior, chave de outro arquivo, endereço vencido, segundo envio depois de conferido e pedido de autorização para o chamado de outro prédio. Todos precisam falhar ou não ter efeito. Interrompa um envio na metade e rode a limpeza. Entregue a tabela dos seis casos com o código de resposta de cada um.",
+      "Faça o envio da foto do chamado direto ao armazenamento local, com ficha no banco, progresso e cancelar. Ataque a própria autorização com seis envios: tipo trocado, tamanho maior, chave de outro arquivo, endereço vencido, segundo envio no meio da conferência, com um segundo “terminei”, e pedido de autorização para o chamado de outro prédio. Todos precisam falhar ou não ter efeito. Interrompa um envio na metade e rode a limpeza. Entregue a tabela dos seis casos com o código de resposta de cada um.",
     mastery: [
       "Explica, item por item, o que está preso na assinatura e o que não está.",
       "Mostra que os bytes não passam pela aplicação nem pelo banco.",
-      "Impede que um arquivo já conferido seja trocado pelo mesmo endereço.",
+      "Impede que o arquivo seja trocado pelo mesmo endereço durante a conferência e depois dela.",
       "Limpa os envios abandonados sem apagar arquivo em uso.",
     ],
     selfCheck: [
@@ -94,7 +94,7 @@ export const FS_FASE_07: Topic[] = [
       {
         question: "Por que conferir o tamanho no servidor se ele já foi assinado?",
         answer:
-          "Porque a assinatura limita o que podia ser enviado, não prova que algo chegou. A pessoa pode fechar a aba, o envio pode falhar e a tela pode avisar mesmo assim. A pergunta ao armazenamento responde o que existe agora. Ela também pega o caso em que você mudou o código e deixou de assinar o tamanho sem perceber.",
+          "Porque a assinatura limita o que podia ser enviado, não prova que algo chegou. A pessoa pode fechar a aba, o envio pode falhar e a tela pode avisar mesmo assim. A pergunta ao armazenamento, feita sobre a cópia, responde o que existe de fato. Ela também pega o caso em que você mudou o código e deixou de assinar o tamanho sem perceber.",
       },
     ],
   }),
@@ -110,7 +110,7 @@ export const FS_FASE_07: Topic[] = [
       },
       {
         id: "fs-arquivo-depois-que-sobe--conteudo-de-verdade",
-        text: "Conteúdo de verdade: abra o arquivo e compare o formato encontrado com uma lista curta de aceitos; no nosso teste, a `sharp` recusou uma página HTML chamada `foto.jpg`, mas abriu um SVG sem reclamar, e SVG pode carregar script, então a lista precisa existir",
+        text: "Conteúdo de verdade: abra a cópia que ninguém mais alcança e compare o formato encontrado com uma lista curta de aceitos; no nosso teste, a `sharp` recusou uma página HTML chamada `foto.jpg`, mas abriu um SVG sem reclamar, e SVG pode carregar script, então a lista precisa existir",
       },
       {
         id: "fs-arquivo-depois-que-sobe--refazer-a-imagem",
@@ -134,7 +134,7 @@ export const FS_FASE_07: Topic[] = [
       },
       {
         id: "fs-arquivo-depois-que-sobe--apagar-com-o-dono",
-        text: "Apagar com o dono: a transação marca a ficha e põe na fila a remoção da original, das versões menores e do que estiver em cache; a regra de vencimento do armazenamento serve de rede para o que escapou, e as cópias de segurança têm prazo próprio, que você informa",
+        text: "Apagar com o dono: a transação marca a ficha e põe na fila a remoção da original, da cópia conferida, das versões menores e do que estiver em cache; a regra de vencimento do armazenamento serve de rede para o que escapou, e as cópias de segurança têm prazo próprio, que você informa",
       },
     ],
     tools: [
