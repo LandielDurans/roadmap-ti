@@ -23,14 +23,14 @@ Pasta: `<vault>/03 - Recursos/Modos-Dev/`
 ## Ordem do pipeline e artefatos
 | # | Agente (modo) | Saída obrigatória |
 |---|---|---|
-| 1 | dev-consultar | `docs/pipeline/01-consultar.md` |
-| 2 | dev-arquiteto | `docs/pipeline/02-arquitetura.md` (+ `docs/adr/`) |
-| 3 | dev-mudanca | `docs/pipeline/03-mudanca-migracao.md` |
-| 4 | dev-executor | código em `<raiz do repositório>` + `docs/pipeline/04-execucao.md` |
-| 5 | dev-auditor | `docs/pipeline/05-auditoria.md` (somente leitura) |
-| 6 | dev-runbook | `docs/RUNBOOK.md` |
-| 7 | dev-colheita | Livro de Ocorrências (vault) + `docs/pipeline/07-colheita.md` |
-| 8 | dev-concluido | README/ADRs + nota do projeto no vault (`situacao: rascunho`) + `docs/pipeline/08-fechamento.md` |
+| 1 | consultar | `docs/pipeline/01-consultar.md` |
+| 2 | arquiteto | `docs/pipeline/02-arquitetura.md` (+ `docs/adr/`) |
+| 3 | mudanca | `docs/pipeline/03-mudanca-migracao.md` |
+| 4 | executor | código em `<raiz do repositório>` + `docs/pipeline/04-execucao.md` |
+| 5 | auditor | `docs/pipeline/05-auditoria.md` (somente leitura) |
+| 6 | runbook | `docs/RUNBOOK.md` |
+| 7 | colheita | Livro de Ocorrências (vault) + `docs/pipeline/07-colheita.md` |
+| 8 | concluido | README/ADRs + nota do projeto no vault (`situacao: rascunho`) + `docs/pipeline/08-fechamento.md` |
 
 Cada agente lê os artefatos anteriores antes de agir. Não pergunte nada ao humano: decisões técnicas são suas
 (registre-as). Só pare em ação destrutiva/externa ou bloqueio externo real — e aí registre no seu artefato e
@@ -50,11 +50,11 @@ encerre devolvendo o bloqueio ao orquestrador.
   - `localStorage` pode faltar ou lançar erro → `try/catch` e render normal sem ele;
   - largura mínima 360–400px sem rolagem horizontal; também a ~700px (painel ao lado do chat).
 - **Progresso existente dos amigos:** quem já usa o HTML v1 tem dados em `roadmap_ti_2026_state_v1`. Esses dados
-  **não podem se perder** → migração v1→v2 (responsabilidade do dev-mudanca planejar e do executor aplicar).
+  **não podem se perder** → migração v1→v2 (responsabilidade do mudanca planejar e do executor aplicar).
 - **Porta de dev:** a 3000 local está ocupada por outro serviço → usar outra (ex.: 3210). A 5432 também.
 - **Git:** gitflow. Repo já iniciado: `main` (commit de referências) → `develop` → `feature/roadmap-nextjs`
   (branch atual). Commits convencionais em pt-BR **só quando o humano pedir**; nenhum agente faz commit,
-  push, merge ou deploy. **Nunca** criar pastas `.claude/` ou `.agents/` no projeto. Sem trailer de coautoria.
+  push, merge ou deploy. **Nunca** versionar arquivo de ferramenta local. Sem trailer de coautoria.
 - **Conteúdo para aprender de verdade:** português do Brasil, preciso, sem inventar. Links externos apenas para
   fontes canônicas e estáveis (documentação oficial, sites dos fabricantes/projetos). Nada de preços inventados,
   estatísticas sem fonte, depoimentos ou credenciais falsas.

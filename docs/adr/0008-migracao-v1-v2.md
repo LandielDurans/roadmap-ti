@@ -1,6 +1,6 @@
 # ADR 0008 — Migração do progresso v1 → v2
 
-- Status: aceito · Data: 2026-12-18 · Autor: dev-concluido (pipeline, agente 8), consolidando 03 §3 e a execução do 04
+- Status: aceito · Data: 2026-12-18 · Autor: concluido (pipeline, agente 8), consolidando 03 §3 e a execução do 04
 - Complementa o [ADR 0004](0004-ids-estaveis-e-estado-v2.md) (ids estáveis e estado v2) e o [ADR 0005](0005-validacao-de-importacao-manual.md) (validação tolerante)
 
 ## Contexto
