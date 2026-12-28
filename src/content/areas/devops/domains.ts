@@ -27,4 +27,5 @@ export const DOMAINS: readonly string[] = [
   "canonical.com", // Canonical: documentação oficial do Multipass.
   "shellcheck.net", // Site oficial do ShellCheck.
   "google.github.io", // Guias de estilo e de revisão publicados pelo Google.
+  "docs.pagerduty.com", // PagerDuty: guias abertos de incidente, plantão e análise; empresa, usar só os guias.
 ];
