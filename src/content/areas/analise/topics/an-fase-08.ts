@@ -74,7 +74,7 @@ export const AN_FASE_08: Topic[] = [
         "Quero saber de quem é o meu dado.\n\nPergunta da direção: [frase]\nComo as linhas nasceram: [formulário, registro no balcão, aplicativo]\nQuantos são na população, na lista e nas respostas, se sei: [números]\n\nListe quem não tem como aparecer, para que lado cada ausência provavelmente puxa o resultado e como eu verificaria. Proponha um sorteio simples e um por grupo, com o peso de cada um. Termine com a frase de alcance que o relatório deve trazer. Não suponha que os ausentes se parecem com os presentes.",
     },
     challenge:
-      "Invente 200 sócios em dois grupos que respondem de forma diferente e calcule o percentual verdadeiro. Simule a coleta na porta, com chance de resposta desigual, depois um sorteio por grupo com semente. Compare os três números, aplique o peso e escreva o alcance. Entregue o código, a tabela e um parágrafo sobre o que o peso não conserta.",
+      "Invente 200 sócios em dois grupos que respondem de forma diferente e calcule o percentual verdadeiro. Monte a coleta na porta escolhendo quantos de cada grupo respondem, como metade dos que vêm e 15% dos que pararam. Depois sorteie por grupo: em Python, com semente, ou na planilha, com `ALEATÓRIO()` colado como valor para não mudar mais. Compare os três números, aplique o peso e escreva o alcance. Entregue a planilha ou o código, a tabela e um parágrafo sobre o que o peso não conserta.",
     mastery: [
       "Separa população, lista e respondentes com os tamanhos.",
       "Nomeia quem não pode aparecer no dado e a direção do erro.",
@@ -102,11 +102,11 @@ export const AN_FASE_08: Topic[] = [
     subtopics: [
       {
         id: "an-acaso-simulado--sortear-mil-vezes",
-        text: "Monte o mundo sem causa e rode: cada empréstimo atrasa com chance de 25%, e `r.random() < 0.25` decide, com `r = random.Random(7)`. Conte os atrasos em 20 empréstimos e repita 10 mil vezes. Você ganha a lista de tudo o que esse mundo produz, com a frequência de cada resultado",
+        text: "Monte o mundo sem causa e rode: cada empréstimo atrasa com chance de 25%, e `r.random() < 0.25` decide, com `import random` e `r = random.Random(7)`. Conte os atrasos em 20 empréstimos e repita 10 mil vezes. Você ganha a lista de tudo o que esse mundo produz, com a frequência de cada resultado",
       },
       {
         id: "an-acaso-simulado--vinte-e-dois-mil",
-        text: "Numa simulação com semente 7, com chance real de 25%, um mês de 20 empréstimos chegou a 40% de atraso ou mais em cerca de 10% das rodadas. Com 200 empréstimos isso não apareceu em 10 mil rodadas, e com 2 mil os valores ficaram entre 22% e 28%. Poucos casos balançam muito",
+        text: "Numa simulação com semente 7, com chance real de 25%, um mês de 20 empréstimos chegou a 40% de atraso ou mais em cerca de 10% das rodadas. Com 200 empréstimos isso não apareceu em 10 mil rodadas, e com 2 mil, mais de 99% das rodadas ficaram entre 22% e 28%. Poucos casos balançam muito",
       },
       {
         id: "an-acaso-simulado--duas-casas-iguais",
@@ -126,7 +126,7 @@ export const AN_FASE_08: Topic[] = [
       },
       {
         id: "an-acaso-simulado--curva-que-aparece",
-        text: "Desenhe o histograma das 10 mil contagens: aparece um monte em volta do esperado, com caudas. Com 20 empréstimos ele é largo e torto; com 2 mil, estreito e simétrico, parecido com um sino. A curva não foi imposta, saiu dos sorteios. Marque nela onde caiu o mês que você observou",
+        text: "Divida cada contagem pelo número de empréstimos e desenhe o histograma das 10 mil taxas, com o mesmo eixo para os dois tamanhos: aparece um monte em volta dos 25%, com caudas. Com 20 empréstimos ele é largo e torto; com 2 mil, estreito e simétrico, parecido com um sino. A curva não foi imposta, saiu dos sorteios. Marque nela a taxa do mês que você observou",
       },
       {
         id: "an-acaso-simulado--dizer-que-e-simulacao",
@@ -167,7 +167,7 @@ export const AN_FASE_08: Topic[] = [
         "Quero simular o que o acaso faz no meu caso, só com o módulo `random` do Python.\n\nSituação: [quantos casos, com que chance de base, quantos grupos]\nO que observei: [resultado]\n\nPrimeiro escreva as premissas do mundo sem causa e onde elas podem falhar. Depois proponha o código com semente e número de rodadas, deixando que eu preveja o resultado antes de rodar. Não informe probabilidades que o código não tenha contado e não conclua que há causa só porque o resultado é raro.",
     },
     challenge:
-      "Escolha uma diferença inventada entre duas casas, com tamanho de base pequeno. Simule o mundo em que elas são iguais, conte em quantas rodadas a diferença aparece, repita com base dez vezes maior e desenhe os dois histogramas. Entregue o código com semente, os gráficos e uma frase que comece por “na simulação”.",
+      "Escolha uma diferença inventada entre duas casas, com tamanho de base pequeno. Simule o mundo em que elas são iguais, conte em quantas rodadas a diferença aparece, repita com base dez vezes maior e desenhe os dois histogramas das diferenças em pontos de taxa, no mesmo eixo. Entregue o código com semente, os gráficos e uma frase que comece por “na simulação”.",
     mastery: [
       "Constrói um modelo sem causa e diz as premissas dele.",
       "Estima uma probabilidade contando rodadas.",
@@ -207,7 +207,7 @@ export const AN_FASE_08: Topic[] = [
       },
       {
         id: "an-intervalo--taxa",
-        text: "Para 6 atrasos em 20, o intervalo de Wilson de 95%, descrito no manual do NIST, vai de cerca de 15% a 52%. A reamostragem dá de 10% a 50%, em saltos de 5 pontos porque cada caso vale isso. Com base pequena, os métodos divergem; diga qual usou",
+        text: "Para 6 atrasos em 20, o intervalo de Wilson de 95%, descrito no manual do NIST, vai de cerca de 15% a 52%. Com `p` a taxa, `n` a base e `z = 1.96`: `c = (p + z*z/(2*n)) / (1 + z*z/n)`, `h = z * (p*(1-p)/n + z*z/(4*n*n))**0.5 / (1 + z*z/n)`, e os limites são `c - h` e `c + h`. Por arredondamento, com zero casos o de baixo pode sair um negativo minúsculo e, com todos, o de cima passar de 1: trate como 0 e 1. A reamostragem dá de 10% a 50%, em saltos de 5 pontos porque cada caso vale isso. Com base pequena, os métodos divergem; diga qual usou",
       },
       {
         id: "an-intervalo--mais-gente",
@@ -215,7 +215,7 @@ export const AN_FASE_08: Topic[] = [
       },
       {
         id: "an-intervalo--o-que-95-quer-dizer",
-        text: "O nível fala do método: repetindo a coleta muitas vezes e montando o intervalo do mesmo jeito, cerca de 95 em cada 100 intervalos conteriam o valor verdadeiro. Não é 95% de chance de este intervalo específico o conter, nem de a próxima taxa cair dentro dele. Numa simulação com 100 casos e taxa verdadeira de 30%, o de Wilson cobriu cerca de 96%",
+        text: "O nível fala do método: repetindo a coleta muitas vezes e montando o intervalo do mesmo jeito, cerca de 95 em cada 100 intervalos conteriam o valor verdadeiro. Não é 95% de chance de este intervalo específico o conter, nem de a próxima taxa cair dentro dele. Numa simulação com 100 casos e taxa verdadeira de 30%, o de Wilson cobriu cerca de 94%: o 95 é uma meta aproximada",
       },
       {
         id: "an-intervalo--casos-raros",
@@ -323,7 +323,7 @@ export const AN_FASE_08: Topic[] = [
       },
       {
         id: "an-diferenca-ou-sorte--tamanho-primeiro",
-        text: "Relate nesta ordem: a diferença em unidades que se entendem (1,9 dia), o intervalo dela (cerca de 0,7 a 3,1 dias por reamostragem), a base (10 e 10 consertos) e só então o valor-p, se alguém precisar. O limite de 0,05 é uma convenção, e não um interruptor entre verdade e mentira",
+        text: "Relate nesta ordem: a diferença em unidades que se entendem (1,9 dia), o intervalo dela (cerca de 0,7 a 3,1 dias, reamostrando cada casa em separado), a base (10 e 10 consertos) e só então o valor-p, se alguém precisar. O limite de 0,05 é uma convenção, e não um interruptor entre verdade e mentira",
       },
     ],
     tools: [
@@ -334,7 +334,7 @@ export const AN_FASE_08: Topic[] = [
       {
         kind: "documentacao",
         title: "Associação americana de estatística: declaração sobre o valor-p",
-        url: "https://www.amstat.org/asa/files/pdfs/P-ValueStatement.pdf",
+        url: "https://www.amstat.org/docs/default-source/amstat-documents/p-valuestatement.pdf",
         free: true,
         lang: "en",
       },
@@ -452,7 +452,7 @@ export const AN_FASE_08: Topic[] = [
         "Revise este questionário antes do piloto.\n\nDecisão que ele alimenta: [frase]\nQuem responde e como: [público, papel ou tela]\nPerguntas e opções, na ordem: [cole]\n\nPara cada uma, aponte indução, duas ideias juntas, período vago, opção faltando, escala desequilibrada, efeito de ordem e dado pessoal que não preciso. Proponha uma redação alternativa e diga o que eu devo observar no piloto. Não simule respostas de sócios nem estime o percentual que cada opção teria.",
     },
     challenge:
-      "Escreva seis perguntas sobre por que um sócio parou de vir, em duas versões: uma indutora e uma neutra. Aplique cada versão a um pequeno grupo diferente, faça o piloto da neutra com cinco pessoas e corrija. Entregue as versões, o que mudou após o piloto, a contagem de convidados e respondentes e o texto de consentimento, sem nomes de ninguém.",
+      "Escolha um serviço que as pessoas à sua volta deixaram de usar. Escreva seis perguntas em duas versões, uma indutora e uma neutra; faça o piloto da neutra com cinco pessoas e corrija; só então aplique cada versão a um pequeno grupo diferente. Entregue as versões, o que mudou após o piloto, a contagem de convidados e respondentes e o texto de consentimento, sem nomes de ninguém.",
     mastery: [
       "Reescreve pergunta indutora ou dupla e explica o defeito.",
       "Monta uma escala equilibrada com opção de não saber.",
@@ -497,7 +497,7 @@ export const AN_FASE_08: Topic[] = [
       },
       {
         id: "an-causa-sem-pressa--volta-a-media",
-        text: "Numa simulação com semente 7 e cinco casas de mesma chance, 25%, a pior do mês marcava em média 33% de atraso; no mês seguinte, sem fazer nada, a mesma casa marcava 25%, e melhorava em cerca de 8 de cada 10 rodadas. Escolher pelo extremo garante uma parte da melhora de graça",
+        text: "Numa simulação com semente 7 e cinco casas de mesma chance, 25%, com 40 empréstimos por casa no mês, a pior marcava em média 33% de atraso; no mês seguinte, sem fazer nada, a mesma casa marcava 25%, e melhorava em cerca de 8 de cada 10 rodadas. Com 200 por casa, a pior marcava cerca de 29%: base maior, volta menor. Escolher pelo extremo, em média, já traz uma parte da melhora de graça",
       },
       {
         id: "an-causa-sem-pressa--o-que-teria-acontecido",
@@ -553,7 +553,7 @@ export const AN_FASE_08: Topic[] = [
         "Quero testar uma afirmação de causa antes de escrevê-la.\n\nAfirmação: [ação] melhorou [resultado]\nQuem recebeu a ação e como foi escolhido: [descreva]\nDados de antes e depois, de quem recebeu e de quem não recebeu: [cole agregados]\nO que mais mudou no período: [lista]\n\nEnumere explicações rivais, inclusive seleção, terceira variável, direção contrária e volta à média. Para cada uma, diga que dado a enfraqueceria. Termine com a frase que posso afirmar hoje e o desenho que permitiria afirmar mais.",
     },
     challenge:
-      "Simule cinco casas iguais por dois meses, escolha a pior do primeiro para um mutirão sem efeito e mostre que ela “melhora”. Depois invente um caso de terceira variável e desenhe as setas. Entregue o código, o desenho, a comparação que você faria com um grupo ao lado e a frase final para a direção.",
+      "Simule cinco casas iguais, com 40 empréstimos cada no mês, por dois meses, escolha a pior do primeiro para um mutirão sem efeito e mostre que ela “melhora”. Depois invente um caso de terceira variável e desenhe as setas. Entregue o código, o desenho, a comparação que você faria com um grupo ao lado e a frase final para a direção.",
     mastery: [
       "Escreve explicações rivais antes da causa preferida.",
       "Reconhece seleção e volta à média em um antes e depois.",
