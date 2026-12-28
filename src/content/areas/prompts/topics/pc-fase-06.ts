@@ -244,8 +244,8 @@ export const PC_FASE_06: Topic[] = [
         text: "Leve quatro coisas: o objetivo, as decisões que ficaram de pé, a melhor versão do texto e a lista do que não funcionou, em uma linha cada. Não leve a discussão, os elogios nem as versões intermediárias. Se você hesita sobre um item, ele provavelmente é discussão",
       },
       {
-        id: "pc-conversa-que-se-perde--limite-combinado",
-        text: "Combine um limite antes de começar: na terceira correção do mesmo ponto, recomeçar. Decidir no calor da conversa favorece continuar, porque a próxima mensagem sempre parece ser a última. Marque no caderno quantas vezes o recomeço resolveu e ajuste o número",
+        id: "pc-conversa-que-se-perde--um-capitulo-por-conversa",
+        text: "Antes de começar uma tarefa longa, divida em capítulos com um resultado em cada: roteiro, primeira versão, revisão. Ao fechar um, abra conversa nova levando só o resultado. O limite de correções no mesmo ponto continua valendo; o capítulo serve para você não chegar até ele. Anote quando a troca ajudou e ajuste o tamanho",
       },
     ],
     tools: [
@@ -281,7 +281,7 @@ export const PC_FASE_06: Topic[] = [
       strategy:
         "O assistente perdido é a pior testemunha do próprio desvio, mas serve para uma coisa: listar o que ele acha que você pediu. Compare essa lista com a sua. A linha que você nunca disse é a suposição que derrubou a conversa, e é ela que precisa aparecer corrigida no pedido novo.",
       prompt:
-        "Pare a tarefa. Não tente consertar o texto agora.\n\nEscreva o que você entende que eu pedi, somando todas as mensagens desta conversa, neste formato:\n\nPEDIDO: o que devo receber no fim, em uma frase.\nREGRAS EM VIGOR: uma por linha, com a mensagem em que surgiu e se fui eu que disse, com minhas palavras entre aspas, ou se você deduziu.\nREGRAS SUBSTITUÍDAS: a antiga, a nova e em que ponto mudou.\nDEDUZIDO SEM CONFIRMAR: tudo o que você assumiu sobre público, tamanho, formato, data ou objetivo.\nMELHOR VERSÃO ATÉ AQUI: qual foi, e por que você acha isso.\nTENTATIVAS QUE EU RECUSEI: o que havia de errado em cada uma, na minha opinião, não na sua.\n\nSe duas regras minhas se contradizem, mostre as duas e não escolha. Não peça desculpas, não resuma a discussão e não ofereça uma nova versão. Eu vou corrigir esta lista e começar outra conversa com ela.",
+        "Pare a tarefa. Não tente consertar o texto agora.\n\nEscreva o que você entende que eu pedi, somando todas as mensagens desta conversa, neste formato:\n\nPEDIDO: o que devo receber no fim, em uma frase.\nREGRAS EM VIGOR: uma por linha, com a mensagem em que surgiu e se fui eu que disse, com minhas palavras entre aspas, ou se você deduziu.\nREGRAS SUBSTITUÍDAS: a antiga, a nova e em que ponto mudou.\nDEDUZIDO SEM CONFIRMAR: tudo o que você assumiu sobre público, tamanho, formato, data ou objetivo.\nMELHOR VERSÃO ATÉ AQUI: qual foi, e por que você acha isso.\nTENTATIVAS QUE EU RECUSEI: o que havia de errado em cada uma, na minha opinião, não na sua.\n\nRegra que briga com outra regra minha aparece nas duas formas, sem desempate seu. Não peça desculpas, não resuma a discussão e não ofereça uma nova versão. Eu vou corrigir esta lista e começar outra conversa com ela.",
     },
     challenge:
       "Escolha uma tarefa de escrita com pelo menos seis exigências. Faça de duas maneiras: numa conversa em que você entrega uma exigência por mensagem e noutra em que entrega todas de uma vez. Repita cada maneira três vezes e marque quantas exigências o texto final cumpre. Depois pegue a pior das conversas aos pedaços, consolide e recomece. Entregue o quadro com as sete rodadas, os sinais que você viu e em que mensagem, e a suposição que o modelo fez sem avisar.",
