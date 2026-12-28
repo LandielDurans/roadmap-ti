@@ -87,7 +87,7 @@ export const lesson: Lesson = {
             title: "A maior das duas demoras",
             level: "aquecimento",
             prompt:
-              "`max` devolve o maior dos valores. A função pede números inteiros, e na segunda chamada as demoras vieram de um CSV, como texto. O que o programa escreve?",
+              "`max` devolve o maior dos valores, e `min`, o menor. A função pede números inteiros, e na segunda chamada as demoras vieram de um CSV, como texto. O que o programa escreve?",
             lang: "python",
             code: `def mais_lenta(a: int, b: int) -> int:
     return max(a, b)
@@ -98,7 +98,7 @@ print(mais_lenta("812", "2140"))`,
             accept: ["2140\n812"],
             hints: [
               "A anotação não impede a segunda chamada. Ela roda.",
-              "Texto se compara como no dicionário, letra por letra. Quem vem depois: `8` ou `2`?",
+              "Texto se compara letra por letra, como em ordem alfabética, e os algarismos também entram na ordem. Quem vem depois: `8` ou `2`?",
             ],
             explain:
               "Com texto, `8` vem depois de `2`, e a demora de 812 ganha de 2.140. Nenhum erro, nenhum aviso, e o relatório aponta a chamada errada. Existe uma ferramenta que lê este arquivo e reclama da última linha sem rodar nada: o verificador de tipos, que fecha esta aula.",
@@ -237,7 +237,7 @@ class Triagem:
                 ],
               },
               { accept: ["default_factory"] },
-              { accept: ["list", "list[str]"] },
+              { accept: ["list", "list[str]", "lambda: []"] },
             ],
             hints: [
               "O tipo de número com casas decimais é `float`. A barra `|` quer dizer ou.",
@@ -269,6 +269,7 @@ class Motivo(Enum):
     FIM = "fim"
     CORTE = "corte"
     RECUSA = "recusa"
+    FERRAMENTA = "ferramenta"
     OUTRO = "outro"
 
 
@@ -276,20 +277,20 @@ print(Motivo("corte"))
 print(Motivo.CORTE.value)
 print(Motivo("cortado"))`,
           notes: [
-            { from: 11, text: "Do texto para o membro, na entrada." },
-            { from: 12, text: "Do membro para o texto, na hora de gravar em JSON." },
+            { from: 12, text: "Do texto para o membro, na entrada." },
+            { from: 13, text: "Do membro para o texto, na hora de gravar em JSON." },
           ],
           output: `Motivo.CORTE
 corte
 Traceback (most recent call last):
-  File "programa.py", line 13, in <module>
+  File "programa.py", line 14, in <module>
     print(Motivo("cortado"))
           ~~~~~~^^^^^^^^^^^
 ValueError: 'cortado' is not a valid Motivo`,
         },
         {
           k: "texto",
-          text: "O valor estranho para na porta, com o nome dele na mensagem. E `Motivo.COTE` nem espera o dado chegar: o verificador aponta que o nome não existe. A lista fechada também conta a quem chega ao projeto quais finais uma chamada pode ter.",
+          text: "O valor estranho para na porta, com o nome dele na mensagem. Na sua máquina aparecem também linhas do `enum.py`, um arquivo do próprio Python: a que interessa é a última do seu programa. E `Motivo.COTE` nem espera o dado chegar: o verificador aponta que o nome não existe. A lista fechada também conta a quem chega ao projeto quais finais uma chamada pode ter.",
         },
         {
           k: "texto",
@@ -322,7 +323,7 @@ print(motivos.count("corte"))`,
               "Um membro de `Enum` não é igual ao texto que ele carrega.",
             ],
             explain:
-              "Converta na porta e, dali para dentro, use só `Motivo.CORTE`. Misturar os dois mundos dá zero sem avisar. Existe também o `StrEnum`, cujos membros são textos e aceitam a comparação; ele ajuda quando um sistema antigo já compara textos por toda parte.",
+              "Converta na porta e, dali para dentro, use só `Motivo.CORTE`. Misturar os dois mundos dá zero sem avisar. Existe também o `StrEnum`, do Python 3.11 em diante, cujos membros são textos e aceitam a comparação; ele ajuda quando um sistema antigo já compara textos por toda parte.",
           },
         },
       ],
@@ -360,7 +361,7 @@ except RegistroInvalido as erro:
             },
             {
               from: 2,
-              text: "`__init__` roda quando o objeto é criado, e `self` é o próprio objeto.",
+              text: "`__init__` roda quando o objeto é criado, e `self` é o próprio objeto. `object` como tipo quer dizer qualquer valor.",
             },
             { from: 3, text: "Entrega a mensagem à base. `!r` mostra as aspas do valor." },
           ],
@@ -483,10 +484,11 @@ print(de_dict(1, {"motivo": "corte", "ms": 2140, "saida": 19}))
                 expect: "[(3, 'ms', '812'), (3, 'ms', -1), (3, 'ms', 8.5)]",
               },
               {
-                name: "saida em texto é recusada com o nome certo do campo",
-                hint: "A regra é a mesma do `ms`. Uma função pequena, que recebe o nome do campo, serve aos dois.",
-                expr: `[_recusa(4, {"motivo": "fim", "ms": 5, "saida": v}) for v in ("38", -2)]`,
-                expect: "[(4, 'saida', '38'), (4, 'saida', -2)]",
+                name: "saida em texto, decimal ou negativa é recusada com o nome certo do campo",
+                hint: "A regra é a mesma do `ms`, e só `None` fica livre dela: texto vazio também é texto. Uma função pequena, que recebe o nome do campo, serve aos dois.",
+                expr: `[_recusa(4, {"motivo": "fim", "ms": 5, "saida": v}) for v in ("38", "", 8.5, -2)]`,
+                expect:
+                  "[(4, 'saida', '38'), (4, 'saida', ''), (4, 'saida', 8.5), (4, 'saida', -2)]",
               },
             ],
             hints: [
@@ -511,7 +513,7 @@ print(de_dict(1, {"motivo": "corte", "ms": 2140, "saida": 19}))
         },
         {
           k: "terminal",
-          title: "O nó, visto do terminal",
+          title: "O nó, na última linha do traceback",
           lines: [
             { cmd: "python programa.py" },
             { out: "ImportError: cannot import name 'Chamada' from partially initialized module" },
@@ -538,6 +540,45 @@ print(de_dict(1, {"motivo": "corte", "ms": 2140, "saida": 19}))
               { from: "resumo", to: "tipos" },
             ],
           },
+        },
+        {
+          k: "codigo",
+          lang: "python",
+          title: "Quatro arquivos, nenhuma volta",
+          code: `# triagem/tipos.py
+from dataclasses import dataclass
+
+@dataclass(frozen=True)
+class Chamada:
+    motivo: str
+    ms: int
+
+# triagem/registro.py
+from triagem.tipos import Chamada
+
+def ler_lote() -> list[Chamada]:
+    return [Chamada("fim", 812), Chamada("corte", 2140)]
+
+# triagem/resumo.py
+from triagem.tipos import Chamada
+
+def falhas(lote: list[Chamada]) -> int:
+    return len([c for c in lote if c.motivo != "fim"])
+
+# programa.py
+from triagem.registro import ler_lote
+from triagem.resumo import falhas
+
+if __name__ == "__main__":
+    print(falhas(ler_lote()))`,
+          notes: [
+            { from: 1, to: 7, text: "Só importa a biblioteca do Python, nada do projeto." },
+            { from: 9, to: 19, text: "Os dois apontam para `tipos.py`, e um não sabe do outro." },
+            {
+              from: 25,
+              text: "Verdadeiro só no arquivo que você mandou rodar.",
+            },
+          ],
         },
         {
           k: "texto",
@@ -640,7 +681,7 @@ True`,
         },
         {
           k: "texto",
-          text: "Com o modelo é igual. A função que faz a triagem não precisa saber se fala com o serviço pago ou com o simulado; precisa de algo que responda. `Protocol` escreve essa exigência: quem tiver o método, com esses tipos, serve. Não é preciso declarar parentesco nenhum.",
+          text: "Com o modelo é igual. A função que faz a triagem não precisa saber se fala com o serviço pago ou com o simulado; precisa de algo que responda. `Protocol` escreve essa exigência: quem tiver o método, que é uma função escrita dentro da classe, com esses tipos, serve. Não é preciso declarar parentesco nenhum.",
         },
         {
           k: "codigo",
@@ -670,7 +711,7 @@ print(assunto(SempreIgual(" Troca\\n"), "O tênis não serviu"))`,
           notes: [
             {
               from: 5,
-              text: "Só a assinatura. Os três pontos dizem que não há corpo aqui.",
+              text: "Só a assinatura: nome, parâmetros e tipos. Os três pontos dizem que não há corpo aqui.",
             },
             {
               from: 8,
@@ -694,7 +735,9 @@ print(assunto(SempreIgual(" Troca\\n"), "O tênis não serviu"))`,
 from datetime import date
 
 
-def amostra(ids, quantas, sorteio, hoje):
+def amostra(
+    ids: list[str], quantas: int, sorteio: random.Random, hoje: date
+) -> dict[str, object]:
     escolhidos = random.sample(ids, quantas)
     return {"data": date.today().isoformat(), "ids": escolhidos}
 
@@ -705,7 +748,9 @@ print(amostra(IDS, 3, random.Random(7), date(2026, 3, 20)))
 from datetime import date
 
 
-def amostra(ids, quantas, sorteio, hoje):
+def amostra(
+    ids: list[str], quantas: int, sorteio: random.Random, hoje: date
+) -> dict[str, object]:
     escolhidos = sorteio.sample(ids, min(quantas, len(ids)))
     return {"data": hoje.isoformat(), "ids": escolhidos}
 
@@ -721,8 +766,8 @@ print(amostra(IDS, 3, random.Random(7), date(2026, 3, 20)))
               },
               {
                 name: "sementes diferentes trazem amostras diferentes",
-                hint: "Pegar sempre os primeiros da lista não é sortear.",
-                expr: `(lambda R, D: len({tuple(amostra(IDS, 5, R(s), D)["ids"]) for s in range(20)}) > 15)(__import__("random").Random, __import__("datetime").date(2026, 3, 20))`,
+                hint: "Pegar os primeiros da lista, ou um pedaço seguido dela, não é sortear um por um.",
+                expr: `(lambda R, D: (lambda a: len(set(a)) > 15 and any(max(map(IDS.index, x)) - min(map(IDS.index, x)) > 4 for x in a))([tuple(amostra(IDS, 5, R(s), D)["ids"]) for s in range(20)]))(__import__("random").Random, __import__("datetime").date(2026, 3, 20))`,
                 expect: "True",
               },
               {
@@ -768,7 +813,7 @@ print(amostra(IDS, 3, random.Random(7), date(2026, 3, 20)))
       blocks: [
         {
           k: "texto",
-          text: "Falta quem leia os recados. O verificador de tipos segue cada valor de função em função e avisa quando um texto pode chegar aonde se espera número. O linter olha a escrita e aponta costume perigoso: importação sem uso, nome definido duas vezes. Nenhum dos dois roda o programa. Este é o arquivo `chamadas.py`:",
+          text: "Falta quem leia os recados. O verificador de tipos segue cada valor de função em função e avisa quando um texto pode chegar aonde se espera número. O linter olha a escrita e aponta costume perigoso: importação sem uso, nome definido duas vezes. Nenhum dos dois roda o programa. Instale os dois no projeto, uma vez só, com `uv add --dev mypy ruff`, e rode com `uv run` na frente. Este é o arquivo `chamadas.py`:",
         },
         {
           k: "codigo",
@@ -800,7 +845,7 @@ print(lote[1])`,
           k: "terminal",
           title: "O que cada ferramenta diz",
           lines: [
-            { cmd: "mypy chamadas.py" },
+            { cmd: "uv run mypy chamadas.py" },
             {
               out: 'chamadas.py:15: error: Unsupported operand types for + ("int" and "None")  [operator]',
             },
@@ -809,9 +854,10 @@ print(lote[1])`,
               out: 'chamadas.py:19: error: Argument 2 to "Chamada" has incompatible type "str"; expected "int"  [arg-type]',
             },
             { out: "Found 2 errors in 1 file (checked 1 source file)" },
-            { cmd: "ruff check --output-format concise chamadas.py" },
+            { cmd: "uv run ruff check --output-format concise chamadas.py" },
             { out: "chamadas.py:1:8: F401 [*] `csv` imported but unused" },
             { out: "Found 1 error." },
+            { out: "[*] 1 fixable with `--fix`." },
           ],
         },
         {
@@ -861,17 +907,17 @@ select = ["E", "F", "B"]`,
                 right: "A conversão na porta de entrada, com o programa no ar",
               },
               {
-                left: "A demora foi gravada em segundos no campo `ms`",
+                left: "A demora de dois segundos entrou como `2` no campo `ms`",
                 right:
                   "Nenhuma ferramenta: só um teste com resultado sabido, ou alguém desconfiado",
               },
             ],
             hints: [
               "O que está escrito no código se vê antes de rodar. O que chega de fora, só depois.",
-              "0.9 e 900 são números. Para o tipo, os dois servem.",
+              "`2` e `2000` são números inteiros. Para o tipo, os dois servem.",
             ],
             explain:
-              "Cada camada pega um tipo de engano, e a última linha escapa de todas. Unidade trocada tem tipo certo, passa pela porta e só aparece quando alguém compara com um valor conhecido. É por isso que o nome do campo leva a unidade e que existem testes.",
+              "Cada camada pega um tipo de engano, e a última linha escapa de todas. Dois segundos escritos como `2` têm o tipo certo, passam pela porta e só aparecem quando alguém compara com um valor conhecido. É por isso que o nome do campo leva a unidade e que existem testes.",
           },
         },
       ],

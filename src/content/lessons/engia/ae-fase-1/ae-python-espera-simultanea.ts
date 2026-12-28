@@ -62,7 +62,9 @@ async def _com_prazo(pedido, prazo):
 def _fim(corrotina):
     CONEXOES["abertas"] = 0
     try:
-        como = "devolveu" if _asyncio.run(corrotina) else "devolveu nada"
+        veio = _asyncio.run(corrotina)
+        inteira = isinstance(veio, dict) and "motivo" in veio
+        como = "devolveu a resposta" if inteira else f"devolveu {veio!r}"
     except Exception as erro:
         como = type(erro).__name__
     return como, CONEXOES["abertas"]
@@ -125,7 +127,11 @@ export const lesson: Lesson = {
         },
         {
           k: "texto",
-          text: "Oito segundos em vez de vinte, na mesma máquina. O ganho vem de sobrepor esperas. Se o trabalho fosse conta pesada, como ordenar dez milhões de números, não haveria espera para sobrepor, e nada disto ajudaria. A pergunta antes de começar é sempre a mesma: neste trecho, o programa trabalha ou espera?",
+          text: "Oito segundos em vez de vinte, na mesma máquina. O ganho vem de sobrepor esperas. Se o trabalho fosse conta pesada, como ordenar dez milhões de números, não haveria espera para sobrepor, e nada disto ajudaria: conta se divide entre processos, com o módulo `concurrent.futures`. A pergunta antes de começar é sempre a mesma: neste trecho, o programa trabalha ou espera?",
+        },
+        {
+          k: "texto",
+          text: "Na prática as demoras variam, e a conta vira uma faixa. Some todas e divida pelo teto: o lote não termina antes disso, nem antes da chamada mais lenta, e não passa dos dois tempos somados. Sete perguntas de 2, 2, 6, 1, 3, 2 e 2 segundos somam 18. Com três vagas, 18 dividido por 3 dá 6, a mais lenta leva 6, e o lote acaba entre 6 e 12 segundos. Nessa ordem, acaba em 7.",
         },
         {
           k: "exercicio",
@@ -304,6 +310,10 @@ except ExceptionGroup as erros:
         },
         {
           k: "texto",
+          text: "Sem o `except ExceptionGroup`, o programa pararia com `unhandled errors in a TaskGroup (1 sub-exception)`. A frase só conta que uma tarefa falhou, e a linha apontada é a do grupo. A causa vem mais embaixo no relatório, no bloco que começa com o número 1: ali estão o `ConnectionError` e a linha dele. Você vai topar com essa mensagem nos exercícios. Desça até o bloco numerado antes de mexer no código.",
+        },
+        {
+          k: "texto",
           text: "C nunca chegou, e o que A respondeu se perdeu, porque o bloco terminou com erro. Esse comportamento é bom quando as partes só servem juntas, como buscar o pedido e o cliente dele. Num lote de mensagens independentes, trate o erro dentro da tarefa, para que nenhum escape, e devolva um resultado marcado:",
         },
         {
@@ -361,6 +371,43 @@ for resultado in asyncio.run(main()):
         {
           k: "texto",
           text: "Crie o semáforo uma vez, no começo do lote, e use o mesmo em todas as tarefas. Um semáforo criado dentro de cada tarefa tem três fichas para uma pessoa só, e não segura ninguém. E ele vale só dentro deste programa: se quatro cópias rodarem ao mesmo tempo, o fornecedor vê o teto vezes quatro.",
+        },
+        {
+          k: "codigo",
+          lang: "python",
+          title: "Duas fichas para três perguntas",
+          code: `import asyncio
+
+
+async def main():
+    vagas = asyncio.Semaphore(2)
+
+    async def uma(nome, segundos):
+        async with vagas:
+            print("abre", nome)
+            await asyncio.sleep(segundos)
+        print("devolveu a ficha", nome)
+
+    async with asyncio.TaskGroup() as grupo:
+        for nome, segundos in [("A", 3), ("B", 1), ("C", 1)]:
+            grupo.create_task(uma(nome, segundos))
+
+
+asyncio.run(main())`,
+          notes: [
+            { from: 5, text: "Um semáforo só, criado antes das tarefas." },
+            { from: 7, text: "`uma` nasce dentro de `main`, com um recuo a mais." },
+          ],
+          output: `abre A
+abre B
+devolveu a ficha B
+abre C
+devolveu a ficha C
+devolveu a ficha A`,
+        },
+        {
+          k: "texto",
+          text: "Uma função escrita dentro de outra enxerga os nomes de quem está em volta. É assim que as três tarefas usam o mesmo `vagas` sem recebê-lo por parâmetro. Do lado de fora de `main`, `uma` pararia com `NameError`, porque `vagas` só existe lá dentro.",
         },
         {
           k: "diagrama",
@@ -637,7 +684,7 @@ passou do prazo`,
           k: "aviso",
           tone: "na-pratica",
           title: "Um cliente para o lote inteiro",
-          text: "Para falar com um serviço de verdade, bibliotecas como a HTTPX têm um cliente assíncrono, que guarda conexões abertas para reaproveitar. Abra um só, com `async with`, em volta do lote, e passe para as tarefas. Abrir um por pergunta funciona, mas joga fora esse reaproveitamento e multiplica o que pode ficar esquecido aberto. O exercício a seguir usa uma conexão de mentira, só para contar quantas sobraram.",
+          text: "Para falar com um serviço de verdade, bibliotecas como a HTTPX têm um cliente assíncrono, que guarda conexões abertas para reaproveitar. A HTTPX2, que os kits da Claude e da OpenAI usam por dentro, também tem. Abra um só, com `async with`, em volta do lote, e passe para as tarefas. Abrir um por pergunta funciona, mas joga fora esse reaproveitamento e multiplica o que pode ficar esquecido aberto. O exercício a seguir usa uma conexão de mentira, só para contar quantas sobraram.",
         },
         {
           k: "exercicio",
@@ -695,10 +742,10 @@ print("conexões abertas:", CONEXOES["abertas"])
 `,
             tests: [
               {
-                name: "com resposta, devolve e fecha uma vez",
-                hint: "Se o número ficou negativo, a conexão foi fechada duas vezes.",
+                name: "com resposta, devolve a resposta inteira e fecha uma vez",
+                hint: "Se o número ficou negativo, a conexão foi fechada duas vezes. A função devolve o que `perguntar` trouxe, sem escolher um campo.",
                 expr: "_fim(perguntar_uma(_pedidos(1)[0]))",
-                expect: "('devolveu', 0)",
+                expect: "('devolveu a resposta', 0)",
               },
               {
                 name: "com queda, fecha e deixa o erro seguir",
@@ -836,7 +883,7 @@ asyncio.run(main())`,
         },
         {
           k: "texto",
-          text: "O conserto é usar a versão assíncrona do que você chamou. Se ela não existir, `await asyncio.to_thread(funcao)` leva a função para outra linha de execução, e o laço continua livre. Essa saída pede a sua máquina, porque o Python que roda nesta página não abre outras linhas de execução.",
+          text: "O conserto é usar a versão assíncrona do que você chamou. Se ela não existir, `await asyncio.to_thread(funcao)` leva a função para outra linha de execução, e o laço continua livre. No programa acima, `await asyncio.to_thread(time.sleep, 3)` no lugar de `time.sleep(3)` faz a outra tarefa esperar só 1 segundo. Essa saída pede a sua máquina, porque o Python que roda nesta página não abre outras linhas de execução.",
         },
         {
           k: "exercicio",
@@ -886,7 +933,7 @@ asyncio.run(main())`,
     level: "desafio",
     runtime: "python",
     prompt:
-      'Escreva `perguntar_todas(pedidos, teto, prazo)`, que usa `chamar(pedido)` e devolve uma lista de dicionários com `"id"`, `"final"` e `"texto"`, na ordem dos pedidos:\n- se houve resposta, `"final"` é o `"motivo"` dela (`fim`, `corte`, `recusa`) e `"texto"` é o texto dela;\n- se a chamada passou de `prazo` segundos, `"final"` é `"prazo"` e `"texto"` é `None`;\n- se `chamar` levantou `ConnectionError`, `"final"` é `"erro"` e `"texto"` é `None`;\n- no máximo `teto` chamadas abertas, com todas as vagas em uso, e o prazo começa quando a chamada abre;\n- se quem chamou cancelar o lote, nada fica aberto e nenhuma chamada nova começa.\nO modelo é simulado e as mensagens são inventadas.',
+      'Escreva `perguntar_todas(pedidos, teto, prazo)`, que usa `chamar(pedido)` e devolve uma lista de dicionários com `"id"`, `"final"` e `"texto"`, na ordem dos pedidos:\n- se houve resposta, `"final"` é o `"motivo"` dela (`fim`, `corte`, `recusa`) e `"texto"` é o texto dela;\n- se a chamada passou de `prazo` segundos, `"final"` é `"prazo"` e `"texto"` é `None`;\n- se `chamar` levantou `ConnectionError`, `"final"` é `"erro"` e `"texto"` é `None`;\n- no máximo `teto` chamadas abertas, com todas as vagas em uso, e o prazo começa quando a chamada abre;\n- se quem chamou cancelar o lote, o cancelamento segue para quem chamou, nada fica aberto e nenhuma chamada nova começa.\nO modelo é simulado e as mensagens são inventadas.',
     setup: CHAMAR + MEDIR_LOTE,
     starter: `import asyncio
 
@@ -949,6 +996,12 @@ print("máximo de abertas:", MEDIDOR["pico"])
         expect: "[(1, 'fim'), (2, 'prazo'), (3, 'erro'), (4, 'fim'), (5, 'recusa'), (6, 'corte')]",
       },
       {
+        name: "corte e recusa levam o texto que chegou, mesmo partido ou vazio",
+        hint: "`None` fica para prazo e erro. Se houve resposta, copie o `texto` dela como veio.",
+        expr: `[r["texto"] == modelo_simulado(p["texto"], p["id"], p["falha"])["texto"] for r, p in zip(_lote(2, 2, 10, {1: "corte", 2: "recusa"}), _pedidos(2, {1: "corte", 2: "recusa"}))]`,
+        expect: "[True, True]",
+      },
+      {
         name: "as 27 boas sobrevivem às 3 ruins, com o texto certo",
         hint: "Uma exceção que escapa da tarefa cancela o grupo inteiro.",
         expr: `(lambda rs: (sum(r["final"] == "fim" for r in rs), [r["texto"] for r in rs] == [None if p["falha"] else modelo_simulado(p["texto"], p["id"])["texto"] for p in _pedidos(30, {4: "queda", 11: "demora", 30: "queda"})]))(_lote(30, 5, 10, {4: "queda", 11: "demora", 30: "queda"}))`,
@@ -977,6 +1030,12 @@ print("máximo de abertas:", MEDIDOR["pico"])
         hint: "A vaga só volta quando o bloco do semáforo termina.",
         expr: `[r["final"] for r in _lote(4, 1, 8, {1: "demora", 3: "queda"})]`,
         expect: "['prazo', 'fim', 'erro', 'fim']",
+      },
+      {
+        name: "a chamada que passa do prazo é cortada, e não só marcada",
+        hint: "Medir a demora depois que a resposta voltou não solta a vaga: uma chamada que nunca volta pararia o lote. Quem corta é o `asyncio.timeout`.",
+        expr: `_segundos(4, 1, 8, {1: "demora", 3: "queda"}) < 25`,
+        expect: "True",
       },
       {
         name: "lote cancelado: nada fica aberto e nada novo começa",
