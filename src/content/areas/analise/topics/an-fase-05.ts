@@ -29,7 +29,7 @@ export const AN_FASE_05: Topic[] = [
       },
       {
         id: "an-forma-que-responde--duas-alturas",
-        text: "Dois momentos e poucos grupos, como recusas por casa em fevereiro e em março, pedem o gráfico de duas alturas: uma coluna de pontos para cada mês e um traço ligando a mesma casa. A inclinação mostra quem subiu e quem desceu. Barras agrupadas obrigam a comparar pares separados, e o movimento se perde",
+        text: "Dois momentos e poucos grupos, como recusas por casa em fevereiro e em março, pedem o gráfico de duas alturas: uma coluna de pontos para cada mês e um traço ligando a mesma casa. A inclinação mostra quem subiu e quem desceu. Barras agrupadas por casa também servem; a linha poupa a comparação de alturas e deixa a direção à vista",
       },
       {
         id: "an-forma-que-responde--pequenos-multiplos",
@@ -87,7 +87,7 @@ export const AN_FASE_05: Topic[] = [
         question:
           "A direção quer saber se as recusas da casa Barra estão subindo. Você tem doze meses. Qual forma testa primeiro e o que descarta?",
         answer:
-          "A linha, porque a pergunta é de acompanhar e os meses têm ordem: a subida aparece como inclinação. Barras também mostram, mas com doze colunas o olho demora a ver a tendência. A pizza não serve, porque fatias não têm antes e depois. A tabela fica ao lado para quem quiser o valor de um mês específico.",
+          "A linha, porque a pergunta é de acompanhar e os meses têm ordem: a subida aparece como inclinação. Barras também mostram, mas a linha deixa a direção mais direta de ver. A pizza não serve, porque fatias não têm antes e depois. A tabela fica ao lado para quem quiser o valor de um mês específico.",
       },
       {
         question: "Por que não mostrar os três rascunhos à mesma pessoa?",
@@ -119,7 +119,7 @@ export const AN_FASE_05: Topic[] = [
       },
       {
         id: "an-eixo-e-escala--escala-que-multiplica",
-        text: "Na escala logarítmica, passos iguais multiplicam: 1, 10, 100. Ela junta no mesmo quadro a betoneira, emprestada poucas vezes, e a furadeira, emprestada centenas, e mostra crescimento proporcional como reta. Muita gente lê como escala comum, então escreva no título que cada linha de grade vale dez vezes a anterior e não use barra ali",
+        text: "Na escala logarítmica, passos iguais multiplicam: 1, 10, 100. Ela junta no mesmo quadro a betoneira, emprestada poucas vezes, e a furadeira, emprestada centenas, e mostra crescimento proporcional como reta. É fácil ler como escala comum, então escreva no título que cada linha de grade vale dez vezes a anterior e não use barra ali",
       },
       {
         id: "an-eixo-e-escala--tempo-desigual",
@@ -183,9 +183,10 @@ export const AN_FASE_05: Topic[] = [
           "Os comprimentos desenhados são 10 e 20, então a segunda barra tem o dobro da primeira. Os valores dão 60 dividido por 50, que é 1,2. O desenho mostra o dobro para um número 20% maior. O conserto é começar em zero; se a diferença ficar pequena no desenho, é porque ela é pequena em relação ao total.",
       },
       {
-        question: "Quando um eixo que não começa em zero é uma escolha honesta?",
+        question:
+          "Para comparar Mirante, com 96, e Ilha, com 92, um colega trocou as barras cortadas em 90 por dois pontos no mesmo eixo. O problema acabou?",
         answer:
-          "Quando a marca informa pela posição, como em linha e dispersão, e o recorte é o que permite ver a variação. Os valores do eixo precisam estar legíveis, a nota diz que ele não parte de zero e a frase do título não trata a inclinação como salto maior do que é na unidade real.",
+          "O exagero de comprimento, sim: não há mais barra de tamanho triplo, e o ponto informa pela posição. Falta o resto: rotular 90 com clareza, escrever a nota de que o eixo não começa em zero e dizer a diferença em números, 4 pedidos em cada 100. Sem isso, a distância entre os pontos ainda pode parecer um abismo.",
       },
     ],
   }),
@@ -420,7 +421,7 @@ export const AN_FASE_05: Topic[] = [
       },
       {
         id: "an-mapa-sem-armadilha--malha-e-codigo",
-        text: "A malha é o arquivo com o contorno das áreas. Junte a tabela a ela pelo código do município, de sete dígitos, lido como texto, e não pelo nome, que tem acento, abreviação e homônimos em outros estados. Depois conte: quantas linhas acharam área, quantas sobraram de cada lado e quais",
+        text: "A malha é o arquivo com o contorno das áreas: a de municípios se procura no IBGE; a dos bairros do Recife está no conjunto Área urbana do portal da Prefeitura, em GeoJSON. Junte a tabela a ela pelo código do município, de sete dígitos (para bairro, pelo código que o arquivo traz), lido como texto, e não pelo nome, que tem acento, abreviação e homônimos em outros estados. Depois conte: quantas linhas acharam área, quantas sobraram de cada lado e quais",
       },
       {
         id: "an-mapa-sem-armadilha--exemplo-aberto",
