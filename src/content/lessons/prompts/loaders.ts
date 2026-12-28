@@ -7,6 +7,7 @@ export const LOADERS: LessonLoaders = {
 };
 /** Tópicos que já têm aula. */
 export const TOPICS: readonly string[] = [
+  "pc-corrigir-o-rumo",
   "pc-limpar-antes-de-colar",
   "pc-o-que-o-modelo-recebe",
   "pc-pedido-completo",
