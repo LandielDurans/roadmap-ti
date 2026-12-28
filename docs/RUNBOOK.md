@@ -309,9 +309,12 @@ Nenhum teste avisa quando uma data passa. Reveja nestas datas:
 |---|---|---|
 | Janeiro de 2027 | Calendário da ESR. O texto cita turmas em abril, maio e agosto de 2027. | `cs-curso-esr-analise-forense` |
 | 2027-01-19 | A prova SC-200 em inglês muda; as traduções costumam vir cerca de oito semanas depois. | `cs-cert-microsoft-sc-200` |
+| 2027-01-22 | Sai do ar o modelo da Claude citado como exemplo de descontinuação: troque o exemplo ou o tempo do verbo. | aula `ae-modelo-como-dependencia` |
+| 2027-02-08 | Fecha a consulta do rascunho SI RMF 2.0 do NIST. | `src/content/areas/engia/topics/ae-fase-10.ts` |
 | 2027-04-15 | O conteúdo da prova CISSP muda. | `cs-cert-isc2-cissp` |
 | 2027-06-11 e 2027-08-13 | A SY0-701 (Security+) sai do ar em inglês e em português. | `cs-cert-comptia-security-plus` |
 | 2027-06-30 | Fim da edição atual do CS50 AI. | `ia-curso-cs50-ai` |
+| 2027-12-02 e 2028-08-02 | Obrigações de alto risco do AI Act (Anexos III e I). Já foram adiadas uma vez. | `src/content/areas/engia/topics/ae-fase-10.ts` |
 | A cada revisão deste arquivo | Turmas do Hackers do Bem (retrato de dezembro de 2026), provas Java mais novas e turma do MIT (o ano está no link). | `cs-formacao-hackers-do-bem`, `be-cert-oracle-java-se-developer-professional`, `ia-curso-mit-ia-eficiente` |
 | A cada revisão deste arquivo | [Issue 201560 do PyTorch](https://github.com/pytorch/pytorch/issues/201560). Se foi fechada, reescreva o trecho do desafio que cita o defeito e o contorno `TORCH_DISABLE_SHARE_RDZV_TCP_STORE=1`. | `src/content/areas/ia/topics/ia-fase-13.ts:339` |
 
@@ -325,6 +328,7 @@ Mude só o texto, nunca o id. Depois rode `npm run check` e, se trocou link, `np
 - 2026-12-18: criação inicial (rascunho) pelo Agente 6 (dev-runbook), com saídas reais de `npm ci`, `npm run check` (176 unitários, 158/158 no verify-export, 19 e2e), `npm run preview`, `npm run dev` e build sem rede.
 - 2026-12-18: Publicação A passa a usar `dist-claude/` (`package:claude` + `verify:claude`; o host recusa segmentos com `_`), com o slug da página existente. Registradas a cadeia nova (182 unitários, verify:claude 140/140, 21 e2e) e a armadilha do Biome com Markdown.
 - 2026-12-18: humano decide não publicar nada como página no Claude (§3.4 descontinuada; a página foi removida). Novo §3.6: container Docker (nginx sem root, porta 8095, acesso por localhost e rede local), com saídas reais de build, `curl` e smoke test no navegador.
+- 2026-12-27: versão 2.4.0, roadmap Engenharia de IA (branch `feature/area-engia`): sétima área, com 10 aulas, e as datas dela em §8. As saídas do `check` em §3.2 ainda são as da 2.3.0.
 - 2026-12-27: versão 2.3.0, base para 20 áreas (branch `feature/areas-sob-demanda`): conteúdo por área sob demanda, `verify:size`, ids salvos por área e contagens do README geradas. Os textos deste documento deixam de fixar quantas áreas existem. Saídas do `check` refeitas sobre a 2.2.0.
 - 2026-12-26: versão 2.2.0, com 81 aulas, trilha interativa e correções dos motores Java e de terminal (branch `feature/aulas-rodada-1`). Atualizadas as contagens e as saídas do `check`.
 - 2026-12-26: Linux, página por tópico, 39 aulas e motores de exercício (branch `feature/aulas-interativas`). Atualizados visão geral, cadeia e saídas do `check` (2480 unitários, 55 e2e, 105 exercícios resolvidos no site exportado), `verify:web` e `verify:lessons`, smoke test e tabela do plano com seis áreas. Container da 2.1.0 construído e conferido numa porta local.
