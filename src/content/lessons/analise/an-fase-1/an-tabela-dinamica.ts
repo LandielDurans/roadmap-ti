@@ -38,18 +38,19 @@ export const lesson: Lesson = {
           text: "Cinco casas e seis meses dão trinta células. Com `CONT.SES` você escreveria trinta contagens e, em julho, mais cinco. A tabela dinâmica faz esse cruzamento sozinha: você diz qual coluna da lista vai para cada caixa, e ela descobre quais casas e quais meses existem. Comece com uma lista curta, de oito empréstimos, para poder conferir tudo com o dedo.",
         },
         {
-          k: "codigo",
-          lang: "texto",
-          title: "A lista de origem",
-          code: `número | casa   | sócio | ferramenta | mês     | dias | situação
-1      | Centro | Ana   | escada     | 2026-02 | 3    | devolvido
-2      | Centro | Ana   | furadeira  | 2026-02 | 5    | devolvido
-3      | Ilha   | Ana   | escada     | 2026-02 | 2    | devolvido
-4      | Centro | Bento | escada     | 2026-03 | 7    | devolvido
-5      | Centro | Dora  | furadeira  | 2026-03 |      | cancelado
-6      | Ilha   | Caio  | furadeira  | 2026-03 | 10   | devolvido
-7      | Ilha   | Caio  | escada     | 2026-03 |      | fora
-8      | Ilha   | Ana   | furadeira  | 2026-03 | 1    | devolvido`,
+          k: "tabela",
+          caption: "A lista de origem",
+          head: ["número", "casa", "sócio", "ferramenta", "mês", "dias", "situação"],
+          rows: [
+            ["1", "Centro", "Ana", "escada", "2026-02", "3", "devolvido"],
+            ["2", "Centro", "Ana", "furadeira", "2026-02", "5", "devolvido"],
+            ["3", "Ilha", "Ana", "escada", "2026-02", "2", "devolvido"],
+            ["4", "Centro", "Bento", "escada", "2026-03", "7", "devolvido"],
+            ["5", "Centro", "Dora", "furadeira", "2026-03", "", "cancelado"],
+            ["6", "Ilha", "Caio", "furadeira", "2026-03", "10", "devolvido"],
+            ["7", "Ilha", "Caio", "escada", "2026-03", "", "fora"],
+            ["8", "Ilha", "Ana", "furadeira", "2026-03", "1", "devolvido"],
+          ],
         },
         {
           k: "tabela",
