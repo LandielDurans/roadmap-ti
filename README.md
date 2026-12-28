@@ -22,6 +22,8 @@ no navegador, sem conta e sem servidor.
 - **Cibersegurança: do zero ao nível de Estado:** defesa, hacking ético, red team e defesa nacional,
   sempre com escopo e autorização.
 - **Linux:** do primeiro comando à administração de servidores, com terminal simulado dentro do site.
+- **DevOps:** levar uma mudança até quem usa e trazê-la de volta quando dá errado. Começa publicando à mão e chega a
+  pipeline, imagem, segredo, cluster, métricas, entrega gradual e plantão, tudo no próprio computador.
 
 Cada roadmap tem abas, cores, ilustração e mapa próprios.
 
@@ -36,7 +38,7 @@ servida em qualquer subcaminho, inclusive dentro de um iframe com sandbox.
 ## O que tem dentro
 
 <!-- contagens:início (gerado por npm run readme:contagens) -->
-9 roadmaps publicados. Revisão do conteúdo: dezembro de 2026.
+10 roadmaps publicados. Revisão do conteúdo: dezembro de 2026.
 
 | Roadmap     | Fases | Trilhas | Tópicos | Subtópicos | Horas | Essenciais (h) | Projetos | Perguntas | Termos | Cursos | Aulas | Exercícios |
 | ----------- | ----: | ------: | ------: | ---------: | ----: | -------------: | -------: | --------: | -----: | -----: | ----: | ---------: |
@@ -48,8 +50,9 @@ servida em qualquer subcaminho, inclusive dentro de um iframe com sandbox.
 | Linux       |    11 |      10 |      64 |        495 |   809 |            565 |        8 |        39 |    100 |     18 |    29 |        264 |
 | Eng. de IA  |    14 |      11 |      82 |        697 | 1.000 |            774 |       10 |        55 |    140 |     20 |    10 |         86 |
 | Full Stack  |    13 |      12 |      83 |        691 |   694 |            598 |       10 |        55 |    140 |     20 |    14 |        118 |
+| DevOps      |    14 |      12 |      83 |        740 |   774 |            642 |       12 |        50 |    106 |     16 |    14 |        127 |
 | Prompts     |    13 |      12 |      82 |        693 |   486 |            361 |       12 |        54 |    140 |     23 |    13 |        115 |
-| **Total**   |   107 |      94 |     657 |      5.564 | 8.735 |          6.140 |       89 |       445 |  1.159 |    177 |   216 |      1.914 |
+| **Total**   |   121 |     106 |     740 |      6.304 | 9.509 |          6.782 |      101 |       495 |  1.265 |    193 |   230 |      2.041 |
 <!-- contagens:fim -->
 
 Cada tópico traz:

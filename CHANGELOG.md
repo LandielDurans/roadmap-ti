@@ -3,6 +3,24 @@
 Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e versionamento
 [SemVer](https://semver.org/lang/pt-BR/).
 
+## [2.15.0] - 2026-12-28
+
+Entra o décimo roadmap, **DevOps**: levar uma mudança do computador de quem programa até quem usa, com volta ensaiada.
+Os outros nove e o progresso salvo não mudam.
+
+### Adicionado
+
+- Roadmap **DevOps**, na família de máquinas, redes e segurança: 14 fases, 83 tópicos, 740 subtópicos, 12 projetos, 50
+  perguntas de entrevista, 106 termos, 16 cursos conferidos na página oficial e 7 cargos. O mapa é um canal com
+  eclusas, com uma lontra de colete como personagem.
+- 14 aulas completas, das fases 0 e 1 e duas da 2, com 127 exercícios corrigidos no site. A primeira fase é para quem
+  nunca abriu um terminal, e a segunda ensina Python do zero.
+- Pontes entre DevOps e os outros roadmaps: 57 de saída e 32 de chegada.
+
+### Corrigido
+
+- No terminal simulado, `install -d` em pasta de outra conta falha sem trocar a permissão dela, como no Linux.
+
 ## [2.14.0] - 2026-12-28
 
 Mais 13 aulas completas, que levam o total a 216 tópicos e 1.914 exercícios.
