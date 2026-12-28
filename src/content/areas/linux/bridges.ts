@@ -79,4 +79,28 @@ export const BRIDGES: AreaBridge[] = [
     kind: "aprofunda",
     why: "Uma máquina voltou. Aqui voltam serviço, segredo e dado, numa ordem que importa.",
   },
+  {
+    from: "lx-banco-de-dados",
+    to: "bd-servidor-e-parametros",
+    kind: "aprofunda",
+    why: "O serviço está de pé. Aqui se decide como ele usa memória, disco e registro.",
+  },
+  {
+    from: "lx-backup-e-restauracao",
+    to: "bd-copia-fisica",
+    kind: "aprofunda",
+    why: "Copiar arquivo de banco ligado engana. Aqui está a cópia que volta.",
+  },
+  {
+    from: "lx-recuperacao-de-desastre",
+    to: "bd-dado-corrompido",
+    kind: "aprofunda",
+    why: "A máquina voltou. Aqui se confere se o dado voltou inteiro.",
+  },
+  {
+    from: "lx-metricas-e-alertas",
+    to: "bd-vigiar-o-banco",
+    kind: "aprofunda",
+    why: "A coleta funciona. Aqui estão as perguntas que só o banco responde.",
+  },
 ];

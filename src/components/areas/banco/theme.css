@@ -1,1 +1,251 @@
-/* Vaga reservada. */
+/* Banco de dados: casa de sementes. Verde é o que brotou; palha é o foco e a vez de agora. */
+.map[data-scene="banco"] {
+  --map-accent: #f1d9a7;
+}
+.map[data-scene="banco"] .map-layer {
+  --layer: #f7f0e6;
+  padding: 1px 9px;
+  border-radius: 7px;
+  background: rgba(27, 15, 9, 0.72);
+}
+/* O nome é a etiqueta do canteiro. */
+.map[data-scene="banco"] .map-station .station-label {
+  background: rgba(27, 15, 9, 0.86);
+}
+.map[data-scene="banco"] .map-station:focus-visible .station-label {
+  box-shadow: 0 0 0 7px #1b0f09;
+}
+.map[data-scene="banco"] .map-station[aria-expanded="true"] .station-label {
+  background: var(--map-text);
+}
+/* A formiga leva uma semente. */
+[data-scene="banco"] .bd-formiga {
+  position: absolute;
+  width: 16px;
+  height: 16px;
+  margin: -8px;
+  background:
+    radial-gradient(circle at 50% 26%, #f1d9a7 0 3.4px, transparent 4px),
+    radial-gradient(circle at 24% 72%, #22130d 0 3px, transparent 3.6px),
+    radial-gradient(circle at 50% 66%, #22130d 0 2.2px, transparent 2.8px),
+    radial-gradient(circle at 76% 72%, #22130d 0 2.8px, transparent 3.4px);
+}
+[data-scene="banco"][data-mode="compacto"] .bd-formiga {
+  scale: 0.72;
+}
+
+/* Corte da aula. Cada tom clareia até a cor cheia com `--k`. `--d` é o peso do tom, para as peças
+   continuarem separadas quando a tela pinta tudo de uma cor só. */
+[data-scene="banco"] :is(.piece, .bd-sol) [data-tone] {
+  fill: color-mix(in oklab, var(--c) calc(var(--k) * var(--d, 1)), var(--under));
+}
+[data-scene="banco"] .bd-sol {
+  --k: 34%;
+}
+.lesson-art[data-scene="banco"].is-close .bd-sol {
+  --k: 12%;
+}
+[data-scene="banco"]:not(.is-close):not(:has(> .piece:not([data-lit]))) .bd-sol {
+  --k: 100%;
+}
+.gate .scene-top .bd-sol [data-tone] {
+  --c: #fff;
+}
+[data-scene="banco"] [data-tone="roxa"] {
+  --c: #8f5439;
+  --d: 0.62;
+}
+[data-scene="banco"] [data-tone="roxa2"] {
+  --c: #5d3423;
+  --d: 0.52;
+}
+[data-scene="banco"] [data-tone="ocre"] {
+  --c: #a8703c;
+  --d: 0.66;
+}
+[data-scene="banco"] [data-tone="ocre2"] {
+  --c: #744826;
+  --d: 0.52;
+}
+[data-scene="banco"] [data-tone="preta"] {
+  --c: #6b574b;
+  --d: 0.56;
+}
+[data-scene="banco"] [data-tone="preta2"] {
+  --c: #43342c;
+  --d: 0.52;
+}
+[data-scene="banco"] [data-tone="grama"] {
+  --c: #7f9a3c;
+  --d: 0.78;
+}
+[data-scene="banco"] [data-tone="pedra"] {
+  --c: #b99a80;
+  --d: 0.6;
+}
+[data-scene="banco"] [data-tone="cova"] {
+  --c: #2a1710;
+  --d: 0.12;
+}
+[data-scene="banco"] [data-tone="semente"] {
+  --c: #f0c98f;
+  --d: 0.92;
+}
+[data-scene="banco"] [data-tone="claro"] {
+  --c: #fdf3df;
+}
+[data-scene="banco"] [data-tone="raiz"] {
+  --c: #ecd6b0;
+  --d: 0.84;
+}
+[data-scene="banco"] [data-tone="caule"] {
+  --c: #93ad45;
+  --d: 0.8;
+}
+[data-scene="banco"] [data-tone="folha"] {
+  --c: #b9d46a;
+  --d: 0.9;
+}
+[data-scene="banco"] [data-tone="folha2"] {
+  --c: #7f9a3c;
+  --d: 0.7;
+}
+[data-scene="banco"] [data-tone="rosa"] {
+  --c: #f2668b;
+  --d: 0.92;
+}
+[data-scene="banco"] [data-tone="rosa2"] {
+  --c: #ffb3c7;
+  --d: 0.95;
+}
+[data-scene="banco"] [data-tone="palha"] {
+  --c: #f1d9a7;
+  --d: 0.94;
+}
+[data-scene="banco"] [data-tone="palha2"] {
+  --c: #d9a066;
+  --d: 0.66;
+}
+[data-scene="banco"] [data-tone="urucum"] {
+  --c: #ff8a5c;
+  --d: 0.92;
+}
+[data-scene="banco"] [data-tone="urucum2"] {
+  --c: #ffc6a3;
+  --d: 0.95;
+}
+[data-scene="banco"] [data-tone="lilas"] {
+  --c: #b9a4ee;
+  --d: 0.9;
+}
+[data-scene="banco"] [data-tone="lilas2"] {
+  --c: #e6dcff;
+  --d: 0.95;
+}
+[data-scene="banco"] [data-tone="miolo"] {
+  --c: #ffc83d;
+  --d: 0.8;
+}
+[data-scene="banco"] [data-tone="vagem"] {
+  --c: #a9c455;
+  --d: 0.8;
+}
+[data-scene="banco"] [data-tone="vagem2"] {
+  --c: #6f8a35;
+  --d: 0.62;
+}
+[data-scene="banco"] [data-tone="vidro"] {
+  --c: #a9c4b4;
+  --d: 0.44;
+}
+[data-scene="banco"] [data-tone="cortica"] {
+  --c: #b27a48;
+  --d: 0.7;
+}
+[data-scene="banco"] [data-tone="tinta"] {
+  --c: #9b4629;
+  --d: 0.3;
+}
+[data-scene="banco"] [data-tone="brilho"] {
+  --c: #ffffff;
+  --d: 0.9;
+}
+[data-scene="banco"] [data-tone="sol"] {
+  --c: #e08a4a;
+  --d: 0.34;
+}
+[data-scene="banco"] [data-tone="sol2"] {
+  --c: #c06a3a;
+  --d: 0.2;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  [data-area="banco"] :is(.bd-vagalume, .bd-lampada) {
+    animation: c-breathe 5.4s ease-in-out infinite;
+  }
+  [data-area="banco"] .bd-escreve .c-body {
+    animation: none;
+  }
+  .companion .bd-cabeca {
+    transform-origin: 28px 28px;
+    animation: bd-cheira 6.4s ease-in-out infinite;
+  }
+  @keyframes bd-cheira {
+    50% {
+      transform: rotate(5deg);
+    }
+  }
+}
+
+@layer components {
+  :root[data-area="banco"] .btn-cta {
+    min-height: 50px;
+    border-radius: 26px 26px 26px 7px;
+    box-shadow: inset 0 0 0 2px #b9d46a;
+  }
+  :root[data-area="banco"] main a:is(:not([class]), .inline-flex):not(.btn, .no-underline) {
+    text-decoration: underline;
+    text-decoration-color: #ff8a5c;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 4px;
+  }
+  /* Aba atual: etiqueta de frasco, com o furo do barbante. */
+  :root[data-area="banco"] .side-tab[aria-current="page"] {
+    border-radius: 7px 18px 18px 7px;
+    background:
+      radial-gradient(
+        circle at calc(100% - 13px) 50%,
+        #221913 0 3.4px,
+        #f1d9a7 3.6px 5.4px,
+        transparent 5.8px
+      ),
+      rgba(127, 154, 60, 0.28);
+    box-shadow: inset 4px 0 0 #b9d46a;
+    color: var(--color-text);
+  }
+  :root[data-area="banco"] .bottom-nav [aria-current="page"] {
+    box-shadow: inset 0 -3px 0 #f1d9a7;
+    color: var(--color-primary-text);
+  }
+  /* Camadas de terra no pé da abertura. */
+  :root[data-area="banco"] .hero::after {
+    content: "";
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    height: 14px;
+    background: linear-gradient(#7f9a3c 0 3px, #8a5338 3px 7px, #683c29 7px 11px, #4a2a1d 11px);
+    pointer-events: none;
+  }
+  :root[data-area="banco"] .view-icon {
+    border: 0;
+    border-radius: 50% 50% 50% 12px;
+    background: linear-gradient(0deg, #683c29 0 34%, #7f9a3c 34% 40%, #47591b 40%);
+    color: #fff;
+  }
+  :root[data-area="banco"] .card {
+    border-bottom-color: rgba(127, 154, 60, 0.75);
+    border-bottom-left-radius: 7px;
+  }
+}

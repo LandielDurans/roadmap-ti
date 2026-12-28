@@ -3,6 +3,20 @@
 Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e versionamento
 [SemVer](https://semver.org/lang/pt-BR/).
 
+## [2.16.0] - 2026-12-28
+
+Entra o décimo primeiro roadmap, **Banco de dados**: da primeira tabela a cuidar de um banco em uso, com a volta ao
+minuto antes do erro ensaiada. Os outros dez e o progresso salvo não mudam.
+
+### Adicionado
+
+- Roadmap **Banco de dados**, o primeiro da família Dados: 14 fases, 84 tópicos, 728 subtópicos, 12 projetos, 54
+  perguntas de entrevista, 119 termos, 14 cursos e materiais conferidos na página oficial e 7 cargos. O banco principal
+  é o PostgreSQL 19. O mapa é uma casa de sementes com catorze canteiros e uma cutia como personagem.
+- 14 aulas completas, das fases 0 e 1 e quatro da 2, com 123 exercícios corrigidos no site. Começam para quem nunca viu
+  uma tabela e chegam a modelar, achar o fato repetido e escolher o tipo de cada dado.
+- Pontes entre Banco de dados e os outros roadmaps: 56 de saída e 33 de chegada.
+
 ## [2.15.0] - 2026-12-28
 
 Entra o décimo roadmap, **DevOps**: levar uma mudança do computador de quem programa até quem usa, com volta ensaiada.

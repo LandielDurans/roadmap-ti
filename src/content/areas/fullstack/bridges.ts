@@ -343,4 +343,46 @@ export const BRIDGES: AreaBridge[] = [
     kind: "aprofunda",
     why: "Com três pessoas a rotina cabe num papel. Aqui a escala precisa fechar para uma equipe.",
   },
+  {
+    from: "fs-guardar-em-tabela",
+    to: "bd-perguntar-a-uma-tabela",
+    kind: "aprofunda",
+    why: "Sua primeira tabela já responde. Aqui se pergunta de verdade.",
+  },
+  {
+    from: "fs-da-tela-as-tabelas",
+    to: "bd-da-conversa-ao-modelo",
+    kind: "aprofunda",
+    why: "A tela mostrou as tabelas de um produto. Aqui elas nascem da conversa e servem a vários.",
+  },
+  {
+    from: "fs-regra-que-o-banco-segura",
+    to: "bd-regra-no-esquema",
+    kind: "aprofunda",
+    why: "Uma reserva está protegida. Aqui são trinta gravações erradas.",
+  },
+  {
+    from: "fs-uma-acao-uma-transacao",
+    to: "bd-isolamento-na-pratica",
+    kind: "aprofunda",
+    why: "O clique grava tudo ou nada. Aqui dois cliques chegam juntos.",
+  },
+  {
+    from: "fs-lista-no-endereco",
+    to: "bd-indice-para-a-pergunta",
+    kind: "aprofunda",
+    why: "A lista abre depressa. Aqui se escolhe o índice para um grupo de consultas.",
+  },
+  {
+    from: "fs-varios-clientes-um-banco",
+    to: "bd-linha-por-linha",
+    kind: "aprofunda",
+    why: "O isolamento está desenhado. Aqui se tenta furar.",
+  },
+  {
+    from: "fs-copia-que-volta",
+    to: "bd-voltar-a-um-instante",
+    kind: "aprofunda",
+    why: "A cópia de ontem volta. Aqui se volta ao minuto anterior.",
+  },
 ];
