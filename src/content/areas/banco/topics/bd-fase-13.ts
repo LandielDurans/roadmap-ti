@@ -5,7 +5,7 @@ export const BD_FASE_13: Topic[] = [
   defineTopic("bd-outro-relacional", {
     summary:
       "Ler MySQL, SQL Server e Oracle sabendo PostgreSQL: o que é igual, onde o comportamento muda sem avisar e onde procurar plano, espera e parâmetro.",
-    why: "O próximo emprego pode usar outro banco. O SQL parece o mesmo, e é por parecer que os tropeços passam. No MySQL, rodado aqui, `'ZEFA' = 'zefa'` deu verdadeiro e somar o texto `'10'` com 5 deu 15. No Oracle, texto vazio é tratado como vazio. No SQL Server, uma leitura pode esperar uma gravação. Quem conhece um banco aprende o outro por tradução, desde que confira cada frase no produto.",
+    why: "O próximo emprego pode usar outro banco. O SQL parece o mesmo, e é por parecer que os tropeços passam. No MySQL, rodado aqui, `'ZEFA' = 'zefa'` deu verdadeiro e somar o texto `'10'` com 5 deu 15. No Oracle, o texto vazio `''` é tratado como `NULL`. No SQL Server, uma leitura pode esperar uma gravação. Quem conhece um banco aprende o outro por tradução, desde que confira cada frase no produto.",
     subtopics: [
       {
         id: "bd-outro-relacional--o-mesmo",
@@ -99,7 +99,7 @@ export const BD_FASE_13: Topic[] = [
       {
         question: "No Oracle, o filtro `WHERE observacao = ''` não devolve nada. O que acontece?",
         answer:
-          "Texto de comprimento zero é tratado como vazio, e comparar com vazio não é verdadeiro. Use `IS NULL`. Ao levar dados para outro banco, decida se o vazio e o texto vazio eram a mesma coisa na origem, porque no destino passam a ser diferentes.",
+          "Texto de comprimento zero é tratado como `NULL`, e comparar com `NULL` nunca dá verdadeiro. Use `IS NULL`. Ao levar dados para outro banco, decida se o vazio e o texto vazio eram a mesma coisa na origem, porque no destino passam a ser diferentes.",
       },
     ],
   }),

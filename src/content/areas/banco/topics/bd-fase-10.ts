@@ -29,7 +29,7 @@ export const BD_FASE_10: Topic[] = [
       },
       {
         id: "bd-alterar-sem-parar--indice-sem-travar",
-        text: "Índice sem travar: `CREATE INDEX CONCURRENTLY`, fora de transação, demora mais e espera as transações abertas. Se falhar, sobra um índice inválido que custa em toda gravação: ache em `pg_index` com `indisvalid` falso e apague. Restrição única nasce assim: índice primeiro, `ADD CONSTRAINT ... USING INDEX` depois",
+        text: "Índice sem travar: `CREATE INDEX CONCURRENTLY`, fora de transação, demora mais e espera as transações abertas. Se falhar, sobra um índice inválido, que não serve a consulta e pode custar em toda gravação: ache em `pg_index` com `indisvalid` falso e apague. Restrição única nasce assim: índice primeiro, `ADD CONSTRAINT ... USING INDEX` depois",
       },
       {
         id: "bd-alterar-sem-parar--int-para-bigint",
@@ -82,7 +82,7 @@ export const BD_FASE_10: Topic[] = [
         "PostgreSQL [versão]. Tabela [nome] com [linhas medidas], gravada [frequência]. Mudança pretendida:\n\n[cole o SQL]\n\nNão suponha o tamanho nem o horário de uso: se faltar, pergunte. Para cada comando, diga: só anota, confere ou reescreve; a trava que pede; e a consulta ou o ajuste que me deixa provar isso numa cópia. Onde reescrever ou travar demais, proponha passos separados, dizendo o que fica válido entre um e outro e como desfazer cada passo. Marque o que não tem volta.",
     },
     challenge:
-      "Numa cópia com um milhão de linhas em `pesagem`, preveja por escrito o custo de oito mudanças (coluna com valor fixo, com valor sorteado, `text` para `varchar`, o inverso, `int` para `bigint`, restrição, índice e apagar coluna). Rode cada uma medindo o tempo e conferindo o arquivo. Depois provoque a fila: transação lendo, `ALTER` esperando com `lock_timeout` e um `SELECT` preso atrás. Entregue a tabela com previsão, resultado e os erros da sua previsão.",
+      "Numa cópia com um milhão de linhas em `pesagem`, acrescente uma coluna de texto para servir de cobaia e preveja por escrito o custo de oito mudanças (coluna com valor fixo, com valor sorteado, `text` para `varchar`, o inverso, `int` para `bigint`, restrição, índice e apagar coluna). Rode cada uma medindo o tempo e conferindo o arquivo. Depois provoque a fila: transação lendo, `ALTER` esperando com `lock_timeout` e um `SELECT` preso atrás. Entregue a tabela com previsão, resultado e os erros da sua previsão.",
     mastery: [
       "Classifica uma mudança antes de rodar e prova a classificação numa cópia.",
       "Acrescenta restrição e índice sem impedir gravação.",
@@ -105,7 +105,7 @@ export const BD_FASE_10: Topic[] = [
         question:
           "O `CREATE INDEX CONCURRENTLY` falhou por valor repetido. Basta corrigir o dado e rodar de novo?",
         answer:
-          "Não só. Ficou um índice inválido com aquele nome, que o banco continua atualizando a cada gravação e não usa em consulta. Apague com `DROP INDEX CONCURRENTLY`, corrija os repetidos e crie outra vez. Depois confira `indisvalid`, porque o erro pode passar despercebido num roteiro automático.",
+          "Não só. Ficou um índice inválido com aquele nome, que não é usado em consulta e, conforme o ponto da falha, continua sendo atualizado. Apague com `DROP INDEX CONCURRENTLY`, corrija os repetidos e crie outra vez. Depois confira `indisvalid`, porque o erro pode passar despercebido num roteiro automático.",
       },
     ],
   }),
@@ -117,7 +117,7 @@ export const BD_FASE_10: Topic[] = [
     subtopics: [
       {
         id: "bd-mudar-em-lotes--o-estrago",
-        text: "O que uma instrução enorme cobra: linhas travadas até o `COMMIT`, uma versão nova de cada uma (inchaço), registro de escrita em volume, réplica atrasada, faxina que não limpa nada enquanto a transação está aberta e, se falhar no minuto quarenta, tudo desfeito",
+        text: "O que uma instrução enorme cobra: linhas travadas até o `COMMIT`, uma versão nova de cada uma (inchaço), registro de escrita em volume, réplica atrasada, faxina que não recolhe nada do que morreu desde que a transação começou e, se falhar no minuto quarenta, tudo desfeito",
       },
       {
         id: "bd-mudar-em-lotes--pela-chave",
@@ -219,11 +219,11 @@ export const BD_FASE_10: Topic[] = [
   defineTopic("bd-subir-de-versao", {
     summary:
       "Aplicar correções e trocar de versão maior do PostgreSQL com o caminho escolhido, o tempo ensaiado, os planos comparados e o ponto sem volta combinado.",
-    why: "A versão que você usa hoje sai de suporte numa data conhecida, cinco anos depois de lançada, e a partir dela falha de segurança não é corrigida. Adiar não evita o trabalho, só junta várias mudanças numa noite só. E o susto da subida raramente é o comando que converte os dados: é a extensão que não existe na versão nova, o índice que passou a discordar da ordem alfabética do sistema e a consulta que ficou lenta.",
+    why: "A versão que você usa hoje sai de suporte numa data conhecida, cinco anos depois de lançada, e a partir dela falha de segurança não é corrigida. Adiar não evita o trabalho, só junta várias mudanças numa noite só. E o susto da subida pode não ser o comando que converte os dados, e sim a extensão que não existe na versão nova, o índice que passou a discordar da ordem alfabética do sistema e a consulta que ficou lenta.",
     subtopics: [
       {
         id: "bd-subir-de-versao--correcao-ou-maior",
-        text: "Correção (19.0 para 19.1) troca os programas e reinicia, sem converter dado; aplique na janela do trimestre lendo as notas, que às vezes pedem um passo extra. Versão maior (18 para 19) muda o formato interno e pede conversão. O calendário oficial diz até quando cada uma recebe correção",
+        text: "Correção (19.0 para 19.1) troca os programas e reinicia, sem converter dado; aplique na primeira janela depois que ela sai (o projeto publica ao menos a cada dois meses), lendo as notas, que às vezes pedem um passo extra. Versão maior (18 para 19) muda o formato interno e pede conversão. O calendário oficial diz até quando cada uma recebe correção",
       },
       {
         id: "bd-subir-de-versao--notas",
@@ -247,7 +247,7 @@ export const BD_FASE_10: Topic[] = [
       },
       {
         id: "bd-subir-de-versao--ordem-alfabetica",
-        text: "Ordem alfabética vem de uma biblioteca: trocar de sistema operacional ou de imagem pode mudá-la, e índice de texto passa a não achar linha que existe. O banco avisa sobre versão de colação diferente: refaça os índices afetados (`REINDEX`) antes de `ALTER DATABASE ... REFRESH COLLATION VERSION`",
+        text: "Ordem alfabética vem de uma biblioteca: trocar de sistema operacional ou de imagem pode mudá-la, e índice de texto passa a não achar linha que existe. O banco avisa quando a versão registrada da colação difere: refaça os índices afetados (`REINDEX`) antes de `ALTER DATABASE ... REFRESH COLLATION VERSION`. A imagem Alpine não registra versão: aqui, um banco criado nela e aberto na imagem comum não avisou, e o índice deixou de achar 2000 nomes. Mudou de imagem, refaça sem esperar aviso",
       },
       {
         id: "bd-subir-de-versao--ensaio-e-planos",
@@ -325,7 +325,7 @@ export const BD_FASE_10: Topic[] = [
         question:
           "Depois de trocar a imagem do contêiner, uma busca por nome não acha um apicultor que aparece na listagem. O que suspeitar?",
         answer:
-          "Do índice construído com outra ordem alfabética: a biblioteca do sistema mudou, e a árvore procura no lugar errado. A listagem sem índice mostra a linha. Confira o aviso de versão de colação, refaça os índices de texto e verifique se entraram duplicatas que o índice único deixou passar.",
+          "Do índice construído com outra ordem alfabética: a biblioteca do sistema mudou, e a árvore procura no lugar errado. A listagem sem índice mostra a linha. Confira o aviso de versão de colação, sem confiar na falta dele (entre a imagem Alpine e a comum pode não vir), refaça os índices de texto e verifique se entraram duplicatas que o índice único deixou passar.",
       },
     ],
   }),
@@ -415,7 +415,7 @@ export const BD_FASE_10: Topic[] = [
         "Traduza de [MySQL, SQL Server ou Oracle, com a versão] para PostgreSQL [versão] o trecho abaixo, que não contém dado real:\n\n[cole o código e o CREATE TABLE envolvido]\n\nDepois da tradução, liste cada ponto em que o resultado pode diferir: vazio, texto vazio, maiúscula, arredondamento, fuso, ordem, erro engolido e transação. Para cada um, escreva três linhas de entrada e o resultado esperado na origem, para eu rodar nos dois. Se não souber o comportamento da origem, diga.",
     },
     challenge:
-      "Suba um MySQL em contêiner sem publicar porta e crie duas tabelas do caso com armadilhas de propósito: data zero, opção vazia num `ENUM`, texto com maiúsculas trocadas e um gatilho. Migre com o pgloader (se a versão do pacote não conectar, registre o erro e a saída que achou). Compare contagem, soma e amostra, liste o que sumiu ou mudou, ajuste a origem ou as regras de conversão e repita até bater. Entregue o roteiro da virada em uma página.",
+      "Suba um MySQL em contêiner sem publicar porta e crie duas tabelas do caso com armadilhas de propósito: data zero, opção vazia num `ENUM`, texto com maiúsculas trocadas e um gatilho. O MySQL atual recusa as duas primeiras: rode `SET sql_mode = '';` antes, na mesma sessão, para imitar um servidor antigo. Migre com o pgloader (se a versão do pacote não conectar, registre o erro e a saída que achou). Compare contagem, soma e amostra, liste o que sumiu ou mudou, ajuste a origem ou as regras de conversão e repita até bater. Entregue o roteiro da virada em uma página.",
     mastery: [
       "Entrega um inventário que inclui código, tarefas e quem conecta.",
       "Aponta as conversões de tipo que mudam o significado e decide cada uma.",

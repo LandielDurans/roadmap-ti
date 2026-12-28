@@ -13,15 +13,15 @@ export const BD_FASE_11: Topic[] = [
       },
       {
         id: "bd-papeis-e-permissoes--dono",
-        text: "O dono pode tudo no que é dele, inclusive `DROP`, e nenhum `REVOKE` tira isso. Crie `dono_mel` sem `LOGIN`, dono das tabelas, usado só em migração; o `programa` recebe apenas `SELECT`, `INSERT` e `UPDATE` onde precisa. Mova o que está em `public` para `coop` com `ALTER TABLE ... SET SCHEMA` e `OWNER TO`",
+        text: "O dono pode tudo no que é dele, inclusive `DROP`, e nenhum `REVOKE` tira isso. Crie `dono_mel` sem `LOGIN`, dono das tabelas, usado só em migração; o `programa` recebe apenas `SELECT`, `INSERT` e `UPDATE` onde precisa. Crie o esquema com `CREATE SCHEMA coop AUTHORIZATION dono_mel` e mova o que está em `public` com `ALTER TABLE ... SET SCHEMA` e `OWNER TO`. Depois, `tambor` sem o esquema não é mais achada, nem por função antiga como `saldo_kg`: escreva `coop.tambor` ou ajuste com `ALTER DATABASE mel SET search_path = coop, public` e reconecte",
       },
       {
         id: "bd-papeis-e-permissoes--niveis",
-        text: "Permissão em cada nível: banco (`CONNECT`, `TEMPORARY`), esquema (`USAGE`, `CREATE`), tabela, coluna e função. Sem `USAGE` no esquema, o `GRANT` na tabela não serve. Por coluna, `GRANT SELECT (id, nome) ON coop.apicultor` deixa o telefone de fora, e `SELECT *` passa a falhar",
+        text: "Permissão em cada nível: banco (`CONNECT`, `TEMPORARY`), esquema (`USAGE`, `CREATE`), tabela, coluna e função. Sem `USAGE` no esquema, o `GRANT` na tabela não serve. Por coluna, `GRANT SELECT (id, nome) ON coop.apicultor` deixa o telefone de fora, e `SELECT *` passa a falhar. As permissões somam: se o papel já tem `SELECT` na tabela, tire-o antes, porque `REVOKE` só da coluna não muda nada",
       },
       {
         id: "bd-papeis-e-permissoes--o-que-vier",
-        text: "`GRANT ... ON ALL TABLES` vale só para as que já existem. Para as que vierem, `ALTER DEFAULT PRIVILEGES FOR ROLE dono_mel IN SCHEMA coop GRANT SELECT ON TABLES TO leitura`. O padrão vale para o que aquele criador criar: tabela feita por outro papel nasce sem a permissão",
+        text: "`GRANT ... ON ALL TABLES` vale só para as que já existem. Para as que vierem, `ALTER DEFAULT PRIVILEGES FOR ROLE dono_mel IN SCHEMA coop GRANT SELECT ON TABLES TO leitura`. O padrão vale para o que aquele criador criar: tabela feita por outro papel nasce sem a permissão. E tabela nova com dado pessoal nasce aberta a `leitura`: tire o `SELECT` dela na mesma migração",
       },
       {
         id: "bd-papeis-e-permissoes--public",
@@ -112,7 +112,7 @@ export const BD_FASE_11: Topic[] = [
     subtopics: [
       {
         id: "bd-linha-por-linha--ligar",
-        text: "Ligar e escrever: `ALTER TABLE coop.tambor ENABLE ROW LEVEL SECURITY` e `CREATE POLICY do_entreposto ON coop.tambor TO leitura USING (entreposto = initcap(current_user))`. Ligada sem política, a tabela fica vazia para quem não é dono. Várias políticas permissivas somam com OU: restrinja cada uma a um papel com `TO`",
+        text: 'Ligar e escrever: `ALTER TABLE coop.tambor ENABLE ROW LEVEL SECURITY` e `CREATE POLICY do_entreposto ON coop.tambor TO leitura USING (entreposto = initcap(current_user) COLLATE "default")`. O `COLLATE` está aí porque `current_user` é do tipo `name`, com outra ordenação: sem ele, o índice de `entreposto` não é usado. Ligada sem política, a tabela fica vazia para quem não é dono. Várias políticas permissivas somam com OU: restrinja cada uma a um papel com `TO`',
       },
       {
         id: "bd-linha-por-linha--ler-e-gravar",
@@ -136,11 +136,11 @@ export const BD_FASE_11: Topic[] = [
       },
       {
         id: "bd-linha-por-linha--papel-unico",
-        text: "Programa que entra com um papel só: a política lê uma variável, `current_setting('mel.entreposto', true)`, posta a cada transação por `set_config('mel.entreposto', 'Picos', true)`. Sem valor, zero linhas. Com `SET` comum o valor fica na conexão, e pelo agrupador passa ao próximo pedido",
+        text: "Programa que entra com um papel só: a política lê uma variável, `current_setting('mel.entreposto', true)`, posta a cada transação por `set_config('mel.entreposto', 'Picos', true)`. Sem valor, zero linhas. Posto com `SET` de sessão, ele sobrevive à transação, e o agrupador o entrega ao pedido seguinte",
       },
       {
         id: "bd-linha-por-linha--limite-da-variavel",
-        text: "Quem consegue mandar SQL pelo papel do programa escolhe o valor da variável: ela protege do filtro esquecido, e não de injeção nem de programa tomado. Barreira contra isso é papel separado por inquilino, ou uma função que só aceita um valor assinado. Diga qual ameaça a sua política segura",
+        text: "Quem consegue mandar SQL pelo papel do programa escolhe o valor da variável: ela protege do filtro esquecido, e não de injeção nem de programa tomado. Barreira contra isso é um login por inquilino, com conexão própria: se o programa entra com um papel comum e usa `SET ROLE`, o invasor usa outro `SET ROLE`. Função que confere uma assinatura e põe a variável não barra, porque ele define a variável sem chamá-la. Diga qual ameaça a sua política segura",
       },
       {
         id: "bd-linha-por-linha--plano-e-prova",
@@ -178,7 +178,7 @@ export const BD_FASE_11: Topic[] = [
         "Sou o dono de um banco PostgreSQL [versão] de laboratório, com dado inventado, e quero testar minha própria política por linha. Esquema, políticas, visões, funções e papéis:\n\n[cole]\n\nListe, para o papel [nome], cada caminho que pode mostrar ou alterar linha que não é dele: posse, visão, função, restrição, variável de sessão, permissão sobrando. Para cada um, escreva o SQL de teste e o resultado que indicaria falha. Depois proponha o conserto e o mesmo teste de novo.",
     },
     challenge:
-      "Ligue a política em `coop.tambor` e prove com `picos` e `crato` as quatro operações. Depois ataque: consulte por uma visão criada sem `security_invoker`, pelo dono, com o número de tambor do outro e com o papel `programa` mudando a variável. Para cada ataque que passou, conserte e rode de novo, ou escreva por que aceita. Entregue um roteiro único que termina com uma linha de aprovado ou reprovado por teste.",
+      "Ligue a política em `coop.tambor` e prove com `picos` e `crato` as quatro operações. Como `leitura` só tem `SELECT`, as três gravações dariam `permission denied` sem tocar na política: dê `INSERT`, `UPDATE` e `DELETE` ao grupo durante o teste e retire no fim. Depois ataque: consulte por uma visão criada sem `security_invoker`, pelo dono, com o número de tambor do outro e com o papel `programa` mudando a variável. Para cada ataque que passou, conserte e rode de novo, ou escreva por que aceita. Entregue um roteiro único que termina com uma linha de aprovado ou reprovado por teste.",
     mastery: [
       "Escreve políticas de leitura e gravação e prevê o efeito de cada comando.",
       "Demonstra e fecha o furo por visão e o furo pelo dono.",
@@ -207,7 +207,7 @@ export const BD_FASE_11: Topic[] = [
     subtopics: [
       {
         id: "bd-conexao-e-cifra--regras-de-entrada",
-        text: "`pg_hba.conf` é lido de cima para baixo e vale a primeira linha que combina com tipo, banco, papel e endereço: uma regra larga no topo anula as de baixo, e uma linha `reject` precisa vir antes da que liberaria. `pg_hba_file_rules` mostra o que foi entendido; recarregue e teste de fora",
+        text: "`pg_hba.conf` é lido de cima para baixo e vale a primeira linha que combina com tipo, banco, papel e endereço: uma regra larga no topo anula as de baixo, e uma linha `reject` precisa vir antes da que liberaria. `pg_hba_file_rules` mostra como o arquivo será lido, com o erro de cada linha, e não o que já vale: recarregue e teste de fora",
       },
       {
         id: "bd-conexao-e-cifra--metodos",
@@ -219,7 +219,7 @@ export const BD_FASE_11: Topic[] = [
       },
       {
         id: "bd-conexao-e-cifra--conferir-o-servidor",
-        text: "Cifrar o caminho não basta: `sslmode=require` cifra com qualquer um que responda, inclusive um intermediário. `verify-full` confere quem assinou o certificado e se o nome bate com o endereço usado. No laboratório, a mesma conexão passou com `require` e foi recusada por `verify-full` com nome errado",
+        text: "Cifrar o caminho não basta: `sslmode=require` cifra com qualquer um que responda, inclusive um intermediário. `verify-full` confere quem assinou o certificado (o cliente recebe a autoridade em `sslrootcert`) e se o nome bate com o endereço usado. Do lado do servidor, `ssl = on` não obriga ninguém: a linha `host` aceita conexão aberta, e só `hostssl` a recusa. No laboratório, a mesma conexão passou com `require` e foi recusada por `verify-full` com nome errado",
       },
       {
         id: "bd-conexao-e-cifra--tres-ladroes",
@@ -326,15 +326,15 @@ export const BD_FASE_11: Topic[] = [
       },
       {
         id: "bd-trilha-de-acesso--quem-leu",
-        text: "Provar que a leitura fica anotada: com o pgAudit carregado, `CREATE EXTENSION pgaudit` e `SET pgaudit.log = 'read'`, um `SELECT` em `apicultor` aparece no registro como `AUDIT: SESSION,...,READ,SELECT` com o texto do comando. Para vigiar só tabelas sensíveis há o modo por objeto, que usa um papel de auditoria e os `GRANT` dele",
+        text: "Provar que a leitura fica anotada: com o pgAudit instalado (pacote `postgresql-19-pgaudit`) e carregado, rode `CREATE EXTENSION pgaudit` e `ALTER DATABASE mel SET pgaudit.log = 'read'`, que vale para as conexões seguintes (`SET` audita só a sua sessão). Um `SELECT` em `apicultor` aparece no registro como `AUDIT: SESSION,...,READ,SELECT` com o texto do comando. Para vigiar só tabelas sensíveis há o modo por objeto, que usa um papel de auditoria e os `GRANT` dele",
       },
       {
         id: "bd-trilha-de-acesso--sem-dado-repetido",
-        text: "Guardar o necessário: em vez da linha inteira, só as colunas que mudaram; dado pessoal fora ou mascarado; parâmetros de consulta desligados por padrão no registro. O histórico entra no inventário de dado pessoal, com prazo, e no pedido de exclusão de um titular",
+        text: "Guardar o necessário: em vez da linha inteira, só as colunas que mudaram; dado pessoal fora ou mascarado; parâmetros de consulta fora do registro (o pgAudit já os omite por padrão; o registro do servidor os grava inteiros até você pôr `log_parameter_max_length = 0`). O histórico entra no inventário de dado pessoal, com prazo, e no pedido de exclusão de um titular",
       },
       {
         id: "bd-trilha-de-acesso--intocavel",
-        text: "Trilha que não se apaga à mão: a tabela em esquema próprio, sem permissão para ninguém que grave nos dados, e o gatilho como função `SECURITY DEFINER` com `search_path` preso. Quem é superusuário ainda apaga: para isso, mande o registro a outra máquina, que ele não administra",
+        text: "Trilha que não se apaga à mão: a tabela em esquema próprio, sem permissão para ninguém que grave nos dados, e o gatilho como função `SECURITY DEFINER` com `search_path` preso. O dono da tabela vigiada ainda desliga o gatilho (`ALTER TABLE ... DISABLE TRIGGER`), muda e religa sem rastro, e o superusuário apaga o que quiser: registre os comandos de esquema (pgAudit, classe `ddl`; o `log_statement = 'ddl'` não vê um `ALTER` escondido num bloco `DO`) e mande o registro a outra máquina, que ele não administra",
       },
       {
         id: "bd-trilha-de-acesso--custo-e-uso",
@@ -388,7 +388,7 @@ export const BD_FASE_11: Topic[] = [
       {
         question: "Por que gatilho não basta para saber quem consultou os telefones?",
         answer:
-          "Porque gatilho dispara em gravação. Leitura se registra pelo servidor ou por extensão de auditoria, que anota o comando, e não as linhas devolvidas. Outra saída é obrigar a leitura sensível a passar por uma função que anota e devolve, retirando o `SELECT` direto na tabela.",
+          "Porque gatilho dispara em gravação. Leitura se registra pelo servidor ou por extensão de auditoria, que anota o comando, e não as linhas devolvidas. Outra saída é obrigar a leitura sensível a passar por uma função que anota e devolve, retirando o `SELECT` direto na tabela. Anote com `RAISE LOG`, que vai para o registro do servidor: linha gravada em tabela some se quem leu der `ROLLBACK`.",
       },
     ],
   }),
@@ -412,7 +412,7 @@ export const BD_FASE_11: Topic[] = [
       },
       {
         id: "bd-dado-pessoal-no-banco--mascarar",
-        text: "Base de teste: trocar nome e telefone por falsos mantendo as ligações (a mesma pessoa vira a mesma falsa em toda tabela), com gerador como o Faker em `pt_BR` e semente fixa. Gere a cópia já mascarada; nunca copie o real para limpar depois. Ambiente de ensaio tem o mesmo controle até estar limpo",
+        text: "Base de teste: trocar nome, telefone e também o `id` por falsos mantendo as ligações (a mesma pessoa vira a mesma falsa em toda tabela), com gerador como o Faker em `pt_BR` e semente fixa. Com o `id` de verdade, uma junção com o cadastro real devolve o nome: sorteie o novo sem semente e jogue fora a correspondência. Gere a cópia já mascarada; nunca copie o real para limpar depois. Ambiente de ensaio tem o mesmo controle até estar limpo",
       },
       {
         id: "bd-dado-pessoal-no-banco--mascara-que-se-desfaz",
@@ -420,7 +420,7 @@ export const BD_FASE_11: Topic[] = [
       },
       {
         id: "bd-dado-pessoal-no-banco--apagar-titular",
-        text: "Pedido de exclusão: ache tudo que liga à pessoa pelo catálogo de chaves estrangeiras e pelo texto livre. O que a obrigação de guardar exige (uma entrega paga) fica, desligado do nome: troque os campos pessoais da ficha em vez de apagar a linha. Registre o que foi feito, sem repetir o dado, e responda no prazo que o jurídico indicar",
+        text: "Pedido de exclusão: ache tudo que liga à pessoa pelo catálogo de chaves estrangeiras e pelo texto livre. O que a obrigação de guardar exige (uma entrega paga) fica, desligado do nome: troque os campos pessoais da ficha em vez de apagar a linha. Limpe a trilha por último, porque essa troca também grava nela o nome antigo. Registre o que foi feito, sem repetir o dado, e responda no prazo que o jurídico indicar",
       },
       {
         id: "bd-dado-pessoal-no-banco--copia-e-replica",
@@ -428,7 +428,7 @@ export const BD_FASE_11: Topic[] = [
       },
       {
         id: "bd-dado-pessoal-no-banco--incidente",
-        text: "Incidente: a equipe do banco responde quais dados e quantos titulares, desde quando, por qual porta e o que já foi contido, e preserva os registros. Havendo risco ou dano relevante, o controlador comunica ANPD e titulares em três dias úteis desde que soube que dados pessoais foram afetados (Resolução CD/ANPD 15/2024, consultada em 28/12/2026; o prazo à ANPD dobra para agente de pequeno porte). Avise o jurídico na primeira hora",
+        text: "Incidente: a equipe do banco responde quais dados e quantos titulares, desde quando, por qual porta e o que já foi contido, e preserva os registros. Havendo risco ou dano relevante, o controlador comunica ANPD e titulares em três dias úteis desde que soube que dados pessoais foram afetados (Resolução CD/ANPD 15/2024, consultada em 28/12/2026; os dois prazos dobram para agente de pequeno porte). Avise o jurídico na primeira hora",
       },
     ],
     tools: ["COMMENT ON", "information_schema", "Faker"],
@@ -519,7 +519,7 @@ export const BD_FASE_11: Topic[] = [
       },
       {
         id: "bd-atacar-o-proprio-banco--injecao",
-        text: "Injeção vinda do programa: o banco não vê diferença entre o comando legítimo e o injetado, só o papel. Com o papel mínimo, o invasor lê o que o programa lê, e não apaga tabela nem cria função. Por isso a matriz e o `statement_timeout` são a segunda barreira, depois dos parâmetros no código",
+        text: "Injeção vinda do programa: o banco não vê diferença entre o comando legítimo e o injetado, só o papel. Com o papel mínimo, o invasor lê e altera o que o programa lê e altera, e não apaga tabela nem cria objeto nos esquemas do sistema (função temporária ele cria, enquanto `PUBLIC` tiver `TEMPORARY`). Por isso a matriz é a segunda barreira, depois dos parâmetros no código. O `statement_timeout` só segura acidente: quem manda SQL o desliga com `set_config`",
       },
       {
         id: "bd-atacar-o-proprio-banco--portas",
@@ -586,7 +586,7 @@ export const BD_FASE_11: Topic[] = [
       {
         question: "O papel do programa só tem `SELECT`. Uma injeção ali é inofensiva?",
         answer:
-          "Não. O invasor lê tudo o que o programa lê, o que pode ser a base de cooperados inteira, chama as funções que `PUBLIC` pode chamar e gasta o servidor com consultas pesadas. O papel mínimo reduz o estrago e não dispensa o parâmetro no código nem o limite de tempo.",
+          "Não. O invasor lê tudo o que o programa lê, o que pode ser a base de cooperados inteira, chama as funções que `PUBLIC` pode chamar e gasta o servidor com consultas pesadas. O papel mínimo reduz o estrago e não dispensa o parâmetro no código. O limite de tempo pega engano, mas a própria sessão o desliga.",
       },
     ],
   }),

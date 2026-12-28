@@ -90,7 +90,7 @@ export const BD_FASE_12: Topic[] = [
       {
         question: "A consulta está lenta e propõem um banco de documentos. O que você pede antes?",
         answer:
-          "O plano da consulta, o volume e o que já foi tentado. Lentidão quase nunca diz qual família de banco falta: pode ser índice, estatística ou um resumo que não existe. Se a pergunta junta várias coisas, o documento pode piorá-la. Só depois de esgotado o atual, com medida, a troca entra em pauta.",
+          "O plano da consulta, o volume e o que já foi tentado. Lentidão sozinha não diz qual família de banco falta: pode ser índice, estatística ou um resumo que não existe. Se a pergunta junta várias coisas, o documento pode piorá-la. Só depois de esgotado o atual, com medida, a troca entra em pauta.",
       },
       {
         question: "Cache em memória ao lado do banco é um segundo banco?",
@@ -224,7 +224,7 @@ export const BD_FASE_12: Topic[] = [
       },
       {
         id: "bd-chave-e-valor--foto-e-registro",
-        text: "Duas formas de sobreviver: foto periódica (RDB), de fábrica no Valkey, perde o que veio depois da última; registro de comandos (AOF), vem desligado, e com `appendfsync everysec` pode perder cerca de um segundo. `CONFIG SET` vale só até o reinício: grave no arquivo de configuração (`CONFIG REWRITE`)",
+        text: "Duas formas de sobreviver: foto periódica (RDB), de fábrica no Valkey, perde o que veio depois da última; registro de comandos (AOF), vem desligado, e com `appendfsync everysec` pode perder cerca de um segundo. `CONFIG SET` vale só até o reinício: grave no arquivo de configuração (`CONFIG REWRITE`). Contêiner da imagem oficial sobe sem arquivo, e o comando responde `ERR The server is running without a config file`: crie um `valkey.conf` na pasta de dados e passe o caminho dele na partida",
       },
       {
         id: "bd-chave-e-valor--replica",
@@ -306,7 +306,7 @@ export const BD_FASE_12: Topic[] = [
   defineTopic("bd-coluna-larga", {
     summary:
       "Desenhar no Cassandra uma tabela para cada pergunta, escolher chave que espalha e chave que ordena, acertar a consistência por operação e conviver com as marcas de exclusão.",
-    why: "O Cassandra recusa consultas que o PostgreSQL atenderia devagar: sem a chave inteira, ele diz não. Isso é parte do trato. Quem leva para lá o modelo relacional descobre que não há junção, que ordenar só vale pela chave e que gravar duas vezes a mesma chave não é erro, é substituição. Em troca, grava muito e espalha por várias máquinas, e quase nenhuma cooperativa precisa disso.",
+    why: "O Cassandra recusa consultas que o PostgreSQL atenderia devagar: sem a chave de partição nem um índice na coluna, ele diz não. Isso é parte do trato. Quem leva para lá o modelo relacional descobre que não há junção, que ordenar só vale pela chave e que gravar duas vezes a mesma chave não é erro, é substituição. Em troca, grava muito e espalha por várias máquinas, coisa de que a cooperativa deste caso não precisa.",
     subtopics: [
       {
         id: "bd-coluna-larga--uma-por-pergunta",
@@ -322,7 +322,7 @@ export const BD_FASE_12: Topic[] = [
       },
       {
         id: "bd-coluna-larga--o-que-recusa",
-        text: "Filtrar por coluna fora da chave é recusado e sugere `ALLOW FILTERING`, que varre e não serve como solução; `ORDER BY` só nas colunas de ordenação; não há junção. Agregação grande percorre muitas máquinas: resuma na gravação ou mande o volume para outra ferramenta",
+        text: "Filtrar por coluna fora da chave, sem índice, é recusado e sugere `ALLOW FILTERING`, que varre e não serve como solução. A 5.0 aceita índice nessa coluna (`CREATE INDEX ... USING 'sai'`), útil junto da partição: sem ela, a pergunta ainda vai a muitas máquinas. `ORDER BY` só nas colunas de ordenação; não há junção. Agregação grande percorre muitas máquinas: resuma na gravação ou mande o volume para outra ferramenta",
       },
       {
         id: "bd-coluna-larga--gravar-e-substituir",
@@ -607,7 +607,7 @@ export const BD_FASE_12: Topic[] = [
       },
       {
         id: "bd-banco-em-arquivo--ocupado",
-        text: "`database is locked`: defina `PRAGMA busy_timeout` (vem 0 na biblioteca; alguns conectores definem o seu) para esperar, mantenha transação curta e use `BEGIN IMMEDIATE` quando for gravar, para não descobrir a disputa no meio. Ler e depois subir para escrita na mesma transação é onde o erro aparece",
+        text: "`database is locked`: defina `PRAGMA busy_timeout` (vem 0 na biblioteca; alguns conectores definem o seu) para esperar, mantenha transação curta e use `BEGIN IMMEDIATE` quando for gravar, para não descobrir a disputa no meio. Ler e depois subir para escrita na mesma transação falha na hora, sem usar a espera, se outra conexão gravou no meio: só `BEGIN IMMEDIATE` resolve",
       },
       {
         id: "bd-banco-em-arquivo--tipos-e-chaves",
@@ -668,7 +668,7 @@ export const BD_FASE_12: Topic[] = [
         "Programa em [linguagem] que usa SQLite, com [quantos processos gravam, com que frequência, onde fica o arquivo, como é copiado]. Código de abertura e esquema:\n\n[cole]\n\nAponte o que pode produzir `database is locked`, dado de tipo errado, referência quebrada ou cópia incompleta. Para cada item, o teste que o reproduz com dois processos e o conserto. Depois diga sob quais medidas este caso deveria ir para um banco com servidor, sem presumir carga que eu não informei.",
     },
     challenge:
-      "Crie um banco do caso em SQLite e escreva um programa que grava em dois processos ao mesmo tempo. Produza o `database is locked` e resolva com espera e transação curta. Mostre texto entrando em coluna numérica e uma chave estrangeira furada, e feche os dois. Copie o arquivo à mão durante a escrita, abra a cópia e compare com a cópia feita por `.backup`. Escreva as condições em que migraria.",
+      "Crie um banco do caso em SQLite e escreva um programa que grava em dois processos ao mesmo tempo. Produza o `database is locked` e resolva com espera, transação curta e `BEGIN IMMEDIATE`. Mostre texto entrando em coluna numérica e uma chave estrangeira furada, e feche os dois. Copie o arquivo à mão durante a escrita, abra a cópia e compare com a cópia feita por `.backup`. Escreva as condições em que migraria.",
     mastery: [
       "Configura modo, espera, chaves e tipo estrito na abertura.",
       "Explica o que cada arquivo ao lado do banco guarda.",

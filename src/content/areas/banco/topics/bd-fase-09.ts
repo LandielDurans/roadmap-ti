@@ -25,7 +25,7 @@ export const BD_FASE_09: Topic[] = [
       },
       {
         id: "bd-replica-por-fluxo--confirmacao",
-        text: "Por padrão o envio é assíncrono: o `COMMIT` responde sem esperar a réplica, e o que ainda não saiu se perde com o líder. Com o nome dela em `synchronous_standby_names`, o `COMMIT` espera; `synchronous_commit` decide por quê: `remote_write`, `on` (gravado no disco dela) ou `remote_apply` (já visível nas consultas dela)",
+        text: "Por padrão o envio é assíncrono: o `COMMIT` responde sem esperar a réplica, e o que ainda não saiu se perde com o líder. Com o nome dela em `synchronous_standby_names`, o `COMMIT` espera. O nome é o `application_name` que aparece em `pg_stat_replication` (nesta montagem, `walreceiver`), e não o do ponto: com `replica_b` ali, toda gravação para, à espera de quem não existe. `synchronous_commit` decide por quê: `remote_write`, `on` (gravado no disco dela) ou `remote_apply` (já visível nas consultas dela)",
       },
       {
         id: "bd-replica-por-fluxo--sincrona-parada",
@@ -37,7 +37,7 @@ export const BD_FASE_09: Topic[] = [
       },
       {
         id: "bd-replica-por-fluxo--consulta-cancelada",
-        text: "Consulta longa na réplica cancelada com `canceling statement due to conflict with recovery`: a faxina do líder removeu versões de linha que ela ainda lia. A réplica espera até `max_standby_streaming_delay` e desiste. `hot_standby_feedback` avisa o líder e evita esse caso, ao preço de segurar a faxina lá; `pg_stat_database_conflicts` conta os cancelamentos",
+        text: "Consulta longa na réplica cancelada com `canceling statement due to conflict with recovery` (ou `terminating connection`, se a transação estava parada): a faxina do líder removeu versões de linha que ela ainda lia. A réplica espera até `max_standby_streaming_delay` e desiste. `hot_standby_feedback` avisa o líder e evita esse caso, ao preço de segurar a faxina lá; `pg_stat_database_conflicts` conta os cancelamentos",
       },
       {
         id: "bd-replica-por-fluxo--cascata-e-atrasada",
@@ -83,7 +83,7 @@ export const BD_FASE_09: Topic[] = [
         "Sou responsável por um PostgreSQL [versão] com uma réplica por fluxo, e o sintoma é: [réplica não conecta, disco do líder crescendo, consulta cancelada ou gravação parada].\n\nSaída de pg_stat_replication (no líder): [cole]\nSaída de pg_stat_wal_receiver (na réplica): [cole]\nSaída de pg_replication_slots: [cole]\nÚltimas linhas dos dois registros, sem endereço nem dado pessoal: [cole]\n\nListe as causas possíveis em ordem. Para cada uma, escreva a consulta ou o comando de leitura que a confirma ou descarta, e só depois o conserto. Marque com PERIGO todo passo que apague ponto de replicação, pasta de dados ou registro, e diga o que se perde.",
     },
     challenge:
-      "No seu `mel-pg`, monte a réplica na porta 5433 e prove que ela recebe. Depois provoque três problemas e anote a mensagem de cada um: grave nela; desligue-a e gere registro no líder até `pg_replication_slots` mostrar centenas de MB retidos (religue antes de o disco apertar); abra nela uma transação em `REPEATABLE READ` que leia `tambor`, espere um minuto e, no líder, apague linhas e rode `VACUUM`. Entregue um roteiro que monta tudo de novo do zero. Só no laboratório: `pg_ctl stop` e a pasta `/tmp/replica` são os únicos a apagar.",
+      "No seu `mel-pg`, monte a réplica na porta 5433 e prove que ela recebe. Depois provoque três problemas e anote a mensagem de cada um: grave nela; desligue-a e gere registro no líder até `pg_replication_slots` mostrar centenas de MB retidos (religue antes de o disco apertar); abra nela uma transação em `REPEATABLE READ` que leia `tambor`; no líder, apague linhas e rode `VACUUM`; espere um minuto e consulte de novo na réplica. Entregue um roteiro que monta tudo de novo do zero. Só no laboratório: `pg_ctl stop` e a pasta `/tmp/replica` são os únicos a apagar.",
     mastery: [
       "Monta a réplica e prova o recebimento com consulta nos dois lados.",
       "Diz o que se perde em cada ajuste de confirmação se o líder sumir agora.",
@@ -294,7 +294,7 @@ export const BD_FASE_09: Topic[] = [
         "Este é o meu roteiro de troca de líder de um PostgreSQL com [desenho: quantos servidores, síncrono ou não, quem decide, como o programa acha o líder]:\n\n[cole o roteiro]\n\nAtaque-o. Para cada passo, descreva o que acontece se ele falhar pela metade, se o líder antigo voltar naquele instante e se a rede separar quem decide do líder. Diga onde dois servidores podem aceitar escrita ao mesmo tempo e onde se perde transação confirmada. Não acrescente ferramenta nova sem dizer qual furo ela fecha.",
     },
     challenge:
-      "Com líder e réplica no contêiner, escreva um programa de poucas linhas que grava números em sequência e anota os confirmados. Faça a troca marcada e conte. Refaça o ambiente, desligue a réplica, continue gravando, derrube o líder com `pg_ctl -m immediate stop`, religue a réplica, promova e conte de novo. Ligue o antigo, mostre que ele aceita escrita, pare-o, salve o que só ele tem e use `pg_rewind`. Entregue o roteiro, as duas contagens e o tempo parado. Só no laboratório: `immediate` e rebobinar destroem dado.",
+      "O líder do `mel-pg` é o processo principal: parado, leva o contêiner e a réplica junto. Por isso suba outro, só para isto: `docker run -d --name mel-dupla --entrypoint sleep -u postgres postgres:19 infinity`. Dentro dele, crie o líder com `initdb -D /tmp/lider -A trust` e `pg_ctl -D /tmp/lider -l /tmp/lider.log start`, e a réplica como antes, na porta 5433. Escreva um programa de poucas linhas que grava números em sequência e anota os confirmados. Faça a troca marcada e conte. Refaça o ambiente, desligue a réplica, continue gravando, derrube o líder com `pg_ctl -m immediate stop`, religue a réplica, promova e conte de novo. Ligue o antigo, mostre que ele aceita escrita, pare-o, salve o que só ele tem e use `pg_rewind`. Entregue o roteiro, as duas contagens e o tempo parado. Só no laboratório: `immediate` e rebobinar destroem dado.",
     mastery: [
       "Executa a troca marcada sem perder uma gravação e prova pela contagem.",
       "Explica por que dois servidores não decidem sozinhos quem lidera.",
@@ -343,7 +343,7 @@ export const BD_FASE_09: Topic[] = [
       },
       {
         id: "bd-replicacao-logica--o-que-nao-vai",
-        text: "Não vai: `CREATE` e `ALTER` de tabela, visão, objeto grande e, por publicação de tabela, o contador das sequências. Coluna nova só na origem para a assinatura com `missing replicated column`. Ordem segura para acrescentar: primeiro no destino, depois na origem",
+        text: "Não vai: `CREATE` e `ALTER` de tabela, visão, objeto grande e, por publicação de tabela, o contador das sequências. Coluna nova só na origem para a assinatura com `missing replicated column`, se a tabela é publicada inteira; com lista de colunas, ela só não viaja. Ordem segura para acrescentar: primeiro no destino, depois na origem",
       },
       {
         id: "bd-replicacao-logica--sequencias",
@@ -359,7 +359,7 @@ export const BD_FASE_09: Topic[] = [
       },
       {
         id: "bd-replicacao-logica--quando-usar",
-        text: "Use para levar parte dos dados, juntar várias origens, atravessar versão maior ou trocar de servidor com pausa curta. Para ter um reserva fiel, pronto para assumir, fique com a réplica por fluxo. O `wal_level` sobe sozinho quando aparece a primeira publicação que precisa dele (desde a 19); confira `effective_wal_level`",
+        text: "Use para levar parte dos dados, juntar várias origens, atravessar versão maior ou trocar de servidor com pausa curta. Para ter um reserva fiel, pronto para assumir, fique com a réplica por fluxo. O registro ganha sozinho o detalhe que ela pede quando a primeira assinatura cria o ponto de replicação lógica, e não na publicação (desde a 19): `wal_level` continua mostrando `replica`, e `effective_wal_level` passa a `logical`",
       },
     ],
     tools: ["CREATE PUBLICATION", "CREATE SUBSCRIPTION", "pg_stat_subscription_stats"],
@@ -393,7 +393,7 @@ export const BD_FASE_09: Topic[] = [
         "Vou replicar logicamente de um PostgreSQL [versão] para outro [versão]. Este é o esquema das tabelas envolvidas, sem dados:\n\n[cole]\n\nRecorte desejado: [tabelas, colunas e filtro].\n\nMonte uma tabela com: tabela, o que identifica a linha, se UPDATE e DELETE vão funcionar, colunas com sequência, mudanças de esquema que exigem ordem e objetos que não serão levados. Para cada risco, escreva o comando de laboratório que o faz aparecer. Se você não tem certeza de um comportamento, escreva NÃO SEI e diga onde conferir na documentação.",
     },
     challenge:
-      "No contêiner, crie um segundo cluster na porta 5434 com o banco `relatorio`. Publique `entrega` só com quatro colunas e só de uma florada, assine e conte dos dois lados. Depois provoque e conserte: um `UPDATE` recusado por causa do filtro, uma coluna nova criada na ordem errada e um `insert_exists` inserindo no destino, à mão, o `id` que a origem vai usar. Para cada um, guarde a linha do registro, o conserto e a contagem final igual nas duas pontas.",
+      "No contêiner, crie um segundo cluster na porta 5434 com o banco `relatorio`. Publique `entrega` só com quatro colunas e só de uma florada, assine e conte dos dois lados. Depois provoque e conserte: um `UPDATE` recusado por causa do filtro, uma coluna nova posta na origem e na lista da publicação (`ALTER PUBLICATION ... SET TABLE`) antes de existir no destino, e um `insert_exists` inserindo no destino, à mão, o `id` que a origem vai usar. Para cada um, guarde a linha do registro, o conserto e a contagem final igual nas duas pontas.",
     mastery: [
       "Publica e assina um recorte e prova que o recorte é o pedido.",
       "Prevê se um `UPDATE` publicado será aceito olhando a identidade da tabela.",
@@ -488,7 +488,7 @@ export const BD_FASE_09: Topic[] = [
         "Tabela: [cole o CREATE TABLE]. Linhas por mês: [número medido]. Por quanto tempo o dado fica: [prazo]. Consultas que mais rodam: [cole, com a frequência].\n\nDiga primeiro se particionar resolve algo que índice não resolve; se não resolve, pare aí. Se resolve, proponha coluna, tipo de divisão e tamanho do pedaço. Para cada consulta, diga quantas partições ela deve ler e por quê. Liste o que deixa de ser garantido pela chave e o roteiro para criar e vencer partições, sem usar DELETE em massa.",
     },
     challenge:
-      "Gere um milhão de leituras de balança de um ano em uma `pesagem` particionada por mês. Mostre o plano de três consultas, uma delas lendo todas as partições, e reescreva uma que perdeu a poda por usar função na coluna. Provoque o erro da linha sem partição, crie o mês que faltava e destaque o mais antigo. Compare o tempo e o tamanho em disco de tirar um mês por `DELETE` numa cópia sem partição. No fim, escreva em cinco linhas se valeu.",
+      "Num banco novo (`createdb particao`, porque a `pesagem` da fase 4 já usa o nome), gere um milhão de leituras de balança de um ano em uma `pesagem` particionada por mês. Mostre o plano de três consultas, uma delas lendo todas as partições, e reescreva uma que perdeu a poda por usar função na coluna. Provoque o erro da linha sem partição, crie o mês que faltava e destaque o mais antigo. Compare o tempo e o tamanho em disco de tirar um mês por `DELETE` numa cópia sem partição. No fim, escreva em cinco linhas se valeu.",
     mastery: [
       "Escolhe a chave de partição a partir das consultas e do prazo de guarda.",
       "Lê no plano quantas partições foram tocadas e explica o motivo.",
