@@ -426,7 +426,7 @@ export const BD_FASE_12: Topic[] = [
       },
       {
         id: "bd-perguntas-de-caminho--mesmo-rastro",
-        text: "O mesmo rastro nos dois: 20 mil lotes em forma de árvore, subir da folha até a origem. A recursão em SQL, com índice, respondeu em menos de 1 ms lendo 22 páginas, e o grafo também respondeu na hora. Nesse volume e nesse desenho, não há ganho a buscar",
+        text: "O mesmo rastro nos dois: 20 mil lotes em forma de árvore, subir da folha até a origem. A recursão em SQL, com índice, respondeu em menos de 1 ms lendo 22 páginas, e o grafo achou a mesma origem em sete passos, com 17 acessos ao armazenamento, mas a primeira execução, que monta o plano, passou de meio segundo. Nesse volume e nesse desenho, não há ganho a buscar",
       },
       {
         id: "bd-perguntas-de-caminho--quando-basta",
