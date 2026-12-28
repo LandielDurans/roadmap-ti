@@ -2,47 +2,47 @@ import type { Area } from "@/domain/content";
 
 export const AREA: Area = {
   id: "prompts",
-  order: 6,
-  label: "Engenharia de IA",
-  short: "Eng. de IA",
-  icon: "sliders",
-  headline: "Engenharia de IA: da demonstração ao sistema que aguenta a temporada",
+  order: 19,
+  label: "Prompts e engenharia de contexto",
+  short: "Prompts",
+  icon: "pen",
+  headline: "Prompts: o pedido que chega inteiro a quem vai ler",
   tagline:
-    "Python e SQL, critério de qualidade, contrato, falha e custo, avaliação, agentes, segurança e operação.",
+    "Pedido claro, exemplo, documento longo, imagem, tom, teste e proteção. Só uma fase tem código.",
   summary:
-    "O modelo é o ator: improvisa, varia a cada noite e às vezes esquece a fala. Aqui você monta e opera tudo que fica atrás dele, do critério que reprova uma versão ao incidente contido em minutos, com a falha provocada antes de a plateia chegar.",
-  destination: "Do zero a manter no ar um sistema com modelo",
+    "Um pedido é uma carta para quem não está na sala: quem lê só tem o que veio no envelope. Aqui você aprende a escrever o que falta, escolher o que vai junto, conferir o que voltou e provar que a versão nova ficou melhor. Serve para quem nunca programou.",
+  destination: "Do primeiro pedido a prompts testados e usados por uma equipe",
   tabs: {
     inicio: {
-      label: "Coxia (início)",
-      short: "Coxia",
+      label: "Balcão (início)",
+      short: "Balcão",
       icon: "house",
-      title: "Coxia",
+      title: "Balcão",
       intro: "",
     },
     roadmap: {
-      label: "Montagem (roadmap)",
-      short: "Montagem",
-      icon: "layers",
-      title: "Montagem",
+      label: "Álbum de selos (roadmap)",
+      short: "Álbum",
+      icon: "grid",
+      title: "Álbum de selos",
       intro:
-        "Da leitura de mesa à temporada: primeiro o que conta como bom, depois o serviço, a prova e a operação. Quem nunca programou segue a ordem; quem já programa pode ir direto ao que travar. Filtre por trilha, prioridade e status e abra um tópico para estudar.",
+        "Cada fase é um selo, e o barbante mostra a ordem. Quem começa agora segue do selo 0 em diante. Quem não quer programar pode pular o selo 10 e continuar. Filtre por trilha, prioridade e status e abra um tópico para estudar.",
     },
     trilhas: {
-      label: "Equipes (trilhas)",
-      short: "Equipes",
-      icon: "people",
-      title: "Equipes",
+      label: "Escaninhos (trilhas)",
+      short: "Escaninhos",
+      icon: "kanban",
+      title: "Escaninhos",
       intro:
-        "Luz, som, cenário e porta corta-fogo: cada equipe cuida de um assunto do primeiro ao último ato. Siga uma só, como avaliação ou agentes, e veja os tópicos na ordem em que um prepara o outro.",
+        "Os mesmos tópicos separados por assunto, como cartas no escaninho certo. Escolha um, como documentos ou língua e tom, e siga na ordem em que um tópico prepara o outro.",
     },
     projetos: {
-      label: "Estreias (projetos)",
-      short: "Estreias",
-      icon: "presentation",
-      title: "Estreias",
+      label: "Encomendas (projetos)",
+      short: "Encomendas",
+      icon: "package",
+      title: "Encomendas",
       intro:
-        "De um painel que lê as suas chamadas a um sistema mantido no ar por quatro semanas. Quase todos rodam com modelo simulado e dado inventado, sem chave de ninguém, e todos terminam com prova: um número, uma queda provocada, um conserto.",
+        "Trabalho para entregar a alguém: respostas de atendimento, um texto conferido, uma ata, um assistente de uma tarefa só. Cada encomenda termina com uma prova que outra pessoa consegue repetir.",
     },
     carreira: {
       label: "Carreira & Entrevistas",
@@ -50,24 +50,24 @@ export const AREA: Area = {
       icon: "career",
       title: "Carreira & Entrevistas",
       intro:
-        "Quem trabalha atrás do palco: cargos da porta de entrada à arquitetura, o que estudar e mostrar em cada um, cursos conferidos na página oficial e perguntas de entrevista que cobram decisão, não definição.",
+        "Onde escrever bons pedidos faz parte do trabalho: o que cada cargo faz, o que estudar e mostrar, cursos conferidos na página oficial e perguntas de entrevista com resposta comentada.",
     },
     glossario: {
-      label: "Libreto (glossário)",
-      short: "Libreto",
+      label: "Guia postal (glossário)",
+      short: "Guia",
       icon: "book",
-      title: "Libreto",
+      title: "Guia postal",
       intro:
-        "As palavras que a equipe usa no ensaio e no plantão, explicadas pelo que fazem dentro de um sistema com modelo. Cada termo leva aos tópicos em que é estudado.",
+        "As palavras que aparecem quando se fala com um modelo, em português claro e com exemplo do dia a dia. Cada termo leva aos tópicos em que é estudado.",
     },
     plano: {
-      label: "Ensaios (plano de estudo)",
-      short: "Ensaios",
+      label: "Coletas (plano de estudo)",
+      short: "Coletas",
       icon: "calendar",
-      title: "Ensaios",
+      title: "Coletas",
       intro:
-        "Ensaio curto e repetido segura a estreia. O plano respeita os pré-requisitos, reserva 15% do tempo para revisão espaçada (1, 3 e 8 semanas depois) e fecha cada ato com um projeto. Tópicos concluídos ficam de fora.",
+        "A coleta passa em dia certo, e o estudo também pode ter hora marcada. O plano respeita os pré-requisitos, reserva 15% do tempo para revisão espaçada (1, 3 e 8 semanas depois) e fecha cada fase com uma encomenda. Tópicos concluídos ficam de fora.",
     },
   },
-  labels: { setup: "O que levar para o ensaio", timeline: "Atos da montagem" },
+  labels: { setup: "O que levar ao balcão", timeline: "Selos do álbum" },
 };
