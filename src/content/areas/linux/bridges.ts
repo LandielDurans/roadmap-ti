@@ -31,4 +31,10 @@ export const BRIDGES: AreaBridge[] = [
     kind: "aprofunda",
     why: "De carregar um módulo a escrever o seu: numa placa, é você quem descreve o hardware para o kernel.",
   },
+  {
+    from: "lx-servidor-web-e-proxy",
+    to: "fs-empacotar-o-conjunto",
+    kind: "prepara",
+    why: "Com a porta de entrada pronta, falta pôr atrás dela página, trabalhador e banco.",
+  },
 ];
