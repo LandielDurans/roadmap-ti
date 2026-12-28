@@ -16,7 +16,7 @@ export interface LogEntry {
   uid?: number;
 }
 export interface UnitState {
-  active: "active" | "inactive" | "failed" | "activating";
+  active: "active" | "inactive" | "failed" | "activating" | "deactivating";
   sub: string;
   since: number;
   pid?: number;
@@ -29,6 +29,8 @@ export interface UnitState {
   restartAt?: number;
   /** Instantes das partidas recentes, para o limite de tentativas. */
   starts?: number[];
+  /** `Type=forking`: o processo principal já é o filho que ficou. */
+  forked?: boolean;
 }
 export interface Port {
   proto: "tcp" | "udp";
@@ -36,6 +38,8 @@ export interface Port {
   address: string;
   process: string;
   pid: number;
+  /** Porta declarada na aula, aberta na partida deste serviço: é do programa dele que for abri-la. */
+  reserved?: string;
 }
 export interface Link {
   name: string;
@@ -238,6 +242,15 @@ export class System {
       (p) =>
         p.port === port && p.proto === proto && (!outside || !/^(127\.|\[?::1)/.test(p.address)),
     );
+  }
+
+  /** Abre uma porta. `false`: já tem dono. A reservada para o serviço passa para o programa dele. */
+  bind(x: Port, service?: string): boolean {
+    const held = this.ports.find((p) => p.port === x.port && p.proto === x.proto);
+    if (!held) this.ports.push({ ...x });
+    else if (held.reserved === undefined || held.reserved !== service) return false;
+    else Object.assign(held, { reserved: undefined }, x);
+    return true;
   }
 
   uuid(name: string): string {

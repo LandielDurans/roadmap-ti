@@ -197,10 +197,15 @@ export class Cron {
   tick(from: number, to: number, running: boolean) {
     if (!running) return;
     const MIN = 60_000;
-    let t = Math.floor(from / MIN) * MIN + MIN;
+    // O relógio voltou: alguém acertou a data.
+    const { lastRun } = this.k.sys;
+    if (to < (lastRun.get("cron") ?? 0)) lastRun.delete("cron");
+    let t = Math.floor(Math.max(from, lastRun.get("cron") ?? 0) / MIN) * MIN + MIN;
     if (to - t > 1440 * MIN) t = Math.floor(to / MIN) * MIN - 1440 * MIN;
     const off = this.k.sys.tzOffset() * MIN;
     for (; t <= to; t += MIN) {
+      // O relógio pode andar dentro de outra espera, que já atendeu este minuto.
+      lastRun.set("cron", t);
       const d = new Date(t + off);
       for (const j of this.jobs()) if (j.when(d)) this.launch(j);
     }
