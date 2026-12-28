@@ -43,6 +43,9 @@ export const proofs: LessonProofs = {
       { swap: [[QUANDO, "Venha no dia dezesseis de maio, das nove ao meio dia."]] },
       { swap: [[QUANDO, "Sábado, 16/05, de 9 a 12h."]] },
       { swap: [[QUANDO, "Em maio, dia 16, das 9 às 12."]] },
+      { swap: [[QUANDO, "Data: 16 de maio\nHorário: 9 às 12h"]] },
+      { swap: [[QUANDO, "Sábado, 16/mai, 9 ao meio-dia."]] },
+      { swap: [[QUANDO, "Dia: 16 de maio\nInício: 9\nFim: 12"]] },
       { swap: [[QUANDO, "Dia: sábado, 16 de maio.\nComeça às 9 horas e termina às 12 horas."]] },
       {
         swap: [
@@ -63,6 +66,8 @@ export const proofs: LessonProofs = {
       { why: "o dia não entrou, e ele inventa um", swap: [[`${QUANDO}\n`, ""]] },
       { why: "faltam as horas", swap: [[", das 9h ao meio-dia", ""]] },
       { why: "falta a hora de acabar", swap: [["das 9h ao meio-dia", "às 9h"]] },
+      { why: "começa meia hora depois", swap: [["das 9h", "das 9h30"]] },
+      { why: "acaba meia hora depois", swap: [["ao meio-dia", "às 12h30"]] },
       { why: "sem o mês", swap: [["16 de maio", "dia 16"]] },
       {
         why: "a data ficou fora do material",
