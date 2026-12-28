@@ -10,7 +10,7 @@ export const DOMAINS: readonly string[] = [
   "help.libreoffice.org", // Ajuda oficial do LibreOffice, em português: comparar versões de um documento.
   "oab.org.br", // Conselho Federal da OAB: recomendação sobre IA na prática jurídica.
   "senado.leg.br", // Manual de Comunicação do Senado: língua, tom e padronização em português.
-  "support.google.com", // Ajuda oficial do Google: operadores de busca e Gems.
+  "support.google.com", // Ajuda oficial do Google: operadores de busca e central do Gemini.
   "aistudio.google.com", // Documentação oficial da API do Gemini (ai.google.dev, já liberado, redireciona para cá).
   "artificialintelligenceact.eu", // Texto do AI Act por artigo.
   "arxiv.org", // Artigos citados como fonte primária.
