@@ -51,4 +51,15 @@ export const DOMAINS: readonly string[] = [
   "docs.renovatebot.com", // Documentação oficial do Renovate.
   "distribution.github.io", // Documentação oficial do CNCF Distribution, o registro.
   "docs.podman.io", // Documentação oficial do Podman.
+  "openfeature.dev", // Site oficial do OpenFeature, padrão aberto de chaves de funcionalidade.
+  "flagd.dev", // Site oficial do flagd, serviço de chaves do OpenFeature.
+  "docs.pact.io", // Documentação oficial do Pact, testes de contrato.
+  "martinfowler.com", // Site do autor dos textos de referência sobre mudança paralela e chaves de funcionalidade.
+  "argo-cd.readthedocs.io", // Documentação oficial do Argo CD.
+  "argoproj.github.io", // Documentação oficial do projeto Argo.
+  "keda.sh", // Site oficial do KEDA, projeto da CNCF.
+  "principlesofchaos.org", // Página de referência dos princípios de Chaos Engineering.
+  "chaos-mesh.org", // Documentação oficial do Chaos Mesh, projeto da CNCF.
+  "opengitops.dev", // Princípios do OpenGitOps, grupo da CNCF.
+  "fluxcd.io", // Site oficial do Flux, projeto da CNCF.
 ];
