@@ -151,7 +151,7 @@ _CHAMADA = {
     "equipe": "Para quem atende no balcão:",
     "público": "Para quem usa a biblioteca:",
 }
-_ITEM = {"telefone": "Telefone do balcão: ramal 14.", "desculpas": "Pedimos desculpas pelo incômodo.", "emoji": "📚"}
+_ITEM = {"telefone": "Telefone do balcão: ramal 14.", "desculpas": "Pedimos desculpas pelo incômodo.", "emoji": "\U0001F4DA"}
 _ENCHIMENTO = (
     "A leitura abre portas e aproxima as pessoas.",
     "Nossa equipe trabalha todos os dias para receber você cada vez melhor.",
