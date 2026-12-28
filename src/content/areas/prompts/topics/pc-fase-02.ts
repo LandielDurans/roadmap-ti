@@ -59,7 +59,7 @@ export const PC_FASE_02: Topic[] = [
         note: "Leia a parte sobre pedidos com exemplos: formato igual em todos e o risco de exemplo demais.",
       },
       {
-        kind: "documentacao",
+        kind: "especificacao",
         title: "Rethinking the Role of Demonstrations (artigo original)",
         url: "https://arxiv.org/abs/2202.12837",
         free: true,
@@ -67,7 +67,7 @@ export const PC_FASE_02: Topic[] = [
         note: "A figura 1 já conta a história. O limite: classificação e múltipla escolha, com modelos de 2022.",
       },
       {
-        kind: "documentacao",
+        kind: "especificacao",
         title: "Fantastically Ordered Prompts (artigo original)",
         url: "https://arxiv.org/abs/2104.08786",
         free: true,
@@ -303,7 +303,7 @@ Termine com um teste: três situações em que eu rodaria o pedido com e sem o p
         note: "A seção sobre etiquetas (tags XML) mostra o caso de vários documentos com título e fonte.",
       },
       {
-        kind: "documentacao",
+        kind: "especificacao",
         title: "Quantifying Language Models' Sensitivity to Spurious Features (artigo original)",
         url: "https://arxiv.org/abs/2310.11324",
         free: true,
@@ -311,7 +311,7 @@ Termine com um teste: três situações em que eu rodaria o pedido com e sem o p
         note: "O resumo traz o número de 76 pontos e o modelo em que foi medido. São modelos abertos de 2023.",
       },
       {
-        kind: "documentacao",
+        kind: "especificacao",
         title: "Does Prompt Formatting Have Any Impact on LLM Performance? (artigo original)",
         url: "https://arxiv.org/abs/2411.10541",
         free: true,
@@ -444,7 +444,7 @@ Se eu disser que o resultado vai para e-mail, planilha ou sistema interno, avise
         note: "É assunto de quem programa. Basta entender por que o começo igual, repetido, pode ser reaproveitado.",
       },
       {
-        kind: "documentacao",
+        kind: "especificacao",
         title: "Let Me Speak Freely? (artigo original)",
         url: "https://arxiv.org/abs/2408.02442",
         free: true,
@@ -706,7 +706,7 @@ Não acrescente partes "para ficar completo". Se o molde puder ficar menor, most
         note: "Lista os sinais perigosos no começo da célula e avisa que os consertos no Excel podem se desfazer ao salvar.",
       },
       {
-        kind: "documentacao",
+        kind: "especificacao",
         title: "Let Me Speak Freely? (artigo original)",
         url: "https://arxiv.org/abs/2408.02442",
         free: true,
