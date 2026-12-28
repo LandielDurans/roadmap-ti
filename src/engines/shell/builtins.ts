@@ -447,6 +447,12 @@ function* readCmd(sh: Shell, c: Cmd): Co {
 }
 
 const cd: Builtin = (sh, c) => {
+  if (c.args[0] === "--help" && !sh.dash) {
+    c.say(
+      manual("cd") ?? "cd: cd [-L|[-P [-e]] [-@]] [dir]\n    Change the shell working directory.",
+    );
+    return 2;
+  }
   const args = c.args.filter((a) => a !== "-L" && a !== "--");
   const physical = args[0] === "-P";
   if (physical) args.shift();

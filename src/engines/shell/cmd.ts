@@ -142,7 +142,7 @@ export class Cmd {
     return searchPath(this.fs, this.env("PATH") ?? "/usr/sbin:/usr/bin:/sbin:/bin", name, all);
   }
   /** Cria um filho pronto para rodar `argv`. Devolve o código se nem começou. */
-  child(argv: string[], setup?: (p: Proc) => void): Proc | number {
+  child(argv: string[], setup?: (p: Proc) => void, what = ""): Proc | number {
     const name = argv[0] ?? "";
     const path = this.which(name)[0];
     const p = this.k.spawn(this.p, { argv });
@@ -158,7 +158,7 @@ export class Cmd {
       const msg = this.why(e);
       this.k.exit(p, 127);
       this.k.reap(p.pid);
-      this.warn(`${cq(name)}: ${msg}`);
+      this.warn(`${what}${cq(name)}: ${msg}`);
       return e instanceof FsError && e.errno === "ENOENT" ? 127 : 126;
     }
   }
