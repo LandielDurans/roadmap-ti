@@ -116,7 +116,9 @@ Ilha   | 2`,
           lang: "sql",
           title: "Quanto tempo cada ferramenta fica fora",
           code: `SELECT ferramenta,
-       ROUND(AVG(julianday(voltou) - julianday(saiu)), 1) AS dias
+       ROUND(AVG(
+         julianday(voltou) - julianday(saiu)
+       ), 1) AS dias
 FROM emprestimo
 WHERE saiu >= '2026-03-01' AND saiu < '2026-04-01'
 GROUP BY ferramenta
@@ -383,7 +385,8 @@ FROM multa;`,
           title: "Quantas saídas em março?",
           code: `SELECT MIN(saiu) AS primeira, MAX(saiu) AS ultima,
        COUNT(*) FILTER (
-         WHERE saiu >= '2026-03-01' AND saiu < '2026-04-01'
+         WHERE saiu >= '2026-03-01'
+           AND saiu < '2026-04-01'
        ) AS de_marco
 FROM multa;`,
           output: `primeira   | ultima     | de_marco
