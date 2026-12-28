@@ -203,7 +203,7 @@ export const PROJECTS: Project[] = [
       "Antes de criar, a estimativa de bytes por linha e de páginas fica escrita.",
       "Uma segunda sessão abre transação em `REPEATABLE READ` e lê a tabela antes da exclusão, segurando as versões.",
       "Medidas em cada passo: tamanho, percentual de mortas e de espaço livre, e o que o `VACUUM (VERBOSE)` diz.",
-      "`REPACK (CONCURRENTLY)` devolve o espaço; numa medida feita aqui, sem sessão segurando, 27 MB passaram a cerca de 3 MB de tabela.",
+      "`REPACK (CONCURRENTLY)` devolve o espaço; quanto volta depende do que continua vivo, por isso a conta é feita antes.",
     ],
     deliverables: [
       {
