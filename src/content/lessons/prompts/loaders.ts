@@ -6,4 +6,8 @@ export const LOADERS: LessonLoaders = {
   "pc-fase-0": () => import("./pc-fase-0"),
 };
 /** Tópicos que já têm aula. */
-export const TOPICS: readonly string[] = ["pc-o-que-o-modelo-recebe", "pc-pedido-completo"];
+export const TOPICS: readonly string[] = [
+  "pc-limpar-antes-de-colar",
+  "pc-o-que-o-modelo-recebe",
+  "pc-pedido-completo",
+];
