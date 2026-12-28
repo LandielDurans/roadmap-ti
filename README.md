@@ -41,7 +41,7 @@ servida em qualquer subcaminho, inclusive dentro de um iframe com sandbox.
 | Roadmap     | Fases | Trilhas | Tópicos | Subtópicos | Horas | Essenciais (h) | Projetos | Perguntas | Termos | Cursos | Aulas | Exercícios |
 | ----------- | ----: | ------: | ------: | ---------: | ----: | -------------: | -------: | --------: | -----: | -----: | ----: | ---------: |
 | Hardware    |    11 |       8 |      77 |        699 | 1.484 |            904 |       12 |        60 |    198 |      0 |    35 |        320 |
-| Back-end    |    10 |      10 |      60 |        490 | 1.229 |          1.005 |        8 |        40 |     95 |     14 |    24 |        224 |
+| Back-end    |    10 |      10 |      60 |        490 | 1.229 |          1.005 |        8 |        40 |     95 |     14 |    31 |        283 |
 | Front-end   |    10 |       9 |      54 |        509 |   652 |            532 |        8 |        42 |     95 |     21 |    27 |        236 |
 | IA & Claude |    14 |      12 |      87 |        719 | 1.166 |            714 |       11 |        56 |    146 |     35 |    28 |        239 |
 | Ciber       |    11 |      10 |      68 |        571 | 1.215 |            687 |       10 |        44 |    105 |     26 |    23 |        203 |
@@ -49,7 +49,7 @@ servida em qualquer subcaminho, inclusive dentro de um iframe com sandbox.
 | Eng. de IA  |    14 |      11 |      82 |        697 | 1.000 |            774 |       10 |        55 |    140 |     20 |    10 |         86 |
 | Full Stack  |    13 |      12 |      83 |        691 |   694 |            598 |       10 |        55 |    140 |     20 |    14 |        118 |
 | Prompts     |    13 |      12 |      82 |        693 |   486 |            361 |       12 |        54 |    140 |     23 |    13 |        115 |
-| **Total**   |   107 |      94 |     657 |      5.564 | 8.735 |          6.140 |       89 |       445 |  1.159 |    177 |   203 |      1.805 |
+| **Total**   |   107 |      94 |     657 |      5.564 | 8.735 |          6.140 |       89 |       445 |  1.159 |    177 |   210 |      1.864 |
 <!-- contagens:fim -->
 
 Cada tópico traz:
