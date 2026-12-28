@@ -1,6 +1,6 @@
 # ADR 0001 — Export estático com assets relativos
 
-- Status: aceito · Data: 2026-12-18 · Autor: dev-arquiteto (pipeline, agente 2)
+- Status: aceito · Data: 2026-12-18 · Autor: arquiteto (pipeline, agente 2)
 
 ## Contexto
 O app precisa rodar em dois destinos: a Vercel e a pasta `out/` publicada num **subcaminho desconhecido**, sob CSP e dentro de um iframe sandbox. O `next build` com `output: 'export'` emite `/_next/...` absoluto. O `basePath` exige caminho conhecido e o `assetPrefix` aceita só URL absoluta ou caminho a partir da raiz.

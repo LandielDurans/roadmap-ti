@@ -333,7 +333,7 @@ grep -nE "20(26|27|28)" src/content/areas/*/courses.ts
 Mude só o texto, nunca o id. Depois rode `npm run check` e, se trocou link, `npm run links:check`.
 
 ## 9. Histórico
-- 2026-12-18: criação inicial (rascunho) pelo Agente 6 (dev-runbook), com saídas reais de `npm ci`, `npm run check` (176 unitários, 158/158 no verify-export, 19 e2e), `npm run preview`, `npm run dev` e build sem rede.
+- 2026-12-18: criação inicial (rascunho) pelo Agente 6 (runbook), com saídas reais de `npm ci`, `npm run check` (176 unitários, 158/158 no verify-export, 19 e2e), `npm run preview`, `npm run dev` e build sem rede.
 - 2026-12-18: Publicação A passa a usar `dist-claude/` (`package:claude` + `verify:claude`; o host recusa segmentos com `_`), com o slug da página existente. Registradas a cadeia nova (182 unitários, verify:claude 140/140, 21 e2e) e a armadilha do Biome com Markdown.
 - 2026-12-18: humano decide não publicar nada como página no Claude (§3.4 descontinuada; a página foi removida). Novo §3.6: container Docker (nginx sem root, porta 8095, acesso por localhost e rede local), com saídas reais de build, `curl` e smoke test no navegador.
 - 2026-12-28: versão 2.12.0, 10 aulas de Linux e de Claude Code (branch `feature/aulas-rodada-7`). Saídas do `check` em §3.2 refeitas, já com 9 áreas. Com a máquina carregada, 5 testes estouraram o tempo; os três arquivos passaram inteiros ao rodar de novo.

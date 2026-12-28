@@ -1,4 +1,4 @@
-# 01 — Consultar (dev-consultar · somente leitura)
+# 01 — Consultar (consultar · somente leitura)
 
 Data: 2026-12-18 · Branch: `feature/roadmap-nextjs` (único commit `5f77190`, `docs/` ainda não rastreado) · Agente 1/8.
 
@@ -102,7 +102,7 @@ Contagens **escritas à mão no HTML**, que divergem se o conteúdo mudar: `coun
 - **Importar** (`:2808-2832`): `<input type=file accept=.json>`. A única validação é `typeof === 'object' && imported.topics` truthy (`:2817`). O estado é **substituído** (sem merge), gravado e renderizado.
 - **Reset** (`:2835-2847`): grava o default por cima da chave (não chama `removeItem`).
 - **Não persistidos:** aba ativa, filtros, busca, categoria de pergunta, itens abertos.
-- **Implicações para a migração** (insumo do dev-mudanca):
+- **Implicações para a migração** (insumo do mudanca):
   1. Mapear `t1..t23` e cada índice v1 para ids estáveis na v2, ancorando no **texto** dos subtópicos da v1 (linhas da tabela acima).
   2. Aceitar entradas ausentes, arrays curtos ou longos e status/pace fora do domínio.
   3. Preservar `notes` e `ats`.

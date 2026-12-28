@@ -1,4 +1,4 @@
-# 02 — Arquitetura (dev-arquiteto · Pipeline Completo)
+# 02 — Arquitetura (arquiteto · Pipeline Completo)
 
 Data: 2026-12-18 · Branch: `feature/roadmap-nextjs` (commit `5f77190`; `docs/` não rastreado) · Agente 2/8.
 Base factual: `docs/pipeline/01-consultar.md` (citado como **R01 §x**). Legado: `referencias/roadmap-v1-legado.html` (citado como `legado:linha`).
@@ -863,12 +863,12 @@ Breakpoints: 360 (base) · 480 · 700 (painel ao lado do chat) · 1024 (sidebar)
 
 **Processo**
 - Nenhum commit, push ou deploy.
-- Nenhuma pasta `.claude/` ou `.agents/` criada; nenhum `AGENTS.md`/`CLAUDE.md` gerado por scaffold. Se o `next dev` gerar um, registrar no 04 e não versionar sem decisão humana.
+- Nenhum `AGENTS.md`/`CLAUDE.md` gerado por scaffold. Se o `next dev` gerar um, registrar no 04 e não versionar sem decisão humana.
 - Nenhum segredo nem dado pessoal.
 
 ---
 
-## 9. Entrada para o Agente 3 (dev-mudanca)
+## 9. Entrada para o Agente 3 (mudanca)
 
 **Onde está o que você precisa:**
 - Contrato v1: R01 §A.3 (`legado:2268-2314`). Textos dos 120 subtópicos: `legado:1682-2077` (blocos `subtopics: [...]`).
