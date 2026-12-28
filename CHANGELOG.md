@@ -13,7 +13,7 @@ verdade usando. Os outros seis e o progresso salvo não mudam.
 - Roadmap **Engenharia de IA**, na família de IA: 14 fases, 82 tópicos, 697 subtópicos, 10 projetos, 55 perguntas
   de entrevista, 140 termos, 20 cursos conferidos na página oficial e 8 cargos. Tem ilustração, mapa e
   personagem próprios, inspirados na coxia de um teatro.
-- Aulas completas das duas primeiras fases: 10 aulas e 85 exercícios corrigidos no site, do primeiro programa em
+- Aulas completas das duas primeiras fases: 10 aulas e 86 exercícios corrigidos no site, do primeiro programa em
   Python à consulta SQL que investiga chamadas.
 - Modelo simulado para os exercícios: responde sempre igual para a mesma semente, corta, recusa, demora e devolve
   texto torto quando se pede. A tela diz que ele é simulado, e nada sai do navegador.
@@ -22,6 +22,7 @@ verdade usando. Os outros seis e o progresso salvo não mudam.
 ### Corrigido
 
 - Em celular estreito, "Em andamento" encostava na borda do seletor de status do tópico.
+- Erro dentro de um grupo de tarefas em Python mostra a causa e a linha dela, e não a frase genérica do grupo.
 
 ## [2.3.0] - 2026-12-27
 
