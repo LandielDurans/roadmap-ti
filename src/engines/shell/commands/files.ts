@@ -1795,7 +1795,7 @@ const install: CommandFn = function* (c: Cmd): Co {
   if (applyMode(spec, 0, true, 0) === undefined) c.fail(`invalid mode ${q(spec)}`);
   const finish = (path: string) => {
     const n = c.fs.stat(path);
-    n.mode = applyMode(spec, n.kind === "d" ? n.mode & 0o7777 : 0, n.kind === "d", 0) ?? n.mode;
+    const mode = applyMode(spec, n.kind === "d" ? n.mode & 0o7777 : 0, n.kind === "d", 0) ?? n.mode;
     const [u, g] = [o.get("o"), o.get("g")];
     const uid =
       u === undefined ? undefined : c.k.accounts.user(/^\d+$/.test(u) ? Number(u) : u)?.uid;
@@ -1807,6 +1807,11 @@ const install: CommandFn = function* (c: Cmd): Co {
       if (uid !== undefined || gid !== undefined) c.fs.chown(path, uid, gid);
     } catch (e) {
       c.fail(`cannot change ownership of ${q(path)}: ${c.why(e)}`);
+    }
+    try {
+      c.fs.chmod(path, mode);
+    } catch (e) {
+      c.fail(`cannot change permissions of ${q(path)}: ${c.why(e)}`);
     }
   };
   // As pastas do caminho nascem em 755, qualquer que seja o umask.
