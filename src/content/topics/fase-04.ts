@@ -759,7 +759,7 @@ export const FASE_04: Topic[] = [
       },
       {
         id: "baixo-consumo-de-energia--rtc-e-fontes-de-wakeup",
-        text: "Fontes de despertar: alarme e wake-up timer do RTC, LPTIM, GPIO/EXTI, comparador, UART de baixo consumo, toque capacitivo e coprocessador ULP; conferir a causa do despertar no boot (ex.: `esp_sleep_get_wakeup_cause()`)",
+        text: "Fontes de despertar: alarme e wake-up timer do RTC, LPTIM, GPIO/EXTI, comparador, UART de baixo consumo, toque capacitivo e coprocessador ULP; conferir a causa do despertar no boot (ex.: `esp_sleep_get_wakeup_causes()`, na versão estável vigente do ESP-IDF)",
       },
       {
         id: "baixo-consumo-de-energia--consumos-parasitas",
