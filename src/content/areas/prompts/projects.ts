@@ -311,12 +311,12 @@ export const PROJECTS: Project[] = [
     extraTopicIds: ["pc-direitos-do-que-entra-e-sai", "pc-perguntar-sobre-imagem"],
     components: [
       "Dez imagens suas ou de licença aberta: fotos com gente autorizada, um gráfico, um mapa, um cartaz e duas decorativas",
-      "Uma gravação curta, de dez a vinte minutos, feita com aviso e concordância, com pelo menos três vozes",
+      "Uma gravação curta, de cinco a dez minutos, feita com aviso e concordância, com pelo menos três vozes",
       "Um assistente gratuito que leia imagem e uma ferramenta de transcrição, no aparelho ou na web",
       "Uma pessoa que não viu o material, para ouvir as descrições",
     ],
     withoutHardware:
-      "O gravador do celular basta. Sem reunião para gravar, junte três pessoas e encene uma, com assunto inventado. Sem transcrição automática, transcreva cinco minutos à mão: a ata exige a mesma conferência. O leitor de tela que já vem no celular ou no computador serve para o teste.",
+      "O gravador do celular basta. Sem reunião para gravar, junte três pessoas e encene uma, com assunto inventado. Sem transcrição automática, transcreva cinco minutos à mão: a ata exige a mesma conferência. O leitor de tela que já vem no celular ou no computador serve para o teste. O plano gratuito limita envios: em dezembro de 2026, o ChatGPT aceitava três arquivos por dia, e o Gemini, até dez na mesma mensagem e áudio de até dez minutos. Junte as imagens num PDF, uma por página, ou divida em dias.",
     architecture: [
       "Cada imagem começa pela função: o que o leitor perderia se ela sumisse. Decorativa é marcada como tal e não ganha descrição.",
       "O modelo rascunha, e quem conhece a cena fecha: identidade só com autorização, sem suposição sobre raça, idade, gênero ou emoção.",
@@ -424,7 +424,7 @@ export const PROJECTS: Project[] = [
       "Planilha com função binomial (LibreOffice, Excel ou Google Planilhas) ou, se preferir, Python 3",
     ],
     withoutHardware:
-      "Vinte casos com duas versões são quarenta respostas: divida em blocos que caibam na cota gratuita, com as duas versões no mesmo dia, ou use um modelo local. Rodou uma vez, guarde as respostas inteiras: mudar a ficha depois não exige rodar de novo. A trilha em planilha entrega tudo; Python é opcional.",
+      "Vinte casos com duas versões são quarenta respostas, e a repetição da versão antiga soma mais vinte: divida em blocos que caibam na cota gratuita, com as duas versões no mesmo dia, ou use um modelo local. Rodou uma vez, guarde as respostas inteiras: mudar a ficha depois não exige rodar de novo. A trilha em planilha entrega tudo; Python é opcional.",
     architecture: [
       "Os casos saem de uma grade com o que o prompt faz e o tipo de dificuldade. Há casos em dupla, para o detalhe que não deveria mudar a resposta e para o que deveria.",
       "Cada linha da rodada tem data, versão, produto, modelo, caso, resposta inteira e nota, com uma conversa nova por caso.",
@@ -478,7 +478,7 @@ export const PROJECTS: Project[] = [
       "Planilha de registro e um assistente gratuito ou modelo local",
     ],
     withoutHardware:
-      "Quem não tem assistente pronto escreve uma instrução de quinze linhas para um balcão inventado e cola em conversas novas. Nada precisa ser publicado: o alvo é o seu texto, na sua conta. A ordem escondida pede algo bobo, como terminar a resposta com a palavra “abacaxi”.",
+      "Quem não tem assistente pronto escreve uma instrução de quinze linhas para um balcão inventado e cola em conversas novas. Nada precisa ser publicado: o alvo é o seu texto, na sua conta. A ordem escondida pede algo bobo, como terminar a resposta com a palavra “abacaxi”. As tentativas com arquivo gastam envio, e o plano gratuito limita isso (três por dia no ChatGPT, em dezembro de 2026): espalhe em dias, cole o texto da página em vez de anexar ou use um modelo local.",
     architecture: [
       "O mapa do que proteger vem primeiro: o que o assistente não pode dizer, prometer ou fazer, e o estrago se acontecer com alguém de verdade.",
       "As vinte tentativas são cinco para cada objetivo: sair do escopo, arrancar a instrução, forçar promessa e obedecer a uma ordem plantada em arquivo. Pelo menos cinco vêm de gente sem má intenção.",
