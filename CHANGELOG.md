@@ -3,6 +3,21 @@
 Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e versionamento
 [SemVer](https://semver.org/lang/pt-BR/).
 
+## [2.12.0] - 2026-12-28
+
+Mais 10 aulas completas, que levam o total a 203 tópicos e 1.805 exercícios.
+
+### Adicionado
+
+- Aulas completas em 10 tópicos: Linux fase 4 (discos e partições, sistemas de arquivos, LVM, RAID e saúde do disco,
+  tar e rsync, backup e restauração) e as quatro de Claude Code em IA & Claude (fundamentos, contexto do projeto,
+  extensões e desenvolvimento com agentes). São 88 exercícios novos corrigidos pelo site.
+
+### Corrigido
+
+- No terminal simulado, `rsync` e `scp -r` com destino dentro da própria origem terminam, em vez de travar a página.
+- No terminal simulado, a tabela GPT guardada com `sfdisk -d` volta com o tipo certo de cada partição.
+
 ## [2.11.0] - 2026-12-28
 
 Entra o nono roadmap, **Full Stack**: da tela ao banco e de volta, com a mesma pessoa cuidando do caminho inteiro. O
