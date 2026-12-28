@@ -852,7 +852,7 @@ export const QUESTIONS: InterviewQuestion[] = [
     answer: [
       "Hoje: confirmo por um caminho independente que as duas contas são da mesma pessoa, rodo o `SELECT` com o mesmo `WHERE` e anoto quantas linhas espero. Abro a transação, faço o `UPDATE`, comparo a contagem e só então confirmo; se vierem três onde eu esperava duas, `ROLLBACK`. Guardo quem pediu, por quê, o antes e o depois.",
       "Peço que outra pessoa leia o comando antes. E lembro do que o comando direto pula: as regras do produto e a invalidação do cache, que não fica sabendo de mudança feita por fora.",
-      "Se já aconteceu três vezes, vira uma ação na área de atendimento: chama a mesma regra do produto, exige motivo, mostra a prévia e grava a correção na mesma transação. O que aconteceu uma vez continua sendo um roteiro escrito.",
+      "Se já aconteceu três vezes, vira uma ação na área de atendimento: chama a mesma regra do produto, exige a confirmação de quem é dono de cada conta e o motivo, mostra a prévia e grava a correção na mesma transação. O que aconteceu uma vez continua sendo um roteiro escrito.",
     ],
     followUps: [
       "A pessoa atendida deve saber que houve uma correção?",

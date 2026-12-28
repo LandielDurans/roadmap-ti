@@ -33,7 +33,7 @@ export const FS_FASE_07: Topic[] = [
       },
       {
         id: "fs-arquivo-que-sobe--confirmar-e-limpar",
-        text: "Confirmar e limpar: o “terminei” da tela é só um aviso e pode chegar repetido, então só o primeiro faz a cópia, e o servidor pergunta ao armazenamento se ela existe e com que tamanho; ficha `aguardando` há mais de um dia e arquivo sem ficha são órfãos, e uma tarefa diária apaga os dois",
+        text: "Confirmar e limpar: o “terminei” da tela é só um aviso e pode chegar repetido, então só o primeiro faz a cópia, e a ficha volta para `aguardando` se a cópia falhar; o servidor pergunta ao armazenamento se ela existe e com que tamanho; ficha `aguardando` há mais de um dia e arquivo sem ficha são órfãos, e uma tarefa diária apaga os dois",
       },
       {
         id: "fs-arquivo-que-sobe--na-sua-maquina",

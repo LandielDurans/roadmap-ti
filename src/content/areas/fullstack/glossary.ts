@@ -14,7 +14,7 @@ export const GLOSSARY: GlossaryTerm[] = [
     id: "fs-acao-corretiva",
     term: "Ação corretiva",
     definition:
-      "Botão da área de atendimento que conserta um caso chamando a mesma regra do produto, com motivo escrito, prévia do que vai mudar e registro de antes e depois. Se a prévia dizia duas linhas e o comando alcançou três, a transação volta.",
+      "Botão da área de atendimento que conserta um caso chamando a mesma regra do produto, com prova de quem pediu, motivo escrito, prévia do que vai mudar e registro de antes e depois. Se a prévia dizia duas linhas e o comando alcançou três, a transação volta.",
     topicIds: ["fs-area-de-atendimento"],
     seeAlso: ["fs-transacao", "fs-roteiro-de-falha"],
   },
