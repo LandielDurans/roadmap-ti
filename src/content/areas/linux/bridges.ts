@@ -103,4 +103,10 @@ export const BRIDGES: AreaBridge[] = [
     kind: "aprofunda",
     why: "A coleta funciona. Aqui estão as perguntas que só o banco responde.",
   },
+  {
+    from: "lx-metricas-e-alertas",
+    to: "an-meta-e-faixa-normal",
+    kind: "aprofunda",
+    why: "Um limite tirado da própria história serve à máquina e ao negócio.",
+  },
 ];

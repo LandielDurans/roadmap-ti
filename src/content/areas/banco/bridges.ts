@@ -337,4 +337,22 @@ export const BRIDGES: AreaBridge[] = [
     kind: "aprofunda",
     why: "Você sabe estancar. Lá se aprende a conduzir quatro equipes durante a pane.",
   },
+  {
+    from: "bd-janelas-vizinhas",
+    to: "an-participacao-e-acumulado",
+    kind: "aprofunda",
+    why: "A janela já é ferramenta. Lá ela responde o que pesa e o que sobra.",
+  },
+  {
+    from: "bd-conferir-a-consulta",
+    to: "an-abrir-o-numero",
+    kind: "aprofunda",
+    why: "A conta confere. Lá ela se abre em partes que explicam a mudança.",
+  },
+  {
+    from: "bd-comparacoes-que-enganam",
+    to: "an-perfil-da-tabela",
+    kind: "aprofunda",
+    why: "Você conhece os enganos de tipo. Lá se procura cada um antes da primeira conta.",
+  },
 ];

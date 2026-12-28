@@ -86,4 +86,22 @@ export const BRIDGES: AreaBridge[] = [
     kind: "aprofunda",
     why: "O texto passou nos mesmos casos com o modelo novo. Lá a troca acontece com gente usando, em etapas e com caminho de volta.",
   },
+  {
+    from: "pc-resposta-para-planilha",
+    to: "an-planilha-que-calcula",
+    kind: "prepara",
+    why: "A resposta chegou na planilha. Lá ela passa a calcular.",
+  },
+  {
+    from: "pc-amostra-pequena",
+    to: "an-intervalo",
+    kind: "aprofunda",
+    why: "Poucos casos dão uma folga grande. Lá você aprende a medi-la.",
+  },
+  {
+    from: "pc-resumo-para-decidir",
+    to: "an-relatorio-de-uma-pagina",
+    kind: "aprofunda",
+    why: "O resumo ajuda a decidir. Lá ele traz também a conta e o limite.",
+  },
 ];
