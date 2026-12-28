@@ -129,7 +129,7 @@ export const AN_FASE_02: Topic[] = [
       },
       {
         id: "an-fracao-em-sql--ninguem-embaixo",
-        text: "Grupo sem ninguém embaixo. Se a Serra não tem empréstimo vencido, o `GROUP BY` sobre os empréstimos nem a mostra, e quem lê pode supor que ela vai bem. Numa consulta sem grupo, com `COUNT(*)` igual a zero, a divisão devolve vazio no SQLite e erro no PostgreSQL; `NULLIF(COUNT(*), 0)` devolve vazio nos dois. Vazio quer dizer “sem caso”, e não zero por cento. Mostre a Serra a partir de uma lista de casas, como no tópico seguinte",
+        text: "Grupo sem ninguém embaixo. Se a Serra não tem empréstimo vencido, o `GROUP BY` sobre os empréstimos nem a mostra, e quem lê pode supor que ela vai bem. Numa consulta sem grupo, o divisor `COUNT(*)` pode ser zero. Dividir por zero devolve vazio no SQLite e dá erro no PostgreSQL; escrever `NULLIF(COUNT(*), 0)` no divisor devolve vazio nos dois. Vazio quer dizer “sem caso”, e não zero por cento. Mostre a Serra a partir de uma lista de casas, como no tópico seguinte",
       },
       {
         id: "an-fracao-em-sql--prazo-de-hoje",
