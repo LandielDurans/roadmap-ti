@@ -7,6 +7,7 @@ export const LOADERS: LessonLoaders = {
   "fe-fase-1": () => import("./fe-fase-1"),
   "fe-fase-2": () => import("./fe-fase-2"),
   "fe-fase-3": () => import("./fe-fase-3"),
+  "fe-fase-4": () => import("./fe-fase-4"),
 };
 /** Tópicos que já têm aula. */
 export const TOPICS: readonly string[] = [
@@ -32,4 +33,9 @@ export const TOPICS: readonly string[] = [
   "fe-ferramentas-e-build",
   "fe-javascript-essencial",
   "fe-typescript",
+  "fe-componentes-e-estilo",
+  "fe-dados-e-mutacoes",
+  "fe-estado-e-efeitos",
+  "fe-nextjs",
+  "fe-react-fundamentos",
 ];
