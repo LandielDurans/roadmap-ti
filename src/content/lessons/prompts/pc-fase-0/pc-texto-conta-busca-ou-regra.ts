@@ -64,16 +64,17 @@ def _conta(formula, aba):
 
 
 def calcular(formula):
-    print("Aba fevereiro")
-    print("     A    B          C   D")
-    for n, (a, b, c, d) in enumerate(_ABAS["fevereiro"], 2):
-        print(f"{n:>2}   {a}  {b:<9} {c:>2}  {d:>2}")
-    print("---")
+    print(f"Fechamento de fevereiro, somado à mão: {_FECHADO}")
+    print("A sua fórmula:")
     for aba in _ABAS:
         valor, problema = _conta(formula, aba)
-        print(f"{aba}: {problema or valor}")
-    print(f"Fechamento de fevereiro, somado à mão: {_FECHADO}")
-    print("A aba março tem linhas até a 13.")
+        print(f"  {aba}: {problema or valor}")
+    for aba, linhas in _ABAS.items():
+        print("---")
+        print(f"Aba {aba}")
+        print("     A    B          C   D")
+        for n, (a, b, c, d) in enumerate(linhas, 2):
+            print(f"{n:>2}   {a}  {b:<9} {c:>2}  {d:>2}")
 
 
 def _entende(formula):
@@ -299,7 +300,7 @@ export const lesson: Lesson = {
             prompt:
               "Estes são os livros que não voltaram em março. A planilha soma 231. O assistente disse 214. Se ele pulou um único livro, qual foi? Marque a linha.",
             lang: "texto",
-            code: "M01  Atlas do céu         38 dias\nM03  O quintal de Rita    45 dias\nM05  Contos de chuva      17 dias\nM07  História do bairro   61 dias\nM09  Pequenos motores     29 dias\nM12  A cozinha da avó     41 dias",
+            code: "38 dias: Atlas do céu\n45 dias: Quintal de Rita\n17 dias: Contos de chuva\n61 dias: Bairro antigo\n29 dias: Pequenos motores\n41 dias: Cozinha da avó",
             lines: [3],
             hints: [
               "Comece pela diferença entre os dois totais.",
