@@ -41,4 +41,10 @@ export const DOMAINS: readonly string[] = [
   "adr.github.io", // Registros de decisão de arquitetura: referência do formato.
   "c4model.com", // Site oficial do modelo C4, do autor.
   "opensource.guide", // Guia aberto do GitHub, com versão em português.
+  "trunkbaseddevelopment.com", // Referência sobre trabalho no tronco, citada pelo DORA.
+  "sloth.dev", // Site oficial do Sloth, gerador de regras de meta para o Prometheus.
+  "docs.gitlab.com", // Documentação oficial do GitLab.
+  "forgejo.org", // Documentação oficial do Forgejo, forja livre.
+  "testing.googleblog.com", // Blog de testes do Google, fonte primária sobre teste instável.
+  "docs.zizmor.sh", // Documentação oficial do zizmor, analisador de pipeline.
 ];
