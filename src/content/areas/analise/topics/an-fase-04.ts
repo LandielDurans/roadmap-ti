@@ -127,7 +127,7 @@ export const AN_FASE_04: Topic[] = [
       },
       {
         id: "an-espalhamento--em-uma-frase",
-        text: "Numa frase: “metade dos empréstimos volta em até 7 dias, e metade dos casos do meio fica entre 6 e 8”. Para quem não lê quartil, evite o termo: diga “a parte central”. Acrescente o extremo que importa: “um em cada dez passa de 9”. Informe o número de casos e o período. Uma frase com três números é o limite; se precisar de mais, o que precisa é de um desenho",
+        text: "Numa frase: “metade dos empréstimos volta em até 7 dias, e a metade do meio fica entre 6 e 8”. Para quem não lê quartil, evite o termo: diga “a parte central”. Acrescente o extremo que importa: “o mais demorado levou 9”. Informe o número de casos e o período. Se a frase pedir mais números que esses, o que falta é um desenho",
       },
     ],
     tools: [
@@ -244,15 +244,15 @@ export const AN_FASE_04: Topic[] = [
       },
       {
         kind: "documentacao",
-        title: "Government Analysis Function: apresentar taxas com contexto",
-        url: "https://analysisfunction.civilservice.gov.uk/policy-store/writing-about-statistics-2/",
+        title: "Analysis Function: escrever sobre dados",
+        url: "https://analysisfunction.civilservice.gov.uk/policy-store/writing-about-data/",
         free: true,
         lang: "en",
       },
       {
         kind: "documentacao",
-        title: "ONS: números por mil e outras escalas",
-        url: "https://service-manual.ons.gov.uk/content/numbers",
+        title: "ONS: porcentagens e pontos percentuais",
+        url: "https://service-manual.ons.gov.uk/content/numbers/percentages",
         free: true,
         lang: "en",
       },
@@ -401,11 +401,11 @@ export const AN_FASE_04: Topic[] = [
       },
       {
         id: "an-duas-medidas-juntas--um-ponto-puxa",
-        text: "Um ponto pode puxar tudo. Cinco casos com r de cerca de 0,14 passam a 0,97 quando se acrescenta um único ponto distante nas duas medidas. Antes de aceitar uma correlação alta, tire o ponto mais afastado e calcule de novo; se muda muito, a relação é uma história sobre aquele caso. Investigue o ponto: pode ser erro, um caso diferente ou a notícia",
+        text: "Um ponto pode puxar tudo. Os casos (1;1), (2;1), (3;6), (4;1) e (5;2), escritos como (x;y), têm r de cerca de 0,15; com mais um ponto, (24;24), distante nas duas medidas, o r vai a 0,97. Antes de aceitar uma correlação alta, tire o ponto mais afastado e calcule de novo; se muda muito, a relação é uma história sobre aquele caso. Investigue o ponto: pode ser erro, um caso diferente ou a notícia",
       },
       {
         id: "an-duas-medidas-juntas--dois-grupos",
-        text: "Dois grupos misturados criam ou invertem relação. Três casos em que uma sobe e a outra desce, mais três casos mais altos com o mesmo padrão, dão r de −1 dentro de cada grupo e positivo, perto de 0,8, no conjunto. Pinte os pontos por casa ou por tipo. Se a relação desaparece ou muda de sinal dentro dos grupos, o que você via era a diferença entre eles",
+        text: "Dois grupos misturados criam ou invertem relação. Os casos (1;3), (2;2) e (3;1), em que uma sobe e a outra desce, mais (6;8), (7;7) e (8;6), dão r de −1 dentro de cada trio e 0,81 no conjunto. Pinte os pontos por casa ou por tipo. Se a relação desaparece ou muda de sinal dentro dos grupos, o que você via era a diferença entre eles",
       },
       {
         id: "an-duas-medidas-juntas--quatro-nuvens",
@@ -471,7 +471,7 @@ export const AN_FASE_04: Topic[] = [
   defineTopic("an-tendencia-e-estacao", {
     summary:
       "Separar numa série no tempo a tendência, a repetição de cada ano, o efeito de feriados e a quebra de série, antes de dizer que algo mudou.",
-    why: "Os empréstimos caem de 154 em janeiro para 126 em fevereiro e alguém pede reunião urgente. No ano anterior caíram parecido, e no outro também. Quem compara mês com mês enxerga a estação como notícia; quem olha a série inteira vê o que sobra depois dela, que é onde a mudança de verdade aparece.",
+    why: "Os empréstimos caem de 178 em janeiro para 150 em fevereiro e alguém pede reunião urgente. Nos dois anos anteriores a queda foi igual: de 154 para 126 e de 130 para 102. Quem compara mês com mês enxerga a estação como notícia; quem olha a série inteira vê o que sobra depois dela, que é onde a mudança de verdade aparece.",
     subtopics: [
       {
         id: "an-tendencia-e-estacao--quatro-partes",
@@ -583,7 +583,7 @@ export const AN_FASE_04: Topic[] = [
       },
       {
         id: "an-dinheiro-de-anos-diferentes--acumular",
-        text: "Taxas mensais não se somam: multiplicam-se. Com 1,0%, 0,5% e −0,2% em três meses, o índice vai de 100 para `100 × 1,01 × 1,005 × 0,998`, cerca de 101,30. Em três meses pequenos a soma fica quase igual; com doze meses de 1%, o acumulado é de 12,7%, e a soma, 12%. Na planilha, `=PRODUTO(1+B2:B13)-1` calcula o acumulado, e alguns programas pedem Ctrl+Shift+Enter para aceitar o intervalo dentro da conta",
+        text: "Taxas mensais não se somam: multiplicam-se. Com 1,0%, 0,5% e −0,2% em três meses, o índice vai de 100 para `100 × 1,01 × 1,005 × 0,998`, cerca de 101,30. Em três meses pequenos a soma fica quase igual; com doze meses de 1%, o acumulado é de 12,7%, e a soma, 12%. Na planilha, com as taxas em B2:B13, ponha em C2 o fator do mês, `=1+B2`, arraste até C13 e multiplique a coluna: `=MULT(C2:C13)-1` (em inglês, `PRODUCT`). Se a fonte escreve 0,42 para dizer 0,42%, como a série do Banco Central, o fator é `=1+B2/100`. Mês em branco vira fator 1, isto é, inflação zero sem aviso: antes de confiar, veja se `=CONT.NÚM(B2:B13)` dá 12",
       },
       {
         id: "an-dinheiro-de-anos-diferentes--trazer-para-o-mesmo-mes",
@@ -603,7 +603,7 @@ export const AN_FASE_04: Topic[] = [
       },
       {
         id: "an-dinheiro-de-anos-diferentes--dizer-o-mes",
-        text: "Toda saída com dinheiro diz o índice, o mês de referência e a fonte: “valores em reais de março de 2026, corrigidos pelo IPCA”. Guarde a tabela do índice usada, com a data de download, porque séries são revisadas às vezes. Se os dados originais só têm o ano, escolha um mês (ou a média do ano) e escreva a escolha; a precisão do resultado não pode passar da precisão da data",
+        text: "Toda saída com dinheiro diz o índice, o mês de referência e a fonte: “valores em reais de março de 2026, corrigidos pelo IPCA”. A Calculadora do Cidadão inclui a taxa do mês inicial: para comparar com a razão entre índices, ponha nela, como data inicial, o mês seguinte ao do valor. Guarde a tabela do índice usada, com a data de download, porque séries são revisadas às vezes. Se os dados originais só têm o ano, escolha um mês (ou a média do ano) e escreva a escolha; a precisão do resultado não pode passar da precisão da data",
       },
     ],
     tools: [
@@ -615,6 +615,13 @@ export const AN_FASE_04: Topic[] = [
         kind: "documentacao",
         title: "Banco Central: séries do IPCA em dados abertos",
         url: "https://dadosabertos.bcb.gov.br/dataset?q=ipca",
+        free: true,
+        lang: "pt-BR",
+      },
+      {
+        kind: "documentacao",
+        title: "Banco Central: carta sobre a meta de inflação, medida pelo IPCA",
+        url: "https://www.bcb.gov.br/content/controleinflacao/controleinflacao_docs/carta_aberta/OF_CIO_17431_2025_BCB_SECRE_01.pdf",
         free: true,
         lang: "pt-BR",
       },
@@ -640,7 +647,7 @@ export const AN_FASE_04: Topic[] = [
         "Tenho valores em reais em vários meses e um índice de preços que copiei de uma fonte oficial: [cole valores e índice]. Traga todos para reais de [mês], mostrando a fórmula de cada linha, e diga a variação nominal e a real entre o primeiro e o último. Não complete meses faltando nem use índices de memória. Se o mês pedido não estiver na tabela, pare e diga o que falta. Mostre também, para o primeiro valor, o caminho inverso: quanto o valor de hoje valeria no mês inicial, para eu conferir as duas direções.",
     },
     challenge:
-      "Pegue a série do IPCA no portal do Banco Central, escolha um preço que mudou pouco ou nada em cinco anos (uma taxa, uma mensalidade inventada) e traga os valores para o mesmo mês. Apresente nominal, real, a diferença acumulada calculada multiplicando as taxas e confira um valor na Calculadora do Cidadão.",
+      "Pegue a série do IPCA no portal do Banco Central, escolha um preço que mudou pouco ou nada em cinco anos (uma taxa, uma mensalidade inventada) e traga os valores para o mesmo mês. Apresente nominal, real, a diferença acumulada calculada multiplicando as taxas e confira um valor na Calculadora do Cidadão, pondo como data inicial o mês seguinte ao do valor.",
     mastery: [
       "Traz valores de datas diferentes para o mesmo mês com um índice",
       "Acumula taxas multiplicando fatores",
