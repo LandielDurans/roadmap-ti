@@ -336,7 +336,7 @@ export const PROJECTS: Project[] = [
     deliverables: [
       {
         id: "cartaz-tratado",
-        text: "Envio de uma imagem válida, de uma página HTML chamada `cartaz.jpg` e de um arquivo grande demais, com o destino de cada um, e um segundo envio pelo mesmo endereço depois da conferência, que não muda o cartaz publicado.",
+        text: "Envio de uma imagem válida, de uma página HTML chamada `cartaz.jpg` e de um arquivo grande demais, com o destino de cada um, e um segundo envio pelo mesmo endereço, com um segundo “terminei”, no meio da conferência e depois dela: nenhum dos dois muda o cartaz publicado.",
       },
       {
         id: "ultimo-lugar",
