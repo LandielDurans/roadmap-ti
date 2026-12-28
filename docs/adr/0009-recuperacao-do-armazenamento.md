@@ -1,6 +1,6 @@
 # ADR 0009 — Gravação e recuperação do progresso no navegador
 
-- Status: aceito · Data: 2026-12-18 · Autor: dev-concluido (pipeline, agente 8), registrando as correções da rodada 2 (04 "Rodada 2", achados #1, #2, #3 e #5 do 05)
+- Status: aceito · Data: 2026-12-18 · Autor: concluido (pipeline, agente 8), registrando as correções da rodada 2 (04 "Rodada 2", achados #1, #2, #3 e #5 do 05)
 - Complementa o [ADR 0008](0008-migracao-v1-v2.md)
 
 ## Contexto

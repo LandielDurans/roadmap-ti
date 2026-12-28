@@ -1,6 +1,6 @@
 # 10 — Tarefas dos executores de conteúdo
 
-Seis tarefas independentes, arquivos de dono único. Formato, regras e verificação: `09-guia-conteudo-areas.md`. Papel: `.claude/agents/dev-executor.md`.
+Seis tarefas independentes, arquivos de dono único. Formato, regras e verificação: `09-guia-conteudo-areas.md`.
 
 Vale para todas: escreva um arquivo por vez, verifique antes do próximo, confira na fonte oficial o que muda rápido e entregue o relatório pedido no guia. Perguntas e glossário cobrem a área inteira (os ids do blueprint já existem).
 

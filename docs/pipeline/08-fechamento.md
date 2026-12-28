@@ -1,4 +1,4 @@
-# 08 · Fechamento e documentação canônica (Agente 8, dev-concluido)
+# 08 · Fechamento e documentação canônica (Agente 8, concluido)
 
 Data: 2026-12-18 · Branch `feature/roadmap-nextjs` (nada commitado) · Modo Pipeline Completo: tudo gravado como `situacao: rascunho`. Só o humano promove para `validada`.
 
