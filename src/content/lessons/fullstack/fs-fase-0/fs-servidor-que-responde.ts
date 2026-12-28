@@ -308,7 +308,7 @@ export const lesson: Lesson = {
         },
         {
           k: "texto",
-          text: "Confira na ordem do mais geral para o mais fino: o endereço existe? o método é aceito? veio uma ficha? os campos têm o tipo certo? Cada resposta negativa termina a função ali mesmo, com `return`. Quando você chega à linha que guarda, não sobra dúvida para resolver.",
+          text: "Confira na ordem do mais geral para o mais fino: o endereço existe? o método é aceito? veio uma ficha? os campos têm o tipo certo? Cada resposta negativa termina a função ali mesmo, com `return`. Quando você chega à linha que guarda, não sobra dúvida para resolver. Para caber na tela, os exemplos daqui levam só apartamento e início. No seu servidor e no `pedir.js`, `maquina`, `dia` e `fim` passam pelas mesmas perguntas.",
         },
         {
           k: "exercicio",
@@ -545,12 +545,12 @@ export const lesson: Lesson = {
     level: "desafio",
     title: "O servidor que não cai",
     prompt:
-      'Escreva `criarReserva(texto)`, assíncrona, que recebe o corpo do pedido e devolve `{ status, corpo }`. Em toda recusa, o corpo é `{ erro: "..." }`. Pela ordem:\n- texto com mais de 1000 letras: 413;\n- texto que não é um JSON inteiro: 400;\n- o que veio não é uma ficha com `apto` em texto não vazio e `inicio` em hora inteira de 0 a 24: 422;\n- tudo certo: chame `await gravar({ apto, inicio })`, que devolve a reserva com `id`, e responda 201 com ela;\n- `gravar` lançou um erro: 500, com uma frase que não repita o detalhe do erro.\n\n`gravar` já existe e não aparece aqui. Para o apartamento 99 ela sempre falha, para você poder testar. Nenhum pedido recusado pode ser gravado.',
+      'Escreva `criarReserva(texto)`, assíncrona, que recebe o corpo do pedido e devolve `{ status, corpo }`. Em toda recusa, o corpo é `{ erro: "..." }`. Pela ordem:\n- texto com mais de 1000 letras: 413;\n- texto que não é um JSON inteiro: 400;\n- o que veio não é uma ficha com `apto` em texto não vazio e `inicio` em hora inteira de 0 a 23: 422;\n- tudo certo: chame `await gravar({ apto, inicio })`, que devolve a reserva com `id`, e responda 201 com ela;\n- `gravar` lançou um erro: 500, com uma frase que não repita o detalhe do erro.\n\n`gravar` já existe e não aparece aqui. Para o apartamento 99 ela sempre falha, para você poder testar. Nenhum pedido recusado pode ser gravado.',
     setup: DISCO,
     starter:
       'async function criarReserva(texto) {\n  const corpo = JSON.parse(texto);\n  const nova = await gravar({ apto: corpo.apto, inicio: corpo.inicio });\n  return { status: 201, corpo: nova };\n}\n\nconsole.log(await criarReserva(\'{"apto":"12","inicio":8}\'));\n',
     solution:
-      'const recusa = (status, erro) => ({ status, corpo: { erro } });\n\nasync function criarReserva(texto) {\n  if (texto.length > 1000) return recusa(413, "o pedido é grande demais");\n\n  let corpo;\n  try {\n    corpo = JSON.parse(texto);\n  } catch {\n    return recusa(400, "não deu para ler o pedido");\n  }\n\n  const apto = corpo?.apto;\n  const inicio = corpo?.inicio;\n  if (typeof apto !== "string" || apto.trim() === "") return recusa(422, "falta o apartamento");\n  if (!Number.isInteger(inicio) || inicio < 0 || inicio > 24) {\n    return recusa(422, "o início precisa ser uma hora de 0 a 24");\n  }\n\n  try {\n    const nova = await gravar({ apto, inicio });\n    return { status: 201, corpo: nova };\n  } catch (erro) {\n    console.error("gravar falhou:", erro.message);\n    return recusa(500, "não foi possível gravar agora");\n  }\n}\n\nconsole.log(await criarReserva(\'{"apto":"12","inicio":8}\'));\n',
+      'const recusa = (status, erro) => ({ status, corpo: { erro } });\n\nasync function criarReserva(texto) {\n  if (texto.length > 1000) return recusa(413, "o pedido é grande demais");\n\n  let corpo;\n  try {\n    corpo = JSON.parse(texto);\n  } catch {\n    return recusa(400, "não deu para ler o pedido");\n  }\n\n  const apto = corpo?.apto;\n  const inicio = corpo?.inicio;\n  if (typeof apto !== "string" || apto.trim() === "") return recusa(422, "falta o apartamento");\n  if (!Number.isInteger(inicio) || inicio < 0 || inicio > 23) {\n    return recusa(422, "o início precisa ser uma hora de 0 a 23");\n  }\n\n  try {\n    const nova = await gravar({ apto, inicio });\n    return { status: 201, corpo: nova };\n  } catch (erro) {\n    console.error("gravar falhou:", erro.message);\n    return recusa(500, "não foi possível gravar agora");\n  }\n}\n\nconsole.log(await criarReserva(\'{"apto":"12","inicio":8}\'));\n',
     tests: [
       {
         name: "pedido certo: 201 e a reserva que `gravar` devolveu",
@@ -576,15 +576,21 @@ export const lesson: Lesson = {
         expect: "[422,422,422]",
       },
       {
-        name: "início em texto, com fração, negativo, acima de 24 ou ausente: 422",
-        hint: "`Number.isInteger` recusa o texto e a fração. Os limites são outra pergunta.",
-        expr: '[await pedir(\'{"apto":"9","inicio":"9"}\'), await pedir(\'{"apto":"9","inicio":8.5}\'), await pedir(\'{"apto":"9","inicio":-1}\'), await pedir(\'{"apto":"9","inicio":25}\'), await pedir(\'{"apto":"9"}\')].map((r) => r.status)',
-        expect: "[422,422,422,422,422]",
+        name: "início em texto, com fração, negativo, acima de 23 ou ausente: 422",
+        hint: "`Number.isInteger` recusa o texto e a fração. Os limites são outra pergunta: às 24 o dia já acabou.",
+        expr: '[await pedir(\'{"apto":"9","inicio":"9"}\'), await pedir(\'{"apto":"9","inicio":8.5}\'), await pedir(\'{"apto":"9","inicio":-1}\'), await pedir(\'{"apto":"9","inicio":24}\'), await pedir(\'{"apto":"9","inicio":25}\'), await pedir(\'{"apto":"9"}\')].map((r) => r.status)',
+        expect: "[422,422,422,422,422,422]",
       },
       {
         name: "meia-noite, o início 0, é aceita",
         hint: "Zero conta como falso num `if`. Pergunte se é inteiro.",
         expr: '(await pedir(\'{"apto":"7","inicio":0}\')).status',
+        expect: "201",
+      },
+      {
+        name: "a última hora do dia, 23, é aceita",
+        hint: "O 23 ainda vale. Compare com `> 23`, e não com `>= 23`.",
+        expr: '(await pedir(\'{"apto":"7","inicio":23}\')).status',
         expect: "201",
       },
       {

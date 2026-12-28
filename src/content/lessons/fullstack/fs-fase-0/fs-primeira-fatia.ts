@@ -4,7 +4,7 @@ import type { Lesson } from "@/domain/lesson";
 const SERVIDOR = `<!-- Um servidor de mentira, para treinar sem rede. No seu projeto, quem responde é o servidor.js. -->
 <script>
   {
-    const tabela = [{ id: 1, apto: "12", inicio: "08:00" }];
+    const tabela = [{ id: 1, apto: "12", inicio: "08:00", fim: "09:00" }];
     const pedidos = [];
     const demora = (ms) => new Promise((fim) => setTimeout(fim, ms));
     const responder = (status, corpo) => ({
@@ -32,14 +32,22 @@ const SERVIDOR = `<!-- Um servidor de mentira, para treinar sem rede. No seu pro
       } catch {
         return responder(400, { erro: "O corpo não é um JSON." });
       }
-      if (!dados?.apto?.trim() || !dados.inicio) return responder(422, { erro: "Falta um dado." });
-      if (tabela.some((r) => r.inicio === dados.inicio)) {
-        return responder(409, { erro: "Já há reserva às " + dados.inicio + ". Escolha outra hora." });
+      if (!dados?.apto?.trim() || !dados.inicio || !dados.fim) {
+        return responder(422, { erro: "Falta um dado." });
+      }
+      if (dados.fim <= dados.inicio) {
+        return responder(422, { erro: "O fim precisa vir depois do início." });
+      }
+      const choque = tabela.find((r) => dados.inicio < r.fim && dados.fim > r.inicio);
+      if (choque) {
+        const horario = "das " + choque.inicio + " às " + choque.fim;
+        return responder(409, { erro: "Já há reserva " + horario + ". Escolha outra hora." });
       }
       const nova = {
         id: tabela.length + 1,
         apto: dados.apto.trim().toUpperCase(),
         inicio: dados.inicio,
+        fim: dados.fim,
       };
       tabela.push(nova);
       return responder(201, nova);
@@ -50,6 +58,7 @@ const SERVIDOR = `<!-- Um servidor de mentira, para treinar sem rede. No seu pro
 const FORM = `<form id="nova">
   <label>Apartamento <input name="apto" required></label>
   <label>Início <input name="inicio" type="time" required></label>
+  <label>Fim <input name="fim" type="time" required></label>
   <button>Reservar</button>
 </form>
 <p id="aviso" role="status"></p>
@@ -163,8 +172,9 @@ form.addEventListener("submit", async (evento) => {
 carregar();
 `;
 
-const RESERVAR = (apto: string, hora: string) =>
-  `await type('[name=apto]', '${apto}'); await type('[name=inicio]', '${hora}'); await click('#nova button'); await wait(90);`;
+/** Preenche os três campos e envia. */
+const RESERVAR = (apto: string, inicio: string, fim: string) =>
+  `await type('[name=apto]', '${apto}'); await type('[name=inicio]', '${inicio}'); await type('[name=fim]', '${fim}'); await click('#nova button'); await wait(90);`;
 
 export const lesson: Lesson = {
   topicId: "fs-primeira-fatia",
@@ -175,7 +185,11 @@ export const lesson: Lesson = {
     {
       id: "a-pagina-ganha-ouvidos",
       title: "A página ganha ouvidos",
-      covers: ["fs-primeira-fatia--segurar-o-envio", "fs-primeira-fatia--enviar-com-fetch"],
+      covers: [
+        "fs-primeira-fatia--segurar-o-envio",
+        "fs-primeira-fatia--enviar-com-fetch",
+        "fs-primeira-fatia--acertar-os-tipos",
+      ],
       blocks: [
         {
           k: "texto",
@@ -213,7 +227,7 @@ export const lesson: Lesson = {
         },
         {
           k: "texto",
-          text: 'Um detalhe muda em relação às aulas anteriores. O campo de hora entrega `"08:00"`, em texto, e não o número 8. Aqui a hora viaja assim, e as outras peças acompanham: no servidor, `typeof` agora espera `"string"`; na tabela, a coluna `inicio` passa a ser `TEXT`. Apague o `lavanderia.db` de estudo depois da troca, porque `IF NOT EXISTS` não mexe numa tabela que já existe.',
+          text: 'Um detalhe muda em relação às aulas anteriores. O campo de hora entrega `"08:00"`, em texto, e não o número 8. Aqui a hora viaja assim, e as outras peças acompanham: na tabela, as colunas `inicio` e `fim` passam a ser `TEXT`; no servidor, `/^\\d\\d:\\d\\d$/.test(corpo.inicio)` toma o lugar do `typeof` e pergunta se o texto tem dois dígitos, dois-pontos e dois dígitos. Faça o mesmo com o `fim`. A sua regra continua valendo, porque hora com dois dígitos se compara certo como texto. Apague o `lavanderia.db` de estudo depois da troca, porque `IF NOT EXISTS` não mexe numa tabela que já existe.',
         },
         {
           k: "texto",
@@ -227,7 +241,7 @@ export const lesson: Lesson = {
             level: "pratica",
             title: "O formulário que fala",
             prompt:
-              "O HTML traz um servidor de mentira que responde ao `fetch`, para você treinar sem rede. Escreva o JavaScript do envio:\n- segure o envio de fábrica;\n- mande um `POST` para `/reservas`, com `apto` e `inicio` em JSON;\n- depois que o servidor responder, escreva `Reserva feita` no parágrafo `#aviso`.\n\nEnter dentro de um campo precisa funcionar também. A recusa fica para o próximo capítulo.",
+              "O HTML traz um servidor de mentira que responde ao `fetch`, para você treinar sem rede. Escreva o JavaScript do envio:\n- segure o envio de fábrica;\n- mande um `POST` para `/reservas`, com `apto`, `inicio` e `fim` em JSON;\n- depois que o servidor responder, escreva `Reserva feita` no parágrafo `#aviso`.\n\nEnter dentro de um campo precisa funcionar também. A recusa fica para o próximo capítulo.",
             editable: ["js"],
             starter: {
               html: TELA_ENVIO,
@@ -245,24 +259,24 @@ export const lesson: Lesson = {
               {
                 name: "a reserva chega à tabela do servidor",
                 hint: "O corpo vai com `JSON.stringify(dados)`, e `dados` sai do `FormData` do formulário.",
-                check: `${RESERVAR("31", "10:00")} const t = servidor.tabela; return t.length === 2 && t[1].apto === '31' && t[1].inicio === '10:00'`,
+                check: `${RESERVAR("31", "10:00", "11:00")} const t = servidor.tabela; return t.length === 2 && t[1].apto === '31' && t[1].inicio === '10:00' && t[1].fim === '11:00'`,
               },
               {
                 name: "a página não recarrega: o envio de fábrica foi segurado",
                 hint: "`evento.preventDefault()` é a primeira linha da função, antes de qualquer `await`.",
-                check: `let seguro = null; document.addEventListener('submit', (e) => { seguro = e.defaultPrevented; }); ${RESERVAR("31", "10:00")} return seguro === true`,
+                check: `let seguro = null; document.addEventListener('submit', (e) => { seguro = e.defaultPrevented; }); ${RESERVAR("31", "10:00", "11:00")} return seguro === true`,
               },
               {
                 name: "Enter no campo também envia, uma vez só",
                 hint: "Ouça o `submit` do formulário, e não o clique do botão.",
                 check:
-                  "await type('[name=inicio]', '10:00'); await type('[name=apto]', '31'); await key('[name=apto]', 'Enter'); await wait(90); return servidor.tabela.length === 2 && servidor.pedidos.filter((p) => p === 'POST').length === 1",
+                  "await type('[name=inicio]', '10:00'); await type('[name=fim]', '11:00'); await type('[name=apto]', '31'); await key('[name=apto]', 'Enter'); await wait(90); return servidor.tabela.length === 2 && servidor.pedidos.filter((p) => p === 'POST').length === 1",
               },
               {
                 name: "o aviso só aparece depois da resposta",
                 hint: "Há um `await` na frente do `fetch`?",
                 check:
-                  "await type('[name=apto]', '31'); await type('[name=inicio]', '10:00'); let cedo = false; const o = new MutationObserver(() => { if (servidor.tabela.length < 2 && textOf('#aviso') !== '') cedo = true; }); o.observe($('#aviso'), { childList: true, characterData: true, subtree: true }); await click('#nova button'); await wait(90); return !cedo && /reserva feita/i.test(textOf('#aviso'))",
+                  "await type('[name=apto]', '31'); await type('[name=inicio]', '10:00'); await type('[name=fim]', '11:00'); let cedo = false; const o = new MutationObserver(() => { if (servidor.tabela.length < 2 && textOf('#aviso') !== '') cedo = true; }); o.observe($('#aviso'), { childList: true, characterData: true, subtree: true }); await click('#nova button'); await wait(90); return !cedo && /reserva feita/i.test(textOf('#aviso'))",
               },
             ],
             hints: [
@@ -271,7 +285,7 @@ export const lesson: Lesson = {
               '`await fetch("/reservas", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(dados) });`. A linha do aviso vem depois dela.',
             ],
             explain:
-              "Agora experimente reservar às 08:00 na prévia. A tela festeja, e a Célia já estava lá. O seu código espera a resposta e não olha o que ela diz. É o defeito da abertura desta aula, e ele cabe em três linhas.",
+              "Agora experimente reservar das 08:00 às 09:00 na prévia. A tela festeja, e a Célia já estava lá. O seu código espera a resposta e não olha o que ela diz. É o defeito da abertura desta aula, e ele cabe em três linhas.",
           },
         },
       ],
@@ -315,27 +329,19 @@ export const lesson: Lesson = {
           k: "codigo",
           lang: "js",
           title: "No servidor, a pergunta vem antes da gravação",
-          code: 'const maquina = Number(corpo.maquina);\nconst doDia = listarDia(corpo.dia);\nconst ocupada = doDia.some((r) => r.maquina === maquina && r.inicio === corpo.inicio);\n\nif (ocupada) {\n  return { status: 409, corpo: { erro: "Já há reserva às " + corpo.inicio + ". Escolha outra hora." } };\n}\nreturn { status: 201, corpo: criarReserva({ ...corpo, maquina }) };',
+          code: 'const nova = { ...corpo, maquina: Number(corpo.maquina) };\nconst resultado = podeReservar(listarDia(nova.dia), nova);\n\nif (resultado === "horário inválido") {\n  return { status: 422, corpo: { erro: "O fim precisa vir depois do início." } };\n}\nif (resultado === "ocupada") {\n  return { status: 409, corpo: { erro: "Esse horário já tem dono. Escolha outro." } };\n}\nreturn { status: 201, corpo: criarReserva(nova) };',
           notes: [
             {
               from: 1,
-              text: "O formulário mandou texto, e a coluna guarda número. Sem converter, o texto e o número nunca seriam iguais.",
+              text: "Os três pontos copiam os campos do pedido, e o que vem depois troca a máquina. O formulário mandou texto, e a coluna guarda número: sem converter, os dois nunca seriam iguais, e nenhum choque apareceria.",
             },
             {
               from: 2,
-              text: "A lista vem da tabela, com a função que você escreveu em `banco.js`.",
-            },
-            {
-              from: 3,
-              text: "Para uma hora por reserva, basta comparar o início. Se a duração variar, use `cruza`.",
-            },
-            {
-              from: 6,
-              text: "A frase diz o que houve e o que fazer. É ela que a tela vai mostrar.",
+              text: "A sua regra de `regra.js`, com a lista daquele dia, que `banco.js` traz da tabela. Das 8:30 às 9:30 ela também recusa, se alguém está das 8 às 9.",
             },
             {
               from: 8,
-              text: "Os três pontos copiam os campos do pedido, e o que vem depois troca a máquina pelo número.",
+              text: "A frase diz o que houve e o que fazer. É ela que a tela vai mostrar.",
             },
           ],
         },
@@ -432,7 +438,7 @@ export const lesson: Lesson = {
                 name: "Atualizar traz o que outra pessoa reservou, na ordem do servidor",
                 hint: "O botão chama a mesma função. `map` transforma cada reserva num `<li>`.",
                 check:
-                  "await wait(60); servidor.tabela.push({ id: 2, apto: '40', inicio: '07:00' }, { id: 3, apto: '31B', inicio: '09:00' }); await click('#atualizar'); await wait(60); const i = $$('#lista li').map((e) => textOf(e)); return i.length === 3 && i[0].includes('40') && i[1].includes('12') && i[2].includes('31B')",
+                  "await wait(60); servidor.tabela.push({ id: 2, apto: '40', inicio: '07:00', fim: '08:00' }, { id: 3, apto: '31B', inicio: '09:00', fim: '10:00' }); await click('#atualizar'); await wait(60); const i = $$('#lista li').map((e) => textOf(e)); return i.length === 3 && i[0].includes('40') && i[1].includes('12') && i[2].includes('31B')",
               },
               {
                 name: "clicar três vezes não repete nada",
@@ -444,7 +450,7 @@ export const lesson: Lesson = {
                 name: "o que parece HTML aparece como foi escrito",
                 hint: "Procure `innerHTML` no seu código.",
                 check:
-                  "await wait(60); servidor.tabela.push({ id: 2, apto: '<b>9</b>', inicio: '23:00' }); await click('#atualizar'); await wait(60); return $$('#lista b').length === 0 && textOf('#lista').includes('<b>9</b>')",
+                  "await wait(60); servidor.tabela.push({ id: 2, apto: '<b>9</b>', inicio: '22:00', fim: '23:00' }); await click('#atualizar'); await wait(60); return $$('#lista b').length === 0 && textOf('#lista').includes('<b>9</b>')",
               },
             ],
             hints: [
@@ -688,7 +694,11 @@ export const lesson: Lesson = {
         },
         {
           k: "texto",
-          text: "Agora junte tudo. No desafio, a página inteira conversa com o servidor de mentira, que sabe recusar e sabe cair. Quando passar, leve o mesmo `tela.js` para o seu projeto: só o servidor muda, e ele já está pronto.",
+          text: "Agora junte tudo. No desafio, a página inteira conversa com o servidor de mentira, que sabe recusar e sabe cair. Quando passar, leve o mesmo `tela.js` para o seu projeto, com dois acertos.",
+        },
+        {
+          k: "texto",
+          text: 'Na sua página, ponha `id="nova"` no formulário e acrescente um parágrafo com `id="aviso"` e uma `<ul id="lista">`. O dia e a máquina vão junto sozinhos, porque o `FormData` recolhe todo campo com `name`. E a sua tabela guarda muitos dias: peça a lista de um só, como em `/reservas?dia=2027-03-20`, e leia esse dia no servidor com `new URL(pedido.url, "http://localhost").searchParams.get("dia")`. É ele que vai para `listarDia`.',
         },
       ],
     },
@@ -713,40 +723,40 @@ export const lesson: Lesson = {
       {
         name: "a reserva aparece como o servidor gravou",
         hint: "Digite ` 31b ` e veja o que o servidor guarda. Peça a lista de novo em vez de usar o que foi digitado.",
-        check: `await wait(60); ${RESERVAR(" 31b ", "10:00")} return $$('#lista li').length === 2 && textOf('#lista').includes('31B') && /reserva feita/i.test(textOf('#aviso'))`,
+        check: `await wait(60); ${RESERVAR(" 31b ", "10:00", "11:00")} return $$('#lista li').length === 2 && textOf('#lista').includes('31B') && /reserva feita/i.test(textOf('#aviso'))`,
       },
       {
         name: "a lista traz também o que outra pessoa reservou nesse meio-tempo",
         hint: "Depois de gravar, busque a lista inteira. E a busca precisa esperar a gravação terminar.",
-        check: `await wait(60); servidor.tabela.push({ id: 2, apto: '40', inicio: '09:00' }); ${RESERVAR("31", "10:00")} const t = $$('#lista li').map((e) => textOf(e)); return t.length === 3 && t[1].includes('40') && t[2].includes('31')`,
+        check: `await wait(60); servidor.tabela.push({ id: 2, apto: '40', inicio: '09:00', fim: '10:00' }); ${RESERVAR("31", "10:00", "11:00")} const t = $$('#lista li').map((e) => textOf(e)); return t.length === 3 && t[1].includes('40') && t[2].includes('31')`,
       },
       {
         name: "depois de gravar, os campos ficam limpos",
         hint: "`form.reset()` limpa todos de uma vez.",
-        check: `await wait(60); ${RESERVAR("31", "10:00")} return $('[name=apto]').value === '' && $('[name=inicio]').value === ''`,
+        check: `await wait(60); ${RESERVAR("31", "10:00", "11:00")} return ['apto', 'inicio', 'fim'].every((n) => $('[name=' + n + ']').value === '')`,
       },
       {
         name: "horário ocupado: a frase do servidor aparece, e nada se perde",
         hint: "`if (!resposta.ok)`: leia o corpo com `await resposta.json()`, mostre o campo `erro` e saia com `return`.",
-        check: `await wait(60); ${RESERVAR("40", "08:00")} return textOf('#aviso').includes('Já há reserva às 08:00') && !/reserva feita/i.test(textOf('#aviso')) && $$('#lista li').length === 1 && $('[name=apto]').value === '40' && $('[name=inicio]').value === '08:00'`,
+        check: `await wait(60); ${RESERVAR("40", "08:30", "09:30")} return textOf('#aviso').includes('Já há reserva das 08:00 às 09:00') && !/reserva feita/i.test(textOf('#aviso')) && $$('#lista li').length === 1 && $('[name=apto]').value === '40' && $('[name=inicio]').value === '08:30' && $('[name=fim]').value === '09:30'`,
       },
       {
         name: "trocar a hora depois da recusa funciona",
-        check: `await wait(60); ${RESERVAR("40", "08:00")} await type('[name=inicio]', '11:00'); await click('#nova button'); await wait(90); return $$('#lista li').length === 2 && /reserva feita/i.test(textOf('#aviso')) && !textOf('#aviso').includes('Já há')`,
+        check: `await wait(60); ${RESERVAR("40", "08:00", "09:00")} await type('[name=inicio]', '11:00'); await type('[name=fim]', '12:00'); await click('#nova button'); await wait(90); return $$('#lista li').length === 2 && /reserva feita/i.test(textOf('#aviso')) && !textOf('#aviso').includes('Já há')`,
       },
       {
         name: "o servidor caiu: a tela avisa, não festeja e não apaga",
         hint: "Um `try` em volta do envio. O `catch` é para quando a resposta não veio.",
-        check: `await wait(60); servidor.foraDoAr = true; ${RESERVAR("31", "10:00")} return textOf('#aviso') !== '' && !/reserva feita/i.test(textOf('#aviso')) && $('[name=apto]').value === '31'`,
+        check: `await wait(60); servidor.foraDoAr = true; ${RESERVAR("31", "10:00", "11:00")} return textOf('#aviso') !== '' && !/reserva feita/i.test(textOf('#aviso')) && $('[name=apto]').value === '31'`,
       },
       {
         name: "o envio de fábrica foi segurado, e cada envio faz um `POST` só",
-        check: `await wait(60); let seguro = null; document.addEventListener('submit', (e) => { seguro = e.defaultPrevented; }); ${RESERVAR("31", "10:00")} return seguro === true && servidor.pedidos.filter((p) => p === 'POST').length === 1`,
+        check: `await wait(60); let seguro = null; document.addEventListener('submit', (e) => { seguro = e.defaultPrevented; }); ${RESERVAR("31", "10:00", "11:00")} return seguro === true && servidor.pedidos.filter((p) => p === 'POST').length === 1`,
       },
       {
         name: "o que parece HTML aparece como foi escrito",
         hint: "`textContent`, e não `innerHTML`.",
-        check: `await wait(60); ${RESERVAR("<i>9</i>", "12:00")} return $$('#lista i').length === 0 && textOf('#lista').includes('<I>9</I>')`,
+        check: `await wait(60); ${RESERVAR("<i>9</i>", "12:00", "13:00")} return $$('#lista i').length === 0 && textOf('#lista').includes('<I>9</I>')`,
       },
     ],
     hints: [

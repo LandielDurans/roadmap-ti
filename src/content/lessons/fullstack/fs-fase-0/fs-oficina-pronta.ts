@@ -100,7 +100,7 @@ export const lesson: Lesson = {
           k: "aviso",
           tone: "dica",
           title: "Windows, ou sem permissão para instalar",
-          text: "No Windows, instale o Git e abra o Git Bash, que vem com ele: estas ordens funcionam iguais ali. Se o computador não é seu, o GitHub Codespaces abre editor, terminal, Node e Git dentro do navegador, num computador emprestado. A conta gratuita tem uma cota mensal, que você confere na página de cobrança. Fechar a aba não desliga o ambiente: pare-o na lista de codespaces quando terminar.",
+          text: "No Windows, instale o Git e abra o Git Bash, que vem com ele: estas ordens funcionam iguais ali. Se o computador não é seu, o GitHub Codespaces abre editor, terminal, Node e Git dentro do navegador, num computador emprestado. Confira o `node -v` ali também: se vier o 24, `nvm install 26` traz a versão desta área. A conta gratuita tem uma cota mensal, que você confere na página de cobrança. Fechar a aba não desliga o ambiente: pare-o na lista de codespaces quando terminar.",
         },
         {
           k: "exercicio",
@@ -232,7 +232,7 @@ export const lesson: Lesson = {
         },
         {
           k: "texto",
-          text: "Para refazer a pasta a partir da trava existe `npm ci`. Ele apaga a `node_modules` que houver, instala exatamente o que está anotado e nunca altera as duas fichas. Se elas discordarem, ele para com erro. É o comando para um computador novo e para o servidor. O `npm install` fica para quando você quer mesmo acrescentar ou atualizar uma biblioteca.",
+          text: "Para refazer a pasta a partir da trava existe `npm ci`. Ele apaga a `node_modules` que houver, instala exatamente o que está anotado e nunca altera as duas fichas. Se elas discordarem, ou se não houver trava, ele para com erro. É o comando para um computador novo e para o servidor. O `npm install` fica para quando você quer mesmo acrescentar ou atualizar uma biblioteca, e para uma vez no começo: mesmo sem biblioteca nenhuma, é ele que cria a trava.",
         },
         {
           k: "exercicio",
@@ -349,7 +349,7 @@ export const lesson: Lesson = {
     {
       id: "fotos-do-projeto",
       title: "Fotos do projeto",
-      covers: ["fs-oficina-pronta--commit-ramo-volta"],
+      covers: ["fs-oficina-pronta--commit-ramo-volta", "fs-oficina-pronta--juntar-e-clonar"],
       blocks: [
         {
           k: "texto",
@@ -358,6 +358,10 @@ export const lesson: Lesson = {
         {
           k: "texto",
           text: "Ramo é uma linha paralela de fotos. `git switch -c formulario` abre um, e o que você fizer ali não toca no principal. Deu certo? Volte ao principal com `git switch main` e traga tudo com `git merge formulario`. Deu errado? Volte e siga a vida. O nome do ramo principal pode ser `main` ou `master`, conforme a instalação, e `git branch` mostra qual é o seu.",
+        },
+        {
+          k: "texto",
+          text: "Uma foto só ajuda se tiver tudo dentro. Para conferir, vá para a pasta de cima com `cd ..` e rode `git clone lavanderia copia`: nasce uma segunda pasta, só com o que foi registrado. Entre nela, rode `npm ci` e ligue o programa. Se faltar um arquivo, é porque ele nunca entrou numa foto.",
         },
         {
           k: "aviso",
@@ -453,7 +457,7 @@ export const lesson: Lesson = {
           head: ["Sistema", "Descobrir", "Encerrar"],
           rows: [
             ["Linux", "`ss -ltnp`", "`kill` e o PID"],
-            ["macOS", "`lsof -i :3000`", "`kill` e o PID"],
+            ["macOS", "`lsof -i :3000 -sTCP:LISTEN`", "`kill` e o PID"],
             ["Windows, no PowerShell", "`netstat -ano`", "`taskkill /PID` e o PID, depois `/F`"],
           ],
         },
@@ -463,13 +467,13 @@ export const lesson: Lesson = {
           lines: [
             { cmd: "ss -ltnp | grep node" },
             {
-              out: 'LISTEN 0      4096         0.0.0.0:4000       0.0.0.0:*    users:(("node",pid=2102,fd=3))\nLISTEN 0      4096         0.0.0.0:3000       0.0.0.0:*    users:(("node",pid=2188,fd=3))\nLISTEN 0      4096         0.0.0.0:3001       0.0.0.0:*    users:(("node",pid=2101,fd=3))',
+              out: 'LISTEN 0      511                *:4000             *:*    users:(("node-MainThread",pid=2102,fd=21))\nLISTEN 0      511                *:3000             *:*    users:(("node-MainThread",pid=2188,fd=21))\nLISTEN 0      511                *:3001             *:*    users:(("node-MainThread",pid=2101,fd=21))',
             },
           ],
         },
         {
           k: "texto",
-          text: "O `| grep node` deixa passar só as linhas com essa palavra. Em cada uma, a porta vem depois do último dois-pontos do primeiro endereço, e o PID vem depois de `pid=`. Para saber de que pasta veio o programa, `ps -p` com o número mostra o comando inteiro que o iniciou.",
+          text: "O `| grep node` deixa passar só as linhas com essa palavra. O Node 26 aparece ali como `node-MainThread`; o 24, só como `MainThread`, e aí o filtro é `grep MainThread`. Em cada linha, a porta vem depois do dois-pontos do primeiro endereço, e o PID vem depois de `pid=`. Para saber de que pasta veio o programa, `ps -p` com o número mostra o comando inteiro que o iniciou.",
         },
         {
           k: "exercicio",
