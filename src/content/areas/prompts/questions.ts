@@ -769,11 +769,11 @@ export const QUESTIONS: InterviewQuestion[] = [
     answer: [
       "Pelo que cada caso cobre, e não pela ordem em que as mensagens chegaram. Uso três tipos. O básico, que tem de funcionar. O que não deveria mudar a resposta: a mesma dúvida com erro de digitação ou outra ordem. E o que deveria mudar: a mesma dúvida com um detalhe que troca a regra, como o prazo já vencido.",
       "Cruzo as situações com a dificuldade e vejo que quadrado ficou vazio. Reservo lugar para o caso em que falta informação, para o que está fora do assunto e para o que tem de ir a uma pessoa. Escrevo o que espero de cada resposta antes de rodar, porque depois de ler uma resposta bonita eu mudo de ideia sem perceber.",
-      "Uma parte fica guardada, sem olhar, para a decisão final. Mensagem real entra limpa, com nome e data trocados e o erro de digitação mantido. A armadilha é o caso que entrega a resposta na própria pergunta: ele passa sempre e não testa nada.",
+      "Se sobrar tempo, escrevo mais uns seis e deixo num arquivo que só abro na decisão final. Mensagem real entra limpa, com nome e data trocados e o erro de digitação mantido. A armadilha é o caso que entrega a resposta na própria pergunta: ele passa sempre e não testa nada.",
     ],
     followUps: [
       "Um caso falhou, você consertou o prompt por causa dele. Ele ainda serve para a prova final?",
-      "Como você escolhe quais casos guardar?",
+      "Por que não ajustar o prompt olhando para os casos guardados?",
       "Quando vinte deixam de ser suficientes?",
     ],
     topicIds: ["pc-casos-que-cobrem", "pc-rodar-e-anotar", "pc-limites-e-excecoes"],
