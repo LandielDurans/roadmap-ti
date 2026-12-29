@@ -541,7 +541,7 @@ ORDER BY b.porto_id;
     },
     {
       id: "simples-antes-de-distribuido",
-      title: "Confiabilidade antes de complexidade",
+      title: "Dado confiável antes de escala",
       covers: ["ed-papel-da-engenharia-de-dados--confiabilidade-vs-complexidade"],
       blocks: [
         {
