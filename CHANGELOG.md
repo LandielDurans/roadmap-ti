@@ -3,6 +3,25 @@
 Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e versionamento
 [SemVer](https://semver.org/lang/pt-BR/).
 
+## [2.19.1] - 2026-12-29
+
+Ajustes no mapa visual de **Engenharia de dados** (A Colônia das Saúvas), transformando o fundo em corte geológico
+completo, mantendo a identidade da área e o progresso salvo intactos.
+
+### Alterado
+
+- Superfície crepuscular viva no topo do mapa com céu estrelado, meia-lua, relva, tufos de capim, folhas recortadas em
+  `#35b37e`, morrinho de entrada da colônia e túnel descendo direto para a galeria 0.
+- Quatro estratos de solo distintos com ondulações orgânicas alinhados aos níveis: terra vegetal marrom quente (`-1m`),
+  argila ocre/terracota (`-4m`), cascalho com seixos (`-8m`) e rocha/ardósia escura (`-12m`).
+- Cavidades escavadas orgânicas no lugar de círculos tracejados, diferenciando de imediato `Por abrir` (selo de terra
+  compactada), `Escavando` (escoras laterais, solo solto e brilho ativo) e `Escorada` (revestida com vigas, cravos
+  âmbar e interior aceso).
+- Elementos passivos de subsolo em baixo brilho: raízes descendo da superfície, seixos, fendas de ardósia, duto lateral
+  de ventilação com mini chaminé e mini câmaras decorativas (reserva de folhas e descarte ao fundo).
+- Placas de nível reposicionadas nas laterais como marcadores de profundidade (`-1m`, `-4m`, `-8m`, `-12m`), descoladas
+  das cavidades.
+
 ## [2.19.0] - 2026-12-29
 
 Entra o décimo quarto roadmap, **Engenharia de dados**: do dado bruto à plataforma confiável no prazo — Python e SQL
