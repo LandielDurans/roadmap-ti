@@ -271,4 +271,22 @@ export const BRIDGES: AreaBridge[] = [
     kind: "aprofunda",
     why: "Aqui você contou as linhas em cada junção. Lá a conferência vira um roteiro para qualquer consulta.",
   },
+  {
+    from: "an-modelo-do-painel",
+    to: "ed-tabelas-fato-e-grao",
+    kind: "aprofunda",
+    why: "Para que o painel não duplique valores nos filtros, a engenharia de dados define o grão e modela fatos e dimensões na origem.",
+  },
+  {
+    from: "an-arquivo-grande-demais",
+    to: "ed-processamento-em-maquina-unica",
+    kind: "aprofunda",
+    why: "Quando o arquivo cresce e vira rotina diária, DuckDB e Polars sobre Parquet estruturam pipelines rápidos em uma única máquina.",
+  },
+  {
+    from: "an-o-numero-caiu-ontem",
+    to: "ed-observabilidade-de-dados",
+    kind: "aprofunda",
+    why: "Em vez de descobrir a falha só quando o número cai no painel, a observabilidade vigia frescor, volume e esquema na entrada.",
+  },
 ];
