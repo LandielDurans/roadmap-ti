@@ -145,4 +145,10 @@ export const BRIDGES: AreaBridge[] = [
     kind: "aprofunda",
     why: "Quando `ss`, `ping` e `traceroute` não bastam, a análise de PCAPs com `tcpdump` e Wireshark mostra a prova exata no fio.",
   },
+  {
+    from: "lx-fluxos-pipes-e-filtros",
+    to: "ed-terminal-e-arquivos-de-dados",
+    kind: "prepara",
+    why: "Os mesmos filtros de texto do shell servem para diagnosticar arquivos CSV e JSONL gigantes antes de escrever código de ingestão.",
+  },
 ];

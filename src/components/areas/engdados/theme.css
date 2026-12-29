@@ -1,1 +1,204 @@
-/* Vaga reservada. */
+/* Engenharia de dados: A Colônia das Saúvas. Terra compactada e ardósia escura quente,
+   com galerias escoradas que acendem em verde-esmeralda (#35b37e). */
+
+.map[data-scene="engdados"] {
+  --map-halo: 0 0 4px #110e0c, 0 0 10px #110e0c;
+  --map-accent: #35b37e;
+}
+
+/* Placa de nível subterrâneo no mapa: viga escura com cravos âmbar. */
+.map[data-scene="engdados"] .map-layer {
+  --layer: #e9f7ef;
+  padding: 4px 16px;
+  border: 1px solid rgba(53, 179, 126, 0.45);
+  border-radius: 6px;
+  background: linear-gradient(180deg, #2b231c 0%, #1d1712 100%);
+  box-shadow:
+    0 2px 6px rgba(8, 6, 5, 0.65),
+    inset 3px 0 0 #35b37e;
+  letter-spacing: 0.02em;
+}
+
+/* Etiqueta da galeria sob cada estação. */
+.map[data-scene="engdados"] .map-station .station-label {
+  padding: 4px 9px;
+  background: linear-gradient(180deg, rgba(35, 29, 24, 0.94), rgba(21, 17, 14, 0.96));
+  border: 1px solid rgba(201, 138, 75, 0.36);
+  box-shadow: 0 2px 6px rgba(8, 6, 5, 0.65);
+}
+.map[data-scene="engdados"] .map-station[data-state="done"] .station-label {
+  border-color: rgba(53, 179, 126, 0.72);
+  background: linear-gradient(180deg, rgba(24, 52, 41, 0.96), rgba(16, 34, 27, 0.96));
+}
+.map[data-scene="engdados"] .map-station:focus-visible .station-label {
+  box-shadow: 0 0 0 6px #110e0c;
+}
+.map[data-scene="engdados"] .map-station[aria-expanded="true"] .station-label {
+  background: var(--map-text);
+  border-color: transparent;
+}
+
+/* Galerias por abrir (só contorno escavado) e em escavação. */
+[data-scene="engdados"] .ed-unopened * {
+  fill: none;
+  stroke: #7a6a58;
+  stroke-width: 1.9;
+}
+[data-scene="engdados"] .ed-unopened[data-digging] * {
+  fill: rgba(53, 179, 126, 0.16);
+  stroke: #66dfa9;
+}
+
+/* Folha luminosa correndo pelos túneis já escavados. */
+[data-scene="engdados"] .ed-leaf-runner {
+  position: absolute;
+  width: 20px;
+  height: 12px;
+  margin: -6px -10px;
+  border-radius: 10px 2px 10px 2px;
+  background: radial-gradient(
+    closest-side,
+    #d2f7e5 0 28%,
+    rgba(53, 179, 126, 0.88) 62%,
+    transparent
+  );
+  box-shadow: 0 0 10px rgba(53, 179, 126, 0.6);
+}
+[data-scene="engdados"] .map-hint .ed-leaf-runner {
+  width: 10px;
+  height: 10px;
+  margin: -5px;
+  background: #66dfa9;
+  box-shadow: 0 0 8px rgba(102, 223, 169, 0.65);
+}
+
+/* Desenho da aula: tons de terra, escora, folha e blocos filtrados. */
+[data-scene="engdados"] .piece [data-tone] {
+  fill: color-mix(in oklab, var(--c) calc(var(--k) * var(--d, 1)), var(--under));
+}
+[data-scene="engdados"] .piece [data-stroke] {
+  fill: none;
+  stroke: color-mix(in oklab, var(--c) calc(var(--k) * var(--d, 1)), var(--under));
+}
+[data-scene="engdados"] .ed-back [data-tone] {
+  fill: color-mix(in oklab, var(--c) calc(var(--k, 38%) * var(--d, 1)), var(--under));
+}
+.lesson-art[data-scene="engdados"].is-close .ed-back [data-tone] {
+  --k: 18%;
+}
+.gate .scene-top [data-scene="engdados"] .ed-back [data-tone] {
+  --c: #ffffff;
+  --k: 20%;
+}
+[data-scene="engdados"] [data-tone="soil"] {
+  --c: #2b231c;
+  --d: 0.72;
+}
+[data-scene="engdados"] [data-tone="soil2"] {
+  --c: #1a1410;
+  --d: 0.56;
+}
+[data-scene="engdados"] [data-tone="clay"] {
+  --c: #4a3c2f;
+  --d: 0.82;
+}
+[data-scene="engdados"] [data-tone="timber"] {
+  --c: #b8834a;
+  --d: 0.88;
+}
+[data-scene="engdados"] [data-tone="emerald"] {
+  --c: #35b37e;
+  --d: 0.96;
+}
+[data-scene="engdados"] [data-tone="mint"] {
+  --c: #66dfa9;
+  --d: 0.96;
+}
+[data-scene="engdados"] [data-tone="deep"] {
+  --c: #15533a;
+  --d: 0.82;
+}
+[data-scene="engdados"] [data-tone="amber"] {
+  --c: #e7b963;
+  --d: 0.94;
+}
+[data-scene="engdados"] [data-tone="glow"] {
+  --c: #35b37e;
+  fill: color-mix(in srgb, var(--c) calc(var(--k) * 0.26), transparent);
+}
+[data-scene="engdados"] [data-stroke="emerald"] {
+  --c: #35b37e;
+  --d: 0.95;
+}
+[data-scene="engdados"] [data-stroke="mint"] {
+  --c: #66dfa9;
+  --d: 0.95;
+}
+[data-scene="engdados"] [data-stroke="amber"] {
+  --c: #e7b963;
+  --d: 0.92;
+}
+[data-scene="engdados"] [data-stroke="clay"] {
+  --c: #6b5846;
+  --d: 0.85;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  [data-area="engdados"] .ed-glow-pulse,
+  [data-scene="engdados"] .ed-glow-pulse {
+    animation: c-breathe 3.2s ease-in-out infinite;
+  }
+  [data-area="engdados"] .ed-leaf-drift,
+  [data-scene="engdados"] .ed-leaf-drift {
+    animation: ed-drift 4.6s ease-in-out infinite;
+  }
+  [data-scene="engdados"] .ed-dig-ring {
+    animation: c-breathe 1.8s ease-in-out infinite;
+  }
+  @keyframes ed-drift {
+    0%,
+    100% {
+      transform: translateY(0px);
+    }
+    50% {
+      transform: translateY(4px);
+    }
+  }
+}
+
+@layer components {
+  :root[data-area="engdados"] .btn-cta {
+    min-height: 50px;
+    border-radius: 10px 4px 10px 4px;
+    box-shadow: inset 0 -3px 0 #66dfa9;
+  }
+  :root[data-area="engdados"] .side-tab[aria-current="page"] {
+    background: rgba(53, 179, 126, 0.2);
+    box-shadow: inset 4px 0 0 #35b37e;
+    color: var(--color-text);
+  }
+  :root[data-area="engdados"] .bottom-nav [aria-current="page"] {
+    color: var(--color-primary-text);
+    box-shadow: inset 0 3px 0 #35b37e;
+  }
+  :root[data-area="engdados"] .view-icon {
+    border: 2px solid #35b37e;
+    border-radius: 12px 4px 12px 4px;
+    background:
+      radial-gradient(circle at 80% 22%, rgba(102, 223, 169, 0.3), transparent 48%), #182a22;
+    color: #66dfa9;
+  }
+  :root[data-area="engdados"] .view-eyebrow::before {
+    content: "";
+    display: inline-block;
+    width: 9px;
+    height: 9px;
+    margin-right: 9px;
+    border-radius: 6px 1px 6px 1px;
+    background: #35b37e;
+    vertical-align: -1px;
+  }
+  :root[data-area="engdados"] .card {
+    border-top-color: rgba(53, 179, 126, 0.38);
+  }
+}
