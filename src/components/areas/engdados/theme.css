@@ -6,17 +6,36 @@
   --map-accent: #35b37e;
 }
 
-/* Placa de nível subterrâneo no mapa: viga escura com cravos âmbar. */
+/* Marcador lateral de profundidade (estaca de cota geológica, descolado das cavidades). */
 .map[data-scene="engdados"] .map-layer {
-  --layer: #e9f7ef;
-  padding: 4px 16px;
-  border: 1px solid rgba(53, 179, 126, 0.45);
-  border-radius: 6px;
-  background: linear-gradient(180deg, #2b231c 0%, #1d1712 100%);
+  --layer: #effaf3;
+  translate: 0 -48px;
+  padding: 5px 14px 5px 16px;
+  border: 1px solid rgba(231, 185, 99, 0.48);
+  border-radius: 4px 10px 10px 4px;
+  background: linear-gradient(180deg, rgba(44, 34, 26, 0.96) 0%, rgba(25, 19, 15, 0.98) 100%);
   box-shadow:
-    0 2px 6px rgba(8, 6, 5, 0.65),
-    inset 3px 0 0 #35b37e;
+    0 3px 8px rgba(6, 4, 3, 0.72),
+    inset 4px 0 0 #35b37e;
   letter-spacing: 0.02em;
+}
+.map[data-scene="engdados"] .map-layer[data-side="esquerda"] {
+  left: 12px;
+}
+.map[data-scene="engdados"] .map-layer[data-side="direita"] {
+  right: 12px;
+  border-radius: 10px 4px 4px 10px;
+  box-shadow:
+    0 3px 8px rgba(6, 4, 3, 0.72),
+    inset -4px 0 0 #35b37e;
+}
+.map[data-scene="engdados"][data-mode="coluna"] .map-layer {
+  translate: 0 -38px;
+  font-size: var(--text-xs);
+}
+.map[data-scene="engdados"][data-mode="compacto"] .map-layer {
+  translate: 0 -18px;
+  padding: 2px 8px;
 }
 
 /* Etiqueta da galeria sob cada estação. */
