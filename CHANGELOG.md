@@ -3,6 +3,23 @@
 Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e versionamento
 [SemVer](https://semver.org/lang/pt-BR/).
 
+## [2.19.0] - 2026-12-29
+
+Entra o décimo quarto roadmap, **Engenharia de dados**: do dado bruto à plataforma confiável no prazo — Python e SQL
+analítico, formatos colunares, ingestão, modelagem dimensional, Lakehouse, orquestração, streaming, qualidade,
+governança e FinOps. Os outros treze e o progresso salvo não mudam.
+
+### Adicionado
+
+- Roadmap **Engenharia de dados**, na família Dados: 13 fases, 10 trilhas, 80 tópicos, 659 subtópicos, 10 projetos,
+  45 perguntas de entrevista, 124 termos, 15 cursos e materiais conferidos na página oficial e 7 cargos. Os exemplos usam
+  a cooperativa fictícia Rota Verde Fluvial, sem dados pessoais. O mapa é **A Colônia das Saúvas** (galerias
+  subterrâneas de engenharia), com uma saúva engenheira como personagem.
+- 13 aulas completas, cobrindo integralmente as fases 0 e 1, com 117 exercícios corrigidos no site nos motores de
+  Python, SQL e terminal. Começam no diagnóstico de arquivos, formatos e fusos e chegam a geradores, validação com
+  quarentena, idempotência, agregações analíticas, janelas SQL e testes de pipeline.
+- Pontes entre Engenharia de dados e os outros roadmaps: 18 de saída e 8 de chegada.
+
 ## [2.18.1] - 2026-12-29
 
 Ajustes no mapa visual de **Engenharia de redes** (Central de Comutação), mantendo a identidade da área e o progresso salvo intactos.

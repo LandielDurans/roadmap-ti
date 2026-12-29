@@ -52,7 +52,7 @@ Casos de comportamento abusivo, assediador ou inaceitável podem ser reportados 
 - entrando em contato diretamente com o mantenedor pelo perfil
   [LandielDurans no GitHub](https://github.com/LandielDurans).
 
-*(Um e-mail dedicado do projeto será acrescentado aqui assim que estiver configurado.)*
+_(Um e-mail dedicado do projeto será acrescentado aqui assim que estiver configurado.)_
 
 Todas as denúncias serão analisadas de forma justa e ágil, preservando a privacidade e a segurança de quem reportou.
 

@@ -1,2 +1,40 @@
-/** Vaga reservada. */
-export const THEME = null;
+import type { AreaTheme } from "@/components/area/visual";
+
+/** A Colônia das Saúvas: terra e ardósia escura quente com verde-esmeralda de folha recém-cortada. */
+export const THEME: AreaTheme = {
+  "--color-bg": "#110e0c",
+  "--color-bg-2": "#171310",
+  "--color-surface": "#1f1a15",
+  "--color-surface-2": "#27211b",
+  "--color-surface-3": "#302922",
+  "--color-line": "rgba(214, 198, 174, 0.14)",
+  "--color-line-strong": "rgba(214, 198, 174, 0.26)",
+  "--color-text": "#f5f1ea",
+  "--color-text-muted": "#cfc6b8",
+  "--color-text-subtle": "#aca08f",
+  "--color-primary": "#35b37e",
+  "--color-primary-strong": "#186b49",
+  "--color-primary-text": "#66dfa9",
+  "--primary-hover": "#12563a",
+  "--radius-sm": "6px",
+  "--radius-md": "10px",
+  "--radius-lg": "14px",
+  "--radius-xl": "18px",
+  "--radius-2xl": "24px",
+  "--radius-pill": "999px",
+  "--focus-ring": "#f4d06f",
+  "--selection": "rgba(53, 179, 126, 0.4)",
+  "--code-bg": "rgba(53, 179, 126, 0.1)",
+  "--code-line": "rgba(102, 223, 169, 0.22)",
+  "--code-text": "#d2f7e5",
+  "--nav-bg": "rgba(23, 19, 16, 0.95)",
+  "--nav-active": "rgba(53, 179, 126, 0.22)",
+  "--ring-1": "#35b37e",
+  "--ring-2": "#66dfa9",
+  "--ring-3": "#e7b963",
+  "--gradient-brand": "linear-gradient(105deg, #35b37e 0%, #66dfa9 54%, #e7b963 100%)",
+  "--gradient-iridescent": "linear-gradient(90deg, #35b37e, #66dfa9, #e7b963)",
+  "--glow-mesh":
+    "radial-gradient(64% 48% at 80% 0%, rgba(53, 179, 126, 0.22), transparent 72%), radial-gradient(50% 42% at 14% 6%, rgba(201, 138, 75, 0.16), transparent 70%), linear-gradient(0deg, rgba(53, 179, 126, 0.08), transparent 46%)",
+  "--card-glow": "linear-gradient(180deg, rgba(53, 179, 126, 0.09), transparent 36%)",
+};

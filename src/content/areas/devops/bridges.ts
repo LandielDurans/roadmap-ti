@@ -397,4 +397,10 @@ export const BRIDGES: AreaBridge[] = [
     kind: "aprofunda",
     why: "Quando o incidente aponta para latência ou queda de enlace, o método por camadas ajuda a isolar a falha de rede com evidência.",
   },
+  {
+    from: "dv-conta-com-dono",
+    to: "ed-finops-em-engenharia-de-dados",
+    kind: "aprofunda",
+    why: "Em plataformas de dados, o gasto foge rápido com consultas sem poda de partição e tabelas históricas esquecidas.",
+  },
 ];

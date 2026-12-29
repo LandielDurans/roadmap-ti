@@ -355,4 +355,16 @@ export const BRIDGES: AreaBridge[] = [
     kind: "aprofunda",
     why: "Você conhece os enganos de tipo. Lá se procura cada um antes da primeira conta.",
   },
+  {
+    from: "bd-replicacao-logica",
+    to: "ed-cdc-captura-de-mudancas",
+    kind: "prepara",
+    why: "O mesmo mecanismo que manda linhas entre bancos alimenta pipelines analíticos em tempo quase real sem consultas pesadas na origem.",
+  },
+  {
+    from: "bd-particionar",
+    to: "ed-particionamento-e-pequenos-arquivos",
+    kind: "aprofunda",
+    why: "No Lakehouse, particionar errado cria milhares de arquivos pequenos que travam a leitura em armazenamento de objetos.",
+  },
 ];

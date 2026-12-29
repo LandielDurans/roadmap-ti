@@ -289,4 +289,10 @@ export const BRIDGES: AreaBridge[] = [
     kind: "prepara",
     why: "O sistema só responde certo se alguém escreveu o que o número quer dizer.",
   },
+  {
+    from: "ae-ingestao-todo-dia",
+    to: "ed-dados-nao-estruturados-para-ia",
+    kind: "prepara",
+    why: "Quando o volume de documentos cresce, entram versionamento, linhagem e exclusão por LGPD no padrão de engenharia de dados.",
+  },
 ];
