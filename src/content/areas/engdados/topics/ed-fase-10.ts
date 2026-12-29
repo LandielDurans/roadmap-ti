@@ -213,7 +213,7 @@ export const ED_FASE_10: Topic[] = [
   defineTopic("ed-observabilidade-de-dados", {
     summary:
       "Monitorar continuamente a saúde dos dados em produção pelos pilares de frescor, volume, distribuição, esquema e linhagem, configurando alertas acionáveis sem gerar fadiga na equipe.",
-    why: "Testes escritos manualmente só pegam os problemas que você já imaginou antes. Na prática, uma API de nível dos rios pode simplesmente parar de atualizar sem retornar erro HTTP, ou a proporção de nulos em uma coluna opcional pode saltar de 2% para 80% de um dia para o outro. Observabilidade vigia o comportamento contínuo dos ativos para detectar anomalias silenciosas antes dos usuários.",
+    why: "Testes escritos manualmente só pegam os problemas que você já imaginou antes. Na prática, uma API de nível dos rios pode simplesmente parar de atualizar sem retornar erro HTTP, ou a proporção de nulos em uma coluna opcional pode disparar de poucos registros para quase toda a tabela de um dia para o outro. Observabilidade vigia o comportamento contínuo dos ativos para detectar anomalias silenciosas antes dos usuários.",
     subtopics: [
       {
         id: "ed-observabilidade-de-dados--cinco-pilares",
@@ -575,9 +575,9 @@ export const ED_FASE_10: Topic[] = [
         lang: "en",
       },
       {
-        kind: "documentacao",
-        title: "PagerDuty: guia aberto de resposta a incidentes e comunicação",
-        url: "https://response.pagerduty.com/",
+        kind: "livro-livre",
+        title: "Google SRE Workbook: guia prático de resposta a incidentes",
+        url: "https://sre.google/workbook/incident-response/",
         free: true,
         lang: "en",
       },

@@ -70,7 +70,7 @@ export const ED_FASE_09: Topic[] = [
     ],
     ai: {
       strategy:
-        'Use a IA para desafiar pedidos de "tempo real" mapeando o tempo de reação humana ou sistêmica e listando os modos de falha adicionais que o streaming introduz.',
+        'Use a IA para desafiar pedidos de "tempo real" mapeando o tempo de reação humana ou sistêmica e listando os modos de falha adicionais que o streaming introduz antes de escolher o motor.',
       prompt:
         "Avalie se o caso abaixo realmente precisa de streaming contínuo ou se lote/micro-lote atende melhor.\n\nCaso de uso (sem dado pessoal): [descreva a origem, volume por minuto, quem consome e que ação é tomada quando o dado chega].\nSLA pedido pela área solicitante: [ex.: atualização em até 30 segundos / 15 minutos / 1 hora].\nEquipe atual: [tamanho da equipe e ferramentas que já opera].\n\nEntregue:\n1. Recomendação direta entre lote, micro-lote e streaming contínuo, justificando pelo tempo de reação real.\n2. Tabela comparando complexidade de reprocessamento, gestão de estado e modos de falha entre a opção recomendada e a alternativa imediatamente mais rápida.\n3. Três perguntas objetivas para validar com a área solicitante antes de fechar o desenho.",
     },
