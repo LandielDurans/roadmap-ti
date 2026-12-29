@@ -346,9 +346,9 @@ describe("ida e volta por uma versão sem as áreas novas (aba antiga ou rollbac
   it("plano de área que esta versão não conhece fica guardado e volta quando ela existir", async () => {
     const { current, full } = await setup();
     const plan = { hoursPerWeek: 25, scope: "tudo", startDate: null, trackFocus: null } as const;
-    const unknown = current({ ...full, areaPlans: { redes: plan } });
+    const unknown = current({ ...full, areaPlans: { "area-que-nao-existe": plan } });
     expect(unknown.areaPlans).toBeUndefined();
-    expect(unknown.orphaned.topics["plano:redes"]).toEqual(plan);
+    expect(unknown.orphaned.topics["plano:area-que-nao-existe"]).toEqual(plan);
     const stored = structuredClone(full);
     stored.orphaned.topics["plano:ciber"] = plan;
     const back = current(stored);

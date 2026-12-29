@@ -1,1 +1,230 @@
-/* Vaga reservada. */
+/* Engenharia de redes: Central de Comutação. Aço-petróleo na chapa, latão e lâmpada piloto
+   âmbar no foco e nos sinais ativos, coral-cobre no polvo comutador. */
+
+.map[data-scene="redes"] {
+  --map-halo: 0 0 4px #061316, 0 0 10px #061316;
+  --map-accent: #f2b84b;
+}
+.map[data-scene="redes"] .map-layer {
+  --layer: #e9f4f5;
+  padding: 2px 10px;
+  border-left: 3px solid #f2b84b;
+  border-radius: 4px;
+  background: rgba(6, 19, 22, 0.82);
+}
+.map[data-scene="redes"] .map-station .station-label {
+  background: rgba(6, 19, 22, 0.86);
+  border: 1px solid rgba(116, 204, 210, 0.18);
+}
+.map[data-scene="redes"] .map-station[data-state="done"] .station-label {
+  border-color: rgba(242, 184, 75, 0.45);
+}
+.map[data-scene="redes"] .map-station:focus-visible .station-label {
+  box-shadow: 0 0 0 6px #061316;
+}
+.map[data-scene="redes"] .map-station[aria-expanded="true"] .station-label {
+  background: var(--map-text);
+  border-color: transparent;
+}
+
+/* Emblemas da mesa quando a linha ainda não foi ligada: gravados só em contorno na chapa. */
+[data-scene="redes"] .rd-engraved * {
+  fill: none;
+  stroke: #46787e;
+  stroke-width: 1.8;
+}
+[data-scene="redes"] .rd-engraved[data-calling] * {
+  fill: rgba(116, 204, 210, 0.14);
+  stroke: #85c8cd;
+}
+
+/* Pulso luminoso correndo pelos cordões já ligados no mapa. */
+[data-scene="redes"] .rd-pulse {
+  position: absolute;
+  width: 22px;
+  height: 12px;
+  margin: -6px -11px;
+  border-radius: 999px;
+  background: radial-gradient(
+    closest-side,
+    #fff4cf 0 32%,
+    rgba(242, 184, 75, 0.82) 56%,
+    transparent
+  );
+  box-shadow: 0 0 10px rgba(242, 184, 75, 0.55);
+}
+[data-scene="redes"] .map-hint .rd-pulse {
+  width: 10px;
+  height: 10px;
+  margin: -5px;
+  background: #74ccd2;
+  box-shadow: 0 0 8px rgba(116, 204, 210, 0.65);
+}
+
+/* Módulo de aula: tons de madeira, aço-petróleo, latão, cordão e lâmpada piloto. */
+[data-scene="redes"] .piece [data-tone] {
+  fill: color-mix(in oklab, var(--c) calc(var(--k) * var(--d, 1)), var(--under));
+}
+[data-scene="redes"] .piece [data-stroke] {
+  fill: none;
+  stroke: color-mix(in oklab, var(--c) calc(var(--k) * var(--d, 1)), var(--under));
+}
+[data-scene="redes"] .rd-back [data-tone] {
+  fill: color-mix(in oklab, var(--c) calc(var(--k, 38%) * var(--d, 1)), var(--under));
+}
+.lesson-art[data-scene="redes"].is-close .rd-back [data-tone] {
+  --k: 18%;
+}
+.gate .scene-top [data-scene="redes"] .rd-back [data-tone] {
+  --c: #ffffff;
+  --k: 20%;
+}
+[data-scene="redes"] [data-tone="wood"] {
+  --c: #5a3a2a;
+  --d: 0.72;
+}
+[data-scene="redes"] [data-tone="wood2"] {
+  --c: #392319;
+  --d: 0.52;
+}
+[data-scene="redes"] [data-tone="steel"] {
+  --c: #15363d;
+  --d: 0.7;
+}
+[data-scene="redes"] [data-tone="steel2"] {
+  --c: #25525b;
+  --d: 0.84;
+}
+[data-scene="redes"] [data-tone="hole"] {
+  --c: #051114;
+  --d: 0.9;
+}
+[data-scene="redes"] [data-tone="brass"] {
+  --c: #f2b84b;
+  --d: 0.96;
+}
+[data-scene="redes"] [data-tone="brass2"] {
+  --c: #b98020;
+  --d: 0.74;
+}
+[data-scene="redes"] [data-tone="teal"] {
+  --c: #74ccd2;
+  --d: 0.94;
+}
+[data-scene="redes"] [data-tone="teal2"] {
+  --c: #2b676c;
+  --d: 0.78;
+}
+[data-scene="redes"] [data-tone="coral"] {
+  --c: #e8846b;
+  --d: 0.92;
+}
+[data-scene="redes"] [data-tone="cream"] {
+  --c: #e9f4f5;
+  --d: 0.95;
+}
+[data-scene="redes"] [data-tone="glow"] {
+  --c: #f2b84b;
+  fill: color-mix(in srgb, var(--c) calc(var(--k) * 0.28), transparent);
+}
+[data-scene="redes"] [data-stroke="cord-a"] {
+  --c: #e8846b;
+  --d: 0.96;
+}
+[data-scene="redes"] [data-stroke="cord-b"] {
+  --c: #74ccd2;
+  --d: 0.96;
+}
+[data-scene="redes"] [data-stroke="brass"] {
+  --c: #f2b84b;
+  --d: 0.95;
+}
+[data-scene="redes"] [data-stroke="cream"] {
+  --c: #e9f4f5;
+  --d: 0.85;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  [data-area="redes"] .rd-lamp-glow,
+  [data-scene="redes"] .rd-lamp-glow {
+    animation: c-breathe 3.1s ease-in-out infinite;
+  }
+  [data-area="redes"] .rd-needle,
+  [data-scene="redes"] .rd-needle {
+    transform-origin: 454px 124px;
+    animation: rd-meter 5.4s ease-in-out infinite;
+  }
+  [data-scene="redes"] .rd-calling-ring {
+    animation: c-breathe 1.7s ease-in-out infinite;
+  }
+  /* No hero o polvo segura o pino no jaque: o corpo fica firme. */
+  [data-area="redes"] .rd-hero-octo .c-body {
+    animation: none;
+  }
+  @keyframes rd-meter {
+    0%,
+    100% {
+      transform: rotate(0deg);
+    }
+    40% {
+      transform: rotate(7deg);
+    }
+    70% {
+      transform: rotate(-4deg);
+    }
+  }
+}
+
+@layer components {
+  /* Tecla da mesa telefônica: filete inferior de latão e contraste firme. */
+  :root[data-area="redes"] .btn-cta {
+    min-height: 50px;
+    border-radius: 9px;
+    box-shadow: inset 0 -3px 0 #f2b84b;
+  }
+  :root[data-area="redes"] .side-tab[aria-current="page"] {
+    background: rgba(70, 140, 145, 0.22);
+    box-shadow: inset 4px 0 0 #f2b84b;
+    color: var(--color-text);
+  }
+  :root[data-area="redes"] .bottom-nav [aria-current="page"] {
+    color: var(--color-primary-text);
+    box-shadow: inset 0 3px 0 #f2b84b;
+  }
+  :root[data-area="redes"] .view-icon {
+    border: 2px solid #468c91;
+    border-radius: 12px;
+    background:
+      radial-gradient(circle at 82% 20%, rgba(242, 184, 75, 0.34), transparent 46%), #0e2429;
+    color: #74ccd2;
+  }
+  :root[data-area="redes"] .view-eyebrow::before {
+    content: "";
+    display: inline-block;
+    width: 10px;
+    height: 10px;
+    margin-right: 9px;
+    border: 2px solid #f2b84b;
+    border-radius: 50%;
+    vertical-align: -1px;
+  }
+  :root[data-area="redes"] .card {
+    border-top-color: rgba(70, 140, 145, 0.42);
+  }
+  /* Coluna de jaques e lâmpadas piloto na lateral esquerda da abertura. */
+  :root[data-area="redes"] .hero::after {
+    content: "";
+    position: absolute;
+    top: 14px;
+    bottom: 14px;
+    left: 0;
+    width: 10px;
+    background:
+      radial-gradient(circle 2.5px at 5px 14px, #f2b84b 0 100%, transparent) 0 0 / 10px 44px
+      repeat-y,
+      radial-gradient(circle 2.5px at 5px 36px, #468c91 0 100%, transparent) 0 0 / 10px 44px
+      repeat-y;
+    opacity: 0.72;
+    pointer-events: none;
+  }
+}
