@@ -3,6 +3,8 @@
 Obrigado por querer ajudar o Roadmap TI. Não precisa ser especialista: corrigir uma frase confusa ou avisar que um
 link caiu já ajuda quem está estudando.
 
+Ao participar deste projeto, você concorda com o nosso [Código de Conduta](CODE_OF_CONDUCT.md).
+
 ## O que você pode enviar
 
 - **Correções** de conteúdo: erro técnico, exemplo que não funciona, exercício com gabarito errado.

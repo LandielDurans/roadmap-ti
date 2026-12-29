@@ -331,4 +331,4 @@ Regras:
 projeto. Quem distribuir uma versão modificada, ou deixar outras pessoas usarem essa versão pela internet, precisa
 oferecer a elas o código-fonte, sob a mesma licença.
 
-Quer ajudar? Veja [como contribuir](CONTRIBUTING.md).
+Quer ajudar? Veja [como contribuir](CONTRIBUTING.md) e o nosso [Código de Conduta](CODE_OF_CONDUCT.md).
