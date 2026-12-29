@@ -49,7 +49,7 @@ export const RD_FASE_00: Topic[] = [
       {
         kind: "livro-livre",
         title: "Computer Networks: A Systems Approach — Capítulo 1 (Fundamentos)",
-        url: "https://book.systemsapproach.org/foundation/index.html",
+        url: "https://book.systemsapproach.org/",
         free: true,
         lang: "en",
         note: "Livro universitário aberto que apresenta enlaces, comutadores, roteadores e métricas de desempenho.",
@@ -130,7 +130,7 @@ export const RD_FASE_00: Topic[] = [
       },
       {
         id: "rd-camadas-e-encapsulamento--desencapsulamento-e-trailers",
-        text: "No destino ocorre o caminho inverso (desencapsulamento): a placa confere o trailer de integridade no final do quadro Ethernet, descarta o envelope L2, entrega o pacote IP ao sistema operacional, que lê o campo de protocolo para encaminhar o segmento ao processo certo da aplicação",
+        text: "No destino ocorre o caminho inverso (desencapsulamento): a placa confere o trailer de integridade FCS (Frame Check Sequence, 4 bytes de verificação de erros) no final do quadro Ethernet, descarta o envelope L2, entrega o pacote IP ao sistema operacional, que lê o campo de protocolo para encaminhar o segmento ao processo certo da aplicação",
       },
       {
         id: "rd-camadas-e-encapsulamento--onde-cada-equipamento-atua",
@@ -336,11 +336,11 @@ export const RD_FASE_00: Topic[] = [
       },
       {
         id: "rd-cabo-fibra-e-sinal--conectores-e-transceptores",
-        text: "Os conectores ópticos mais encontrados em salas técnicas são LC (compacto, usado em transceptores modernos) e SC (quadrado, comum em painéis e acessos ópticos), com polimento UPC (azul) ou APC (verde, angulado — nunca misture UPC com APC). Os módulos encaixáveis definem taxa e meio: SFP para 1 Gbps, SFP+ para 10 Gbps e QSFP28 para 100 Gbps",
+        text: "Os conectores ópticos mais encontrados em salas técnicas são LC (compacto, usado em transceptores modernos) e SC (quadrado, comum em painéis e acessos ópticos), com polimento UPC (Ultra Physical Contact, azul, face reta) ou APC (Angled Physical Contact, verde, face angulada — nunca misture UPC com APC). Os módulos encaixáveis definem taxa e meio: SFP para 1 Gbps, SFP+ para 10 Gbps e QSFP28 para 100 Gbps",
       },
       {
         id: "rd-cabo-fibra-e-sinal--atenuacao-e-orcamento-optico",
-        text: "A luz perde intensidade ao percorrer a fibra, emendas e conectores; essa atenuação é medida em decibéis (dB). O orçamento óptico compara a potência transmitida (em dBm) com a sensibilidade mínima do receptor: se o transmissor emite -3 dBm, o receptor exige ao menos -18 dBm (margem de 15 dB) e o enlace perde 17 dB, o link cai ou gera erros contínuos",
+        text: "A luz perde intensidade ao percorrer a fibra, emendas e conectores; essa atenuação é medida em decibéis (dB). O orçamento óptico compara a potência transmitida em dBm (decibéis relativos a 1 miliwatt, escala absoluta de potência) com a sensibilidade mínima do receptor: se o transmissor emite -3 dBm, o receptor exige ao menos -18 dBm (margem de 15 dB) e o enlace perde 17 dB, o link cai ou gera erros contínuos",
       },
       {
         id: "rd-cabo-fibra-e-sinal--duplex-e-autonegociacao",
@@ -348,7 +348,7 @@ export const RD_FASE_00: Topic[] = [
       },
       {
         id: "rd-cabo-fibra-e-sinal--contadores-de-erro-fisico",
-        text: "Sinais degradados aparecem nos contadores da interface: erros de CRC/FCS indicam quadros corrompidos no fio, runts são quadros menores que 64 bytes e giants ultrapassam o limite máximo da porta. No Linux, `ip -s link show` (comando específico de Linux, não existe no PowerShell do Windows) exibe contadores de RX/TX errors, dropped e overrun em segundos",
+        text: "Sinais degradados aparecem nos contadores da interface: erros de CRC/FCS (Cyclic Redundancy Check / Frame Check Sequence) indicam quadros corrompidos no fio, runts são quadros menores que 64 bytes e giants ultrapassam o limite máximo da porta. No Linux, `ip -s link show` (comando apresentado no próximo tópico; não existe no PowerShell do Windows) exibe contadores de erros de recepção e transmissão (RX/TX errors, dropped e overrun) em segundos",
       },
       {
         id: "rd-cabo-fibra-e-sinal--poe-basico",
@@ -429,11 +429,11 @@ export const RD_FASE_00: Topic[] = [
     subtopics: [
       {
         id: "rd-terminal-de-rede--ambiente-linux-versus-powershell",
-        text: "Os comandos `ip`, `ss` e `resolvectl` são próprios do Linux e não funcionam no PowerShell do Windows. Se você usa Windows, rode-os dentro do Ubuntu no WSL (Windows Subsystem for Linux) ou numa máquina virtual Linux; no PowerShell nativo, os equivalentes de leitura básica são `ipconfig /all`, `Get-NetRoute` e `Test-NetConnection`",
+        text: "Os comandos `ip`, `ss`, `resolvectl`, `nc` e `dig` são próprios de ambientes Linux/Unix e não existem nativamente no PowerShell do Windows (onde até `ping` e `curl` mudam de sintaxe). Se você usa Windows, rode-os no Ubuntu dentro do WSL (Windows Subsystem for Linux) ou numa VM Linux; no PowerShell nativo, os equivalentes básicos são `ipconfig /all`, `Get-NetRoute`, `Test-NetConnection` e `Resolve-DnsName`",
       },
       {
         id: "rd-terminal-de-rede--interfaces-com-ip-link",
-        text: "`ip -br link` lista todas as interfaces em formato resumido mostrando nome, estado (`UP`, `DOWN`, `UNKNOWN`) e endereço MAC. `ip -s link` mostra também o tamanho máximo de quadro MTU (Maximum Transmission Unit) e contadores de pacotes recebidos, enviados, descartados e com erro, distinguindo `UP` (ligada por software) de `LOWER_UP` (cabo com sinal físico)",
+        text: "`ip -br link` lista todas as interfaces em formato resumido mostrando nome, estado (`UP`, `DOWN`, `UNKNOWN`) e endereço MAC. `ip -s link` mostra também o MTU (Maximum Transmission Unit — tamanho máximo de pacote de camada 3 aceito no enlace, 1500 bytes no Ethernet padrão) e contadores de pacotes recebidos, enviados, descartados e com erro, distinguindo `UP` (ligada por software) de `LOWER_UP` (cabo com sinal físico)",
       },
       {
         id: "rd-terminal-de-rede--enderecos-com-ip-addr",
@@ -449,11 +449,11 @@ export const RD_FASE_00: Topic[] = [
       },
       {
         id: "rd-terminal-de-rede--testar-alcance-e-portas",
-        text: "`ping -c 4 <ip>` envia quatro sondas ICMP (Internet Control Message Protocol) para medir perda e tempo de ida e volta. Como um servidor pode responder ao `ping` mas ter o serviço fechado, `nc -zv <host> <porta>` (netcat) testa se a porta TCP específica aceita conexão, e `curl -I <url>` consulta apenas os cabeçalhos HTTP de resposta",
+        text: "`ping -c 4 <ip>` (no Windows PowerShell/CMD use `ping -n 4 <ip>`) envia quatro sondas ICMP (Internet Control Message Protocol) para medir perda e tempo de ida e volta. Como um servidor pode responder ao `ping` mas ter o serviço fechado, `nc -zv <host> <porta>` (netcat; no PowerShell, `Test-NetConnection <host> -Port <porta>`) testa se a porta TCP aceita conexão, e `curl -I <url>` (no PowerShell 5.1, `curl.exe -I <url>`, pois `curl` é apelido de `Invoke-WebRequest`) consulta os cabeçalhos HTTP",
       },
       {
         id: "rd-terminal-de-rede--consultar-dns-no-terminal",
-        text: "`dig <nome>` envia uma consulta DNS detalhada mostrando qual servidor respondeu, o registro retornado, o tempo de consulta e o TTL restante no cache; `dig +short <nome>` devolve só o resultado enxuto. No Linux com systemd, `resolvectl status` mostra qual servidor DNS está configurado para cada interface de rede",
+        text: "`dig <nome>` (no Windows PowerShell, use `Resolve-DnsName` ou `nslookup`) envia uma consulta DNS detalhada mostrando qual servidor respondeu, o registro retornado, o tempo de consulta e o TTL restante no cache (tempo de validade em segundos no cache DNS — diferente do TTL de saltos do IP); `dig +short <nome>` devolve só o resultado enxuto. No Linux com systemd, `resolvectl status` mostra o servidor DNS configurado por interface",
       },
       {
         id: "rd-terminal-de-rede--mudanca-temporaria-versus-persistente",
@@ -468,8 +468,8 @@ export const RD_FASE_00: Topic[] = [
     resources: [
       {
         kind: "datasheet-manual",
-        title: "Manual Linux ip-addr(8) — Endereços IP nas interfaces",
-        url: "https://man7.org/linux/man-pages/man8/ip-addr.8.html",
+        title: "Manual Linux ip-address(8) — Endereços IP nas interfaces",
+        url: "https://man7.org/linux/man-pages/man8/ip-address.8.html",
         free: true,
         lang: "en",
         note: "Documentação oficial da sintaxe e da saída de `ip addr`.",
@@ -504,7 +504,7 @@ export const RD_FASE_00: Topic[] = [
         "Executei comandos de inspeção de rede no meu ambiente Linux de estudo e tentei interpretar a saída sozinho. Confira minha leitura sem pular os detalhes.\n\nSaída anonimizada (sem dados pessoais nem endereços públicos reais):\n```\n[cole aqui a saída de ip -br addr, ip route e ss -tulnp]\n```\n\nO que eu concluí olhando essas linhas:\n- Interface ativa e endereço IPv4: [sua resposta]\n- Gateway padrão: [sua resposta]\n- Serviços escutando fora de localhost: [sua resposta]\n\nCorrija o que eu li errado, destaque qualquer flag de interface (como `LOWER_UP` ou `NO-CARRIER`) que eu ignorei e sugira o próximo comando somente de leitura para testar se a resolução de nomes está funcionando.",
     },
     challenge:
-      "Abra um terminal Linux (nativo, WSL ou VM) e rode apenas comandos de leitura para montar o retrato de rede da sua máquina: `ip -br link`, `ip -br addr`, `ip route`, `ip neigh`, `ss -tulnp` e `dig +short example.com`. Sem expor endereços públicos pessoais, escreva um relatório curto identificando: a interface principal de saída, se o link físico está ativo (`LOWER_UP`), o IP privado e a máscara, o IP e o MAC do gateway padrão, uma porta aberta em `127.0.0.1` (se houver) e qual servidor DNS respondeu à consulta do `dig`.",
+      "Abra um terminal Linux (nativo, WSL ou VM) e rode apenas comandos de leitura para montar o retrato de rede da sua máquina: `ip -br link`, `ip -br addr`, `ip route`, `ip neigh`, `ss -tulnp` e `dig example.com`. Sem expor endereços públicos pessoais, escreva um relatório curto identificando: a interface principal de saída, se o link físico está ativo (`LOWER_UP`), o IP privado e a máscara, o IP e o MAC do gateway padrão, uma porta aberta em `127.0.0.1` (se houver) e qual servidor DNS respondeu à consulta do `dig`.",
     mastery: [
       "Lê o estado de link, endereço IP, gateway padrão e tabela de vizinhos usando o conjunto `ip` no Linux.",
       "Distingue um serviço escutando apenas em `127.0.0.1` de um serviço acessível pela rede usando `ss -tulnp`.",

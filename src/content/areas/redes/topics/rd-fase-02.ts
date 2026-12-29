@@ -152,7 +152,7 @@ export const RD_FASE_02: Topic[] = [
     tools: [
       "Linux `ip link` e `bridge vlan` (`vlan_filtering 1`, `bridge vlan add`, `bridge vlan show`)",
       "Containerlab com dois switches Linux ligados por trunk e estações nas VLANs 10 e 20",
-      "Wireshark ou `tcpdump -e` para enxergar o EtherType `0x8100` e o VID no trunk",
+      "Wireshark ou `tcpdump -e` (aprofundados no Quadro 3) para enxergar o EtherType `0x8100` e o VID no trunk",
     ],
     resources: [
       {
@@ -397,7 +397,7 @@ export const RD_FASE_02: Topic[] = [
         "Vou resolver manualmente uma topologia RSTP de 4 switches e quero que você confira meus papéis de porta (Root, Designated, Alternate/Blocked).\n\nTopologia inventada (custos IEEE modernos: 10 Gbps = 2000, 1 Gbps = 20000):\n- `sw-core`: prioridade `4096`, MAC `02:40:00:00:00:01`\n- `sw-dist`: prioridade `8192`, MAC `02:40:00:00:00:02`\n- `sw-acesso1`: prioridade `32768`, MAC `02:40:00:00:00:03`\n- `sw-acesso2`: prioridade `32768`, MAC `02:40:00:00:00:04`\nEnlaces: `sw-core`–`sw-dist` (10G), `sw-core`–`sw-acesso1` (1G), `sw-dist`–`sw-acesso2` (1G), `sw-acesso1`–`sw-acesso2` (1G).\n\nMinhas respostas:\n- Root Bridge: [sua resposta]\n- Root Port de cada switch não-raiz: [sua resposta]\n- Porta(s) bloqueada(s) e motivo do desempate: [sua resposta]\n\nVerifique passo a passo e diga o que acontece se o enlace `sw-core`–`sw-acesso1` cair.",
     },
     challenge:
-      "Suba no Containerlab um triângulo de três switches Linux (`sw-core`, `sw-a` e `sw-b`) com `stp_state 1`. Configure prioridade `4096` em `sw-core`, `8192` em `sw-a` e `32768` em `sw-b`. Use `bridge -d link show` nos três nós para identificar qual porta entrou em `blocking` (ou `disabled`/bloqueada) e confirme que uma estação em `sw-a` consegue dar `ping` em uma estação em `sw-b` sem tempestade de broadcast. Depois derrube o enlace direto `sw-core`–`sw-b` com `ip link set <porta> down`, conte quanto tempo o `ping` interrompe até a porta bloqueada assumir em `forwarding` e explique por escrito por que o RSTP reduz drasticamente esse tempo em relação ao STP clássico.",
+      "Suba no Containerlab um triângulo de três switches Linux (`sw-core`, `sw-a` e `sw-b`) com `stp_state 1`. Configure prioridade `4096` em `sw-core`, `8192` em `sw-a` e `32768` em `sw-b`. Use `bridge -d link show` nos três nós para identificar qual porta entrou em `blocking` e confirme que uma estação em `sw-a` consegue dar `ping` em uma estação em `sw-b` sem tempestade de broadcast. Depois derrube o enlace direto `sw-core`–`sw-b` com `ip link set <porta> down`, conte quanto tempo o `ping` interrompe até a porta bloqueada assumir em `forwarding` e explique por escrito por que o RSTP reduz drasticamente esse tempo em relação ao STP clássico.",
     mastery: [
       "Explica por que um loop em camada 2 satura a rede em segundos na ausência de TTL Ethernet.",
       "Determina manualmente Root Bridge, Root Ports, Designated Ports e portas bloqueadas em uma topologia com ciclos.",
@@ -467,7 +467,7 @@ export const RD_FASE_02: Topic[] = [
     tools: [
       "Driver Linux `bonding` modo `802.3ad` com `ip link` e leitura de `/proc/net/bonding/bond0`",
       "Containerlab com dois nós Linux interligados por dois pares `veth` agregados em LACP",
-      "`iperf3` (com 1 fluxo vs `-P 4` fluxos paralelos) para comprovar o comportamento do hash",
+      "`iperf3` (aprofundado no Quadro 11; 1 fluxo vs `-P 4` fluxos paralelos) para comprovar o comportamento do hash",
     ],
     resources: [
       {

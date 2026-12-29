@@ -13,7 +13,7 @@ export const RD_FASE_04: Topic[] = [
       },
       {
         id: "rd-dhcp-e-relay--renovacao-t1-e-t2",
-        text: "Cada endereço é emprestado por um tempo de concessão (lease time — por exemplo, 2 horas na VLAN `visita` para reciclar celulares rapidamente e 24 horas na VLAN `sala`). Ao atingir `T1` (metade do lease, 50%), o cliente tenta renovar em unicast direto com o servidor original; se não obtiver resposta, em `T2` (sete oitavos do lease, 87,5%) faz rebinding em broadcast aceitando qualquer servidor DHCP da rede",
+        text: "Cada endereço é emprestado por um tempo de concessão (lease time — por exemplo, 2 horas na VLAN `visita` para reciclar celulares rapidamente e 24 horas na VLAN `sala`). Ao atingir `T1` (por padrão metade do lease, 50%, salvo se o servidor definir outro valor na opção 58), o cliente tenta renovar em unicast direto com o servidor original; se não obtiver resposta, em `T2` (por padrão sete oitavos do lease, 87,5%, configurável pela opção 59) faz rebinding em broadcast aceitando qualquer servidor DHCP da rede",
       },
       {
         id: "rd-dhcp-e-relay--opcoes-dhcp-essenciais",
@@ -25,7 +25,7 @@ export const RD_FASE_04: Topic[] = [
       },
       {
         id: "rd-dhcp-e-relay--dhcp-relay-e-campo-giaddr",
-        text: "Como o `DHCP Discover` nasce em broadcast L2 e roteadores não encaminham broadcast entre VLANs, ativa-se um agente DHCP Relay (`ip helper-address` em roteadores ou `dhcrelay` / `kea-dhcp4` relay no Linux) nas interfaces das VLANs. O agente recebe o broadcast local, grava o IP da própria interface daquela VLAN no campo `giaddr` (Gateway IP Address) e envia o pacote em unicast ao servidor DHCP central",
+        text: "Como o `DHCP Discover` nasce em broadcast L2 e roteadores não encaminham broadcast entre VLANs, ativa-se um agente DHCP Relay (`ip helper-address` em roteadores ou `dhcrelay` / `dhcp-helper` no Linux) nas interfaces das VLANs. O agente recebe o broadcast local, grava o IP da própria interface daquela VLAN no campo `giaddr` (Gateway IP Address) e envia o pacote em unicast ao servidor DHCP central (como o `kea-dhcp4`, que atua apenas como servidor)",
       },
       {
         id: "rd-dhcp-e-relay--como-o-servidor-escolhe-o-escopo",
@@ -42,7 +42,7 @@ export const RD_FASE_04: Topic[] = [
     ],
     tools: [
       "ISC Kea (`kea-dhcp4`) em contêiner Linux no laboratório Containerlab",
-      "Agente `dhcrelay` ou helper de roteador FRR/Linux entre VLANs `sala` e `visita`",
+      "Agente `dhcrelay` ou `dhcp-helper` no roteador Linux entre VLANs `sala` e `visita`",
       "`tcpdump -nn -i any 'udp port 67 or udp port 68'` para inspecionar o DORA e o campo `giaddr`",
     ],
     resources: [
@@ -75,10 +75,10 @@ export const RD_FASE_04: Topic[] = [
       strategy:
         "Use a IA para revisar arquivos JSON do ISC Kea (verificando se escopos, opções e reservas respeitam a sub-rede) e para depurar capturas de DHCP Relay, conferindo sempre se o `giaddr` informado bate com o bloco do escopo.",
       prompt:
-        "Montei uma configuração inicial de ISC Kea (`kea-dhcp4.conf`) para atender duas VLANs da `matriz` (`sala` `10.40.10.0/24` e `visita` `10.40.20.0/24`) através de um agente DHCP Relay no roteador `matriz`.\n\nMinha configuração (sem senhas nem dados reais):\n```json\n[cole aqui seu JSON kea-dhcp4 com subnet4, pools, options e valid-lifetime]\n```\n\nRevise o arquivo respondendo a quatro pontos:\n1. Os pools dinâmicos evitam colisão com o gateway (`.1`) e com os servidores estáticos reservados?\n2. Os tempos de concessão (`valid-lifetime`, `renew-timer` T1 e `rebind-timer` T2) são adequados ao perfil diferente de `sala` e `visita`?\n3. Se o servidor Kea estiver hospedado na VLAN 30 (`10.40.30.10`) e receber pacotes via relay com `giaddr = 10.40.20.1`, ele conseguirá casar o escopo certo? O que precisa existir na rota de volta do servidor Kea?\n4. Qual linha de `tcpdump` prova que o relay realmente preencheu `giaddr` e não deixou o pacote morrer na VLAN 20?",
+        "Montei uma configuração inicial de ISC Kea (`kea-dhcp4.conf`) para atender duas VLANs da `matriz` (`sala` `10.40.10.0/24` e `visita` `10.40.20.0/24`) através de um agente DHCP Relay no roteador `matriz`.\n\nMinha configuração (sem senhas nem dados reais):\n```json\n[cole aqui seu JSON kea-dhcp4 com subnet4, pools, options e valid-lifetime]\n```\n\nRevise o arquivo respondendo a quatro pontos:\n1. Os pools dinâmicos evitam colisão com o gateway (`.1`) e com os servidores estáticos reservados?\n2. Os tempos de concessão (`valid-lifetime`, `renew-timer` T1 e `rebind-timer` T2) são adequados ao perfil diferente de `sala` e `visita`?\n3. Se o servidor Kea estiver hospedado na VLAN 30 (`10.40.30.12`) e receber pacotes via relay com `giaddr = 10.40.20.1`, ele conseguirá casar o escopo certo? O que precisa existir na rota de volta do servidor Kea?\n4. Qual linha de `tcpdump` prova que o relay realmente preencheu `giaddr` e não deixou o pacote morrer na VLAN 20?",
     },
     challenge:
-      "No laboratório Containerlab da `matriz` (com VLAN 10 `sala` e VLAN 20 `visita` roteadas por `matriz`), coloque um único servidor ISC Kea na rede `gerencia` (`10.40.30.10/24`) com dois escopos: `10.40.10.100–10.40.10.200` (lease 8 horas, gateway `.1`, DNS `10.40.30.53`, reserva fixa `10.40.10.11` para o MAC do host `sala`) e `10.40.20.50–10.40.20.250` (lease 1 hora, gateway `.1`, DNS `10.40.30.53`). Ative um agente DHCP Relay em `matriz` apontando para `10.40.30.10`. Capture com `tcpdump` o pedido de `visita` obtendo IP novo e entregue: (1) a saída mostrando `Discover`, `Offer`, `Request`, `ACK` e o valor do campo `giaddr`; (2) a confirmação de que `sala` recebeu exatamente `10.40.10.11`; e (3) a explicação de como o servidor Kea distinguiu os dois pedidos.",
+      "No laboratório Containerlab da `matriz` (com VLAN 10 `sala` e VLAN 20 `visita` roteadas por `matriz`), coloque um único servidor ISC Kea na rede `gerencia` (`10.40.30.12/24`) com dois escopos: `10.40.10.100–10.40.10.200` (lease 8 horas, gateway `.1`, DNS `10.40.30.53`, reserva fixa `10.40.10.11` para o MAC do host `sala`) e `10.40.20.50–10.40.20.250` (lease 1 hora, gateway `.1`, DNS `10.40.30.53`). Ative um agente DHCP Relay em `matriz` apontando para `10.40.30.12`. Capture com `tcpdump` o pedido de `visita` obtendo IP novo e entregue: (1) a saída mostrando `Discover`, `Offer`, `Request`, `ACK` e o valor do campo `giaddr`; (2) a confirmação de que `sala` recebeu exatamente `10.40.10.11`; e (3) a explicação de como o servidor Kea distinguiu os dois pedidos.",
     mastery: [
       "Rastreia as quatro mensagens do ciclo DORA e os momentos de renovação em T1 (unicast) e T2 (broadcast).",
       "Explica como o agente DHCP Relay preenche `giaddr` e como o servidor central seleciona o escopo correto.",
@@ -88,7 +88,7 @@ export const RD_FASE_04: Topic[] = [
     selfCheck: [
       {
         question:
-          "Você configurou o DHCP Relay no roteador `matriz` apontando para o servidor DHCP em `10.40.30.10`, e o `tcpdump` mostra os pacotes `Discover` chegando ao servidor com `giaddr = 10.40.20.1`, mas nenhum cliente recebe IP. O que conferir no servidor DHCP?",
+          "Você configurou o DHCP Relay no roteador `matriz` apontando para o servidor DHCP em `10.40.30.12`, e o `tcpdump` mostra os pacotes `Discover` chegando ao servidor com `giaddr = 10.40.20.1`, mas nenhum cliente recebe IP. O que conferir no servidor DHCP?",
         answer:
           "Confira três pontos: (1) se existe no servidor DHCP um escopo cadastrado que englobe `10.40.20.1` (`10.40.20.0/24`); (2) se o servidor DHCP tem rota de volta para alcançar `10.40.20.1` (gateway padrão ou rota estática via roteador); e (3) se o firewall do servidor não está bloqueando UDP `67` de entrada ou saída.",
       },
@@ -231,7 +231,7 @@ export const RD_FASE_04: Topic[] = [
       },
       {
         id: "rd-dns-operacao-e-dnssec--split-horizon-dns",
-        text: "No split-horizon (DNS dividido em visões), o mesmo domínio `contratempo.example` devolve respostas diferentes conforme quem pergunta: clientes internos recebem o IP privado `10.40.10.20` para evitar sair e voltar pela borda, enquanto consultas vindas da internet recebem apenas os serviços públicos (`192.0.2.20`) sem expor nomes internos como `sw-core.contratempo.example`",
+        text: "No split-horizon (DNS dividido em visões), o mesmo domínio `contratempo.example` devolve respostas diferentes conforme quem pergunta: clientes internos recebem o IP privado `10.40.40.20` para evitar sair e voltar pela borda, enquanto consultas vindas da internet recebem apenas os serviços públicos (`192.0.2.20`) sem expor nomes internos como `sw-core.contratempo.example`",
       },
       {
         id: "rd-dns-operacao-e-dnssec--dnssec-cadeia-de-confianca",
@@ -340,7 +340,7 @@ export const RD_FASE_04: Topic[] = [
       },
       {
         id: "rd-nat-pat-e-cgnat--conntrack-e-limite-de-portas",
-        text: "Para devolver as respostas ao cliente interno certo, o roteador NAT guarda cada sessão ativa na tabela de rastreamento de conexões (`conntrack` no Linux, inspecionada com `conntrack -L` ou `/proc/net/nf_conntrack`). Como existem menos de 64.512 portas úteis por IP público para um mesmo destino e protocolo, redes grandes atrás de um único IP podem esgotar portas ou lotar `nf_conntrack_max`, derrubando novas conexões",
+        text: "Para devolver as respostas ao cliente interno certo, o roteador NAT guarda cada sessão ativa na tabela de rastreamento de conexões (`conntrack` no Linux, inspecionada com `conntrack -L` ou `/proc/net/nf_conntrack`). Como existem até 64.512 portas não privilegiadas (`1024–65535`) por IP público para um mesmo destino e protocolo, redes grandes atrás de um único IP podem esgotar portas ou lotar `nf_conntrack_max`, derrubando novas conexões",
       },
       {
         id: "rd-nat-pat-e-cgnat--snat-dnat-e-port-forwarding",
@@ -348,7 +348,7 @@ export const RD_FASE_04: Topic[] = [
       },
       {
         id: "rd-nat-pat-e-cgnat--hairpin-nat-nat-loopback",
-        text: "Um tropeço clássico acontece quando `sala` (`10.40.10.11`) tenta acessar um servidor NA MESMA SUB-REDE usando o IP público `192.0.2.20` (via DNS externo). O roteador faz DNAT para o servidor interno, mas o servidor vê a origem local `10.40.10.11` e responde diretamente pela LAN; `sala` descarta a resposta porque esperava retorno de `192.0.2.20`. Resolve-se com split-horizon DNS (preferível) ou Hairpin NAT (aplicando SNAT também nesse retorno)",
+        text: "Um tropeço clássico acontece quando um equipamento tenta acessar um servidor NA MESMA SUB-REDE usando o IP público `192.0.2.20` (por exemplo, uma estação da VLAN 40 acessando `10.40.40.20` via `192.0.2.20`, ou `sala` `10.40.10.11` acessando um servidor local na VLAN 10 como `10.40.10.20` publicado por DNAT). O roteador traduz o destino para o servidor interno, mas o servidor vê a origem na mesma LAN e responde diretamente em camada 2 sem voltar pelo roteador; o cliente descarta a resposta porque esperava retorno de `192.0.2.20`. Resolve-se com split-horizon DNS (preferível) ou Hairpin NAT (aplicando SNAT também nesse retorno)",
       },
       {
         id: "rd-nat-pat-e-cgnat--nat-no-linux-com-nftables",
@@ -364,7 +364,7 @@ export const RD_FASE_04: Topic[] = [
       },
       {
         id: "rd-nat-pat-e-cgnat--marco-civil-e-logs-no-brasil",
-        text: "No Brasil (consulta em 12/2026), o art. 13 da Lei nº 12.965/2014 (Marco Civil da Internet) obriga o administrador de sistema autônomo (provedor de conexão) a manter registros de conexão sob sigilo por 1 ano, disponibilizando-os somente mediante ordem judicial (com exceções e cautelares de guarda estendida previstas em lei). Sob CGNAT, as boas práticas do NIC.br e o entendimento consolidado exigem registrar também a porta lógica de origem e carimbo temporal preciso em UTC para conseguir individualizar qual assinante usava o IP compartilhado — motivo adicional para acelerar a adoção do IPv6",
+        text: "No Brasil (consulta em 12/2026), o art. 13 da Lei nº 12.965/2014 (Marco Civil da Internet) obriga o administrador de sistema autônomo (provedor de conexão) a manter registros de conexão sob sigilo por 1 ano, disponibilizando-os somente mediante ordem judicial (com exceções e cautelares de guarda estendida previstas em lei); provedores de aplicação seguem regra própria no art. 15 (prazo de 6 meses), e redes internas sem sistema autônomo próprio ficam fora do escopo do art. 13. Sob CGNAT, embora o texto original de 2014 não citasse literalmente a porta lógica, a jurisprudência consolidada do STJ (como no REsp 1.784.156/SP) e as boas práticas do NIC.br exigem registrar também a porta lógica de origem e carimbo temporal preciso em UTC para individualizar o assinante — motivo adicional para acelerar a adoção do IPv6",
       },
     ],
     tools: [
@@ -465,7 +465,7 @@ export const RD_FASE_04: Topic[] = [
       },
       {
         id: "rd-ntp-e-sincronismo--ntp-br-e-arquitetura-interna",
-        text: "No Brasil, o projeto oficial NTP.br (mantido pelo NIC.br com relógios atômicos e referência à Hora Legal Brasileira do Observatório Nacional) oferece servidores gratuitos públicos em `pool.ntp.br` (`a.st1.ntp.br`, `b.st1.ntp.br`, etc.). Em redes corporativas como o Contratempo, 2 ou 3 servidores internos sincronizam com o NTP.br (sempre em UTC), e todos os switches, roteadores e estações sincronizam com esses servidores internos",
+        text: "No Brasil, o projeto oficial NTP.br (mantido pelo NIC.br com relógios atômicos e referência à Hora Legal Brasileira do Observatório Nacional) oferece servidores gratuitos públicos no pool geral `pool.ntp.br` (além dos servidores Stratum 1 dedicados `a.st1.ntp.br`, `b.st1.ntp.br`, etc., que suportam NTS). Em redes corporativas como o Contratempo, 2 ou 3 servidores internos sincronizam com o NTP.br (sempre em UTC), e todos os switches, roteadores e estações sincronizam com esses servidores internos",
       },
       {
         id: "rd-ntp-e-sincronismo--operacao-com-chrony-no-linux",
@@ -624,7 +624,7 @@ export const RD_FASE_04: Topic[] = [
         "Escrevi uma configuração de HAProxy para balancear dois servidores de partituras (`10.40.40.21:8080` e `10.40.40.22:8080`) atrás de um frontend na `matriz` (`10.40.40.20:80`) e quero uma revisão focada em produção.\n\nMeu `haproxy.cfg` (sem senhas nem chaves reais):\n```\n[cole aqui seus blocos defaults, frontend e backend]\n```\n\nAnalise quatro pontos:\n1. Os timeouts (`connect`, `client`, `server`) estão definidos para evitar conexões penduradas?\n2. O health check confere uma rota HTTP real (`/healthz`) com `inter`, `fall` e `rise` coerentes, ou apenas abre TCP?\n3. A configuração protege contra um cliente malicioso enviando um `X-Forwarded-For` falso antes de repassar o IP real?\n4. Como essa arquitetura mudaria se o tráfego principal fosse streaming pesado de vídeo (onde DSR faz sentido) em vez de páginas HTTP?",
     },
     challenge:
-      "No laboratório Containerlab (ou em três contêineres Docker locais), suba dois servidores HTTP simples (por exemplo `python3 -m http.server 8080` devolvendo páginas identificadas como `srv-a` e `srv-b`) atrás de um nó HAProxy em `mode http` com `balance roundrobin`, `option httpchk GET /`, `fall 2 rise 2` e cabeçalho `option forwardfor`. Execute 6 requisições `curl -s` em sequência mostrando a alternância entre `srv-a` e `srv-b`, confira no log dos backends que o IP real do cliente chegou no cabeçalho `X-Forwarded-For`, pare o processo em `srv-a`, confirme que as requisições seguintes vão sem erro para `srv-b` e, por fim, explique em um parágrafo quando você trocaria esse desenho para L4 DSR.",
+      "No laboratório Containerlab (ou em três contêineres Docker locais), suba dois backends HTTP mínimos em Python na porta `8080` usando `http.server.BaseHTTPRequestHandler` (um micro-script de 5 linhas cujo `do_GET` imprime `self.headers.get('X-Forwarded-For')` com `flush=True` e responde `200 OK` com o corpo `srv-a` ou `srv-b`, já que `python3 -m http.server` não registra cabeçalhos HTTP) atrás de um nó HAProxy em `mode http` com `balance roundrobin`, `option httpchk GET /`, `fall 2 rise 2` e `option forwardfor`. Execute 6 requisições `curl -s` em sequência mostrando a alternância entre `srv-a` e `srv-b`, confira no terminal dos backends que o IP real do cliente chegou no cabeçalho `X-Forwarded-For`, pare o processo em `srv-a`, confirme que as requisições seguintes vão sem erro para `srv-b` e, por fim, explique em um parágrafo quando você trocaria esse desenho para L4 DSR.",
     mastery: [
       "Compara balanceamento L4 (incluindo DSR) e L7 (terminação TLS, roteamento por conteúdo) escolhendo o adequado a cada carga.",
       "Preserva o IP real do cliente usando `X-Forwarded-For` sanitizado (L7) ou PROXY Protocol (L4/TCP).",

@@ -114,7 +114,7 @@ export const RD_FASE_01: Topic[] = [
     subtopics: [
       {
         id: "rd-ipv4-cabecalho-e-enderecos--campos-cabecalho-20-bytes",
-        text: "Sem opções extras, o cabeçalho IPv4 (RFC 791) tem 20 bytes fixos: Versão (4 bits, valor `4`), IHL (Internet Header Length em palavras de 32 bits; valor `5` = 20 bytes), DSCP/ECN (priorização e aviso de congestionamento), Comprimento Total (até 65.535 bytes), Identificação, Flags e Offset de fragmentação, TTL, Protocolo, Header Checksum, IP de Origem e IP de Destino",
+        text: "Sem opções extras, o cabeçalho IPv4 (RFC 791) tem 20 bytes fixos: Versão (4 bits, valor `4`), IHL (Internet Header Length em palavras de 32 bits; valor `5` = 20 bytes), DSCP/ECN (Differentiated Services Code Point e Explicit Congestion Notification, para priorização e aviso de congestionamento, vistos nos Quadros 3 e 11), Comprimento Total (até 65.535 bytes), Identificação, Flags e Offset de fragmentação, TTL, Protocolo, Header Checksum, IP de Origem e IP de Destino",
       },
       {
         id: "rd-ipv4-cabecalho-e-enderecos--ttl-protocolo-e-checksum",
@@ -122,15 +122,15 @@ export const RD_FASE_01: Topic[] = [
       },
       {
         id: "rd-ipv4-cabecalho-e-enderecos--classes-historicas-obsoletas",
-        text: "Nos primórdios da internet, o IPv4 dividia endereços em classes fixas pelo primeiro octeto: Classe A (`0–127`, `/8`), Classe B (`128–191`, `/16`), Classe C (`192–223`, `/24`), Classe D (`224–239`, multicast) e Classe E (`240–255`, reservada). Esse modelo desperdiçava milhões de endereços e foi abandonado nos anos 1990 em favor de prefixos flexíveis (CIDR, assunto do próximo tópico)",
+        text: "Nos primórdios da internet, o IPv4 dividia endereços em classes fixas pelo primeiro octeto: Classe A (`0–127`, `/8`), Classe B (`128–191`, `/16`), Classe C (`192–223`, `/24` — a notação `/n` indica quantos bits identificam a rede e será detalhada no próximo tópico), Classe D (`224–239`, multicast) e Classe E (`240–255`, reservada). Esse modelo desperdiçava milhões de endereços e foi abandonado nos anos 1990 em favor de prefixos flexíveis (CIDR, assunto do próximo tópico)",
       },
       {
         id: "rd-ipv4-cabecalho-e-enderecos--faixas-privadas-rfc1918",
-        text: "A RFC 1918 reservou três blocos privados que qualquer organização pode usar livremente em redes internas, mas que não são roteados na internet pública: `10.0.0.0/8` (`10.0.0.0` a `10.255.255.255`), `172.16.0.0/12` (`172.16.0.0` a `172.31.255.255`) e `192.168.0.0/16` (`192.168.0.0` a `192.168.255.255`). É dentro de `10.0.0.0/8` que vivem as três unidades do Contratempo (`10.40/16`, `10.41/16`, `10.42/16`)",
+        text: "A RFC 1918 reservou três blocos privados que qualquer organização pode usar livremente em redes internas, mas que não são roteados na internet pública: `10.0.0.0/8` (`10.0.0.0` a `10.255.255.255`), `172.16.0.0/12` (`172.16.0.0` a `172.31.255.255`) e `192.168.0.0/16` (`192.168.0.0` a `192.168.255.255`). É dentro de `10.0.0.0/8` que vivem as três unidades do Contratempo (`10.40.0.0/16`, `10.41.0.0/16`, `10.42.0.0/16`)",
       },
       {
         id: "rd-ipv4-cabecalho-e-enderecos--loopback-e-link-local",
-        text: "O bloco `127.0.0.0/8` (especialmente `127.0.0.1`) é o endereço de loopback: pacotes enviados para ele nunca saem da própria máquina, servindo para testar serviços locais. Já `169.254.0.0/16` (RFC 3927, link-local ou APIPA) é escolhido automaticamente pelo sistema operacional quando falha a obtenção automática de IP na rede local — ver um IP `169.254.x.x` numa estação é sinal clássico de problema no DHCP ou na VLAN",
+        text: "O bloco `127.0.0.0/8` (especialmente `127.0.0.1`) é o endereço de loopback: pacotes enviados para ele nunca saem da própria máquina, servindo para testar serviços locais. Já `169.254.0.0/16` (RFC 3927, link-local ou APIPA) é escolhido automaticamente pelo sistema operacional quando falha a obtenção automática de IP na rede local — ver um IP `169.254.x.x` numa estação é sinal clássico de problema no DHCP (atribuição automática de IP, Quadro 4) ou na VLAN (rede local virtual, Quadro 2)",
       },
       {
         id: "rd-ipv4-cabecalho-e-enderecos--cgnat-rfc6598",
@@ -299,7 +299,7 @@ export const RD_FASE_01: Topic[] = [
         "Quero treinar cálculo CIDR sem calculadora. Monte uma bateria de 6 exercícios e espere minhas respostas antes de mostrar o gabarito.\n\nFormato dos 6 exercícios:\n- 2 prefixos no último octeto (`/25` a `/30`): pedir rede, primeiro útil, último útil e broadcast.\n- 2 prefixos no terceiro octeto (`/18` a `/23`): pedir rede, broadcast e total de hosts úteis.\n- 1 pergunta de teste de mesma sub-rede com dois IPs e uma máscara configurada errada em um dos lados.\n- 1 exercício de sumarização onde dois blocos são contíguos mas desalinhados (pegadinha de fronteira binária).\n\nUse apenas endereços de `10.40.0.0/16` ou `198.51.100.0/24`. Quando eu enviar minhas respostas, marque cada item como certo ou errado e, nos erros, mostre o cálculo pelo salto no octeto interessante.",
     },
     challenge:
-      "Resolva no papel sem calculadora e depois confira com `python3 -m` / `ipaddress`: (1) Para `10.40.10.138/27`, encontre máscara decimal, endereço de rede, primeiro útil, último útil, broadcast e quantidade de hosts úteis; (2) Para `10.40.21.200/22`, encontre rede e broadcast; (3) O host `10.40.10.11/24` quer enviar um pacote para `10.40.10.140`, mas por erro alguém configurou `10.40.10.140` com máscara `/25` — explique o que cada ponta acha sobre estar ou não na mesma sub-rede; (4) Diga qual o menor prefixo único que resume `10.40.8.0/24`, `10.40.9.0/24`, `10.40.10.0/24` e `10.40.11.0/24`.",
+      "Resolva no papel sem calculadora e depois confira no terminal com `python3 -c` importando `ipaddress` (ou no interpretador interativo `python3`): (1) Para `10.40.10.138/27`, encontre máscara decimal, endereço de rede, primeiro útil, último útil, broadcast e quantidade de hosts úteis; (2) Para `10.40.21.200/22`, encontre rede e broadcast; (3) O host `10.40.10.11/24` quer enviar um pacote para `10.40.10.140`, mas por erro alguém configurou `10.40.10.140` com máscara `/25` — explique o que cada ponta acha sobre estar ou não na mesma sub-rede; (4) Diga qual o menor prefixo único que resume `10.40.8.0/24`, `10.40.9.0/24`, `10.40.10.0/24` e `10.40.11.0/24`.",
     mastery: [
       "Calcula máscara decimal, rede, broadcast e faixa útil de qualquer prefixo `/16` a `/30` sem calculadora.",
       "Explica quando usar `/31` (enlaces ponto a ponto) e `/32` (loopbacks e rotas de host).",
@@ -428,7 +428,7 @@ export const RD_FASE_01: Topic[] = [
         question:
           "Por que vale a pena manter `10.40.0.0/16` inteiro na `matriz` e `10.42.0.0/16` inteiro no `farol` mesmo que cada unidade use inicialmente menos de duas mil máquinas?",
         answer:
-          "Em endereçamento privado RFC 1918 (`10.0.0.0/8`), há 256 blocos `/16` disponíveis. Dar um `/16` por unidade garante que o roteador da `matriz` anuncie apenas `10.40.0.0/16` para o resto da rede e permite padronizar o terceiro octeto por tipo de VLAN, simplificando operação, ACLs e diagnóstico humano.",
+          "Em endereçamento privado RFC 1918 (`10.0.0.0/8`), há 256 blocos `/16` disponíveis. Dar um `/16` por unidade garante que o roteador da `matriz` anuncie apenas `10.40.0.0/16` para o resto da rede e permite padronizar o terceiro octeto por tipo de VLAN, simplificando operação, listas de controle de acesso (ACLs, Quadro 9) e diagnóstico humano.",
       },
     ],
   }),
@@ -549,7 +549,7 @@ export const RD_FASE_01: Topic[] = [
       },
       {
         id: "rd-icmp-ping-e-traceroute--echo-request-reply-e-ping",
-        text: "O comando `ping` envia mensagens ICMP Tipo 8 (Echo Request) e mede o retorno de Tipo 0 (Echo Reply), reportando o tempo de ida e volta (RTT em milissegundos), o TTL do pacote de volta e a taxa de perda. Aviso de sistema: no Linux `ping -c 5 <ip>` envia 5 pacotes e para; no Windows PowerShell/CMD a opção equivalente é `ping -n 5 <ip>`",
+        text: "O comando `ping` envia mensagens ICMP Tipo 8 (Echo Request) e mede o retorno de Tipo 0 (Echo Reply), reportando o tempo de ida e volta (RTT em milissegundos), a variação desse atraso entre pacotes (jitter), o TTL do pacote de volta e a taxa de perda. Aviso de sistema: no Linux `ping -c 5 <ip>` envia 5 pacotes e para; no Windows PowerShell/CMD a opção equivalente é `ping -n 5 <ip>`",
       },
       {
         id: "rd-icmp-ping-e-traceroute--destination-unreachable",
@@ -632,7 +632,7 @@ export const RD_FASE_01: Topic[] = [
         question:
           "Por que `traceroute` mostra até três tempos por linha (por exemplo `2.1 ms  2.3 ms  2.2 ms`) e às vezes dois IPs diferentes na mesma linha?",
         answer:
-          "Por padrão, o `traceroute` envia três sondas para cada valor de TTL. Quando existem múltiplos caminhos de custo igual (balanceamento ECMP) entre roteadores, sondas diferentes podem seguir por vizinhos diferentes no mesmo número de saltos, fazendo dois ou mais IPs aparecerem na mesma linha.",
+          "Por padrão, o `traceroute` envia três sondas para cada valor de TTL. Quando existem múltiplos caminhos de custo igual (balanceamento ECMP, Equal-Cost Multi-Path — detalhado no Quadro 6) entre roteadores, sondas diferentes podem seguir por vizinhos diferentes no mesmo número de saltos, fazendo dois ou mais IPs aparecerem na mesma linha.",
       },
       {
         question:

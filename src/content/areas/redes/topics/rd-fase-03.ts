@@ -74,7 +74,7 @@ export const RD_FASE_03: Topic[] = [
         "Estou montando uma tabela de decisão entre UDP e TCP para 5 serviços internos da rede de um conservatório fictício.\n\nOs 5 serviços:\n1. Transmissão de áudio de ensaio ao vivo entre `farol` e `matriz`.\n2. Transferência do arquivo gravado final de 1 GiB.\n3. Consulta interna de nomes de servidores.\n4. Sincronismo de relógio dos roteadores.\n5. Túnel cifrado entre unidades (VPN moderna).\n\nAntes de dar a resposta pronta, pergunte qual protocolo eu escolheria para cada um e qual impacto ocorreria se eu invertesse a escolha (por exemplo, colocar áudio em tempo real sobre TCP). Só depois da minha resposta avalie cada item usando os conceitos de 5-tupla, cabeçalho de 8 bytes, latência de retransmissão e controle na aplicação.",
     },
     challenge:
-      "Em dois terminais Linux (ou em dois nós do laboratório Contratempo, `sala` `10.40.10.11` e `farol` `10.42.10.11`), abra um receptor UDP na porta `5500` com `nc -u -l -p 5500` e envie mensagens a partir do outro nó com `nc -u 10.42.10.11 5500`. Em paralelo, rode `ss -unap` nos dois nós e anote a 5-tupla completa (incluindo a porta efêmera escolhida pelo cliente). Depois feche o receptor `nc -u -l`, envie outra linha pelo cliente e observe o comportamento; explique por escrito por que o UDP não avisa imediatamente antes do envio que a porta fechou e como o ICMP Tipo 3 Código 3 entra em cena.",
+      "Em dois terminais Linux (ou em dois nós do laboratório Contratempo, `sala` `10.40.10.11` e o estúdio `piano` no `farol` `10.42.10.11`), abra um receptor UDP na porta `5500` com `nc -u -l 5500` (no `netcat-openbsd`; use `nc -u -l -p 5500` no `netcat-traditional` ou BusyBox) e envie mensagens a partir do outro nó com `nc -u 10.42.10.11 5500`. Em paralelo, rode `ss -unap` nos dois nós e anote a 5-tupla completa (incluindo a porta efêmera escolhida pelo cliente). Depois feche o receptor `nc -u -l`, envie outra linha pelo cliente e observe o comportamento; explique por escrito por que o UDP não avisa imediatamente antes do envio que a porta fechou e como o ICMP Tipo 3 Código 3 entra em cena.",
     mastery: [
       "Descreve os quatro campos do cabeçalho UDP de 8 bytes e explica o papel da 5-tupla.",
       "Classifica portas nas faixas da IANA (sistema, registradas e efêmeras) e identifica portas efêmeras no `ss`.",
@@ -90,7 +90,7 @@ export const RD_FASE_03: Topic[] = [
       },
       {
         question:
-          "Dois alunos na mesma máquina abrem o mesmo site ou consultam o mesmo servidor DNS (`10.40.10.5:53`) no mesmo milissegundo. Como o sistema operacional sabe para qual processo entregar cada resposta?",
+          "Dois alunos na mesma máquina abrem o mesmo site ou consultam o mesmo servidor DNS (`10.40.30.53:53`) no mesmo milissegundo. Como o sistema operacional sabe para qual processo entregar cada resposta?",
         answer:
           "Cada consulta aberta recebe uma porta de origem efêmera diferente (por exemplo `51204` e `51205`), criando duas 5-tuplas distintas. Quando as respostas voltam da porta `53` do servidor, a porta de destino de cada pacote aponta exatamente para o soquete e o processo que fez aquele pedido.",
       },
@@ -183,7 +183,7 @@ export const RD_FASE_03: Topic[] = [
         "Quero verificar meu entendimento de SEQ, ACK e máquina de estados TCP com uma tabela de troca de segmentos que preenchi à mão.\n\nTroca entre cliente `sala` (`ISN = 1000`) e servidor `partituras` (`ISN = 5000`), enviando dois blocos de 500 bytes cada e encerrando pelo cliente:\n[cole aqui suas 8 a 10 linhas com: Direção | Flags | SEQ | Len | ACK | Estado no cliente]\n\nRevise a tabela verificando:\n1. Se o `SYN` e o `FIN` avançaram o número de confirmação em 1 mesmo tendo `Len = 0`.\n2. Se os `ACK` acumulados batem exatamente com `SEQ + Len` do último bloco contíguo recebido.\n3. O que mudaria na sequência se o primeiro bloco de 500 bytes se perdesse no caminho e o segundo chegasse antes dele.\n4. Qual estado o `ss -tan` mostraria no cliente nos 60 segundos seguintes ao último `ACK`.",
     },
     challenge:
-      "No laboratório Contratempo, suba um servidor TCP simples em `farol` (`nc -l -p 8080`) e conecte-se a partir de `sala` (`nc 10.42.10.11 8080`). Em um terceiro terminal capture o fluxo com `tcpdump -nn -i any tcp port 8080`. Execute três cenários e salve os trechos: (1) conexão normal trocando uma frase curta e encerrando limpa com Ctrl+D, apontando as flags `[S]`, `[S.]`, `[.]`, `[P.]` e `[F.]` e conferindo que `ACK` avança exatamente pelo tamanho da frase; (2) tentativa de conexão para a porta `8081` fechada, provando a resposta `[R.]` (`RST+ACK`); e (3) leitura de `ss -ti dst 10.42.10.11` enquanto a conexão está aberta, anotando MSS, RTT e estado.",
+      "No laboratório Contratempo, suba um servidor TCP simples no estúdio `piano` do `farol` (`nc -l 8080` no `netcat-openbsd`, ou `nc -l -p 8080` no `netcat-traditional` / BusyBox) e conecte-se a partir de `sala` (`nc 10.42.10.11 8080`). Em um terceiro terminal capture o fluxo com `tcpdump -nn -i any tcp port 8080`. Execute três cenários e salve os trechos: (1) conexão normal trocando uma frase curta e encerrando limpa com Ctrl+D, apontando as flags `[S]`, `[S.]`, `[.]`, `[P.]` e `[F.]` e conferindo que `ACK` avança exatamente pelo tamanho da frase; (2) tentativa de conexão para a porta `8081` fechada, provando a resposta `[R.]` (`RST+ACK`); e (3) leitura de `ss -ti dst 10.42.10.11` enquanto a conexão está aberta, anotando MSS, RTT e estado.",
     mastery: [
       "Traça passo a passo o 3-way handshake, os números SEQ/ACK e o encerramento em 4 vias versus RST.",
       "Explica o papel das opções negociadas no `SYN`: MSS, Window Scale, SACK e Timestamps.",
@@ -252,7 +252,7 @@ export const RD_FASE_03: Topic[] = [
     ],
     tools: [
       "`ss -ti` e `sysctl net.ipv4.tcp_congestion_control` no Linux",
-      "`iperf3` combinado com `tc qdisc ... netem delay 40ms loss 0.5%` no laboratório Containerlab",
+      "`iperf3` (aprofundado no Quadro 11) combinado com `tc qdisc ... netem delay 40ms loss 0.5%` no laboratório Containerlab",
       "Calculadora ou Python para calcular BDP e vazão máxima teórica por tamanho de janela",
     ],
     resources: [
@@ -288,7 +288,7 @@ export const RD_FASE_03: Topic[] = [
         "Calculei o BDP e analisei uma queda de vazão TCP entre duas unidades fictícias e quero validar meu diagnóstico.\n\nDados do cenário (inventados):\n- Enlace contratado: [ex.: 500 Mbps]\n- RTT medido sem carga: [ex.: 50 ms]\n- Tamanho efetivo da janela anunciada (`rwnd`): [ex.: 64 KiB sem Window Scaling]\n- Vazão observada em 1 fluxo TCP: [ex.: ~10 Mbps]\n\nMinhas contas:\n- BDP necessário para encher o enlace: [seu cálculo em bytes/MiB]\n- Teto teórico imposto por essa janela: [seu cálculo em Mbps]\n\nVerifique minhas contas passo a passo (cuidando de bits vs bytes), diga se o gargalo é `rwnd`, `cwnd` ou aplicação, e explique como confirmar no Linux usando `ss -ti` e `sysctl` se o Window Scaling está ativo.",
     },
     challenge:
-      "Em um enlace do laboratório Contratempo entre `matriz` e `farol` (usando `tc qdisc add dev eth1 root netem delay 25ms`, simulando 50 ms de RTT total), calcule primeiro no papel o BDP para 100 Mbps com RTT de 50 ms e descubra a vazão máxima teórica caso a janela ficasse presa em 64 KiB (sem Window Scaling). Depois execute dois testes de 10 segundos com `iperf3` no laboratório: um com 0% de perda e outro adicionando `loss 1%` no `tc netem`, capturando uma amostra de `ss -ti` no meio de cada teste. Entregue um relatório curto comparando a vazão medida, o `cwnd` observado e o impacto de apenas 1% de perda no algoritmo CUBIC.",
+      "No enlace do laboratório Contratempo entre `matriz` e `farol`, aplique `tc qdisc add dev <iface> root netem delay 25ms` nas DUAS pontas do enlace (pois o `netem` atua apenas na saída; 25 ms em cada sentido somam 50 ms de RTT total, ou use `delay 50ms` em uma ponta só). Calcule primeiro no papel o BDP para 100 Mbps com RTT de 50 ms e descubra a vazão máxima teórica caso a janela ficasse presa em 64 KiB (sem Window Scaling). Depois execute dois testes de 10 segundos com `iperf3` (`iperf3 -s` no servidor e `iperf3 -c <ip> -t 10` no cliente): um com 0% de perda e outro atualizando a interface de envio com `tc qdisc change dev <iface> root netem delay 25ms loss 1%` (usando `change` em vez de `add` para alterar a fila existente sem erro `File exists`), capturando uma amostra de `ss -ti` no meio de cada teste. Entregue um relatório curto comparando a vazão medida, o `cwnd` observado e o impacto de apenas 1% de perda no algoritmo CUBIC.",
     mastery: [
       "Calcula o BDP de qualquer enlace e explica por que Window Scaling é indispensável em enlaces rápidos com RTT relevante.",
       "Separa controle de fluxo (`rwnd` e `ZeroWindow`) de controle de congestionamento (`cwnd`, Slow Start e perda).",
@@ -358,7 +358,7 @@ export const RD_FASE_03: Topic[] = [
     tools: [
       "`ping -M do -s <bytes>` no Linux (ou `ping -f -l <bytes>` no Windows) para busca binária de Path MTU",
       "`ip link set dev eth1 mtu 1400` no laboratório Containerlab para reproduzir um gargalo de MTU",
-      "`nftables` (`tcp option maxseg size set rt mtu`) ou `iptables` para testar MSS clamping",
+      "`nftables` (introduzido no Quadro 4 e aprofundado no Quadro 9; `tcp option maxseg size set rt mtu`) ou `iptables` para testar MSS clamping",
     ],
     resources: [
       {
@@ -393,7 +393,7 @@ export const RD_FASE_03: Topic[] = [
         "Quero praticar o cálculo de MTU e MSS através de túneis e diagnosticar um buraco negro de PMTUD.\n\nCenário fictício:\n- O Contratempo ligou `matriz` e `farol` sobre um acesso PPPoE (MTU 1492) carregando um túnel VPN que acrescenta [escolha um overhead entre 60 e 80 bytes] de cabeçalhos.\n- Sintoma: `ping` padrão passa, o `ssh` pede senha, mas ao rodar `ls -la` num diretório grande o terminal trava.\n\nResponda depois que eu enviar meus cálculos:\n1. Qual o MTU máximo que cabe dentro do túnel sem fragmentação externa?\n2. Qual MSS máximo (em IPv4 com 20 B IP + 20 B TCP, considerando também 12 B opcionais de TCP Timestamps) eu devo anunciar ou aplicar no MSS clamping?\n3. Por que o `ssh` abriu e pediu senha (pacotes curtos) mas travou justamente no `ls -la`?\n4. Qual comando `ping` com bit DF prova o limite exato do enlace no Linux?",
     },
     challenge:
-      "No laboratório Containerlab do Contratempo (`sala` -> `matriz` -> `olaria` -> `farol`), reduza de propósito o MTU do enlace `matriz`–`olaria` para `1400` bytes (`ip link set eth1 mtu 1400` nos dois lados). Primeiro, a partir de `sala`, rode `ping -M do -s 1472 10.42.10.11` e observe o erro ICMP `Frag needed and DF set (mtu = 1400)`; em seguida ache o maior valor `-s` que passa limpo (deve ser `1372`, pois `1372 + 28 = 1400`). Depois bloqueie temporariamente ICMP em `matriz` (simulando um firewall mal configurado), transfira um arquivo de 1 MiB de `sala` para `farol` e observe o travamento clássico de PMTUD blackhole. Restaure o ICMP e explique em meia página por que o bloqueio indiscriminado de ICMP quebra redes com túneis.",
+      "No laboratório Containerlab do Contratempo (`sala` -> `matriz` -> `olaria` -> `farol` -> `piano`), reduza de propósito o MTU do enlace `matriz`–`olaria` para `1400` bytes (`ip link set eth1 mtu 1400` nos dois lados). Primeiro, a partir de `sala`, rode `ping -M do -s 1472 10.42.10.11` e observe o erro ICMP `Frag needed and DF set (mtu = 1400)`; em seguida ache o maior valor `-s` que passa limpo (deve ser `1372`, pois `1372 + 28 = 1400`). Depois bloqueie temporariamente ICMP em `matriz` (simulando um firewall mal configurado), transfira um arquivo de 1 MiB de `sala` para `piano` (`10.42.10.11`) e observe o travamento clássico de PMTUD blackhole. Restaure o ICMP e explique em meia página por que o bloqueio indiscriminado de ICMP quebra redes com túneis.",
     mastery: [
       "Calcula corretamente MSS a partir do MTU para IPv4 e IPv6, descontando cabeçalhos de túneis e opções TCP.",
       "Executa busca de Path MTU usando `ping` com bit Don't Fragment (`-M do` no Linux / `-f` no Windows).",
@@ -538,7 +538,7 @@ export const RD_FASE_03: Topic[] = [
       },
       {
         id: "rd-captura-com-wireshark-e-tcpdump--filtros-bpf-no-tcpdump",
-        text: "Em produção, capturar sem filtro lota o disco e derruba pacotes. O `tcpdump` (comando nativo em Linux/macOS; no Windows usa-se `dumpcap`/Wireshark com Npcap) usa sintaxe BPF (Berkeley Packet Filter) antes de gravar: `tcpdump -nn -i eth0 'host 10.42.10.11 and (tcp port 443 or icmp)' -w /tmp/recital.pcap` desativa DNS reverso (`-nn`), grava o arquivo bruto (`-w`) e captura só o alvo",
+        text: "Em produção, capturar sem filtro lota o disco e derruba pacotes. O `tcpdump` (comando nativo em Linux/macOS; no Windows usa-se `dumpcap`/Wireshark com Npcap) usa sintaxe BPF (Berkeley Packet Filter) antes de gravar: `tcpdump -nn -i eth0 -w /tmp/recital.pcap 'host 10.42.10.11 and (tcp port 443 or icmp)'` desativa DNS reverso (`-nn`), grava o arquivo bruto (`-w`) e captura só o alvo",
       },
       {
         id: "rd-captura-com-wireshark-e-tcpdump--rotacao-de-arquivos-e-snaplen",
@@ -615,7 +615,7 @@ export const RD_FASE_03: Topic[] = [
         "Preciso montar filtros precisos de `tcpdump` e `tshark`/Wireshark para investigar um incidente de lentidão no meu laboratório (sem dados reais nem capturas confidenciais).\n\nCenário de laboratório:\n- Cliente `sala` (`10.40.10.11`) acessando servidor `midia` (`10.40.40.20`) na porta TCP `8443`.\n- Sintoma: travamentos esporádicos de 2 segundos durante envios de 5 minutos.\n\nGere e explique:\n1. Um comando `tcpdump` com filtro BPF e rotação de arquivos para capturar apenas os cabeçalhos (sem payload completo) desse par.\n2. Três filtros de exibição do Wireshark para isolar: (a) retransmissões e DupACKs, (b) eventos de Zero Window, e (c) apenas os pacotes `SYN` e `SYN+ACK` para medir RTT.\n3. Um comando `tshark` com `-T fields` que imprima timestamp relativo, IP origem, flags TCP e `tcp.time_delta` para eu conferir no terminal se o atraso de 2 segundos está na rede ou na resposta do servidor.",
     },
     challenge:
-      "No laboratório Containerlab do Contratempo, injete `delay 30ms` e `loss 2%` no enlace entre `matriz` e `farol` usando `tc netem` e faça uma transferência HTTP ou `nc` de um arquivo de 2 MiB entre `sala` (`10.40.10.11`) e `piano` (`10.42.10.11`), gravando o tráfego no nó `sala` com `tcpdump -nn -i eth1 'host 10.42.10.11' -w /tmp/lab-tcp.pcap`. Abra o `.pcap` no Wireshark ou analise com `tshark`: (1) meça o RTT inicial entre `SYN` e `SYN+ACK`; (2) conte quantas retransmissões e DupACKs apareceram usando `tcp.analysis.retransmission` e `tcp.analysis.duplicate_ack`; (3) compare o delta de rede com o delta de resposta do servidor; e (4) entregue um resumo de 1 página com os comandos exatos e as evidências encontradas.",
+      "No laboratório Containerlab do Contratempo, injete `delay 30ms` e `loss 2%` no enlace entre `matriz` e `farol` usando `tc netem` e faça uma transferência HTTP ou `nc` de um arquivo de 2 MiB entre `sala` (`10.40.10.11`) e `piano` (`10.42.10.11`), gravando o tráfego no nó `sala` com `tcpdump -nn -i eth1 -w /tmp/lab-tcp.pcap 'host 10.42.10.11'`. Abra o `.pcap` no Wireshark ou analise com `tshark`: (1) meça o RTT inicial entre `SYN` e `SYN+ACK`; (2) conte quantas retransmissões e DupACKs apareceram usando `tcp.analysis.retransmission` e `tcp.analysis.duplicate_ack`; (3) compare o delta de rede com o delta de resposta do servidor; e (4) entregue um resumo de 1 página com os comandos exatos e as evidências encontradas.",
     mastery: [
       "Escolhe corretamente entre captura no host, porta SPAN e TAP físico conhecendo as limitações de cada ponto.",
       "Escreve filtros BPF no `tcpdump` com `-nn`, `-w` e rotação de arquivos sem sobrecarregar o sistema.",
