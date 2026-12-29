@@ -3,6 +3,16 @@
 Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e versionamento
 [SemVer](https://semver.org/lang/pt-BR/).
 
+## [2.18.1] - 2026-12-29
+
+Ajustes no mapa visual de **Engenharia de redes** (Central de Comutação), mantendo a identidade da área e o progresso salvo intactos.
+
+### Alterado
+
+- Chassi físico de madeira/baquelite com prateleiras de aço escovado, trilhos de cobre com furação de rack, frestas de ventilação e parafusos de latão.
+- Plaquetas metálicas parafusadas nos títulos de camada, etiquetas reforçadas sob os módulos e objetos passivos de oficina nos vãos das prateleiras de dois nós (rolo de fibra, régua PDU, medidor RTT e antena auxiliar).
+- Feixes de cabos com conectores e braçadeiras no lugar do tracejado, e 14 silhuetas físicas próprias de equipamentos (bobina, patch panel, switch, osciloscópio, módulo de serviços, painel IPv6, roteador, borda BGP, torre de rádio, cofre firewall, corredor spine-leaf, galvanômetro QoS, terminal de código e mesa de plantão).
+
 ## [2.18.0] - 2026-12-29
 
 Entra o décimo terceiro roadmap, **Engenharia de redes**: do primeiro cabo e da sub-rede ao BGP com RPKI, IPv6,
