@@ -106,7 +106,7 @@ export const DT_FASE_06: Topic[] = [
   defineTopic("dt-calibracao-de-probabilidades", {
     summary:
       "Medir e corrigir a calibração de probabilidades previstas com Brier score, log-loss, diagramas de confiabilidade, Platt scaling e regressão isotônica.",
-    why: "Um modelo pode ordenar perfeitamente os casos mais arriscados (alta AUC) e ainda assim mentir na magnitude da probabilidade: dizer 0,80 onde o evento ocorre em 40% das vezes. Quando a decisão combina probabilidade com custo financeiro ou agrega riscos entre talhões, calibração vira requisito técnico obrigatório.",
+    why: "Um modelo pode ordenar perfeitamente os casos mais arriscados (alta AUC) e ainda assim mentir na magnitude da probabilidade: dizer 0,80 onde o evento ocorre em quatro de cada dez casos. Quando a decisão combina probabilidade com custo financeiro ou agrega riscos entre talhões, calibração vira requisito técnico obrigatório.",
     subtopics: [
       {
         id: "dt-calibracao-de-probabilidades--ordenacao-vs-calibracao",
