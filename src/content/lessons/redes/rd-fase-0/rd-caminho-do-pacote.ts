@@ -528,7 +528,7 @@ export const lesson: Lesson = {
     level: "desafio",
     title: "Conserte o nome e entregue o laudo do caminho",
     prompt:
-      "A estação do estúdio não abre `http://partituras.contratempo.example`. Leia `/home/ana/chamado.txt` e investigue o que está errado no arquivo `/etc/hosts`:\n1. Corrija `/etc/hosts` para que `partituras.contratempo.example` aponte para o IP informado no chamado, sem remover `localhost` nem deixar o IP antigo na frente.\n2. Confira no terminal com `dig +short`, `ip route get`, `ping -c 2` e `curl -I` que o nome resolve, responde ao ping e devolve HTTP 200.\n3. Grave o laudo verificado em `~/laudo.txt` com exatamente quatro linhas:\n- `IP=<ip resolvido>`\n- `GATEWAY=<gateway de saida>`\n- `TTL=<ttl visto na resposta do ping>`\n- `HTTP=<codigo numerico da resposta HTTP>`",
+      "A estação do estúdio não abre `http://partituras.contratempo.example`. Leia `/home/ana/chamado.txt` e investigue o que está errado no arquivo `/etc/hosts`:\n1. Corrija `/etc/hosts` para que `partituras.contratempo.example` aponte para o IP informado no chamado, sem remover `localhost` nem deixar o IP antigo na frente.\n2. Confira no terminal com `dig +short`, `ip route get`, `ping -c 2` e `curl -I` que o nome resolve, responde ao ping e devolve HTTP 200.\n3. Grave o laudo verificado em `~/laudo.txt` com exatamente quatro linhas:\n- `IP=<ip encontrado>`\n- `GATEWAY=<gateway de saida>`\n- `TTL=<ttl visto na resposta do ping>`\n- `HTTP=<codigo numerico da resposta HTTP>`",
     setup: LAUDO_SETUP,
     goals: [
       {
