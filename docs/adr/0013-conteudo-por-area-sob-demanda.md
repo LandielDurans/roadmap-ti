@@ -16,7 +16,7 @@ O texto dos seis roadmaps descia inteiro na primeira visita: 1.873.587 B comprim
 - **`useSite()` é o índice; `useContent()` é a área aberta** e só vale abaixo de `AreaGate`. O lint barra `@/content` no código do navegador.
 - **Busca em três camadas:** títulos de tudo; texto das áreas já abertas; e o texto das outras, em `busca/<área>.<hash>.js`, pedido por `<script>` quando a pessoa começa a digitar.
 - **Falha de rede aparece na tela**, com "Tentar de novo" e "Recarregar a página". A área é pedida antes do clique quando a pessoa aponta para um link.
-- **`npm run verify:size` guarda o ganho.** Reprova se a primeira carga passar de 430.000 B + 13.500 B por área publicada, se houver texto de área nos arquivos iniciais ou se uma área passar de 340.000 B.
+- **`npm run verify:size` guarda o ganho.** Reprova se a primeira carga passar de 430.000 B + 16.000 B por área publicada, se houver texto de área nos arquivos iniciais ou se uma área passar de 340.000 B.
 
 ## Medido
 Em 2026-12-26, com seis áreas. Primeira carga comprimida: de 1.873.587 B para **458.039 B**, com teto de 511.000. Cada área pesa de 188 a 318 KB ao ser aberta, e o texto da busca, 551 KB, só desce para quem busca.

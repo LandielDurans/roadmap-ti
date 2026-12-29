@@ -13,7 +13,8 @@ import zlib from "node:zlib";
 import { createServer as createVite } from "vite";
 
 const BASE = 430_000;
-const POR_AREA = 13_500;
+// Áreas de 14 fases (~82–84 tópicos, Companion e tema) somam ~16–20 KB na primeira carga.
+const POR_AREA = 16_000;
 const AREA_MAX = 340_000;
 /** Abaixo disto a medida não viu os arquivos; o site não ficou leve de repente. */
 const PISO = 250_000;
