@@ -1,2 +1,40 @@
-/** Provisório: a cara própria entra depois. */
-export { THEME } from "../engia/theme";
+import type { AreaTheme } from "@/components/area/visual";
+
+/** Observatório Celeste de Instrumentos: índigo noturno profundo, azul-celeste luminoso e latão. */
+export const THEME: AreaTheme = {
+  "--color-bg": "#080b16",
+  "--color-bg-2": "#0d1224",
+  "--color-surface": "#131a32",
+  "--color-surface-2": "#1a2340",
+  "--color-surface-3": "#222d50",
+  "--color-line": "rgba(158, 183, 250, 0.16)",
+  "--color-line-strong": "rgba(158, 183, 250, 0.3)",
+  "--color-text": "#edf2ff",
+  "--color-text-muted": "#b9c7eb",
+  "--color-text-subtle": "#9eb0dc",
+  "--color-primary": "#9eb7fa",
+  "--color-primary-strong": "#3655b3",
+  "--color-primary-text": "#b4c9ff",
+  "--primary-hover": "#2b4699",
+  "--radius-sm": "6px",
+  "--radius-md": "10px",
+  "--radius-lg": "14px",
+  "--radius-xl": "18px",
+  "--radius-2xl": "24px",
+  "--radius-pill": "999px",
+  "--focus-ring": "#e8c574",
+  "--selection": "rgba(158, 183, 250, 0.36)",
+  "--code-bg": "rgba(158, 183, 250, 0.1)",
+  "--code-line": "rgba(158, 183, 250, 0.24)",
+  "--code-text": "#dce6ff",
+  "--nav-bg": "rgba(13, 18, 36, 0.95)",
+  "--nav-active": "rgba(158, 183, 250, 0.2)",
+  "--ring-1": "#9eb7fa",
+  "--ring-2": "#c4d5ff",
+  "--ring-3": "#e8c574",
+  "--gradient-brand": "linear-gradient(105deg, #9eb7fa 0%, #c4d5ff 54%, #e8c574 100%)",
+  "--gradient-iridescent": "linear-gradient(90deg, #9eb7fa, #c4d5ff, #e8c574)",
+  "--glow-mesh":
+    "radial-gradient(62% 46% at 82% 0%, rgba(158, 183, 250, 0.22), transparent 72%), radial-gradient(48% 40% at 14% 8%, rgba(232, 197, 116, 0.14), transparent 70%), linear-gradient(0deg, rgba(158, 183, 250, 0.08), transparent 46%)",
+  "--card-glow": "linear-gradient(180deg, rgba(158, 183, 250, 0.1), transparent 38%)",
+};
