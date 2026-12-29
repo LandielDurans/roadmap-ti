@@ -5,7 +5,7 @@ export const RD_FASE_13: Topic[] = [
   defineTopic("rd-janelas-de-mudanca-e-incidentes", {
     summary:
       "Planejar janelas de manutenção seguras com MOP, pré-checagens, rollback testado e mecanismos de proteção como `commit confirmed`, além de conduzir incidentes de rede e post-mortems sem busca por culpados.",
-    why: "Boa parte das grandes quedas em redes maduras não nasce de falhas de hardware, mas de mudanças mal preparadas executadas sem critério de parada nem plano de volta. No cenário fictício do Contratempo, alterar políticas BGP ou firmware de switches na véspera de um recital transmitido ao vivo coloca o evento inteiro em risco. Dominar um MOP (Method of Procedure) rigoroso, respeitar congelamentos de mudança, saber estabilizar antes de depurar uma queda e extrair aprendizados reais no post-mortem separa quem apenas configura comandos de quem opera redes críticas.",
+    why: "Quedas severas em redes maduras costumam nascer de mudanças mal preparadas executadas sem critério de parada nem plano de volta, e não apenas de falhas de hardware. No cenário fictício do Contratempo, alterar políticas BGP ou firmware de switches na véspera de um recital transmitido ao vivo coloca o evento inteiro em risco. Dominar um MOP (Method of Procedure) rigoroso, respeitar congelamentos de mudança, saber estabilizar antes de depurar uma queda e extrair aprendizados reais no post-mortem separa quem apenas configura comandos de quem opera redes críticas.",
     subtopics: [
       {
         id: "rd-janelas-de-mudanca-e-incidentes--anatomia-do-mop",
@@ -17,7 +17,7 @@ export const RD_FASE_13: Topic[] = [
       },
       {
         id: "rd-janelas-de-mudanca-e-incidentes--rollback-testado-e-salvaguardas",
-        text: "Rollback testado previamente em laboratório e salvaguardas de último recurso: usar `commit confirmed` (NETCONF/Junos/IOS-XR), agendamento de reinício de segurança (`reload in`) antes de mexer em ACLs remotas e acesso fora de banda (OOB) verificado antes da janela",
+        text: "Rollback testado previamente em laboratório e salvaguardas de último recurso: usar `commit confirmed` (NETCONF/Junos/IOS-XR), agendamento de reinício de segurança (`reload in`, lembrando de cancelar com `reload cancel` assim que confirmar o acesso) antes de mexer em ACLs remotas e acesso fora de banda (OOB) verificado antes da janela",
       },
       {
         id: "rd-janelas-de-mudanca-e-incidentes--drenagem-e-graceful-shutdown",
@@ -207,7 +207,7 @@ export const RD_FASE_13: Topic[] = [
         question:
           "O que torna uma BOM técnica incompleta mesmo quando todos os switches e roteadores principais estão listados corretamente?",
         answer:
-          "Esquecer os itens de interconexão e resiliência: transceptores ópticos compatíveis com o modelo de cada switch e o tipo de fibra instalada (monomodo OS2 versus multimodo OM3/OM4), cordões com conectores corretos (LC/SC), cabos DAC/AOC, fontes redundantes, trilhos de rack e peças sobressalentes frias (spares) para substituição rápida em falha.",
+          "Esquecer os itens de interconexão e resiliência: transceptores ópticos compatíveis com o modelo de cada switch e o tipo de fibra instalada (monomodo OS2 versus multimodo OM3/OM4), cordões com conectores corretos (LC/SC), cabos DAC (Direct Attach Copper) ou AOC (Active Optical Cable), fontes redundantes, trilhos de rack e peças sobressalentes frias (spares) para substituição rápida em falha.",
       },
     ],
   }),
@@ -223,11 +223,11 @@ export const RD_FASE_13: Topic[] = [
       },
       {
         id: "rd-certificacoes-de-redes--cisco-ccna-200-301-v11",
-        text: "Cisco CCNA (`200-301 v1.1`, consulta 12/2026): seis domínios cobrindo fundamentos, acesso L2/Wi-Fi, conectividade IP (OSPF, rotas estáticas e FHRP com maior peso), serviços IP, segurança e automação/programabilidade; exige leitura fluente de saídas CLI, tabelas de rotas e cálculos rápidos de sub-redes",
+        text: "Cisco CCNA (`200-301 v1.1`, consulta 12/2026): seis domínios cobrindo fundamentos, acesso L2/Wi-Fi, conectividade IP (OSPF, rotas estáticas e FHRP — First Hop Redundancy Protocols, como VRRP e HSRP — com maior peso), serviços IP, segurança e automação/programabilidade; exige leitura fluente de saídas CLI, tabelas de rotas e cálculos rápidos de sub-redes",
       },
       {
         id: "rd-certificacoes-de-redes--juniper-jncia-junos",
-        text: "Juniper JNCIA-Junos (consulta 12/2026; conferir o código vigente no portal oficial antes de agendar, dado o ciclo de atualização como a transição de `JN0-105` para `JN0-106`): excelente segunda trilha para dominar separação clara entre plano de controle e encaminhamento, hierarquia de configuração, `commit confirmed` e políticas de roteamento em Junos OS",
+        text: "Juniper JNCIA-Junos (código vigente `JN0-106`, consulta 12/2026, que substituiu o aposentado `JN0-105` em abril de 2026 — confira sempre a versão ativa no portal oficial antes de agendar): excelente segunda trilha para dominar separação clara entre plano de controle e encaminhamento, hierarquia de configuração, `commit confirmed` e políticas de roteamento em Junos OS",
       },
       {
         id: "rd-certificacoes-de-redes--ccnp-e-especializacao",
@@ -346,11 +346,11 @@ export const RD_FASE_13: Topic[] = [
       },
       {
         id: "rd-portfolio-e-entrevista-de-redes--comunidade-brasileira-gter-nicbr",
-        text: "Inserção na comunidade técnica de redes no Brasil: acompanhar listas abertas como GTER (Grupo de Trabalho de Engenharia e Operação de Redes) e GTS, eventos e cursos abertos do NIC.br e fóruns do IX.br para aprender com problemas reais de operação",
+        text: "Inserção na comunidade técnica de redes no Brasil: acompanhar listas abertas como GTER (Grupo de Trabalho de Engenharia e Operação de Redes) e GTS (Grupo de Trabalho de Segurança de Redes), eventos e cursos abertos do NIC.br e fóruns do IX.br para aprender com problemas reais de operação",
       },
       {
         id: "rd-portfolio-e-entrevista-de-redes--revisao-etica-e-privacidade-no-portfolio",
-        text: "Higiene obrigatória antes de tornar o portfólio público: usar apenas blocos RFC 1918, RFC 5737, RFC 3849 e ASNs privados RFC 6996, sanitizar capturas PCAP removendo credenciais ou endereços reais e nunca publicar topologias confidenciais de empregadores",
+        text: "Higiene obrigatória antes de tornar o portfólio público: usar apenas blocos RFC 1918, RFC 5737, RFC 3849 e ASNs de documentação (RFC 5398, faixa 16 bits 64496–64511) ou privados (RFC 6996, faixa 16 bits 64512–65534), sanitizar capturas PCAP removendo credenciais ou endereços reais e nunca publicar topologias confidenciais de empregadores",
       },
     ],
     tools: [
@@ -407,7 +407,7 @@ export const RD_FASE_13: Topic[] = [
     selfCheck: [
       {
         question:
-          "Numa entrevista de quadro branco, o entrevistador pede apenas: 'desenhe a rede para uma nova filial com 150 pessoas'. Qual é o erro mais caro nos primeiros dois minutos?",
+          "Numa entrevista de quadro branco, o entrevistador pede apenas: 'desenhe a rede para uma nova filial com 150 pessoas'. Qual erro custa caro logo nos primeiros dois minutos?",
         answer:
           "Sair desenhando switches e protocolos imediatamente sem fazer perguntas de requisitos. Antes de desenhar a primeira caixa, é preciso perguntar sobre criticidade e tolerância a queda, perfil de tráfego (voz, vídeo ao vivo, nuvem, acesso à matriz), necessidade de Wi-Fi denso, separação de visitantes/IoT, requisitos de IPv6 e se há espaço para redundância física de enlaces e energia.",
       },

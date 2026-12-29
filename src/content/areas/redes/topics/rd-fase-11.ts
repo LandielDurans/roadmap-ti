@@ -234,7 +234,7 @@ export const RD_FASE_11: Topic[] = [
       },
       {
         id: "rd-snmp-syslog-e-telemetria--streaming-telemetry-openconfig-gnmi",
-        text: "Streaming telemetry baseado em modelos YANG/OpenConfig via gNMI (gRPC Network Management Interface): o equipamento empurra (push) dados estruturados em Protocol Buffers sobre HTTP/2 + TLS sem o custo de traduzir OIDs a cada segundo",
+        text: "Streaming telemetry baseado em modelos estruturados YANG/OpenConfig (detalhados na Fase 12) via gNMI (gRPC Network Management Interface): o equipamento empurra (push) dados estruturados em Protocol Buffers sobre HTTP/2 + TLS sem o custo de traduzir OIDs a cada segundo",
       },
       {
         id: "rd-snmp-syslog-e-telemetria--modos-sample-e-on-change",
@@ -242,7 +242,7 @@ export const RD_FASE_11: Topic[] = [
       },
       {
         id: "rd-snmp-syslog-e-telemetria--pipeline-gnmic-prometheus-grafana",
-        text: "Pilha gratuita de telemetria na VLAN 30 `gerencia` do Contratempo (`10.40.30.20`): coletor `gNMIc` assinando caminhos OpenConfig (ou exportadores SNMP/FRR onde gNMI não existir), armazenando séries temporais no Prometheus e exibindo painéis e alertas úteis no Grafana",
+        text: "Pilha gratuita de telemetria na VLAN 30 `gerencia` do Contratempo (`10.40.30.20`): coletor gNMIc (binário `gnmic`) assinando caminhos OpenConfig (ou exportadores SNMP/FRR onde gNMI não existir), armazenando séries temporais no Prometheus e exibindo painéis e alertas úteis no Grafana",
       },
       {
         id: "rd-snmp-syslog-e-telemetria--alertas-acionaveis-sem-fadiga",
@@ -250,7 +250,7 @@ export const RD_FASE_11: Topic[] = [
       },
     ],
     tools: [
-      "`gNMIc` para testar assinaturas OpenConfig `SAMPLE` e `ON_CHANGE` e exportar métricas",
+      "`gnmic` para testar assinaturas OpenConfig `SAMPLE` e `ON_CHANGE` e exportar métricas",
       "Prometheus + Grafana (instalação local em contêiner) para séries temporais e alertas",
       "`snmpwalk` / `snmpget` (Net-SNMP) validando `IF-MIB` 64 bits em ambiente de laboratório",
       "`rsyslog` ou coletor compatível com RFC 5424 recebendo eventos da rede Contratempo",
@@ -259,7 +259,7 @@ export const RD_FASE_11: Topic[] = [
       {
         kind: "documentacao",
         title: "OpenConfig: documentação de modelos YANG e gNMI",
-        url: "https://www.openconfig.net/documentation/",
+        url: "https://www.openconfig.net/",
         free: true,
         lang: "en",
       },
@@ -294,12 +294,12 @@ export const RD_FASE_11: Topic[] = [
     ],
     ai: {
       strategy:
-        "Use a IA para mapear métricas de negócio de rede para caminhos OpenConfig (`/interfaces/interface/state/counters`) e consultas PromQL (`rate()`, `increase()`), além de revisar regras de alerta procurando falsos positivos. Nunca cole senhas SNMPv3, chaves TLS ou tokens reais no prompt.",
+        "Use a IA para mapear métricas de negócio de rede para caminhos OpenConfig (`/interfaces/interface/state/counters`) e consultas PromQL (linguagem de consulta do Prometheus, com `rate()` e `increase()`), além de revisar regras de alerta procurando falsos positivos. Nunca cole senhas SNMPv3, chaves TLS ou tokens reais no prompt.",
       prompt:
-        "Estou montando o monitoramento da rede fictícia do Contratempo (coletor em `10.40.30.20` na `vrf-gerencia`) usando `gNMIc` + Prometheus e syslog RFC 5424.\n\nDispositivos e sinais que quero acompanhar:\n- Roteadores de borda e spine-leaf: [ex.: estado de sessão BGP, contadores de interface, descartes de fila, erros FCS]\n- Enlace crítico: [ex.: `matriz`–`farol` 1 Gbps]\n- Intervalo atual de coleta: [ex.: 15s] | Janela de alerta desejada: [ex.: 2 minutos]\n\nResponda com precisão técnica:\n1. Liste os caminhos OpenConfig correspondentes indicando para cada um se a assinatura gNMI deve ser `SAMPLE` ou `ON_CHANGE` e por quê.\n2. Escreva duas expressões PromQL (taxa de saída em bits/s usando contadores de 64 bits e taxa de erros de entrada) explicando por que `rate()` lida com reinício de contador.\n3. Proponha um critério de alerta para oscilação de BGP (flapping) que avise antes da queda total sem disparar alarme falso em manutenção.\n4. Indique como passar credenciais ao coletor por variáveis de ambiente sem gravar segredos em arquivos YAML versionados.",
+        "Estou montando o monitoramento da rede fictícia do Contratempo (coletor em `10.40.30.20` na `vrf-gerencia`) usando `gnmic` + Prometheus e syslog RFC 5424.\n\nDispositivos e sinais que quero acompanhar:\n- Roteadores de borda e spine-leaf: [ex.: estado de sessão BGP, contadores de interface, descartes de fila, erros FCS]\n- Enlace crítico: [ex.: `matriz`–`farol` 1 Gbps]\n- Intervalo atual de coleta: [ex.: 15s] | Janela de alerta desejada: [ex.: 2 minutos]\n\nResponda com precisão técnica:\n1. Liste os caminhos OpenConfig correspondentes indicando para cada um se a assinatura gNMI deve ser `SAMPLE` ou `ON_CHANGE` e por quê.\n2. Escreva duas expressões PromQL (taxa de saída em bits/s usando contadores de 64 bits e taxa de erros de entrada) explicando por que `rate()` lida com reinício de contador.\n3. Proponha um critério de alerta para oscilação de BGP (flapping) que avise antes da queda total sem disparar alarme falso em manutenção.\n4. Indique como passar credenciais ao coletor por variáveis de ambiente sem gravar segredos em arquivos YAML versionados.",
     },
     challenge:
-      "Suba localmente Prometheus e Grafana (via contêineres) ligados ao laboratório Contratempo no Containerlab e colete métricas dos roteadores FRR/Linux (via `node_exporter`/`frr_exporter` ou `gNMIc` contra um nó compatível como SR Linux / cEOS de laboratório) mais syslog centralizado em UTC. Gere tráfego controlado e derrube uma adjacência OSPF/BGP para verificar o tempo entre a falha real e o disparo do evento no painel e no log. Entregue: arquivo de configuração de coleta sem credenciais literais, duas consultas PromQL (banda em bits/s e variação de erros/sessões), registro syslog RFC 5424 correlacionado da queda e captura de tela ou exportação JSON do painel.",
+      "Suba localmente Prometheus e Grafana (via contêineres) ligados ao laboratório Contratempo no Containerlab e colete métricas dos roteadores FRR/Linux (via `node_exporter`/`frr_exporter` ou `gnmic` contra um nó compatível como SR Linux / cEOS de laboratório) mais syslog centralizado em UTC. Gere tráfego controlado e derrube uma adjacência OSPF/BGP para verificar o tempo entre a falha real e o disparo do evento no painel e no log. Entregue: arquivo de configuração de coleta sem credenciais literais, duas consultas PromQL (banda em bits/s e variação de erros/sessões), registro syslog RFC 5424 correlacionado da queda e captura de tela ou exportação JSON do painel.",
     mastery: [
       "Explica por que contadores SNMP de 32 bits falham em enlaces de 1 Gbps ou mais e exige `ifHC*` de 64 bits.",
       "Justifica a migração de polling SNMP clássico para streaming telemetry via gNMI diferenciando `SAMPLE` e `ON_CHANGE`.",
@@ -357,7 +357,7 @@ export const RD_FASE_11: Topic[] = [
       },
       {
         id: "rd-fluxos-ipfix-sflow-e-visibilidade--armadilhas-dupla-contagem-e-nat",
-        text: "Erros frequentes de implantação: habilitar exportação em `ingress` e `egress` no mesmo roteador causando dupla contagem de volume, esquecer de exportar mapeamentos pós-NAT (perdendo o IP interno original) e não filtrar a interface de coleta gerando loop de telemetria",
+        text: "Erros frequentes de implantação: habilitar exportação em `ingress` e `egress` em todas as interfaces do mesmo roteador (contando cada pacote ao entrar numa porta e de novo ao sair por outra), esquecer de exportar mapeamentos pós-NAT (perdendo o IP interno original) e não filtrar a interface de coleta gerando loop de telemetria",
       },
     ],
     tools: [
@@ -423,7 +423,7 @@ export const RD_FASE_11: Topic[] = [
         question:
           "Por que grandes switches de data center costumam oferecer sFlow nativo em hardware em vez de manter cache completo de fluxos IPFIX para cada porta de 100 Gbps?",
         answer:
-          "Manter tabela de estado de milhões de fluxos simultâneos em 100 Gbps exige muita memória rápida (TCAM/SRAM) e processamento para expirar caches e montar registros. O sFlow delega a agregação ao coletor: o switch apenas copia 1 em cada N quadros e envia o início do cabeçalho em hardware com impacto quase nulo na encaminhamento.",
+          "Manter tabela de estado de milhões de fluxos simultâneos em 100 Gbps exige muita memória rápida (TCAM/SRAM) e processamento para expirar caches e montar registros. O sFlow delega a agregação ao coletor: o switch apenas copia 1 em cada N quadros e envia o início do cabeçalho em hardware com impacto quase nulo no encaminhamento.",
       },
     ],
   }),
@@ -527,7 +527,7 @@ export const RD_FASE_11: Topic[] = [
         question:
           "Por que `ping` com tamanho padrão pode funcionar perfeitamente entre `farol` e `matriz` enquanto transferências HTTPS travam logo após o início da conexão?",
         answer:
-          "Esse é o sintoma clássico de buraco negro de Path MTU Discovery (PMTUD) ou de roteamento assimétrico em firewall stateful. No caso de PMTUD, o `ping` padrão envia pacotes pequenos (cerca de 84 bytes IP), que passam facilmente por um túnel com MTU 1420; já o handshake TLS ou os dados HTTPS enviam segmentos de 1500 bytes com a flag `DF` ligada, que são descartados silenciosamente quando o ICMP Fragmentation Needed é bloqueado no meio do caminho.",
+          "Esse é o sintoma clássico de buraco negro de Path MTU Discovery (PMTUD) ou de roteamento assimétrico em firewall stateful. No caso de PMTUD, o `ping` padrão envia pacotes pequenos (cerca de 84 bytes IP), que passam facilmente por um túnel com MTU 1420; já o handshake TLS ou os dados HTTPS geram pacotes IPv4 de 1500 bytes com a flag `DF` ligada, que são descartados silenciosamente quando o ICMP Fragmentation Needed é bloqueado no meio do caminho.",
       },
     ],
   }),

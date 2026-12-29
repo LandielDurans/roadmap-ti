@@ -120,7 +120,7 @@ export const RD_FASE_10: Topic[] = [
       },
       {
         id: "rd-vrf-e-isolamento-de-rotas--vrf-no-kernel-linux",
-        text: "Implementação de VRF no Linux (`ip link add vrf-visita type vrf table 20` e `ip link set eth1 master vrf-visita`): como o kernel associa uma tabela de roteamento numerada à interface mestre VRF (comandos específicos do Linux, não disponíveis no PowerShell)",
+        text: "Implementação de VRF no Linux (`ip link add vrf-visita type vrf table 20`, `ip link set vrf-visita up` e `ip link set eth1 master vrf-visita`): como o kernel associa uma tabela de roteamento numerada à interface mestre VRF, que nasce desativada até subir (comandos específicos do Linux, não disponíveis no PowerShell)",
       },
       {
         id: "rd-vrf-e-isolamento-de-rotas--sobreposicao-de-enderecos",
@@ -128,7 +128,7 @@ export const RD_FASE_10: Topic[] = [
       },
       {
         id: "rd-vrf-e-isolamento-de-rotas--vrf-de-gerencia-oob",
-        text: "VRF dedicada para gerência fora de banda (`vrf-gerencia` na VLAN 30 `10.40.30.0/24` do Contratempo): impede que uma rota padrão aprendida em produção ou na internet redirecione tráfego SSH, SNMP ou gNMI da administração",
+        text: "VRF dedicada para gerência fora de banda (`vrf-gerencia` na VLAN 30 `10.40.30.0/24` do Contratempo): impede que uma rota padrão aprendida em produção ou na internet redirecione tráfego de administração (SSH e protocolos de monitoramento e telemetria vistos na Fase 11)",
       },
       {
         id: "rd-vrf-e-isolamento-de-rotas--protocolos-por-vrf-no-frr",
@@ -191,7 +191,7 @@ export const RD_FASE_10: Topic[] = [
         "Tenho um roteador Linux com FRRouting separando três domínios do Contratempo em VRFs e um vazamento de rota que não fecha conexão.\n\nVRFs e tabelas:\n- `vrf-producao` (tabela [número]): prefixos [ex.: 10.40.10.0/24]\n- `vrf-visita` (tabela [número]): prefixos [ex.: 10.40.20.0/24]\n- Serviço compartilhado desejado: [ex.: DNS 10.40.10.53/32]\n\nSaídas coletadas:\n`ip route show vrf vrf-visita`:\n[cole aqui]\n`ip route show vrf vrf-producao`:\n[cole aqui]\nConfiguração de import/export no FRR:\n[cole sem credenciais]\n\nFaça o diagnóstico passo a passo:\n1. Rastreie o pacote de ida de um host em `vrf-visita` até o serviço e diga qual entrada da tabela foi casada.\n2. Rastreie o pacote de volta e aponte exatamente onde ele cai ou sai pela rota errada.\n3. Proponha o `prefix-list` e `route-map` mínimos para vazar apenas o serviço desejado sem expor o restante de `10.40.10.0/24`.\n4. Indique o comando exato com `ip vrf exec` para provar o isolamento contra `10.40.10.11`.",
     },
     challenge:
-      "Num contêiner Linux com FRRouting na topologia Contratempo, crie `vrf-producao` (tabela 10, `10.40.10.1/24`) e `vrf-visita` (tabela 20, `10.40.20.1/24`) atendendo dois hosts simulados. Prove primeiro que nenhum pacote cruza entre as VRFs. Depois configure route leaking controlado no BGP do FRR expondo apenas o endereço `/32` de um servidor DNS/NTP simulado em `10.40.10.53/32` para `vrf-visita`, sem liberar acesso a `10.40.10.11`. Entregue os comandos `ip`, a configuração FRR, as duas tabelas de rotas (`ip route show vrf ...`) e os testes de sucesso no `.53` e falha no `.11`.",
+      "Num contêiner Linux com FRRouting na topologia Contratempo, crie `vrf-producao` (tabela 10, `10.40.10.1/24`) e `vrf-visita` (tabela 20, `10.40.20.1/24`) — lembrando de subir ambas com `ip link set ... up` — atendendo dois hosts simulados. Prove primeiro que nenhum pacote cruza entre as VRFs. Depois origine `10.40.10.53/32` como prefixo `/32` na `vrf-producao` (numa interface `dummy` vinculada à `vrf-producao` ou via rota estática `/32` para o host simulado, redistribuída no BGP da VRF) e configure route leaking bidirecional controlado no BGP do FRR (`import vrf` com `route-map`/`prefix-list`) expondo apenas `10.40.10.53/32` para `vrf-visita` e o retorno `10.40.20.0/24` na `vrf-producao`, sem liberar acesso a `10.40.10.11`. Entregue os comandos `ip`, a configuração FRR, as duas tabelas de rotas (`ip route show vrf ...`) e os testes de sucesso no `.53` e falha no `.11`.",
     mastery: [
       "Cria VRFs no kernel Linux com `iproute2` e associa interfaces sem misturar rotas na tabela padrão.",
       "Explica a diferença entre isolamento por VLAN (L2) e isolamento por VRF (L3).",
@@ -229,7 +229,7 @@ export const RD_FASE_10: Topic[] = [
       },
       {
         id: "rd-vxlan-e-encapsulamento--overhead-e-calculo-de-mtu",
-        text: "Cálculo exato do overhead e ajuste de MTU no underlay: 50 bytes extras com IPv4 externo (14 Ethernet + 20 IPv4 + 8 UDP + 8 VXLAN), 54 bytes se houver tag 802.1Q externa ou 70 bytes sobre IPv6; exige MTU mínima de 1550 a 1600 bytes (ou Jumbo 9000) no underlay para entregar 1500 bytes úteis sem fragmentação",
+        text: "Cálculo exato do overhead e ajuste de MTU no underlay: 50 bytes de overhead L3 sobre IPv4 (14 Ethernet interno + 8 VXLAN + 8 UDP + 20 IPv4 externo, exigindo MTU L3 mínima de 1550 bytes no underlay — ou 1554 bytes se preservar tag 802.1Q interna; uma tag 802.1Q externa soma 4 bytes apenas ao quadro L2 físico) e 70 bytes sobre IPv6 (exigindo MTU L3 mínima de 1570 bytes, ou 1574 com tag interna); na prática configura-se MTU 1600 ou Jumbo 9000 no underlay para entregar 1500 bytes úteis sem fragmentação",
       },
       {
         id: "rd-vxlan-e-encapsulamento--ecmp-porta-origem-udp",
@@ -249,7 +249,7 @@ export const RD_FASE_10: Topic[] = [
       },
       {
         id: "rd-vxlan-e-encapsulamento--captura-e-diagnostico-wireshark",
-        text: "Inspeção de pacotes VXLAN no `tcpdump` e Wireshark (`udp.port == 4789` e `vxlan.vni == 10040`): diferenciar falha de roteamento do underlay (VTEP inalcançável) de falha de mapeamento VNI ou descarte silencioso por MTU menor que 1550",
+        text: "Inspeção de pacotes VXLAN no `tcpdump` e Wireshark (`udp.port == 4789` e `vxlan.vni == 10040`): diferenciar falha de roteamento do underlay (VTEP inalcançável) de falha de mapeamento VNI ou descarte silencioso por MTU insuficiente no underlay (menor que 1550 bytes em IPv4 ou 1570 em IPv6)",
       },
     ],
     tools: [
@@ -432,7 +432,7 @@ export const RD_FASE_10: Topic[] = [
     subtopics: [
       {
         id: "rd-mpls-e-segment-routing--rotulo-32-bits-e-operacoes",
-        text: "Cabeçalho MPLS de 32 bits entre L2 e L3 (Label de 20 bits, Traffic Class de 3 bits, Bottom of Stack S de 1 bit e TTL de 8 bits) e as três operações no plano de dados: `push` na borda de entrada (LER/PE), `swap` no núcleo (LSR/P) e `pop` na saída",
+        text: "Cabeçalho MPLS de 32 bits entre L2 e L3 (Label de 20 bits, Traffic Class de 3 bits, Bottom of Stack S de 1 bit e TTL de 8 bits) e as três operações no plano de dados: `push` na borda de entrada (LER — Label Edge Router / PE — Provider Edge), `swap` no núcleo (LSR — Label Switch Router / P — Provider) e `pop` na saída",
       },
       {
         id: "rd-mpls-e-segment-routing--nucleo-bgp-free-e-ldp",
@@ -444,7 +444,7 @@ export const RD_FASE_10: Topic[] = [
       },
       {
         id: "rd-mpls-e-segment-routing--l3vpn-rfc4364-pilha-dois-rotulos",
-        text: "MPLS L3VPN (RFC 4364): papel dos roteadores CE, PE e P, troca de rotas privadas via MP-BGP VPNv4/VPNv6 entre PEs e a pilha de dois rótulos no fio (rótulo externo de transporte até o PE remoto + rótulo interno de serviço indicando a VRF do cliente)",
+        text: "MPLS L3VPN (RFC 4364): papel dos roteadores CE (Customer Edge, borda do cliente), PE e P, troca de rotas privadas via MP-BGP VPNv4/VPNv6 entre PEs e a pilha de dois rótulos no fio (rótulo externo de transporte até o PE remoto + rótulo interno de serviço indicando a VRF do cliente)",
       },
       {
         id: "rd-mpls-e-segment-routing--limites-ldp-e-rsvp-te",
@@ -456,7 +456,7 @@ export const RD_FASE_10: Topic[] = [
       },
       {
         id: "rd-mpls-e-segment-routing--srv6-e-ti-lfa",
-        text: "Evolução para SRv6 (segmentos expressos como endereços IPv6 de 128 bits com cabeçalho SRH) e proteção contra falhas com TI-LFA (Topology-Independent Loop-Free Alternate), garantindo desvio pré-calculado em dezenas de milissegundos",
+        text: "Evolução para SRv6 (segmentos expressos como endereços IPv6 de 128 bits com cabeçalho SRH — Segment Routing Header) e proteção contra falhas com TI-LFA (Topology-Independent Loop-Free Alternate), garantindo desvio pré-calculado em dezenas de milissegundos",
       },
       {
         id: "rd-mpls-e-segment-routing--lab-ldp-frr-e-mtu",
@@ -502,7 +502,7 @@ export const RD_FASE_10: Topic[] = [
     ],
     ai: {
       strategy:
-        "Rótulos MPLS mudam a cada salto e confundem quem tenta acompanhar o caminho de cabeça. Peça à IA para montar a tabela salto a salto (LFIB) de `CE1 -> PE1 -> P -> PE2 -> CE2` mostrando qual rótulo entra, qual sai e o valor do bit `S`, depois confira comparando com uma captura Wireshark.",
+        "Rótulos MPLS mudam a cada salto e confundem quem tenta acompanhar o caminho de cabeça. Peça à IA para montar a tabela de encaminhamento por rótulos salto a salto (LFIB — Label Forwarding Information Base) de `CE1 -> PE1 -> P -> PE2 -> CE2` mostrando qual rótulo entra, qual sai e o valor do bit `S`, depois confira comparando com uma captura Wireshark.",
       prompt:
         "Quero verificar meu entendimento de uma pilha MPLS L3VPN conectando duas unidades do Contratempo (`matriz` e `farol`) através da operadora simulada (`PE1`, `P1`, `PE2`).\n\nDados do laboratório:\n- Prefixo da Matriz atrás de `PE1`: [ex.: 10.40.10.0/24]\n- Prefixo do Farol atrás de `PE2`: [ex.: 10.42.10.0/24]\n- Rótulo de transporte LDP alocado por `P1` para loopback de `PE2`: [ex.: 1020]\n- Rótulo de transporte LDP anunciado por `PE2` para sua própria loopback: [Implicit Null 3 ou número]\n- Rótulo de serviço VPNv4 anunciado por `PE2` para `10.42.10.0/24`: [ex.: 2042]\n\nMonte uma tabela salto a salto para um pacote de `10.40.10.11` para `10.42.10.11`:\n1. Enlace `CE1 -> PE1`: cabeçalho no fio (com ou sem rótulo).\n2. Enlace `PE1 -> P1`: pilha exata (topo, fundo, bit `S` de cada rótulo) e operação feita por `PE1`.\n3. Enlace `P1 -> PE2`: operação feita por `P1` (considerando PHP) e pilha restante.\n4. Enlace `PE2 -> CE2`: como `PE2` descobre a VRF correta sem consultar a tabela global.\n5. Explique em um parágrafo o que mudaria na sinalização se trocássemos LDP por SR-MPLS com Prefix-SID.",
     },
@@ -533,7 +533,7 @@ export const RD_FASE_10: Topic[] = [
   defineTopic("rd-redes-em-nuvem-e-hibridas", {
     summary:
       "Projetar endereçamento CIDR, tabelas de rotas, filtragem, trânsito entre VPCs e conectividade híbrida com BGP sobre VPN IPsec ou enlaces dedicados, tratando a nuvem estritamente como mais um domínio de roteamento.",
-    why: "Muitos incidentes em ambientes híbridos nascem de tratar uma VPC na nuvem como uma ilha isolada em vez de integrá-la ao plano de endereçamento e roteamento corporativo. Se alguém cria uma VPC usando `10.40.0.0/16`, exatamente o bloco da Matriz fictícia do Contratempo, fechar uma VPN ou enlace dedicado se torna um quebra-cabeça de NAT duplo e rotas quebradas. Dominar as diferenças reais da malha em nuvem — ausência de camada 2 tradicional, tabelas de rotas gerenciadas, trânsito não transitivo e BGP híbrido — permite integrar o on-premises à nuvem com previsibilidade.",
+    why: "Incidentes recorrentes em ambientes híbridos costumam nascer de tratar uma VPC na nuvem como uma ilha isolada em vez de integrá-la ao plano de endereçamento e roteamento corporativo. Se alguém cria uma VPC usando `10.40.0.0/16`, exatamente o bloco da Matriz fictícia do Contratempo, fechar uma VPN ou enlace dedicado se torna um quebra-cabeça de NAT duplo e rotas quebradas. Dominar as diferenças reais da malha em nuvem — ausência de camada 2 tradicional, tabelas de rotas gerenciadas, trânsito não transitivo e BGP híbrido — permite integrar o on-premises à nuvem com previsibilidade.",
     subtopics: [
       {
         id: "rd-redes-em-nuvem-e-hibridas--plano-cidr-sem-colisao",
@@ -545,7 +545,7 @@ export const RD_FASE_10: Topic[] = [
       },
       {
         id: "rd-redes-em-nuvem-e-hibridas--sg-stateful-vs-nacl-stateless",
-        text: "Filtragem em duas camadas na nuvem: Security Groups (stateful, aplicados na interface de rede, avaliam regras de permissão) versus Network ACLs (stateless, aplicadas na borda da sub-rede com regras numeradas de permissão e negação exigindo cuidado com portas efêmeras de retorno)",
+        text: "Filtragem de pacotes na nuvem: na AWS, Security Groups (stateful, aplicados na interface de rede, apenas regras de permissão) complementam Network ACLs (stateless, na borda da sub-rede, com regras numeradas de permissão e negação exigindo cuidado com portas efêmeras de retorno); já Azure NSGs e Google Cloud VPC Firewall Rules são stateful e aceitam regras de permissão e negação por prioridade",
       },
       {
         id: "rd-redes-em-nuvem-e-hibridas--ausencia-l2-nativo",
@@ -561,7 +561,7 @@ export const RD_FASE_10: Topic[] = [
       },
       {
         id: "rd-redes-em-nuvem-e-hibridas--direct-connect-e-interconnect",
-        text: "Enlaces dedicados privados (AWS Direct Connect, Google Cloud Interconnect, Azure ExpressRoute): conexão física em ponto de presença (colocation), VIF privada/trânsito com 802.1Q + eBGP, latência determinística e por que ainda se recomenda backup via VPN IPsec com failover automático",
+        text: "Enlaces dedicados privados (AWS Direct Connect, Google Cloud Interconnect, Azure ExpressRoute): conexão física em ponto de presença (colocation), VIF (Virtual Interface, na terminologia da AWS Direct Connect) privada ou de trânsito com 802.1Q + eBGP, latência determinística e por que ainda se recomenda backup via VPN IPsec com failover automático",
       },
       {
         id: "rd-redes-em-nuvem-e-hibridas--roteamento-assimetrico-e-dns-hibrido",
@@ -614,7 +614,7 @@ export const RD_FASE_10: Topic[] = [
       "Sem precisar criar conta paga em nuvem, simule a conectividade híbrida do Contratempo no Containerlab: um roteador `matriz-gw` (`AS 64500`, anunciando o sumarizado `10.40.0.0/16`) ligado a um roteador `nuvem-vgw` (`AS 64512`, anunciando `10.44.0.0/16`) por dois túneis (um representando enlace dedicado e outro backup IPsec/GRE) usando endereços `/30` em `169.254.10.0/30` e `169.254.10.4/30`. Configure BGP para que ida e volta trafeguem de forma simétrica pelo caminho principal e façam failover automático ao derrubar o túnel primário. Entregue: plano CIDR sem sobreposição, diagrama de tabelas de rotas da VPC simulada, configs FRR e prova de simetria antes e após o failover.",
     mastery: [
       "Planeja blocos CIDR para VPCs sem colisão com redes locais e sumariza anúncios para respeitar limites de tabela.",
-      "Diferencia filtragem stateful (Security Group) de stateless (Network ACL) explicando o impacto das portas efêmeras.",
+      "Diferencia filtragem stateful (como AWS Security Groups, Azure NSGs e GCP VPC Firewall Rules) de stateless (AWS Network ACLs), explicando o impacto das portas efêmeras.",
       "Escolhe entre VPC Peering e Transit Gateway considerando transitividade, número de VPCs e inspeção centralizada.",
       "Projeta failover simétrico entre enlace dedicado e VPN IPsec usando atributos BGP e ajuste de MTU/MSS.",
     ],
@@ -627,9 +627,9 @@ export const RD_FASE_10: Topic[] = [
       },
       {
         question:
-          "Uma regra de entrada numa Network ACL libera TCP na porta 443 de `10.40.10.0/24` para a sub-rede da nuvem, mas a conexão HTTPS nunca completa. Qual regra costuma estar faltando?",
+          "Uma regra de entrada numa Network ACL da AWS libera TCP na porta 443 de `10.40.10.0/24` para a sub-rede na nuvem, mas a conexão HTTPS nunca completa. Qual regra costuma estar faltando?",
         answer:
-          "A regra de saída para a faixa de portas efêmeras TCP (por exemplo, `1024-65535`) de volta para `10.40.10.0/24`. Diferente do Security Group, a Network ACL é stateless e avalia o pacote de retorno separadamente; sem permitir a porta efêmera de destino escolhida pelo cliente, a resposta do servidor é descartada na borda da sub-rede.",
+          "A regra de saída para a faixa de portas efêmeras TCP (por exemplo, `1024-65535`) de volta para `10.40.10.0/24`. Diferente de firewalls stateful (como Security Groups da AWS, NSGs do Azure ou VPC Firewall Rules do GCP), a Network ACL da AWS é stateless e avalia o pacote de retorno separadamente; sem permitir a porta efêmera de destino escolhida pelo cliente, a resposta do servidor é descartada na borda da sub-rede.",
       },
     ],
   }),
@@ -645,7 +645,7 @@ export const RD_FASE_10: Topic[] = [
       },
       {
         id: "rd-redes-de-conteineres-e-ebpf--modelo-rede-kubernetes-e-cni",
-        text: "Contrato de rede de contêineres e CNI (Container Network Interface): cada Pod recebe um IP roteável único sem NAT entre Pods, e o plugin CNI é invocado na criação/remoção para conectar a `veth`, alocar IP (IPAM) e programar rotas no nó",
+        text: "Contrato de rede de contêineres e CNI (Container Network Interface): cada Pod recebe um IP roteável único sem NAT entre Pods, e o plugin CNI é invocado na criação/remoção para conectar a `veth`, alocar IP (IPAM — gestão de endereços IP) e programar rotas no nó",
       },
       {
         id: "rd-redes-de-conteineres-e-ebpf--cni-overlay-vs-bgp-nativo",

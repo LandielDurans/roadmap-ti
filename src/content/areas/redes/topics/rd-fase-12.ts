@@ -25,7 +25,7 @@ export const RD_FASE_12: Topic[] = [
       },
       {
         id: "rd-python-para-redes--acesso-ssh-e-http",
-        text: "Automação de transporte via bibliotecas especializadas de SSH (Netmiko ou Scrapli para prompts de rede) e clientes HTTP (`urllib.request` ou `httpx`) falando com APIs de equipamentos e sistemas IPAM",
+        text: "Automação de transporte via bibliotecas especializadas de SSH (Netmiko ou Scrapli para prompts de rede) e clientes HTTP (`urllib.request` ou `httpx`) falando com APIs de equipamentos e sistemas IPAM (gestão de endereços IP, detalhada no tópico de NetBox)",
       },
       {
         id: "rd-python-para-redes--credenciais-fora-do-codigo",
@@ -101,7 +101,7 @@ export const RD_FASE_12: Topic[] = [
         question:
           "Por que fazer retry automático cego em comandos de escrita via SSH pode ser perigoso num equipamento de rede?",
         answer:
-          "Se o timeout ocorreu depois de o roteador receber e começar a aplicar a mudança, reenviar o comando pode duplicar entradas em listas, acumular alterações parciais ou derrubar sessões. Retries automáticos são seguros em consultas de leitura idempotentes; em escritas, é preciso verificar o estado atual ou usar protocolos transacionais como NETCONF.",
+          "Se o timeout ocorreu depois de o roteador receber e começar a aplicar a mudança, reenviar o comando pode duplicar entradas em listas, acumular alterações parciais ou derrubar sessões. Retries automáticos são seguros em consultas de leitura idempotentes; em escritas, é preciso verificar o estado atual ou usar protocolos transacionais como NETCONF (próximo tópico).",
       },
     ],
   }),
@@ -148,7 +148,7 @@ export const RD_FASE_12: Topic[] = [
       "`pyang` (ferramenta aberta Python) para validar e imprimir árvores de módulos YANG OpenConfig/IETF",
       "`ncclient` (Python) ou cliente `netconf-console` para testes NETCONF sobre SSH/830",
       "`curl` / `httpx` para consultas RESTCONF retornando JSON estruturado",
-      "`gNMIc` para experimentar operações `get` e `set` em nós de laboratório compatíveis",
+      "`gnmic` para experimentar operações `get` e `set` em nós de laboratório compatíveis",
     ],
     resources: [
       {
@@ -175,7 +175,7 @@ export const RD_FASE_12: Topic[] = [
       {
         kind: "documentacao",
         title: "OpenConfig: modelos YANG e especificação gNMI",
-        url: "https://www.openconfig.net/documentation/",
+        url: "https://www.openconfig.net/",
         free: true,
         lang: "en",
       },
@@ -187,7 +187,7 @@ export const RD_FASE_12: Topic[] = [
         "Estou migrando a configuração de interfaces e BGP da borda do Contratempo de comandos CLI para modelos YANG OpenConfig.\n\nTrecho da árvore `pyang -f tree` do módulo usado:\n[cole 15 a 30 linhas da saída do pyang]\n\nObjetivo da mudança: [ex.: alterar descrição e MTU da interface de uplink e adicionar vizinho BGP `198.51.100.0`]\nProtocolo alvo: [NETCONF, RESTCONF ou gNMI]\n\nEntregue em três partes:\n1. Monte o payload mínimo válido (XML para NETCONF ou JSON para RESTCONF) respeitando os nós `config true` da árvore fornecida.\n2. Mostre a sequência exata de operações RPC de segurança (`lock`, `edit-config`, `validate`, `commit confirmed`, confirmação final e `unlock`) se o protocolo for NETCONF, ou explique a limitação equivalente no RESTCONF.\n3. Aponte quais campos da árvore são `config false` (estado operacional) para checar imediatamente após aplicar.",
     },
     challenge:
-      "Instale `pyang` localmente, baixe os módulos oficiais `openconfig-interfaces.yang` e `openconfig-bgp.yang` (ou os equivalentes IETF `ietf-interfaces.yang`) e gere a visualização em árvore (`pyang -f tree`) destacando nós `rw` (`config true`) e `ro` (`config false`). Em seguida, escreva um documento técnico prático comparando uma mesma alteração de interface do Contratempo (MTU 1600 na interface do spine-leaf) em três formatos: payload XML NETCONF (com fluxo `lock` -> `candidate` -> `validate` -> `commit confirmed`), requisição `PATCH` RESTCONF em JSON e chamada `gNMIc set`. Entregue as árvores filtradas, os três payloads validados e uma matriz de decisão explicando quando escolher cada protocolo.",
+      "Instale `pyang` localmente, baixe os módulos oficiais `openconfig-interfaces.yang` e `openconfig-bgp.yang` (ou os equivalentes IETF `ietf-interfaces.yang`) e gere a visualização em árvore (`pyang -f tree`) destacando nós `rw` (`config true`) e `ro` (`config false`). Em seguida, escreva um documento técnico prático comparando uma mesma alteração de interface do Contratempo (MTU 1600 na interface do spine-leaf) em três formatos: payload XML NETCONF (com fluxo `lock` -> `candidate` -> `validate` -> `commit confirmed`), requisição `PATCH` RESTCONF em JSON e chamada `gnmic set`. Entregue as árvores filtradas, os três payloads validados e uma matriz de decisão explicando quando escolher cada protocolo.",
     mastery: [
       "Lê uma árvore `pyang -f tree` distinguindo folhas configuráveis (`rw`) de contadores operacionais (`ro`).",
       "Explica o ciclo transacional do NETCONF com datastore `candidate`, bloqueio e `commit confirmed`.",
@@ -212,7 +212,7 @@ export const RD_FASE_12: Topic[] = [
 
   defineTopic("rd-fonte-da-verdade-com-netbox", {
     summary:
-      "Usar o NetBox como Fonte da Verdade (IPAM e DCIM) para registrar o estado pretendido de sites, racks, cabos, VLANs, prefixos, VRFs e ASNs, gerando inventários e detectando desvios automaticamente.",
+      "Usar o NetBox como Fonte da Verdade de IPAM (gestão de endereços IP) e DCIM (infraestrutura física de data center) para registrar o estado pretendido de sites, racks, cabos, VLANs, prefixos, VRFs e ASNs, gerando inventários e detectando desvios automaticamente.",
     why: "Planilhas de endereçamento e diagramas desenhados à mão começam a mentir na semana seguinte à inauguração da rede: alguém ativa uma porta emergencial, cria uma VLAN temporária e esquece de atualizar o arquivo compartilhado. Na operação fictícia do Contratempo, quando três unidades, quatro VLANs, três VRFs e a fábrica spine-leaf convivem, não dá para adivinhar o que deveria estar configurado olhando apenas para o roteador. O NetBox centraliza o estado pretendido (intended state) com banco relacional e API, virando o ponto de partida da automação.",
     subtopics: [
       {
@@ -221,7 +221,7 @@ export const RD_FASE_12: Topic[] = [
       },
       {
         id: "rd-fonte-da-verdade-com-netbox--ipam-prefixos-vlans-vrfs-asns",
-        text: "Modelagem IPAM no NetBox: hierarquia de agregados, prefixos (`10.40.0.0/16` e `2001:db8:40::/48` do Contratempo), faixas de IPs, grupos de VLANs, VRFs com Route Targets e registro de ASNs (`AS 64500` a `AS 65103`)",
+        text: "Modelagem IPAM no NetBox: hierarquia de agregados, prefixos (`10.40.0.0/16` e `2001:db8:40::/48` do Contratempo), faixas de IPs, grupos de VLANs, VRFs com Route Targets e registro de ASNs (`AS 64500` na borda e `AS 65100`–`AS 65103` na sala técnica)",
       },
       {
         id: "rd-fonte-da-verdade-com-netbox--dcim-sites-racks-interfaces-cabos",
@@ -237,7 +237,7 @@ export const RD_FASE_12: Topic[] = [
       },
       {
         id: "rd-fonte-da-verdade-com-netbox--geracao-de-config-e-inventario",
-        text: "Do NetBox à configuração: alimentar automaticamente templates Jinja2, inventários Ansible/Nornir e alvos do Prometheus a partir das tags, papéis e contextos de configuração (`Config Contexts`) do NetBox",
+        text: "Do NetBox à configuração: alimentar automaticamente templates Jinja2, inventários de ferramentas de automação como Ansible e Nornir (próximo tópico) e alvos do Prometheus a partir das tags, papéis e contextos de configuração (`Config Contexts`) do NetBox",
       },
       {
         id: "rd-fonte-da-verdade-com-netbox--deteccao-de-drift",
@@ -425,7 +425,7 @@ export const RD_FASE_12: Topic[] = [
     subtopics: [
       {
         id: "rd-ci-cd-e-validacao-de-rede--git-como-historico-de-rede",
-        text: "Versionamento de intenção e configurações de rede no Git: pull requests focados em diff de políticas de roteamento e firewall, revisão por pares exigindo rastreabilidade para chamado ou MOP e bloqueio de alteração direta em produção",
+        text: "Versionamento de intenção e configurações de rede no Git: pull requests focados em diff de políticas de roteamento e firewall, revisão por pares exigindo rastreabilidade para chamado ou plano de mudança (MOP — Method of Procedure, detalhado na Fase 13) e bloqueio de alteração direta em produção",
       },
       {
         id: "rd-ci-cd-e-validacao-de-rede--validacao-estatica-sintaxe-esquema",
