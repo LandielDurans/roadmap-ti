@@ -626,9 +626,9 @@ export const RD_FASE_07: Topic[] = [
         lang: "en",
       },
       {
-        kind: "documentacao",
-        title: "RIPE NCC — Resource Public Key Infrastructure (RPKI) Documentation",
-        url: "https://www.ripe.net/support/get-started/resource-public-key-infrastructure-rpki/what-is-rpki/",
+        kind: "norma",
+        title: "RFC 6811 — BGP Prefix Origin Validation",
+        url: "https://www.rfc-editor.org/info/rfc6811",
         free: true,
         lang: "en",
       },
