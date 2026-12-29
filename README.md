@@ -42,7 +42,7 @@ servida em qualquer subcaminho, inclusive dentro de um iframe com sandbox.
 ## O que tem dentro
 
 <!-- contagens:início (gerado por npm run readme:contagens) -->
-12 roadmaps publicados. Revisão do conteúdo: dezembro de 2026.
+13 roadmaps publicados. Revisão do conteúdo: dezembro de 2026.
 
 | Roadmap          | Fases | Trilhas | Tópicos | Subtópicos |  Horas | Essenciais (h) | Projetos | Perguntas | Termos | Cursos | Aulas | Exercícios |
 | ---------------- | ----: | ------: | ------: | ---------: | -----: | -------------: | -------: | --------: | -----: | -----: | ----: | ---------: |
@@ -56,9 +56,10 @@ servida em qualquer subcaminho, inclusive dentro de um iframe com sandbox.
 | Full Stack       |    13 |      12 |      83 |        691 |    694 |            598 |       10 |        55 |    140 |     20 |    14 |        118 |
 | DevOps           |    14 |      12 |      83 |        740 |    774 |            642 |       12 |        50 |    106 |     16 |    14 |        127 |
 | Análise de dados |    14 |      12 |      84 |        703 |    738 |            638 |       12 |        53 |    139 |     21 |    14 |        118 |
+| Redes            |    14 |      11 |      82 |        663 |    828 |            732 |       12 |        46 |     97 |     16 |    13 |        109 |
 | Banco de dados   |    14 |      12 |      84 |        728 |    810 |            550 |       12 |        54 |    119 |     14 |    14 |        123 |
 | Prompts          |    13 |      12 |      82 |        693 |    486 |            361 |       12 |        54 |    140 |     23 |    13 |        115 |
-| **Total**        |   149 |     130 |     908 |      7.735 | 11.057 |          7.970 |      125 |       602 |  1.523 |    228 |   258 |      2.282 |
+| **Total**        |   163 |     141 |     990 |      8.398 | 11.885 |          8.702 |      137 |       648 |  1.620 |    244 |   271 |      2.391 |
 <!-- contagens:fim -->
 
 Cada tópico traz:

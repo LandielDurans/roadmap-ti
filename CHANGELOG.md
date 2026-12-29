@@ -3,6 +3,21 @@
 Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e versionamento
 [SemVer](https://semver.org/lang/pt-BR/).
 
+## [2.18.0] - 2026-12-29
+
+Entra o décimo terceiro roadmap, **Engenharia de redes**: do primeiro cabo e da sub-rede ao BGP com RPKI, IPv6,
+Wi-Fi de alta densidade, spine-leaf com EVPN e rede como código. Os outros doze e o progresso salvo não mudam.
+
+### Adicionado
+
+- Roadmap **Engenharia de redes**, na família Máquinas, redes e segurança: 14 fases, 82 tópicos, 663 subtópicos,
+  12 projetos, 46 perguntas de entrevista, 97 termos, 16 cursos e materiais conferidos na página oficial e 8 cargos.
+  Os exemplos usam o conservatório inventado Contratempo com três unidades em anel e borda AS 64500. O mapa é uma
+  Central de Comutação clássica de cordões e lâmpadas piloto, com um polvo comutador como personagem.
+- 13 aulas completas, cobrindo integralmente as fases 0 e 1, com 109 exercícios corrigidos no site nos motores de
+  terminal e Python. Começam para quem nunca configurou um roteador e chegam a VLSM, ARP, ICMP e decisão de rota LPM.
+- Pontes entre Engenharia de redes e os outros roadmaps: 18 de saída e 16 de chegada.
+
 ## [2.17.0] - 2026-12-28
 
 Entra o décimo segundo roadmap, **Análise de dados**: da primeira planilha à decisão que alguém toma com o seu número.

@@ -169,4 +169,16 @@ export const BRIDGES: AreaBridge[] = [
     kind: "aprofunda",
     why: "Você sabe agrupar. Lá a dificuldade é decidir quem entra na conta.",
   },
+  {
+    from: "be-redes-e-http",
+    to: "rd-tls-http-e-quic",
+    kind: "aprofunda",
+    why: "Para além de verbos e status HTTP, lá você vê como TLS 1.3, HTTP/2 e QUIC sobre UDP determinam latência e reconexão.",
+  },
+  {
+    from: "be-cloud-para-back-end",
+    to: "rd-redes-em-nuvem-e-hibridas",
+    kind: "aprofunda",
+    why: "Quando a aplicação conversa com a matriz ou outras regiões, vale entender VPCs, peering privado, enlaces dedicados e BGP.",
+  },
 ];

@@ -91,4 +91,28 @@ export const BRIDGES: AreaBridge[] = [
     kind: "aprofunda",
     why: "O raro pode ser erro ou notícia. Lá se decide sem apagar.",
   },
+  {
+    from: "cs-redes-tcp-ip",
+    to: "rd-tcp-conexao-e-entrega",
+    kind: "aprofunda",
+    why: "Para investigar anomalias de tráfego com firmeza, vale dominar estados TCP, números de sequência e encerramento de conexão em profundidade.",
+  },
+  {
+    from: "cs-firewall-segmentacao-e-vpn",
+    to: "rd-vpn-ipsec-e-ikev2",
+    kind: "aprofunda",
+    why: "Aqui você avalia segmentação e VPN pelo risco; em Engenharia de redes você implementa túneis IPsec/IKEv2, VTI e ajuste de MTU.",
+  },
+  {
+    from: "cs-wireless-e-rede-local",
+    to: "rd-seguranca-de-camada-2",
+    kind: "aprofunda",
+    why: "Entender ataques de rede local pede conhecer as defesas nativas de switch: DHCP snooping, DAI, Port Security e RA Guard.",
+  },
+  {
+    from: "cs-logs-e-siem",
+    to: "rd-fluxos-ipfix-sflow-e-visibilidade",
+    kind: "aprofunda",
+    why: "Os alertas do SIEM ficam muito mais precisos quando você sabe exportar e interpretar fluxos IPFIX, NetFlow e sFlow da borda.",
+  },
 ];

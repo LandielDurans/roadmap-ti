@@ -109,4 +109,40 @@ export const BRIDGES: AreaBridge[] = [
     kind: "aprofunda",
     why: "Um limite tirado da própria história serve à máquina e ao negócio.",
   },
+  {
+    from: "lx-tcp-ip-para-administradores",
+    to: "rd-decisao-de-encaminhamento",
+    kind: "aprofunda",
+    why: "Aqui você consulta rotas e portas no servidor Linux; em Engenharia de redes você domina prefixo mais longo, CIDR e encaminhamento salto a salto.",
+  },
+  {
+    from: "lx-resolucao-de-nomes",
+    to: "rd-dns-arquitetura-e-resolucao",
+    kind: "aprofunda",
+    why: "Depois de resolver nomes no host com `dig` e `/etc/hosts`, lá você entende a hierarquia completa do DNS, cache recursivo e TTL.",
+  },
+  {
+    from: "lx-firewall",
+    to: "rd-acls-e-firewall-stateful",
+    kind: "aprofunda",
+    why: "As regras de `nftables` que protegem um servidor ganham escala quando você projeta zonas, perímetro e tabelas de estado na rede.",
+  },
+  {
+    from: "lx-roteamento-e-vpn",
+    to: "rd-vpn-wireguard-e-acesso-remoto",
+    kind: "aprofunda",
+    why: "Do Linux atuando como roteador e peer WireGuard ao desenho completo de acesso remoto, roteamento por peer e ZTNA.",
+  },
+  {
+    from: "lx-dns-dhcp-e-email",
+    to: "rd-dhcp-e-relay",
+    kind: "aprofunda",
+    why: "Além de subir o serviço no servidor, lá você desenha concessões, opções e DHCP relay atendendo várias VLANs.",
+  },
+  {
+    from: "lx-diagnostico-de-rede",
+    to: "rd-captura-com-wireshark-e-tcpdump",
+    kind: "aprofunda",
+    why: "Quando `ss`, `ping` e `traceroute` não bastam, a análise de PCAPs com `tcpdump` e Wireshark mostra a prova exata no fio.",
+  },
 ];

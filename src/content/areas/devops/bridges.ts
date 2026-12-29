@@ -373,4 +373,28 @@ export const BRIDGES: AreaBridge[] = [
     kind: "aprofunda",
     why: "A métrica da equipe também precisa de ficha, dono e o que ela não mede.",
   },
+  {
+    from: "dv-entrada-do-trafego",
+    to: "rd-balanceamento-l4-e-l7",
+    kind: "aprofunda",
+    why: "A Gateway API no cluster apoia-se em balanceamento L4/L7, health checks, DSR e anycast explicados em detalhes em Engenharia de redes.",
+  },
+  {
+    from: "dv-cluster-cercado",
+    to: "rd-redes-de-conteineres-e-ebpf",
+    kind: "aprofunda",
+    why: "Para depurar políticas que bloqueiam Pods, lá você vê por baixo do capô `netns`, `veth`, CNI, Cilium e XDP/eBPF.",
+  },
+  {
+    from: "dv-metricas-de-muitos",
+    to: "rd-snmp-syslog-e-telemetria",
+    kind: "aprofunda",
+    why: "Além das métricas de aplicação, lá você coleta contadores de roteadores e switches com SNMP e streaming telemetry via gNMI.",
+  },
+  {
+    from: "dv-conduzir-o-incidente",
+    to: "rd-diagnostico-sistematico",
+    kind: "aprofunda",
+    why: "Quando o incidente aponta para latência ou queda de enlace, o método por camadas ajuda a isolar a falha de rede com evidência.",
+  },
 ];
