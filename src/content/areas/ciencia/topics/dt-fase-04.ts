@@ -354,6 +354,7 @@ export const DT_FASE_04: Topic[] = [
     ],
     tools: [
       "`scikit-learn.preprocessing` (`StandardScaler`, `RobustScaler`, `PowerTransformer`, `OneHotEncoder`, `OrdinalEncoder`, `TargetEncoder`, `SplineTransformer`)",
+      "Gráficos de histograma e ECDF antes e depois da transformação para conferir escala e simetria",
     ],
     resources: [
       {
