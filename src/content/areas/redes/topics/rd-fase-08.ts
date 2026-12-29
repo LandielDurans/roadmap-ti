@@ -29,7 +29,7 @@ export const RD_FASE_08: Topic[] = [
       },
       {
         id: "rd-rf-espectro-e-canais--faixa-6-ghz-no-brasil-anatel",
-        text: "Faixa de 6 GHz no Brasil (consulta 12/2026): Acórdão nº 203 e Ato nº 10.400/2026 da Anatel restringem radiação restrita (Wi-Fi 6E/7) à subfaixa inferior de `5.925` a `6.425 MHz` (500 MHz), com adequação obrigatória a partir de 1º de março de 2027 (6.425–7.125 MHz reservados ao serviço móvel SMP; equipamentos já homologados adaptados na manutenção periódica)",
+        text: "Faixa de 6 GHz no Brasil (consulta 12/2026): Acórdão nº 203 e Ato nº 10.400/2026 da Anatel (publicados em 12/08/2026) restringem radiação restrita (Wi-Fi 6E/7) à subfaixa inferior de `5.925` a `6.425 MHz` (500 MHz), com adequação obrigatória a partir de 1º de março de 2027 (6.425–7.125 MHz reservados ao serviço móvel SMP/IMT; equipamentos já homologados adaptados na manutenção periódica)",
       },
       {
         id: "rd-rf-espectro-e-canais--eirp-e-ganho-de-antena-dbi",
@@ -160,7 +160,7 @@ export const RD_FASE_08: Topic[] = [
       {
         kind: "documentacao",
         title: "Wi-Fi Alliance — Wi-Fi CERTIFIED 7 (802.11be, MLO, 4K-QAM)",
-        url: "https://www.wi-fi.org/news-events/news/wi-fi-alliance-introduces-wi-fi-certified-7",
+        url: "https://www.wi-fi.org/",
         free: true,
         lang: "en",
       },
@@ -322,7 +322,7 @@ export const RD_FASE_08: Topic[] = [
   defineTopic("rd-roaming-e-controladoras", {
     summary:
       "Garantir roaming sem corte com 802.11k/v/r, resolver clientes pegajosos (sticky clients), escolher entre arquiteturas autônoma, controladora CAPWAP e nuvem e diagnosticar falhas no ar em modo monitor.",
-    why: "Um professor caminha da sala de aula até o corredor do Contratempo em uma chamada de áudio e a ligação congela por seis segundos mesmo com um AP excelente logo acima da cabeça dele. A culpa raramente é de um único ajuste mágico: o cliente decide quando trocar de AP, a autenticação 802.1X completa sem 802.11r demora demais e sem captura em modo monitor a equipe fica chutando se o problema é sinal, retry ou deauth.",
+    why: "Um professor caminha da sala de aula até o corredor do Contratempo em uma chamada de áudio e a ligação congela por seis segundos mesmo com um AP excelente logo acima da cabeça dele. A culpa raramente é de um único ajuste mágico: o cliente decide quando trocar de AP, a reautenticação corporativa por usuário contra um servidor central (802.1X/RADIUS, detalhada no próximo tópico) demora demais sem `802.11r` e, sem captura em modo monitor, a equipe fica chutando se o problema é sinal, retry ou deauth.",
     subtopics: [
       {
         id: "rd-roaming-e-controladoras--cliente-decide-o-roaming",
@@ -334,7 +334,7 @@ export const RD_FASE_08: Topic[] = [
       },
       {
         id: "rd-roaming-e-controladoras--emendas-80211k-v-r",
-        text: "Tríade do roaming rápido: `802.11k` (Neighbor Report entregando a lista de canais vizinhos para evitar varredura cega), `802.11v` (BSS Transition Management sugerindo gentilmente um AP melhor) e `802.11r` (Fast BSS Transition pré-negociando chaves para evitar novo handshake EAP completo em 802.1X)",
+        text: "Tríade do roaming rápido: `802.11k` (Neighbor Report entregando a lista de canais vizinhos para evitar varredura cega), `802.11v` (BSS Transition Management sugerindo gentilmente um AP melhor) e `802.11r` (Fast BSS Transition pré-negociando chaves para evitar repetir a troca completa de autenticação corporativa 802.1X/EAP contra o servidor central, detalhada no próximo tópico)",
       },
       {
         id: "rd-roaming-e-controladoras--compatibilidade-e-armadilhas-80211r",
@@ -361,7 +361,7 @@ export const RD_FASE_08: Topic[] = [
       "Wireshark com filtros `wlan.fc.retry == 1`, `wlan.fc.type_subtype == 0x02` (Reassoc) e `wlan.fixed.reason_code`",
       "`iw dev wlan0 set monitor none` / `airmon-ng` em adaptador compatível para captura OTA",
       "`tcpdump -I -i wlan0` gravando PCAP com cabeçalho Radiotap",
-      "Logs de eventos de roaming e RADIUS para correlacionar tempo de transição",
+      "Logs de eventos de roaming no AP/controladora e no servidor central de autenticação (RADIUS, visto no próximo tópico) para correlacionar tempo de transição",
     ],
     resources: [
       {
@@ -395,9 +395,9 @@ export const RD_FASE_08: Topic[] = [
     ],
     ai: {
       strategy:
-        "Use a IA para interpretar sequências resumidas de quadros 802.11 capturados em modo monitor (Reason Codes de Deauth, tempo entre Reassociation e EAPOL) sem colar MACs ou SSIDs confidenciais. Comprove sempre o diagnóstico conferindo os timestamps no Wireshark.",
+        "Use a IA para interpretar sequências resumidas de quadros 802.11 capturados em modo monitor (Reason Codes de Deauth, tempo entre Reassociation e a troca de chaves EAPOL (detalhada no próximo tópico)) sem colar MACs ou SSIDs confidenciais. Comprove sempre o diagnóstico conferindo os timestamps no Wireshark.",
       prompt:
-        "Analise a sequência de roaming abaixo capturada no corredor do Contratempo durante uma chamada de áudio em SSID corporativo 802.1X.\n\nLinha do tempo resumida (timestamps relativos, sem dados pessoais):\n[cole sequência com: tempo, quadro (Probe/Auth/Reassoc/EAP/Deauth), BSSID A ou B, RSSI e Reason Code se houver]\nRecursos ativos no SSID: `802.11k=[sim/nao]`, `802.11v=[sim/nao]`, `802.11r=[sim/nao]`\n\nResponda:\n1. Quantos milissegundos durou a interrupção e em qual etapa (varredura de canais, reautenticação EAP ou espera por resposta do AP) o tempo foi gasto;\n2. Qual emenda (k, v ou r) atacaria diretamente o gargalo observado;\n3. Quais dois filtros de exibição do Wireshark devo rodar no PCAP para checar se o problema real foi interferência (`retry`) em vez de roaming lento.",
+        "Analise a sequência de roaming abaixo capturada no corredor do Contratempo durante uma chamada de áudio em SSID corporativo com autenticação por usuário contra servidor central (802.1X/EAP, detalhada no próximo tópico).\n\nLinha do tempo resumida (timestamps relativos, sem dados pessoais):\n[cole sequência com: tempo, quadro (Probe/Auth/Reassoc/EAP/Deauth), BSSID A ou B, RSSI e Reason Code se houver]\nRecursos ativos no SSID: `802.11k=[sim/nao]`, `802.11v=[sim/nao]`, `802.11r=[sim/nao]`\n\nResponda:\n1. Quantos milissegundos durou a interrupção e em qual etapa (varredura de canais, reautenticação EAP ou espera por resposta do AP) o tempo foi gasto;\n2. Qual emenda (k, v ou r) atacaria diretamente o gargalo observado;\n3. Quais dois filtros de exibição do Wireshark devo rodar no PCAP para checar se o problema real foi interferência (`retry`) em vez de roaming lento.",
     },
     challenge:
       "Usando um adaptador Wi-Fi compatível com modo monitor (ou analisando uma captura pública oficial de exemplo do Wireshark de quadros 802.11), abra o PCAP no Wireshark com coluna personalizada para `radiotap.dbm_antsignal` e `wlan_radio.data_rate`. Filtre quadros de gerenciamento (`wlan.fc.type == 0`), identifique um evento de associação/reassociação ou desautenticação anotando o `Reason Code`, calcule a fração de quadros com `wlan.fc.retry == 1` sobre o total de quadros de dados e redija um parecer de uma página comparando controladora CAPWAP centralizada versus encaminhamento local para a unidade Farol do Contratempo.",
@@ -410,9 +410,9 @@ export const RD_FASE_08: Topic[] = [
     selfCheck: [
       {
         question:
-          "Por que a emenda `802.11r` faz muito mais diferença em uma rede WPA3-Enterprise (802.1X) do que em uma rede doméstica com senha compartilhada?",
+          "Por que a emenda `802.11r` faz muito mais diferença em uma rede corporativa com autenticação centralizada por usuário (WPA3-Enterprise / 802.1X, aprofundada no próximo tópico) do que em uma rede doméstica com senha compartilhada?",
         answer:
-          "Em 802.1X tradicional, toda troca de AP dispara um novo ciclo completo de autenticação EAP até o servidor RADIUS (muitas vezes passando pela WAN), podendo levar centenas de milissegundos e cortar chamadas. O `802.11r` (Fast BSS Transition) deriva previamente as chaves de sessão entre os APs do mesmo domínio de mobilidade, derrubando a troca para dezenas de milissegundos.",
+          "Na autenticação corporativa 802.1X tradicional, toda troca de AP dispara um novo ciclo completo de autenticação (EAP) até o servidor central RADIUS (muitas vezes passando pela WAN), podendo levar centenas de milissegundos e cortar chamadas. O `802.11r` (Fast BSS Transition) deriva previamente as chaves de sessão entre os APs do mesmo domínio de mobilidade, derrubando a troca para dezenas de milissegundos.",
       },
       {
         question:
@@ -436,7 +436,7 @@ export const RD_FASE_08: Topic[] = [
     subtopics: [
       {
         id: "rd-seguranca-wifi-wpa3-e-8021x--wpa3-personal-sae-vs-wpa2-psk",
-        text: "Evolução de WPA2-Personal para WPA3-Personal: substituição do 4-way handshake vulnerável a quebra offline de senha por SAE (Simultaneous Authentication of Equals / protocolo Dragonfly), garantindo sigilo direto (forward secrecy) mesmo se a senha vazar depois",
+        text: "Evolução de WPA2-Personal para WPA3-Personal: substituição da derivação estática da PMK via PSK (que expunha o 4-way handshake do WPA2 a quebra offline) pela autenticação interativa SAE (Simultaneous Authentication of Equals / protocolo Dragonfly), gerando uma PMK única por sessão com sigilo direto (forward secrecy) antes do 4-way handshake",
       },
       {
         id: "rd-seguranca-wifi-wpa3-e-8021x--owe-enhanced-open-em-redes-publicas",

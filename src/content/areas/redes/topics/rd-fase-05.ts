@@ -248,7 +248,7 @@ export const RD_FASE_05: Topic[] = [
       },
       {
         id: "rd-dhcpv6-e-delegacao-de-prefixos--relay-dhcpv6-entre-vlans",
-        text: "Agente relay DHCPv6 (`Relay-Forward` e `Relay-Reply` via multicast `ff02::1:2`) usando `link-address` e `interface-id` para centralizar concessões de todas as VLANs do Contratempo",
+        text: "Agente relay DHCPv6: recebe pedidos de clientes no multicast link-local `ff02::1:2`, encapsula em `Relay-Forward` (unicast ou multicast de site `ff05::1:3`) com `link-address` e `interface-id` até o servidor central e devolve o `Relay-Reply` unicast de volta à VLAN",
       },
       {
         id: "rd-dhcpv6-e-delegacao-de-prefixos--isc-kea-dhcp6-na-pratica",
@@ -330,7 +330,7 @@ export const RD_FASE_05: Topic[] = [
   defineTopic("rd-plano-de-enderecamento-ipv6", {
     summary:
       "Estruturar planos hierárquicos IPv6 alinhados em nibbles, aplicando `/64` em toda LAN, `/127` em enlaces ponto a ponto (RFC 6164) e `/128` em loopbacks no cenário Contratempo.",
-    why: "Economizar bits no IPv6 como se fosse um `/24` apertado cria sub-redes `/80` que quebram o SLAAC e prefixos desalinhados impossíveis de sumarizar no OSPF ou BGP. No Contratempo, organizar `2001:db8:40::/48` (`matriz`), `2001:db8:41::/48` (`olaria`) e `2001:db8:42::/48` (`farol`) desde o primeiro dia deixa unidade, função e VLAN legíveis direto no endereço durante qualquer incidente.",
+    why: "Economizar bits no IPv6 como se fosse um `/24` apertado cria sub-redes `/80` que quebram o SLAAC e prefixos desalinhados impossíveis de sumarizar em protocolos de roteamento dinâmico como OSPF e BGP (vistos nos Quadros 6 e 7). No Contratempo, organizar `2001:db8:40::/48` (`matriz`), `2001:db8:41::/48` (`olaria`) e `2001:db8:42::/48` (`farol`) desde o primeiro dia deixa unidade, função e VLAN legíveis direto no endereço durante qualquer incidente.",
     subtopics: [
       {
         id: "rd-plano-de-enderecamento-ipv6--alinhamento-em-nibbles",
@@ -346,7 +346,7 @@ export const RD_FASE_05: Topic[] = [
       },
       {
         id: "rd-plano-de-enderecamento-ipv6--loopbacks-barra-128",
-        text: "Loopbacks `/128` para IDs de roteador, iBGP e gerência dentro de um `/64` dedicado por unidade (`2001:db8:40:ff::1/128` em `matriz`), simplificando ACLs de plano de controle",
+        text: "Loopbacks `/128` para IDs de roteador, sessões de roteamento interno como iBGP (Quadro 7) e gerência dentro de um `/64` dedicado por unidade (`2001:db8:40:ff::1/128` em `matriz`), simplificando filtros de plano de controle (Quadro 9)",
       },
       {
         id: "rd-plano-de-enderecamento-ipv6--esparso-vs-denso-e-crescimento",
@@ -368,7 +368,7 @@ export const RD_FASE_05: Topic[] = [
     tools: [
       "`sipcalc` ou `ipv6calc` para conferir fronteiras e `ip6.arpa`",
       "Python `ipaddress.IPv6Network` para validar sub-redes e checar `overlaps()`",
-      "NetBox ou tabela CSV versionada em Git como IPAM",
+      "Tabela CSV versionada em Git ou IPAM dedicado como NetBox (visto no Quadro 12)",
     ],
     resources: [
       {

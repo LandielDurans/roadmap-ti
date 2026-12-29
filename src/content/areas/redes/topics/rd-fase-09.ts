@@ -144,7 +144,7 @@ export const RD_FASE_09: Topic[] = [
       },
       {
         id: "rd-seguranca-de-camada-2--dhcpv6-guard-e-limites-rfc7113",
-        text: "DHCPv6 Guard filtrando respostas de servidor DHCPv6 (`Advertise`/`Reply`) em portas de cliente e o alerta da RFC 7113 sobre cabeçalhos de extensão/fragmentação IPv6 tentando burlar implementações rasas de RA Guard (exigindo descarte de pacotes com cadeia indeterminada)",
+        text: "DHCPv6 Guard (DHCPv6-Shield, RFC 7610) filtrando mensagens originadas por servidor ou relay (`Advertise`, `Reply`, `Reconfigure` e `Relay-Reply`) em portas de cliente, somado ao alerta da RFC 7113 sobre cabeçalhos de extensão e fragmentação IPv6 tentando burlar implementações rasas de RA Guard (exigindo descarte de pacotes com cadeia indeterminada)",
       },
       {
         id: "rd-seguranca-de-camada-2--bpdu-guard-e-root-guard-no-stp",
@@ -378,7 +378,7 @@ export const RD_FASE_09: Topic[] = [
     tools: [
       "`strongSwan` (`charon` + `swanctl`) em dois contêineres/namespaces Linux",
       "`ip link add xfrm0 type xfrm` e `ip -s xfrm state` / `ip xfrm policy`",
-      "`nftables` aplicando `tcp flags syn tcp option maxseg size set rt mtu` (MSS clamping)",
+      "`nftables` aplicando `tcp flags syn / syn,rst tcp option maxseg size set rt mtu` (equivalente a `tcp flags & (syn | rst) == syn`, ajustando MSS em `SYN` e `SYN,ACK`)",
       "`tcpdump -ni eth0 'esp or udp port 500 or udp port 4500'`",
     ],
     resources: [
@@ -564,15 +564,15 @@ export const RD_FASE_09: Topic[] = [
     subtopics: [
       {
         id: "rd-protecao-do-plano-de-controle--tres-planos-do-roteador",
-        text: "Separação estrutural dos três planos: plano de dados (encaminhamento de trânsito em hardware/kernel), plano de controle (CPU rodando OSPF, BGP, BFD, ARP/NDP e ICMP) e plano de gerência (SSH, SNMPv3, gNMI, NTP e syslog)",
+        text: "Separação estrutural dos três planos: plano de dados (encaminhamento de trânsito em hardware/kernel), plano de controle (CPU rodando OSPF, BGP, BFD, ARP/NDP e ICMP) e plano de gerência (SSH, NTP, syslog e protocolos de monitoramento como SNMPv3 e gNMI, vistos no Quadro 11)",
       },
       {
         id: "rd-protecao-do-plano-de-controle--gerencia-oob-vrf-e-ssh",
-        text: "Gerência fora de banda (OOB) isolada na VLAN 30 `gerencia` e em VRF dedicada (`vrf mgmt`): acesso administrativo restrito a SSH v2 por chave pública (sem login por senha e sem Telnet/HTTP), ACL limitando origens autorizadas (bastion/jump host) e console serial para recuperação de emergência",
+        text: "Gerência fora de banda (OOB) isolada na VLAN 30 `gerencia` (em produção frequentemente separada em tabela de roteamento própria via VRF — Virtual Routing and Forwarding, aprofundada no Quadro 10): acesso administrativo restrito a SSH v2 por chave pública (sem login por senha e sem Telnet/HTTP), ACL limitando origens autorizadas (bastion `10.40.30.10`) e console serial para recuperação de emergência",
       },
       {
         id: "rd-protecao-do-plano-de-controle--aaa-tacacs-vs-radius",
-        text: "Autenticação, Autorização e Auditoria (AAA) comparando TACACS+ (RFC 8907, TCP/49, cifra o corpo inteiro e autoriza comando a comando no CLI do roteador) com RADIUS (RFC 2865, UDP, foco em acesso de usuários à rede), sempre mantendo uma conta local de contingência caso o servidor AAA fique inacessível",
+        text: "Autenticação, Autorização e Auditoria (AAA) comparando TACACS+ (RFC 8907, TCP/49, autoriza comando a comando no CLI do roteador e ofusca o corpo inteiro — a própria RFC 8907 alerta que o MD5 legado é ofuscação fraca sem integridade, exigindo rede OOB isolada, túnel IPsec ou TACACS+ sobre TLS 1.3 da RFC 9887) com RADIUS (RFC 2865, UDP, foco em acesso de usuários à rede), sempre mantendo uma conta local de contingência caso o servidor AAA fique inacessível",
       },
       {
         id: "rd-protecao-do-plano-de-controle--copp-rfc6192",
@@ -580,7 +580,7 @@ export const RD_FASE_09: Topic[] = [
       },
       {
         id: "rd-protecao-do-plano-de-controle--urpf-bcp38-estrito-vs-frouxo",
-        text: "Anti-spoofing na borda com uRPF (Unicast Reverse Path Forwarding, BCP 38 / RFC 2827 e RFC 3704): modo estrito (`rp_filter = 1` em bordas de acesso/clientes com rota simétrica) versus modo frouxo (`rp_filter = 2` em bordas BGP multihomed assimétricas para não descartar pacotes válidos que chegam por outro provedor)",
+        text: "Anti-spoofing na borda com uRPF (Unicast Reverse Path Forwarding, BCP 38 / RFC 2827 e RFC 3704): modo estrito (`rp_filter = 1` em bordas de acesso/clientes com rota simétrica) versus modo frouxo (`rp_filter = 2` em bordas BGP multihomed assimétricas para não descartar pacotes válidos que chegam por outro provedor) — lembrando que no Linux vale `max(conf.all.rp_filter, conf.<iface>.rp_filter)`, exigindo `all.rp_filter = 0` (ou `1`) antes de diferenciar `1` e `2` por interface",
       },
       {
         id: "rd-protecao-do-plano-de-controle--ddos-rtbh-flowspec-e-scrubbing",
@@ -597,8 +597,8 @@ export const RD_FASE_09: Topic[] = [
     ],
     tools: [
       "`nftables` na cadeia `input` com `limit rate` e `sets` de vizinhos BGP/gerência (implementando CoPP no Linux)",
-      "`ip vrf` para isolar a interface de gerência OOB (`vrf mgmt`)",
-      "`sysctl net.ipv4.conf.<iface>.rp_filter` (0 desligado, 1 estrito, 2 frouxo)",
+      "`sshd` vinculado à interface da VLAN 30 `gerencia` (com extensão opcional de VRF de gerência no Quadro 10)",
+      "`sysctl net.ipv4.conf.all.rp_filter` e `conf.<iface>.rp_filter` (0 desligado, 1 estrito, 2 frouxo)",
       "`ss -tulnp` auditando portas abertas na CPU do roteador",
     ],
     resources: [
@@ -644,12 +644,12 @@ export const RD_FASE_09: Topic[] = [
       strategy:
         "Use a IA para estruturar uma política CoPP em camadas (classes crítica, importante, normal e descarte) e revisar o valor de `rp_filter` em cada interface do roteador de borda. Valide sempre se a regra de policiamento jamais corta BFD, OSPF ou BGP de pares legítimos.",
       prompt:
-        "Construa e audite a política de proteção do plano de controle (CoPP, OOB e uRPF) para o roteador de borda `matriz` do Contratempo (`AS 64500`), rodando Linux + FRRouting com enlaces para `provedora`, `olaria`, `farol` e VLAN 30 `gerencia`.\n\nRequisitos:\n- Sessão eBGP com `198.51.100.0` (`provedora`) e iBGP via loopbacks;\n- Gerência SSH permitida somente do bastion `10.40.30.10` na VLAN 30;\n- Borda multihomed sujeita a roteamento assimétrico de entrada.\n\nEntregue:\n1. As classes CoPP implementadas na cadeia `input` do `nftables` (quais fluxos entram sem rate-limit agressivo, quais levam `limit rate` e o que cai em `drop`);\n2. Qual valor de `rp_filter` (`1` ou `2`) aplicar na interface voltada à `provedora` versus na interface voltada às VLANs internas e o porquê;\n3. O fluxo operacional de ativação de RTBH (`65535:666`) em um `/32` sob ataque volumétrico e os cuidados para não derrubar o `/24` inteiro.",
+        "Construa e audite a política de proteção do plano de controle (CoPP, OOB e uRPF) para o roteador de borda `matriz` do Contratempo (`AS 64500`), rodando Linux + FRRouting com enlaces para `provedora`, `olaria`, `farol` e VLAN 30 `gerencia`.\n\nRequisitos:\n- Sessão eBGP com `198.51.100.0` (`provedora`) e iBGP via loopbacks;\n- Gerência SSH permitida somente do bastion `10.40.30.10` na VLAN 30;\n- Borda multihomed sujeita a roteamento assimétrico de entrada.\n\nEntregue:\n1. As classes CoPP implementadas na cadeia `input` da tabela `inet` do `nftables` (preservando loopback, `ct state established,related` e ICMPv6 NDP/PTB, liberando SSH da gerência e BGP/OSPF/BFD legítimos, aplicando `limit rate` a ICMP Echo e descartando o restante);\n2. Qual valor de `all.rp_filter` e de `rp_filter` por interface (`1` ou `2`) aplicar na interface voltada à `provedora` versus na interface voltada às VLANs internas pela regra `max(all, iface)` e o porquê;\n3. O fluxo operacional de ativação de RTBH (`65535:666`) em um `/32` sob ataque volumétrico e os cuidados para não derrubar o `/24` inteiro.",
     },
     challenge:
-      "No roteador `matriz` do laboratório Contratempo (Linux + FRRouting), isole a porta da VLAN 30 `gerencia` numa `vrf mgmt`, configure `rp_filter = 1` nas interfaces das VLANs internas e `rp_filter = 2` (modo frouxo) no enlace externo de borda, e implemente uma política CoPP na cadeia `input` do `nftables` que: (1) aceite BGP (TCP/179) exclusivamente dos IPs dos peers configurados; (2) aceite OSPF e BFD apenas nas interfaces internas do anel; (3) limite ICMP destinado ao roteador a `10/second`; e (4) descarte e conte todo o restante. Teste com `ping -f` (ou rajada rápida controlada dentro do laboratório) e tentativa de conexão na porta 179 vinda de um IP não autorizado, comprovando que a sessão eBGP legítima continua `Established` e os contadores CoPP seguram o excesso. Entregue `nft list chain inet copp input`, `sysctl` do `rp_filter` e `show bgp summary`.",
+      'No roteador `matriz` do laboratório Contratempo (Linux + FRRouting), isole a gerência OOB na interface dedicada da VLAN 30 `gerencia` com `sshd` vinculado a ela (deixando o isolamento em `vrf mgmt` como extensão opcional ligada ao Quadro 10). Ajuste `net.ipv4.conf.all.rp_filter = 0` (evitando que `max(all, iface)` sobrescreva as interfaces), configure `rp_filter = 1` nas VLANs internas e `rp_filter = 2` (modo frouxo) no enlace externo de borda. Implemente a política CoPP na cadeia `input` da tabela `inet copp` do `nftables` com: (1) `iif "lo" accept` e `ct state established,related accept` no topo (garantindo IPC local e retorno de sessões BGP iniciadas por `matriz`); (2) ICMPv6 essencial (`nd-neighbor-solicit`, `nd-neighbor-advert`, `nd-router-solicit`, `nd-router-advert` e `packet-too-big`); (3) SSH (TCP/22) apenas pela interface da VLAN 30 `gerencia` vindo do bastion `10.40.30.10`; (4) BGP (TCP/179) exclusivamente dos IPs dos peers configurados e OSPF (proto 89) / BFD (UDP 3784–3785) apenas nas interfaces internas do anel; (5) ICMP/ICMPv6 `echo-request` limitado a `10/second`; e (6) `counter drop` no restante. Teste com `ping -f` (ou rajada rápida controlada no laboratório) e tentativa de conexão na porta 179 vinda de um IP não autorizado, comprovando que o acesso SSH da gerência, o NDP IPv6 e a sessão eBGP legítima seguem ativos enquanto os contadores CoPP barram o excesso. Entregue `nft list chain inet copp input`, `sysctl` do `rp_filter` e `show bgp summary`.',
     mastery: [
-      "Separa responsabilidades dos planos de dados, controle e gerência e isola acesso administrativo em OOB/VRF.",
+      "Separa responsabilidades dos planos de dados, controle e gerência e isola o acesso administrativo fora de banda (OOB) na VLAN de gerência.",
       "Escolhe TACACS+ para controle granular de comandos em roteadores versus RADIUS para acesso à rede.",
       "Projeta CoPP (RFC 6192) protegendo a CPU sem derrubar BGP, OSPF ou BFD legítimos.",
       "Aplica uRPF estrito no acesso e frouxo em borda assimétrica, e diferencia RTBH, FlowSpec e scrubbing contra DDoS.",
@@ -665,7 +665,7 @@ export const RD_FASE_09: Topic[] = [
         question:
           "Por que TACACS+ (RFC 8907) costuma ser preferido sobre RADIUS para administrar roteadores e switches via CLI?",
         answer:
-          "O TACACS+ separa autenticação, autorização e auditoria, cifra todo o corpo do pacote sobre TCP e permite autorizar ou registrar cada comando digitado no terminal do roteador (por exemplo, liberar `show` para o NOC e restringir `configure terminal`). O RADIUS agrupa autenticação e autorização numa resposta e foca em acesso de usuários à rede.",
+          "O TACACS+ separa autenticação, autorização e auditoria sobre TCP e permite autorizar ou registrar cada comando digitado no terminal do roteador (por exemplo, liberar `show` para o NOC e restringir `configure terminal`). Ele ofusca o corpo inteiro do pacote (diferente do RADIUS, que protege apenas a senha), embora a própria RFC 8907 alerte que essa ofuscação MD5 não substitui rede OOB isolada, IPsec ou TACACS+ sobre TLS 1.3 (RFC 9887). Já o RADIUS agrupa autenticação e autorização numa resposta e foca em acesso de usuários à rede.",
       },
       {
         question:

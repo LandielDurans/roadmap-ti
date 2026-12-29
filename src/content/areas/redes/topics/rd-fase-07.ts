@@ -9,7 +9,7 @@ export const RD_FASE_07: Topic[] = [
     subtopics: [
       {
         id: "rd-sistemas-autonomos-e-ebgp--asns-16-e-32-bits-e-faixas-reservadas",
-        text: "Sistemas Autônomos (AS) e numeração de 16 e 32 bits (RFC 6793 e RFC 6996): ASNs públicos delegados por Registro.br/LACNIC, privados (`64512–65534` e `4200000000–4294967294`) e de documentação (`64496–64511`, como `AS 64500` do Contratempo)",
+        text: "Sistemas Autônomos (AS) e numeração de 16 e 32 bits (RFC 6793): ASNs públicos delegados por Registro.br/LACNIC, privados pela RFC 6996 (`64512–65534` em 16 bits e `4200000000–4294967294` em 32 bits) e de documentação pela RFC 5398 (`64496–64511` em 16 bits e `65536–65551` em 32 bits, faixa onde entram `AS 64500`–`64502` do laboratório Contratempo)",
       },
       {
         id: "rd-sistemas-autonomos-e-ebgp--bgp4-path-vector-sobre-tcp-179",
@@ -33,7 +33,7 @@ export const RD_FASE_07: Topic[] = [
       },
       {
         id: "rd-sistemas-autonomos-e-ebgp--politica-explicita-rfc8212-no-frr",
-        text: "Comportamento seguro padrão do FRRouting alinhado à RFC 8212 (`bgp ebgp-requires-policy`): sem `route-map` de entrada e saída aplicado ao vizinho eBGP, o roteador fecha `Established` mas não envia nem aceita prefixos",
+        text: "Comportamento seguro padrão do FRRouting no perfil `traditional` alinhado à RFC 8212 (`bgp ebgp-requires-policy`, desativado no perfil `datacenter`): sem `route-map` de entrada e saída aplicado ao vizinho eBGP, o roteador fecha `Established` exibindo `0 (Policy)` em `show bgp summary` sem enviar nem aceitar prefixos",
       },
       {
         id: "rd-sistemas-autonomos-e-ebgp--soft-reset-e-route-refresh",
@@ -97,9 +97,9 @@ export const RD_FASE_07: Topic[] = [
     selfCheck: [
       {
         question:
-          "A saída de `show bgp summary` no FRR mostra a sessão em `Established`, mas `PfxRcd = 0` e nenhum prefixo aparece em `advertised-routes`. Qual a causa provável?",
+          "A saída de `show bgp summary` no FRR mostra a sessão estabelecida com `0 (Policy)` em `State/PfxRcd` e nenhum prefixo aparece em `advertised-routes`. Qual a causa provável?",
         answer:
-          "Por padrão, o FRRouting segue a RFC 8212 (`bgp ebgp-requires-policy`): sessões eBGP fecham normalmente em `Established`, mas descartam todas as rotas recebidas e não anunciam nenhuma até que existam `route-map` explícitos de entrada (`in`) e saída (`out`) associados ao vizinho.",
+          "No perfil padrão `traditional`, o FRRouting segue a RFC 8212 (`bgp ebgp-requires-policy`, desativado no perfil `datacenter`): sessões eBGP fecham normalmente em `Established`, mas exibem `0 (Policy)`, descartam todas as rotas recebidas e não anunciam nenhuma até que existam `route-map` explícitos de entrada (`in`) e saída (`out`) associados ao vizinho.",
       },
       {
         question:
@@ -261,7 +261,7 @@ export const RD_FASE_07: Topic[] = [
       },
       {
         id: "rd-atributos-e-selecao-bgp--politicas-com-route-map-e-community-list",
-        text: "Implementação no FRR com `bgp community-list`, `bgp large-community-list`, `set community ... additive` (cuidado de não sobrescrever etiquetas existentes) e `neighbor ... send-community both`",
+        text: "Implementação no FRR com `bgp community-list`, `bgp large-community-list`, `set community ... additive` (sem sobrescrever etiquetas existentes) e `neighbor ... send-community all` (já ativo por padrão no FRR moderno; `both` cobre apenas standard e extended, omitindo Large Communities)",
       },
       {
         id: "rd-atributos-e-selecao-bgp--inspecao-de-empate-e-bestpath",
@@ -593,7 +593,7 @@ export const RD_FASE_07: Topic[] = [
       },
       {
         id: "rd-seguranca-bgp-rpki-e-manrs--rov-protocolo-rtr-e-descarte-invalid",
-        text: "Route Origin Validation (ROV): validador local (como Routinator ou StayRTR) baixando repositórios RPKI e entregando a tabela validada ao roteador FRR via protocolo RTR (RFC 8210), classificando rotas em `Valid`, `NotFound` e `Invalid` — e a regra operacional de descartar `Invalid` (RFC 8893)",
+        text: "Route Origin Validation (ROV): validador local (como Routinator ou StayRTR) baixando repositórios RPKI e entregando a tabela validada ao roteador FRR via protocolo RTR (RFC 8210), classificando rotas em `Valid`, `NotFound` e `Invalid` (RFC 6811 e RFC 8481) — e a recomendação operacional de descartar `Invalid` na entrada (RFC 7115 e MANRS)",
       },
       {
         id: "rd-seguranca-bgp-rpki-e-manrs--aspa-e-prevencao-de-route-leaks",
@@ -628,7 +628,7 @@ export const RD_FASE_07: Topic[] = [
       {
         kind: "documentacao",
         title: "RIPE NCC — Resource Public Key Infrastructure (RPKI) Documentation",
-        url: "https://www.ripe.net/manage-ips-and-asns/resource-security/rpki/",
+        url: "https://www.ripe.net/support/get-started/resource-public-key-infrastructure-rpki/what-is-rpki/",
         free: true,
         lang: "en",
       },
@@ -651,10 +651,10 @@ export const RD_FASE_07: Topic[] = [
       strategy:
         "Use a IA para revisar sua política de entrada BGP procurando brechas de bogons, `maxLength` permissivo em ROAs e ausência de `maximum-prefix`. Valide sempre o bloqueio de uma rota `Invalid` simulando um anúncio com ASN errado contra um servidor RTR local.",
       prompt:
-        "Audite o pacote de segurança BGP planejado para a borda do Contratempo (`AS 64500`, bloco `192.0.2.0/24` e `2001:db8:40::/48`) seguindo MANRS e RPKI.\n\nRegras atuais:\n- ROA planejado: `[prefixo, maxLength, ASN]`\n- `route-map` de entrada para `provedora`: [cole aqui]\n- Limite `maximum-prefix` configurado: [informe]\n\nAvalie de forma defensiva:\n1. Se o `maxLength` do ROA abre espaço para anúncio de subprefixo não utilizado;\n2. Se o `route-map` descarta bogons, prefixos longos demais (`/25`–`/32`) e rotas marcadas como `rpki invalid` mantendo `NotFound` aceito (com preferência menor ou normal);\n3. Como testar no laboratório com StayRTR + FRR que um prefixo `203.0.113.0/25` anunciado pelo ASN errado cai imediatamente em `Invalid` e não entra na FIB.",
+        "Audite o pacote de segurança BGP planejado para a borda do Contratempo (`AS 64500`, bloco `192.0.2.0/24` e `2001:db8:40::/48`) seguindo MANRS e RPKI.\n\nRegras atuais:\n- ROA planejado: `[prefixo, maxLength, ASN]`\n- `route-map` de entrada para `provedora`: [cole aqui]\n- Limite `maximum-prefix` configurado: [informe]\n\nAvalie de forma defensiva:\n1. Se o `maxLength` do ROA abre espaço para anúncio de subprefixo não utilizado;\n2. Se o `route-map` descarta bogons (RFC 1918, RFC 6598, `127.0.0.0/8`, `169.254.0.0/16`, `224.0.0.0/4`, abrindo exceção controlada apenas para a RFC 5737 no laboratório), prefixos longos demais (`/25`–`/32` na DFZ em produção, ou `/26`–`/32` neste laboratório para comportar os dois `/25` em `203.0.113.0/24`) e rotas marcadas como `rpki invalid`, mantendo `NotFound` aceito;\n3. Como testar no laboratório com StayRTR + FRR que `10.99.0.0/24` cai pelo filtro de bogon, `203.0.113.64/26` cai pelo filtro de tamanho e `203.0.113.0/25` anunciado pelo ASN errado cai especificamente por `Invalid` no ROV sem entrar na FIB.",
     },
     challenge:
-      "No laboratório Contratempo, suba um servidor RTR leve (como StayRTR apontando para um arquivo JSON local de ROAs autorizando `203.0.113.0/25` para `AS 64501` e `203.0.113.128/25` para `AS 64502`). Conecte `matriz` ao servidor RTR com o módulo `rpki` do FRR e crie um `route-map` de entrada que descarte bogons, prefixos fora de `/8`–`/24` e qualquer rota com `match rpki invalid`, além de `maximum-prefix 100`. Em seguida, faça `provedorb` (`AS 64502`) anunciar indevidamente `203.0.113.0/25` e prove com `show rpki prefix-table` e `show bgp ipv4 unicast` que `matriz` classifica o anúncio como `Invalid` e rejeita a rota antes da FIB. Entregue o JSON de ROA, o `route-map` e a prova de bloqueio.",
+      "No laboratório Contratempo, suba um servidor RTR leve (como StayRTR apontando para um arquivo JSON local de ROAs autorizando `203.0.113.0/25` com `maxLength 25` para `AS 64501` e `203.0.113.128/25` com `maxLength 25` para `AS 64502`). Conecte `matriz` ao servidor RTR com o módulo `rpki` do FRR e crie um `route-map` de entrada com `maximum-prefix 100` que descarte: (1) bogons (RFC 1918, `100.64.0.0/10`, `127.0.0.0/8`, `169.254.0.0/16` e `224.0.0.0/4`, abrindo exceção controlada para os blocos RFC 5737 usados como espaço público simulado); (2) prefixos fora de `/8`–`/25` (lembrando que na DFZ em produção o corte é `/8`–`/24`, estendido até `/25` aqui apenas para dividir `203.0.113.0/24` entre os dois provedores de estudo); e (3) qualquer rota com `match rpki invalid`. Prove separadamente que `10.99.0.0/24` cai no filtro de bogon, que `203.0.113.64/26` cai no filtro de tamanho, que `203.0.113.0/25` vindo de `provedora` (`AS 64501`) sobe como `Valid` e que `203.0.113.0/25` anunciado indevidamente por `provedorb` (`AS 64502`) é rejeitado especificamente pelo `match rpki invalid` antes da FIB. Entregue o JSON de ROA, o `route-map` e as saídas de `show rpki prefix-table`, `show route-map` e `show bgp ipv4 unicast`.",
     mastery: [
       "Diferencia route hijack de route leak e explica por que RPKI/ROV impede o primeiro mas exige filtros/RFC 9234 para o segundo.",
       "Emite e revisa ROAs escolhendo o `maxLength` mínimo necessário para evitar brechas de subprefixo.",
@@ -666,13 +666,13 @@ export const RD_FASE_07: Topic[] = [
         question:
           "Por que descartar rotas `RPKI NotFound` na borda quebraria o acesso à internet hoje?",
         answer:
-          "`NotFound` significa apenas que o titular legítimo daquele prefixo ainda não publicou um ROA no RPKI — não que a rota seja falsa. A prática recomendada (RFC 8893 e MANRS) é descartar exclusivamente rotas `Invalid` (que contradizem um ROA assinado existente) e aceitar `Valid` e `NotFound`.",
+          "`NotFound` significa apenas que o titular legítimo daquele prefixo ainda não publicou um ROA no RPKI — não que a rota seja falsa. A prática recomendada (RFC 6811, RFC 7115 e MANRS) é descartar exclusivamente rotas `Invalid` (que contradizem um ROA assinado existente) e aceitar `Valid` e `NotFound`.",
       },
       {
         question:
-          "Um ROA para `192.0.2.0/22` foi criado com `maxLength = 24`, mas o ASN anuncia apenas o `/22` agregado. Qual risco isso cria?",
+          "Um ROA para `2001:db8:40::/46` foi criado com `maxLength = 48`, mas o ASN anuncia apenas o `/46` agregado. Qual risco isso cria?",
         answer:
-          "Se outro ator forjar o ASN de origem e anunciar `192.0.2.0/24`, esse anúncio mais específico será validado como `Valid` pelo ROV por caber no `maxLength = 24` e vencerá o `/22` legítimo por prefixo mais longo. O correto é manter `maxLength = 22` se apenas o `/22` for anunciado.",
+          "Se outro ator forjar o ASN de origem e anunciar `2001:db8:40::/48`, esse anúncio mais específico (aceito na DFZ por ser `/48`) será validado como `Valid` pelo ROV por caber no `maxLength = 48` e vencerá o `/46` legítimo por prefixo mais longo. Pela RFC 9319, o correto é manter `maxLength = 46` se apenas o `/46` for anunciado.",
       },
       {
         question:

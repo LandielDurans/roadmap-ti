@@ -171,7 +171,7 @@ export const RD_FASE_06: Topic[] = [
       {
         kind: "documentacao",
         title: "FRRouting Documentation — OSPFv2 (`ospfd`)",
-        url: "https://docs.frrouting.org/en/latest/ospf.html",
+        url: "https://docs.frrouting.org/en/latest/ospfd.html",
         free: true,
         lang: "en",
       },
@@ -274,14 +274,14 @@ export const RD_FASE_06: Topic[] = [
       {
         kind: "documentacao",
         title: "FRRouting Documentation — OSPFv3 (`ospf6d`)",
-        url: "https://docs.frrouting.org/en/latest/ospf6.html",
+        url: "https://docs.frrouting.org/en/latest/ospf6d.html",
         free: true,
         lang: "en",
       },
       {
         kind: "documentacao",
         title: "FRRouting Documentation — OSPFv2 Multi-area e áreas especiais",
-        url: "https://docs.frrouting.org/en/latest/ospf.html",
+        url: "https://docs.frrouting.org/en/latest/ospfd.html",
         free: true,
         lang: "en",
       },
@@ -297,10 +297,10 @@ export const RD_FASE_06: Topic[] = [
       strategy:
         "Peça à IA para comparar a LSDB antes e depois de transformar uma área em Totally Stubby ou NSSA, listando exatamente quais tipos de LSA desaparecem e qual rota padrão entra. Valide inspecionando `show ip ospf database` no FRR.",
       prompt:
-        "Vamos dividir o OSPF do Contratempo em Área 0 (`matriz` e `olaria`) e Área 42 (`farol`, com as VLANs de `10.42.0.0/16` e `2001:db8:42::/48`), rodando OSPFv2 e OSPFv3 em paralelo.\n\nRequisitos:\n- `farol` não precisa conhecer rotas externas injetadas em `matriz`, mas precisa que a Área 0 receba apenas um agregado por protocolo;\n- Restrição adicional: [ex.: `farol` redistribui uma rota estática de um estúdio anexo ou é totalmente stub].\n\nExplique:\n1. Qual tipo de área (normal, Stub, Totally Stubby ou NSSA) atende o requisito e quais LSAs (1 a 7) circulam na Área 42;\n2. Os comandos exatos no `ospfd` e no `ospf6d` do FRRouting para sumarização no ABR e para configurar `router-id` sem erro no IPv6;\n3. Qual verificação na LSDB comprova que derrubar uma VLAN interna em `farol` não altera a tabela da Área 0.",
+        "Vamos dividir o OSPF do Contratempo em Área 0 (`matriz`–`olaria`, `10.40.254.0/31`) e Área 42 (`farol`, com as VLANs de `10.42.0.0/16` e `2001:db8:42::/48`), rodando OSPFv2 e OSPFv3 em paralelo.\n\nRequisitos:\n- Topologia do enlace direto `matriz`–`farol` (`10.40.254.2/31`): [informe se foi desativado neste laboratório para isolar `olaria` como único ABR, ou se também entrou na Área 42 tornando `matriz` e `olaria` um par redundante de ABRs];\n- `farol` não precisa conhecer rotas externas injetadas em `matriz`, mas precisa que a Área 0 receba apenas um agregado por protocolo;\n- Restrição adicional: [ex.: `farol` redistribui uma rota estática de um estúdio anexo ou é totalmente stub].\n\nExplique:\n1. Qual tipo de área (normal, Stub, Totally Stubby ou NSSA) atende o requisito e quais LSAs (1 a 7) circulam na Área 42;\n2. Os comandos exatos no `ospfd` e no `ospf6d` do FRRouting para sumarização em cada ABR e para configurar `router-id` sem erro no IPv6;\n3. Qual verificação na LSDB comprova que derrubar uma VLAN interna em `farol` não altera a tabela da Área 0.",
     },
     challenge:
-      "Expanda o laboratório do anel colocando `matriz` e `olaria` na Área 0 e movendo `farol` (com três VLANs `/24` em `10.42.0.0/16` e três `/64` em `2001:db8:42::/48`) para a Área 42 com `olaria` atuando como ABR. Configure sumarização no ABR (`area 42 range`), converta a Área 42 para Stub no OSPFv2 e habilite `ospf6d` em paralelo usando os `/127` do anel. Derrube uma das VLANs de `farol` e comprove em `matriz` que o agregado permanece estável sem disparo de novo LSA Tipo 3. Entregue as saídas de `show ip ospf database`, `show ipv6 ospf6 route` e a análise dos LSAs.",
+      "Expanda o laboratório do anel colocando `matriz`–`olaria` (`10.40.254.0/31`) na Área 0 e movendo `olaria`–`farol` (`10.40.254.4/31`) mais `farol` (com três VLANs `/24` em `10.42.0.0/16` e três `/64` em `2001:db8:42::/48`) para a Área 42. Para isolar um único ABR em `olaria`, desative administrativamente o enlace direto `matriz`–`farol` (`10.40.254.2/31` / `2001:db8:40:fe::2/127`) neste exercício — ou, se optar por manter o anel fechado com redundância, coloque também `matriz`–`farol` na Área 42 e configure `area 42 range` e `area 42 stub` em ambos os ABRs (`matriz` e `olaria`). Habilite `ospf6d` em paralelo usando os `/127` ativos, derrube uma das VLANs de `farol` e comprove na Área 0 que o agregado permanece estável sem disparo de novo LSA Tipo 3. Entregue as saídas de `show ip ospf database`, `show ipv6 ospf6 route` e a análise dos LSAs.",
     mastery: [
       "Explica a regra da Área 0 e diferencia os papéis dos LSAs Tipo 1 a 5 e Tipo 7.",
       "Aplica sumarização no ABR e escolhe corretamente entre Stub, Totally Stubby e NSSA.",
@@ -499,7 +499,7 @@ export const RD_FASE_06: Topic[] = [
       {
         kind: "documentacao",
         title: "FRRouting Documentation — OSPF Redistribution",
-        url: "https://docs.frrouting.org/en/latest/ospf.html",
+        url: "https://docs.frrouting.org/en/latest/ospfd.html",
         free: true,
         lang: "en",
       },
@@ -555,19 +555,19 @@ export const RD_FASE_06: Topic[] = [
       },
       {
         id: "rd-vrrp-e-redundancia-de-gateway--prioridade-proprietario-e-preempcao",
-        text: "Eleição Master/Backup por prioridade (1 a 254, sendo 255 reservada ao dono real do IP), desempate pelo maior endereço IP da interface e controle de preempção (`preempt-delay`) para não roubar o tráfego antes de o OSPF convergir",
+        text: "Eleição Active/Backup (historicamente chamados de Master/Backup na RFC 5798 e ainda usados no `keepalived`) por prioridade (1 a 254, sendo 255 reservada ao dono real do IP), desempate pelo maior endereço IP da interface e controle de preempção (`preempt-delay`) para não roubar o tráfego antes de o OSPF convergir",
       },
       {
         id: "rd-vrrp-e-redundancia-de-gateway--hsrp-glbp-e-balanceamento-por-vlan",
-        text: "Comparação objetiva com HSRP (Cisco, ativo/reserva) e GLBP (balanceamento por MACs virtuais na mesma VLAN) e como distribuir carga com VRRP padrão elegendo R1 como Master das VLANs 10/30 e R2 nas VLANs 20/40",
+        text: "Comparação objetiva com HSRP (Cisco, ativo/reserva) e GLBP (balanceamento por MACs virtuais na mesma VLAN) e como distribuir carga com VRRP padrão elegendo R1 como Active (Master) das VLANs 10/30 e R2 nas VLANs 20/40",
       },
       {
         id: "rd-vrrp-e-redundancia-de-gateway--rastreamento-de-uplink",
-        text: "Uplink tracking: por que a queda do enlace norte do Master não interrompe seus anúncios VRRP na VLAN sul (gerando buraco negro), e como um monitor decrementa a prioridade do Master abaixo do Backup para forçar a virada",
+        text: "Uplink tracking: por que a queda do enlace norte do roteador Active (Master) não interrompe seus anúncios VRRP na VLAN sul (gerando buraco negro), e como um monitor decrementa sua prioridade abaixo do Backup para forçar a virada",
       },
       {
         id: "rd-vrrp-e-redundancia-de-gateway--alinhamento-vrrp-com-stp",
-        text: "Alinhamento entre camada 2 e camada 3: manter o Master VRRP no mesmo equipamento (ou ligado direto ao) Root Bridge do STP daquela VLAN evita que os quadros cruzem desnecessariamente o enlace inter-switch em triângulo",
+        text: "Alinhamento entre camada 2 e camada 3: manter o roteador Active VRRP no mesmo equipamento (ou ligado direto ao) Root Bridge do STP daquela VLAN evita que os quadros cruzem desnecessariamente o enlace inter-switch em triângulo",
       },
       {
         id: "rd-vrrp-e-redundancia-de-gateway--keepalived-e-frr-vrrpd-no-linux",
@@ -575,13 +575,13 @@ export const RD_FASE_06: Topic[] = [
       },
       {
         id: "rd-vrrp-e-redundancia-de-gateway--diagnostico-de-split-brain",
-        text: "Sintoma de split-brain (dois Masters simultâneos na mesma VLAN por filtro bloqueando protocolo IP 112 ou VLAN trunk truncada): detecção em `tcpdump proto 112` e flapping constante do MAC virtual na tabela CAM",
+        text: "Sintoma de split-brain (dois roteadores Active/Master simultâneos na mesma VLAN por filtro bloqueando protocolo IP 112 ou VLAN trunk truncada): detecção em `tcpdump proto 112` e flapping constante do MAC virtual na tabela CAM",
       },
     ],
     tools: [
       "`keepalived` ou FRRouting (`vrrpd`) em Linux/Containerlab",
       "`ip link add ... type macvlan` para interfaces de MAC virtual",
-      "`tcpdump -ni eth0 proto 112` e `arp` / `icmp6` na virada de Master",
+      "`tcpdump -ni eth0 proto 112` e `arp` / `icmp6` na virada de Active/Master",
       "`show vrrp` no `vtysh` ou `ip -d addr` conferindo o VIP ativo",
     ],
     resources: [
@@ -609,7 +609,7 @@ export const RD_FASE_06: Topic[] = [
     ],
     ai: {
       strategy:
-        "Use a IA para revisar prioridades, decrementos de uplink tracking e temporizadores do VRRP v3 em pares ativo/reserva, garantindo que a soma de decremento realmente faça o Master perder para o Backup. Teste a falha real no laboratório.",
+        "Use a IA para revisar prioridades, decrementos de uplink tracking e temporizadores do VRRP v3 em pares ativo/reserva, garantindo que a soma de decremento realmente faça o Active perder para o Backup. Teste a falha real no laboratório.",
       prompt:
         "Revise o desenho de redundância de gateway VRRP v3 para a VLAN 10 `sala` (`10.40.10.0/24` e `2001:db8:40:10::/64`) e VLAN 40 `midia` (`10.40.40.0/24`) no Contratempo.\n\nParâmetros planejados:\n- Roteador A: prioridade `[valor]`, decremento de uplink `[valor]`, preempção `[sim/nao]`\n- Roteador B: prioridade `[valor]`, preempção `[sim/nao]`\n- VRID IPv4/IPv6 e intervalo de anúncio: [informe]\n- Ferramenta: [`keepalived` ou FRR `vrrpd`]\n\nVerifique:\n1. Se o uplink norte do Roteador A cair, a nova prioridade fica estritamente menor que a do Roteador B?\n2. Qual MAC virtual será gerado pela RFC 9568 e qual pacote avisa o switch da virada em IPv4 e IPv6?\n3. Que regra de firewall (protocolo IP 112 / multicast) precisa estar aberta na cadeia `input` para evitar split-brain?",
     },
@@ -618,25 +618,25 @@ export const RD_FASE_06: Topic[] = [
     mastery: [
       "Calcula o MAC virtual VRRP v3 para IPv4 e IPv6 a partir do VRID conforme a RFC 9568.",
       "Projeta prioridades, preempção atrasada e uplink tracking para evitar buracos negros.",
-      "Alinha o Master VRRP ao Root Bridge do STP e distribui VLANs entre os roteadores do par.",
+      "Alinha o roteador Active (Master) do VRRP ao Root Bridge do STP e distribui VLANs entre os roteadores do par.",
       "Identifica e corrige cenários de split-brain observando protocolo IP 112 e tabela CAM.",
     ],
     selfCheck: [
       {
         question:
-          "Por que a troca de Master no VRRP quase não exige espera pela expiração da tabela ARP dos hosts?",
+          "Por que a troca do roteador Active (Master) no VRRP quase não exige espera pela expiração da tabela ARP dos hosts?",
         answer:
-          "Os hosts continuam enviando pacotes para o mesmo IP virtual e o mesmo MAC virtual (`00:00:5e:00:01:XX`). Ao assumir como Master, o roteador reserva dispara um Gratuitous ARP (ou Unsolicited NA em IPv6) com esse MAC virtual, atualizando imediatamente a porta correspondente na tabela CAM do switch.",
+          "Os hosts continuam enviando pacotes para o mesmo IP virtual e o mesmo MAC virtual (`00:00:5e:00:01:XX`). Ao assumir como Active (Master), o roteador reserva dispara um Gratuitous ARP (ou Unsolicited NA em IPv6) com esse MAC virtual, atualizando imediatamente a porta correspondente na tabela CAM do switch.",
       },
       {
         question:
           "O que acontece se o firewall do roteador bloquear o protocolo IP 112 na VLAN de usuários?",
         answer:
-          "O Backup deixa de ouvir os anúncios periódicos do Master e promove a si mesmo a Master, criando split-brain. Os dois roteadores passam a responder pelo mesmo IP e MAC virtual simultaneamente, provocando flapping na tabela CAM do switch e perda intermitente de sessões.",
+          "O Backup deixa de ouvir os anúncios periódicos do Active e promove a si mesmo a Active (Master), criando split-brain. Os dois roteadores passam a responder pelo mesmo IP e MAC virtual simultaneamente, provocando flapping na tabela CAM do switch e perda intermitente de sessões.",
       },
       {
         question:
-          "Por que atrasar a preempção (`preempt-delay`) quando o Master original volta de uma reinicialização?",
+          "Por que atrasar a preempção (`preempt-delay`) quando o roteador Active original volta de uma reinicialização?",
         answer:
           "O daemon VRRP costuma subir antes que o OSPF ou o BGP terminem de aprender a tabela de rotas completa no uplink norte. Se a preempção ocorrer no primeiro segundo, o roteador retoma o tráfego dos hosts sem ainda saber encaminhá-lo, causando um corte breve que o atraso evita.",
       },
@@ -654,7 +654,7 @@ export const RD_FASE_06: Topic[] = [
       },
       {
         id: "rd-bfd-ecmp-e-convergencia--bfd-rfc5880-deteccao-subsegundo",
-        text: "BFD (Bidirectional Forwarding Detection, RFC 5880): protocolo leve sobre UDP 3784/3785 desacoplado do roteamento, negociando `min-tx`, `min-rx` (ex.: 100 ms) e `multiplier` (ex.: 3) para sinalizar queda em 300 ms",
+        text: "BFD (Bidirectional Forwarding Detection, RFC 5880; encapsulamento single-hop IPv4/IPv6 nas portas UDP 3784 controle e 3785 echo pela RFC 5881): protocolo leve desacoplado do roteamento, negociando `min-tx`, `min-rx` (ex.: 100 ms) e `multiplier` (ex.: 3) para sinalizar queda em 300 ms",
       },
       {
         id: "rd-bfd-ecmp-e-convergencia--integracao-bfd-com-ospf-isis-e-estaticas",
@@ -712,7 +712,7 @@ export const RD_FASE_06: Topic[] = [
       {
         kind: "documentacao",
         title: "FRRouting Documentation — OSPF Timers e ECMP",
-        url: "https://docs.frrouting.org/en/latest/ospf.html",
+        url: "https://docs.frrouting.org/en/latest/ospfd.html",
         free: true,
         lang: "en",
       },
@@ -746,9 +746,9 @@ export const RD_FASE_06: Topic[] = [
       },
       {
         question:
-          "O que acontece se `matriz` configurar BFD com `transmit 50 ms` e `farol` exigir `min-rx 200 ms` com `multiplier 3`?",
+          "O que acontece no tempo de detecção de `farol` se `matriz` configurar BFD com `transmit 50 ms` e `multiplier 3`, enquanto `farol` exige `min-rx 200 ms`?",
         answer:
-          "Durante a negociação BFD, prevalece sempre o intervalo mais conservador (o maior entre o `tx` de um lado e o `min-rx` do outro). Assim, `matriz` envia pacotes a cada 200 ms e `farol` declara queda após 3 intervalos sem resposta, totalizando 600 ms.",
+          "Na negociação BFD (RFC 5880), prevalece o intervalo mais conservador (`max(50 ms, 200 ms) = 200 ms`), então `matriz` envia pacotes a cada 200 ms. Em modo assíncrono, o tempo de detecção usa o `multiplier` anunciado pelo par remoto (`matriz`), levando `farol` a declarar queda após `3 × 200 ms = 600 ms` sem resposta.",
       },
     ],
   }),
