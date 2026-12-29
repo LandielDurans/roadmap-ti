@@ -28,6 +28,8 @@ no navegador, sem conta e sem servidor.
   trava, cópia que volta, réplica, mudança sem parar, segurança e quando escolher outro modelo de dado.
 - **Análise de dados:** da primeira planilha à decisão que alguém toma com o seu número. Tabela dinâmica, SQL, limpeza,
   gráfico, painel, Python, estatística, experimento e o relato que diz também o que o dado não responde.
+- **Engenharia de redes:** do primeiro cabo e da sub-rede ao BGP com RPKI, IPv6, Wi-Fi de alta densidade, firewalls,
+  VPNs, spine-leaf com EVPN, telemetria e rede como código — com laboratórios em casa no Containerlab e FRRouting.
 
 Cada roadmap tem abas, cores, ilustração e mapa próprios.
 
