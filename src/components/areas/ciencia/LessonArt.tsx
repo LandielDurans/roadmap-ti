@@ -32,51 +32,55 @@ export const lessonArt: LessonDraw = (n, r) => {
   const slope = round1(between(r, -28, -56));
   const dialAngle = round1(between(r, -35, 35));
   const pts = range(6).map((i) => ({
-    x: round1(362 + i * 32),
-    y: round1(250 + (i * slope) / 5 + between(r, -16, 16)),
+    x: round1(356 + i * 38),
+    y: round1(252 + (i * slope) / 5 + between(r, -16, 16)),
   }));
   const bars = range(5).map((i) => ({
-    x: 360 + i * 32,
-    h: round1(between(r, 24, 58) + i * 4),
+    x: 356 + i * 38,
+    h: round1(between(r, 28, 66) + i * 4),
     tone: i === 2 ? "brass" : i % 2 === 0 ? "celeste" : "slate",
   }));
 
   /** 8 peças estruturais: caderno, grade, astrolábio, régua de cálculo, estrelas, curva, barras de luz e selo. */
   const parts: ReactNode[] = [
-    // 1. Caderno de efemérides aberto com lombada de latão
+    // 1. Caderno de efemérides aberto com bordas luminosas e lombada de latão
     <g key="caderno">
-      <T t="slate" d={rect(76, 68, 488, 304, 18)} />
-      <T t="deep" d={rect(90, 82, 224, 276, 12)} />
-      <T t="deep" d={rect(326, 82, 224, 276, 12)} />
-      <T t="brassDark" d={rect(314, 76, 12, 288, 5)} />
+      <T t="slate" d={rect(42, 42, 556, 336, 18)} />
+      <S s="celeste" w={2.5} d={rect(42, 42, 556, 336, 18)} />
+      <T t="deep" d={rect(58, 58, 254, 304, 12)} />
+      <T t="deep" d={rect(328, 58, 254, 304, 12)} />
+      <S s="slate" w={1.8} d={rect(58, 58, 254, 304, 12)} />
+      <S s="slate" w={1.8} d={rect(328, 58, 254, 304, 12)} />
+      <T t="brass" d={rect(314, 50, 12, 320, 5)} />
     </g>,
 
     // 2. Grade de coordenadas celestes nas duas páginas
     <g key="grade">
-      <S s="slate" w={2} dash="5 7" d="M114 220 H290 M202 124 V316" />
-      <S s="slate" w={2} d="M350 278 H526 M350 116 V278" />
-      <S s="slate" w={2} dash="4 8" d="M350 168 H526 M350 224 H526" />
+      <S s="slate" w={2} dash="5 7" d="M84 210 H286 M185 102 V318" />
+      <S s="celeste" w={2} d="M348 282 H562 M348 96 V282" />
+      <S s="slate" w={2} dash="4 8" d="M348 154 H562 M348 218 H562" />
     </g>,
 
-    // 3. Astrolábio e retículo de mira na página esquerda
+    // 3. Astrolábio e retículo de mira na página esquerda (ponteiro em destaque)
     <g key="astrolabio">
-      <T t="glow" d={disc(202, 220, 72)} />
-      <S s="brass" w={5} d={disc(202, 220, 62)} />
-      <S s="celeste" w={3} dash="8 6" d={disc(202, 220, 42)} />
-      <g transform={`rotate(${dialAngle} 202 220)`}>
-        <S s="brass" w={4} d="M148 220 H256" />
-        <T t="star" d={disc(202, 220, 7)} />
+      <T t="glow" d={disc(185, 210, 82)} />
+      <S s="brass" w={5.5} d={disc(185, 210, 70)} />
+      <S s="celeste" w={3.2} dash="8 6" d={disc(185, 210, 48)} />
+      <g className="dt-art-lit" transform={`rotate(${dialAngle} 185 210)`}>
+        <S s="brass" w={5} d="M122 210 H248" />
+        <T t="brass" d={disc(248, 210, 5.5)} />
+        <T t="star" d={disc(185, 210, 8.5)} />
       </g>
     </g>,
 
     // 4. Régua de cálculo estelar em latão sob o caderno
     <g key="regua">
-      <T t="brass" d={rect(92, 386, 456, 30, 8)} />
-      <T t="night" d={rect(104, 394, 432, 14, 4)} />
+      <T t="brass" d={rect(62, 396, 516, 36, 9)} />
+      <T t="night" d={rect(76, 405, 488, 18, 5)} />
       <S
         s="brass"
-        w={2.5}
-        d="M132 394 V408 M184 394 V408 M236 394 V408 M288 394 V408 M340 394 V408 M392 394 V408 M444 394 V408 M496 394 V408"
+        w={2.8}
+        d="M112 405 V423 M170 405 V423 M228 405 V423 M286 405 V423 M344 405 V423 M402 405 V423 M460 405 V423 M518 405 V423"
       />
     </g>,
 
@@ -86,48 +90,51 @@ export const lessonArt: LessonDraw = (n, r) => {
         <T
           key={`pt-${pt.x}`}
           t={i % 2 === 0 ? "star" : "brass"}
-          d={disc(pt.x, pt.y, i % 2 === 0 ? 6 : 5)}
+          d={disc(pt.x, pt.y, i % 2 === 0 ? 6.5 : 5.5)}
         />
       ))}
     </g>,
 
-    // 6. Curva de ajuste cruzando a dispersão estelar
-    <g key="curva">
+    // 6. Curva de ajuste luminosa cruzando a dispersão estelar
+    <g key="curva" className="dt-art-lit">
       <S
         s="celeste"
-        w={5}
-        d={`M354 ${round1(256)} Q438 ${round1(224 + slope * 0.45)} 522 ${round1(246 + slope)}`}
+        w={6}
+        d={`M352 ${round1(258)} Q452 ${round1(222 + slope * 0.45)} 556 ${round1(248 + slope)}`}
       />
-      <T t="glow" d={disc(438, round1(224 + slope * 0.45), 26)} />
+      <T t="glow" d={disc(452, round1(222 + slope * 0.45), 30)} />
+      <T t="star" d={disc(556, round1(248 + slope), 6)} />
     </g>,
 
-    // 7. Espectro / gráfico de luz na base da página direita
+    // 7. Espectro / gráfico de luz na base da página direita (barra dourada em destaque)
     <g key="luz">
       {bars.map((bar) => (
-        <T
-          key={bar.x}
-          t={bar.tone}
-          d={rect(bar.x, round1(342 - bar.h * 0.72), 20, round1(bar.h * 0.72), 4)}
-        />
+        <g key={bar.x} className={bar.tone === "brass" ? "dt-art-lit" : undefined}>
+          <T
+            t={bar.tone}
+            d={rect(bar.x, round1(350 - bar.h * 0.78), 24, round1(bar.h * 0.78), 5)}
+          />
+        </g>
       ))}
     </g>,
 
-    // 8. Selo de efeméride catalogada
-    <g key="selo">
-      <T t="glow" d={disc(510, 118, 28)} />
-      <T t="brass" d={star4(510, 118, 17)} />
-      <T t="star" d={disc(510, 118, 4)} />
+    // 8. Selo de efeméride catalogada (estrela em destaque no canto superior direito)
+    <g key="selo" className="dt-art-lit">
+      <T t="glow" d={disc(544, 102, 34)} />
+      <S s="celeste" w={2} d={disc(544, 102, 26)} />
+      <T t="brass" d={star4(544, 102, 20)} />
+      <T t="star" d={disc(544, 102, 5)} />
     </g>,
   ];
 
   // Etapas extras (> 8): estrelas catalogadas ao longo da régua de cálculo
   const extra = Math.max(0, n - 8);
   const extras = range(extra).map((i) => {
-    const cx = 148 + (i % 7) * 56;
-    const cy = 401;
+    const cx = 136 + (i % 7) * 60;
+    const cy = 414;
     return (
       <g key={`ext-${i}`}>
-        <T t={i % 2 === 0 ? "celeste" : "brass"} d={disc(cx, cy, 5.5)} />
+        <T t={i % 2 === 0 ? "celeste" : "brass"} d={disc(cx, cy, 6)} />
       </g>
     );
   });
@@ -138,8 +145,8 @@ export const lessonArt: LessonDraw = (n, r) => {
   return {
     back: (
       <g className="dt-back">
-        <T t="night" d={rect(42, 36, 556, 408, 28)} />
-        <T t="indigo" d={rect(58, 52, 524, 376, 22)} />
+        <T t="night" d={rect(18, 18, 604, 444, 28)} />
+        <T t="indigo" d={rect(30, 30, 580, 420, 22)} />
       </g>
     ),
     pieces: [...groups.slice(0, -1), ...extras, ...groups.slice(-1)],

@@ -18,6 +18,9 @@ celeste / planisfério completo, mantendo a identidade da área e o progresso sa
   cúpula do observatório reposicionada discretamente no canto inferior direito olhando para a carta.
 - Traço orbital do percurso clareado em azul-prata e latão fosco, props celestes passivos nos espaços livres (lua
   crescente, pequeno planeta com anel e cometa discreto) e placas `0h`–`18h` elevadas para descolar dos octógonos.
+- Capa das aulas de **IA e ciência de dados** reenquadrada: bloco do título mais compacto (`max-width: 24ch`, fechando
+  em 3–4 linhas para trazer o botão principal ao primeiro ecrã), painel de efemérides centralizado verticalmente com
+  mais escala e contraste/brilho em azul-celeste e latão no ponteiro, curva de ajuste, barra em destaque e estrela.
 
 ## [2.20.0] - 2026-12-29
 

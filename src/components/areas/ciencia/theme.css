@@ -95,6 +95,17 @@
 }
 
 /* Desenho da aula: prancheta de efemérides, astrolábio de latão e luz estelar. */
+.aula-hero .lesson-art[data-scene="ciencia"] .piece {
+  --k: 64%;
+}
+.aula-hero .lesson-art[data-scene="ciencia"] .dt-art-lit {
+  filter: drop-shadow(0 0 7px rgba(158, 183, 250, 0.5))
+    drop-shadow(0 0 3px rgba(232, 197, 116, 0.45));
+}
+.aula-hero .lesson-art[data-scene="ciencia"] .dt-art-lit [data-tone],
+.aula-hero .lesson-art[data-scene="ciencia"] .dt-art-lit [data-stroke] {
+  --k: 92%;
+}
 [data-scene="ciencia"] .piece [data-tone] {
   fill: color-mix(in oklab, var(--c) calc(var(--k) * var(--d, 1)), var(--under));
 }
@@ -103,7 +114,7 @@
   stroke: color-mix(in oklab, var(--c) calc(var(--k) * var(--d, 1)), var(--under));
 }
 [data-scene="ciencia"] .dt-back [data-tone] {
-  fill: color-mix(in oklab, var(--c) calc(var(--k, 38%) * var(--d, 1)), var(--under));
+  fill: color-mix(in oklab, var(--c) calc(var(--k, 48%) * var(--d, 1)), var(--under));
 }
 .lesson-art[data-scene="ciencia"].is-close .dt-back [data-tone] {
   --k: 18%;
@@ -233,5 +244,20 @@
   }
   :root[data-area="ciencia"] .card {
     border-top-color: rgba(158, 183, 250, 0.36);
+  }
+  :root[data-area="ciencia"] .aula-hero {
+    align-items: center;
+    padding-block: 1rem 2rem;
+  }
+  :root[data-area="ciencia"] .aula-hero .hero-copy {
+    gap: 1rem;
+  }
+  :root[data-area="ciencia"] .aula h1 {
+    max-width: 24ch;
+    font-size: clamp(1.85rem, 3.2vw, 2.7rem);
+    line-height: 1.08;
+  }
+  :root[data-area="ciencia"] .aula-hero > .lesson-art {
+    align-self: center;
   }
 }
