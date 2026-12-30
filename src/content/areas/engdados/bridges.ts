@@ -109,4 +109,16 @@ export const BRIDGES: AreaBridge[] = [
     kind: "aprofunda",
     why: "Depois que o pipeline entrega documentos limpos e versionados, Engenharia de IA cuida da indexação contínua e da busca para o modelo.",
   },
+  {
+    from: "ed-pipelines-para-ml-e-feature-stores",
+    to: "dt-vazamento-de-dados",
+    kind: "aprofunda",
+    why: "Mostra pelo lado da modelagem como auditar vazamento temporal, de alvo e de estatísticas quando os dados chegam da feature store.",
+  },
+  {
+    from: "ed-observabilidade-de-dados",
+    to: "dt-drift-e-monitoramento-de-modelos",
+    kind: "aprofunda",
+    why: "Estende o monitoramento de tabelas e esquemas para data drift, concept drift, degradação de calibração e gatilhos de retreino.",
+  },
 ];

@@ -367,4 +367,10 @@ export const BRIDGES: AreaBridge[] = [
     kind: "aprofunda",
     why: "No Lakehouse, particionar errado cria milhares de arquivos pequenos que travam a leitura em armazenamento de objetos.",
   },
+  {
+    from: "bd-janelas-vizinhas",
+    to: "dt-sql-para-tabelas-de-treino",
+    kind: "prepara",
+    why: "Aplica funções de janela em SQL para construir tabelas de treino com uma linha por entidade e corte temporal estrito.",
+  },
 ];
