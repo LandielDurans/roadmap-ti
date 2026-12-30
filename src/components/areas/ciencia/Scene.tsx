@@ -1,8 +1,8 @@
-// IA e ciência de dados: Observatório Celeste de Instrumentos — cartas do céu noturno.
-// Horizonte de serra com a cúpula do observatório no topo, 4 faixas de ascensão celeste com
-// anéis sutis de esfera armilar e 13 marcos instrumentais distintos (dt-fase-0 a dt-fase-12),
-// com diferenciação clara por forma (carta fechada, retículo de mira em observação e astrolábio
-// graduado de latão catalogado).
+// IA e ciência de dados: Observatório Celeste de Instrumentos — carta celeste / planisfério.
+// Moldura graduada em latão nas bordas, céu em gradiente do Horizonte crepuscular ao Zênite
+// índigo atravessado pela Via Láctea e constelações sutis, início ancorado em rosa dos ventos /
+// astrolábio no alto, cúpula do observatório no canto inferior direito olhando para a carta,
+// props celestes discretos (lua crescente, planeta com anel e cometa) e 13 marcos instrumentais.
 import type { ReactNode } from "react";
 import { noise, type Pt, toD } from "@/components/map/geometry";
 import { curveLink } from "@/components/map/routes";
@@ -351,7 +351,49 @@ function Station({ index, state, here }: StationProps) {
   );
 }
 
-const HORIZON = { largo: 152, coluna: 112, compacto: 66 } as const;
+const HORIZON = { largo: 148, coluna: 108, compacto: 64 } as const;
+
+/** Constelações sutis em coordenadas normalizadas [x, y] (0..1) para o céu vivo. */
+const CONSTELLATIONS: readonly (readonly [number, number][])[] = [
+  // Cassiopeia (W) no quadrante superior esquerdo
+  [
+    [0.08, 0.09],
+    [0.12, 0.13],
+    [0.16, 0.1],
+    [0.2, 0.14],
+    [0.24, 0.1],
+  ],
+  // Lira / cisne no quadrante superior direito
+  [
+    [0.74, 0.16],
+    [0.79, 0.19],
+    [0.84, 0.17],
+    [0.81, 0.23],
+    [0.75, 0.22],
+    [0.74, 0.16],
+  ],
+  // Triângulo / cinturão na faixa média esquerda
+  [
+    [0.09, 0.42],
+    [0.15, 0.46],
+    [0.11, 0.51],
+    [0.18, 0.54],
+  ],
+  // Cruzeiro do Sul na faixa média direita
+  [
+    [0.83, 0.62],
+    [0.83, 0.69],
+    [0.79, 0.65],
+    [0.87, 0.65],
+  ],
+  // Arco austral na faixa inferior esquerda
+  [
+    [0.1, 0.82],
+    [0.15, 0.86],
+    [0.22, 0.88],
+    [0.27, 0.85],
+  ],
+];
 
 function Backdrop(p: SceneProps) {
   const { geo } = p;
@@ -375,110 +417,425 @@ function Backdrop(p: SceneProps) {
   const cut = (g: number): number => {
     const prev = lastRowBot(g - 1);
     const curr = firstRowY(g);
-    if (prev !== null && curr !== null) return (prev + curr) / 2 - (wide ? 12 : 6);
+    if (prev !== null && curr !== null) return (prev + curr) / 2 - (wide ? 16 : 8);
     return topY + fallbackSpan * g;
   };
-  const y1 = topY;
   const y2 = cut(1);
   const y3 = cut(2);
   const y4 = cut(3);
 
-  // Cúpula do observatório no horizonte alinhada ao nó 0.
+  // Âncora do início: anel de astrolábio / rosa dos ventos alinhado ao nó 0.
   const p0 = geo.points[0] ?? { x: w * 0.28, y: topY + 70 };
-  const domeX = Math.max(72, Math.min(w - 72, p0.x));
-  const starCount = compact ? 22 : wide ? 68 : 42;
+  const roseX = Math.max(66, Math.min(w - 66, p0.x));
+  const roseY = compact ? 38 : wide ? 82 : 62;
+  const starCount = compact ? 26 : wide ? 82 : 48;
+  const milkyStars = compact ? 14 : wide ? 52 : 28;
+
+  // Marcas de grau nas bordas da carta celeste (régua de latão).
+  const inset = compact ? 5 : 8;
+  const inner = compact ? 10 : 16;
+  const tickStep = compact ? 44 : 40;
+  const hTicks = Math.max(4, Math.floor((w - inner * 2) / tickStep));
+  const vTicks = Math.max(6, Math.floor((h - inner * 2) / tickStep));
+
+  // Posição da cúpula do observatório no canto inferior direito, olhando para a carta.
+  const domeX = w - (compact ? 42 : wide ? 78 : 56);
+  const domeY = h - (compact ? 14 : 20);
 
   return (
     <>
       <defs>
+        {/* Gradiente do céu: crepuscular violeta-azulado no Horizonte até índigo profundo no Zênite */}
         <linearGradient id="dt-map-sky" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor="#080b16" />
-          <stop offset="0.35" stopColor="#0c1226" />
-          <stop offset="0.72" stopColor="#101833" />
-          <stop offset="1" stopColor="#090d1b" />
+          <stop offset="0" stopColor="#1c2146" />
+          <stop offset="0.22" stopColor="#131b3d" />
+          <stop offset="0.52" stopColor="#0c1430" />
+          <stop offset="0.78" stopColor="#080e24" />
+          <stop offset="1" stopColor="#060a18" />
         </linearGradient>
+        {/* Faixa diagonal suave da Via Láctea / nebulosa */}
+        <linearGradient id="dt-milky-band" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stopColor="#7c96eb" stopOpacity="0" />
+          <stop offset="0.22" stopColor="#7a68c4" stopOpacity="0.16" />
+          <stop offset="0.5" stopColor="#9eb7fa" stopOpacity="0.2" />
+          <stop offset="0.78" stopColor="#e8c574" stopOpacity="0.11" />
+          <stop offset="1" stopColor="#7c96eb" stopOpacity="0" />
+        </linearGradient>
+        <radialGradient id="dt-nebula-a" cx="50%" cy="50%" r="50%">
+          <stop offset="0" stopColor="#8ba8f8" stopOpacity="0.18" />
+          <stop offset="0.55" stopColor="#5e4fa8" stopOpacity="0.08" />
+          <stop offset="1" stopColor="#0c1430" stopOpacity="0" />
+        </radialGradient>
+        <radialGradient id="dt-nebula-b" cx="50%" cy="50%" r="50%">
+          <stop offset="0" stopColor="#e8c574" stopOpacity="0.12" />
+          <stop offset="0.5" stopColor="#7c96eb" stopOpacity="0.07" />
+          <stop offset="1" stopColor="#080e24" stopOpacity="0" />
+        </radialGradient>
         <radialGradient id="dt-station-glow">
           <stop offset="0" stopColor="#9eb7fa" stopOpacity="0.48" />
           <stop offset="0.6" stopColor="#e8c574" stopOpacity="0.16" />
           <stop offset="1" stopColor="#9eb7fa" stopOpacity="0" />
         </radialGradient>
         <radialGradient id="dt-spot">
-          <stop offset="0" stopColor="#9eb7fa" stopOpacity="0.26" />
+          <stop offset="0" stopColor="#9eb7fa" stopOpacity="0.28" />
           <stop offset="1" stopColor="#9eb7fa" stopOpacity="0" />
         </radialGradient>
+        <linearGradient id="dt-comet-tail" x1="0" y1="0" x2="1" y2="0.45">
+          <stop offset="0" stopColor="#edf2ff" stopOpacity="0.72" />
+          <stop offset="0.4" stopColor="#9eb7fa" stopOpacity="0.34" />
+          <stop offset="1" stopColor="#9eb7fa" stopOpacity="0" />
+        </linearGradient>
       </defs>
 
-      {/* Céu índigo contínuo */}
+      {/* Céu contínuo do crepúsculo no Horizonte ao índigo profundo no Zênite */}
       <rect width={w} height={h} fill="url(#dt-map-sky)" />
+
+      {/* Faixas tonais sutis separando as 4 zonas celestes */}
+      <rect
+        x={inner}
+        y={inner}
+        width={w - inner * 2}
+        height={Math.max(0, y2 - inner)}
+        fill="#2e2b5c"
+        fillOpacity="0.14"
+      />
+      <rect
+        x={inner}
+        y={y2}
+        width={w - inner * 2}
+        height={Math.max(0, y3 - y2)}
+        fill="#1a2a5e"
+        fillOpacity="0.1"
+      />
+      <rect
+        x={inner}
+        y={y3}
+        width={w - inner * 2}
+        height={Math.max(0, y4 - y3)}
+        fill="#09102b"
+        fillOpacity="0.16"
+      />
+
+      {/* Faixa suave da Via Láctea e nebulosas discretas cruzando a carta */}
+      <g opacity={compact ? 0.65 : 0.95}>
+        <path
+          d={`M${(-w * 0.08).toFixed(1)} ${(h * 0.14).toFixed(1)} Q${(w * 0.48).toFixed(1)} ${(h * 0.42).toFixed(1)} ${(w * 1.08).toFixed(1)} ${(h * 0.78).toFixed(1)}`}
+          fill="none"
+          stroke="url(#dt-milky-band)"
+          strokeWidth={compact ? 72 : wide ? 190 : 120}
+          strokeLinecap="round"
+        />
+        <ellipse
+          cx={w * 0.28}
+          cy={h * 0.28}
+          rx={w * 0.3}
+          ry={wide ? 140 : 90}
+          fill="url(#dt-nebula-a)"
+        />
+        <ellipse
+          cx={w * 0.74}
+          cy={h * 0.62}
+          rx={w * 0.28}
+          ry={wide ? 150 : 95}
+          fill="url(#dt-nebula-b)"
+        />
+      </g>
+
+      {/* Poeira estelar ao longo da faixa da Via Láctea */}
+      <g fill={STAR}>
+        {Array.from({ length: milkyStars }, (_, i) => i).map((i) => {
+          const t = (i + 0.5) / milkyStars;
+          const spread = (noise(i * 9.3 + 4.1) - 0.5) * (compact ? 70 : wide ? 170 : 110);
+          const mx = t * w + spread * 0.4;
+          const my = h * (0.12 + t * 0.7) + spread;
+          return (
+            <circle
+              key={`mw-${i}`}
+              cx={Math.max(inner + 4, Math.min(w - inner - 4, mx))}
+              cy={Math.max(inner + 4, Math.min(h - inner - 4, my))}
+              r={0.55 + noise(i * 2.7) * 0.95}
+              opacity={0.18 + noise(i * 6.4) * 0.42}
+            />
+          );
+        })}
+      </g>
 
       {/* Campo de estrelas determinístico */}
       <g fill={STAR}>
         {Array.from({ length: starCount }, (_, i) => i).map((i) => (
           <circle
             key={`st-${i}`}
-            cx={noise(i * 6.1 + 1.3) * w}
-            cy={12 + noise(i * 4.7 + 2.1) * (h - 24)}
-            r={0.7 + noise(i * 3.1) * 1.2}
-            opacity={0.18 + noise(i * 5.3) * 0.5}
+            cx={inner + 4 + noise(i * 6.1 + 1.3) * (w - inner * 2 - 8)}
+            cy={inner + 4 + noise(i * 4.7 + 2.1) * (h - inner * 2 - 8)}
+            r={0.7 + noise(i * 3.1) * 1.35}
+            opacity={0.22 + noise(i * 5.3) * 0.56}
           />
         ))}
       </g>
 
-      {/* Arcos sutis de esfera armilar atravessando o céu */}
-      <g fill="none" stroke={CELESTE} strokeOpacity="0.12" strokeWidth="1.2">
-        <ellipse cx={w * 0.5} cy={y2} rx={w * 0.44} ry={wide ? 110 : 72} />
-        <ellipse cx={w * 0.5} cy={y3} rx={w * 0.46} ry={wide ? 120 : 78} strokeDasharray="6 9" />
-        <ellipse cx={w * 0.5} cy={y4} rx={w * 0.42} ry={wide ? 105 : 68} />
+      {/* Constelações desenhadas com traços bem finos entre estrelas mais visíveis */}
+      {!compact ? (
+        <g>
+          {CONSTELLATIONS.map((pts) => (
+            <g key={`const-${pts[0]?.[0] ?? 0}-${pts[0]?.[1] ?? 0}`}>
+              <polyline
+                points={pts
+                  .map(([nx, ny]) => `${(nx * w).toFixed(1)},${(ny * h).toFixed(1)}`)
+                  .join(" ")}
+                fill="none"
+                stroke={CELESTE}
+                strokeOpacity="0.3"
+                strokeWidth="0.95"
+              />
+              {pts.map(([nx, ny], pi) => (
+                <g key={`cs-${nx}-${ny}`}>
+                  <circle cx={nx * w} cy={ny * h} r="4.2" fill={CELESTE} fillOpacity="0.14" />
+                  <circle
+                    cx={nx * w}
+                    cy={ny * h}
+                    r={pi === 0 ? 2.1 : 1.65}
+                    fill={pi === 0 ? BRASS : STAR}
+                    opacity="0.88"
+                  />
+                </g>
+              ))}
+            </g>
+          ))}
+        </g>
+      ) : null}
+
+      {/* Arcos sutis de esfera armilar atravessando o planisfério */}
+      <g fill="none" stroke={CELESTE} strokeOpacity="0.12" strokeWidth="1.1">
+        <ellipse cx={w * 0.5} cy={y2} rx={w * 0.43} ry={wide ? 108 : 70} />
+        <ellipse cx={w * 0.5} cy={y3} rx={w * 0.45} ry={wide ? 116 : 76} strokeDasharray="6 9" />
+        <ellipse cx={w * 0.5} cy={y4} rx={w * 0.41} ry={wide ? 102 : 66} />
       </g>
 
       {/* Linhas de declinação celeste separando as 4 faixas */}
       {[y2, y3, y4].map((yy) => (
         <path
           key={yy}
-          d={`M20 ${yy.toFixed(1)} Q${(w * 0.5).toFixed(1)} ${(yy - (compact ? 6 : 16)).toFixed(1)} ${(w - 20).toFixed(1)} ${yy.toFixed(1)}`}
+          d={`M${inner + 6} ${yy.toFixed(1)} Q${(w * 0.5).toFixed(1)} ${(yy - (compact ? 6 : 16)).toFixed(1)} ${(w - inner - 6).toFixed(1)} ${yy.toFixed(1)}`}
           fill="none"
           stroke={BRASS}
-          strokeOpacity="0.22"
-          strokeWidth="1.4"
+          strokeOpacity="0.26"
+          strokeWidth="1.2"
           strokeDasharray="4 8"
         />
       ))}
 
-      {/* Horizonte da Serra Clara no topo */}
-      <path
-        d={`M0 ${y1} Q${(w * 0.25).toFixed(1)} ${(y1 - (compact ? 14 : 28)).toFixed(1)} ${(w * 0.52).toFixed(1)} ${(y1 - (compact ? 6 : 14)).toFixed(1)} T${w} ${(y1 - 4).toFixed(1)} L${w} ${(y1 + 18).toFixed(1)} L0 ${(y1 + 18).toFixed(1)} Z`}
-        fill="#0d142a"
-      />
-      <path
-        d={`M0 ${y1} Q${(w * 0.25).toFixed(1)} ${(y1 - (compact ? 14 : 28)).toFixed(1)} ${(w * 0.52).toFixed(1)} ${(y1 - (compact ? 6 : 14)).toFixed(1)} T${w} ${(y1 - 4).toFixed(1)}`}
-        fill="none"
-        stroke={CELESTE}
-        strokeOpacity="0.34"
-        strokeWidth="1.6"
-      />
+      {/* Props celestes passivos nos espaços livres (lua crescente, planeta com anel e cometa) */}
+      {!compact ? (
+        <g opacity="0.72">
+          {/* Lua crescente no quadrante superior direito */}
+          <g transform={`translate(${(w * 0.87).toFixed(1)} ${(wide ? 86 : 64).toFixed(1)})`}>
+            <circle r="22" fill={BRASS} fillOpacity="0.09" />
+            <path
+              d="M4 -13 A13 13 0 1 0 4 13 A10 10 0 1 1 4 -13 Z"
+              fill="#f1dfae"
+              fillOpacity="0.82"
+            />
+          </g>
 
-      {/* Silhueta da cúpula do observatório no horizonte sobre o nó 0 */}
-      <g transform={`translate(${domeX.toFixed(1)} ${(y1 - 4).toFixed(1)})`}>
+          {/* Pequeno planeta com anel na borda direita da faixa média */}
+          <g transform={`translate(${(w * 0.9).toFixed(1)} ${((y2 + y3) * 0.52).toFixed(1)})`}>
+            <ellipse
+              rx="18"
+              ry="5.5"
+              transform="rotate(-22)"
+              fill="none"
+              stroke={BRASS}
+              strokeWidth="1.6"
+              strokeOpacity="0.72"
+            />
+            <circle r="7.5" fill="#2d3f73" stroke={CELESTE} strokeWidth="1.2" />
+            <path
+              d="M-16 6 A18 5.5 -22 0 0 16 -6"
+              fill="none"
+              stroke={BRASS}
+              strokeWidth="1.6"
+              strokeOpacity="0.86"
+            />
+          </g>
+
+          {/* Cometa discreto na borda esquerda da faixa inferior */}
+          <g transform={`translate(${(w * 0.1).toFixed(1)} ${((y3 + y4) * 0.55).toFixed(1)})`}>
+            <path d="M0 0 L42 18 L37 25 Z" fill="url(#dt-comet-tail)" />
+            <circle r="5" fill={CELESTE} fillOpacity="0.22" />
+            <circle r="2.2" fill={STAR} />
+          </g>
+        </g>
+      ) : null}
+
+      {/* Moldura graduada da carta celeste / planisfério em latão apagado */}
+      <g>
+        <rect
+          x={inset}
+          y={inset}
+          width={w - inset * 2}
+          height={h - inset * 2}
+          rx={compact ? 6 : 8}
+          fill="none"
+          stroke={BRASS}
+          strokeOpacity="0.48"
+          strokeWidth="1.5"
+        />
+        <rect
+          x={inner}
+          y={inner}
+          width={w - inner * 2}
+          height={h - inner * 2}
+          rx={3}
+          fill="none"
+          stroke={BRASS}
+          strokeOpacity="0.24"
+          strokeWidth="0.9"
+        />
+
+        {/* Régua superior e inferior de graus */}
+        {Array.from({ length: hTicks + 1 }, (_, i) => i).map((i) => {
+          const x = inner + (i * (w - inner * 2)) / hTicks;
+          const major = i % 3 === 0;
+          const len = major ? (compact ? 5 : 8) : compact ? 3 : 4.5;
+          return (
+            <g
+              key={`ht-${i}`}
+              stroke={BRASS}
+              strokeOpacity={major ? 0.55 : 0.3}
+              strokeWidth={major ? 1.2 : 0.8}
+            >
+              <line x1={x} y1={inset} x2={x} y2={inset + len} />
+              <line x1={x} y1={h - inset} x2={x} y2={h - inset - len} />
+            </g>
+          );
+        })}
+
+        {/* Régua lateral esquerda e direita de declinação */}
+        {Array.from({ length: vTicks + 1 }, (_, i) => i).map((i) => {
+          const y = inner + (i * (h - inner * 2)) / vTicks;
+          const major = i % 3 === 0;
+          const len = major ? (compact ? 5 : 8) : compact ? 3 : 4.5;
+          return (
+            <g
+              key={`vt-${i}`}
+              stroke={BRASS}
+              strokeOpacity={major ? 0.55 : 0.3}
+              strokeWidth={major ? 1.2 : 0.8}
+            >
+              <line x1={inset} y1={y} x2={inset + len} y2={y} />
+              <line x1={w - inset} y1={y} x2={w - inset - len} y2={y} />
+            </g>
+          );
+        })}
+
+        {/* Rótulos discretos de coordenadas na moldura (modo largo) */}
+        {wide ? (
+          <g fill={BRASS} fillOpacity="0.52" fontSize="13" fontFamily="ui-monospace, monospace">
+            <text x={w * 0.25} y={inner + 15} textAnchor="middle">
+              30°
+            </text>
+            <text x={w * 0.5} y={inner + 15} textAnchor="middle">
+              0° · MERIDIANO
+            </text>
+            <text x={w * 0.75} y={inner + 15} textAnchor="middle">
+              330°
+            </text>
+            <text x={w * 0.5} y={h - inner - 5} textAnchor="middle">
+              180° · PLANISFÉRIO SERRA CLARA
+            </text>
+          </g>
+        ) : null}
+
+        {/* Cruzetas de latão nos 4 cantos da carta */}
+        {[
+          [inner, inner],
+          [w - inner, inner],
+          [inner, h - inner],
+          [w - inner, h - inner],
+        ].map(([cx, cy]) => (
+          <g key={`cr-${cx}-${cy}`} stroke={BRASS} strokeOpacity="0.62" strokeWidth="1.2">
+            <circle cx={cx} cy={cy} r={compact ? 2.5 : 3.5} fill={NIGHT} />
+            <circle cx={cx} cy={cy} r="1.2" fill={BRASS} stroke="none" />
+          </g>
+        ))}
+      </g>
+
+      {/* Âncora inicial: anel de astrolábio e rosa dos ventos no topo, substituindo linha de chão */}
+      <g transform={`translate(${roseX.toFixed(1)} ${roseY.toFixed(1)})`}>
+        <circle
+          r={compact ? 16 : 26}
+          fill="#0c132b"
+          fillOpacity="0.72"
+          stroke={BRASS}
+          strokeOpacity="0.62"
+          strokeWidth="1.6"
+        />
+        <circle
+          r={compact ? 11 : 19}
+          fill="none"
+          stroke={CELESTE}
+          strokeOpacity="0.44"
+          strokeWidth="1.1"
+          strokeDasharray="3 4"
+        />
+        {/* Pontas da rosa dos ventos */}
+        <path
+          d={
+            compact
+              ? "M0 -14 L2.6 -2.6 L14 0 L2.6 2.6 L0 14 L-2.6 2.6 L-14 0 L-2.6 -2.6 Z"
+              : "M0 -22 L3.8 -3.8 L22 0 L3.8 3.8 L0 22 L-3.8 3.8 L-22 0 L-3.8 -3.8 Z"
+          }
+          fill={BRASS}
+          fillOpacity="0.76"
+        />
+        <path
+          d={
+            compact
+              ? "M-8 -8 L0 -2 L8 -8 L2 0 L8 8 L0 2 L-8 8 L-2 0 Z"
+              : "M-13 -13 L0 -3 L13 -13 L3 0 L13 13 L0 3 L-13 13 L-3 0 Z"
+          }
+          fill={CELESTE}
+          fillOpacity="0.5"
+        />
+        <circle r={compact ? 2.2 : 3.2} fill={STAR} />
+      </g>
+
+      {/* Silhueta discreta da cúpula do observatório no canto inferior direito olhando para a carta */}
+      <g
+        transform={`translate(${domeX.toFixed(1)} ${domeY.toFixed(1)})`}
+        opacity={compact ? 0.55 : 0.72}
+      >
+        {/* Feixe suave de observação subindo para o centro da carta */}
+        <path
+          d={
+            compact
+              ? "M-6 -14 L-38 -56 L-18 -64 L-1 -16 Z"
+              : "M-10 -22 L-84 -116 L-44 -132 L-2 -24 Z"
+          }
+          fill={CELESTE}
+          fillOpacity="0.09"
+        />
         <path
           d={compact ? "M-16 0 A16 16 0 0 1 16 0 Z" : "M-26 0 A26 26 0 0 1 26 0 Z"}
-          fill="#1b264d"
-          stroke={CELESTE}
-          strokeOpacity="0.6"
-          strokeWidth="1.6"
+          fill="#152042"
+          stroke={BRASS}
+          strokeOpacity="0.52"
+          strokeWidth="1.4"
+        />
+        <path
+          d={compact ? "M-9 -12 L-16 -20" : "M-14 -18 L-26 -30"}
+          stroke={BRASS}
+          strokeWidth={compact ? 2.2 : 3.2}
+          strokeLinecap="round"
         />
         <rect
           x={compact ? -18 : -28}
-          y="0"
+          y="-1"
           width={compact ? 36 : 56}
-          height={compact ? 4 : 6}
-          rx="2"
+          height={compact ? 4 : 5}
+          rx="1.5"
           fill={BRASS}
-        />
-        {/* Feixe discreto subindo da cúpula */}
-        <path
-          d={compact ? "M-3 -14 L-12 -46 L8 -46 L4 -14 Z" : "M-4 -24 L-22 -84 L16 -84 L6 -24 Z"}
-          fill={CELESTE}
-          fillOpacity="0.14"
+          fillOpacity="0.65"
         />
       </g>
 
@@ -493,40 +850,38 @@ function Backdrop(p: SceneProps) {
         />
       ) : null}
 
-      {/* Arco de entrada ligando a cúpula no horizonte ao nó 0 */}
+      {/* Arco orbital de entrada ligando o anel do astrolábio ao nó 0 */}
       <path
-        d={`M${domeX.toFixed(1)} ${(y1 + 2).toFixed(1)} Q${domeX.toFixed(1)} ${((y1 + p0.y) * 0.52).toFixed(1)} ${p0.x.toFixed(1)} ${p0.y.toFixed(1)}`}
+        d={`M${roseX.toFixed(1)} ${(roseY + (compact ? 16 : 26)).toFixed(1)} Q${(roseX + (wide ? 12 : 6)).toFixed(1)} ${((roseY + p0.y) * 0.54).toFixed(1)} ${p0.x.toFixed(1)} ${p0.y.toFixed(1)}`}
         fill="none"
-        stroke={CELESTE}
-        strokeWidth={wide ? 2.6 : 2}
-        strokeOpacity="0.72"
-        strokeDasharray="4 6"
+        stroke={BRASS}
+        strokeWidth={wide ? 2.2 : 1.8}
+        strokeOpacity="0.68"
+        strokeDasharray="6 5"
         strokeLinecap="round"
       />
 
-      {/* Arcos orbitais elípticos ligando as 13 cartas celestes */}
+      {/* Arcos orbitais elípticos ligando as 13 cartas celestes (reforçados em azul-prata e latão) */}
       {geo.links.map((link, i) => {
         const d = toD(link);
         const on = walked(i, p);
         return (
           <g key={`${link.from.x}:${link.from.y}`} fill="none" strokeLinecap="round">
-            <path d={d} stroke="#050812" strokeWidth={wide ? 12 : 9} strokeOpacity="0.72" />
+            <path d={d} stroke="#050812" strokeWidth={wide ? 11 : 8} strokeOpacity="0.62" />
             <path
               d={d}
-              stroke={on ? CELESTE : "#44578a"}
-              strokeWidth={on ? 3.2 : 2}
-              strokeDasharray={on ? undefined : "3 8"}
-              strokeOpacity={on ? 0.92 : 0.64}
+              stroke={on ? "#b8ceff" : "#89a4e6"}
+              strokeWidth={on ? 3.5 : 2.4}
+              strokeDasharray={on ? undefined : "7 6"}
+              strokeOpacity={on ? 0.96 : 0.82}
             />
-            {on ? (
-              <path
-                d={d}
-                stroke={BRASS}
-                strokeWidth="1.2"
-                strokeOpacity="0.75"
-                strokeDasharray="2 10"
-              />
-            ) : null}
+            <path
+              d={d}
+              stroke={BRASS}
+              strokeWidth={on ? 1.4 : 0.9}
+              strokeOpacity={on ? 0.82 : 0.42}
+              strokeDasharray={on ? "2 9" : "7 6"}
+            />
           </g>
         );
       })}
@@ -541,12 +896,12 @@ export const scene: Scene = {
     row: { largo: 204, coluna: 128, compacto: 108 },
     size: { largo: 122, coluna: 92, compacto: 76 },
     top: {
-      largo: HORIZON.largo + 46,
-      coluna: HORIZON.coluna + 30,
-      compacto: HORIZON.compacto + 14,
+      largo: HORIZON.largo + 52,
+      coluna: HORIZON.coluna + 34,
+      compacto: HORIZON.compacto + 16,
     },
-    bottom: { largo: 34, coluna: 24, compacto: 16 },
-    groupGap: { largo: 80, coluna: 60, compacto: 30 },
+    bottom: { largo: 64, coluna: 48, compacto: 28 },
+    groupGap: { largo: 92, coluna: 68, compacto: 34 },
     shift: ({ index, mode }) =>
       mode === "coluna"
         ? { x: index % 2 ? 36 : 8, y: 0 }
