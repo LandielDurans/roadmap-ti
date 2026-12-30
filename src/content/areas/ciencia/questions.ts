@@ -475,7 +475,7 @@ export const QUESTIONS: InterviewQuestion[] = [
     category: "dt-deep-learning-e-nlp",
     level: "junior",
     question:
-      "Você tem uma tabela estruturada com 40.000 linhas e 35 colunas numéricas e categóricas. Por que começar por uma rede neural densa (MLP) em PyTorch raramente é a melhor primeira escolha?",
+      "Você tem uma tabela estruturada com 40.000 linhas e 35 colunas numéricas e categóricas. Por que começar por uma rede neural densa (MLP) em PyTorch poucas vezes é a melhor primeira escolha?",
     answer: [
       "Em dados tabulares de tamanho pequeno ou médio, ensembles de árvores como LightGBM e XGBoost lidam nativamente com escalas heterogêneas, valores ausentes, limiares abruptos e interações não suaves, exigindo muito menos engenharia de arquitetura e tempo de ajuste para atingir desempenho forte.",
       "Redes neurais em PyTorch ganham vantagem clara quando os dados são não estruturados (imagens, texto, áudio), multimodais (texto + tabela juntos), em escala muito grande com aprendizado contínuo por mini-lotes ou quando a tarefa exige funções de perda e arquiteturas sob medida.",
