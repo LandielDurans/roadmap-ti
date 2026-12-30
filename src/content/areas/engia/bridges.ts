@@ -295,4 +295,10 @@ export const BRIDGES: AreaBridge[] = [
     kind: "prepara",
     why: "Quando o volume de documentos cresce, entram versionamento, linhagem e exclusão por LGPD no padrão de engenharia de dados.",
   },
+  {
+    from: "ae-metrica-pelo-custo-do-erro",
+    to: "dt-classes-desbalanceadas-e-limiares",
+    kind: "aprofunda",
+    why: "Aprofunda a escolha matemática de limiares de decisão e PR-AUC quando falsos positivos e falsos negativos têm custos assimétricos.",
+  },
 ];

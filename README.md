@@ -31,6 +31,9 @@ no navegador, sem conta e sem servidor.
 - **Engenharia de dados:** do dado bruto à plataforma confiável no prazo. Python e SQL analítico, formatos colunares,
   ingestão, modelagem dimensional, Lakehouse, orquestração, streaming, qualidade, governança e FinOps, com exercícios
   sobre a cooperativa fictícia Rota Verde Fluvial.
+- **IA e ciência de dados:** da probabilidade e álgebra linear ao modelo calibrado em produção. Estatística, inferência
+  causal, experimentos A/B, regressão, árvores e gradient boosting, séries temporais, deep learning, interpretabilidade,
+  predição conformal e MLOps, com projetos sobre a rede agroclimática fictícia Rede Serra Clara.
 - **Engenharia de redes:** do primeiro cabo e da sub-rede ao BGP com RPKI, IPv6, Wi-Fi de alta densidade, firewalls,
   VPNs, spine-leaf com EVPN, telemetria e rede como código — com laboratórios em casa no Containerlab e FRRouting.
 
@@ -47,7 +50,7 @@ servida em qualquer subcaminho, inclusive dentro de um iframe com sandbox.
 ## O que tem dentro
 
 <!-- contagens:início (gerado por npm run readme:contagens) -->
-14 roadmaps publicados. Revisão do conteúdo: dezembro de 2026.
+15 roadmaps publicados. Revisão do conteúdo: dezembro de 2026.
 
 | Roadmap          | Fases | Trilhas | Tópicos | Subtópicos |  Horas | Essenciais (h) | Projetos | Perguntas | Termos | Cursos | Aulas | Exercícios |
 | ---------------- | ----: | ------: | ------: | ---------: | -----: | -------------: | -------: | --------: | -----: | -----: | ----: | ---------: |
@@ -62,10 +65,11 @@ servida em qualquer subcaminho, inclusive dentro de um iframe com sandbox.
 | DevOps           |    14 |      12 |      83 |        740 |    774 |            642 |       12 |        50 |    106 |     16 |    14 |        127 |
 | Análise de dados |    14 |      12 |      84 |        703 |    738 |            638 |       12 |        53 |    139 |     21 |    14 |        118 |
 | Eng. de dados    |    13 |      10 |      80 |        659 |    857 |            665 |       10 |        45 |    124 |     15 |    13 |        117 |
+| Ciência de dados |    13 |      10 |      78 |        645 |    895 |            691 |       11 |        46 |    124 |     16 |    13 |        117 |
 | Redes            |    14 |      11 |      82 |        663 |    828 |            732 |       12 |        46 |     97 |     16 |    13 |        109 |
 | Banco de dados   |    14 |      12 |      84 |        728 |    810 |            550 |       12 |        54 |    119 |     14 |    14 |        123 |
 | Prompts          |    13 |      12 |      82 |        693 |    486 |            361 |       12 |        54 |    140 |     23 |    13 |        115 |
-| **Total**        |   176 |     151 |   1.070 |      9.057 | 12.742 |          9.367 |      147 |       693 |  1.744 |    259 |   284 |      2.508 |
+| **Total**        |   189 |     161 |   1.148 |      9.702 | 13.637 |         10.058 |      158 |       739 |  1.868 |    275 |   297 |      2.625 |
 <!-- contagens:fim -->
 
 Cada tópico traz:

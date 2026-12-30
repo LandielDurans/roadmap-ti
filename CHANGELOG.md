@@ -3,6 +3,25 @@
 Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e versionamento
 [SemVer](https://semver.org/lang/pt-BR/).
 
+## [2.20.0] - 2026-12-29
+
+Entra o décimo quinto roadmap, **IA e ciência de dados**: da probabilidade e álgebra linear ao modelo calibrado em
+produção — estatística, engenharia de atributos, modelos supervisionados e não supervisionados, séries temporais,
+deep learning, inferência causal, experimentos A/B e MLOps. Os outros quatorze e o progresso salvo não mudam.
+
+### Adicionado
+
+- Roadmap **IA e ciência de dados**, na família Dados: 13 fases, 10 trilhas, 78 tópicos, 645 subtópicos, 895 h,
+  11 projetos, 46 perguntas de entrevista, 124 termos, 16 cursos e livros abertos conferidos na página oficial, 7 cargos
+  e 20 itens de checklist. Os exemplos usam a rede agroclimática fictícia **Rede Serra Clara**, sem dados pessoais. O
+  mapa é o **Observatório Celeste de Instrumentos** (cúpula, luneta, astrolábio e cartas estelares), com uma **Coruja
+  Astrônoma** como personagem.
+- 13 aulas completas, cobrindo integralmente as fases 0 e 1, com 117 exercícios corrigidos no site nos motores de
+  Python (biblioteca padrão) e SQL (SQLite). Começam no papel da ciência de dados e formulação de problemas de ML e
+  chegam a Bayes, variáveis aleatórias, vetores, matrizes, janelas SQL sem vazamento temporal, validação por grupo e
+  métricas de erro do zero.
+- Pontes entre IA e ciência de dados e os outros roadmaps: 16 de saída e 10 de chegada.
+
 ## [2.19.1] - 2026-12-29
 
 Ajustes no mapa visual de **Engenharia de dados** (A Colônia das Saúvas), transformando o fundo em corte geológico
