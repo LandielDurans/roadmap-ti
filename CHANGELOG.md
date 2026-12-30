@@ -3,6 +3,22 @@
 Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e versionamento
 [SemVer](https://semver.org/lang/pt-BR/).
 
+## [2.20.1] - 2026-12-29
+
+Ajustes no mapa visual de **IA e ciência de dados** (Observatório Celeste de Instrumentos), dando cara de carta
+celeste / planisfério completo, mantendo a identidade da área e o progresso salvo intactos.
+
+### Alterado
+
+- Moldura graduada em latão apagado nas quatro bordas do planisfério, com régua fina de graus, rótulos de meridiano e
+  cruzetas de canto.
+- Céu vivo com transição tonal do crepúsculo no Horizonte (`0h`) até o índigo profundo no Zênite (`12h`) e Catálogo
+  (`18h`), atravessado por uma faixa suave de Via Láctea / nebulosas discretas e cinco constelações em traço fino.
+- Início ancorado em anel de astrolábio com rosa dos ventos no topo (no lugar da linha de chão), com a silhueta da
+  cúpula do observatório reposicionada discretamente no canto inferior direito olhando para a carta.
+- Traço orbital do percurso clareado em azul-prata e latão fosco, props celestes passivos nos espaços livres (lua
+  crescente, pequeno planeta com anel e cometa discreto) e placas `0h`–`18h` elevadas para descolar dos octógonos.
+
 ## [2.20.0] - 2026-12-29
 
 Entra o décimo quinto roadmap, **IA e ciência de dados**: da probabilidade e álgebra linear ao modelo calibrado em
