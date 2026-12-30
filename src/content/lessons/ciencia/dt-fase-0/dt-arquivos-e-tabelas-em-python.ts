@@ -478,7 +478,7 @@ print(len(X), len(y), X[0], y[0])`,
               "Você limpou uma tabela de 100 noites da Rede Serra Clara e precisa construir `X` (atributos às 18h) e `y` (se houve geada na madrugada). Algumas linhas têm `temp_18h` ausente e outras têm o alvo ausente. Qual abordagem preserva o alinhamento exato?",
             options: [
               {
-                text: "Validar atributos e alvo juntos na mesma iteração e só anexar a `X` e `y` quando ambos forem válidos.",
+                text: "Validar atributos e alvo juntos na mesma linha e anexar a `X` e `y` só se ambos valerem.",
                 correct: true,
                 feedback:
                   "Exato. Inserir em `X` e `y` no mesmo bloco após validar ambos garante que `X[i]` sempre corresponde a `y[i]` e que `len(X) == len(y)`.",

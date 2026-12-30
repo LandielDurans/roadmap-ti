@@ -403,7 +403,7 @@ print(round(correlacao_pearson([1, 2, 3, 4], [2, 4, 6, 8]), 4))
               "Você ajusta um modelo para prever a temperatura mínima da madrugada `Y` a partir dos atributos `X` das 18h minimizando o erro quadrático médio. O que o preditor ótimo aproxima?",
             options: [
               {
-                text: "A esperança condicional `E[Y | X]`, média do alvo para cada combinação de entradas",
+                text: "A esperança condicional `E[Y | X]`, média do alvo dada cada entrada",
                 correct: true,
                 feedback:
                   "Minimizar o erro quadrático esperado em cada ponto `x` tem como solução exata a média condicional `E[Y | X = x]`.",

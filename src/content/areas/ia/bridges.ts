@@ -109,4 +109,16 @@ export const BRIDGES: AreaBridge[] = [
     kind: "aprofunda",
     why: "Tirar o nome não basta. Lá você tenta achar alguém num resumo que parecia seguro.",
   },
+  {
+    from: "ia-embeddings",
+    to: "dt-vetores-e-distancias",
+    kind: "prepara",
+    why: "Constrói do zero a matemática de normas, produto interno e semelhança de cosseno que sustenta busca vetorial e modelos geométricos.",
+  },
+  {
+    from: "ia-evals",
+    to: "dt-analise-de-erros-e-fatias",
+    kind: "aprofunda",
+    why: "Traz a análise sistemática por subgrupos, matriz de custos e calibração de modelos preditivos para complementar avaliações de IA.",
+  },
 ];

@@ -289,4 +289,28 @@ export const BRIDGES: AreaBridge[] = [
     kind: "aprofunda",
     why: "Em vez de descobrir a falha só quando o número cai no painel, a observabilidade vigia frescor, volume e esquema na entrada.",
   },
+  {
+    from: "an-diferenca-ou-sorte",
+    to: "dt-testes-de-hipotese-e-poder",
+    kind: "aprofunda",
+    why: "Leva a intuição de simulação e valor-p para testes paramétricos e não paramétricos, cálculo de poder e controle de falsos positivos.",
+  },
+  {
+    from: "an-tendencia-e-estacao",
+    to: "dt-anatomia-e-decomposicao-temporal",
+    kind: "aprofunda",
+    why: "Avança da leitura descritiva de séries mensais para decomposição STL, autocorrelação e modelos formais de previsão.",
+  },
+  {
+    from: "an-espiar-antes-da-hora",
+    to: "dt-experimentos-ab-rigor-estatistico",
+    kind: "aprofunda",
+    why: "Aprofunda a disciplina de não interromper testes cedo com detecção de SRM, testes sequenciais sempre válidos e métricas guardrail.",
+  },
+  {
+    from: "an-quando-nao-da-para-sortear",
+    to: "dt-diferencas-em-diferencas-e-controle-sintetico",
+    kind: "aprofunda",
+    why: "Formaliza estudos sem sorteio com verificação de tendências paralelas, diferenças em diferenças, RDD e controle sintético.",
+  },
 ];
