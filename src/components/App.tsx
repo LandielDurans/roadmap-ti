@@ -304,15 +304,6 @@ function Shell() {
                 <Icon name="signpost" size={22} />
               </a>
               <GlobalSearch site={site} area={areaId} inputRef={searchRef} onNavigate={visit} />
-              <button
-                type="button"
-                className="btn flex-none max-sm:w-11 max-sm:px-0"
-                onClick={() => setDataOpen(true)}
-                aria-label="Backup: exportar e importar"
-              >
-                <Icon name="data" size={18} />
-                <span className="max-sm:hidden">Backup</span>
-              </button>
               {areaId ? (
                 <AreaSwitch
                   current={route.view}

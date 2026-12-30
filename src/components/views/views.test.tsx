@@ -108,17 +108,6 @@ describe("views", () => {
     renderApp();
     const main = within(screen.getByRole("main"));
     const families = byFamily(AREAS);
-    const index = main.getByRole("navigation", { name: "Famílias de roadmaps" });
-    expect(
-      within(index)
-        .getAllByRole("link")
-        .map((a) => [a.getAttribute("href"), a.textContent]),
-    ).toEqual(
-      families.map((f) => [
-        `#familia-${f.id}`,
-        `${f.label}${f.areas.length} ${f.areas.length === 1 ? "roadmap" : "roadmaps"}`,
-      ]),
-    );
     for (const f of families) {
       const section = main.getByRole("region", { name: f.label });
       expect(

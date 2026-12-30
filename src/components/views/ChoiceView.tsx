@@ -1,6 +1,7 @@
 "use client";
 // Porta de entrada (#inicio): escolha entre os roadmaps, por família. Cada cartão usa o tema
-// da própria área; a ilustração grande fica na página dela.
+// da própria área; o topo traz o bloco de entrada com mascotes (ou "Continuar de onde parei").
+import { useMemo, useState } from "react";
 import { useProgress, useSite } from "@/application/progress/ProgressProvider";
 import {
   lastActiveTopic,
@@ -10,28 +11,88 @@ import {
 } from "@/application/progress/selectors";
 import { areaHref, familyHref } from "@/application/routing/hashRoute";
 import { Companion } from "@/components/area/Companion";
+import { COMPANIONS } from "@/components/areas/companions";
 import { Icon } from "@/components/ui/icons";
 import { ProgressBar } from "@/components/ui/Progress";
 import { plain, RichText } from "@/components/ui/RichText";
+import { hasLesson } from "@/content/lessons";
 import { CONTENT_REVISION_LABEL } from "@/content/meta";
-import { byFamily } from "@/domain/areas";
+import { type AreaFamily, byFamily } from "@/domain/areas";
+import type { AreaId } from "@/domain/ids";
 import type { AreaIndex } from "@/domain/site-index";
 import { formatHours } from "./shared";
 
-/** Um roadmap numa linha: quem é, aonde leva, o tamanho e quanto a pessoa já fez. */
-function AreaCard({ content }: { content: AreaIndex }) {
+interface GoalOption {
+  id: string;
+  label: string;
+  hint: string;
+  mascotOrder: readonly AreaId[];
+  families: readonly AreaFamily[];
+}
+
+const START_GOALS: readonly GoalOption[] = [
+  {
+    id: "apps",
+    label: "Criar apps e sites",
+    hint: "Front-end, back-end e full-stack",
+    mascotOrder: ["fullstack", "backend", "frontend"],
+    families: ["software"],
+  },
+  {
+    id: "dados-ia",
+    label: "Trabalhar com dados e IA",
+    hint: "IA, engenharia, análise e ciência de dados",
+    mascotOrder: ["ciencia", "engdados", "ia", "analise"],
+    families: ["ia", "dados"],
+  },
+  {
+    id: "infra",
+    label: "Infra, redes e segurança",
+    hint: "Redes, Linux, DevOps, hardware e ciber",
+    mascotOrder: ["redes", "devops", "linux", "hardware"],
+    families: ["maquinas"],
+  },
+];
+
+function pickMascot(order: readonly AreaId[], published: ReadonlySet<AreaId>): AreaId {
+  for (const id of order) {
+    if (published.has(id) && COMPANIONS[id] !== null) return id;
+  }
+  return order[0] ?? "hardware";
+}
+
+/** Um roadmap numa linha: quem é, aonde leva, números reais e quanto a pessoa já fez. */
+function AreaCard({
+  content,
+  highlighted,
+  dimmed,
+}: {
+  content: AreaIndex;
+  highlighted: boolean;
+  dimmed: boolean;
+}) {
   const { app, hydrated } = useProgress();
   const { area } = content;
   const prog = overallProgress(content, app);
   const done = percent(prog.completion);
   const started = hydrated && (prog.done > 0 || prog.doing > 0 || prog.completion > 0);
+  const lessonCount = useMemo(
+    () => content.topics.filter((t) => hasLesson(t.id)).length,
+    [content.topics],
+  );
   const facts: [string, string][] = [
     ["Fases", String(content.phases.length)],
     ["Tópicos", String(content.topics.length)],
+    ...(lessonCount > 0 ? [["Aulas", String(lessonCount)] as [string, string]] : []),
     ["Estudo", formatHours(prog.totalHours)],
   ];
   return (
-    <article className="choice-card" data-area={area.id}>
+    <article
+      className="choice-card"
+      data-area={area.id}
+      data-highlighted={highlighted ? "true" : undefined}
+      data-dimmed={dimmed ? "true" : undefined}
+    >
       <span className="choice-mark">
         <Companion
           area={area.id}
@@ -66,42 +127,105 @@ function AreaCard({ content }: { content: AreaIndex }) {
   );
 }
 
-/** Último tópico em andamento no site inteiro, com as cores da área dele. */
-function ContinueCard() {
+/**
+ * Protagonista único à direita do hero: para quem já tem progresso, vira "Continuar de onde parei"
+ * com o visual da trilha ativa; para quem chega agora, traz 3 trilhas de entrada com mascotes.
+ */
+function StartOrContinueCard({
+  activeGoal,
+  onToggleGoal,
+}: {
+  activeGoal: string | null;
+  onToggleGoal: (goalId: string) => void;
+}) {
   const site = useSite();
   const { app, hydrated } = useProgress();
+  const published = useMemo(() => new Set(site.areas.map((a) => a.area.id)), [site.areas]);
   const last = hydrated ? lastActiveTopic(site, app) : null;
   const owner = last && site.areas.find((a) => a.topics.some((t) => t.id === last.id));
-  if (!last || !owner) return null;
-  const phase = owner.phases.find((p) => p.id === last.phase);
-  return (
-    <section aria-labelledby="choice-continue" data-area={owner.area.id}>
-      <h2 id="choice-continue" className="mb-3 text-lg font-bold text-text">
-        Continuar de onde parei
-      </h2>
-      <a
-        href={`#topico-${last.id}`}
-        className="card card-link flex flex-wrap items-center gap-4 text-text"
+
+  if (last && owner) {
+    const phase = owner.phases.find((p) => p.id === last.phase);
+    return (
+      <section
+        aria-labelledby="choice-continue"
+        data-area={owner.area.id}
+        className="choice-start-card choice-continue-card"
       >
-        <span className="grid size-12 flex-none place-items-center rounded-lg bg-primary-strong text-white">
-          <Icon name={owner.area.icon} size={24} />
-        </span>
-        <span className="grid min-w-0 flex-1 basis-60 gap-1">
-          <span className="text-sm text-text-muted">
+        <div className="flex items-center justify-between gap-2">
+          <h2 id="choice-continue" className="label-mono text-primary-text">
+            Continuar de onde parei
+          </h2>
+          <span className="text-xs text-text-subtle">
             {owner.area.short} · {phase?.code}
           </span>
-          <span className="text-lg font-semibold">
-            <RichText text={last.title} />
+        </div>
+        <a href={`#topico-${last.id}`} className="choice-continue-link">
+          <span className="choice-continue-mark">
+            <Companion area={owner.area.id} size={48} mood="parado" />
           </span>
-          <ProgressBar
-            value={topicCompletion(last, app)}
-            label={`Progresso de ${plain(last.title)}`}
-          />
-        </span>
-        <span className="inline-flex items-center gap-1 text-sm font-semibold text-primary-text">
-          Abrir tópico <Icon name="arrowRight" size={16} />
-        </span>
-      </a>
+          <span className="grid min-w-0 flex-1 gap-1.5">
+            <span className="truncate text-base font-bold text-text">
+              <RichText text={last.title} />
+            </span>
+            <ProgressBar
+              value={topicCompletion(last, app)}
+              label={`Progresso de ${plain(last.title)}`}
+            />
+          </span>
+          <span className="inline-flex flex-none items-center gap-1 text-sm font-semibold text-primary-text">
+            Abrir <Icon name="arrowRight" size={15} />
+          </span>
+        </a>
+      </section>
+    );
+  }
+
+  return (
+    <section aria-labelledby="choice-start-heading" className="choice-start-card">
+      <div className="flex items-center justify-between gap-2">
+        <h2 id="choice-start-heading" className="label-mono">
+          Por onde começar?
+        </h2>
+        {activeGoal ? (
+          <button
+            type="button"
+            className="choice-goal-clear"
+            onClick={() => onToggleGoal(activeGoal)}
+          >
+            Limpar destaque
+          </button>
+        ) : null}
+      </div>
+      <div className="choice-goal-list">
+        {START_GOALS.map((goal) => {
+          const pressed = activeGoal === goal.id;
+          const mascotArea = pickMascot(goal.mascotOrder, published);
+          return (
+            <button
+              key={goal.id}
+              type="button"
+              data-area={mascotArea}
+              className="choice-goal-btn"
+              aria-pressed={pressed}
+              onClick={() => onToggleGoal(goal.id)}
+            >
+              <span className="choice-goal-mascot" aria-hidden="true">
+                <Companion area={mascotArea} size={36} mood={pressed ? "comemora" : "parado"} />
+              </span>
+              <span className="grid min-w-0 flex-1 text-left">
+                <span className="choice-goal-title">{goal.label}</span>
+                <span className="choice-goal-hint">{goal.hint}</span>
+              </span>
+              <Icon
+                name={pressed ? "check" : "arrowRight"}
+                size={16}
+                className="choice-goal-arrow flex-none"
+              />
+            </button>
+          );
+        })}
+      </div>
     </section>
   );
 }
@@ -109,73 +233,68 @@ function ContinueCard() {
 export function ChoiceView() {
   const site = useSite();
   const families = byFamily(site.areas);
+  const [activeGoal, setActiveGoal] = useState<string | null>(null);
+
+  const highlightedFamilies = useMemo(() => {
+    const found = START_GOALS.find((g) => g.id === activeGoal);
+    return found ? new Set<AreaFamily>(found.families) : null;
+  }, [activeGoal]);
+
+  const toggleGoal = (goalId: string) => {
+    setActiveGoal((prev) => (prev === goalId ? null : goalId));
+  };
+
   return (
-    <div className="grid gap-8">
-      <header className="grid gap-4 pt-2 lg:pt-6">
-        <p className="label-mono">Roadmap TI · revisão de {CONTENT_REVISION_LABEL}</p>
-        <h1
-          tabIndex={-1}
-          data-view-title
-          className="max-w-4xl text-display font-extrabold outline-none"
-        >
-          Escolha seu{" "}
-          <span className="bg-[image:var(--gradient-brand)] bg-clip-text text-transparent">
-            roadmap
-          </span>
-        </h1>
-        <p className="max-w-3xl text-lg text-text-muted">
-          São {site.areas.length} roteiros do zero ao avançado, cada um com fases, trilhas, projetos
-          de portfólio, perguntas de entrevista, glossário e plano semanal. As aulas completas
-          chegam por fase; onde ainda não há uma, o tópico diz o que estudar e como conferir. O
-          progresso fica salvo neste navegador.{" "}
-          <a
-            href="#sobre"
-            className="font-semibold text-primary-text underline decoration-primary/50 underline-offset-4"
-          >
-            Como usar este site
-          </a>
-        </p>
-      </header>
-      {/* Antes das famílias: quem volta quer retomar, e no celular o resto fica abaixo da dobra. */}
-      <ContinueCard />
-      <nav aria-label="Famílias de roadmaps">
-        <ul className="family-index">
-          {families.map((f) => (
-            <li key={f.id}>
-              <a href={familyHref(f.id)} className="family-link">
-                <Icon name={f.icon} size={18} />
-                {f.label}
-                <span className="family-count">
-                  {f.areas.length}
-                  <span className="sr-only"> {f.areas.length === 1 ? "roadmap" : "roadmaps"}</span>
-                </span>
+    <div className="grid gap-6">
+      <section className="hero choice-hero">
+        <div className="choice-hero-grid">
+          <div className="choice-hero-copy">
+            <p className="label-mono">Roadmap TI · revisão de {CONTENT_REVISION_LABEL}</p>
+            <h1 tabIndex={-1} data-view-title className="text-display font-extrabold outline-none">
+              Escolha seu <span className="choice-hero-accent">roadmap</span>
+            </h1>
+            <p className="max-w-xl text-lg text-text-muted">
+              {site.areas.length} roteiros práticos do zero ao avançado, com aulas interativas,
+              projetos de portfólio e plano semanal.
+            </p>
+            <p className="choice-hero-note">
+              Aulas por fase e progresso salvo neste navegador.{" "}
+              <a href="#sobre" className="choice-hero-link">
+                Como usar este site
               </a>
-            </li>
-          ))}
-        </ul>
-      </nav>
-      {families.map((f) => (
-        <section
-          key={f.id}
-          id={familyHref(f.id).slice(1)}
-          aria-labelledby={`${familyHref(f.id).slice(1)}-titulo`}
-          className="family"
-        >
-          <div className="family-head">
-            <h2 id={`${familyHref(f.id).slice(1)}-titulo`} tabIndex={-1} data-family-title>
-              {f.label}
-            </h2>
-            <p>{f.text}</p>
+            </p>
           </div>
-          <ul className="choice-grid">
-            {f.areas.map((a) => (
-              <li key={a.area.id}>
-                <AreaCard content={a} />
-              </li>
-            ))}
-          </ul>
-        </section>
-      ))}
+          <StartOrContinueCard activeGoal={activeGoal} onToggleGoal={toggleGoal} />
+        </div>
+      </section>
+
+      {families.map((f) => {
+        const isHighlighted = highlightedFamilies ? highlightedFamilies.has(f.id) : false;
+        const isDimmed = highlightedFamilies !== null && !isHighlighted;
+        return (
+          <section
+            key={f.id}
+            id={familyHref(f.id).slice(1)}
+            aria-labelledby={`${familyHref(f.id).slice(1)}-titulo`}
+            className="family"
+            data-dimmed={isDimmed ? "true" : undefined}
+          >
+            <div className="family-head">
+              <h2 id={`${familyHref(f.id).slice(1)}-titulo`} tabIndex={-1} data-family-title>
+                {f.label}
+              </h2>
+              <p>{f.text}</p>
+            </div>
+            <ul className="choice-grid" data-count={f.areas.length}>
+              {f.areas.map((a) => (
+                <li key={a.area.id}>
+                  <AreaCard content={a} highlighted={isHighlighted} dimmed={isDimmed} />
+                </li>
+              ))}
+            </ul>
+          </section>
+        );
+      })}
     </div>
   );
 }

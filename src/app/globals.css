@@ -970,7 +970,9 @@
     color: var(--color-primary-text);
   }
   :root:not([data-area]) .side-tab[aria-current="page"] {
-    background: linear-gradient(100deg, #7c3aed, #6d28d9);
+    background: rgba(243, 201, 123, 0.12);
+    border: 1px solid rgba(243, 201, 123, 0.32);
+    color: #fbf7ef;
   }
   :root:not([data-area]) .side-tab {
     border-radius: 999px;
@@ -989,47 +991,215 @@
   }
 
   /* Escolha de roadmap. */
-  /* Escolha: índice de famílias e, em cada uma, um cartão baixo por roadmap. */
-  .family-index {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
+  .choice-hero {
+    background:
+      radial-gradient(58% 85% at 8% 12%, rgba(217, 138, 74, 0.16), transparent 64%),
+      radial-gradient(52% 75% at 92% 16%, rgba(53, 179, 126, 0.14), transparent 66%),
+      radial-gradient(42% 55% at 54% 100%, rgba(243, 201, 123, 0.08), transparent 70%),
+      radial-gradient(rgba(255, 255, 255, 0.05) 1px, transparent 1px), var(--color-bg-2);
+    background-size:
+      auto,
+      auto,
+      auto,
+      22px 22px,
+      auto;
+    border-color: var(--color-line-strong);
+    box-shadow: var(--shadow-card);
   }
-  .family-link {
-    display: inline-flex;
+  .choice-hero-grid {
+    display: grid;
     align-items: center;
-    gap: 8px;
-    min-height: 44px;
-    padding: 6px 14px;
-    border: 1px solid var(--color-line-strong);
-    border-radius: 999px;
-    color: var(--color-text);
-    font-size: var(--text-sm);
-    font-weight: 600;
-    text-decoration: none;
+    gap: 20px;
+    padding: 20px 18px;
   }
-  .family-link:hover {
-    border-color: var(--color-primary);
-    background: var(--color-surface-2);
+  @media (min-width: 640px) {
+    .choice-hero-grid {
+      padding: 22px 26px;
+    }
   }
-  .family-link svg,
-  .family-count {
-    flex: none;
+  @media (min-width: 960px) {
+    .choice-hero-grid {
+      grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr);
+      gap: 28px;
+      padding: 24px 30px;
+    }
+  }
+  .choice-hero-copy {
+    display: grid;
+    gap: 10px;
+    align-content: center;
+  }
+  .choice-hero-accent {
+    background-image: linear-gradient(115deg, #fbf7ef 0%, #f3c97b 55%, #d98a4a 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+  .choice-hero-note {
     color: var(--color-text-subtle);
+    font-size: var(--text-sm);
+    padding-top: 2px;
   }
-  .family-count {
-    font-variant-numeric: tabular-nums;
+  .choice-hero-link {
+    font-weight: 600;
+    color: #f3c97b;
+    text-decoration: underline;
+    text-decoration-color: rgba(243, 201, 123, 0.45);
+    text-underline-offset: 4px;
   }
+  .choice-hero-link:hover {
+    color: #fbf7ef;
+  }
+  .choice-start-card {
+    display: grid;
+    gap: 10px;
+    padding: 14px 16px;
+    border-radius: var(--radius-xl);
+    border: 1px solid var(--color-line-strong);
+    background: rgba(15, 13, 21, 0.78);
+    -webkit-backdrop-filter: blur(12px);
+    backdrop-filter: blur(12px);
+  }
+  .choice-continue-card {
+    border-color: color-mix(in srgb, var(--color-primary) 42%, var(--color-line-strong));
+    background:
+      linear-gradient(
+        110deg,
+        color-mix(in srgb, var(--color-primary) 16%, transparent),
+        transparent 68%
+      ),
+      rgba(15, 13, 21, 0.84);
+  }
+  .choice-continue-link {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 8px 10px;
+    margin: -4px -6px;
+    border-radius: var(--radius-md);
+    color: inherit;
+    text-decoration: none;
+    transition: background-color 150ms var(--ease-out-soft);
+  }
+  .choice-continue-link:hover {
+    background: rgba(255, 255, 255, 0.05);
+  }
+  .choice-continue-mark {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 52px;
+    height: 52px;
+    border-radius: var(--radius-md);
+    background: color-mix(in srgb, var(--color-primary) 18%, var(--color-surface));
+    border: 1px solid color-mix(in srgb, var(--color-primary) 35%, transparent);
+  }
+  .choice-goal-list {
+    display: grid;
+    gap: 8px;
+  }
+  .choice-goal-btn {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+    min-height: 52px;
+    padding: 7px 12px 7px 8px;
+    border-radius: var(--radius-lg);
+    border: 1px solid color-mix(in srgb, var(--color-primary) 24%, var(--color-line));
+    background:
+      linear-gradient(
+        98deg,
+        color-mix(in srgb, var(--color-primary) 12%, transparent),
+        transparent 58%
+      ),
+      rgba(255, 255, 255, 0.025);
+    color: var(--color-text);
+    font: inherit;
+    cursor: pointer;
+    transition:
+      background-color 150ms var(--ease-out-soft),
+      border-color 150ms var(--ease-out-soft),
+      box-shadow 150ms var(--ease-out-soft);
+  }
+  .choice-goal-btn:hover {
+    border-color: color-mix(in srgb, var(--color-primary) 65%, var(--color-line-strong));
+    background:
+      linear-gradient(
+        98deg,
+        color-mix(in srgb, var(--color-primary) 20%, transparent),
+        transparent 62%
+      ),
+      rgba(255, 255, 255, 0.045);
+  }
+  .choice-goal-btn[aria-pressed="true"] {
+    border-color: var(--color-primary);
+    background:
+      linear-gradient(
+        98deg,
+        color-mix(in srgb, var(--color-primary) 26%, transparent),
+        transparent 72%
+      ),
+      var(--color-surface-2);
+    box-shadow: 0 0 0 1px color-mix(in srgb, var(--color-primary) 45%, transparent);
+    color: #fff;
+  }
+  .choice-goal-mascot {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 40px;
+    height: 40px;
+    border-radius: var(--radius-md);
+    background: color-mix(in srgb, var(--color-primary) 16%, rgba(10, 9, 16, 0.72));
+    border: 1px solid color-mix(in srgb, var(--color-primary) 32%, transparent);
+  }
+  .choice-goal-title {
+    font-size: var(--text-sm);
+    font-weight: 700;
+    line-height: 1.25;
+  }
+  .choice-goal-hint {
+    color: var(--color-text-subtle);
+    font-size: var(--text-xs);
+    line-height: 1.3;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .choice-goal-arrow {
+    color: var(--color-primary-text);
+    opacity: 0.85;
+  }
+  .choice-goal-clear {
+    border: 0;
+    background: transparent;
+    color: #f3c97b;
+    font: inherit;
+    font-size: var(--text-xs);
+    font-weight: 600;
+    cursor: pointer;
+    padding: 2px 6px;
+    border-radius: var(--radius-sm);
+  }
+  .choice-goal-clear:hover {
+    background: rgba(243, 201, 123, 0.12);
+  }
+
   .family {
     display: grid;
-    gap: 16px;
+    gap: 14px;
     scroll-margin-top: 16px;
+    transition: opacity 180ms var(--ease-out-soft);
+  }
+  .family[data-dimmed="true"] {
+    opacity: 0.45;
   }
   .family-head {
     display: grid;
     gap: 2px 16px;
     align-items: baseline;
-    padding-top: 16px;
+    padding-top: 14px;
     border-top: 1px solid var(--color-line);
   }
   .family-head h2 {
@@ -1044,6 +1214,12 @@
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(min(100%, 20rem), 1fr));
     gap: 12px;
+  }
+  @media (min-width: 640px) {
+    /* Seção com 4 roadmaps (como Dados): grade equilibrada 2x2 sem buraco na última linha. */
+    .choice-grid[data-count="4"] {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
   }
   .choice-grid > li {
     display: grid;
@@ -1067,10 +1243,19 @@
       ),
       var(--color-surface);
     color: var(--color-text);
-    transition: border-color 150ms var(--ease-out-soft);
+    transition:
+      border-color 150ms var(--ease-out-soft),
+      box-shadow 150ms var(--ease-out-soft),
+      opacity 180ms var(--ease-out-soft);
   }
   .choice-card:hover {
     border-color: var(--color-primary);
+  }
+  .choice-card[data-highlighted="true"] {
+    border-color: var(--color-primary);
+    box-shadow:
+      0 0 0 1px color-mix(in srgb, var(--color-primary) 55%, transparent),
+      0 14px 32px -18px color-mix(in srgb, var(--color-primary) 60%, transparent);
   }
   .choice-card:has(.choice-link:focus-visible) {
     outline: 2px solid var(--focus-ring);
@@ -1133,10 +1318,14 @@
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto;
     align-items: center;
-    gap: 10px;
+    gap: 8px;
     margin-top: 4px;
     color: var(--color-text-muted);
     font-size: var(--text-xs);
+    font-variant-numeric: tabular-nums;
+  }
+  .choice-progress .bar {
+    height: 5px;
   }
   .choice-go {
     color: var(--color-primary-text);
